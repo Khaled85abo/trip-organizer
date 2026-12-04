@@ -3,10 +3,9 @@
  * lib/theme/fonts.test.ts checks this against the theme definitions.
  */
 export const loadedFontFamilies = [
-  'DM Sans',
-  'DM Serif Display',
   'IBM Plex Sans Arabic',
   'Inter',
+  'Plus Jakarta Sans',
   'Readex Pro',
   'Space Grotesk',
 ] as const;

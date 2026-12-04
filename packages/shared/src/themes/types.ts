@@ -47,6 +47,8 @@ export const colorTokenNames = [
   'path',
   /** Text over the hero gradient. Tested against every colour stop of it. */
   'on-hero',
+  /** Text on the call-to-action gradient. Tested against every colour stop of it. */
+  'on-cta',
 ] as const;
 
 export type ColorTokenName = (typeof colorTokenNames)[number];
@@ -69,6 +71,11 @@ export interface ModeTokens {
     ambient: string;
     /** Light sweep across raised cards. */
     sheen: string;
+    /**
+     * The main action of a screen (save, confirm, join) and the "now" marker
+     * on the Journey path: a bright, glossy fill with `on-cta` text.
+     */
+    cta: string;
   };
   shadows: {
     card: string;

@@ -46,8 +46,10 @@ const cardStyles: Record<CardStyle, Record<string, string>> = {
   },
   glass: {
     '--card-shadow': 'var(--shadow-card)',
-    '--card-backdrop': 'blur(18px) saturate(1.4)',
+    '--card-backdrop': 'blur(20px) saturate(1.5)',
     '--card-border-width': '1px',
+    // A frosted rim rather than a drawn line.
+    '--card-border-color': 'color-mix(in srgb, var(--color-surface-raised) 70%, transparent)',
   },
   paper: {
     '--card-shadow': 'var(--shadow-card)',

@@ -86,18 +86,15 @@ export function checkThemeContrast(theme: ThemeDefinition): ContrastResult[] {
   const results: ContrastResult[] = [];
   for (const mode of ['light', 'dark'] as const) {
     const tokens = theme[mode];
-    // Hero text must read on every part of the gradient behind it.
-    for (const stop of gradientStops(tokens.gradients.hero)) {
-      const ratio = contrastRatio(tokens.colors['on-hero'], stop, tokens.colors.background);
-      results.push({
-        fg: 'on-hero',
-        bg: 'background',
-        min: 4.5,
-        mode,
-        ratio,
-        pass: ratio >= 4.5,
-        stop,
-      });
+    // Hero and call-to-action text must read on every part of the gradient behind it.
+    for (const [fg, gradient] of [
+      ['on-hero', tokens.gradients.hero],
+      ['on-cta', tokens.gradients.cta],
+    ] as const) {
+      for (const stop of gradientStops(gradient)) {
+        const ratio = contrastRatio(tokens.colors[fg], stop, tokens.colors.background);
+        results.push({ fg, bg: 'background', min: 4.5, mode, ratio, pass: ratio >= 4.5, stop });
+      }
     }
     const all: Record<string, string> = { ...tokens.colors, ...deriveSafetyTokens(tokens, mode) };
     const page = tokens.colors.background;

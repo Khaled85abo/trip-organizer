@@ -48,6 +48,15 @@ export async function invitationLink(
 
 /** No serious or critical accessibility violations (docs/09-roadmap.md quality gates). */
 export async function expectAccessible(page: Page) {
+  // Let entrance animations (a sheet fading in) settle: mid-fade text reads as low contrast.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

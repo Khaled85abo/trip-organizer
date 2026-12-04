@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Bubble } from '@/components/art/Bubble';
+import type { BubbleTone } from '@/components/art/ModuleArt';
 import { cx } from '@/lib/cx';
 
 /**
@@ -7,12 +9,15 @@ import { cx } from '@/lib/cx';
  */
 export function EmptyState({
   illustration,
+  tone = 'lavender',
   title,
   body,
   children,
   className,
 }: {
+  /** Art (components/art) or an icon, shown in a bubble. */
   illustration?: ReactNode;
+  tone?: BubbleTone;
   title: string;
   body?: ReactNode;
   children?: ReactNode;
@@ -26,12 +31,9 @@ export function EmptyState({
       )}
     >
       {illustration ? (
-        <div
-          aria-hidden
-          className="grid size-24 place-items-center rounded-pill bg-primary-soft text-on-primary-soft"
-        >
+        <Bubble tone={tone} className="floaty mb-2 size-28 text-primary">
           {illustration}
-        </div>
+        </Bubble>
       ) : null}
       <h2 className="font-display text-2xl text-text">{title}</h2>
       {body ? <div className="text-base text-text-muted">{body}</div> : null}

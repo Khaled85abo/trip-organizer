@@ -26,7 +26,7 @@ export function Notice({
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
       className={cx(
-        'flex items-start gap-3 rounded-control px-4 py-3 text-sm',
+        'flex items-start gap-3 rounded-control px-4 py-3 text-sm shadow-card',
         toneClass,
         className,
       )}

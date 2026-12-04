@@ -68,7 +68,12 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   await expect(page.getByText('Lunch at the harbour')).toBeVisible();
 
   // --- Organizer: the restaurant's link -------------------------------------
-  await page.getByRole('link', { name: 'Partners' }).click();
+  // Organizer tools live in the Settings sheet.
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Partners' }).click();
   await page.getByRole('button', { name: 'Add a partner', exact: true }).click();
   await page.getByRole('dialog').getByLabel('Name').fill('Sjökrogen');
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
@@ -95,16 +100,19 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   await memberPage.getByRole('button', { name: 'Continue to the trip', exact: true }).click();
   await memberPage.waitForURL(tripUrl);
 
-  // The lunch is the next point: its focus card shows the menu, safest dish first.
-  await expect(
-    memberPage.getByText('Contains Tree nuts. You listed: Severe allergy.'),
-  ).toBeVisible();
+  // The lunch is the next point: its focus card asks for a dish, and the sheet
+  // shows the menu, safest dish first.
+  await memberPage.getByRole('button', { name: 'Choose your meal', exact: true }).click();
+  const sheet = memberPage.getByRole('dialog', { name: 'Lunch at the harbour' });
+  await expect(sheet.getByText('Contains Tree nuts. You listed: Severe allergy.')).toBeVisible();
   const dishes = memberPage.getByRole('radio', { name: /Baked cod|Walnut salad/ });
   await expect(dishes.first()).toHaveAccessibleName('Baked cod');
   await memberPage.getByRole('radio', { name: 'Baked cod' }).check();
   await memberPage.getByRole('button', { name: 'Save my choice', exact: true }).click();
-  await expect(memberPage.getByText('You chose: Baked cod')).toBeVisible();
   await expectAccessible(memberPage);
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  // The focus card now shows the choice.
+  await expect(memberPage.getByRole('article').getByText('Baked cod')).toBeVisible();
   await memberContext.close();
 
   // --- Restaurant: no account, the right numbers, no names ------------------

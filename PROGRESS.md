@@ -2,7 +2,7 @@
 
 Living tracker for the [roadmap](docs/09-roadmap.md). Updated as work lands.
 
-**Current phase:** Phase 3 · Delight & day-of: in progress (see below). Phase 2 is built and verified locally; its remaining items are the first CI run on GitHub, a pilot trip, and the deferred items listed under Phase 2.
+**Current phase:** Phase 3 · Delight & day-of: in progress (see below). The whole app was redesigned after the mock-ups in [`design/`](design/) on 2026-12-04 (see "Redesign"). Phase 2 is built and verified locally; its remaining items are the first CI run on GitHub, a pilot trip, and the deferred items listed under Phase 2.
 **Legend:** ✅ done · 🟡 in progress or waiting · ⬜ not started · ⏸ deferred (reason given)
 
 ---
@@ -158,6 +158,23 @@ As in Phase 1, the open questions the roadmap lists for Phase 2 use the document
 
 ---
 
+## Redesign after `design/` (2026-12-04)
+
+The first look (flat cards, serif headings, emoji as imagery) fell short of the bar. The two mock-ups in [`design/`](design/) are now the ground for the design; [05 · Design system](docs/05-design-system.md#visual-language) describes the visual language.
+
+| Area | What changed |
+|---|---|
+| Tokens | Theme contract gains `gradients.cta` and `on-cta` (contrast-gated on every stop, like the hero). Home and Archipelago: sky-to-peach pastel, navy text, glass cards, Plus Jakarta Sans. Winter Aurora: lavender-mint light mode, aurora call to action. Dark modes are dusk versions. DM Serif Display and DM Sans dropped. |
+| Art | `components/art/`: glossy illustrations per module and transport mode (plate, bus, train, ferry, sailboat, plane, car, binoculars, pin, ticket, shield, sparkles), bubbles with tones and a warm "now" glow, the travel-case app mark, and scenery per theme (waterfront town, fells under the aurora, hills). Development gallery at `/en/dev/art`. |
+| Shell | Fixed sky backdrop, scenery (or the cover photo) across the top, a floating frosted tab bar (Home, My trip, Plan for organizers, To-dos with a count, Settings). The Settings sheet holds organizer tools, the day list, the emergency card, profile, appearance and sign-out. The old top bar and trip tabs are gone. |
+| Journey | Bubbles on a centred line; the point in focus moves aside, grows and glows with "Now"/"in 2 days", its fact card beside it; actions open in a sheet; a date pill jumps between days. Focus is the middle of the view (was a 40 % line). |
+| Activity page | Bubble, title and tagline ("Enjoy your meal!"), a fact table with coloured icons, "Your choices", details. |
+| Other | Trip cards show their theme's scenery; landing and sign-in redesigned; pill buttons with the orange call to action; white inputs; emails use the hero and call-to-action gradients with solid fallbacks. |
+
+Accessibility held: the mock-ups' white-on-orange text cannot pass, so the call to action uses dark ink on orange. axe passes on every story in every theme, mode and direction, and on the end-to-end pages.
+
+---
+
 ## Phase 3 · Delight & day-of
 
 Definition of done: members use the app as their only source of truth on the trip day, even with poor signal. Post-trip rating ≥ 4.5. The weekly-active target from the vision is met on a pilot trip.
@@ -176,8 +193,8 @@ Built one area at a time in the main session (parallel agents were tried and sto
 
 | # | Item | Status | What exists |
 |---|---|---|---|
-| 3.1 | Uploads and private files | 🟡 | `POST /uploads` checks the bytes and re-encodes images to WebP (EXIF and GPS dropped), stores to S3 or GridFS, records a pending `Upload`; Cloud functions claim it. `fileUrls` signs short-lived URLs only for objects the caller's own session can read. Browser: `uploadFile`, batched `useFileUrls`, `SecureImage`. |
-| 3.2 | Photos, documents vault, cover photo with accent, who's who | ⬜ | |
+| 3.1 | Uploads and private files | ✅ | `POST /uploads` checks the bytes and re-encodes images to WebP (EXIF and GPS dropped), stores to S3 or GridFS, records a pending `Upload`; Cloud functions claim it. `fileUrls` signs short-lived URLs only for objects the caller's own session can read. Browser: `uploadFile` with progress, batched `useFileUrls`, `SecureImage`, `UploadButton`. In use by the cover, photos, documents and who's-who photos. |
+| 3.2 | Photos, documents vault, cover photo with accent, who's who | ✅ | Server: `addPhoto`, `updatePhoto`, `setPhotoHidden`, `deletePhoto`, `saveDocument`, `deleteDocument`, `setTripCover`, `saveMyCard`, with permission tests. Web (Settings sheet → This trip): **Photos**: masonry wall, filter by activity, lightbox with caption, hide (organizers) and delete. **Documents**: yours, for everyone and (organizers) members' documents; files open through signed links; codes show as a large QR code drawn as SVG on white. **Who's who**: everyone's card with photo, about, fun facts and contact only when shared; your own card editor. **Cover photo** in trip settings replaces the scenery, with the title on frosted glass; its colour can become the trip accent. Offline documents arrive with the PWA (3.6). |
 | 3.3 | Launch themes (Midsommar, Autumn, Fjäll, Desert), suggestions, theme switch reveal | ⬜ | |
 | 3.4 | Calendar feed (ICS) and the full Journey view (day scrubber, leave in N min, past memories) | ⬜ | |
 | 3.5 | Chat, polls, feedback | ⬜ | |
@@ -185,6 +202,16 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 3.7 | Signature moments: animated invitation, countdown, dish ticket, pull to refresh, pod pop-in | ⬜ | |
 | 3.8 | Trip map, place search, weather | ⏸ | Waiting for Q7. |
 | 3.9 | Accessibility audit (WCAG 2.2 AA) and Lighthouse budgets in CI | ⬜ | |
+
+### Test status (last full run 2026-12-04)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit tests | `npm test` | 137 passing |
+| Cloud Code permission tests, Phase 3 media and files included | `npm run test:permissions` | 168 passing |
+| Storybook visual regression + axe (32 stories × 3 themes × light/dark × LTR/RTL) | `npm run test:visual` | 384 passing |
+| End to end, including photos, a document's QR code and a who's-who card | `npm run test:e2e` | 11 passing |
+| Lint (i18n: 966 keys in en and sv), format, typecheck, production build | `npm run lint`, `format:check`, `typecheck`, `build` | passing |
 
 ### Groundwork done
 
@@ -206,3 +233,5 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 2026-12-04 | Phase 2 started on the documented recommendations for Q1, Q7, Q8, Q9, Q13 and Q15. Shared domain, then the server: 14 classes, Cloud functions, themed emails, partner projections, pods, change log, notifications and the worker, with 57 new permission tests. |
 | 2026-12-04 | Phase 2 web app: wizard, settings, timeline builder, invitations and consent, travel profile, Journey view, list, activity pages, to-dos, dashboard and exports, emergency card, notifications, partner management and the kitchen view, in English and Swedish. Demo seed and golden-path E2E; every suite green locally. |
 | 2026-12-04 | Phase 3 started. Q7 waits for a decision (map, place search and weather on hold). Groundwork: schema split per area, file store (S3 or GridFS), uploads with re-encoding, signed file URLs. |
+| 2026-12-04 | Redesign after `design/`: pastel tokens with a contrast-gated call-to-action gradient, illustrated module art and theme scenery, floating tab bar and Settings sheet, new Journey and activity pages, trip cards, landing and sign-in. Unit 137, permissions 168, visual + axe 384, end to end 10, all passing. |
+| 2026-12-04 | 3.1 and 3.2 done: photo wall, documents vault with QR codes, who's who, cover photo. Media end-to-end test; axe checks now wait for entrance animations. Fixed a flaky dashboard test (sorting an array with a matcher in it) and a lint error left in `photos.ts`. |

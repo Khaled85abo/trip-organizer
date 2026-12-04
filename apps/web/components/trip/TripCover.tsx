@@ -3,14 +3,15 @@
 import { SecureImage } from '@/components/ui/SecureImage';
 
 /**
- * The trip's cover photo as a strip above the header
- * (docs/05-design-system.md#per-trip-personalization). Text never sits on the
- * photo, so contrast cannot depend on what is in it. The photo drifts slightly
- * as the page scrolls (a scroll-driven animation, off under reduced motion).
+ * The trip's cover photo across the top of the screen, in place of the
+ * theme's scenery (docs/05-design-system.md#per-trip-personalization). It
+ * fades into the page; text over it sits on frosted glass, so contrast never
+ * depends on what is in the photo. It drifts slightly as the page scrolls
+ * (a scroll-driven animation, off under reduced motion).
  */
 export function TripCover({ tripId, alt }: { tripId: string; alt: string }) {
   return (
-    <div className="trip-cover relative h-28 overflow-hidden rounded-t-card sm:h-40">
+    <div className="trip-cover absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
       <SecureImage
         objectClass="Trip"
         objectId={tripId}

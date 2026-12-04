@@ -1,0 +1,1019 @@
+'use client';
+
+import type { ModuleType, TransportMode } from '@trip-organizer/shared';
+import { Gloss, GroundShadow, Linear, Radial, useGradientIds } from './paint';
+
+/**
+ * Illustrated module icons: soft, glossy objects in the style of design/
+ * (binoculars, a salmon plate, a bus). Decorative: the module's name is
+ * always shown next to them, so they are aria-hidden.
+ */
+
+export type ArtKind =
+  | 'meal'
+  | 'bus'
+  | 'train'
+  | 'ferry'
+  | 'sailboat'
+  | 'plane'
+  | 'car'
+  | 'binoculars'
+  | 'pin'
+  | 'ticket'
+  | 'shield'
+  | 'sparkles'
+  | 'camera'
+  | 'folder'
+  | 'people';
+
+/** The bubble colour behind each illustration. */
+export type BubbleTone = 'sunset' | 'sky' | 'lavender' | 'mint' | 'rose' | 'sand' | 'violet';
+
+const transportArt: Record<TransportMode, ArtKind> = {
+  bus: 'bus',
+  coach: 'bus',
+  train: 'train',
+  ferry: 'ferry',
+  boat: 'sailboat',
+  flight: 'plane',
+  car: 'car',
+  other: 'bus',
+};
+
+export function moduleArtKind(type: ModuleType, config?: Record<string, unknown>): ArtKind {
+  switch (type) {
+    case 'meal':
+      return 'meal';
+    case 'transport':
+      return transportArt[(config?.mode as TransportMode) ?? 'bus'] ?? 'bus';
+    case 'free_time':
+      return 'binoculars';
+    case 'gathering':
+      return 'pin';
+    case 'ticketed':
+      return 'ticket';
+    case 'briefing':
+      return 'shield';
+    case 'custom':
+      return 'sparkles';
+  }
+}
+
+const tones: Record<ArtKind, BubbleTone> = {
+  meal: 'sunset',
+  bus: 'sky',
+  train: 'sky',
+  ferry: 'sky',
+  sailboat: 'sky',
+  plane: 'sky',
+  car: 'sky',
+  binoculars: 'lavender',
+  pin: 'violet',
+  ticket: 'rose',
+  shield: 'mint',
+  sparkles: 'sand',
+  camera: 'rose',
+  folder: 'sky',
+  people: 'sunset',
+};
+
+export function moduleTone(type: ModuleType, config?: Record<string, unknown>): BubbleTone {
+  return tones[moduleArtKind(type, config)];
+}
+
+export function ModuleArt({
+  type,
+  config,
+  kind,
+  className,
+}: {
+  type?: ModuleType;
+  config?: Record<string, unknown>;
+  kind?: ArtKind;
+  className?: string;
+}) {
+  const art = kind ?? (type ? moduleArtKind(type, config) : 'sparkles');
+  const Component = artComponents[art];
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden focusable="false" className={className}>
+      <Component />
+    </svg>
+  );
+}
+
+function Meal() {
+  const { ids, url } = useGradientIds([
+    'plate',
+    'well',
+    'salmon',
+    'salmonSide',
+    'leaf',
+    'tomato',
+    'lemon',
+  ] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.plate}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D9E0EA'],
+          ]}
+        />
+        <Linear
+          id={ids.well}
+          stops={[
+            [0, '#E9EDF3'],
+            [1, '#FAFBFD'],
+          ]}
+        />
+        <Linear
+          id={ids.salmon}
+          x1={0.2}
+          y1={0}
+          x2={0.8}
+          y2={1}
+          stops={[
+            [0, '#FFB08A'],
+            [0.55, '#FF8155'],
+            [1, '#EE5F33'],
+          ]}
+        />
+        <Linear
+          id={ids.salmonSide}
+          stops={[
+            [0, '#E2582F'],
+            [1, '#C2441F'],
+          ]}
+        />
+        <Linear
+          id={ids.leaf}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#7FD36E'],
+            [1, '#2E9E4F'],
+          ]}
+        />
+        <Radial
+          id={ids.tomato}
+          cx={0.35}
+          cy={0.3}
+          r={0.75}
+          stops={[
+            [0, '#FF8A7A'],
+            [0.6, '#F0453A'],
+            [1, '#C42A22'],
+          ]}
+        />
+        <Radial
+          id={ids.lemon}
+          cx={0.4}
+          cy={0.35}
+          r={0.7}
+          stops={[
+            [0, '#FFF7B8'],
+            [0.7, '#FFE04A'],
+            [1, '#F5B800'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={99} rx={46} ry={7} />
+      <ellipse cx={60} cy={76} rx={52} ry={24} fill={url.plate} />
+      <ellipse cx={60} cy={74} rx={40} ry={17} fill={url.well} />
+      <path
+        d="M14 72 C20 58 100 58 106 72"
+        stroke="#FFFFFF"
+        strokeWidth={2}
+        fill="none"
+        opacity={0.9}
+      />
+      <path d="M22 70 C26 56 42 52 50 58 C42 66 32 72 22 70Z" fill={url.leaf} />
+      <path d="M74 52 C82 42 98 44 102 56 C92 60 82 60 74 52Z" fill={url.leaf} />
+      <path
+        d="M84 58 C88 50 98 50 100 58"
+        stroke="#FFFFFF"
+        strokeOpacity={0.4}
+        strokeWidth={1.5}
+        fill="none"
+      />
+      <circle cx={30} cy={70} r={8.5} fill={url.tomato} />
+      <circle cx={41} cy={81} r={7.5} fill={url.tomato} />
+      <path
+        d="M27 63 l3 3 l3 -3 M38 75 l3 2.5 l3 -2.5"
+        stroke="#2E9E4F"
+        strokeWidth={2}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx={27.5} cy={67.5} r={2.2} fill="#FFFFFF" opacity={0.7} />
+      <path
+        d="M38 66 C38 77 48 84 62 85 C78 85 92 77 92 64 L92 60 C92 71 78 79 62 79 C48 79 38 72 38 64Z"
+        fill={url.salmonSide}
+      />
+      <path
+        d="M38 64 C38 52 52 45 68 45 C82 45 92 50 92 60 C92 71 78 79 62 79 C48 79 38 72 38 64Z"
+        fill={url.salmon}
+      />
+      <path
+        d="M46 55 l10 19 M57 50 l12 24 M69 48 l11 22 M80 51 l8 14"
+        stroke="#B93E1B"
+        strokeWidth={3.4}
+        strokeLinecap="round"
+        opacity={0.75}
+      />
+      <path
+        d="M44 62 C52 58 60 60 66 66 M60 52 C68 50 76 54 80 60"
+        stroke="#FFD4BE"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        fill="none"
+        opacity={0.65}
+      />
+      <Gloss d="M50 50 C58 46 70 46 78 48 C70 49 60 51 52 55Z" opacity={0.5} />
+      <ellipse cx={86} cy={78} rx={13} ry={10} fill="#F2B705" />
+      <ellipse cx={86} cy={77} rx={11} ry={8.4} fill={url.lemon} />
+      <path
+        d="M86 77 l0 -7 M86 77 l7 -3 M86 77 l7 4 M86 77 l-7 4 M86 77 l-7 -3 M86 77 l0 7"
+        stroke="#FFFBE0"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
+function Bus() {
+  const { ids, url } = useGradientIds(['body', 'glass', 'roof'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.body}
+          stops={[
+            [0, '#6DB8FF'],
+            [0.6, '#3B82F6'],
+            [1, '#2459D6'],
+          ]}
+        />
+        <Linear
+          id={ids.glass}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#2B4BB0'],
+            [0.5, '#1E3A8A'],
+            [1, '#33509E'],
+          ]}
+        />
+        <Linear
+          id={ids.roof}
+          stops={[
+            [0, '#BFE0FF'],
+            [1, '#7DBBFF'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={100} rx={48} ry={6.5} />
+      <rect x={16} y={26} width={90} height={10} rx={5} fill={url.roof} />
+      <rect x={12} y={30} width={98} height={58} rx={15} fill={url.body} />
+      <rect x={13} y={40} width={12} height={28} rx={5} fill={url.glass} />
+      {[29, 49, 69, 89].map((x) => (
+        <rect key={x} x={x} y={40} width={17} height={22} rx={4.5} fill={url.glass} />
+      ))}
+      <path
+        d="M31 42 l6 0 l-8 18 l-2 0Z M51 42 l6 0 l-8 18 l-2 0Z M71 42 l6 0 l-8 18 l-2 0Z M91 42 l6 0 l-8 18 l-2 0Z"
+        fill="#FFFFFF"
+        opacity={0.28}
+      />
+      <path d="M15 43 l4 0 l-4 12Z" fill="#FFFFFF" opacity={0.35} />
+      <rect x={12} y={66} width={98} height={5} fill="#FFFFFF" opacity={0.9} />
+      <rect x={12} y={80} width={98} height={8} rx={4} fill="#1E3A8A" opacity={0.85} />
+      <circle cx={18} cy={75} r={3.4} fill="#FFE27A" />
+      <rect x={103} y={73} width={4} height={5} rx={1.5} fill="#FF7A6B" />
+      <Gloss d="M24 32 H98 Q104 32 105 36 H17 Q18 32 24 32Z" opacity={0.45} />
+      {[34, 88].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={88} r={11} fill="#1F2937" />
+          <circle cx={x} cy={88} r={5} fill="#CBD5E1" />
+          <circle cx={x - 1.5} cy={86.5} r={1.6} fill="#FFFFFF" opacity={0.8} />
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Train() {
+  const { ids, url } = useGradientIds(['body', 'glass'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.body}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#5FD4E3'],
+            [0.6, '#22A6BF'],
+            [1, '#157D99'],
+          ]}
+        />
+        <Linear
+          id={ids.glass}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#2B4BB0'],
+            [1, '#172C6E'],
+          ]}
+        />
+      </defs>
+      <path
+        d="M30 104 L44 86 M90 104 L76 86"
+        stroke="#94A3B8"
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+      <path d="M38 96 H82 M33 102 H87" stroke="#CBD5E1" strokeWidth={2.5} strokeLinecap="round" />
+      <rect x={28} y={16} width={64} height={74} rx={20} fill={url.body} />
+      <rect x={36} y={26} width={48} height={28} rx={9} fill={url.glass} />
+      <path d="M40 30 l10 0 l-12 20 l-2 -2Z" fill="#FFFFFF" opacity={0.3} />
+      <rect x={28} y={60} width={64} height={5} fill="#FFFFFF" opacity={0.85} />
+      <circle cx={41} cy={74} r={5.5} fill="#FFE27A" />
+      <circle cx={79} cy={74} r={5.5} fill="#FFE27A" />
+      <circle cx={41} cy={74} r={9} fill="#FFE27A" opacity={0.25} />
+      <circle cx={79} cy={74} r={9} fill="#FFE27A" opacity={0.25} />
+      <rect x={50} y={70} width={20} height={8} rx={4} fill="#0F4C5C" opacity={0.6} />
+      <rect x={32} y={84} width={56} height={8} rx={4} fill="#1F2937" />
+      <Gloss d="M40 19 H80 Q88 19 90 26 H30 Q32 19 40 19Z" opacity={0.4} />
+    </>
+  );
+}
+
+function Ferry() {
+  const { ids, url } = useGradientIds(['hull', 'deck', 'water'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.hull}
+          stops={[
+            [0, '#FF6B5A'],
+            [1, '#C9372B'],
+          ]}
+        />
+        <Linear
+          id={ids.deck}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#DCE5F0'],
+          ]}
+        />
+        <Linear
+          id={ids.water}
+          stops={[
+            [0, '#7CC3F0'],
+            [1, '#7CC3F0', 0],
+          ]}
+        />
+      </defs>
+      <path d="M4 92 Q20 86 36 92 T68 92 T100 92 T120 90 V120 H0 V92Z" fill={url.water} />
+      <rect x={60} y={24} width={11} height={16} rx={2} fill="#F5B700" />
+      <rect x={60} y={24} width={11} height={4} rx={1.5} fill="#1F2937" />
+      <rect x={38} y={38} width={36} height={14} rx={4} fill={url.deck} />
+      <rect x={26} y={50} width={64} height={20} rx={5} fill={url.deck} />
+      {[42, 52, 62].map((x) => (
+        <rect key={x} x={x} y={42} width={7} height={5} rx={1.5} fill="#3B6FD8" />
+      ))}
+      {[31, 41, 51, 61, 71, 81].map((x) => (
+        <rect key={x} x={x} y={56} width={6} height={7} rx={1.8} fill="#3B6FD8" />
+      ))}
+      <path d="M10 70 H110 L98 90 Q60 97 22 90Z" fill={url.hull} />
+      <rect x={10} y={70} width={100} height={5} fill="#FFFFFF" />
+      <Gloss d="M30 52 H86 Q89 52 89 55 H27 Q27 52 30 52Z" opacity={0.6} />
+      <path
+        d="M18 98 q6 -4 12 0 M54 100 q6 -4 12 0 M88 98 q6 -4 12 0"
+        stroke="#FFFFFF"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </>
+  );
+}
+
+function Sailboat() {
+  const { ids, url } = useGradientIds(['sail', 'jib', 'hull', 'water'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.sail}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D8E2EF'],
+          ]}
+        />
+        <Linear
+          id={ids.jib}
+          x1={1}
+          y1={0}
+          x2={0}
+          y2={1}
+          stops={[
+            [0, '#FFD27A'],
+            [1, '#FF8A2A'],
+          ]}
+        />
+        <Linear
+          id={ids.hull}
+          stops={[
+            [0, '#3B82F6'],
+            [1, '#1E4FB8'],
+          ]}
+        />
+        <Linear
+          id={ids.water}
+          stops={[
+            [0, '#7CC3F0'],
+            [1, '#7CC3F0', 0],
+          ]}
+        />
+      </defs>
+      <path d="M0 92 Q16 86 32 92 T64 92 T96 92 T120 91 V120 H0Z" fill={url.water} />
+      <rect x={60} y={14} width={3.4} height={64} rx={1.5} fill="#8B5E3C" />
+      <path d="M64 18 L64 74 L98 74Z" fill={url.sail} />
+      <path d="M64 30 L88 66 M64 46 L80 70" stroke="#C9D5E6" strokeWidth={1.2} />
+      <path d="M58 24 L58 74 L26 74Z" fill={url.jib} />
+      <path d="M63 14 L74 18 L63 22Z" fill="#F0453A" />
+      <path d="M18 78 H104 L92 92 Q60 97 28 92Z" fill={url.hull} />
+      <rect x={18} y={78} width={86} height={4} fill="#FFFFFF" opacity={0.9} />
+      <Gloss d="M66 24 L70 30 L70 66 L66 66Z" opacity={0.6} />
+      <path
+        d="M14 100 q6 -4 12 0 M52 102 q6 -4 12 0 M90 100 q6 -4 12 0"
+        stroke="#FFFFFF"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </>
+  );
+}
+
+function Plane() {
+  const { ids, url } = useGradientIds(['body', 'wing'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.body}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D3DCE9'],
+          ]}
+        />
+        <Linear
+          id={ids.wing}
+          stops={[
+            [0, '#4F8EF7'],
+            [1, '#1E4FB8'],
+          ]}
+        />
+      </defs>
+      <g fill="#FFFFFF" opacity={0.9}>
+        <circle cx={22} cy={86} r={9} />
+        <circle cx={33} cy={82} r={11} />
+        <circle cx={45} cy={88} r={8} />
+        <rect x={16} y={86} width={36} height={10} rx={5} />
+        <circle cx={92} cy={34} r={7} />
+        <circle cx={101} cy={31} r={8} />
+        <rect x={86} y={33} width={24} height={8} rx={4} />
+      </g>
+      <g transform="rotate(-18 60 60)">
+        <path d="M40 58 L30 34 L39 34 L56 56Z" fill={url.wing} />
+        <path d="M54 66 L78 66 L62 96 L52 96Z" fill={url.wing} />
+        <path d="M54 56 L74 56 L62 36 L54 36Z" fill={url.wing} opacity={0.8} />
+        <rect x={20} y={52} width={88} height={18} rx={9} fill={url.body} />
+        <path d="M96 54 Q104 55 106 61 L96 61Z" fill="#1E3A8A" />
+        {[44, 54, 64, 74, 84].map((x) => (
+          <circle key={x} cx={x} cy={59} r={2.2} fill="#3B6FD8" />
+        ))}
+        <Gloss d="M26 54 H100 Q104 54 105 57 H22 Q23 54 26 54Z" opacity={0.8} />
+      </g>
+    </>
+  );
+}
+
+function Car() {
+  const { ids, url } = useGradientIds(['body', 'glass'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.body}
+          stops={[
+            [0, '#FF8A7A'],
+            [0.6, '#F0503F'],
+            [1, '#C93A2E'],
+          ]}
+        />
+        <Linear
+          id={ids.glass}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#CDEBFF'],
+            [1, '#6FA8E8'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={96} rx={46} ry={6} />
+      <path
+        d="M12 76 Q12 64 24 62 L36 60 L46 44 Q50 40 58 40 L80 40 Q88 40 92 46 L102 60 Q110 62 110 72 L110 80 Q110 84 106 84 L16 84 Q12 84 12 80Z"
+        fill={url.body}
+      />
+      <path d="M48 47 Q51 44 56 44 L66 44 L66 59 L40 59Z" fill={url.glass} />
+      <path d="M70 44 L80 44 Q86 44 89 49 L95 59 L70 59Z" fill={url.glass} />
+      <Gloss d="M50 46 l6 0 l-8 12 l-4 0Z" opacity={0.5} />
+      <rect x={104} y={66} width={6} height={5} rx={2} fill="#FFE27A" />
+      <rect x={12} y={66} width={5} height={5} rx={2} fill="#FFB3A8" />
+      <Gloss d="M28 64 H98 Q102 64 103 67 H24 Q25 64 28 64Z" opacity={0.4} />
+      {[34, 88].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={84} r={11} fill="#1F2937" />
+          <circle cx={x} cy={84} r={5} fill="#CBD5E1" />
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Binoculars() {
+  const { ids, url } = useGradientIds(['barrel', 'rim', 'lens', 'cup'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.barrel}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={0}
+          stops={[
+            [0, '#5266E0'],
+            [0.5, '#34449F'],
+            [1, '#26337E'],
+          ]}
+        />
+        <Linear
+          id={ids.rim}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#7C8CF8'],
+            [0.5, '#3E4FBF'],
+            [1, '#8B5CF6'],
+          ]}
+        />
+        <Radial
+          id={ids.lens}
+          cx={0.4}
+          cy={0.35}
+          r={0.7}
+          stops={[
+            [0, '#D6FAFF'],
+            [0.35, '#7FD8F7'],
+            [0.75, '#2A8FD0'],
+            [1, '#164F8F'],
+          ]}
+        />
+        <Linear
+          id={ids.cup}
+          stops={[
+            [0, '#3A4699'],
+            [1, '#1B2366'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={104} rx={42} ry={6} />
+      <rect x={21} y={24} width={34} height={52} rx={15} fill={url.barrel} />
+      <rect x={65} y={24} width={34} height={52} rx={15} fill={url.barrel} />
+      <ellipse cx={38} cy={26} rx={13} ry={6} fill={url.cup} />
+      <ellipse cx={82} cy={26} rx={13} ry={6} fill={url.cup} />
+      <rect x={51} y={36} width={18} height={20} rx={7} fill="#2B3A9E" />
+      <rect x={54} y={28} width={12} height={12} rx={4} fill="#7C8CF8" />
+      <path d="M56 30 v8 M60 30 v8 M64 30 v8" stroke="#3E4FBF" strokeWidth={1.4} />
+      <Gloss d="M26 32 Q28 28 32 28 L32 64 Q28 64 26 60Z" opacity={0.3} />
+      <Gloss d="M70 32 Q72 28 76 28 L76 64 Q72 64 70 60Z" opacity={0.3} />
+      {[38, 82].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={78} r={21} fill={url.rim} />
+          <circle cx={x} cy={78} r={15.5} fill={url.lens} />
+          <path
+            d={`M${x - 10} ${74} A11 11 0 0 1 ${x + 2} ${67}`}
+            stroke="#FFFFFF"
+            strokeWidth={3.2}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.85}
+          />
+          <circle cx={x + 7} cy={84} r={2.4} fill="#FFFFFF" opacity={0.6} />
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Pin() {
+  const { ids, url } = useGradientIds(['pin', 'flag'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.pin}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#B79CFF'],
+            [0.55, '#8B6CF6'],
+            [1, '#5B3FD0'],
+          ]}
+        />
+        <Linear
+          id={ids.flag}
+          stops={[
+            [0, '#FFB547'],
+            [1, '#FF861C'],
+          ]}
+        />
+      </defs>
+      <ellipse cx={60} cy={100} rx={24} ry={6} fill="#5B3FD0" opacity={0.18} />
+      <ellipse cx={60} cy={100} rx={12} ry={3} fill="#5B3FD0" opacity={0.3} />
+      <path
+        d="M60 100 C60 100 28 68 28 46 A32 32 0 1 1 92 46 C92 68 60 100 60 100Z"
+        fill={url.pin}
+      />
+      <circle cx={60} cy={46} r={17} fill="#FFFFFF" />
+      <rect x={53} y={34} width={3} height={24} rx={1.5} fill="#1A2350" />
+      <path d="M56 35 L72 40 L56 46Z" fill={url.flag} />
+      <Gloss d="M38 30 Q46 18 58 16 Q46 24 42 40Z" opacity={0.45} />
+    </>
+  );
+}
+
+function TicketArt() {
+  const { ids, url } = useGradientIds(['ticket', 'star', 'notch'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.ticket}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFA3BE'],
+            [0.6, '#F7668F'],
+            [1, '#E0436F'],
+          ]}
+        />
+        <Linear
+          id={ids.star}
+          stops={[
+            [0, '#FFEC8A'],
+            [1, '#FFB020'],
+          ]}
+        />
+        <mask id={ids.notch}>
+          <rect width={120} height={120} fill="#FFFFFF" />
+          <circle cx={16} cy={60} r={7} fill="#000000" />
+          <circle cx={104} cy={60} r={7} fill="#000000" />
+        </mask>
+      </defs>
+      <GroundShadow cy={100} rx={40} ry={6} />
+      <g transform="rotate(-12 60 60)">
+        <rect
+          x={16}
+          y={34}
+          width={88}
+          height={52}
+          rx={9}
+          fill={url.ticket}
+          mask={`url(#${ids.notch})`}
+        />
+        <path
+          d="M78 38 V82"
+          stroke="#FFFFFF"
+          strokeWidth={2}
+          strokeDasharray="3 4"
+          opacity={0.75}
+        />
+        <path
+          d="M48 44 L52.5 54 L63 55 L55 62 L57.5 72 L48 66.5 L38.5 72 L41 62 L33 55 L43.5 54Z"
+          fill={url.star}
+        />
+        <rect x={84} y={46} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
+        <rect x={84} y={56} width={9} height={4} rx={2} fill="#FFFFFF" opacity={0.55} />
+        <rect x={84} y={66} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
+        <Gloss d="M25 37 H96 Q101 37 101 41 H22 Q22 37 25 37Z" opacity={0.4} />
+      </g>
+    </>
+  );
+}
+
+function Shield() {
+  const { ids, url } = useGradientIds(['shield', 'inner'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.shield}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#6EF0DA'],
+            [0.55, '#22BFA6'],
+            [1, '#0E8C7A'],
+          ]}
+        />
+        <Linear
+          id={ids.inner}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#A7F7E8'],
+            [1, '#2DD4BF'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={106} rx={30} ry={5} />
+      <path d="M60 14 L96 28 V56 C96 80 80 94 60 104 C40 94 24 80 24 56 V28Z" fill={url.shield} />
+      <path
+        d="M60 24 L86 34 V56 C86 74 75 85 60 93 C45 85 34 74 34 56 V34Z"
+        fill={url.inner}
+        opacity={0.45}
+      />
+      <path
+        d="M44 58 L56 70 L78 46"
+        stroke="#FFFFFF"
+        strokeWidth={9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <Gloss d="M30 32 L58 20 L58 26 L34 36 V56 Q34 66 38 74 Q30 66 30 56Z" opacity={0.4} />
+    </>
+  );
+}
+
+function Sparkles() {
+  const { ids, url } = useGradientIds(['big', 'small'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.big}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFF0A0'],
+            [0.5, '#FFCB3D'],
+            [1, '#FF9F1A'],
+          ]}
+        />
+        <Linear
+          id={ids.small}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFB3D1'],
+            [1, '#B07CFF'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={104} rx={28} ry={5} />
+      <path
+        d="M58 16 C61 44 68 52 96 56 C68 60 61 68 58 98 C55 68 48 60 20 56 C48 52 55 44 58 16Z"
+        fill={url.big}
+      />
+      <Gloss d="M58 24 C57 44 52 50 34 54 C50 50 55 44 58 24Z" opacity={0.6} />
+      <path
+        d="M92 18 C93 28 96 31 104 32 C96 33 93 36 92 46 C91 36 88 33 80 32 C88 31 91 28 92 18Z"
+        fill={url.small}
+      />
+      <path
+        d="M30 76 C31 84 33 86 40 87 C33 88 31 90 30 98 C29 90 27 88 20 87 C27 86 29 84 30 76Z"
+        fill={url.small}
+      />
+    </>
+  );
+}
+
+function Camera() {
+  const { ids, url } = useGradientIds(['body', 'lens', 'top'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.body}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FF9EC0'],
+            [0.6, '#F06292'],
+            [1, '#C2416E'],
+          ]}
+        />
+        <Radial
+          id={ids.lens}
+          cx={0.4}
+          cy={0.35}
+          r={0.7}
+          stops={[
+            [0, '#D6FAFF'],
+            [0.35, '#7FD8F7'],
+            [0.75, '#2A8FD0'],
+            [1, '#164F8F'],
+          ]}
+        />
+        <Linear
+          id={ids.top}
+          stops={[
+            [0, '#FFC1D6'],
+            [1, '#F48FB1'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={100} rx={42} ry={6} />
+      <rect x={40} y={28} width={30} height={12} rx={5} fill={url.top} />
+      <rect x={16} y={36} width={88} height={58} rx={16} fill={url.body} />
+      <rect x={80} y={42} width={14} height={8} rx={3} fill="#FFF3B0" />
+      <circle cx={58} cy={66} r={22} fill="#FFFFFF" />
+      <circle cx={58} cy={66} r={17} fill={url.lens} />
+      <path
+        d="M48 60 A11 11 0 0 1 58 53"
+        stroke="#FFFFFF"
+        strokeWidth={3.2}
+        strokeLinecap="round"
+        fill="none"
+        opacity={0.85}
+      />
+      <Gloss d="M22 42 Q22 38 28 38 H96 Q60 41 26 52Z" opacity={0.35} />
+    </>
+  );
+}
+
+function Folder() {
+  const { ids, url } = useGradientIds(['back', 'front', 'paper'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.back}
+          stops={[
+            [0, '#5AA2FF'],
+            [1, '#2F6FE8'],
+          ]}
+        />
+        <Linear
+          id={ids.front}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#8CC4FF'],
+            [0.6, '#4C8EF5'],
+            [1, '#2F6FE8'],
+          ]}
+        />
+        <Linear
+          id={ids.paper}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#E3EAF4'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={100} rx={42} ry={6} />
+      <path d="M16 34 Q16 28 22 28 H46 L54 36 H98 Q104 36 104 42 V90 H16Z" fill={url.back} />
+      <rect
+        x={28}
+        y={30}
+        width={56}
+        height={44}
+        rx={5}
+        fill={url.paper}
+        transform="rotate(-6 56 52)"
+      />
+      <rect x={36} y={34} width={52} height={42} rx={5} fill={url.paper} />
+      <path
+        d="M44 46 H78 M44 54 H72 M44 62 H76"
+        stroke="#B6C3D6"
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 52 Q12 46 18 46 H102 Q108 46 107 52 L102 88 Q101 94 95 94 H25 Q19 94 18 88Z"
+        fill={url.front}
+      />
+      <Gloss d="M18 50 H100 Q60 54 20 64Z" opacity={0.35} />
+      <rect x={52} y={60} width={16} height={6} rx={3} fill="#FFFFFF" opacity={0.7} />
+    </>
+  );
+}
+
+function People() {
+  const { ids, url } = useGradientIds(['a', 'b', 'skin'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.a}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#7FB2FF'],
+            [1, '#2F6FE8'],
+          ]}
+        />
+        <Linear
+          id={ids.b}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFC36B'],
+            [1, '#FF861C'],
+          ]}
+        />
+        <Linear
+          id={ids.skin}
+          stops={[
+            [0, '#FFE0C7'],
+            [1, '#F5B98F'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={102} rx={44} ry={6} />
+      <path d="M58 98 Q58 66 80 66 Q102 66 102 98Z" fill={url.a} />
+      <circle cx={80} cy={48} r={15} fill={url.skin} />
+      <path d="M65 44 Q66 30 80 30 Q95 30 95 44 Q88 37 80 38 Q71 38 65 44Z" fill="#5B3A2E" />
+      <path d="M18 98 Q18 62 44 62 Q70 62 70 98Z" fill={url.b} />
+      <circle cx={44} cy={42} r={17} fill={url.skin} />
+      <path d="M27 40 Q28 22 44 22 Q61 22 61 40 Q50 30 38 34 Q31 36 27 40Z" fill="#2E2A4F" />
+      <Gloss d="M24 70 Q30 64 40 64 Q30 70 26 84Z" opacity={0.4} />
+    </>
+  );
+}
+
+const artComponents: Record<ArtKind, () => React.JSX.Element> = {
+  meal: Meal,
+  bus: Bus,
+  train: Train,
+  ferry: Ferry,
+  sailboat: Sailboat,
+  plane: Plane,
+  car: Car,
+  binoculars: Binoculars,
+  pin: Pin,
+  ticket: TicketArt,
+  shield: Shield,
+  sparkles: Sparkles,
+  camera: Camera,
+  folder: Folder,
+  people: People,
+};

@@ -1,4 +1,4 @@
-import { getTheme, PRODUCT_NAME } from '@trip-organizer/shared';
+import { getTheme, gradientStops, PRODUCT_NAME } from '@trip-organizer/shared';
 import type { MailMessage } from './mailer';
 
 /**
@@ -195,6 +195,10 @@ export function renderEmail(input: EmailInput): MailMessage {
   const params: Params = { product: PRODUCT_NAME, ...input.params };
   const theme = getTheme(input.themeId).light;
   const c = theme.colors;
+  // Mail clients without gradients show the first stop, which on-hero and on-cta are tested against.
+  const heroSolid = gradientStops(theme.gradients.hero)[0] ?? c.background;
+  const ctaStops = gradientStops(theme.gradients.cta);
+  const ctaSolid = ctaStops[Math.floor(ctaStops.length / 2)] ?? c.primary;
   const esc = (key: string) => escapeHtml(fill(s[key] ?? '', params));
   const notes = [s.note ? esc('note') : null, input.withPin && s.pin ? esc('pin') : null].filter(
     Boolean,
@@ -206,14 +210,14 @@ export function renderEmail(input: EmailInput): MailMessage {
 <body style="margin:0;padding:0;background:${c.background};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${c.text}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.background};padding:24px 12px">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-radius:16px;overflow:hidden;background:${c.surface};border:1px solid ${c.border}">
-<tr><td style="background:${c.primary};background-image:${theme.gradients.hero};color:${c['on-hero']};padding:28px 28px 24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-radius:24px;overflow:hidden;background:${c['surface-raised']};border:1px solid ${c.border}">
+<tr><td style="background:${heroSolid};background-image:${theme.gradients.hero};color:${c['on-hero']};padding:28px 28px 24px">
 <p style="margin:0 0 8px;font-size:14px;opacity:.9">${escapeHtml(params.trip ?? PRODUCT_NAME)}</p>
 <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:700">${esc('heading')}</h1>
 </td></tr>
 <tr><td style="padding:24px 28px">
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc('body')}</p>
-<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${c.primary};color:${c['on-primary']};text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">${esc('button')}</a>
+<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${ctaSolid};background-image:${theme.gradients.cta};color:${c['on-cta']};text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">${esc('button')}</a>
 ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${c['text-muted']}">${n}</p>`).join('\n')}
 </td></tr>
 </table>

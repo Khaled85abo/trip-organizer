@@ -11,7 +11,26 @@
   border-radius: var(--radius-card);
   box-shadow: var(--card-shadow);
   backdrop-filter: var(--card-backdrop);
-  border: var(--card-border-width) solid var(--color-border);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border-width) solid var(--card-border-color, var(--color-border));
+}
+
+/* Frosted chrome: the tab bar, header pills and floating buttons. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid color-mix(in srgb, var(--color-surface-raised) 75%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+/* The main action: the theme's glossy call-to-action gradient. */
+@utility bg-cta {
+  background-image: var(--gradient-cta);
+  box-shadow:
+    inset 0 1px 0 #ffffff8c,
+    inset 0 -2px 0 #00000014,
+    0 10px 22px -10px color-mix(in srgb, var(--color-accent) 75%, transparent);
 }
 
 @utility bg-hero {
@@ -42,6 +61,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -49,6 +70,117 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
+
+/*
+ * The theme's sky, fixed behind the content (design/: a soft sky fading into
+ * a warm horizon). The ambient effect draws above it.
+ */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background-color: var(--color-background);
+  background-image: var(--texture-image), var(--gradient-ambient);
+}
+
+/* Header scenery dims to dusk in dark mode. */
+[data-theme][data-mode='dark'] .scenery {
+  filter: brightness(0.5) saturate(0.85) hue-rotate(-8deg);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme][data-mode='auto'] .scenery {
+    filter: brightness(0.5) saturate(0.85) hue-rotate(-8deg);
+  }
+}
+[data-theme='winter-aurora'][data-mode='dark'] .scenery {
+  filter: brightness(0.62) saturate(1.05);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='winter-aurora'][data-mode='auto'] .scenery {
+    filter: brightness(0.62) saturate(1.05);
+  }
+}
+
+/*
+ * Illustration bubbles (components/art/Bubble.tsx): a glossy orb in a soft
+ * tone with a frosted rim. Tones are fixed per module, like the art itself.
+ */
+.bubble {
+  --tone-1: #eef6ff;
+  --tone-2: #a9d1f7;
+  --tone-glow: #4a8fe0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 26%, #ffffffd9 0 10%, #ffffff00 38%),
+    radial-gradient(circle at 50% 38%, var(--tone-1) 0%, var(--tone-2) 100%);
+  box-shadow:
+    0 0 0 0.3rem color-mix(in srgb, var(--color-surface-raised) 88%, transparent),
+    0 0 0 calc(0.3rem + 1px) color-mix(in srgb, var(--tone-2) 40%, transparent),
+    0 1.1rem 2.2rem -0.8rem color-mix(in srgb, var(--tone-glow) 55%, transparent),
+    inset 0 -0.5rem 1.1rem color-mix(in srgb, var(--tone-glow) 28%, transparent),
+    inset 0 0.35rem 0.7rem #ffffffa6;
+  transition:
+    box-shadow 300ms ease,
+    filter 300ms ease;
+}
+.bubble > svg {
+  width: 76%;
+  height: 76%;
+}
+.bubble[data-tone='sky'] {
+  --tone-1: #eef6ff;
+  --tone-2: #a3cdf6;
+  --tone-glow: #4a8fe0;
+}
+.bubble[data-tone='lavender'] {
+  --tone-1: #f3f2ff;
+  --tone-2: #b8bdf6;
+  --tone-glow: #6b6fe0;
+}
+.bubble[data-tone='sunset'] {
+  --tone-1: #ffe9b8;
+  --tone-2: #ffa848;
+  --tone-glow: #ff7a1a;
+}
+.bubble[data-tone='mint'] {
+  --tone-1: #eafbf4;
+  --tone-2: #9be3c8;
+  --tone-glow: #1faf8a;
+}
+.bubble[data-tone='rose'] {
+  --tone-1: #fff0f5;
+  --tone-2: #f7b6ca;
+  --tone-glow: #e0507a;
+}
+.bubble[data-tone='sand'] {
+  --tone-1: #fff8e2;
+  --tone-2: #f5d48a;
+  --tone-glow: #e0a21a;
+}
+.bubble[data-tone='violet'] {
+  --tone-1: #f4eeff;
+  --tone-2: #c8b4fa;
+  --tone-glow: #7a55e8;
+}
+/* Now or next: the warm glow of design/'s "Active" point. */
+.bubble[data-active] {
+  box-shadow:
+    0 0 0 0.35rem color-mix(in srgb, var(--color-surface-raised) 92%, transparent),
+    0 0 0 0.85rem color-mix(in srgb, #ffb547 30%, transparent),
+    0 0 2.6rem 0.6rem color-mix(in srgb, #ff9a30 40%, transparent),
+    0 1.4rem 2.4rem -0.8rem color-mix(in srgb, var(--tone-glow) 60%, transparent),
+    inset 0 -0.6rem 1.2rem color-mix(in srgb, var(--tone-glow) 30%, transparent),
+    inset 0 0.4rem 0.8rem #ffffffb3;
+}
+.bubble[data-muted] {
+  filter: saturate(0.35);
+  opacity: 0.8;
 }
 
 /* Loading shimmer in the theme's own colours. */
@@ -122,124 +254,56 @@
 }
 
 /*
- * Journey view (docs/05-design-system.md#journey-view). The path and focus
- * line take the theme's colours; Archipelago draws a rope with buoys, Winter
- * Aurora a constellation with stars. Distance effects use scroll-driven
- * animations where supported and are off under reduced motion.
+ * Journey view (docs/05-design-system.md#journey-view), in the style of
+ * design/: a soft line down the middle, illustrated bubbles on it, and the
+ * point in focus lifted to one side with its card beside it.
  */
 .journey-path {
-  background: var(--color-path);
-  border-radius: 9999px;
-  opacity: 0.5;
-}
-
-.journey-focus-line {
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--color-accent) 20%,
-    var(--color-accent) 80%,
-    transparent
-  );
-  opacity: 0.55;
-}
-
-[data-theme='archipelago'] .journey-path {
-  background: repeating-linear-gradient(to bottom, var(--color-path) 0 7px, transparent 7px 12px);
-  opacity: 0.7;
-}
-
-[data-theme='archipelago'] .journey-node[data-focused] {
-  background: linear-gradient(
-    to bottom,
-    var(--color-accent) 0 55%,
-    var(--color-surface-raised) 55%
-  );
-  color: var(--color-text);
-  animation: buoy-bob 2.8s ease-in-out infinite;
-}
-
-[data-theme='archipelago'] .journey-focus-line {
-  height: 3px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--color-primary) 15%,
-    var(--color-primary) 85%,
-    transparent
-  );
-  opacity: 0.35;
-}
-
-[data-theme='winter-aurora'] .journey-path {
   background: linear-gradient(
     to bottom,
     transparent,
-    var(--color-path) 8%,
-    var(--color-path) 92%,
+    color-mix(in srgb, var(--color-path) 55%, transparent) 6%,
+    color-mix(in srgb, var(--color-path) 55%, transparent) 94%,
     transparent
   );
-  box-shadow: 0 0 10px var(--color-path);
-  width: 2px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-path) 35%, transparent);
 }
 
-[data-theme='winter-aurora'] .journey-node[data-focused] {
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent),
-    0 0 22px var(--color-accent);
-  animation: star-flare 3.2s ease-in-out infinite;
-}
-
-[data-theme='winter-aurora'] .journey-focus-line {
-  height: 18px;
-  margin-top: -8px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--color-accent) 35%, transparent) 25%,
-    color-mix(in srgb, var(--color-primary) 30%, transparent) 75%,
-    transparent
-  );
-  filter: blur(6px);
-  opacity: 0.8;
-}
-
-@keyframes buoy-bob {
-  50% {
-    translate: 0 -3px;
-    rotate: -4deg;
-  }
-}
-
-@keyframes star-flare {
-  50% {
-    scale: 1.08;
-  }
-}
-
+/* Points away from the focus recede: smaller and fainter with distance. */
 @keyframes journey-depth {
   0% {
-    opacity: 0.55;
-    scale: 0.85;
+    opacity: 0.6;
+    scale: 0.88;
   }
-  60% {
+  35%,
+  65% {
     opacity: 1;
     scale: 1;
   }
   100% {
-    opacity: 0.55;
-    scale: 0.85;
+    opacity: 0.6;
+    scale: 0.88;
   }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='reduce']) .journey-row {
+    :root:not([data-motion='reduce']) .journey-depth {
       animation: journey-depth linear both;
       animation-timeline: view();
     }
   }
+}
+
+/* The point in focus breathes gently. */
+@keyframes bubble-breathe {
+  50% {
+    scale: 1.03;
+  }
+}
+
+:root:not([data-motion='reduce']) .bubble[data-active] {
+  animation: bubble-breathe 3.6s ease-in-out infinite;
 }
 
 /* Printable pages: only the content, in black on white. */

@@ -5,17 +5,22 @@ import { cx } from '@/lib/cx';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'lg';
 
+/**
+ * design/: the main action is a glossy orange pill ("Save changes"), the
+ * alternative a frosted pill with a hairline ("Reset").
+ */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-primary/90 shadow-card',
-  secondary: 'bg-primary-soft text-on-primary-soft hover:bg-primary-soft/80',
-  ghost: 'text-text hover:bg-text/8',
-  danger: 'bg-danger text-on-danger hover:bg-danger/90',
+  primary: 'bg-cta text-on-cta font-bold hover:brightness-105',
+  secondary:
+    'bg-surface-raised/80 text-primary font-semibold ring-1 ring-inset ring-border-strong/45 backdrop-blur-md hover:bg-surface-raised',
+  ghost: 'text-text font-medium hover:bg-text/8',
+  danger: 'bg-danger text-on-danger font-semibold hover:bg-danger/90',
 };
 
 const sizes: Record<ButtonSize, string> = {
   // Both sizes keep the 44 × 44 px minimum touch target.
-  md: 'min-h-11 px-4 text-sm',
-  lg: 'min-h-13 px-6 text-base',
+  md: 'min-h-11 px-5 text-sm',
+  lg: 'min-h-14 px-7 text-base',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -38,8 +43,8 @@ export function Button({
     <Component
       {...(asChild ? {} : { type: type ?? 'button' })}
       className={cx(
-        'inline-flex select-none items-center justify-center gap-2 rounded-control font-medium',
-        'transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.97]',
+        'inline-flex select-none items-center justify-center gap-2 rounded-pill',
+        'transition-[background-color,transform,box-shadow,filter] duration-150 active:scale-[0.97]',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],

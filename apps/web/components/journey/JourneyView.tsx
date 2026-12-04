@@ -1,7 +1,18 @@
 'use client';
 
+import * as Popover from '@radix-ui/react-popover';
 import { AnimatePresence, motion } from 'motion/react';
-import { Ban, BellDot, Check, Clock, LocateFixed, Sparkles } from 'lucide-react';
+import {
+  Ban,
+  BellDot,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  LocateFixed,
+  Sparkles,
+} from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import {
   useCallback,
@@ -13,39 +24,35 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { pickText } from '@trip-organizer/shared';
-import { ActionPanel } from '@/components/actions/ActionPanel';
-import {
-  ActivityTime,
-  Countdown,
-  Directions,
-  LiveStatusChip,
-  YourPart,
-} from '@/components/activity/ActivityParts';
+import { ActionPanel, useActionTitle } from '@/components/actions/ActionPanel';
+import { FactLines, useActivityFacts } from '@/components/activity/ActivityFacts';
+import { LiveStatusChip } from '@/components/activity/ActivityParts';
 import { ModuleIcon } from '@/components/activity/ModuleIcon';
+import { Bubble } from '@/components/art/Bubble';
+import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
+import { usePortalContainer } from '@/lib/theme/usePortalContainer';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 
-/** Where the focus line sits, as a share of the view's height (docs/05-design-system.md#journey-view). */
-const LINE = 0.4;
 const IDLE_MS = 5_000;
-/** Points snap their top edge to the line's height; the line itself crosses the row's middle (h-24 / 2). */
-const ROW_HALF_PX = 48;
 
 export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: string }) {
   const t = useTranslations('journey');
   const { data, isPending, error } = useTimeline(tripId);
-  if (isPending) return <Skeleton className="h-[60dvh]" />;
+  if (isPending) return <Skeleton className="h-[60dvh] rounded-card" />;
   if (error || !data) return <EmptyState title={t('loadError')} />;
   if (!data.activities.length) {
     return (
       <EmptyState
+        illustration={<ModuleArt kind="binoculars" />}
         title={t('emptyTitle')}
         body={data.me.isOrganizer ? t('emptyOrganizer') : t('emptyMember')}
       >
@@ -67,6 +74,13 @@ function stateLabel(point: Point, t: ReturnType<typeof useTranslations<'journey'
   return '';
 }
 
+/**
+ * The member's trip as a path (docs/05-design-system.md#journey-view), drawn
+ * after design/: a soft line down the middle with an illustrated bubble per
+ * point; the point in focus moves aside, grows and glows, with its card next
+ * to it. Future points are above, past points below. The DOM is an ordered
+ * list in time order; Arrow Up/Down move between points.
+ */
 function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: string }) {
   const t = useTranslations('journey');
   const locale = useLocale();
@@ -82,6 +96,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const [focusedId, setFocusedId] = useState<string>(
     points.find((p) => p.activity.id === requested)?.activity.id ?? points[startIndex]!.activity.id,
   );
+  const frame = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -89,14 +104,29 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
-  /** Brings a point's top edge onto the focus line, inside the journey only (never the page). */
+  // The path fills the screen down to its bottom edge, under the tab bar.
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.height = `${Math.max(440, window.innerHeight - top)}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  /** Centres a point in the view, inside the journey only (never the page). */
   const scrollToPoint = useCallback(
     (id: string, smooth: boolean) => {
       const box = scroller.current;
       const el = items.current.get(id);
       if (!box || !el) return;
       const delta =
-        el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight * LINE;
+        el.getBoundingClientRect().top -
+        box.getBoundingClientRect().top -
+        (box.clientHeight - el.offsetHeight) / 2;
       box.scrollTo({
         top: box.scrollTop + delta,
         behavior: smooth && !reduced ? 'smooth' : 'auto',
@@ -110,10 +140,11 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
   }, []);
 
-  // The point crossing the focus line takes focus. A thin band at the line is the observer's root.
+  // The point crossing the middle of the view takes focus: a 2 px band is the observer's root.
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
+    const half = Math.round(box.clientHeight / 2);
     const observer = new IntersectionObserver(
       (entries) => {
         const hit = entries.find((e) => e.isIntersecting);
@@ -122,12 +153,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
         clearTimeout(settle.current);
         settle.current = setTimeout(() => setFocusedId(id), reduced ? 0 : 90);
       },
-      {
-        root: box,
-        // A 2 px band where the focus line crosses the rows.
-        rootMargin: `-${Math.round(box.clientHeight * LINE + ROW_HALF_PX)}px 0px -${Math.max(0, Math.round(box.clientHeight * (1 - LINE) - ROW_HALF_PX - 2))}px 0px`,
-        threshold: 0,
-      },
+      { root: box, rootMargin: `-${half - 1}px 0px -${half - 1}px 0px`, threshold: 0 },
     );
     for (const el of items.current.values()) observer.observe(el);
     return () => observer.disconnect();
@@ -153,17 +179,30 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     lastInteraction.current = Date.now();
   }, []);
 
+  const focusPoint = (id: string) => {
+    interact();
+    setFocusedId(id);
+    scrollToPoint(id, true);
+  };
+
   // Day markers go before each day's first point (below it, since the path climbs upward).
-  const dayStarts = useMemo(() => {
-    const starts = new Map<string, number>();
-    let last = '';
+  const days = useMemo(() => {
+    const out: { day: string; first: string; n: number; count: number }[] = [];
     for (const point of points) {
-      if (point.day === last) continue;
-      last = point.day;
-      starts.set(point.activity.id, starts.size + 1);
+      const last = out.at(-1);
+      if (last?.day === point.day) last.count++;
+      else out.push({ day: point.day, first: point.activity.id, n: out.length + 1, count: 1 });
     }
-    return starts;
+    return out;
   }, [points]);
+  const dayStarts = new Map(days.map((d) => [d.first, d]));
+  const dayLabel = (day: string, style: 'short' | 'long') =>
+    format.dateTime(new Date(`${day}T12:00:00Z`), {
+      weekday: style === 'long' ? 'long' : 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
 
   const onKey = (event: KeyboardEvent, index: number) => {
     const target =
@@ -173,8 +212,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     const point = points[target];
     if (!point) return;
     buttons.current.get(point.activity.id)?.focus({ preventScroll: true });
-    setFocusedId(point.activity.id);
-    scrollToPoint(point.activity.id, true);
+    focusPoint(point.activity.id);
   };
 
   const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
@@ -185,16 +223,13 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="-mb-36 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {openCount ? (
           <Button
-            variant="primary"
             onClick={() => {
-              if (firstOpen) {
-                setFocusedId(firstOpen.activity.id);
-                scrollToPoint(firstOpen.activity.id, true);
-              } else router.push(`/trips/${timeline.trip.id}/todo`);
+              if (firstOpen) focusPoint(firstOpen.activity.id);
+              else router.push(`/trips/${timeline.trip.id}/todo`);
             }}
           >
             <BellDot aria-hidden className="size-4" />
@@ -202,69 +237,152 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
           </Button>
         ) : null}
         {changes.length ? (
-          <Button variant="secondary" onClick={() => setWhatsNewOpen(true)}>
-            <Sparkles aria-hidden className="size-4" />
-            {t('whatsNew', { count: changes.length })}
-          </Button>
-        ) : null}
-        {awayFromNow ? (
           <Button
-            variant="ghost"
-            className="ms-auto"
-            onClick={() => scrollToPoint(autoTarget, true)}
+            variant="secondary"
+            onClick={() => setWhatsNewOpen(true)}
+            aria-label={t('whatsNew', { count: changes.length })}
           >
-            <LocateFixed aria-hidden className="size-4" />
-            {t('jumpToNow')}
+            <Sparkles aria-hidden className="size-4" />
+            {t('whatsNewShort', { count: changes.length })}
           </Button>
         ) : null}
+        <div className="ms-auto flex items-center gap-2">
+          {awayFromNow ? (
+            <IconButton
+              floating
+              label={t('jumpToNow')}
+              icon={<LocateFixed className="size-5" />}
+              onClick={() => focusPoint(autoTarget)}
+            />
+          ) : null}
+          {focused ? (
+            <DayPicker
+              days={days}
+              current={focused.day}
+              label={(d) => dayLabel(d, 'short')}
+              longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
+              onPick={focusPoint}
+            />
+          ) : null}
+        </div>
       </div>
 
-      <div className="relative h-[min(74dvh,48rem)] min-h-[28rem] overflow-hidden rounded-card [container-type:size]">
-        <div
-          aria-hidden
-          className="journey-focus-line pointer-events-none absolute inset-x-0 z-0"
-          style={{ top: `calc(${LINE * 100}% + ${ROW_HALF_PX}px)` }}
-        />
-        <div
+      <div
+        ref={frame}
+        className="relative -mx-4 h-[calc(100dvh-15rem)] [container-type:size] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
+      >
+        <motion.div
+          layoutScroll
           ref={scroller}
           onScroll={interact}
           onPointerDown={interact}
-          className="absolute inset-0 z-[1] snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-pt-[40cqh]"
+          className="absolute inset-0 snap-y snap-mandatory overflow-y-auto overscroll-contain [scroll-padding-block:calc(50cqh-7.5rem)] [scrollbar-width:none]"
         >
           <ol
             aria-label={t('label')}
-            className="relative flex flex-col-reverse pb-[calc(60cqh-6rem)] pt-[40cqh]"
+            className="relative mx-auto flex max-w-2xl flex-col-reverse py-[calc(50cqh-7.5rem)]"
           >
             <span
               aria-hidden
-              className="journey-path absolute inset-y-0 start-[6rem] w-1 -translate-x-1/2 rtl:translate-x-1/2"
+              className="journey-path absolute inset-y-0 start-1/2 w-[3px] -translate-x-1/2 rounded-pill rtl:translate-x-1/2"
             />
             {points.flatMap((point, index) => {
               const nodes = [];
-              const dayNumber = dayStarts.get(point.activity.id);
-              if (dayNumber) {
+              const day = dayStarts.get(point.activity.id);
+              if (day && days.length > 1) {
                 nodes.push(
                   <li
                     key={`day-${point.day}`}
-                    className="snap-align-none relative flex h-10 items-center ps-[7.5rem]"
+                    className="relative flex h-14 items-center justify-center"
                   >
-                    <h2 className="rounded-pill bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-text-muted shadow-card">
-                      {t('dayMarker', {
-                        day: format.dateTime(new Date(`${point.day}T12:00:00Z`), {
-                          weekday: 'long',
-                          day: 'numeric',
-                          month: 'short',
-                          timeZone: 'UTC',
-                        }),
-                        n: dayNumber,
-                      })}
+                    <h2 className="glass rounded-pill px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">
+                      {t('dayMarker', { day: dayLabel(point.day, 'long'), n: day.n })}
                     </h2>
                   </li>,
                 );
               }
               const isFocused = point.activity.id === focusedId;
               const title = pickText(point.activity.title, locale);
-              const state = stateLabel(point, t);
+              const time = point.activity.allDay
+                ? t('allDayShort')
+                : format.dateTime(new Date(point.activity.startAt), {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone: tz,
+                  });
+              const muted = point.phase === 'past' || point.badge === 'cancelled';
+              const button = (
+                <button
+                  type="button"
+                  ref={(el) => {
+                    if (el) buttons.current.set(point.activity.id, el);
+                    else buttons.current.delete(point.activity.id);
+                  }}
+                  aria-current={isFocused ? 'step' : undefined}
+                  aria-label={[
+                    title,
+                    point.activity.allDay
+                      ? t('allDay')
+                      : format.dateTime(new Date(point.activity.startAt), {
+                          weekday: 'long',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                          timeZone: tz,
+                        }),
+                    state(point),
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                  onFocus={() => {
+                    if (!isFocused) focusPoint(point.activity.id);
+                  }}
+                  onKeyDown={(e) => onKey(e, index)}
+                  onClick={() => {
+                    if (isFocused)
+                      router.push(`/trips/${timeline.trip.id}/activity/${point.activity.id}`);
+                    else focusPoint(point.activity.id);
+                  }}
+                  className="group flex flex-col items-center gap-2 rounded-[2rem] outline-offset-4"
+                >
+                  <motion.span layout layoutId={`bubble-${point.activity.id}`} className="relative">
+                    <Bubble
+                      tone={moduleTone(point.activity.type, point.activity.config)}
+                      active={isFocused && !muted}
+                      muted={muted && !isFocused}
+                      className={cx(
+                        'transition-[width,height] duration-300',
+                        isFocused ? 'size-32 sm:size-40' : 'size-20 sm:size-24',
+                      )}
+                    >
+                      <ModuleArt type={point.activity.type} config={point.activity.config} />
+                    </Bubble>
+                    <PointBadge point={point} large={isFocused} />
+                  </motion.span>
+                  {isFocused ? (
+                    <PhasePill point={point} />
+                  ) : (
+                    <span
+                      className={cx(
+                        'glass flex max-w-[min(18rem,80vw)] items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm',
+                        point.changed && 'ring-2 ring-accent/70',
+                      )}
+                    >
+                      <span className="shrink-0 tabular-nums text-text-muted">{time}</span>
+                      <span aria-hidden className="text-text-muted">
+                        ·
+                      </span>
+                      <span
+                        className={cx(
+                          'truncate font-bold text-text',
+                          point.activity.status === 'cancelled' && 'line-through decoration-2',
+                        )}
+                      >
+                        {title}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              );
               nodes.push(
                 <li
                   key={point.activity.id}
@@ -274,116 +392,36 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                   }}
                   data-id={point.activity.id}
                   data-phase={point.phase}
-                  className={cx('relative h-24 snap-start', isFocused && 'z-20')}
+                  className={cx('relative h-[15rem] snap-start', isFocused && 'z-20')}
                 >
-                  <div className="journey-row grid h-24 grid-cols-[4.5rem_3rem_1fr] items-center gap-0 pe-2">
-                    <span
-                      className={cx(
-                        'text-end text-sm tabular-nums',
-                        isFocused ? 'font-bold text-text' : 'text-text-muted',
-                      )}
-                    >
-                      {point.activity.allDay
-                        ? t('allDayShort')
-                        : format.dateTime(new Date(point.activity.startAt), {
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            timeZone: tz,
-                          })}
-                    </span>
-                    <span className="flex justify-center">
-                      <span
-                        data-focused={isFocused || undefined}
-                        data-phase={point.phase}
-                        className={cx(
-                          'journey-node grid place-items-center rounded-pill transition-[width,height,background-color] duration-300',
-                          isFocused
-                            ? 'size-11 bg-accent text-on-accent shadow-raised'
-                            : 'size-8 bg-surface-raised text-primary shadow-card',
-                          point.phase === 'past' && !isFocused && 'opacity-70',
-                        )}
-                      >
-                        <ModuleIcon
-                          type={point.activity.type}
-                          config={point.activity.config}
-                          className={isFocused ? 'size-5' : 'size-4'}
-                        />
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      ref={(el) => {
-                        if (el) buttons.current.set(point.activity.id, el);
-                        else buttons.current.delete(point.activity.id);
-                      }}
-                      aria-current={isFocused ? 'step' : undefined}
-                      aria-label={[
-                        title,
-                        point.activity.allDay
-                          ? t('allDay')
-                          : format.dateTime(new Date(point.activity.startAt), {
-                              weekday: 'long',
-                              hour: 'numeric',
-                              minute: '2-digit',
-                              timeZone: tz,
-                            }),
-                        state,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')}
-                      onFocus={() => {
-                        if (!isFocused) {
-                          setFocusedId(point.activity.id);
-                          scrollToPoint(point.activity.id, true);
-                        }
-                      }}
-                      onKeyDown={(e) => onKey(e, index)}
-                      onClick={() => {
-                        interact();
-                        if (isFocused)
-                          router.push(`/trips/${timeline.trip.id}/activity/${point.activity.id}`);
-                        else {
-                          setFocusedId(point.activity.id);
-                          scrollToPoint(point.activity.id, true);
-                        }
-                      }}
-                      className={cx(
-                        'flex min-h-11 min-w-0 items-center gap-2 rounded-control px-2 py-1 text-start',
-                        isFocused && 'bg-background/85 shadow-card',
-                        point.changed && 'ring-2 ring-accent/70',
-                        point.activity.status === 'cancelled' && 'line-through decoration-2',
-                      )}
-                    >
-                      <span
-                        className={cx(
-                          'min-w-0 flex-1 truncate',
-                          isFocused ? 'font-display text-xl text-text' : 'font-medium text-text',
-                        )}
-                      >
-                        {title}
-                      </span>
-                      <PointBadge point={point} />
-                    </button>
-                  </div>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {isFocused && focused ? (
-                      <motion.div
-                        key={point.activity.id}
-                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                        className="absolute inset-x-0 top-full ps-[4.5rem] pe-1"
-                      >
-                        <FocusCard point={focused} timeline={timeline} />
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                  {isFocused && focused ? (
+                    <div className="absolute inset-0 flex items-center gap-3 px-3 sm:gap-5 sm:px-4">
+                      <div className="flex w-[38%] shrink-0 justify-center sm:w-[40%]">
+                        {button}
+                      </div>
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                          key={point.activity.id}
+                          initial={{ opacity: 0, x: 16, scale: 0.97 }}
+                          animate={{ opacity: 1, x: 0, scale: 1 }}
+                          exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                          className="min-w-0 flex-1"
+                        >
+                          <FocusCard point={focused} timeline={timeline} />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                  ) : (
+                    <div className="journey-depth absolute inset-0 grid place-items-center">
+                      {button}
+                    </div>
+                  )}
                 </li>,
               );
               return nodes;
             })}
           </ol>
-        </div>
+        </motion.div>
       </div>
 
       <Dialog
@@ -403,11 +441,8 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
       >
         <ul className="flex flex-col gap-3">
           {changes.map((c) => (
-            <li
-              key={c.id}
-              className="flex flex-col gap-0.5 rounded-control bg-surface-sunken px-3 py-2"
-            >
-              <span className="font-medium">
+            <li key={c.id} className="card flex flex-col gap-0.5 px-4 py-3">
+              <span className="font-semibold">
                 {t(
                   `changes.${(['created', 'updated', 'deleted', 'cancelled', 'partner_status'].includes(c.kind) ? c.kind : 'updated') as 'updated'}`,
                   {
@@ -434,68 +469,218 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
       </Dialog>
     </div>
   );
+
+  function state(point: Point) {
+    return stateLabel(point, t);
+  }
 }
 
-function PointBadge({ point }: { point: Point }) {
+/** A small marker on a bubble: something to do, done, closing soon, or cancelled. */
+function PointBadge({ point, large }: { point: Point; large?: boolean }) {
   const t = useTranslations('journey');
+  const position = large ? 'end-1 top-1' : 'end-0 top-0';
   if (point.badge === 'cancelled')
-    return <Ban aria-hidden className="size-4 shrink-0 text-danger" />;
+    return (
+      <span
+        className={cx(
+          'absolute grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card',
+          position,
+        )}
+      >
+        <Ban aria-hidden className="size-4" />
+      </span>
+    );
   if (point.badge === 'done')
-    return <Check aria-hidden className="size-5 shrink-0 text-success" strokeWidth={3} />;
+    return (
+      <span
+        className={cx(
+          'absolute grid size-7 place-items-center rounded-pill bg-success text-on-success shadow-card',
+          position,
+        )}
+      >
+        <Check aria-hidden className="size-4" strokeWidth={3} />
+      </span>
+    );
   if (point.badge === 'deadline')
-    return <Clock aria-hidden className="size-4 shrink-0 text-danger" />;
+    return (
+      <span
+        className={cx(
+          'absolute grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card',
+          position,
+        )}
+      >
+        <Clock aria-hidden className="size-4" />
+      </span>
+    );
   if (point.badge === 'action')
     return (
       <span
         aria-hidden
-        className="relative flex size-3 shrink-0"
+        className={cx('absolute flex size-5', position)}
         title={t('state.action', { count: point.open.length })}
       >
-        <span className="absolute inline-flex size-full animate-ping rounded-pill bg-accent opacity-60" />
-        <span className="relative inline-flex size-3 rounded-pill bg-accent" />
+        <span className="bg-cta absolute inline-flex size-full animate-ping rounded-pill opacity-60" />
+        <span className="bg-cta relative inline-flex size-5 rounded-pill ring-2 ring-surface-raised" />
       </span>
     );
   return null;
 }
 
+/** Under the point in focus: "Now", "Next · in 2 days", "Ended". */
+function PhasePill({ point }: { point: Point }) {
+  const t = useTranslations('journey');
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 30_000 });
+  if (point.activity.status === 'cancelled')
+    return (
+      <span className="rounded-pill bg-danger px-3.5 py-1.5 text-sm font-bold text-on-danger shadow-card">
+        {t('cancelled')}
+      </span>
+    );
+  if (point.phase === 'past')
+    return (
+      <span className="glass rounded-pill px-3.5 py-1.5 text-sm font-semibold text-text-muted">
+        {t('ended')}
+      </span>
+    );
+  return (
+    <span className="bg-cta inline-flex items-center gap-1.5 rounded-pill px-4 py-1.5 text-sm font-extrabold text-on-cta">
+      {point.phase === 'now' ? (
+        <>
+          <Check aria-hidden className="size-4" strokeWidth={3} />
+          {t('nowShort')}
+        </>
+      ) : (
+        format.relativeTime(new Date(point.activity.startAt), now)
+      )}
+    </span>
+  );
+}
+
 /**
- * The focus card (docs/04-features.md#journey-view-p2--p3): the member's own
- * situation first, then anything to do, inline, then the place.
+ * The focus card, after design/: the point's name, then the few facts that
+ * matter to the member (their dish, their allergies, the time, the place),
+ * and what still needs them, answered in a sheet without leaving the path.
  */
 function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
   const t = useTranslations('journey');
-  const tm = useTranslations('modules');
   const locale = useLocale();
+  const facts = useActivityFacts(point, timeline);
+  const actionTitle = useActionTitle();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { activity } = point;
+  const href = `/trips/${timeline.trip.id}/activity/${activity.id}`;
+  const firstOpen = point.open[0];
+  const title = pickText(activity.title, locale);
+
   return (
-    <article className="card flex max-h-[calc(60cqh-6.5rem)] flex-col gap-3 overflow-y-auto overscroll-contain bg-surface-raised p-4 shadow-raised">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="font-medium">
-          <ActivityTime activity={activity} timeZone={timeline.trip.timeZone} />
-        </span>
-        <Countdown activity={activity} />
-      </div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-        {tm(`${activity.type}.name`)}
-      </p>
-      <LiveStatusChip status={activity.liveStatus} />
-      <YourPart point={point} timeline={timeline} />
-      <ActionPanel
-        tripId={timeline.trip.id}
-        point={point}
-        profile={timeline.profile}
-        timeZone={timeline.trip.timeZone}
-      />
-      {activity.description ? (
-        <p className="text-sm leading-relaxed">{pickText(activity.description, locale)}</p>
-      ) : null}
-      <Directions location={activity.location} />
+    <article className="card max-h-[15rem] overflow-hidden bg-surface-raised/92 p-4 shadow-raised sm:p-5">
       <Link
-        href={`/trips/${timeline.trip.id}/activity/${activity.id}`}
-        className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        href={href}
+        className="flex items-start gap-2.5 rounded-control"
+        aria-label={`${title}, ${t('allDetails')}`}
       >
-        {t('allDetails')}
+        <ModuleIcon
+          type={activity.type}
+          config={activity.config}
+          className="mt-0.5 size-6 shrink-0 text-accent"
+        />
+        <h3 className="min-w-0 flex-1 text-lg font-extrabold leading-snug text-text sm:text-xl">
+          {title}
+        </h3>
+        <ChevronRight
+          aria-hidden
+          className="mt-1 size-5 shrink-0 text-text-muted rtl:-scale-x-100"
+        />
       </Link>
+      <div aria-hidden className="my-3 h-px bg-border" />
+      <div className="flex flex-col gap-3">
+        <LiveStatusChip status={activity.liveStatus} />
+        <FactLines facts={facts} max={firstOpen ? 3 : 5} />
+        {firstOpen && activity.status !== 'cancelled' ? (
+          <Button size="md" className="w-full" onClick={() => setSheetOpen(true)}>
+            {actionTitle(firstOpen, activity)}
+          </Button>
+        ) : null}
+        {point.actions.length ? (
+          // Stays mounted after the last answer, so the member sees it land.
+          <Dialog
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            title={title}
+            closeLabel={t('close')}
+            size="lg"
+          >
+            <ActionPanel
+              tripId={timeline.trip.id}
+              point={point}
+              profile={timeline.profile}
+              timeZone={timeline.trip.timeZone}
+            />
+          </Dialog>
+        ) : null}
+      </div>
     </article>
+  );
+}
+
+/** The date pill of design/: shows the day in focus and jumps to another. */
+function DayPicker({
+  days,
+  current,
+  label,
+  longLabel,
+  onPick,
+}: {
+  days: { day: string; first: string; n: number; count: number }[];
+  current: string;
+  label: (day: string) => string;
+  longLabel: (day: string, n: number) => string;
+  onPick: (pointId: string) => void;
+}) {
+  const t = useTranslations('journey');
+  const [open, setOpen] = useState(false);
+  const [triggerRef, container] = usePortalContainer();
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
+        ref={triggerRef}
+        aria-label={t('pickDay', { day: label(current) })}
+        className="glass inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-sm font-semibold text-text"
+      >
+        <CalendarDays aria-hidden className="size-4 text-primary" />
+        {label(current)}
+        <ChevronDown aria-hidden className="size-4 text-text-muted" />
+      </Popover.Trigger>
+      <Popover.Portal container={container}>
+        <Popover.Content
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          className="z-50 flex w-64 flex-col gap-1 rounded-card bg-surface-raised p-2 text-text shadow-raised"
+        >
+          {days.map((d) => (
+            <button
+              key={d.day}
+              type="button"
+              aria-current={d.day === current ? 'date' : undefined}
+              onClick={() => {
+                setOpen(false);
+                onPick(d.first);
+              }}
+              className={cx(
+                'flex min-h-11 items-center justify-between gap-3 rounded-control px-3 text-start text-sm',
+                d.day === current
+                  ? 'bg-primary-soft font-bold text-on-primary-soft'
+                  : 'hover:bg-text/6',
+              )}
+            >
+              <span>{longLabel(d.day, d.n)}</span>
+              <span className="text-xs text-text-muted">{t('pointCount', { count: d.count })}</span>
+            </button>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

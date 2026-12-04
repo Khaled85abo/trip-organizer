@@ -5,56 +5,73 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel } from '@/components/actions/ActionPanel';
+import { Bubble } from '@/components/art/Bubble';
+import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
-import {
-  ActivityTime,
-  Countdown,
-  Directions,
-  LiveStatusChip,
-  ModuleContent,
-  YourPart,
-} from './ActivityParts';
-import { ModuleIcon } from './ModuleIcon';
+import { FactTable, useActivityFacts } from './ActivityFacts';
+import { Countdown, Directions, LiveStatusChip, ModuleContent, YourPart } from './ActivityParts';
 import { PodBoard } from './PodBoard';
 
-/** The full view of one activity: everything in the focus card, and the module's own content. */
+/**
+ * One activity in full, after design/: the illustration and the name, the
+ * facts that matter to the member, their choices, then everything else.
+ */
 export function ActivityScreen({ tripId, activityId }: { tripId: string; activityId: string }) {
   const t = useTranslations('journey');
-  const tm = useTranslations('modules');
-  const locale = useLocale();
   const { data, isPending } = useTimeline(tripId);
   const point = useMemo(
     () => (data ? buildPoints(data).find((p) => p.activity.id === activityId) : undefined),
     [data, activityId],
   );
-  if (isPending) return <Skeleton className="h-96" />;
+  if (isPending) return <Skeleton className="h-96 rounded-card" />;
   if (!data || !point) return <EmptyState title={t('activityMissing')} />;
+  return <ActivityView tripId={tripId} point={point} timeline={data} />;
+}
+
+function ActivityView({
+  tripId,
+  point,
+  timeline,
+}: {
+  tripId: string;
+  point: NonNullable<ReturnType<typeof buildPoints>[number]>;
+  timeline: NonNullable<ReturnType<typeof useTimeline>['data']>;
+}) {
+  const t = useTranslations('journey');
+  const tm = useTranslations('modules');
+  const locale = useLocale();
+  const facts = useActivityFacts(point, timeline);
   const { activity } = point;
+  const muted = point.phase === 'past' || activity.status === 'cancelled';
+  const showDetails = Boolean(
+    activity.description || activity.location || !['gathering', 'meal'].includes(activity.type),
+  );
 
   return (
-    <article className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <article className="mx-auto flex max-w-2xl flex-col gap-6">
+      <div className="flex items-center justify-between gap-2">
         <Link
           href={`/trips/${tripId}?focus=${activity.id}`}
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text"
+          aria-label={t('backToJourney')}
+          title={t('backToJourney')}
+          className="glass inline-flex size-11 items-center justify-center rounded-pill text-text"
         >
-          <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
-          {t('backToJourney')}
+          <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
         </Link>
-        {data.me.isOrganizer ? (
+        {timeline.me.isOrganizer ? (
           <div className="flex gap-2">
-            <Button asChild variant="ghost">
+            <Button asChild variant="secondary">
               <Link href={`/trips/${tripId}/plan`}>
                 <Pencil aria-hidden className="size-4" />
                 {t('editInPlan')}
               </Link>
             </Button>
-            <Button asChild variant="ghost">
+            <Button asChild variant="secondary">
               <Link href={`/trips/${tripId}/report/${activity.id}`}>
                 <FileText aria-hidden className="size-4" />
                 {t('report')}
@@ -63,47 +80,72 @@ export function ActivityScreen({ tripId, activityId }: { tripId: string; activit
           </div>
         ) : null}
       </div>
-      <header className="card flex flex-col gap-3 p-5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-pill bg-accent text-on-accent">
-            <ModuleIcon type={activity.type} config={activity.config} className="size-6" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-              {tm(`${activity.type}.name`)}
-            </p>
-            <h2 className="font-display text-3xl">{pickText(activity.title, locale)}</h2>
+
+      <header className="flex items-center gap-4 sm:gap-6">
+        <Bubble
+          tone={moduleTone(activity.type, activity.config)}
+          active={!muted}
+          muted={muted}
+          className="size-32 sm:size-44"
+        >
+          <ModuleArt type={activity.type} config={activity.config} />
+        </Bubble>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
+            {tm(`${activity.type}.name`)}
+          </p>
+          <h2 className="text-3xl font-extrabold leading-tight text-text sm:text-4xl">
+            {pickText(activity.title, locale)}
+          </h2>
+          <p className="text-base text-text-muted sm:text-lg">{t(`taglines.${activity.type}`)}</p>
+          <div className="mt-1">
+            <Countdown activity={activity} />
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-medium">
-            <ActivityTime activity={activity} timeZone={data.trip.timeZone} withDate />
-          </span>
-          <Countdown activity={activity} />
-        </div>
-        <LiveStatusChip status={activity.liveStatus} />
-        <YourPart point={point} timeline={data} />
       </header>
-      {point.actions.length ? (
-        <section className="card p-5">
-          <ActionPanel
-            tripId={tripId}
-            point={point}
-            profile={data.profile}
-            timeZone={data.trip.timeZone}
-          />
+
+      <LiveStatusChip status={activity.liveStatus} />
+      <FactTable facts={facts} />
+
+      {point.actions.length && activity.status !== 'cancelled' ? (
+        <section aria-labelledby="your-choices" className="flex flex-col gap-3">
+          <div className="px-1">
+            <h3 id="your-choices" className="text-2xl font-extrabold text-text">
+              {t('yourChoices')}
+            </h3>
+            <p className="text-text-muted">{t('yourChoicesHint')}</p>
+          </div>
+          <div className="card p-4 sm:p-5">
+            <ActionPanel
+              tripId={tripId}
+              point={point}
+              profile={timeline.profile}
+              timeZone={timeline.trip.timeZone}
+            />
+          </div>
+        </section>
+      ) : (
+        <YourPart point={point} timeline={timeline} />
+      )}
+
+      {showDetails ? (
+        <section aria-labelledby="details" className="flex flex-col gap-3">
+          <h3 id="details" className="px-1 text-2xl font-extrabold text-text">
+            {t('details')}
+          </h3>
+          <div className="card flex flex-col gap-4 p-4 sm:p-5">
+            {activity.description ? (
+              <p className="leading-relaxed">{pickText(activity.description, locale)}</p>
+            ) : null}
+            <ModuleContent activity={activity} />
+            <Directions location={activity.location} />
+          </div>
         </section>
       ) : null}
-      <section className="card flex flex-col gap-4 p-5">
-        {activity.description ? (
-          <p className="leading-relaxed">{pickText(activity.description, locale)}</p>
-        ) : null}
-        <ModuleContent activity={activity} />
-        <Directions location={activity.location} />
-      </section>
+
       {activity.type === 'free_time' && point.joined ? (
-        <section className="card p-5">
-          <PodBoard activity={activity} timeline={data} />
+        <section className="card p-4 sm:p-5">
+          <PodBoard activity={activity} timeline={timeline} />
         </section>
       ) : null}
     </article>

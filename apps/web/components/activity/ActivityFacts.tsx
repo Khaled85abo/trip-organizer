@@ -1,0 +1,255 @@
+'use client';
+
+import {
+  Bus,
+  Clock,
+  FileText,
+  Flag,
+  Info,
+  MapPin,
+  Route,
+  Store,
+  Ticket,
+  TriangleAlert,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import {
+  freeTimeConfigSchema,
+  gatheringConfigSchema,
+  mealConfigSchema,
+  pickText,
+  ticketedConfigSchema,
+  transportConfigSchema,
+} from '@trip-organizer/shared';
+import { cx } from '@/lib/cx';
+import type { Timeline } from '@/lib/parse/timeline';
+import type { Point } from '@/lib/trip/points';
+import { ActivityTime } from './ActivityParts';
+
+/**
+ * The icon colours of design/'s fact rows: a blue menu, a red allergy
+ * warning, a teal clock, a violet pin. Fixed hues, drawn as filled glyphs
+ * with a light stroke; the label beside each one carries the meaning.
+ */
+const hues = {
+  blue: '#3B7BF0',
+  red: '#E5484D',
+  orange: '#F59E0B',
+  teal: '#14B8A6',
+  violet: '#7C5CFC',
+  pink: '#EC4899',
+} as const;
+
+export interface Fact {
+  key: string;
+  Icon: LucideIcon;
+  hue: keyof typeof hues;
+  label: string;
+  value: ReactNode;
+  /** Where tapping the row leads, if anywhere. */
+  href?: string;
+}
+
+export function FactIcon({
+  Icon,
+  hue,
+  className,
+}: {
+  Icon: LucideIcon;
+  hue: keyof typeof hues;
+  className?: string;
+}) {
+  return (
+    <Icon
+      aria-hidden
+      className={cx('shrink-0', className)}
+      fill={hues[hue]}
+      stroke="#FFFFFF"
+      strokeWidth={2}
+    />
+  );
+}
+
+/** The few facts that matter most about a point, for the member who is looking. */
+export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
+  const t = useTranslations('journey');
+  const tf = useTranslations('journey.facts');
+  const ta = useTranslations('allergens');
+  const tm = useTranslations('transportModes');
+  const locale = useLocale();
+  const { activity } = point;
+  const facts: Fact[] = [];
+
+  switch (activity.type) {
+    case 'meal': {
+      const config = mealConfigSchema.safeParse(activity.config);
+      if (!config.success) break;
+      const value = point.choice?.value as { dishes?: Record<string, string> } | undefined;
+      const dishes = config.data.courses
+        .map((c) => c.dishes.find((d) => d.id === value?.dishes?.[c.id]))
+        .filter(Boolean)
+        .map((d) => pickText(d!.name, locale));
+      facts.push({
+        key: 'menu',
+        Icon: FileText,
+        hue: 'blue',
+        label: tf('menu'),
+        value: dishes.length ? dishes.join(' · ') : tf('notChosen'),
+      });
+      const allergies = timeline.profile?.allergies ?? [];
+      facts.push({
+        key: 'allergies',
+        Icon: TriangleAlert,
+        hue: 'red',
+        label: tf('allergies'),
+        value: allergies.length
+          ? allergies.map((a) => ta(`codes.${a.code}` as 'codes.fish')).join(', ')
+          : tf('none'),
+      });
+      if (config.data.restaurant?.name && !activity.location?.name)
+        facts.push({
+          key: 'restaurant',
+          Icon: Store,
+          hue: 'violet',
+          label: tf('restaurant'),
+          value: config.data.restaurant.name,
+        });
+      break;
+    }
+    case 'transport': {
+      const config = transportConfigSchema.safeParse(activity.config);
+      if (!config.success) break;
+      facts.push({
+        key: 'vehicle',
+        Icon: Bus,
+        hue: 'blue',
+        label: tm(config.data.mode),
+        value: [config.data.operator, config.data.vehicle].filter(Boolean).join(' ') || '—',
+      });
+      if (config.data.from || config.data.to)
+        facts.push({
+          key: 'route',
+          Icon: Route,
+          hue: 'orange',
+          label: tf('route'),
+          value: [config.data.from?.name, config.data.to?.name].filter(Boolean).join(' → '),
+        });
+      if (config.data.bookingRef)
+        facts.push({
+          key: 'booking',
+          Icon: Ticket,
+          hue: 'pink',
+          label: t('bookingRef'),
+          value: <span className="font-mono">{config.data.bookingRef}</span>,
+        });
+      break;
+    }
+    case 'free_time': {
+      if (!freeTimeConfigSchema.safeParse(activity.config).success) break;
+      facts.push({
+        key: 'group',
+        Icon: Users,
+        hue: 'blue',
+        label: tf('group'),
+        value: point.pod ? point.pod.title : tf('noGroup'),
+      });
+      if (point.pod?.meetingPoint)
+        facts.push({
+          key: 'meet',
+          Icon: Flag,
+          hue: 'orange',
+          label: tf('meet'),
+          value: point.pod.meetingPoint,
+        });
+      break;
+    }
+    case 'ticketed': {
+      const config = ticketedConfigSchema.safeParse(activity.config);
+      if (!config.success) break;
+      if (config.data.groupTicketCode)
+        facts.push({
+          key: 'ticket',
+          Icon: Ticket,
+          hue: 'pink',
+          label: t('ticket'),
+          value: tf('ticketReady'),
+        });
+      if (config.data.venue && !activity.location?.name)
+        facts.push({
+          key: 'venue',
+          Icon: MapPin,
+          hue: 'violet',
+          label: tf('venue'),
+          value: config.data.venue,
+        });
+      break;
+    }
+    case 'gathering': {
+      const config = gatheringConfigSchema.safeParse(activity.config);
+      if (config.success && config.data.instructions)
+        facts.push({
+          key: 'note',
+          Icon: Info,
+          hue: 'blue',
+          label: tf('note'),
+          value: pickText(config.data.instructions, locale),
+        });
+      break;
+    }
+  }
+
+  facts.push({
+    key: 'time',
+    Icon: Clock,
+    hue: 'teal',
+    label: tf('time'),
+    value: <ActivityTime activity={activity} timeZone={timeline.trip.timeZone} />,
+  });
+  if (activity.location?.name)
+    facts.push({
+      key: 'place',
+      Icon: MapPin,
+      hue: 'violet',
+      label: tf('place'),
+      value: activity.location.name,
+    });
+  return facts;
+}
+
+/** Facts as compact lines ("Menu: Grilled salmon"), for the Journey's focus card. */
+export function FactLines({ facts, max = 5 }: { facts: Fact[]; max?: number }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {facts.slice(0, max).map((f) => (
+        <li key={f.key} className="flex items-start gap-2.5 text-sm leading-snug">
+          <FactIcon Icon={f.Icon} hue={f.hue} className="size-5" />
+          <span className="min-w-0">
+            <span className="text-text-muted">{f.label}: </span>
+            <span className="font-semibold text-text">{f.value}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Facts as a labelled table with dividers, for the activity page. */
+export function FactTable({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className="card divide-y divide-border/80 px-4 py-1 sm:px-5">
+      {facts.map((f) => (
+        <div
+          key={f.key}
+          className="grid grid-cols-[1.75rem_minmax(5rem,0.8fr)_1.6fr] items-center gap-x-3 py-3"
+        >
+          <FactIcon Icon={f.Icon} hue={f.hue} className="size-6" />
+          <dt className="text-sm text-text-muted">{f.label}</dt>
+          <dd className="min-w-0 font-semibold text-text">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

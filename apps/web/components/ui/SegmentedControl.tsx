@@ -48,7 +48,10 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cx('flex gap-1 rounded-pill bg-surface-sunken p-1', className)}
+      className={cx(
+        'flex gap-1 rounded-pill bg-surface-sunken/80 p-1 ring-1 ring-inset ring-border/70',
+        className,
+      )}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -65,7 +68,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cx(
-              'relative inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-3 text-sm font-medium',
+              'relative inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-3 text-sm font-semibold',
               selected ? 'text-on-primary' : 'text-text-muted hover:text-text',
             )}
           >
@@ -73,7 +76,7 @@ export function SegmentedControl<T extends string>({
               <motion.span
                 layoutId={`${id}-pill`}
                 aria-hidden
-                className="absolute inset-0 -z-0 rounded-pill bg-primary"
+                className="absolute inset-0 -z-0 rounded-pill bg-primary shadow-card"
               />
             ) : null}
             <span className="relative inline-flex items-center gap-1.5">

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { themes } from '@trip-organizer/shared';
 import {
   expectForbidden,
   expectReason,
@@ -59,7 +60,9 @@ describe('invitations', () => {
     expect(mail.to).toBe('mika@example.test');
     expect(mail.subject).toBe('Olivia har bjudit in dig till Archipelago kick-off');
     expect(mail.text).toMatch(/http:\/\/localhost:3000\/sv\/invite\/[A-Za-z0-9_-]{43}/);
-    expect(mail.html).toContain('#0E4C6E');
+    // In the trip's theme: its hero gradient and its call-to-action colours.
+    expect(mail.html).toContain(themes.archipelago.light.gradients.hero);
+    expect(mail.html).toContain(themes.archipelago.light.colors['on-cta']);
     const trip = await t.api('GET', `/classes/Trip/${tripId}`, { session: owner.session });
     expect(trip.body.status).toBe('planning');
   });

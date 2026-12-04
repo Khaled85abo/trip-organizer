@@ -10,6 +10,23 @@ Design is a top priority. The bar is that **people open the app just to enjoy it
 
 ---
 
+## Visual language
+
+The reference is the two mock-ups in [`design/`](../design/): a member's trip as a path of illustrated points, and a lunch with its details and choices. Every theme keeps this language and changes its colours, scenery and type:
+
+| Element | What it looks like | Where it lives |
+|---|---|---|
+| **Backdrop** | The theme's sky, fixed behind the content: in light themes a soft blue fading into a warm peach horizon, with faint clouds. | `gradients.ambient`, `.app-backdrop` |
+| **Scenery** | A landscape across the top of every screen in the theme's own setting (a waterfront town over the water, snowy fells under the aurora, rolling hills). It fades into the page and dims to dusk in dark mode. The trip's cover photo replaces it when there is one, and text over a photo sits on frosted glass. | `components/art/Scenery.tsx` |
+| **Type** | Bold, friendly sans-serif headings in deep navy (Plus Jakarta Sans for Home and Archipelago), muted body text. | `typography` |
+| **Cards** | Frosted glass: translucent white, a blurred backdrop, a light rim and a soft, tinted shadow, with large radii (28 px cards, 16 px controls, pills for buttons). | `cardStyle: 'glass'`, `.card` |
+| **Illustrations** | Each module has a glossy, soft-3D illustration (a plate, a bus or ferry, binoculars, a map pin, a ticket, a shield) in a round "bubble" of its own colour. The point that is happening now or next glows warm. | `components/art/ModuleArt.tsx`, `Bubble.tsx` |
+| **Main action** | A glossy orange pill ("Save changes", "Choose your meal") with dark ink, from the theme's `gradients.cta` and `on-cta`. Secondary actions are frosted pills with a hairline. Blue marks selection and navigation. | `Button` |
+| **Fact rows** | Small filled icons in fixed colours (a blue menu, a red allergy warning, a teal clock, a violet pin), each next to a label and a value. | `components/activity/ActivityFacts.tsx` |
+| **Navigation** | A floating frosted tab bar: Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet. The emergency card is always in the trip header. | `components/layout/BottomNav.tsx` |
+
+**Accessibility over imitation.** The mock-ups use white text on orange; that cannot reach 4.5:1, so the call to action uses dark ink on the same orange. The contrast gate checks `on-cta` against every stop of the CTA gradient, as it does for the hero.
+
 ## Theme system
 
 ### What a theme contains
@@ -44,8 +61,9 @@ Six themes at launch, chosen to cover Swedish seasons and an Arabic-speaking aud
 
 #### ⛵ Archipelago (Skärgård)
 *Summer by the sea, boats, islands.*
-- **Palette:** sea mist `#F3F8FB` · deep sea `#0E4C6E` · buoy red `#E9573F` · sand `#E8DCC4` · foam `#FFFFFF`. Dark base `#071B27`.
-- **Type:** DM Serif Display + DM Sans. Arabic: Readex Pro.
+- **Palette (as built, after [`design/`](../design/)):** hazy sky `#CBE2F8` fading to peach `#FBE4D2` · navy text `#14254A` · sea blue `#1764C0` · sunny orange call to action `#FFB547 → #FF861C`. Dark mode is the same coast at dusk, base `#07172A`.
+- **Scenery:** a pastel waterfront town with a brick tower and copper spires, reflected in the water, and an island with a red cottage.
+- **Type:** Plus Jakarta Sans (display and body). Arabic: Readex Pro.
 - **Ambient:** a slow wave line along the bottom edge and light glints on the water.
 - **Celebration:** bubbles and tiny paper sailboats. **Motion:** floaty.
 
@@ -117,7 +135,7 @@ primitive  →  semantic             →  component
 
 **Safety tokens are not themeable.** Allergy severity colours and icons (`--color-allergen-*`) keep a fixed hue family in every theme: OKLCH hue 27° (severe, red), 50° (allergy, orange) and 90° (intolerance and preference, amber). Only their lightness is derived per theme and mode, from the theme's surface, until contrast passes. Severity is never shown by colour alone; it always has an icon and a text label.
 
-**Text on the hero gradient** uses its own token, `--color-on-hero`, because the gradient can be light in one theme and dark in another. The contrast test checks it against every colour stop of the hero gradient, not only the solid tokens.
+**Text on the hero gradient** uses its own token, `--color-on-hero`, because the gradient can be light in one theme and dark in another. The contrast test checks it against every colour stop of the hero gradient, not only the solid tokens. The **call-to-action gradient** (`--gradient-cta`, utility `bg-cta`) works the same way with `--color-on-cta`.
 
 The full token list, the contrast rules every theme must pass, and the CSS generator live in `packages/shared/src/themes/`.
 
@@ -183,14 +201,14 @@ The full token list, the contrast rules every theme must pass, and the CSS gener
 The member's main trip view (product behaviour in [04 · Features](04-features.md#journey-view-p2--p3)). It is the app's signature screen, so it gets its own spec.
 
 ### Layout
-- A vertical path. **Future points are above, past points below.** A fixed horizontal **focus line** sits at about 40 % of the viewport height from the top, which leaves room below it for the expanded focus card.
-- Each point has a module icon on the path, the time on the *start* side, and the title and badges on the *end* side. These are logical sides, so they mirror correctly in RTL.
-- The **focus card** expands from the focused point down over the line. It has a compact header (time, title, countdown), then **"Your part"** (the member's choices, seat, slot, pod, or room), then inline actions, then place, weather, and directions.
-- Day markers sit on the path. A slim **day scrubber** on the end edge lets the member jump between days.
+- A vertical path down the middle of the screen. **Future points are above, past points below.** Each point is its module's illustration in a bubble on the path, with a pill below it: time and title.
+- The point in focus sits in the **middle of the view** (as built; the first spec had a focus line at 40 %). It moves to the *start* side, grows, glows warm and shows "Now" or "in 2 days" under it; its **focus card** sits on the *end* side, across the path, as in [`design/`](../design/). Sides are logical, so they mirror in RTL.
+- The focus card shows the name (linking to the full page), then the few facts that matter to the member (their dish, their allergies, the time, the place), then what still needs them as one orange button. The button opens the answer in a sheet, so the member never leaves the path.
+- Day markers sit on the path. A **date pill** above the path shows the day in focus and jumps to another day.
 - A "Jump to now" button appears when the member has scrolled away from the current point.
 
 ### Motion
-- **Scroll snapping:** `scroll-snap-type: y mandatory`, with `scroll-padding` placing the snap position on the focus line.
+- **Scroll snapping:** `scroll-snap-type: y mandatory`, with `scroll-padding` centring each point in the view.
 - **Distance effects:** the scale (1.0 → 0.85) and opacity (1 → 0.55) of points depend on their distance from the line. This uses **CSS scroll-driven animations** (`animation-timeline: view()`) where supported, with a fallback to Motion's `useScroll`. Only `transform` and `opacity` are animated.
 - **Focus change:** the focus card uses a shared-layout animation (Motion `layout`). Card content staggers in, and the previously focused card collapses at the same time.
 - **Haptic tick** on snap where supported (Android).
@@ -198,6 +216,8 @@ The member's main trip view (product behaviour in [04 · Features](04-features.m
 - **Reduced motion:** no scale or fade by distance, no auto-advance, and instant card swaps. The focused point is marked by colour, border, and weight.
 
 ### Themed path
+As built, every theme draws the same soft line and bubbles, in its own colours, under its own scenery. The table is the longer-term idea for theme-specific path art.
+
 | Theme | Path | Points | Focus line |
 |---|---|---|---|
 | Midsommar Meadow | A flower stem curving gently | Blossoms that open on focus | A ribbon of wildflowers |
@@ -225,7 +245,7 @@ A small, opinionated component library built on **Radix UI primitives**, which g
 
 | Group | Components |
 |---|---|
-| Layout | AppShell, TripHeader (cover + parallax), Section, BottomNav |
+| Layout | AppShell (backdrop, scenery, header), TripHeader, BottomNav with its Settings sheet |
 | Journey | JourneyPath, JourneyPoint, FocusLine, FocusCard, DayScrubber, JumpToNow |
 | Activity | ActivityCard, ActivityDetail, PlanBFlip, SurpriseCard |
 | Action | ActionPrompt, SlideToConfirm, InlineChoice, SignatureSheet, ActionBadge |
@@ -235,6 +255,7 @@ A small, opinionated component library built on **Radix UI primitives**, which g
 | Media | MapView (MapLibre), TicketPass, PhotoGrid, StoryViewer (Trip Wrapped) |
 | Overlay | Sheet, Dialog, Popover, ConfirmSheet |
 | Theme | ThemeProvider, AmbientLayer, Celebration, ThemePreview, ThemePicker |
+| Art | AppMark, ModuleArt (one illustration per module and transport mode), Bubble, Scenery (one per theme) |
 
 Every component has a **Storybook** story with toolbar switches for **theme × light/dark × LTR/RTL × reduced motion**. Visual regression tests run on those combinations (see [06 · Architecture](06-architecture.md#testing)).
 

@@ -17,7 +17,12 @@ import { Notice } from '@/components/ui/Notice';
 import { cx } from '@/lib/cx';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
-import { timelineKey, type MyResponse, type TimelineAction } from '@/lib/parse/timeline';
+import {
+  timelineKey,
+  type MyResponse,
+  type TimelineAction,
+  type TimelineActivity,
+} from '@/lib/parse/timeline';
 import type { Point } from '@/lib/trip/points';
 import { DishPicker } from './DishPicker';
 import { SlideToConfirm } from './SlideToConfirm';
@@ -87,6 +92,20 @@ function Deadline({ action, timeZone }: { action: TimelineAction; timeZone: stri
   );
 }
 
+/** What an action asks, in a few words: "Choose your meal", "Book a time", "Join Kayak?". */
+export function useActionTitle() {
+  const t = useTranslations('actions');
+  const locale = useLocale();
+  return (action: TimelineAction, activity: TimelineActivity) =>
+    action.source === 'organizer'
+      ? pickText(action.title, locale)
+      : action.moduleKey === 'rsvp'
+        ? t('module.rsvp', { activity: pickText(activity.title, locale) })
+        : action.moduleKey === 'ack'
+          ? pickText((activity.config.ackLabel as never) ?? null, locale) || t('module.ack')
+          : t(`module.${action.moduleKey === 'slot' ? 'slot' : 'menu'}`);
+}
+
 /** Everything a point asks of the member, answerable right where it is shown. */
 export function ActionPanel({
   tripId,
@@ -101,6 +120,7 @@ export function ActionPanel({
 }) {
   const t = useTranslations('actions');
   const locale = useLocale();
+  const actionTitle = useActionTitle();
   const call = useActionCall(tripId);
   const now = useNow({ updateInterval: 30_000 });
   const { activity } = point;
@@ -113,14 +133,7 @@ export function ActionPanel({
         const deadlinePassed = Boolean(
           action.closedAt || (action.deadline && Date.parse(action.deadline) < now.getTime()),
         );
-        const title =
-          action.source === 'organizer'
-            ? pickText(action.title, locale)
-            : action.moduleKey === 'rsvp'
-              ? t('module.rsvp', { activity: pickText(activity.title, locale) })
-              : action.moduleKey === 'ack'
-                ? pickText((activity.config.ackLabel as never) ?? null, locale) || t('module.ack')
-                : t(`module.${action.moduleKey === 'slot' ? 'slot' : 'menu'}`);
+        const title = actionTitle(action, activity);
         return (
           <section key={action.id} aria-label={title} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

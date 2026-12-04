@@ -50,6 +50,8 @@ function timeline(overrides: Partial<Timeline>): Timeline {
       timeZone: 'Europe/Stockholm',
       themeId: 'archipelago',
       mode: 'auto',
+      accent: null,
+      cover: null,
       emoji: null,
       status: 'planning',
       destination: null,

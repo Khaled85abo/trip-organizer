@@ -1,18 +1,18 @@
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { isOrganizerRole, isThemeId, type ThemeId } from '@trip-organizer/shared';
 import { auth } from '@/auth';
 import { AppShell } from '@/components/layout/AppShell';
+import { TripCover } from '@/components/trip/TripCover';
 import { TripHeader } from '@/components/trip/TripHeader';
-import { TripNav } from '@/components/trip/TripNav';
 import { readAppearance } from '@/lib/appearance/server';
 import { getMyMembership, getTrip } from '@/lib/parse/server';
 import { ThemeScope } from '@/lib/theme/ThemeScope';
 
 /**
  * Inside a trip, the whole screen takes the trip's theme: colours, fonts,
- * ambient layer and motion personality (ADR-0003). Organizers see the
- * planning tabs; the server decides, the tabs only reflect it.
+ * scenery, ambient layer and motion personality (ADR-0003). Organizers see
+ * the planning tab and tools; the server decides, the tabs only reflect it.
  */
 export default async function TripLayout({
   children,
@@ -31,6 +31,7 @@ export default async function TripLayout({
       ? await getMyMembership(tripId, session.user.id, token)
       : null;
   const { mode, previewTheme } = await readAppearance();
+  const t = await getTranslations('trip');
   const themeId: ThemeId = trip && isThemeId(trip.theme.id) ? trip.theme.id : 'home';
 
   return (
@@ -38,19 +39,22 @@ export default async function TripLayout({
       <AppShell
         userName={session?.user?.name ?? session?.user?.email ?? ''}
         previewTheme={previewTheme}
+        themeId={themeId}
+        nav={
+          trip
+            ? {
+                kind: 'trip',
+                tripId,
+                organizer: Boolean(membership && isOrganizerRole(membership.role)),
+              }
+            : { kind: 'home' }
+        }
+        header={trip ? <TripHeader trip={trip} /> : undefined}
+        backdrop={
+          trip?.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : undefined
+        }
       >
-        {trip ? (
-          <div className="flex flex-col gap-4">
-            <TripHeader trip={trip} />
-            <TripNav
-              tripId={tripId}
-              organizer={Boolean(membership && isOrganizerRole(membership.role))}
-            />
-            {children}
-          </div>
-        ) : (
-          children
-        )}
+        {children}
       </AppShell>
     </ThemeScope>
   );

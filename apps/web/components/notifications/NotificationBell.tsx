@@ -90,13 +90,13 @@ export function NotificationBell() {
         ref={triggerRef}
         aria-label={unread ? t('labelUnread', { count: unread }) : t('label')}
         title={t('label')}
-        className="relative inline-flex size-11 items-center justify-center rounded-pill text-text hover:bg-text/8"
+        className="glass relative inline-flex size-11 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
       >
         <Bell aria-hidden className="size-5" />
         {unread ? (
           <span
             aria-hidden
-            className="absolute end-1.5 top-1.5 grid min-w-5 place-items-center rounded-pill bg-accent px-1 text-xs font-bold text-on-accent"
+            className="bg-cta absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-pill px-1 text-xs font-extrabold text-on-cta"
           >
             {unread > 9 ? '9+' : unread}
           </span>

@@ -171,7 +171,8 @@ describe('dashboard', () => {
     const data = await t.ok('getCompletion', { tripId }, owner.session);
     const menu = data.actions.find((a: { id: string }) => a.id === menuActionId);
     expect(menu).toMatchObject({ audience: 3, done: 1 });
-    expect(menu.missing.sort()).toEqual([benRow, expect.any(String)].sort());
+    expect(menu.missing).toHaveLength(2);
+    expect(menu.missing).toContain(benRow);
     expect(data.dietary.byDiet).toEqual({ vegan: 1 });
     expect(data.dietary.byAllergen).toEqual({ sesame: { allergy: 1 } });
     expect(data.dietary.notShared).toBe(2);

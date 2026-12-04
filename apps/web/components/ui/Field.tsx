@@ -68,7 +68,7 @@ export function Field({
 }
 
 const control =
-  'w-full min-h-11 rounded-control border border-border-strong bg-surface-sunken px-3 text-base text-text placeholder:text-text-muted aria-[invalid=true]:border-danger';
+  'w-full min-h-12 rounded-control border border-border-strong bg-surface-raised px-4 text-base text-text shadow-[inset_0_1px_2px_#0000000d] placeholder:text-text-muted aria-[invalid=true]:border-danger';
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(control, className)} {...props} />;

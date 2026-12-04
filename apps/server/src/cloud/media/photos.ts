@@ -41,7 +41,7 @@ function photoAcl(Parse: ParseSdk, tripId: string, hidden: boolean, uploaderUser
   return acl;
 }
 
-async function uploaderUser(photo: ParseObject, Parse: ParseSdk) {
+async function uploaderUser(photo: ParseObject) {
   const member = await (photo.get('uploader') as ParseObject).fetch(master);
   return member.get('user') as ParseUser | undefined;
 }
@@ -101,7 +101,7 @@ export function registerPhotos(Parse: ParseSdk, deps: CloudDeps) {
     } = await objectAccess(Parse, 'Photo', input.photoId, user);
     if (!isOrganizer) throw forbidden('Only organizers can hide photos.');
     photo.set('hidden', input.hidden);
-    photo.setACL(photoAcl(Parse, trip.id!, input.hidden, await uploaderUser(photo, Parse)));
+    photo.setACL(photoAcl(Parse, trip.id!, input.hidden, await uploaderUser(photo)));
     await photo.save(null, master);
     return { hidden: input.hidden };
   });

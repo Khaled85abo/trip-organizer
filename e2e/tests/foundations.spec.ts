@@ -37,7 +37,7 @@ test.describe('Phase 1 foundations', () => {
   });
 
   for (const [theme, mode, background] of [
-    ['archipelago', 'light', 'rgb(243, 248, 251)'],
+    ['archipelago', 'light', 'rgb(234, 243, 251)'],
     ['winter-aurora', 'dark', 'rgb(11, 16, 38)'],
   ] as const) {
     test(`the trip list in the ${theme} theme (${mode})`, async ({ page }) => {
@@ -64,7 +64,12 @@ test.describe('Phase 1 foundations', () => {
 
   test('signing out ends the session', async ({ page }) => {
     await signIn(page, newcomer);
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    // Sign-out lives in the Settings sheet, behind the tab bar's last tab.
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('button', { name: 'Settings' })
+      .click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
     await page.waitForURL('**/en');
     await page.goto('/en/trips');
     await expect(page).toHaveURL(/\/en\/sign-in/);
