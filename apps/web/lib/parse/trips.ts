@@ -1,0 +1,70 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import type {
+  ModePreference,
+  TranslatableText,
+  TripMemberRole,
+  TripStatus,
+} from '@trip-organizer/shared';
+import { loadParse } from './client';
+import { useLiveInvalidation } from './liveQuery';
+import { useParseSession, type ParseSession } from './ParseSessionProvider';
+
+export interface TripSummary {
+  id: string;
+  title: TranslatableText;
+  startDate: string;
+  endDate: string;
+  timeZone: string;
+  themeId: string;
+  mode: ModePreference;
+  emoji?: string;
+  status: TripStatus;
+  role: TripMemberRole;
+}
+
+export const myTripsKey = ['trips', 'mine'] as const;
+
+/** The trips the signed-in user takes part in, soonest first. ACLs decide what comes back. */
+export async function fetchMyTrips({ sessionToken, userId }: ParseSession): Promise<TripSummary[]> {
+  const Parse = await loadParse();
+  const query = new Parse.Query('TripMember');
+  query.equalTo('user', Parse.User.createWithoutData(userId));
+  query.include('trip');
+  query.limit(200);
+  const rows = await query.find({ sessionToken });
+  return rows
+    .map((row): TripSummary | null => {
+      const trip = row.get('trip') as InstanceType<typeof Parse.Object> | undefined;
+      if (!trip?.id || !trip.get('title')) return null;
+      const theme = (trip.get('theme') ?? {}) as { id?: string; mode?: ModePreference };
+      return {
+        id: trip.id,
+        title: trip.get('title') as TranslatableText,
+        startDate: (trip.get('startDate') as Date).toISOString(),
+        endDate: (trip.get('endDate') as Date).toISOString(),
+        timeZone: trip.get('timeZone') as string,
+        themeId: theme.id ?? 'home',
+        mode: theme.mode ?? 'auto',
+        ...(trip.get('emoji') ? { emoji: trip.get('emoji') as string } : {}),
+        status: trip.get('status') as TripStatus,
+        role: row.get('role') as TripMemberRole,
+      };
+    })
+    .filter((t): t is TripSummary => t !== null)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
+export function useMyTrips() {
+  const session = useParseSession();
+  // Live updates: a new membership, or a change to one, refreshes the list.
+  useLiveInvalidation(
+    (Parse) =>
+      new Parse.Query('TripMember').equalTo('user', Parse.User.createWithoutData(session.userId)),
+    session.sessionToken,
+    myTripsKey,
+    [session.userId],
+  );
+  return useQuery({ queryKey: myTripsKey, queryFn: () => fetchMyTrips(session) });
+}

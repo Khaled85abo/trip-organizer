@@ -1,0 +1,59 @@
+{
+  "name": "trip-organizer",
+  "private": true,
+  "description": "One living place for a group trip.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.11.0 <25.0.0 || >=26.13.0 <27.0.0"
+  },
+  "scripts": {
+    "dev": "npm run themes:build && concurrently -k -n server,worker,web -c blue,yellow,magenta \"npm:dev -w @trip-organizer/server\" \"npm:worker -w @trip-organizer/server\" \"npm:dev -w @trip-organizer/web\"",
+    "build": "npm run themes:build && npm run build -w @trip-organizer/server && npm run build -w @trip-organizer/web",
+    "themes:build": "npm run themes:build -w @trip-organizer/shared",
+    "lint": "eslint . && node tools/eslint/check-logical-css.mjs && npm run i18n:check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:permissions": "npm run test -w @trip-organizer/server",
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "storybook": "npm run storybook -w @trip-organizer/web",
+    "storybook:build": "npm run storybook:build -w @trip-organizer/web",
+    "test:visual": "playwright test --config e2e/playwright.visual.config.ts",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:reset": "docker compose -f infra/docker-compose.yml down -v && npm run infra:up",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "router": "2.2.0",
+    "ws": "^8.23.1",
+    "follow-redirects": "^1.16.3",
+    "@fastify/busboy": "^3.2.7"
+  },
+  "//overrides": "router: 2.3.0 changed Layer.match() and breaks Parse Server 9.11 internal routing (remove once Parse supports it). ws, follow-redirects, @fastify/busboy: patched versions within the same major for advisories in Parse Server dependencies."
+}

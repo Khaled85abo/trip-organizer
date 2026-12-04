@@ -1,0 +1,105 @@
+import type { ThemeDefinition } from './types';
+
+/**
+ * Home: the neutral theme used outside a trip (sign-in, trip list, settings).
+ * Deliberately quiet so each trip's own theme stands out when you enter it.
+ */
+export const home: ThemeDefinition = {
+  id: 'home',
+  emoji: '🧭',
+  defaultMode: 'light',
+  light: {
+    colors: {
+      background: '#F6F6F4',
+      surface: '#FFFFFF',
+      'surface-raised': '#FFFFFF',
+      'surface-sunken': '#EDEDEA',
+      border: '#E2E2DE',
+      'border-strong': '#7D7D76',
+      text: '#1A1A18',
+      'text-muted': '#5B5B55',
+      primary: '#2F3FB5',
+      'on-primary': '#FFFFFF',
+      'primary-soft': '#E6E8FA',
+      'on-primary-soft': '#26338F',
+      accent: '#B3401F',
+      'on-accent': '#FFFFFF',
+      success: '#1C7346',
+      'on-success': '#FFFFFF',
+      warning: '#875A00',
+      'on-warning': '#FFFFFF',
+      danger: '#B3261E',
+      'on-danger': '#FFFFFF',
+      focus: '#2F3FB5',
+      scrim: '#1A1A1899',
+      path: '#2F3FB5',
+      'on-hero': '#FFFFFF',
+    },
+    gradients: {
+      hero: 'linear-gradient(160deg, #2F3FB5 0%, #5A3FC0 60%, #7A3E9E 100%)',
+      ambient: 'linear-gradient(180deg, #F6F6F4 0%, #F1F1EE 100%)',
+      sheen: 'linear-gradient(115deg, #FFFFFF00 30%, #FFFFFF99 50%, #FFFFFF00 70%)',
+    },
+    shadows: {
+      card: '0 1px 2px #1A1A1812, 0 4px 14px #1A1A180D',
+      raised: '0 8px 30px #1A1A1824',
+    },
+    ambient: [],
+  },
+  dark: {
+    colors: {
+      background: '#111113',
+      surface: '#1A1A1D',
+      'surface-raised': '#232327',
+      'surface-sunken': '#0B0B0C',
+      border: '#2C2C31',
+      'border-strong': '#7E7E88',
+      text: '#F2F2F0',
+      'text-muted': '#AEAEA8',
+      primary: '#9AA6FF',
+      'on-primary': '#0E1340',
+      'primary-soft': '#22264A',
+      'on-primary-soft': '#C9CEFF',
+      accent: '#FF9B78',
+      'on-accent': '#2B0D02',
+      success: '#62D19A',
+      'on-success': '#05200F',
+      warning: '#F0C454',
+      'on-warning': '#241A00',
+      danger: '#FF8F86',
+      'on-danger': '#2B0604',
+      focus: '#9AA6FF',
+      scrim: '#000000B3',
+      path: '#9AA6FF',
+      'on-hero': '#FFFFFF',
+    },
+    gradients: {
+      hero: 'linear-gradient(160deg, #1E2770 0%, #3B2C80 60%, #6B3C2A 100%)',
+      ambient: 'linear-gradient(180deg, #111113 0%, #141417 100%)',
+      sheen: 'linear-gradient(115deg, #FFFFFF00 30%, #FFFFFF12 50%, #FFFFFF00 70%)',
+    },
+    shadows: {
+      card: '0 1px 2px #00000066, 0 4px 14px #00000040',
+      raised: '0 8px 30px #00000080',
+    },
+    ambient: [],
+  },
+  typography: {
+    latin: {
+      display: { family: 'Inter', fallback: 'system-ui, sans-serif' },
+      body: { family: 'Inter', fallback: 'system-ui, sans-serif' },
+    },
+    arabic: {
+      display: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+      body: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+    },
+  },
+  shape: {
+    radius: { card: '1rem', control: '0.75rem', pill: '999px' },
+    cardStyle: 'flat',
+  },
+  texture: 'none',
+  ambient: 'none',
+  celebration: { particles: ['confetti'] },
+  motion: 'crisp',
+};

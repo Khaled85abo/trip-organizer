@@ -1,0 +1,118 @@
+import {
+  appliesTo,
+  deadlineUrgency,
+  joinedOptInActivities,
+  utcToZonedDate,
+} from '@trip-organizer/shared';
+import type {
+  MyChoice,
+  MyResponse,
+  PodView,
+  Timeline,
+  TimelineAction,
+  TimelineActivity,
+} from '@/lib/parse/timeline';
+
+/**
+ * The Journey view's model (docs/04-features.md#journey-view-p2--p3): one
+ * point per activity, with what it asks of this member and where it sits in
+ * time. Pure, so it can be tested and reused by the list view and to-dos.
+ */
+export type Phase = 'past' | 'now' | 'next' | 'future';
+export type PointBadge = 'action' | 'deadline' | 'done' | 'cancelled' | null;
+
+export interface Point {
+  activity: TimelineActivity;
+  day: string;
+  phase: Phase;
+  /** Actions that apply to this member, module actions first. */
+  actions: TimelineAction[];
+  open: TimelineAction[];
+  responses: Map<string, MyResponse>;
+  choice: MyChoice | null;
+  pod: PodView | null;
+  /** Taking part: always, unless opt-in and not (yet) a yes. */
+  joined: boolean;
+  changed: boolean;
+  badge: PointBadge;
+}
+
+const DEFAULT_LENGTH_MS = 60 * 60_000;
+
+export function endOf(activity: TimelineActivity): number {
+  if (activity.endAt) return Date.parse(activity.endAt);
+  if (activity.allDay) return Date.parse(activity.startAt) + 24 * 3600_000;
+  return Date.parse(activity.startAt) + DEFAULT_LENGTH_MS;
+}
+
+export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[] {
+  const joined = joinedOptInActivities(timeline.actions, timeline.responses);
+  const responses = new Map(timeline.responses.map((r) => [r.actionId, r]));
+  const changed = new Set(timeline.changes.map((c) => c.activityId).filter(Boolean));
+  const t = now.getTime();
+  const sorted = [...timeline.activities].sort((a, b) => a.startAt.localeCompare(b.startAt));
+  let nextAssigned = false;
+
+  return sorted.map((activity) => {
+    const actions = timeline.actions
+      .filter((a) => a.activityId === activity.id && appliesTo(a, joined))
+      .sort((a, b) => Number(b.source === 'module') - Number(a.source === 'module'));
+    const open = actions.filter((a) => a.required && !a.closedAt && !responses.has(a.id));
+    const start = Date.parse(activity.startAt);
+    let phase: Phase;
+    if (endOf(activity) <= t) phase = 'past';
+    else if (start <= t) phase = 'now';
+    else if (!nextAssigned) {
+      phase = 'next';
+      nextAssigned = true;
+    } else phase = 'future';
+
+    const cancelled = activity.status === 'cancelled';
+    const soon = open.some((a) => ['urgent', 'overdue'].includes(deadlineUrgency(a.deadline, now)));
+    const badge: PointBadge = cancelled
+      ? 'cancelled'
+      : open.length
+        ? soon
+          ? 'deadline'
+          : 'action'
+        : actions.some((a) => a.required && responses.has(a.id))
+          ? 'done'
+          : null;
+
+    return {
+      activity,
+      day: utcToZonedDate(new Date(activity.startAt), timeline.trip.timeZone),
+      phase,
+      actions,
+      open: cancelled ? [] : open,
+      responses,
+      choice: timeline.choices.find((c) => c.activityId === activity.id) ?? null,
+      pod:
+        timeline.pods.find(
+          (p) =>
+            p.activityId === activity.id &&
+            p.members.some((m) => m.memberId === timeline.me.memberId),
+        ) ?? null,
+      joined: activity.participation !== 'opt_in' || joined.has(activity.id),
+      changed: changed.has(activity.id),
+      badge,
+    };
+  });
+}
+
+/** The point the Journey view opens on: running now, otherwise the next one, otherwise the last. */
+export function initialFocus(points: Point[]): number {
+  const now = points.findIndex((p) => p.phase === 'now');
+  if (now >= 0) return now;
+  const next = points.findIndex((p) => p.phase === 'next');
+  if (next >= 0) return next;
+  return Math.max(points.length - 1, 0);
+}
+
+/** Open required actions that are not tied to an activity, such as trip-wide questions. */
+export function tripLevelOpen(timeline: Timeline): TimelineAction[] {
+  const answered = new Set(timeline.responses.map((r) => r.actionId));
+  return timeline.actions.filter(
+    (a) => !a.activityId && a.required && !a.closedAt && !answered.has(a.id),
+  );
+}

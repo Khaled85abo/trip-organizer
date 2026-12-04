@@ -1,0 +1,337 @@
+{
+  "realm": "trip-organizer",
+  "displayName": "Trip Organizer",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": true,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "sv",
+    "ar"
+  ],
+  "defaultLocale": "en",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 86400,
+  "ssoSessionMaxLifespan": 1209600,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "no-reply@trip-organizer.test",
+    "fromDisplayName": "Trip Organizer"
+  },
+  "webAuthnPolicyPasswordlessRpEntityName": "Trip Organizer",
+  "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
+  "webAuthnPolicyPasswordlessRequireResidentKey": "Yes",
+  "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+  "clients": [
+    {
+      "clientId": "trip-organizer-web",
+      "name": "Trip Organizer web app",
+      "description": "Next.js server: confidential client, authorization code + PKCE. The secret is a development default.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-web-client-secret-not-for-production",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "redirectUris": [
+        "http://localhost:3000/api/auth/callback/keycloak"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience: trip-organizer-web",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "trip-organizer-web",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "organizer@example.test",
+      "email": "organizer@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Olivia",
+      "lastName": "Organizer",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "organizer",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member1@example.test",
+      "email": "member1@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ali",
+      "lastName": "Hassan",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member2@example.test",
+      "email": "member2@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sara",
+      "lastName": "Lind",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member3@example.test",
+      "email": "member3@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Yusuf",
+      "lastName": "Karimi",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member4@example.test",
+      "email": "member4@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Elin",
+      "lastName": "Berg",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member5@example.test",
+      "email": "member5@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Layla",
+      "lastName": "Haddad",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member6@example.test",
+      "email": "member6@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Johan",
+      "lastName": "Nilsson",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member7@example.test",
+      "email": "member7@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Amira",
+      "lastName": "Saleh",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member8@example.test",
+      "email": "member8@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Erik",
+      "lastName": "Holm",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member9@example.test",
+      "email": "member9@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Noor",
+      "lastName": "Aziz",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member10@example.test",
+      "email": "member10@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Maja",
+      "lastName": "Ek",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member11@example.test",
+      "email": "member11@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Omar",
+      "lastName": "Farouk",
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member12@example.test",
+      "email": "member12@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Linnea",
+      "lastName": "Sjöberg",
+      "attributes": {
+        "locale": [
+          "sv"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "member",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

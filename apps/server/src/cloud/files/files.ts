@@ -1,0 +1,169 @@
+import {
+  fileVariants,
+  objectIdSchema,
+  type StoredFile,
+  type UploadPurpose,
+} from '@trip-organizer/shared';
+import { z } from 'zod';
+import { urlExpiry } from '../../files/store';
+import { master, requireUser, type ParseObject, type ParseUser } from '../context';
+import { forbidden, parseInput } from '../errors';
+import type { CloudDeps, ParseSdk } from '../types';
+
+/**
+ * Files in Cloud Code (docs/06-architecture.md#files).
+ *
+ * 1. The browser sends the file to `POST /uploads` (src/http/uploads.ts). The
+ *    server checks it, re-encodes it and keeps it as a pending `Upload`.
+ * 2. A Cloud function that creates the photo, document, cover or avatar calls
+ *    `claimUpload`, which checks the upload is the caller's, for this trip and
+ *    purpose, and still unclaimed, and returns the `StoredFile` to keep on the
+ *    object.
+ * 3. To show a file, the browser calls `fileUrls` with object ids. The query
+ *    runs with the caller's own session, so ACLs decide which objects come
+ *    back; only their files get signed URLs, valid for a few minutes.
+ */
+
+/** Which field holds the files of each class. A field holds one `StoredFile` or an array of them. */
+const fileFields = new Map<string, string>([
+  ['Trip', 'coverImage'],
+  ['TripMember', 'avatarImage'],
+]);
+
+/** Lets a feature area make its class's files readable through `fileUrls`. */
+export function registerFileClass(className: string, field: string) {
+  fileFields.set(className, field);
+}
+
+export function storedFilesOf(object: ParseObject, field: string): StoredFile[] {
+  const value = object.get(field) as StoredFile | StoredFile[] | undefined;
+  if (!value) return [];
+  return (Array.isArray(value) ? value : [value]).filter((f) => typeof f?.key === 'string');
+}
+
+export function storageKeys(files: (StoredFile | undefined)[]): string[] {
+  return files.flatMap((f) => (f ? [f.key, ...(f.thumbKey ? [f.thumbKey] : [])] : []));
+}
+
+/** Deletes files from storage. Never fails the operation that removed them. */
+export async function deleteStoredFiles(deps: CloudDeps, files: (StoredFile | undefined)[]) {
+  const keys = storageKeys(files);
+  if (!keys.length) return;
+  await deps.files.delete(keys).catch((err: Error) => {
+    deps.logger.warn({ err: err.message, count: keys.length }, 'Could not delete stored files');
+  });
+}
+
+/**
+ * Takes a pending upload for an object. Refuses an upload that belongs to
+ * someone else, another trip or another purpose, or was already used.
+ */
+export async function claimUpload(
+  Parse: ParseSdk,
+  input: {
+    uploadId: string;
+    user: ParseUser;
+    tripId: string;
+    purposes: readonly UploadPurpose[];
+    claimedBy?: { className: string; objectId?: string };
+  },
+): Promise<StoredFile> {
+  const upload = await new Parse.Query('Upload').get(input.uploadId, master).catch(() => null);
+  const refuse = () => forbidden('That upload cannot be used here.');
+  if (!upload) throw refuse();
+  if ((upload.get('uploader') as ParseUser).id !== input.user.id) throw refuse();
+  if ((upload.get('trip') as ParseObject).id !== input.tripId) throw refuse();
+  if (!input.purposes.includes(upload.get('purpose') as UploadPurpose)) throw refuse();
+  if (upload.get('status') !== 'pending') throw refuse();
+  upload.set({
+    status: 'claimed',
+    claimedAt: new Date(),
+    ...(input.claimedBy ? { claimedBy: input.claimedBy } : {}),
+  });
+  await upload.save(null, master);
+  return upload.get('file') as StoredFile;
+}
+
+export interface FileUrl {
+  url: string;
+  contentType: string;
+  width?: number;
+  height?: number;
+  dominant?: string;
+  name?: string;
+  size: number;
+}
+
+const fileUrlsInput = z.strictObject({
+  className: z.string().regex(/^[A-Za-z]{1,40}$/),
+  ids: z.array(objectIdSchema).min(1).max(100),
+  variant: z.enum(fileVariants).default('thumb'),
+  /** Ask the browser to save the file under its name instead of showing it. */
+  download: z.boolean().default(false),
+});
+
+export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
+  Parse.Cloud.define('fileUrls', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const input = parseInput(fileUrlsInput, request.params);
+    const field = fileFields.get(input.className);
+    if (!field) throw forbidden('No files there.');
+    // The caller's own session: Parse returns only the objects their ACLs allow.
+    const objects = await new Parse.Query(input.className)
+      .containedIn('objectId', [...new Set(input.ids)])
+      .select(field, ...(input.className === 'Trip' ? [] : ['trip']))
+      .limit(100)
+      .find({ sessionToken: user.getSessionToken() ?? '' });
+
+    const expiresAt = urlExpiry();
+    const files: Record<string, FileUrl[]> = {};
+    for (const object of objects) {
+      // Defence in depth: only keys stored under the object's own trip are signed.
+      const tripId =
+        input.className === 'Trip'
+          ? object.id
+          : (object.get('trip') as ParseObject | undefined)?.id;
+      const prefix = `trips/${tripId}/`;
+      files[object.id!] = await Promise.all(
+        storedFilesOf(object, field)
+          .filter((file) => tripId && file.key.startsWith(prefix))
+          .map(async (file) => {
+            const key = input.variant === 'thumb' && file.thumbKey ? file.thumbKey : file.key;
+            return {
+              url: await deps.files.signedUrl(key, {
+                expiresAt,
+                ...(input.download ? { download: file.name ?? 'file' } : {}),
+              }),
+              contentType:
+                input.variant === 'thumb' && file.thumbKey ? 'image/webp' : file.contentType,
+              size: file.size,
+              ...(file.width ? { width: file.width, height: file.height } : {}),
+              ...(file.dominant ? { dominant: file.dominant } : {}),
+              ...(file.name ? { name: file.name } : {}),
+            };
+          }),
+      );
+    }
+    return { files, expiresAt: expiresAt.toISOString() };
+  });
+}
+
+/** Pending uploads nobody claimed within a day are deleted with their files (worker job). */
+export async function purgeAbandonedUploads(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  now = new Date(),
+): Promise<number> {
+  const cutoff = new Date(now.getTime() - 24 * 3600_000);
+  const stale = await new Parse.Query('Upload')
+    .equalTo('status', 'pending')
+    .lessThan('createdAt', cutoff)
+    .limit(500)
+    .find(master);
+  await deleteStoredFiles(
+    deps,
+    stale.map((u) => u.get('file') as StoredFile),
+  );
+  await Parse.Object.destroyAll(stale, master);
+  return stale.length;
+}

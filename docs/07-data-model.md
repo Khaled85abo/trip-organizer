@@ -1,0 +1,329 @@
+# 07 · Data model
+
+[← Index](README.md)
+
+Parse Server classes, defined as code in `apps/server/src/schema/` using Parse's *defined schema* (fields, indexes, and Class-Level Permissions under version control, with `lockSchemas` on).
+
+## Design rules
+
+1. **Parse ACLs work per object, not per field.** So **sensitive fields live in separate classes** with stricter ACLs: `TripMember` and `TripMemberPrivate`, `Activity` and `ActivitySecret`. Data that a role must not see is never sent to it, rather than being filtered in the UI.
+2. **Every class denies public access** through CLPs. Member-facing classes need authentication *and* an object ACL that grants a trip role.
+3. **Per-trip roles:** `trip_<id>_organizers` and `trip_<id>_members`, plus `trip_<id>_group_<gid>_helpers` per helper group. The organizers role is a child of the members role, so organizers inherit member read access. Guardians are granted access per record through ACL entries on their own child's data.
+4. **Master-only classes** (`Invitation`, `PartnerLink`, `AuditLog`, `ScheduledReminder`) are accessed only through Cloud functions.
+5. **Module config is a validated object.** `Activity.config` and `Choice.value` are validated against the module's zod schema in `beforeSave` (see [03 · Activity modules](03-activity-modules.md#module-architecture)).
+6. **Timestamps** are stored as UTC `Date`. Every trip has an IANA `timeZone`.
+7. **Translatable text** uses `{ default: string, i18n?: { sv?: string, ar?: string, … } }`.
+8. **Clients read, Cloud functions write** (from Phase 2). Members and organizers query classes directly, so ACLs decide what they see and LiveQuery keeps it current. Every create, update and delete goes through a Cloud function that validates with the shared zod schema and checks role, deadline, participation and capacity in one place. CLPs refuse direct writes, so a missed `beforeSave` cannot open a hole.
+
+### Fields added in Phase 2
+
+Beyond the tables below: `Trip.guestCounter` and `TripMember.guestNumber` (stable "Guest 12" references for partners), `Trip.purgedAt` (set by the retention purge), `TripMemberPrivate.trip`, `Activity.liveStatus` (the latest partner or organizer update), `Action.moduleKey`, `closedAt` and `lastNudgedAt`, `ActionResponse.trip` and `onBehalf`, `Choice.trip`, `Pod.trip` and `inCount` (the atomic capacity counter), `PodMember.trip` and `activity`, `Invitation.locale`, `PartnerLink.trip`, `organizerContact` and `createdBy`, `ChangeLog.actorName`, `ScheduledReminder.action`. Phase 2 audiences are `everyone` and `participants`; groups and guardians arrive in Phase 4.
+
+## Entity overview
+
+```mermaid
+erDiagram
+    User ||--o| TravelProfile : owns
+    User ||--o{ Dependent : guards
+    User ||--o{ TripMember : "takes part as"
+    Trip ||--o{ TripMember : has
+    TripMember ||--|| TripMemberPrivate : "sensitive part"
+    Trip ||--o{ Activity : contains
+    Activity ||--o| ActivitySecret : "surprise details"
+    Activity ||--o{ Choice : collects
+    TripMember ||--o{ Choice : makes
+    Activity ||--o{ Action : "asks for"
+    Action ||--o{ ActionResponse : "completed by"
+    TripMember ||--o{ ActionResponse : "subject of"
+    User ||--o{ Guardianship : "is guardian in"
+    Guardianship }o--|| TripMember : "for participant"
+    Trip ||--o{ TripGroup : "split into"
+    TripGroup }o--o{ TripMember : "helpers and members"
+    Activity ||--o{ Pod : hosts
+    Pod ||--o{ PodMember : has
+    Activity ||--o{ Arrangement : "seats, tables, rooms"
+    Arrangement ||--o{ Assignment : assigns
+    Activity ||--o{ CheckIn : records
+    Trip ||--o{ Invitation : sends
+    Trip ||--o{ Partner : "works with"
+    Partner ||--o{ PartnerLink : "accesses via"
+    PartnerLink }o--o{ Activity : "scoped to"
+    Trip ||--o{ Thread : has
+    Thread ||--o{ Message : contains
+    Trip ||--o{ ChangeLog : records
+    Trip ||--o{ AuditLog : records
+```
+
+---
+
+## Identity & people
+
+### `_User` (Parse built-in)
+| Field | Type | Notes |
+|---|---|---|
+| `authData.keycloak` | object | `id` = Keycloak `sub`. Set by the custom auth adapter. |
+| `email` | string | From Keycloak. Lower-cased and unique. |
+| `displayName` | string | |
+| `avatar` | File | |
+| `locale` | string | `en`, `sv`, or `ar` |
+| `digits` | string | `latn` or `arab` (for Arabic UI) |
+| `timeZone` | string | IANA zone |
+| `prefs` | object | Notification channels and quiet hours, reduced motion, light/dark mode |
+**ACL:** the user only.
+
+### `TravelProfile`
+A member's reusable profile across trips. **Organizers never read it directly.** They see a per-trip snapshot in `TripMemberPrivate`, and only while consent is active.
+
+| Field | Type | Notes |
+|---|---|---|
+| `owner` | Pointer `_User` | Set when the profile belongs to a member. |
+| `dependent` | Pointer `Dependent` | Set when the profile belongs to a dependent. Exactly one of `owner` / `dependent` is set. |
+| `dietType` | string | `none`, `vegetarian`, `vegan`, `pescetarian`, `halal`, `kosher`, `other` |
+| `dietNote` | string | |
+| `allergies` | array | `[{ code: EU14 code, severity: 'allergy' \| 'severe', adrenalinePen?: boolean, note? }]` |
+| `intolerances` | array | `[{ code?: EU14 code, label?: string, severity: 'preference' \| 'intolerance' }]` |
+| `alcohol` | string | `yes`, `no`, `no_preference` |
+| `accessibility` | object | `{ wheelchair, reducedMobility, hearing, vision, motionSickness, note }` |
+| `emergencyContact` | object | `{ name, phone, relation }` |
+| `care` | object | `{ medications: [{ name, dose, schedule }], carePlan, notes }`. Mainly for school trips. Shared only with organizers and the participant's helpers. |
+| `photoConsent` | boolean | For minors, set by the guardian. Defaults to `false` on school trips. |
+| `phone` | string | |
+| `funFacts` | object | Answers to fun questions (used by icebreakers and the quiz) |
+**ACL:** the owner, or the guardians for dependents and minors.
+
+### `Dependent`
+| Field | Type | Notes |
+|---|---|---|
+| `guardian` | Pointer `_User` | |
+| `displayName` | string | |
+| `avatar` | File | |
+| `birthYear` | number | Optional. Helps with kids' menus. |
+| `claimedBy` | Pointer `_User` | Set when the dependent becomes a full member. |
+**ACL:** the guardian.
+
+---
+
+## Trips & membership
+
+### `Trip`
+| Field | Type | Notes |
+|---|---|---|
+| `title` | translatable | |
+| `description` | translatable | |
+| `startDate`, `endDate` | Date | |
+| `timeZone` | string | |
+| `destination` | object | `{ name, geo: GeoPoint, kind: 'coast' \| 'mountain' \| 'city' \| … }` |
+| `theme` | object | `{ id, accent?, mode: 'auto' \| 'light' \| 'dark' }` |
+| `cover`, `logo` | File | |
+| `emoji` | string | |
+| `status` | string | `draft`, `planning`, `live`, `wrapped`, `archived` |
+| `owner` | Pointer `_User` | |
+| `organizersRole`, `membersRole` | Pointer `_Role` | |
+| `settings` | object | `{ gamification, memberPods, followerLink, retentionDays (default 30), currency }` |
+| `fromTemplate` | Pointer `Template` | |
+**ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers`.
+
+### `TripMember`: what other members may see
+| Field | Type | Notes |
+|---|---|---|
+| `trip` | Pointer `Trip` | |
+| `user` | Pointer `_User` | Empty for dependents. |
+| `dependent` | Pointer `Dependent` | |
+| `role` | string | `owner`, `co_organizer`, `helper`, `member` |
+| `group` | Pointer `TripGroup` | Optional: the helper group this participant belongs to |
+| `displayName`, `avatar` | string, File | Copied for fast roster reads. |
+| `rsvp` | string | `pending`, `yes`, `no`, `maybe` |
+| `funFacts` | object | Only the answers the member chose to share |
+| `buddy` | Pointer `TripMember` | |
+| `badges` | array | |
+| `lastSeenAt` | Date | Drives "what's new since you last looked". |
+**Indexes:** unique `(trip, user)`, `(trip, dependent)`. **ACL:** read for members, write for the member themself (limited fields, guarded in `beforeSave`) and organizers.
+
+### `TripMemberPrivate`: sensitive per-trip data
+| Field | Type | Notes |
+|---|---|---|
+| `tripMember` | Pointer `TripMember` | Unique |
+| `consent` | object | `{ organizers: boolean, partners: boolean, version, givenAt, withdrawnAt? }` |
+| `profileSnapshot` | object | Copy of `TravelProfile` fields, kept **only while consent is active** |
+| `emergencyContact` | object | Copy, under the same consent rule |
+| `contactShared` | boolean | Whether phone and email are visible to other members |
+**ACL:** read for the member (or guardians), `trip_<id>_organizers`, and the participant's group helpers role (`trip_<id>_group_<gid>_helpers`). Writes go through Cloud functions only.
+
+### `Guardianship`
+Links a guardian to a participant on a trip.
+
+| Field | Type | Notes |
+|---|---|---|
+| `trip` | Pointer `Trip` | |
+| `guardian` | Pointer `_User` | May or may not be a travelling member |
+| `participant` | Pointer `TripMember` | A dependent or a minor member |
+| `relation` | string | `parent`, `legal_guardian`, `other` |
+| `status` | string | `invited`, `active`, `revoked` |
+| `invitation` | Pointer `Invitation` | |
+**Unique:** `(guardian, participant)`. **ACL:** read for the guardian and organizers. A participant can have several guardians. Any active guardian can act for the participant, and **one** signature is enough for a `sign` action unless the slip requires all guardians.
+
+### `TripGroup`
+Helper groups (school classes split into small groups, or teams on large events): `trip`, `name`, `color`, `helpers` (Array of `TripMember`), `role` (Pointer `_Role`, `trip_<id>_group_<gid>_helpers`). Members point to their group through `TripMember.group`. **ACL:** read for members, write for organizers.
+
+**Sync:** an `afterSave` on `TravelProfile` updates every `TripMemberPrivate` with active consent on trips that are not archived. Withdrawing consent clears the snapshot immediately. The retention purge clears it N days after the trip (see [08 · Privacy](08-privacy-and-security.md)). Snapshots limit organizer access **per trip** and can be purged without touching the member's reusable profile.
+
+### `Invitation` (master only)
+`trip`, `email` (lower-cased), `role`, `tokenHash` (SHA-256, unique), `expiresAt`, `status` (`sent`, `accepted`, `needs_approval`, `revoked`, `expired`), `invitedBy`, `acceptedBy`, `sentCount`, `lastSentAt`.
+
+---
+
+## Timeline
+
+### `Activity`
+| Field | Type | Notes |
+|---|---|---|
+| `trip` | Pointer `Trip` | |
+| `type` | string | Module type: `gathering`, `transport`, `meal`, `ticketed`, `mingle`, `free_time`, `accommodation`, `workshop`, … |
+| `moduleVersion` | number | For config migrations |
+| `title`, `description` | translatable | A teaser while in surprise mode |
+| `startAt`, `endAt` | Date | |
+| `allDay` | boolean | |
+| `location` | object | `{ name, address, geo: GeoPoint, photo?: File, directionsNote? }` |
+| `participation` | string | `everyone`, `opt_in`, `assigned` |
+| `capacity` | number | Optional |
+| `choiceDeadline` | Date | Optional |
+| `cost` | object | `{ amount, currency, included }` |
+| `config` | object | Validated by the module's `configSchema` |
+| `planB` | object | `{ active, title?, description?, location?, startAt?, endAt? }` |
+| `surprise` | object | `{ enabled, revealAt?, revealed }` |
+| `status` | string | `planned`, `cancelled` (`upcoming`, `now`, and `done` are derived from time) |
+| `order` | number | Ordering within a day when times are equal |
+| `visibleToFollowers` | boolean | |
+**Indexes:** `(trip, startAt)`. **ACL:** read for members, write for organizers.
+
+### `ActivitySecret`
+The real details of a surprise activity: `activity` and `details` (the same shape as the hidden `Activity` fields). **ACL:** organizers only. When the surprise is revealed, a Cloud function copies the details into `Activity`, sets `surprise.revealed = true`, and deletes the secret. Members never receive the details before the reveal, including through LiveQuery.
+
+### `ActivityRsvp`
+For `opt_in` activities: `activity`, `tripMember`, `status` (`going`, `waitlist`, `declined`), `position` (waitlist order). Unique `(activity, tripMember)`.
+
+### `Choice`
+| Field | Type | Notes |
+|---|---|---|
+| `activity` | Pointer `Activity` | |
+| `tripMember` | Pointer `TripMember` | |
+| `kind` | string | `dish`, `drink`, `slot`, `seat`, … (per module) |
+| `value` | object | Validated by the module's `choiceSchema`, for example `{ courseId, dishId }` |
+| `note` | string | For example a note to the kitchen |
+| `lockedAt` | Date | Set when the deadline passes |
+**Unique:** `(activity, tripMember, kind)`. **ACL:** read for the member (or guardian) and organizers. The member writes until the deadline (`beforeSave`).
+
+### `Action`
+What a point asks of members (see [03 · Actions](03-activity-modules.md#actions-what-a-point-asks-of-you)).
+
+| Field | Type | Notes |
+|---|---|---|
+| `activity` | Pointer `Activity` | Empty for trip-level actions such as "complete your profile" |
+| `trip` | Pointer `Trip` | |
+| `kind` | string | `choose`, `acknowledge`, `rsvp`, `answer`, `upload`, `sign` |
+| `title`, `body` | translatable | For example the text to acknowledge, or the permission-slip text |
+| `config` | object | Per kind: form fields for `answer`, file rules for `upload`, document version and "all guardians required" for `sign`, the choice kind for `choose` |
+| `required` | boolean | |
+| `deadline` | Date | |
+| `audience` | object | `{ type: 'everyone' \| 'participants' \| 'members' \| 'groups' \| 'guardians', ids? }` |
+| `completableBy` | array | `member`, `guardian`, `organizer` |
+| `fallback` | object | `{ type: 'keep_open' \| 'default' \| 'decline', defaultValue? }` |
+| `source` | string | `module` (added automatically by the module) or `organizer` |
+**ACL:** read for members, write for organizers.
+
+### `ActionResponse`
+| Field | Type | Notes |
+|---|---|---|
+| `action` | Pointer `Action` | |
+| `subject` | Pointer `TripMember` | The participant the response is for |
+| `respondedBy` | Pointer `_User` | The member, a guardian, or an organizer (on-behalf responses are flagged and logged) |
+| `status` | string | `done`, `declined`, `defaulted` |
+| `value` | object | Answer, file, or RSVP. For `choose`, a pointer to the `Choice`. |
+| `signature` | object | For `sign`: `{ typedName, confirmed: true, documentHash, signedAt, ipHash }` |
+| `at` | Date | |
+**Unique:** `(action, subject)`. **ACL:** read for the subject, their guardians, organizers, and the subject's helpers. Writes go through a Cloud function, which checks `completableBy`, the deadline, and the audience. A saved `Choice` writes the matching `choose` response automatically. Open required actions per member are what drive the Journey view badges, the actions hub, and the dashboard.
+
+### `Pod` and `PodMember`
+`Pod`: `activity`, `title`, `emoji`, `description`, `startAt`, `meetingPoint` `{ text, geo }`, `capacity`, `leader` (TripMember), `createdBy`, `fromSuggestion`.
+`PodMember`: `pod`, `tripMember`, `status` (`in`, `waitlist`), `position`.
+**ACL:** read for members. The creator and organizers edit the pod. A member joins or leaves through a Cloud function, which enforces capacity atomically.
+
+### `Arrangement`, `Assignment`, `PairRequest` (the pairing engine)
+Shared by seat maps, table plans, and rooming.
+- `Arrangement`: `activity`, `kind` (`seat`, `table`, `room`), `layout` (seat grid, tables, or rooms with capacities and tags such as `front`, `accessible`), `rules` (`keepPairs`, `mixBy`, …), `status` (`draft`, `published`), `publishedAt`.
+- `Assignment`: `arrangement`, `tripMember`, `slot` (`"14B"`, `"table-4/seat-3"`, `"room-212"`), `locked` (pinned by an organizer).
+- `PairRequest`: `arrangement`, `from`, `to` (TripMember), `mutual` (computed).
+**ACL:** draft assignments are organizers-only. Published assignments are readable by members. Pair requests are readable by the sender, the receiver, and organizers.
+
+### `CheckIn`
+`activity`, `tripMember`, `status` (`here`, `late`, `missing`), `eta`, `at`, `by` (`self`, `organizer`, `buddy`). Read for organizers and the member. The aggregated headcount is broadcast to members.
+
+### Module-specific classes (later phases)
+Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `HuntSubmission` (scavenger hunt), `QuizQuestion`, `QuizAnswer` (quiz), `SongRequest` (party), `SessionQuestion` (workshop Q&A). Briefing acknowledgements use `Action` and `ActionResponse`, not a class of their own.
+
+---
+
+## Partners
+
+### `Partner`
+`trip`, `name`, `type` (`restaurant`, `transport`, `spa`, `hotel`, `guide`, `other`), `contact` `{ name, email, phone }`, `locale`. **ACL:** organizers.
+
+### `PartnerLink` (master only)
+| Field | Type | Notes |
+|---|---|---|
+| `partner` | Pointer `Partner` | |
+| `activities` | Array of pointers to `Activity` | |
+| `scopes` | array | See [02 · Partner scopes](02-roles-and-permissions.md#partner-scopes) |
+| `tokenHash` | string | SHA-256, unique |
+| `pinHash` | string | Optional, argon2 |
+| `expiresAt`, `revokedAt` | Date | |
+| `lastViewedAt` | Date | |
+| `lastViewedDigest` | object | Snapshot used for the "changes since you last looked" banner |
+| `viewCount`, `failedPinAttempts` | number | |
+
+---
+
+## Communication
+
+- `Thread`: `trip`, `kind` (`trip`, `announcements`, `activity`, `pod`, `partner`), `ref` (Activity, Pod, or PartnerLink), `readOnly`. Its ACL matches its audience (members, pod members, or organizers for partner threads).
+- `Message`: `thread`, `authorMember` or `authorPartnerLink`, `text`, `attachments`, `replyTo`, `reactions` `{ emoji: [tripMemberId] }`, `pinned`, `editedAt`, `deletedAt`.
+- `Poll`: `trip`, `activity?`, `question` (translatable), `options` `[{ id, text }]`, `multi`, `anonymous`, `closesAt`, `createdBy`.
+- `PollVote`: `poll`, `tripMember`, `optionIds`. For anonymous polls, the ACL is master-only and results come from a Cloud function.
+- `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email?, push? }`.
+- `PushSubscription`: `user`, `endpoint`, `keys`, `userAgent`, `lastUsedAt`.
+
+## Content, money & memories
+
+- `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `qrPayload`, `offline` (boolean).
+- `Photo`: `trip`, `activity?`, `uploader`, `file`, `thumb`, `width`, `height`, `caption`, `shareWithFollowers`, `hidden`.
+- `Expense`: `trip`, `activity?`, `title`, `amountPerPerson` or `total`, `currency`, `payTo` `{ swishNumber?, bankDetails? }`, `dueAt`.
+- `Payment`: `expense`, `tripMember`, `status` (`owed`, `paid`, `waived`), `paidAt`, `markedBy`.
+- `Feedback`: `trip`, `activity?`, `tripMember`, `rating` (1–5), `comment`.
+- `Template`: `title`, `description`, `owner`, `visibility` (`private`, `org`, `gallery`), `themeId`, `structure` (activities and module config **without** personal data).
+
+## System
+
+- `ChangeLog`: `trip`, `activity?`, `actor`, `kind` (`created`, `updated`, `deleted`, `shifted`, `plan_b`, `revealed`), `diff` `{ field: [old, new] }`, `affects` (`all`, or lists of TripMember and PartnerLink ids), `at`.
+- `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, …), `target`, `ipHash`, `at`.
+- `ScheduledReminder` (master only): `trip`, `activity?`, `kind`, `sendAt`, `audience`, `status`, `leaseUntil`, `attempts`.
+
+## Key indexes
+
+| Class | Index |
+|---|---|
+| `TripMember` | unique `(trip, user)`, `(user)` |
+| `Activity` | `(trip, startAt)` |
+| `Choice` | unique `(activity, tripMember, kind)` |
+| `Action` | `(trip, deadline)`, `(activity)` |
+| `ActionResponse` | unique `(action, subject)`, `(subject, status)` |
+| `Guardianship` | unique `(guardian, participant)`, `(trip, guardian)` |
+| `Invitation` | unique `tokenHash`, `(trip, email)` |
+| `PartnerLink` | unique `tokenHash` |
+| `Notification` | `(user, readAt)` |
+| `ScheduledReminder` | `(status, sendAt)` |
+| `ChangeLog` | `(trip, at)` |
+| `AuditLog` | `(trip, at)` |
+
+---
+
+Next → [08 · Privacy & security](08-privacy-and-security.md)

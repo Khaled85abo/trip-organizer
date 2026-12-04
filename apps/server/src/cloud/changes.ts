@@ -1,0 +1,139 @@
+import { pickText, type TranslatableText } from '@trip-organizer/shared';
+import { formatDateTime } from '../email/templates';
+import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
+import { notify } from './notify';
+import type { CloudDeps, ParseSdk } from './types';
+
+/**
+ * The change log (docs/04-features.md#living-itinerary--change-awareness-p2):
+ * every organizer change to the timeline, for "what's new since you last
+ * looked", and a notification to members when a change matters to them.
+ */
+export type ChangeKind = 'created' | 'updated' | 'deleted' | 'cancelled' | 'partner_status';
+
+/** Fields members see. A change to one of these is worth telling them about. */
+export const trackedFields = ['title', 'startAt', 'endAt', 'location', 'status', 'config'] as const;
+/** Changes worth an email, not just a glow in the app. */
+const importantFields = new Set(['startAt', 'endAt', 'location']);
+
+type Snapshot = Partial<Record<(typeof trackedFields)[number], unknown>>;
+
+export function snapshotOf(activity: ParseObject): Snapshot {
+  return Object.fromEntries(trackedFields.map((f) => [f, activity.get(f)]));
+}
+
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a instanceof Date ? a.toISOString() : a) ===
+  JSON.stringify(b instanceof Date ? b.toISOString() : b);
+
+export function diffSnapshots(before: Snapshot, after: Snapshot) {
+  const diff: Record<string, [unknown, unknown]> = {};
+  for (const field of trackedFields) {
+    if (!same(before[field], after[field])) {
+      // The config can be large; record that it changed, not the whole thing.
+      diff[field] = field === 'config' ? [null, null] : [before[field], after[field]];
+    }
+  }
+  return diff;
+}
+
+export async function recordChange(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  input: {
+    trip: ParseObject;
+    activity?: ParseObject;
+    actor?: ParseUser;
+    actorName?: string;
+    kind: ChangeKind;
+    diff?: Record<string, [unknown, unknown]>;
+    activityTitle: TranslatableText;
+  },
+) {
+  const { trip, kind, diff = {} } = input;
+  // Nobody to tell while the trip is a draft.
+  if (trip.get('status') === 'draft') return;
+  if (kind === 'updated' && Object.keys(diff).length === 0) return;
+
+  const log = new Parse.Object('ChangeLog');
+  log.set({
+    trip,
+    kind,
+    diff: serializeDiff(diff),
+    affects: { all: true },
+    at: new Date(),
+    ...(input.activity && kind !== 'deleted' ? { activity: input.activity } : {}),
+    ...(input.actor ? { actor: input.actor } : {}),
+    ...(input.actorName ? { actorName: input.actorName } : {}),
+  });
+  log.setACL(tripAcl(Parse, trip.id!));
+  await log.save(null, master);
+
+  const important =
+    kind === 'cancelled' ||
+    kind === 'deleted' ||
+    Object.keys(diff).some((f) => importantFields.has(f));
+  if (!important) return;
+
+  const members = await travellingMembers(Parse, trip);
+  const users = members
+    .map((m) => m.get('user') as ParseUser | undefined)
+    .filter((u) => u && u.id !== input.actor?.id);
+  const tripTitle = trip.get('title') as TranslatableText;
+  const timeZone = trip.get('timeZone') as string;
+  const cancelled = kind === 'cancelled' || kind === 'deleted';
+
+  await notify(Parse, deps, {
+    users,
+    trip,
+    kind: cancelled ? 'activity_cancelled' : 'activity_changed',
+    payload: {
+      activity: input.activityTitle,
+      trip: tripTitle,
+      tripId: trip.id,
+      ...(input.activity?.id && !cancelled ? { activityId: input.activity.id } : {}),
+      fields: Object.keys(diff).join(','),
+    },
+    email: {
+      kind: cancelled ? 'activityCancelled' : 'activityChanged',
+      path: `/trips/${trip.id}${input.activity?.id && !cancelled ? `?focus=${input.activity.id}` : ''}`,
+      params: (locale) => ({
+        trip: pickText(tripTitle, locale),
+        activity: pickText(input.activityTitle, locale),
+        changes: describeDiff(diff, locale, timeZone),
+      }),
+    },
+  });
+}
+
+function serializeDiff(diff: Record<string, [unknown, unknown]>) {
+  return Object.fromEntries(
+    Object.entries(diff).map(([k, [a, b]]) => [
+      k,
+      [a instanceof Date ? a.toISOString() : a, b instanceof Date ? b.toISOString() : b],
+    ]),
+  );
+}
+
+const labels = {
+  en: { startAt: 'new time', endAt: 'new end time', location: 'new place', title: 'new name' },
+  sv: { startAt: 'ny tid', endAt: 'ny sluttid', location: 'ny plats', title: 'nytt namn' },
+} as const;
+
+function describeDiff(
+  diff: Record<string, [unknown, unknown]>,
+  locale: 'en' | 'sv',
+  timeZone: string,
+): string {
+  const parts: string[] = [];
+  const l = labels[locale];
+  if (diff.startAt && diff.startAt[1] instanceof Date)
+    parts.push(`${l.startAt} ${formatDateTime(diff.startAt[1], locale, timeZone)}`);
+  if (diff.location) {
+    const place = (diff.location[1] as { name?: string } | undefined)?.name;
+    parts.push(place ? `${l.location} ${place}` : l.location);
+  }
+  if (diff.endAt && !diff.startAt) parts.push(l.endAt);
+  if (diff.title) parts.push(l.title);
+  return parts.join(', ');
+}

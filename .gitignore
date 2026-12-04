@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+dist/
+storybook-static/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+.DS_Store
+test-results/
+playwright-report/
+e2e/.auth/
+apps/web/styles/themes.generated.css
+# Visual baselines are per platform. CI (Linux) baselines are committed; local ones are not.
+e2e/visual/__screenshots__/darwin/
+e2e/visual/__screenshots__/win32/

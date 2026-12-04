@@ -1,0 +1,119 @@
+# 08 · Privacy & security
+
+[← Index](README.md)
+
+The app handles information people care about: allergies, health-related needs, phone numbers, emergency contacts, and where someone is right now. Getting this right is part of the product, not an add-on.
+
+> **Note:** This document describes the intended design. Before real trips with external participants, the controller (the organizing organization) should have it reviewed by its data protection officer.
+
+## Data classification
+
+| Class | Examples | Treatment |
+|---|---|---|
+| **Special category (GDPR Art. 9)** | Allergies, intolerances, accessibility and medical needs, medication and care notes, diet types that reveal religious belief (halal, kosher) | Explicit consent, minimal sharing, per-trip snapshots, purged after the trip, access audit-logged |
+| **Personal** | Name, email, phone, photo, emergency contact, fun facts, RSVP, choices, check-ins | Shared within the trip as described in [02 · Roles](02-roles-and-permissions.md), deleted or anonymized when the trip is archived |
+| **Location** | Map pins of activities. Optional "running late" ETA. | No continuous location tracking. A member's position is never stored, only an ETA they choose. |
+| **Trip content** | Timeline, menus, documents, photos | Visible to trip members. Followers see only what is explicitly marked. |
+| **Operational** | Logs, audit trail | Tokens and health data are redacted from logs. Audit logs are kept for a fixed period. |
+
+## Roles under GDPR
+
+- **Controller:** the organizing organization or person running the trip.
+- **Processor:** the operator of the installation (for example RISE, if self-hosted there), under a data processing agreement.
+- **Partners** receive only data that is needed to serve the group, under the controller's instructions. They see it through the app and do not receive exports by default. A printed kitchen sheet is a deliberate organizer or partner action, and that action is logged.
+
+## Consent
+
+- **Lawful basis:** explicit consent (Art. 9(2)(a)) for special-category data. Contract or legitimate interest covers basic participation data, as decided by the controller.
+- When a member joins a trip, a **consent step** explains in plain language, per trip:
+  1. *Share my dietary and accessibility needs with the organizers.* Required for meal planning, but the member can decline and talk to the organizer directly instead.
+  2. *Allow partners (for example the restaurant) to see my needs without my name.*
+  3. *Allow my first name to be shown to partners*, if the organizer enabled names for a partner link.
+- Consent is **versioned** and timestamped, and can be **withdrawn** at any time from the trip settings. Withdrawal clears the trip snapshot immediately and notifies organizers that the member's needs must be handled manually.
+- Guardians consent on behalf of dependents.
+
+## Children & school trips
+
+School trips involve **children's data**, which GDPR treats with extra care (Recital 38). Design rules:
+- **The school (or its principal organizer, the municipality or school company) is the controller.** The legal basis for processing students' health and care data on a school trip (for example public task versus guardian consent) **must be confirmed with the school's DPO**. The app supports both through guardian consent records.
+- **Guardians act for minors.** They fill in the profile, give consent, sign permission slips, and set photo consent. Sweden sets **13** as the age for a child's own consent to online services (GDPR Art. 8). Whether older students manage parts of their own profile is configurable per trip and decided by the school ([Q14](10-open-questions.md#q14--student-accounts-on-school-trips)).
+- **Least access for adults.** Helpers see only their own group. Guardians see only their own child, never other students' data, check-ins, or photos without photo consent.
+- **Photos:** visible inside the trip only, never to followers, and students without photo consent are excluded from shared photos and Trip Wrapped.
+- **Chat:** off or teacher-moderated by default. There is no direct messaging between adults and individual students outside visible group channels.
+- **Medication and care notes** are the most sensitive data in the app. They are shown only to the teacher and the student's helpers, every view is audit-logged, and they are purged with the other health snapshots after the trip.
+- **Signed permission slips** (`sign` responses) are kept as long as the school's own rules require, and are exportable as PDF for the school's records.
+
+## Data minimization for partners
+
+- Partners get **projections** built on the server, never raw records (see [06 · Architecture](06-architecture.md#partner-flow)).
+- By default a partner sees **no names**, only references ("Table 3 · Guest 12") and needs.
+- Each scope adds the smallest useful slice. A restaurant without `choices:read` sees allergies but not who chose the fish.
+- Partner links **expire** by default 7 days after the last linked activity, are revocable, and every view and write is in the `AuditLog`.
+
+## Retention
+
+| Data | Retention |
+|---|---|
+| Per-trip health snapshots (`TripMemberPrivate.profileSnapshot`) | Purged **N days after the trip ends** (default 30, configurable from 0 to 90 per trip) |
+| Emergency contacts and care notes (per trip) | Same as the health snapshots |
+| Signed permission slips | As required by the school's or controller's own record-keeping rules, then deleted |
+| Partner links | Expire as configured, then deleted with the trip archive |
+| Choices, check-ins, chat, pods | Kept until the trip is archived (default 12 months after the end), then deleted or anonymized |
+| Photos | Kept until the trip is archived. Members can delete their own at any time. |
+| Reusable `TravelProfile` | Kept for the user until they delete it or their account |
+| Audit logs | 24 months |
+| Backups | Rolling 35 days. Purges reach backups through expiry. |
+
+The worker's **retention purge** job runs daily and records each purge in the audit log.
+
+## Data subject rights
+
+- **Access and export:** "Download my data" in the profile settings produces a JSON and PDF export of everything linked to the user across trips.
+- **Rectification:** members edit their profile and choices directly.
+- **Erasure:** "Delete my account" removes the profile and anonymizes the user's membership records. Organizers see "Former member". The Keycloak account is deleted through its admin API.
+- **Withdrawal of consent:** per trip, at any time (see above).
+
+## Safety disclaimer
+
+The app **supports** communicating dietary needs. It does **not replace** confirming severe allergies directly with staff. The kitchen view and the member's meal view show this clearly. Severe allergies are marked with a distinct icon, text, and colour that no theme can override (see [05 · Design system](05-design-system.md#token-architecture)).
+
+---
+
+## Security
+
+### Authentication & sessions
+- Keycloak OIDC with PKCE. The client secret is used only on the server. Code exchange errors are sanitized so the secret, code, and verifier are never logged (the lesson from Huge's `exchangeToken.js`).
+- Parse sessions come only from verified Keycloak JWTs (JWKS, issuer, audience, expiry). Sessions roll at 24 h, are revoked on logout, and are also revoked through Keycloak back-channel logout.
+- Organizers may be required to use passkeys or MFA (Keycloak policy).
+
+### Tokens in links (invitations, partners)
+- 256-bit random tokens. Only **SHA-256 hashes** are stored. A plain token is shown or sent once.
+- Partner PINs are hashed with argon2. Attempts are throttled and lock after 5 failures. The organizer is notified.
+- `Referrer-Policy: no-referrer` on token pages, so tokens never leak to third-party origins.
+- Tokens are never logged. Log redaction covers URL paths like `/invite/*` and `/p/*`.
+
+### Authorization
+- Enforced on the **server only**: CLPs, ACLs, per-trip roles, `beforeSave` guards, and Cloud functions for cross-object operations.
+- **Permission tests** in CI for every role and every sensitive class (see [06 · Architecture](06-architecture.md#testing)). A failing permission test blocks merging.
+- The master key is used only inside Parse Server and the worker, never in Next.js or the browser.
+
+### Web hardening
+- A nonce-based **Content Security Policy** with an explicit `connect-src` (Parse, LiveQuery wss, Keycloak, tiles), tested in CI as in Huge's `hardening.test.js`.
+- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'`, and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
+- All input is validated with zod on the client **and** the server. Rich text is sanitized on the server.
+- Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Files are private with presigned URLs.
+- **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads.
+
+### Infrastructure
+- Data is hosted in the **EU**, self-hosted.
+- TLS everywhere, encryption at rest (disk and backups), and MongoDB auth with least-privilege users.
+- Secrets live in Kubernetes Secrets or a vault, never in the repository. Dependency scanning and container image scanning run in CI.
+- Structured logs (pino) with a redaction list: `authorization`, `cookie`, `token`, `pin`, `profileSnapshot`, `allergies`, `emergencyContact`, `phone`.
+- A security review or penetration test before the first external launch (Phase 5).
+
+### Incident response
+- An audit log for sensitive access, alerting on unusual partner access patterns, and a written breach procedure aligned with the GDPR 72-hour notification rule.
+
+---
+
+Next → [09 · Roadmap](09-roadmap.md)

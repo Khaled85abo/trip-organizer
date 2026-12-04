@@ -1,0 +1,208 @@
+# Implementation progress
+
+Living tracker for the [roadmap](docs/09-roadmap.md). Updated as work lands.
+
+**Current phase:** Phase 3 · Delight & day-of: in progress (see below). Phase 2 is built and verified locally; its remaining items are the first CI run on GitHub, a pilot trip, and the deferred items listed under Phase 2.
+**Legend:** ✅ done · 🟡 in progress or waiting · ⬜ not started · ⏸ deferred (reason given)
+
+---
+
+## Phase 0 · Docs & decisions
+
+| Item | Status | Notes |
+|---|---|---|
+| `docs/` written | ✅ | |
+| Open questions answered or deferred | 🟡 | Phase 1 runs on the documented recommendations below. They still need confirming. Q15 (object storage) added. |
+| ADR-0004 (partner links), ADR-0006 (MongoDB) accepted | ⬜ | Both still *Proposed*. Phase 1 builds on MongoDB. |
+
+### Assumptions Phase 1 is built on (to confirm)
+
+| Question | Assumed for now | Cost of changing later |
+|---|---|---|
+| Q3 MongoDB or Postgres | **MongoDB 8** (single-node replica set locally) | Low in Phase 1: only `DATABASE_URI` and the compose service. |
+| Q4 Keycloak | **Dedicated realm** `trip-organizer` in a local Keycloak 26.8. Seeded users sign in with a password locally; passkeys are enabled in the realm. The magic link is not set up. | Low: the realm export is the only artefact. |
+| Q6 CI platform | **GitHub Actions** | Low: one workflow file of plain npm scripts. |
+| Q10 Assets | **Lucide icons + code-drawn ambient effects.** No commissioned art yet. | None: assets slot in per theme. |
+| Q15 Object storage | **`pgsty/minio`** locally (official MinIO images are discontinued) | None for code: only the S3 endpoint changes. |
+| First two themes | **Archipelago** (light-first) + **Winter Aurora** (dark-first) | None. |
+
+---
+
+## Phase 1 · Foundations
+
+Definition of done: a developer runs `docker compose up && npm run dev`, signs in with a seeded Keycloak user, sees an empty trip list in both themes and both languages and in pseudo-RTL, and CI is green.
+
+| # | Item | Status | What exists |
+|---|---|---|---|
+| 1.1 | npm workspaces monorepo | ✅ | `apps/web`, `apps/server`, `packages/shared`, plus `tools/`, `scripts/`, `e2e/`, `infra/`. |
+| 1.2 | `infra/docker-compose.yml` | ✅ | MongoDB 8 (replica set), Keycloak 26.8 + Postgres 17 with realm import, MinIO, Mailpit, Parse Dashboard. All with health checks; `npm run infra:up` waits for them. |
+| 1.3 | Parse Server schema, CLPs, per-trip roles | ✅ | Defined schema with `lockSchemas` for `_User`, `_Role`, `Trip`, `TripMember`, `TripMemberPrivate`. Every class denies public access. Partial unique indexes. `createTrip` creates the trip, both roles (organizers ⊂ members) and the owner's membership. Field-level `beforeSave` guards. `routeAllowList` blocks every REST route the app does not use. |
+| 1.4 | Keycloak → Parse login | ✅ | Auth.js v5 (Keycloak provider, PKCE + state, confidential client). Custom Parse auth adapter verifies the access token locally against JWKS (issuer, audience/`azp`, expiry, token type) and stores only the Keycloak `sub`. `syncProfile` copies the verified email and name. 24 h rolling Parse sessions. Sign-out revokes the Parse session and ends the Keycloak session. Keycloak tokens never reach the browser. |
+| 1.5 | i18n, `dir`, logical-properties lint | ✅ | next-intl with `en`, `sv` and pseudo-RTL `en-XB`. `<html lang dir>` per locale. Custom ESLint rule bans physical Tailwind classes; a CSS check covers hand-written CSS; `npm run i18n:check` validates key parity, ICU syntax and (once Arabic exists) all six plural forms. |
+| 1.6 | Theme engine + two themes with ambient effects | ✅ | Typed token contract, CSS variable generation, Tailwind v4 `@theme` mapping (default palette removed). Archipelago (waves and glints) and Winter Aurora (aurora curtains, stars, snow) in light and dark, plus the neutral Home theme. Safety tokens with fixed hues. In-house Canvas 2D ambient engine: lazy-loaded per theme, paused when hidden, adaptive quality within a 2 ms frame budget, off under reduced motion. Overlays portal into the active theme. |
+| 1.7 | Motion primitives | ✅ | Spring presets per theme personality via `MotionProvider`; shared-element card → detail (`ExpandableCard`); reduced-motion switch (device setting, live, or in-app preference); direction-aware horizontal motion. |
+| 1.8 | Core components in Storybook | ✅ | Storybook 11 with theme / mode / direction / motion / language toolbars. 25 stories: Button, IconButton, Badge, Avatar, AllergenChip, EmptyState, Skeleton, SegmentedControl, TripList, ExpandableCard, theme showcase. |
+| 1.9 | CI | 🟡 | `.github/workflows/ci.yml`: lint, format, typecheck, unit tests (incl. contrast gate), build, permission tests, Storybook visual + axe, end-to-end against the Docker stack. Every job's commands pass locally. **Not yet run on GitHub**: the folder is not a git repository yet. |
+| 1.10 | Definition of done verified | 🟡 | Verified locally from a cold start: `npm run infra:up && npm run dev`, then Playwright signs in through the real Keycloak page and checks the empty trip list in English, Swedish, pseudo-RTL, Archipelago and Winter Aurora, with axe. Remaining: a green first run on GitHub Actions, then commit the Linux visual baselines it produces. |
+
+### Beyond the Phase 1 list
+
+Built because the foundations needed them, or because they were nearly free:
+- Trip page in its own theme (whole screen, header included), and a trip list with theme-coloured cards.
+- LiveQuery wired into TanStack Query: a trip created elsewhere appears without a reload (end-to-end tested).
+- Nonce-based CSP and security headers on every page; the policy is unit-tested.
+- Development theme gallery at `/en/dev/themes` and a theme preview in the preferences menu.
+
+### Test status (last full run 2026-12-04)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit tests: theme contrast gate, colour maths, schemas, time zones, CSP, ambient budget, fonts, messages, components, lint rule | `npm test` | 73 passing |
+| Cloud Code permission tests (real Parse Server, in-memory MongoDB) | `npm run test:permissions` | 54 passing |
+| Storybook visual regression + axe (25 stories × 3 themes × light/dark × LTR/RTL) | `npm run test:visual` | 300 passing |
+| End to end against the Docker stack | `npm run test:e2e` | 9 passing |
+| Lint, format, typecheck, production build | `npm run lint`, `format:check`, `typecheck`, `build` | passing |
+
+### Findings during Phase 1
+
+- **MinIO images discontinued.** The official `minio/minio` image is gone from Docker Hub and Quay. Local development uses `pgsty/minio`. Production object storage is open question Q15.
+- **`router` 2.3.0 breaks Parse Server 9.11.** It changed `Layer.match()`, so every internal Cloud Code query failed. Pinned to 2.2.0 with an npm `overrides` entry; remove it once Parse Server supports 2.3.
+- **Parse SDK LiveQuery race.** The SDK's default LiveQuery client is created after an `await`, so two subscribers (React Strict Mode) opened two sockets and an unsubscribe cancelled the wrong subscription. The app now owns one `LiveQueryClient`.
+- **Version choices.** TypeScript 6.0 and ESLint 9: typescript-eslint and the React/a11y lint plugins do not support TypeScript 7 or ESLint 10 yet. Auth.js v5 is still a beta (`5.0.0-beta.32`), pinned exactly. Stylelint was dropped because `stylelint-use-logical` 3.0.0 has a broken peer range; `tools/eslint/check-logical-css.mjs` does the job.
+- **Parse error statuses.** Parse 9 answers refused operations with HTTP 400 and a sanitized "Permission denied" (code 119), not 403. Tests assert on the code.
+- **Dependency advisories.** `ws`, `follow-redirects` and `@fastify/busboy` (inside Parse Server) are overridden to patched versions in the same major. Still open: `@graphql-tools/*` (prototype pollution in `mergeDeep`). The fix is a major version Parse Server pins exactly; the GraphQL API is not mounted (`mountGraphQL` is off). Revisit with the next Parse Server release.
+- **Visual baselines are per platform.** Linux baselines from CI are the ones to commit; local macOS ones are gitignored.
+
+### Not done in Phase 1 (by design)
+
+- Background worker (reminders, deadline locks, purge): done in Phase 2.
+- Email sending and themed templates: done in Phase 2.
+- Uploads are disabled until a slice needs them (still off after Phase 2, see below).
+- Lighthouse budgets in CI: Phase 3 per the roadmap. The ambient engine already enforces its frame budget.
+
+---
+
+## Phase 2 · Core loop MVP
+
+Definition of done: a real small trip (10–20 people) can be planned end to end. The organizer sends no logistics email outside the app. The restaurant receives correct counts and allergy flags through its link. Permission tests cover every sensitive class.
+
+### Assumptions Phase 2 is built on (to confirm)
+
+As in Phase 1, the open questions the roadmap lists for Phase 2 use the documented recommendations, chosen so a later answer is cheap to apply.
+
+| Question | Assumed for now | Cost of changing later |
+|---|---|---|
+| Q1 Product name | **"Trip Organizer"** stays the working name. It lives in one place per app (`app.name` in the web messages, `PRODUCT_NAME` for emails). | Low: two constants and the message files. |
+| Q7 Map tiles | **No map in Phase 2.** Locations are a name, an address and directions deep links (Apple Maps, Google Maps). The trip map is Phase 3. | None now. |
+| Q8 Partner-link PIN | **Off by default; on automatically when `names:read` is granted.** | Low: one rule in `createPartnerLink`. |
+| Q9 Retention | **Health snapshots purged 30 days after the trip ends** (organizer can set 0–90). | Low: a trip setting and the purge job. |
+| Q13 Journey view | **Vertical path, horizontal focus line**, as proposed in the docs. | Medium: the path and gestures, not the data. |
+| Q15 Object storage | Unchanged (`pgsty/minio` locally). Uploads stay off until a slice needs them. | None for code. |
+
+### Plan
+
+| # | Item | Status | What exists |
+|---|---|---|---|
+| 2.1 | Shared domain: module registry, activity, action, profile, invitation and partner schemas, allergen conflicts | ✅ | `packages/shared`: seven module config schemas (gathering, transport, meal, ticketed, free time, briefing, custom) with choice schemas and the actions each module adds; `saveActivity` input as a discriminated union on `type`; actions with answer forms and fallbacks; travel profile, snapshot and consent rules; partner scopes, presets and the Q8 PIN rule; email list parsing; dish-conflict checks (allergens, intolerances, diets, lactose-free); open-action and deadline-urgency logic shared by web, server and worker. |
+| 2.2 | Server: classes, CLPs and Cloud functions for activities, actions, choices, profile and consent | ✅ | 14 new classes, all deny public access; clients only read them (ACLs decide what), and every write goes through a Cloud function. `saveActivity` keeps module actions in step and asks members to choose again when their dish or slot disappears. `saveChoice` and `completeAction` enforce deadlines, participation and capacity (checked after the write). Organizers may act for a member: flagged and audit-logged. The profile is owner-only; per-trip snapshots exist only while consent is active and follow profile edits. |
+| 2.3 | Server: invitations (email, preview, accept, approval) | ✅ | Themed emails (en, sv) via nodemailer to Mailpit. Tokens are 256-bit and stored as SHA-256. The preview shows no member data. A different signed-in email waits for organizer approval. Resend, revoke, rate limits. |
+| 2.4 | Server: partners (links, scopes, projections, `menu:write`, `status:write`, audit) | ✅ | Projections per scope: headcount, dish counts, per-guest needs by guest number; names only with `names:read` and the guest's consent. PINs hashed with Node's built-in argon2id, locked after 5 failures. A change digest for the "since you last looked" banner. Every view and write in `AuditLog`. |
+| 2.5 | Server: pods, change log, notifications, worker (reminders, deadline fallbacks, trip states, retention purge) | ✅ | Pods with an atomic counter, waitlist and promotion. `ChangeLog` on every timeline edit; time, place and cancellation changes notify members. In-app `Notification` plus email, with an opt-out. Worker (`npm run worker`, part of `npm run dev`): reminders a day before deadlines, claimed atomically with a lease; fallbacks at the deadline; Planning → Live → Wrapped → Archived; the Q9 purge. |
+| 2.6 | Web: creation wizard, trip settings, timeline builder with module editors | ✅ | Wizard: name, dates, time zone, destination, theme picker with live previews in each theme (winter dates suggest Winter Aurora), invitations by paste or CSV, review. Settings: details, theme and mode, emergency information, trip contacts, retention days, member pods. Builder: days in the trip's time zone, a module picker, one editor per module (menu editor with EU-14 allergen tags and diet labels, slots, suggestions, briefing), organizer questions with deadlines and fallbacks, duplicate, copy to another day, cancel, delete, and gentle validation hints. |
+| 2.7 | Web: invitations, landing page, accept, consent step, travel profile | ✅ | `/invite/[token]`: the trip in its own theme before sign-in; Join signs in with the invited address prefilled and accepts on return. Consent step in plain language (organizers, partners without names, first names, emergency contact), changeable any time. Travel profile: diet, the EU-14 allergens with severity and adrenaline pen, intolerances, alcohol, accessibility, emergency contact, email opt-out. People page: invite, resend, revoke, approve, roster. |
+| 2.8 | Web: Journey view, list view, activity detail, inline actions | ✅ | The vertical path with a focus line at 40 %, snap scrolling, the focused point's card with "Your part", inline actions, place and directions; badges (action, deadline, done, cancelled), day markers, "N things need you", "Jump to now", gentle auto-advance when idle, "What's new" from the change log. Themed path: a rope with a buoy for Archipelago, a glowing constellation for Winter Aurora; depth by distance with scroll-driven animations; all of it off under reduced motion. The DOM is a chronological list; arrow keys move between points. Inline actions: dish picker with allergen and diet conflicts sorted last, slots with places left, slide-to-confirm (also a button), yes/no, short forms, and the stamp. Day-by-day list and a full activity page with the pod board. |
+| 2.9 | Web: actions hub, completion dashboard, nudges, exports, emergency card, notifications | ✅ | To-dos with a progress ring, consent status, trip-wide questions inline, deadlines colour-graded, and the theme's celebration at 100 %. Dashboard: completion per action with names and one-tap nudges, dietary summary, members' consented needs and emergency contacts, CSV export (formula-safe) and a print-styled report for PDF. Emergency card: 112, trip contacts, nearest hospital, the member's own critical needs. Notification bell with a live list. |
+| 2.10 | Web: partner management and the kitchen view | ✅ | Partners with scope presets per type, links shown once, PIN when names are on, email to the partner, last viewed, revoke and regenerate. `/p/[token]`: headcount, counts per dish, alcohol-free count, per-guest needs by number with severity flags and the adrenaline pen, the change banner, menu publishing (`menu:write`), status updates (`status:write`), a printable kitchen sheet, Swedish or English. Polls every minute and on focus. |
+| 2.11 | Seeded demo trip and golden-path E2E | ✅ | `npm run seed`: test users sign in through Keycloak's real login form, invitations are accepted from the Mailpit emails, and a three-day trip uses every Phase 2 module with eight onboarded members, pods and a restaurant link. Golden path E2E: organizer creates a trip and a lunch with a menu, invites; the member accepts, sets a severe nut allergy, sees the conflict and picks a dish; the restaurant sees 2 guests, the dish count and the allergy flag, and no name. axe on both pages. |
+
+| 2.12 | Definition of done verified | 🟡 | Verified locally: the golden path and the seeded trip run end to end, and the server-side permission tests cover every new class. Remaining: a pilot with a real small trip, and CI on GitHub. |
+
+### Test status (last full run 2026-12-04)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit tests: Phase 1 suites plus module configs, menu validation, allergen and diet conflicts, open actions, deadlines, email lists, partner links, zoned times, Journey points | `npm test` | 110 passing |
+| Cloud Code permission tests: Phase 1 classes, timeline, choices and deadlines, opt-in and slots, invitations, profile and consent, notifications, partner projections and PINs, pods, dashboard, CSV, worker jobs | `npm run test:permissions` | 112 passing |
+| Storybook visual regression + axe (30 stories × 3 themes × light/dark × LTR/RTL) | `npm run test:visual` | 360 passing |
+| End to end against the Docker stack, including the golden path | `npm run test:e2e` | 10 passing |
+| Lint (with i18n: 817 keys in en and sv), format, typecheck, production build | `npm run lint`, `format:check`, `typecheck`, `build` | passing |
+
+### Where Phase 2 differs from the docs
+
+- **Clients read, Cloud functions write.** The docs had members writing choices directly with `beforeSave` checks. Every write now goes through a Cloud function and CLPs refuse direct writes; recorded as rule 8 in [07 · Data model](docs/07-data-model.md).
+- **Email templates** are inline-styled HTML built from the theme tokens, not React Email: no React in the server, and mail clients render them as is. [06 · Architecture](docs/06-architecture.md) updated.
+- **Forms** use controlled React state with the shared zod schemas, not React Hook Form. The nested module editors (courses, dishes, slots) fit plain state better. Docs updated.
+- **PDF export** is the print-styled report page and the browser's "Save as PDF", not a PDF library.
+- **Timeline builder:** no drag and drop yet. Activities are placed by their date and time, with duplicate and "copy to another day". No live member preview in the editor.
+
+### Findings during Phase 2
+
+- **Parse rate-limit paths** go through path-to-regexp 8, which has no `(a|b)` alternation: Parse refuses to start. One entry per function path.
+- **Node has argon2 built in** (`crypto.argon2`, Node 24.7+), so partner PINs need no native dependency.
+- **React compiler lint rules** (react-hooks 6) flag `setState` in effects, refs read during render and impure calls during render. Fixed with remounting by `key`, child components initialized from loaded data, and `useNow`.
+- **Dialogs portal into the trip's theme**, never into `<html data-theme="home">`, which a naive `querySelector('[data-theme]')` would return.
+- **`Parse.Query(Parse.User).get()` is a find** on `_User`, which the CLP refuses by design; `Parse.User.me(sessionToken)` reads the member's own record without storing a current user.
+- **Message keys are type-checked** (next-intl `AppConfig`), so a missing English key fails the typecheck.
+- **Swedish strings** for Phase 2 were written without a native-speaker review. Worth a read-through, especially the allergy, consent and safety wording.
+
+### Not done in Phase 2 (deferred, with reason)
+
+- ⏸ **Cover photo in the wizard, and per-person tickets with QR codes.** Uploads stay off: files need access-checked, short-lived URLs (and Q15 decides the store). Ticketed activities show a group ticket code for now.
+- ⏸ **Waitlist for opt-in activities with a capacity.** A full activity refuses the RSVP; pods already have a waitlist.
+- ⏸ **Quiet hours and per-category notification settings.** Members can turn email off; everything still arrives in the app.
+- ⏸ **Partner emails for "final numbers ready" and important changes.** Partners see changes in the banner when they open the link.
+- ⏸ **Removing members and promoting co-organizers after they joined.** Co-organizers can be invited as such.
+- ⚠️ **Rate limits by client address.** Invitation and partner pages call Parse from the Next.js server, so Parse sees one address. Production needs the client address forwarded (`X-Forwarded-For`) and Parse's `trustProxy` set. A per-token budget in the partner functions covers the gap for now.
+- ⚠️ **Audit of organizer reads.** The dashboard, report and CSV export log every read of health data; an organizer querying `TripMemberPrivate` directly is not logged per read. Consider moving organizer reads behind a Cloud function before external use.
+
+
+---
+
+## Phase 3 · Delight & day-of
+
+Definition of done: members use the app as their only source of truth on the trip day, even with poor signal. Post-trip rating ≥ 4.5. The weekly-active target from the vision is met on a pilot trip.
+
+### Open questions for Phase 3
+
+| Question | State | Effect |
+|---|---|---|
+| Q7 Map tiles, geocoding, weather | **Waiting for a decision.** The docs recommend MapTiler first, then self-hosted Protomaps; MapTiler needs an API key, Protomaps needs a downloaded map extract. Photon (geocoding) and Open-Meteo or SMHI (weather) are third-party services. | The trip map, place search and weather are not started. `GEOCODER_URL`, `WEATHER_URL` and `NEXT_PUBLIC_MAP_TILES_URL` exist as settings, unset. Activity locations and trip destinations already accept coordinates. |
+| Q15 Object storage | Unchanged: `pgsty/minio` locally, production store still open. | Uploads work against any S3-compatible store, or MongoDB GridFS when no S3 endpoint is set. |
+| Q2 Pilot audience | Unchanged: the recommendation (company events first) is assumed. | The School trip pack stays in Phase 4. |
+
+### Plan
+
+Built one area at a time in the main session (parallel agents were tried and stopped; none left changes).
+
+| # | Item | Status | What exists |
+|---|---|---|---|
+| 3.1 | Uploads and private files | 🟡 | `POST /uploads` checks the bytes and re-encodes images to WebP (EXIF and GPS dropped), stores to S3 or GridFS, records a pending `Upload`; Cloud functions claim it. `fileUrls` signs short-lived URLs only for objects the caller's own session can read. Browser: `uploadFile`, batched `useFileUrls`, `SecureImage`. |
+| 3.2 | Photos, documents vault, cover photo with accent, who's who | ⬜ | |
+| 3.3 | Launch themes (Midsommar, Autumn, Fjäll, Desert), suggestions, theme switch reveal | ⬜ | |
+| 3.4 | Calendar feed (ICS) and the full Journey view (day scrubber, leave in N min, past memories) | ⬜ | |
+| 3.5 | Chat, polls, feedback | ⬜ | |
+| 3.6 | PWA: install, offline data and files, offline writes, Web Push, notification settings | ⬜ | |
+| 3.7 | Signature moments: animated invitation, countdown, dish ticket, pull to refresh, pod pop-in | ⬜ | |
+| 3.8 | Trip map, place search, weather | ⏸ | Waiting for Q7. |
+| 3.9 | Accessibility audit (WCAG 2.2 AA) and Lighthouse budgets in CI | ⬜ | |
+
+### Groundwork done
+
+- Schema split per area: `apps/server/src/schema/{files,media,communication,dayOf,push}.ts`, merged in `schema/index.ts` (definitions, readable classes, LiveQuery classes, unique indexes).
+- Cloud Code registration for each area (`cloud/{files,media,directory,chat,polls,feedback,dayOf,push}`).
+- `CloudDeps` carries the full config, the file store and an injectable `fetch`; the test harness takes `startTestServer({ env, fetch })` and exposes `t.deps` for jobs.
+- Shared: `GeoPoint`, `destinationKinds`, `distanceMeters`; activity `location.geo`; trip `destination.kind` and `destination.geo`; upload rules per purpose.
+- CSP takes an optional files origin (S3 presigned URLs) and map tile origin.
+
+---
+
+## Log
+
+| Date | What changed |
+|---|---|
+| 2026-12-04 | Tracker created. Phase 1 started. |
+| 2026-12-04 | Monorepo, `shared` package (theme engine core, contrast gate, schemas), Parse Server with schema, CLPs, roles, Keycloak adapter and permission tests, Docker stack with Keycloak realm. |
+| 2026-12-04 | Web app: Auth.js sign-in, Parse session bridge, next-intl with pseudo-RTL, theme engine with ambient effects, motion primitives, core components, trip list and trip page, LiveQuery. Storybook with visual + axe tests, lint rules, i18n check, CI workflow. Phase 1 definition of done verified locally. |
+| 2026-12-04 | Phase 2 started on the documented recommendations for Q1, Q7, Q8, Q9, Q13 and Q15. Shared domain, then the server: 14 classes, Cloud functions, themed emails, partner projections, pods, change log, notifications and the worker, with 57 new permission tests. |
+| 2026-12-04 | Phase 2 web app: wizard, settings, timeline builder, invitations and consent, travel profile, Journey view, list, activity pages, to-dos, dashboard and exports, emergency card, notifications, partner management and the kitchen view, in English and Swedish. Demo seed and golden-path E2E; every suite green locally. |
+| 2026-12-04 | Phase 3 started. Q7 waits for a decision (map, place search and weather on hold). Groundwork: schema split per area, file store (S3 or GridFS), uploads with re-encoding, signed file URLs. |

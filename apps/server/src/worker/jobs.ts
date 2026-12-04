@@ -1,0 +1,300 @@
+import type { Db } from 'mongodb';
+import {
+  appliesTo,
+  joinedOptInActivities,
+  pickText,
+  rsvpValueSchema,
+  type ActionState,
+  type ResponseState,
+  type TranslatableText,
+  type TripSettings,
+} from '@trip-organizer/shared';
+import { formatDateTime } from '../email/templates';
+import {
+  audit,
+  master,
+  memberPrivateAcl,
+  travellingMembers,
+  type ParseObject,
+  type ParseUser,
+} from '../cloud/context';
+import { purgeAbandonedUploads } from '../cloud/files/files';
+import { notify } from '../cloud/notify';
+import type { CloudDeps, ParseSdk } from '../cloud/types';
+
+/**
+ * Background jobs (docs/06-architecture.md#background-worker). Each is
+ * idempotent and safe to run on several workers at once: reminders are
+ * claimed atomically with a lease, fallbacks rely on the unique
+ * (action, subject) index, and purges only clear data.
+ */
+const DAY = 24 * 3600_000;
+const LEASE_MS = 5 * 60_000;
+const MAX_ATTEMPTS = 3;
+
+export interface JobContext {
+  Parse: ParseSdk;
+  deps: CloudDeps;
+  db: Db;
+}
+
+function stateOf(action: ParseObject): ActionState {
+  return {
+    id: action.id!,
+    ...(action.get('activity') ? { activityId: (action.get('activity') as ParseObject).id! } : {}),
+    kind: action.get('kind'),
+    required: Boolean(action.get('required')),
+    audience: ((action.get('audience') as { type?: string })?.type ??
+      'everyone') as ActionState['audience'],
+    ...(action.get('moduleKey') ? { moduleKey: action.get('moduleKey') as string } : {}),
+  };
+}
+
+/** Travelling members an action applies to who have not answered it. */
+export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
+  const trip = action.get('trip') as ParseObject;
+  const [members, tripActions, responses] = await Promise.all([
+    travellingMembers(Parse, trip),
+    new Parse.Query('Action').equalTo('trip', trip).limit(1000).find(master),
+    new Parse.Query('ActionResponse').equalTo('trip', trip).limit(50_000).find(master),
+  ]);
+  const states = tripActions.map(stateOf);
+  const target = stateOf(action);
+  const byMember = new Map<string, ResponseState[]>();
+  for (const r of responses) {
+    const id = (r.get('subject') as ParseObject).id!;
+    byMember.set(id, [
+      ...(byMember.get(id) ?? []),
+      {
+        actionId: (r.get('action') as ParseObject).id!,
+        status: r.get('status'),
+        value: r.get('value'),
+      },
+    ]);
+  }
+  return members.filter((m) => {
+    const mine = byMember.get(m.id!) ?? [];
+    return (
+      appliesTo(target, joinedOptInActivities(states, mine)) &&
+      !mine.some((r) => r.actionId === target.id)
+    );
+  });
+}
+
+/** Claims one due reminder atomically, so two workers never send the same one. */
+async function claimReminder(db: Db, now: Date) {
+  return db.collection('ScheduledReminder').findOneAndUpdate(
+    {
+      $or: [
+        { status: 'pending', sendAt: { $lte: now } },
+        { status: 'sending', leaseUntil: { $lt: now } },
+      ],
+    },
+    {
+      $set: { status: 'sending', leaseUntil: new Date(now.getTime() + LEASE_MS), _updated_at: now },
+      $inc: { attempts: 1 },
+    },
+    { sort: { sendAt: 1 }, returnDocument: 'after' },
+  );
+}
+
+export async function sendDueReminders({ Parse, deps, db }: JobContext, now = new Date()) {
+  let sent = 0;
+  for (let i = 0; i < 100; i++) {
+    const claimed = await claimReminder(db, now);
+    if (!claimed) break;
+    const reminder = Parse.Object.extend('ScheduledReminder').createWithoutData(
+      claimed._id as unknown as string,
+    ) as ParseObject;
+    try {
+      const actionId = (claimed._p_action as string | undefined)?.split('$')[1];
+      const action = actionId
+        ? await new Parse.Query('Action').include('activity').include('trip').get(actionId, master)
+        : null;
+      if (action && !action.get('closedAt')) {
+        const trip = action.get('trip') as ParseObject;
+        const activity = action.get('activity') as ParseObject | undefined;
+        const missing = await membersMissing(Parse, action);
+        const tripTitle = trip.get('title') as TranslatableText;
+        const label =
+          (action.get('title') as TranslatableText | undefined) ??
+          (activity?.get('title') as TranslatableText | undefined) ??
+          tripTitle;
+        const deadline = action.get('deadline') as Date;
+        await notify(Parse, deps, {
+          users: missing.map((m) => m.get('user') as ParseUser),
+          trip,
+          kind: 'action_reminder',
+          payload: {
+            action: label,
+            trip: tripTitle,
+            tripId: trip.id,
+            deadline: deadline.toISOString(),
+            ...(activity ? { activityId: activity.id } : {}),
+          },
+          email: {
+            kind: 'reminder',
+            path: `/trips/${trip.id}${activity ? `?focus=${activity.id}` : '/todo'}`,
+            params: (locale) => ({
+              action: pickText(label, locale),
+              trip: pickText(tripTitle, locale),
+              deadline: formatDateTime(deadline, locale, trip.get('timeZone') as string),
+            }),
+          },
+        });
+        sent += missing.length;
+      }
+      reminder.set('status', 'sent');
+      await reminder.save(null, master);
+    } catch (err) {
+      deps.logger.error({ err: (err as Error).message }, 'Reminder failed');
+      const attempts = (claimed.attempts as number) ?? MAX_ATTEMPTS;
+      reminder.set('status', attempts >= MAX_ATTEMPTS ? 'failed' : 'pending');
+      await reminder.save(null, master).catch(() => undefined);
+    }
+  }
+  return { sent };
+}
+
+/**
+ * At a deadline: apply the action's fallback to everyone who has not answered
+ * (keep open, decline, or a default answer), lock the activity's choices, and
+ * close the action (docs/03-activity-modules.md#actions-what-a-point-asks-of-you).
+ */
+export async function applyDeadlineFallbacks({ Parse }: JobContext, now = new Date()) {
+  const due = await new Parse.Query('Action')
+    .lessThanOrEqualTo('deadline', now)
+    .doesNotExist('closedAt')
+    .limit(100)
+    .find(master);
+  let applied = 0;
+  for (const action of due) {
+    const fallback = (action.get('fallback') ?? { type: 'keep_open' }) as {
+      type: string;
+      defaultValue?: unknown;
+    };
+    const trip = action.get('trip') as ParseObject;
+    if (fallback.type === 'decline' || fallback.type === 'default') {
+      const missing = await membersMissing(Parse, action);
+      const isRsvp = action.get('kind') === 'rsvp';
+      const value =
+        fallback.type === 'default'
+          ? (rsvpValueSchema.safeParse(fallback.defaultValue).data ?? null)
+          : isRsvp
+            ? { answer: 'no' }
+            : {};
+      if (value) {
+        for (const member of missing) {
+          const response = new Parse.Object('ActionResponse');
+          response.set({
+            action,
+            trip,
+            subject: member,
+            status: fallback.type === 'default' ? 'defaulted' : 'declined',
+            value,
+            at: now,
+          });
+          response.setACL(
+            memberPrivateAcl(Parse, trip.id!, member.get('user') as ParseUser | undefined),
+          );
+          // The unique (action, subject) index makes a second worker's save fail harmlessly.
+          await response
+            .save(null, master)
+            .then(() => (applied += 1))
+            .catch(() => undefined);
+        }
+      }
+    }
+    const activity = action.get('activity') as ParseObject | undefined;
+    if (activity && action.get('kind') === 'choose') {
+      const choices = await new Parse.Query('Choice')
+        .equalTo('activity', activity)
+        .doesNotExist('lockedAt')
+        .limit(10_000)
+        .find(master);
+      for (const c of choices) c.set('lockedAt', now);
+      await Parse.Object.saveAll(choices, master);
+    }
+    action.set('closedAt', now);
+    await action.save(null, master);
+  }
+  return { closed: due.length, applied };
+}
+
+/** Planning → Live at the start, Live → Wrapped after the last day, Wrapped → Archived after a year (Q9). */
+export async function advanceTripStatuses({ Parse }: JobContext, now = new Date()) {
+  const changes: Record<string, number> = {};
+  const move = async (
+    from: string,
+    field: 'startDate' | 'endDate',
+    offsetMs: number,
+    to: string,
+  ) => {
+    const trips = await new Parse.Query('Trip')
+      .equalTo('status', from)
+      .lessThanOrEqualTo(field, new Date(now.getTime() - offsetMs))
+      .limit(500)
+      .find(master);
+    for (const trip of trips) trip.set('status', to);
+    await Parse.Object.saveAll(trips, master);
+    changes[to] = trips.length;
+  };
+  await move('planning', 'startDate', 0, 'live');
+  await move('live', 'endDate', DAY, 'wrapped');
+  await move('wrapped', 'endDate', 365 * DAY, 'archived');
+  return changes;
+}
+
+/**
+ * The retention purge (docs/08-privacy-and-security.md#retention): health
+ * snapshots and emergency contacts are cleared N days after the trip ends
+ * (default 30, organizers choose 0–90). The member's own profile is untouched.
+ */
+export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
+  const ended = await new Parse.Query('Trip')
+    .lessThanOrEqualTo('endDate', new Date(now.getTime() - DAY))
+    .doesNotExist('purgedAt')
+    .limit(200)
+    .find(master);
+  let purged = 0;
+  for (const trip of ended) {
+    const settings = (trip.get('settings') ?? {}) as Partial<TripSettings>;
+    const days = settings.retentionDays ?? 30;
+    // The trip's last day ends at endDate + 1 day.
+    const due = (trip.get('endDate') as Date).getTime() + DAY + days * DAY;
+    if (due > now.getTime()) continue;
+    const members = await new Parse.Query('TripMember')
+      .equalTo('trip', trip)
+      .limit(1000)
+      .find(master);
+    const rows = await new Parse.Query('TripMemberPrivate')
+      .containedIn('tripMember', members)
+      .limit(1000)
+      .find(master);
+    for (const row of rows) {
+      row.unset('profileSnapshot');
+      row.unset('emergencyContact');
+    }
+    await Parse.Object.saveAll(rows, master);
+    trip.set('purgedAt', now);
+    await trip.save(null, master);
+    await audit(Parse, {
+      trip,
+      actorType: 'system',
+      action: 'purge',
+      target: `${rows.length} snapshots`,
+    });
+    purged += 1;
+  }
+  return { purged };
+}
+
+export async function runAllJobs(ctx: JobContext, now = new Date()) {
+  return {
+    reminders: await sendDueReminders(ctx, now),
+    fallbacks: await applyDeadlineFallbacks(ctx, now),
+    statuses: await advanceTripStatuses(ctx, now),
+    purge: await purgeHealthData(ctx, now),
+    uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
+  };
+}

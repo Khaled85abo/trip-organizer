@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+storybook-static
+coverage
+test-results
+playwright-report
+infra/keycloak/realm-export.json
+apps/web/styles/themes.generated.css
+docs
+*.md
+package-lock.json
+apps/web/next-env.d.ts
+apps/web/AGENTS.md

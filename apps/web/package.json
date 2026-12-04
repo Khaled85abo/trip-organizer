@@ -1,0 +1,52 @@
+{
+  "name": "@trip-organizer/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
+    "storybook": "npm run themes:build -w @trip-organizer/shared && storybook dev -p 6006 --no-open",
+    "storybook:build": "npm run themes:build -w @trip-organizer/shared && storybook build -o storybook-static"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/nextjs-vite": "^11.0.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "storybook": "^11.0.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@next/env": "^16.5.0",
+    "@protomaps/basemaps": "^5.7.2",
+    "@radix-ui/react-dialog": "^1.3.1",
+    "@radix-ui/react-popover": "^1.3.1",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@tanstack/query-async-storage-persister": "^5.108.4",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query-persist-client": "^5.108.4",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.87.0",
+    "maplibre-gl": "^6.21.0",
+    "motion": "^14.14.0",
+    "next": "^16.5.0",
+    "next-auth": "^5.0.0-beta.32",
+    "next-intl": "^4.16.3",
+    "parse": "^8.7.0",
+    "pmtiles": "^4.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,291 @@
+# 05 · Design system
+
+[← Index](README.md)
+
+Design is a top priority. The bar is that **people open the app just to enjoy it**. Three ideas carry that:
+
+1. **Every trip has its own theme.** The organizer picks a theme per trip, so a midsummer archipelago weekend and a winter ski trip feel like two different apps ([ADR-0003](decisions/0003-per-trip-themes.md)).
+2. **Motion explains what happens.** Animations show state changes: a choice is locked in, a pod fills up, the schedule shifts. They are never decoration for its own sake.
+3. **Calm by default, joyful at moments.** The interface is quiet while you read and celebratory when you complete something.
+
+---
+
+## Theme system
+
+### What a theme contains
+
+A theme is a **package**, not just a colour palette:
+
+| Part | Description |
+|---|---|
+| **Colour tokens** | Light and dark variants, mapped to semantic tokens (see [Token architecture](#token-architecture)). |
+| **Gradients** | Hero/cover gradient, card sheen, ambient background. |
+| **Typography** | A display and body font pair for Latin script **and** an Arabic pair, with sizes and line heights tuned per script. |
+| **Shape** | Corner radius scale, card style (flat, glass, paper, raised), divider style. |
+| **Texture** | Optional subtle background texture: paper grain, linen, a geometric pattern, or a noise film. |
+| **Ambient effect** | A lightweight animated background layer such as falling snow, drifting petals, waves, or aurora. Lazy-loaded, and disabled under reduced motion. |
+| **Celebration** | The particle shape and colours for confetti moments (petals, snowflakes, leaves, stars, …). |
+| **Motion personality** | Spring presets (bouncy, floaty, crisp, silky) used by every animated component. |
+| **Illustrations & icons** | Module icons and empty-state illustrations in the theme's style. |
+| **Map style** | A MapLibre style JSON matching the theme (water, land, and road colours, plus label font). |
+| **Invitation & email** | The invitation card design and the HTML email template. |
+| **Pull-to-refresh** | A small themed animation: a sailboat crosses, a snowflake spins, a leaf falls. |
+
+### Launch catalogue (proposal)
+
+Six themes at launch, chosen to cover Swedish seasons and an Arabic-speaking audience. Colours are starting points; every theme must pass automated contrast tests before it ships.
+
+#### 🌼 Midsommar Meadow
+*Summer, countryside, celebrations.*
+- **Palette:** cream `#FFFBF2` · meadow green `#2F7D4F` · buttercup `#F2B81F` · wildflower pink `#E86A92` · sky `#8EC9F0`. Dark base `#12231A`.
+- **Type:** Fraunces (display) + Nunito (body). Arabic: Baloo Bhaijaan 2.
+- **Ambient:** drifting pollen and an occasional butterfly crossing.
+- **Celebration:** flower petals. **Motion:** bouncy.
+
+#### ⛵ Archipelago (Skärgård)
+*Summer by the sea, boats, islands.*
+- **Palette:** sea mist `#F3F8FB` · deep sea `#0E4C6E` · buoy red `#E9573F` · sand `#E8DCC4` · foam `#FFFFFF`. Dark base `#071B27`.
+- **Type:** DM Serif Display + DM Sans. Arabic: Readex Pro.
+- **Ambient:** a slow wave line along the bottom edge and light glints on the water.
+- **Celebration:** bubbles and tiny paper sailboats. **Motion:** floaty.
+
+#### 🍂 Autumn Forest
+*September to November, cabins, mushroom walks, cosy dinners.*
+- **Palette:** parchment `#FBF5EE` · rust `#8C3B1F` · amber `#D98E04` · moss `#4F6B3A` · bark `#3B2A20`. Dark base `#1C1410`.
+- **Type:** Playfair Display + Source Sans 3. Arabic: Amiri (display) + Noto Sans Arabic.
+- **Ambient:** falling leaves that drift with the scroll.
+- **Celebration:** a burst of leaves. **Motion:** soft, gentle.
+
+#### 🌌 Winter Aurora (Norrsken)
+*December to February, polar night, northern lights. Dark-first.*
+- **Palette:** polar night `#0B1026` · frosted glass `rgba(255,255,255,0.08)` · aurora gradient `#3CF2B5 → #6C7CFF → #C46BFF` · snow `#EAF2FF`. Light variant base `#F4F7FF`.
+- **Type:** Space Grotesk + Inter. Arabic: IBM Plex Sans Arabic.
+- **Ambient:** a slowly shifting aurora gradient, twinkling stars, and soft snowfall.
+- **Celebration:** a star burst with shimmering trails. **Motion:** silky, smooth.
+
+#### 🎿 Fjäll / Ski
+*Mountains, ski trips, crisp winter or spring days.*
+- **Palette:** snow `#F7FAFC` · alpine blue `#1F3A5F` · safety orange `#FF6B35` · pine `#2E5E4E`. Dark base `#0E1724`.
+- **Type:** Outfit (display and body). Arabic: Tajawal.
+- **Ambient:** snowfall plus a parallax mountain silhouette that shifts as you scroll.
+- **Celebration:** a burst of snowflakes. **Motion:** crisp, snappy.
+
+#### 🏜️ Desert Oasis
+*Warm destinations, evening gatherings, geometric elegance.*
+- **Palette:** sand `#FBF3E6` · terracotta `#B5532E` · oasis teal `#1E8C8C` · gold `#D4A24C` · dusk `#2A1E3F`. Dark base `#1A1424`, with lantern gold.
+- **Type:** Cormorant Garamond + Manrope. Arabic: El Messiri (display) + Cairo (body).
+- **Ambient:** a subtle geometric pattern texture, heat shimmer by day, and floating lantern lights in dark mode.
+- **Celebration:** golden stars and lantern sparks. **Motion:** graceful.
+
+**Later themes:** Spring Bloom · City Nights (neon) · Travel Journal (paper, stamps, ticket stubs) · Corporate (neutral, with the organization's logo and brand colour) · Christmas Market · Lakeside Cabin.
+
+### Per-trip personalization
+- **Cover photo** at the top of the trip, with a parallax header.
+- **Accent from the photo:** the dominant colour is extracted from the cover photo and offered as the accent, then contrast-corrected automatically (OKLCH lightness adjustment) until it passes AA.
+- **Logo or trip emoji** for company trips or inside jokes.
+- **Light / dark / auto** chosen per member, independent of the trip's theme.
+
+### Theme suggestions
+The theme picker ranks themes using:
+- **Dates:** the month or season, with Midsommar week, Christmas, and Ramadan or Eid as special date windows.
+- **Destination:** coastal, mountain, city, or latitude, derived from geocoding.
+- **Trip type:** taken from the template (corporate leans toward the cleaner themes).
+
+The picker shows a **live preview**: the trip's cover, the next activity card, and an invitation thumbnail, rendered in each theme. Switching themes plays a **circular reveal** from the tapped swatch (View Transitions API, with a cross-fade fallback).
+
+### Token architecture
+
+Three layers. Components only ever use **semantic** tokens.
+
+```
+primitive  →  semantic             →  component
+--meadow-600   --color-primary         --card-bg
+--sand-50      --color-surface         --ticket-stamp
+               --color-text            --seat-taken
+               --color-accent          …
+               --color-success/warning/danger
+               --color-allergen-severe
+               --radius-card, --shadow-raised
+               --spring-default, --duration-fast
+```
+
+- Themes are defined in TypeScript (`packages/shared/themes/<id>/theme.ts`), with a type that forces every semantic token to be present.
+- A build step generates CSS custom properties under `[data-theme="<id>"]` and `[data-theme="<id>"][data-mode="dark"]`.
+- **Tailwind CSS v4** maps its theme to these variables through `@theme`, so `bg-surface` or `text-primary` work in every theme.
+- The trip layout (`app/[locale]/trips/[tripId]/layout.tsx`) sets `data-theme`. Outside a trip, a neutral **Home** theme applies.
+- Theme packs (fonts, ambient effect, Lottie files, map style) are **dynamically imported**, so the app only downloads the active theme.
+
+**Safety tokens are not themeable.** Allergy severity colours and icons (`--color-allergen-*`) keep a fixed hue family in every theme: OKLCH hue 27° (severe, red), 50° (allergy, orange) and 90° (intolerance and preference, amber). Only their lightness is derived per theme and mode, from the theme's surface, until contrast passes. Severity is never shown by colour alone; it always has an icon and a text label.
+
+**Text on the hero gradient** uses its own token, `--color-on-hero`, because the gradient can be light in one theme and dark in another. The contrast test checks it against every colour stop of the hero gradient, not only the solid tokens.
+
+The full token list, the contrast rules every theme must pass, and the CSS generator live in `packages/shared/src/themes/`.
+
+---
+
+## Motion
+
+### Principles
+1. **Purposeful.** Every animation answers "what just happened?" or "where did that come from?".
+2. **Fast.** 150–400 ms for UI transitions. Celebrations may run up to 1.2 s but never block input.
+3. **Physical.** Springs, not linear easing. Each theme's motion personality tunes stiffness and damping.
+4. **Spatial continuity.** Elements morph from where they were (shared-element transitions), so the user never loses context.
+5. **Interruptible.** Every animation can be interrupted by the next tap.
+6. **Respectful.** `prefers-reduced-motion` disables ambient effects and parallax, swaps movement for cross-fades, and turns celebrations into a static badge. Members can also reduce motion in app settings.
+
+### Spring presets (starting values)
+
+| Personality | Stiffness | Damping | Mass | Used by |
+|---|---|---|---|---|
+| Bouncy | 380 | 18 | 1 | Midsommar Meadow |
+| Floaty | 160 | 20 | 1 | Archipelago |
+| Gentle | 200 | 26 | 1 | Autumn Forest |
+| Silky | 120 | 22 | 1.2 | Winter Aurora |
+| Crisp | 500 | 32 | 1 | Fjäll / Ski |
+| Graceful | 180 | 24 | 1 | Desert Oasis |
+
+### Signature moments
+
+| Moment | Animation |
+|---|---|
+| Open an activity | The timeline card expands into the detail view (shared element). Content staggers in. |
+| Journey view load | The path draws itself from the bottom up to the focus line, then the points rise in with a 30 ms stagger. |
+| Scroll the journey | Points snap onto the focus line. The focused point grows and expands into its focus card, and the others scale and fade with distance. |
+| Complete an action | Slide-to-acknowledge fills with the accent colour. On release, a stamp lands and the point's badge morphs into a check. |
+| Choose a dish | The dish card flips into a "ticket" with a stamp landing on it. |
+| Complete all to-dos | The progress ring closes, then the theme's celebration plays. |
+| Invitation | An envelope opens, the card slides out, and the cover image settles with parallax. |
+| Surprise reveal | Scratch-off canvas or card flip, then the celebration. |
+| Seat or pod taken live | The seat or avatar pops in with a spring. Mutual pairs link with a small heart or handshake. |
+| Schedule shift | Following cards ripple forward and their times roll like an odometer. |
+| Headcount | The ring fills with each check-in, and a celebration plays when everyone is there. |
+| Room reveal | A door opens to show the room number. |
+| Plan B | The card flips to its alternative side. |
+| Countdown | The digits roll. Milestone days trigger a themed moment. |
+| Theme switch | Circular reveal from the swatch. |
+| Pull to refresh | The theme's small animation. |
+| Loading | Skeletons shimmer in the theme's colours. Never a bare spinner. |
+
+### Tools
+- **Motion** ([motion.dev](https://motion.dev)) for React: layout and shared-element animations, gestures, springs.
+- **View Transitions API** for page-level and theme transitions, with progressive enhancement.
+- **Lottie** (or Rive) for illustrated moments: the envelope, the door, celebrations that need art.
+- **Canvas 2D** for ambient particle effects. A small in-house engine with a particle budget per device tier, paused when the tab is hidden.
+
+### Haptics & sound
+- **Haptics:** the Vibration API on supporting devices (Android) for key confirmations such as a check-in, a locked choice, or a celebration. It is ignored silently elsewhere.
+- **Sound** (P5, off by default): soft themed sounds for celebrations.
+
+---
+
+## Journey view
+
+The member's main trip view (product behaviour in [04 · Features](04-features.md#journey-view-p2--p3)). It is the app's signature screen, so it gets its own spec.
+
+### Layout
+- A vertical path. **Future points are above, past points below.** A fixed horizontal **focus line** sits at about 40 % of the viewport height from the top, which leaves room below it for the expanded focus card.
+- Each point has a module icon on the path, the time on the *start* side, and the title and badges on the *end* side. These are logical sides, so they mirror correctly in RTL.
+- The **focus card** expands from the focused point down over the line. It has a compact header (time, title, countdown), then **"Your part"** (the member's choices, seat, slot, pod, or room), then inline actions, then place, weather, and directions.
+- Day markers sit on the path. A slim **day scrubber** on the end edge lets the member jump between days.
+- A "Jump to now" button appears when the member has scrolled away from the current point.
+
+### Motion
+- **Scroll snapping:** `scroll-snap-type: y mandatory`, with `scroll-padding` placing the snap position on the focus line.
+- **Distance effects:** the scale (1.0 → 0.85) and opacity (1 → 0.55) of points depend on their distance from the line. This uses **CSS scroll-driven animations** (`animation-timeline: view()`) where supported, with a fallback to Motion's `useScroll`. Only `transform` and `opacity` are animated.
+- **Focus change:** the focus card uses a shared-layout animation (Motion `layout`). Card content staggers in, and the previously focused card collapses at the same time.
+- **Haptic tick** on snap where supported (Android).
+- **Auto-advance** when the next activity starts uses a gentle spring scroll, and only if the member has been idle for more than 5 s.
+- **Reduced motion:** no scale or fade by distance, no auto-advance, and instant card swaps. The focused point is marked by colour, border, and weight.
+
+### Themed path
+| Theme | Path | Points | Focus line |
+|---|---|---|---|
+| Midsommar Meadow | A flower stem curving gently | Blossoms that open on focus | A ribbon of wildflowers |
+| Archipelago | A rope line rising from the water | Buoys that bob on focus | The water surface; past points sit "under water" |
+| Autumn Forest | A branch | Leaves that turn amber on focus | A soft mist band |
+| Winter Aurora | A constellation line | Stars that flare on focus | The aurora band itself |
+| Fjäll / Ski | A trail with switchbacks | Trail markers | A ridge line |
+| Desert Oasis | A lantern-lit path | Lanterns that light up on focus | The horizon at dusk |
+
+### Accessibility
+- The DOM is an **ordered list in chronological order**. It is rendered bottom-up visually, so screen readers still read the trip in time order.
+- "Focus" in the visual sense follows keyboard focus. Arrow Up and Arrow Down move between points, and Enter opens the full detail.
+- Each point's accessible name includes its state, for example "Lunch, 12:30, action required: choose your dish, closes Friday 18:00".
+- Nothing depends on scrolling alone. The [list view](04-features.md#timeline-list--map-p2--p3) and the actions hub reach every point and every action.
+
+### Performance
+- Points outside a window of ±15 are virtualized, which matters for long trips with many activities.
+- Path art is SVG drawn once per day segment, and decorative animations pause while the member scrolls fast.
+
+---
+
+## Components
+
+A small, opinionated component library built on **Radix UI primitives**, which give accessible behaviour. shadcn/ui is the starting point, heavily restyled. **vaul** handles bottom sheets, which are the main pattern on mobile.
+
+| Group | Components |
+|---|---|
+| Layout | AppShell, TripHeader (cover + parallax), Section, BottomNav |
+| Journey | JourneyPath, JourneyPoint, FocusLine, FocusCard, DayScrubber, JumpToNow |
+| Activity | ActivityCard, ActivityDetail, PlanBFlip, SurpriseCard |
+| Action | ActionPrompt, SlideToConfirm, InlineChoice, SignatureSheet, ActionBadge |
+| Input | Button, IconButton, TextField, Select, SegmentedControl, Toggle, Stepper, ChipGroup, DateTimePicker |
+| Choice | DishCard, SeatMap, TablePlan, SlotPicker, PodCard, ProgressRing, ToDoList |
+| Info | Badge, AllergenChip (icon + label + severity), Avatar, AvatarStack, Countdown, WeatherChip, Toast, EmptyState, Skeleton |
+| Media | MapView (MapLibre), TicketPass, PhotoGrid, StoryViewer (Trip Wrapped) |
+| Overlay | Sheet, Dialog, Popover, ConfirmSheet |
+| Theme | ThemeProvider, AmbientLayer, Celebration, ThemePreview, ThemePicker |
+
+Every component has a **Storybook** story with toolbar switches for **theme × light/dark × LTR/RTL × reduced motion**. Visual regression tests run on those combinations (see [06 · Architecture](06-architecture.md#testing)).
+
+**Icons:** [Lucide](https://lucide.dev) for UI icons, plus themed illustrated icons per module type.
+
+---
+
+## Accessibility (WCAG 2.2 AA)
+
+- **Contrast:** automated tests check every theme in light and dark mode. Body text needs 4.5:1, and large text and UI components need 3:1. A theme that fails cannot be merged.
+- **Never colour alone:** severity, status, and availability always pair colour with an icon and text.
+- **Touch targets** of at least 44 × 44 px.
+- **Focus:** visible, themed focus rings and full keyboard support (Radix).
+- **Screen readers:** every map has a list alternative, seat maps are navigable as a grid, and live updates such as a headcount use polite `aria-live` regions.
+- **Text scaling** to 200 % without loss of content.
+- **Reduced motion** is respected everywhere (see the motion principles above).
+- **Plain language:** short sentences, and allergy wording reviewed for clarity in every language.
+
+---
+
+## Internationalization & RTL
+
+Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL is supported from day one ([ADR-0005](decisions/0005-rtl-from-day-one.md)).
+
+| Rule | How |
+|---|---|
+| Direction | `<html lang dir>` set from the locale. Arabic uses `dir="rtl"`. |
+| Layout | **Only logical properties.** Tailwind's `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`. A lint rule bans `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, and `text-right`. |
+| Motion | Horizontal motion is multiplied by the direction (`x * dir`). Swipes, carousels, and progress bars flow right-to-left in Arabic. The vertical Journey view is direction-neutral, and only its side labels mirror. |
+| Icons | Directional icons (arrows, back, chevrons, send) are mirrored. Clocks, media controls, logos, and maps are not. |
+| Fonts | Each theme defines an Arabic font pair. `:lang(ar)` switches fonts and adds slightly more line height. |
+| Numbers & dates | `Intl` APIs throughout. The member chooses Western (0123) or Arabic-Indic (٠١٢٣) digits. Time zones are always explicit. |
+| Plurals | ICU MessageFormat through **next-intl**. Arabic has six plural forms, and messages must cover them all. |
+| Content | Organizer-written text (activity descriptions, menus) can have per-language versions. Partners pick their own language. |
+| Testing | A **pseudo-RTL locale** (English text, RTL direction) from Phase 1, so RTL bugs are caught before Arabic translations exist. Visual regression runs in both directions. |
+
+---
+
+## Performance budgets
+
+| Metric | Budget (mid-range Android, 4G) |
+|---|---|
+| Largest Contentful Paint | < 2.5 s |
+| Interaction to Next Paint | < 200 ms |
+| Initial JS (gzip, excluding the theme pack) | < 200 KB |
+| Theme pack (fonts, ambient effect, Lottie) | < 150 KB, loaded after first paint |
+| Ambient effect frame cost | < 2 ms per frame; particle count scales down on slow devices |
+| Animation frame rate | 60 fps. Only `transform` and `opacity` are animated. |
+
+Ambient effects pause when the tab is hidden and scale down automatically when the frame time rises.
+
+---
+
+Next → [06 · Architecture](06-architecture.md)

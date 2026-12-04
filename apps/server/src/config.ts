@@ -1,0 +1,80 @@
+import { z } from 'zod';
+
+/**
+ * Server configuration from environment variables. Development has working
+ * defaults so `docker compose up && npm run dev` runs without a `.env`;
+ * production refuses to start with any development default.
+ */
+const DEV_MASTER_KEY = 'dev-master-key-not-for-production';
+
+const list = z.string().transform((s) =>
+  s
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean),
+);
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().default(1337),
+  PARSE_APP_ID: z.string().default('trip-organizer'),
+  PARSE_MASTER_KEY: z.string().min(16).default(DEV_MASTER_KEY),
+  PARSE_SERVER_URL: z.url().default('http://localhost:1337/parse'),
+  PARSE_PUBLIC_SERVER_URL: z.url().optional(),
+  DATABASE_URI: z
+    .string()
+    .default('mongodb://localhost:27017/trip-organizer?replicaSet=rs0&directConnection=true'),
+  KEYCLOAK_ISSUER: z.url().default('http://localhost:8080/realms/trip-organizer'),
+  KEYCLOAK_CLIENT_ID: z.string().default('trip-organizer-web'),
+  /** Origins allowed to call the API from a browser: the web app, and the dashboard in development. */
+  CORS_ORIGINS: list.default(['http://localhost:3000', 'http://localhost:4040']),
+  SESSION_LENGTH_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(24 * 60 * 60),
+  S3_ENDPOINT: z.url().optional(),
+  S3_BUCKET: z.string().default('trip-organizer'),
+  S3_REGION: z.string().default('eu-north-1'),
+  S3_ACCESS_KEY: z.string().optional(),
+  S3_SECRET_KEY: z.string().optional(),
+  /** The S3 endpoint as browsers reach it, for presigned URLs, when it differs from S3_ENDPOINT. */
+  S3_PUBLIC_ENDPOINT: z.url().optional(),
+  /**
+   * Signs the short-lived file URLs the server serves itself (files kept in
+   * MongoDB GridFS when S3_ENDPOINT is unset). Derived from the master key if unset.
+   */
+  FILES_SIGNING_SECRET: z.string().min(32).optional(),
+  /** Place search (geocoding). Unset: place search is off. The provider is open question Q7. */
+  GEOCODER_URL: z.url().optional(),
+  /** Weather forecasts. Unset: weather is off. The provider is open question Q7. */
+  WEATHER_URL: z.url().optional(),
+  /**
+   * Web Push (VAPID). Without keys, development generates a pair once and keeps
+   * it in MongoDB; production without keys sends no push.
+   */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:no-reply@trip-organizer.test'),
+  /** A folder of PMTiles map extracts the server serves at /tiles (development; production uses object storage or a CDN). */
+  MAP_TILES_DIR: z.string().optional(),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** The web app's public address, for links in emails. */
+  WEB_URL: z.url().default('http://localhost:3000'),
+  /** Outgoing mail. Mailpit catches everything in development. */
+  SMTP_URL: z.string().default('smtp://localhost:1025'),
+  MAIL_FROM: z.string().default('"Trip Organizer" <no-reply@trip-organizer.test>'),
+});
+
+export type ServerConfig = z.infer<typeof envSchema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+  const config = envSchema.parse(env);
+  if (config.NODE_ENV === 'production' && config.PARSE_MASTER_KEY === DEV_MASTER_KEY) {
+    throw new Error('PARSE_MASTER_KEY must be set in production.');
+  }
+  if (config.NODE_ENV === 'production' && new URL(config.WEB_URL).hostname === 'localhost') {
+    throw new Error('WEB_URL must be set in production.');
+  }
+  return config;
+}

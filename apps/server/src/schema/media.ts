@@ -1,0 +1,47 @@
+import { pointer, readOnly } from './fields';
+import type { SchemaModule } from './modules';
+
+/**
+ * Photos and the documents vault (docs/07-data-model.md#content-money--memories).
+ * Both hold a `StoredFile` in `file`; members read them through queries (the
+ * ACL decides who), get the bytes through signed URLs from `fileUrls`, and
+ * change them only through Cloud functions.
+ */
+export const mediaSchema: SchemaModule = {
+  definitions: [
+    {
+      className: 'Photo',
+      fields: {
+        trip: pointer('Trip', true),
+        activity: pointer('Activity'),
+        uploader: pointer('TripMember', true),
+        file: { type: 'Object', required: true },
+        caption: { type: 'String' },
+        /** Hidden by an organizer: only organizers and the uploader still see it. */
+        hidden: { type: 'Boolean', defaultValue: false },
+        shareWithFollowers: { type: 'Boolean', defaultValue: false },
+      },
+      indexes: { trip_1: { _p_trip: 1 } },
+      classLevelPermissions: readOnly,
+    },
+    {
+      className: 'Document',
+      fields: {
+        trip: pointer('Trip', true),
+        activity: pointer('Activity'),
+        /** Set for a personal document; empty means the whole group sees it. */
+        tripMember: pointer('TripMember'),
+        kind: { type: 'String', required: true },
+        title: { type: 'String', required: true },
+        note: { type: 'String' },
+        file: { type: 'Object' },
+        qrPayload: { type: 'String' },
+        createdBy: pointer('TripMember', true),
+      },
+      indexes: { trip_1: { _p_trip: 1 } },
+      classLevelPermissions: readOnly,
+    },
+  ],
+  readable: ['Photo', 'Document'],
+  live: ['Photo', 'Document'],
+};

@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+@import './themes.generated.css';
+
+/*
+ * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).
+ * Theme values come from themes.generated.css, built from packages/shared.
+ */
+
+@utility card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--card-backdrop);
+  border: var(--card-border-width) solid var(--color-border);
+}
+
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-ambient {
+  background-image: var(--gradient-ambient);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  [data-theme] {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-image: var(--texture-image), var(--gradient-ambient);
+  }
+
+  :lang(ar) {
+    line-height: 1.75;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Loading shimmer in the theme's own colours. */
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-sunken) 30%,
+    var(--color-surface) 50%,
+    var(--color-surface-sunken) 70%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* A gentle float for empty-state illustrations. */
+.floaty {
+  animation: floaty 4s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  50% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+}
+
+/*
+ * Reduced motion: the device setting or the member's in-app choice. Movement
+ * stops; colour and opacity still show state (docs/05-design-system.md#principles).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion='reduce'] *,
+[data-motion='reduce'] ::before,
+[data-motion='reduce'] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Scale, not translate: the dialog is centred with the translate property. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/*
+ * Journey view (docs/05-design-system.md#journey-view). The path and focus
+ * line take the theme's colours; Archipelago draws a rope with buoys, Winter
+ * Aurora a constellation with stars. Distance effects use scroll-driven
+ * animations where supported and are off under reduced motion.
+ */
+.journey-path {
+  background: var(--color-path);
+  border-radius: 9999px;
+  opacity: 0.5;
+}
+
+.journey-focus-line {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-accent) 20%,
+    var(--color-accent) 80%,
+    transparent
+  );
+  opacity: 0.55;
+}
+
+[data-theme='archipelago'] .journey-path {
+  background: repeating-linear-gradient(to bottom, var(--color-path) 0 7px, transparent 7px 12px);
+  opacity: 0.7;
+}
+
+[data-theme='archipelago'] .journey-node[data-focused] {
+  background: linear-gradient(
+    to bottom,
+    var(--color-accent) 0 55%,
+    var(--color-surface-raised) 55%
+  );
+  color: var(--color-text);
+  animation: buoy-bob 2.8s ease-in-out infinite;
+}
+
+[data-theme='archipelago'] .journey-focus-line {
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-primary) 15%,
+    var(--color-primary) 85%,
+    transparent
+  );
+  opacity: 0.35;
+}
+
+[data-theme='winter-aurora'] .journey-path {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-path) 8%,
+    var(--color-path) 92%,
+    transparent
+  );
+  box-shadow: 0 0 10px var(--color-path);
+  width: 2px;
+}
+
+[data-theme='winter-aurora'] .journey-node[data-focused] {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 0 22px var(--color-accent);
+  animation: star-flare 3.2s ease-in-out infinite;
+}
+
+[data-theme='winter-aurora'] .journey-focus-line {
+  height: 18px;
+  margin-top: -8px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 35%, transparent) 25%,
+    color-mix(in srgb, var(--color-primary) 30%, transparent) 75%,
+    transparent
+  );
+  filter: blur(6px);
+  opacity: 0.8;
+}
+
+@keyframes buoy-bob {
+  50% {
+    translate: 0 -3px;
+    rotate: -4deg;
+  }
+}
+
+@keyframes star-flare {
+  50% {
+    scale: 1.08;
+  }
+}
+
+@keyframes journey-depth {
+  0% {
+    opacity: 0.55;
+    scale: 0.85;
+  }
+  60% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0.55;
+    scale: 0.85;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .journey-row {
+      animation: journey-depth linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* Printable pages: only the content, in black on white. */
+@media print {
+  header,
+  nav,
+  .no-print,
+  [data-testid='ambient-layer'] {
+    display: none !important;
+  }
+
+  [data-theme] {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+}
+
+/*
+ * A trip's own accent from its cover photo (docs/05-design-system.md#per-trip-personalization).
+ * ThemeScope sets the contrast-corrected pair for each mode; these rules pick the
+ * pair for the active mode and outrank the theme's own accent.
+ */
+[data-theme][data-trip-accent] {
+  --color-accent: var(--trip-accent-light);
+  --color-on-accent: var(--trip-on-accent-light);
+}
+[data-theme][data-trip-accent][data-mode='dark'] {
+  --color-accent: var(--trip-accent-dark);
+  --color-on-accent: var(--trip-on-accent-dark);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme][data-trip-accent][data-mode='auto'] {
+    --color-accent: var(--trip-accent-dark);
+    --color-on-accent: var(--trip-on-accent-dark);
+  }
+}
+
+/* The cover photo drifts a little as the page scrolls. */
+@keyframes cover-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(1.5rem);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .trip-cover-image {
+      animation: cover-drift linear both;
+      animation-timeline: scroll();
+      animation-range: 0 40vh;
+    }
+  }
+}

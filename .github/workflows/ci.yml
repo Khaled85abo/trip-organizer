@@ -1,0 +1,105 @@
+# Continuous integration (docs/09-roadmap.md, Phase 1).
+# GitHub Actions is assumed (open question Q6); each job is plain npm scripts,
+# so moving to GitLab CI means translating this file, not the checks.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, types, unit tests, contrast, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run themes:build
+      - name: Lint (ESLint incl. logical-properties rule, logical CSS, i18n keys)
+        run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - name: Unit tests (incl. theme contrast gate)
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  permissions:
+    name: Cloud Code permission tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm run test:permissions
+
+  visual:
+    name: Storybook visual regression and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run storybook:build
+      - run: npm run test:visual
+      - name: Upload report and any new baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            e2e/visual/__screenshots__/linux/
+          retention-days: 14
+
+  e2e:
+    name: End to end (Docker stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start MongoDB, Keycloak, MinIO, Mailpit, Parse Dashboard
+        run: npm run infra:up
+      - run: npm run themes:build
+      - run: npm run test:e2e
+      - name: Service logs
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml logs --tail=200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: playwright-report/
+          retention-days: 14

@@ -1,0 +1,107 @@
+# Local development stack (docs/06-architecture.md#local-development).
+#   docker compose -f infra/docker-compose.yml up -d --wait
+# Parse Server and Next.js run on the host with `npm run dev`.
+# Every secret here is a development default; none is used in production.
+
+name: trip-organizer
+
+services:
+  mongo:
+    # Parse Server 9 supports MongoDB 7 and 8; 8 stays supported through Parse 10.
+    image: mongo:8.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    ports: ['27017:27017']
+    volumes: ['mongo-data:/data/db']
+    healthcheck:
+      # Initiates the single-node replica set on first start (transactions and change streams need one).
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 5s
+
+  keycloak-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes: ['keycloak-db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U keycloak -d keycloak']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    # The realm is imported on first start only; `npm run infra:reset` re-imports it.
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      # Browser, Next.js and Parse all reach Keycloak at localhost:8080, so tokens carry one issuer.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HEALTH_ENABLED: 'true'
+    ports: ['8080:8080']
+    volumes: ['./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro']
+    depends_on:
+      keycloak-db: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  minio:
+    # The official MinIO community images are no longer published (2025).
+    # pgsty/minio rebuilds the same server; see PROGRESS.md and docs Q15.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ['9000:9000', '9001:9001']
+    volumes: ['minio-data:/data']
+    # Buckets are private by default; the Parse S3 adapter creates its bucket on first upload.
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/minio/health/live']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports: ['8025:8025', '1025:1025']
+
+  parse-dashboard:
+    image: parseplatform/parse-dashboard:10.0.0
+    ports: ['4040:4040']
+    environment:
+      # The dashboard runs in your browser and calls Parse on the host directly.
+      PARSE_DASHBOARD_SERVER_URL: http://localhost:1337/parse
+      PARSE_DASHBOARD_APP_ID: trip-organizer
+      PARSE_DASHBOARD_APP_NAME: Trip Organizer (dev)
+      PARSE_DASHBOARD_MASTER_KEY: dev-master-key-not-for-production
+      PARSE_DASHBOARD_USER_ID: admin
+      PARSE_DASHBOARD_USER_PASSWORD: admin
+      PARSE_DASHBOARD_ALLOW_INSECURE_HTTP: 'true'
+
+volumes:
+  mongo-data:
+  keycloak-db-data:
+  minio-data:

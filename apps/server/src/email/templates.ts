@@ -1,0 +1,259 @@
+import { getTheme, PRODUCT_NAME } from '@trip-organizer/shared';
+import type { MailMessage } from './mailer';
+
+/**
+ * Themed emails in the recipient's language (docs/06-architecture.md#notifications).
+ * Plain HTML with inline styles, built from the trip theme's light tokens, so
+ * mail clients render them without scripts or web fonts. Every value that
+ * comes from users is escaped.
+ */
+export type EmailLocale = 'en' | 'sv';
+
+export function emailLocale(value: unknown): EmailLocale {
+  return value === 'sv' ? 'sv' : 'en';
+}
+
+export function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+type Params = Record<string, string>;
+
+/** Fills `{name}` placeholders. Values are escaped for HTML by the caller of `html`. */
+function fill(template: string, params: Params): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => params[key] ?? '');
+}
+
+const strings = {
+  en: {
+    footer: 'You receive this because you take part in a trip on {product}.',
+    invitation: {
+      subject: '{organizer} invited you to {trip}',
+      heading: 'You are invited',
+      body: '{organizer} invited you to {trip}, {dates}.',
+      button: 'Open your invitation',
+      note: 'This link is personal. It works until {expires}.',
+    },
+    reminder: {
+      subject: 'Reminder: {action}',
+      heading: 'A quick reminder',
+      body: '{action} for {trip} closes {deadline}.',
+      button: 'Answer now',
+    },
+    nudge: {
+      subject: '{trip}: your answer is needed',
+      heading: 'Your answer is needed',
+      body: '{organizer} is waiting for your answer: {action}.',
+      button: 'Answer now',
+    },
+    activityChanged: {
+      subject: '{trip}: {activity} has changed',
+      heading: 'The plan changed',
+      body: '{activity} has changed: {changes}.',
+      button: 'See what is new',
+    },
+    activityCancelled: {
+      subject: '{trip}: {activity} is cancelled',
+      heading: 'Cancelled',
+      body: '{activity} on {trip} is cancelled.',
+      button: 'Open the trip',
+    },
+    chooseAgain: {
+      subject: '{trip}: please choose again',
+      heading: 'The menu changed',
+      body: 'The menu for {activity} changed and your choice is no longer on it. Please choose again.',
+      button: 'Choose again',
+    },
+    needsApproval: {
+      subject: '{trip}: {name} wants to join',
+      heading: 'Someone wants to join',
+      body: '{name} opened an invitation sent to another address. Approve or decline on the People page.',
+      button: 'Review',
+    },
+    approved: {
+      subject: 'You are in: {trip}',
+      heading: 'Welcome aboard',
+      body: 'An organizer approved you for {trip}.',
+      button: 'Open the trip',
+    },
+    consentWithdrawn: {
+      subject: '{trip}: {name} withdrew consent',
+      heading: 'Consent withdrawn',
+      body: '{name} no longer shares their needs on {trip}. Please handle their dietary and accessibility needs with them directly.',
+      button: 'Open the dashboard',
+    },
+    menuPublished: {
+      subject: '{trip}: {partner} published the menu',
+      heading: 'Menu published',
+      body: '{partner} published the menu for {activity}.',
+      button: 'Open the trip',
+    },
+    partnerLink: {
+      subject: '{trip}: your link for {activity}',
+      heading: 'Your group information',
+      body: '{organizer} shares the details for {activity} with you. Open the link to see the numbers and needs, always up to date.',
+      button: 'Open the group view',
+      note: 'This link is meant for you only. It works until {expires}.',
+      pin: 'You also need a PIN, which the organizer gives you by phone.',
+    },
+  },
+  sv: {
+    footer: 'Du får detta eftersom du är med på en resa i {product}.',
+    invitation: {
+      subject: '{organizer} har bjudit in dig till {trip}',
+      heading: 'Du är inbjuden',
+      body: '{organizer} har bjudit in dig till {trip}, {dates}.',
+      button: 'Öppna inbjudan',
+      note: 'Länken är personlig. Den fungerar till och med {expires}.',
+    },
+    reminder: {
+      subject: 'Påminnelse: {action}',
+      heading: 'En snabb påminnelse',
+      body: '{action} för {trip} stänger {deadline}.',
+      button: 'Svara nu',
+    },
+    nudge: {
+      subject: '{trip}: ditt svar behövs',
+      heading: 'Ditt svar behövs',
+      body: '{organizer} väntar på ditt svar: {action}.',
+      button: 'Svara nu',
+    },
+    activityChanged: {
+      subject: '{trip}: {activity} har ändrats',
+      heading: 'Planen har ändrats',
+      body: '{activity} har ändrats: {changes}.',
+      button: 'Se vad som är nytt',
+    },
+    activityCancelled: {
+      subject: '{trip}: {activity} är inställd',
+      heading: 'Inställt',
+      body: '{activity} på {trip} är inställd.',
+      button: 'Öppna resan',
+    },
+    chooseAgain: {
+      subject: '{trip}: välj igen',
+      heading: 'Menyn har ändrats',
+      body: 'Menyn för {activity} har ändrats och ditt val finns inte längre kvar. Välj igen.',
+      button: 'Välj igen',
+    },
+    needsApproval: {
+      subject: '{trip}: {name} vill vara med',
+      heading: 'Någon vill vara med',
+      body: '{name} öppnade en inbjudan som skickades till en annan adress. Godkänn eller avböj på sidan Deltagare.',
+      button: 'Granska',
+    },
+    approved: {
+      subject: 'Du är med: {trip}',
+      heading: 'Välkommen',
+      body: 'En arrangör har godkänt dig för {trip}.',
+      button: 'Öppna resan',
+    },
+    consentWithdrawn: {
+      subject: '{trip}: {name} har återkallat sitt samtycke',
+      heading: 'Samtycke återkallat',
+      body: '{name} delar inte längre sina behov på {trip}. Ta hand om kost- och tillgänglighetsbehov direkt med personen.',
+      button: 'Öppna översikten',
+    },
+    menuPublished: {
+      subject: '{trip}: {partner} har publicerat menyn',
+      heading: 'Menyn är publicerad',
+      body: '{partner} har publicerat menyn för {activity}.',
+      button: 'Öppna resan',
+    },
+    partnerLink: {
+      subject: '{trip}: din länk för {activity}',
+      heading: 'Information om gruppen',
+      body: '{organizer} delar uppgifterna för {activity} med dig. Öppna länken för att se antal och behov, alltid aktuellt.',
+      button: 'Öppna gruppvyn',
+      note: 'Länken är bara till för dig. Den fungerar till och med {expires}.',
+      pin: 'Du behöver också en PIN-kod, som arrangören ger dig per telefon.',
+    },
+  },
+} as const;
+
+export type EmailKind = Exclude<keyof (typeof strings)['en'], 'footer'>;
+
+export interface EmailInput {
+  kind: EmailKind;
+  to: string;
+  locale: EmailLocale;
+  themeId?: string;
+  link: string;
+  params: Params;
+  /** Show the PIN note (partner links). */
+  withPin?: boolean;
+}
+
+export function renderEmail(input: EmailInput): MailMessage {
+  const t = strings[input.locale];
+  const s = t[input.kind] as Record<string, string>;
+  const params: Params = { product: PRODUCT_NAME, ...input.params };
+  const theme = getTheme(input.themeId).light;
+  const c = theme.colors;
+  const esc = (key: string) => escapeHtml(fill(s[key] ?? '', params));
+  const notes = [s.note ? esc('note') : null, input.withPin && s.pin ? esc('pin') : null].filter(
+    Boolean,
+  );
+
+  const html = `<!doctype html>
+<html lang="${input.locale}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc('subject')}</title></head>
+<body style="margin:0;padding:0;background:${c.background};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${c.text}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.background};padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-radius:16px;overflow:hidden;background:${c.surface};border:1px solid ${c.border}">
+<tr><td style="background:${c.primary};background-image:${theme.gradients.hero};color:${c['on-hero']};padding:28px 28px 24px">
+<p style="margin:0 0 8px;font-size:14px;opacity:.9">${escapeHtml(params.trip ?? PRODUCT_NAME)}</p>
+<h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:700">${esc('heading')}</h1>
+</td></tr>
+<tr><td style="padding:24px 28px">
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc('body')}</p>
+<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${c.primary};color:${c['on-primary']};text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">${esc('button')}</a>
+${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${c['text-muted']}">${n}</p>`).join('\n')}
+</td></tr>
+</table>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${c['text-muted']}">${escapeHtml(fill(t.footer, params))}</p>
+</td></tr>
+</table>
+</body>
+</html>`;
+
+  const text = [
+    fill(s.heading ?? '', params),
+    '',
+    fill(s.body ?? '', params),
+    '',
+    `${fill(s.button ?? '', params)}: ${input.link}`,
+    ...(s.note ? ['', fill(s.note, params)] : []),
+    ...(input.withPin && s.pin ? ['', fill(s.pin, params)] : []),
+  ].join('\n');
+
+  return { to: input.to, subject: fill(s.subject ?? '', params), html, text };
+}
+
+/** "18–20 June 2027" in the recipient's language and the trip's time zone. */
+export function formatDateRange(
+  start: Date,
+  end: Date,
+  locale: EmailLocale,
+  timeZone: string,
+): string {
+  const format = new Intl.DateTimeFormat(locale === 'sv' ? 'sv-SE' : 'en-GB', {
+    dateStyle: 'long',
+    timeZone,
+  });
+  return format.formatRange(start, end);
+}
+
+export function formatDateTime(date: Date, locale: EmailLocale, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale === 'sv' ? 'sv-SE' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone,
+  }).format(date);
+}

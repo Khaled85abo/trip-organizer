@@ -1,0 +1,515 @@
+import {
+  createPartnerLinkInputSchema,
+  DEFAULT_LINK_GRACE_DAYS,
+  MAX_PIN_ATTEMPTS,
+  menuSchema,
+  objectIdSchema,
+  partnerStatusKinds,
+  partnerTokenSchema,
+  pickText,
+  savePartnerInputSchema,
+  type PartnerScope,
+  type TranslatableText,
+} from '@trip-organizer/shared';
+import { z } from 'zod';
+import { emailLocale, formatDateTime, renderEmail } from '../../email/templates';
+import { invalidateStaleChoices, syncModuleActions } from '../activities/activities';
+import { recordChange } from '../changes';
+import {
+  audit,
+  hashIp,
+  hashToken,
+  master,
+  newLinkToken,
+  organizerAccess,
+  organizerUsers,
+  requireUser,
+  travellingMembers,
+  type ParseObject,
+  type ParseUser,
+} from '../context';
+import { invalid, parseInput } from '../errors';
+import { notify } from '../notify';
+import { hashPin, verifyPin } from './pin';
+import { diffDigests, digestOf, projectActivity, type Digest } from './projection';
+import type { CloudDeps, ParseSdk } from '../types';
+
+/**
+ * Partners (ADR-0004, docs/06-architecture.md#partner-flow). Organizers manage
+ * partners and links; partners reach data only through `partnerView` and
+ * `partnerAction`, which check the token, expiry, revocation, PIN and scope on
+ * every call and write the audit log.
+ */
+const DAY = 24 * 3600_000;
+const PARTNER_PAGE = (locale: string, token: string, base: string) =>
+  `${base}/${locale}/p/${token}`;
+
+/** A small per-token budget on top of Parse's per-IP limits: the partner page polls once a minute. */
+const budget = new Map<string, { count: number; resetAt: number }>();
+function withinBudget(key: string, limit = 60, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const entry = budget.get(key);
+  if (!entry || entry.resetAt < now) {
+    budget.set(key, { count: 1, resetAt: now + windowMs });
+    if (budget.size > 10_000) budget.clear();
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= limit;
+}
+
+function linkSummary(link: ParseObject) {
+  const partner = link.get('partner') as ParseObject;
+  return {
+    id: link.id,
+    partnerId: partner.id,
+    activityIds: link.get('activities') as string[],
+    scopes: link.get('scopes') as PartnerScope[],
+    expiresAt: (link.get('expiresAt') as Date).toISOString(),
+    revokedAt: (link.get('revokedAt') as Date | undefined)?.toISOString() ?? null,
+    lastViewedAt: (link.get('lastViewedAt') as Date | undefined)?.toISOString() ?? null,
+    viewCount: (link.get('viewCount') as number) ?? 0,
+    hasPin: Boolean(link.get('pinHash')),
+    locked: ((link.get('failedPinAttempts') as number) ?? 0) >= MAX_PIN_ATTEMPTS,
+    createdAt: link.createdAt?.toISOString() ?? null,
+  };
+}
+
+async function loadLinkedActivities(Parse: ParseSdk, trip: ParseObject, ids: string[]) {
+  const rows = await new Parse.Query('Activity')
+    .equalTo('trip', trip)
+    .containedIn('objectId', ids)
+    .ascending('startAt')
+    .find(master);
+  return rows;
+}
+
+export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
+  const salt = deps.config.PARSE_MASTER_KEY;
+
+  // --- Organizer side -------------------------------------------------------
+
+  Parse.Cloud.define('savePartner', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const input = parseInput(savePartnerInputSchema, request.params);
+    const { trip } = await organizerAccess(Parse, input.tripId, user);
+    let partner: ParseObject;
+    if (input.partnerId) {
+      const found = await new Parse.Query('Partner')
+        .equalTo('trip', trip)
+        .get(input.partnerId, master)
+        .catch(() => null);
+      if (!found) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Partner not found.');
+      partner = found;
+    } else {
+      partner = new Parse.Object('Partner');
+      const acl = new Parse.ACL();
+      acl.setRoleReadAccess(`trip_${trip.id}_organizers`, true);
+      partner.setACL(acl);
+    }
+    partner.set({
+      trip,
+      name: input.name,
+      type: input.type,
+      contact: input.contact,
+      locale: input.locale,
+    });
+    await partner.save(null, master);
+    return { partnerId: partner.id };
+  });
+
+  Parse.Cloud.define('deletePartner', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { partnerId } = parseInput(z.object({ partnerId: objectIdSchema }), request.params);
+    const partner = await new Parse.Query('Partner').get(partnerId, master).catch(() => null);
+    if (!partner) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Partner not found.');
+    await organizerAccess(Parse, (partner.get('trip') as ParseObject).id!, user);
+    const links = await new Parse.Query('PartnerLink').equalTo('partner', partner).find(master);
+    await Parse.Object.destroyAll(links, master);
+    await partner.destroy(master);
+    return { deleted: true };
+  });
+
+  Parse.Cloud.define('createPartnerLink', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { sendEmail, ...params } = (request.params ?? {}) as Record<string, unknown>;
+    const input = parseInput(createPartnerLinkInputSchema, params);
+    const partner = await new Parse.Query('Partner').get(input.partnerId, master).catch(() => null);
+    if (!partner) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Partner not found.');
+    const { trip, member } = await organizerAccess(
+      Parse,
+      (partner.get('trip') as ParseObject).id!,
+      user,
+    );
+    const activities = await loadLinkedActivities(Parse, trip, input.activityIds);
+    if (activities.length !== new Set(input.activityIds).size)
+      throw invalid('activityIds: Pick activities from this trip');
+
+    const lastEnd = Math.max(
+      ...activities.map((a) => ((a.get('endAt') ?? a.get('startAt')) as Date).getTime()),
+    );
+    const expiresAt = input.expiresAt
+      ? new Date(input.expiresAt)
+      : new Date(lastEnd + DEFAULT_LINK_GRACE_DAYS * DAY);
+    if (expiresAt <= new Date()) throw invalid('expiresAt: The link would already have expired');
+
+    const { token, hash } = newLinkToken();
+    const link = new Parse.Object('PartnerLink');
+    link.set({
+      trip,
+      partner,
+      activities: activities.map((a) => a.id),
+      scopes: input.scopes,
+      tokenHash: hash,
+      expiresAt,
+      viewCount: 0,
+      failedPinAttempts: 0,
+      organizerContact: {
+        name: input.organizerContact.name ?? (member.get('displayName') as string),
+        ...input.organizerContact,
+      },
+      createdBy: user,
+    });
+    if (input.pin) link.set('pinHash', await hashPin(input.pin));
+    link.setACL(new Parse.ACL());
+    await link.save(null, master);
+    await audit(Parse, {
+      trip,
+      actorType: 'user',
+      actor: user.id,
+      action: 'partner.link_created',
+      target: link.id,
+    });
+
+    const locale = emailLocale(partner.get('locale'));
+    const url = PARTNER_PAGE(locale, token, deps.config.WEB_URL);
+    const contactEmail = (partner.get('contact') as { email?: string } | undefined)?.email;
+    let emailed = false;
+    if (sendEmail === true && contactEmail) {
+      const tripTitle = pickText(trip.get('title') as TranslatableText, locale);
+      const timeZone = trip.get('timeZone') as string;
+      await deps.mailer
+        .send(
+          renderEmail({
+            kind: 'partnerLink',
+            to: contactEmail,
+            locale,
+            themeId: (trip.get('theme') as { id: string }).id,
+            link: url,
+            withPin: Boolean(input.pin),
+            params: {
+              trip: tripTitle,
+              organizer: (member.get('displayName') as string) || '',
+              activity: activities
+                .map((a) => pickText(a.get('title') as TranslatableText, locale))
+                .join(', '),
+              expires: formatDateTime(expiresAt, locale, timeZone),
+            },
+          }),
+        )
+        .then(() => (emailed = true))
+        .catch(() => undefined);
+    }
+    // The plain token is returned once and never stored.
+    return { link: linkSummary(link), token, url, emailed };
+  });
+
+  Parse.Cloud.define('listPartnerLinks', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { tripId } = parseInput(z.object({ tripId: objectIdSchema }), request.params);
+    const { trip } = await organizerAccess(Parse, tripId, user);
+    const links = await new Parse.Query('PartnerLink')
+      .equalTo('trip', trip)
+      .descending('createdAt')
+      .limit(500)
+      .find(master);
+    return links.map(linkSummary);
+  });
+
+  async function organizerLink(user: ParseUser, linkId: string) {
+    const link = await new Parse.Query('PartnerLink').get(linkId, master).catch(() => null);
+    if (!link) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Link not found.');
+    const access = await organizerAccess(Parse, (link.get('trip') as ParseObject).id!, user);
+    return { link, ...access };
+  }
+
+  Parse.Cloud.define('revokePartnerLink', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { linkId } = parseInput(z.object({ linkId: objectIdSchema }), request.params);
+    const { link, trip } = await organizerLink(user, linkId);
+    link.set('revokedAt', new Date());
+    await link.save(null, master);
+    await audit(Parse, {
+      trip,
+      actorType: 'user',
+      actor: user.id,
+      action: 'partner.link_revoked',
+      target: link.id,
+    });
+    return linkSummary(link);
+  });
+
+  /** A new token for the same link (the old one stops working), and a fresh PIN counter. */
+  Parse.Cloud.define('regeneratePartnerLink', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { linkId, pin } = parseInput(
+      z.object({
+        linkId: objectIdSchema,
+        pin: z
+          .string()
+          .regex(/^[0-9]{4,8}$/)
+          .optional(),
+      }),
+      request.params,
+    );
+    const { link, trip } = await organizerLink(user, linkId);
+    if (link.get('revokedAt')) throw invalid('LINK_INVALID');
+    if (link.get('pinHash') && !pin) throw invalid('pin: Links that show names need a PIN');
+    const { token, hash } = newLinkToken();
+    link.set({ tokenHash: hash, failedPinAttempts: 0 });
+    if (pin) link.set('pinHash', await hashPin(pin));
+    await link.save(null, master);
+    await audit(Parse, {
+      trip,
+      actorType: 'user',
+      actor: user.id,
+      action: 'partner.link_regenerated',
+      target: link.id,
+    });
+    const partner = await (link.get('partner') as ParseObject).fetch(master);
+    const url = PARTNER_PAGE(emailLocale(partner.get('locale')), token, deps.config.WEB_URL);
+    return { link: linkSummary(link), token, url };
+  });
+
+  // --- Partner side ---------------------------------------------------------
+
+  const viewInput = z.object({
+    token: partnerTokenSchema,
+    pin: z.string().max(8).optional(),
+    /** Background refreshes (polling) are not separate views in the audit log. */
+    refresh: z.boolean().default(false),
+  });
+
+  /** Checks a partner token (and PIN) and returns the live link. Throws a stable reason otherwise. */
+  async function openLink(input: { token: string; pin?: string | undefined }, ip?: string) {
+    const tokenHash = hashToken(input.token);
+    if (!withinBudget(tokenHash)) {
+      throw new Parse.Error(Parse.Error.CONNECTION_FAILED, 'Too many requests. Try again soon.');
+    }
+    const link = await new Parse.Query('PartnerLink')
+      .equalTo('tokenHash', tokenHash)
+      .include('partner')
+      .include('trip')
+      .first(master);
+    if (!link || link.get('revokedAt') || (link.get('expiresAt') as Date) < new Date())
+      throw invalid('LINK_INVALID');
+    const trip = link.get('trip') as ParseObject;
+    const pinHash = link.get('pinHash') as string | undefined;
+    if (pinHash) {
+      const failed = (link.get('failedPinAttempts') as number) ?? 0;
+      if (failed >= MAX_PIN_ATTEMPTS) throw invalid('LINK_LOCKED');
+      if (!input.pin) throw invalid('PIN_REQUIRED');
+      if (!(await verifyPin(input.pin, pinHash))) {
+        link.increment('failedPinAttempts');
+        await link.save(null, master);
+        await audit(Parse, {
+          trip,
+          actorType: 'partner',
+          actor: link.id,
+          action: 'partner.pin_failed',
+          ipHash: hashIp(ip, salt),
+        });
+        if (failed + 1 >= MAX_PIN_ATTEMPTS) {
+          deps.logger.warn({ linkId: link.id }, 'Partner link locked after failed PIN attempts');
+          await notify(Parse, deps, {
+            users: await organizerUsers(Parse, trip),
+            trip,
+            kind: 'partner_status',
+            payload: {
+              partner: (link.get('partner') as ParseObject).get('name') as string,
+              tripId: trip.id,
+              locked: 'yes',
+            },
+          });
+          throw invalid('LINK_LOCKED');
+        }
+        throw invalid('PIN_INVALID');
+      }
+      if (failed > 0) link.set('failedPinAttempts', 0);
+    }
+    return { link, trip, partner: link.get('partner') as ParseObject };
+  }
+
+  async function buildView(link: ParseObject, trip: ParseObject) {
+    const scopes = link.get('scopes') as PartnerScope[];
+    const activities = await loadLinkedActivities(Parse, trip, link.get('activities') as string[]);
+    const projections = [];
+    for (const activity of activities)
+      projections.push(await projectActivity(Parse, trip, activity, scopes));
+    return { scopes, projections };
+  }
+
+  Parse.Cloud.define('partnerView', async (request) => {
+    const input = parseInput(viewInput, request.params);
+    const { link, trip, partner } = await openLink(input, request.ip);
+    const { scopes, projections } = await buildView(link, trip);
+    const digest = digestOf(projections);
+    const lastDigest = link.get('lastViewedDigest') as Digest | undefined;
+
+    link.set('lastViewedAt', new Date());
+    if (!input.refresh) link.increment('viewCount');
+    if (!lastDigest) link.set('lastViewedDigest', digest);
+    await link.save(null, master);
+    if (!input.refresh) {
+      await audit(Parse, {
+        trip,
+        actorType: 'partner',
+        actor: link.id,
+        action: 'partner.view',
+        ipHash: hashIp(request.ip, salt),
+      });
+    }
+
+    const contact = (link.get('organizerContact') ?? {}) as Record<string, string>;
+    const settings = (trip.get('settings') ?? {}) as { contacts?: unknown[] };
+    return {
+      trip: {
+        title: trip.get('title') as TranslatableText,
+        timeZone: trip.get('timeZone') as string,
+        theme: trip.get('theme') as { id: string },
+        emoji: (trip.get('emoji') as string | undefined) ?? null,
+        startDate: (trip.get('startDate') as Date).toISOString(),
+        endDate: (trip.get('endDate') as Date).toISOString(),
+      },
+      partner: { name: partner.get('name') as string, type: partner.get('type') as string },
+      organizerContact: contact,
+      tripContacts: settings.contacts ?? [],
+      scopes,
+      expiresAt: (link.get('expiresAt') as Date).toISOString(),
+      activities: projections,
+      changes: diffDigests(lastDigest, digest),
+      generatedAt: new Date().toISOString(),
+    };
+  });
+
+  const actionInput = z.discriminatedUnion('action', [
+    z.object({ action: z.literal('seen') }),
+    z.object({
+      action: z.literal('menu.publish'),
+      activityId: objectIdSchema,
+      courses: menuSchema,
+    }),
+    z.object({
+      action: z.literal('status.post'),
+      activityId: objectIdSchema,
+      kind: z.enum(partnerStatusKinds),
+      text: z.string().trim().max(160).optional(),
+      delayMinutes: z.number().int().min(1).max(600).optional(),
+    }),
+  ]);
+
+  Parse.Cloud.define('partnerAction', async (request) => {
+    const base = parseInput(viewInput, request.params);
+    const input = parseInput(actionInput, request.params);
+    const { link, trip, partner } = await openLink(base, request.ip);
+    const scopes = link.get('scopes') as PartnerScope[];
+    const partnerName = partner.get('name') as string;
+    const ipHash = hashIp(request.ip, salt);
+
+    if (input.action === 'seen') {
+      const { projections } = await buildView(link, trip);
+      link.set('lastViewedDigest', digestOf(projections));
+      await link.save(null, master);
+      return { ok: true };
+    }
+
+    if (!(link.get('activities') as string[]).includes(input.activityId))
+      throw invalid('LINK_INVALID');
+    const activity = await new Parse.Query('Activity').get(input.activityId, master);
+    const needed: PartnerScope = input.action === 'menu.publish' ? 'menu:write' : 'status:write';
+    if (!scopes.includes(needed))
+      throw new Parse.Error(Parse.Error.OPERATION_FORBIDDEN, 'Not allowed.');
+    const title = activity.get('title') as TranslatableText;
+
+    if (input.action === 'menu.publish') {
+      if (activity.get('type') !== 'meal') throw invalid('This activity has no menu.');
+      activity.set('config', { ...(activity.get('config') as object), courses: input.courses });
+      await activity.save(null, master);
+      await syncModuleActions(Parse, activity);
+      await invalidateStaleChoices(Parse, deps, activity);
+      await recordChange(Parse, deps, {
+        trip,
+        activity,
+        actorName: partnerName,
+        kind: 'updated',
+        diff: { config: [null, null] },
+        activityTitle: title,
+      });
+      const tripTitle = trip.get('title') as TranslatableText;
+      await notify(Parse, deps, {
+        users: await organizerUsers(Parse, trip),
+        trip,
+        kind: 'menu_published',
+        payload: {
+          partner: partnerName,
+          activity: title,
+          trip: tripTitle,
+          tripId: trip.id,
+          activityId: activity.id,
+        },
+        email: {
+          kind: 'menuPublished',
+          path: `/trips/${trip.id}/plan`,
+          params: (locale) => ({
+            partner: partnerName,
+            activity: pickText(title, locale),
+            trip: pickText(tripTitle, locale),
+          }),
+        },
+      });
+    } else {
+      const status = {
+        kind: input.kind,
+        ...(input.text ? { text: input.text } : {}),
+        ...(input.delayMinutes ? { delayMinutes: input.delayMinutes } : {}),
+        at: new Date().toISOString(),
+        source: 'partner',
+        by: partnerName,
+      };
+      activity.set('liveStatus', status);
+      await activity.save(null, master);
+      await recordChange(Parse, deps, {
+        trip,
+        activity,
+        actorName: partnerName,
+        kind: 'partner_status',
+        diff: { liveStatus: [null, status] },
+        activityTitle: title,
+      });
+      const members = await travellingMembers(Parse, trip);
+      await notify(Parse, deps, {
+        users: members.map((m) => m.get('user') as ParseUser),
+        trip,
+        kind: 'partner_status',
+        payload: {
+          partner: partnerName,
+          activity: title,
+          status: input.kind,
+          text: input.text,
+          delayMinutes: input.delayMinutes,
+          tripId: trip.id,
+          activityId: activity.id,
+        },
+      });
+    }
+    await audit(Parse, {
+      trip,
+      actorType: 'partner',
+      actor: link.id,
+      action: `partner.${input.action}`,
+      target: activity.id,
+      ipHash,
+    });
+    return { ok: true };
+  });
+}
