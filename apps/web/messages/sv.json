@@ -708,7 +708,7 @@
     "moreFor": "Mer för {email}"
   },
   "journey": {
-    "label": "Resan, från första till sista punkten",
+    "label": "Dagen, från första till sista punkten",
     "loadError": "Resan kunde inte laddas.",
     "emptyTitle": "Inget planerat än",
     "emptyMember": "Arrangörerna planerar fortfarande. Nya punkter visas här så snart de läggs till.",
@@ -812,7 +812,9 @@
     "yourChoices": "Dina val",
     "yourChoicesHint": "Berätta för arrangörerna, eller ändra dig tills det stänger.",
     "details": "Detaljer",
-    "back": "Tillbaka"
+    "back": "Tillbaka",
+    "previousDay": "Föregående dag",
+    "nextDay": "Nästa dag"
   },
   "actions": {
     "closes": "Stänger {when}",

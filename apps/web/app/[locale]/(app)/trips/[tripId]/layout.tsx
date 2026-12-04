@@ -13,6 +13,8 @@ import { ThemeScope } from '@/lib/theme/ThemeScope';
  * Inside a trip, the whole screen takes the trip's theme: colours, fonts,
  * scenery, ambient layer and motion personality (ADR-0003). Organizers see
  * the planning tab and tools; the server decides, the tabs only reflect it.
+ * The top of the screen is the trip's cover photo, set by an organizer; a
+ * trip without one shows only its theme's sky, never generated scenery.
  */
 export default async function TripLayout({
   children,
@@ -50,6 +52,7 @@ export default async function TripLayout({
             : { kind: 'home' }
         }
         header={trip ? <TripHeader trip={trip} /> : undefined}
+        scenery={!trip}
         backdrop={
           trip?.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : undefined
         }

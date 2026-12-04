@@ -15,6 +15,7 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clock,
   LocateFixed,
@@ -24,14 +25,17 @@ import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
-import { pickText } from '@trip-organizer/shared';
+import { pickText, utcToZonedDate } from '@trip-organizer/shared';
 import { ActionPanel, useActionTitle } from '@/components/actions/ActionPanel';
 import { FactLines, useActivityFacts } from '@/components/activity/ActivityFacts';
 import { LiveStatusChip } from '@/components/activity/ActivityParts';
@@ -109,12 +113,55 @@ function stateLabel(point: Point, t: ReturnType<typeof useTranslations<'journey'
   return '';
 }
 
+/** One day of the trip: a page of the Journey view. */
+interface Day {
+  /** `YYYY-MM-DD` in the trip's time zone. */
+  day: string;
+  /** Day number of the trip, counted from its first day. */
+  n: number;
+  /** In time order. */
+  points: Point[];
+}
+
+/** What the Journey view asks of a day's path. */
+interface DayPathHandle {
+  /** Brings a point to the middle of the view (the caller has already given it focus). */
+  focusPoint: (id: string, smooth: boolean) => void;
+  /** Moves keyboard focus to the point in focus. */
+  focusButton: () => void;
+}
+
+function groupDays(points: Point[], firstDay: string): Day[] {
+  const out: Day[] = [];
+  for (const point of points) {
+    const last = out.at(-1);
+    if (last?.day === point.day) last.points.push(point);
+    else out.push({ day: point.day, n: 0, points: [point] });
+  }
+  const origin = Date.parse(`${firstDay}T00:00:00Z`);
+  out.forEach((d, i) => {
+    const n = Math.round((Date.parse(`${d.day}T00:00:00Z`) - origin) / 86_400_000) + 1;
+    d.n = n >= 1 ? n : i + 1;
+  });
+  return out;
+}
+
+/** Where a day opens: on what is happening now or next, else at its start; a day gone by, at its end. */
+function naturalFocus(day: Day, autoTarget: string | undefined): string {
+  if (autoTarget && day.points.some((p) => p.activity.id === autoTarget)) return autoTarget;
+  const over = day.points.every((p) => p.phase === 'past');
+  return (over ? day.points.at(-1) : day.points[0])!.activity.id;
+}
+
 /**
- * The member's trip as a path (docs/05-design-system.md#journey-view), drawn
- * after design/: a soft line down the middle with an illustrated bubble per
- * point; the point in focus moves aside, grows and glows, with its card next
- * to it. Future points are above, past points below. The DOM is an ordered
- * list in time order; Arrow Up/Down move between points.
+ * The member's trip, after design/: one page per day, side by side, that the
+ * member swipes between (or steps through with the arrows beside the date
+ * pill, or Arrow Left/Right on a point). Each day is a path
+ * (docs/05-design-system.md#journey-view): a soft line down the middle with
+ * an illustrated bubble per point; the point in focus moves aside, grows and
+ * glows, with its card next to it. Later points are above, earlier below.
+ * Only the day on screen is in the accessibility tree; its DOM is an ordered
+ * list in time order.
  */
 function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: string }) {
   const t = useTranslations('journey');
@@ -127,25 +174,44 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const tz = timeline.trip.timeZone;
 
   const points = useMemo(() => buildPoints(timeline, now), [timeline, now]);
-  const startIndex = initialFocus(points);
-  const [focusedId, setFocusedId] = useState<string>(
-    points.find((p) => p.activity.id === requested)?.activity.id ?? points[startIndex]!.activity.id,
+  const autoTarget = points[initialFocus(points)]?.activity.id;
+  const firstDay = utcToZonedDate(new Date(timeline.trip.startDate), tz);
+  const days = useMemo(() => groupDays(points, firstDay), [points, firstDay]);
+  const dayOf = (id: string | undefined) => points.find((p) => p.activity.id === id)?.day;
+
+  const [currentDay, setCurrentDay] = useState(
+    () => dayOf(requested) ?? dayOf(autoTarget) ?? days[0]!.day,
   );
+  // The point in focus on each day, so a day keeps its place while the member looks at another.
+  const [chosen, setChosen] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      days.map((d) => [
+        d.day,
+        d.points.some((p) => p.activity.id === requested)
+          ? requested!
+          : naturalFocus(d, autoTarget),
+      ]),
+    ),
+  );
+  const focusOn = (d: Day) => {
+    const id = chosen[d.day];
+    return id && d.points.some((p) => p.activity.id === id) ? id : naturalFocus(d, autoTarget);
+  };
+  // A day that lost its last point gives way to the next one, or the last.
+  const found = days.findIndex((d) => d.day >= currentDay);
+  const index = found >= 0 ? found : days.length - 1;
+  const today = days[index]!;
+
   const frame = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLOListElement>(null);
-  const rows = useRef(new Map<string, Row>());
-  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const pager = useRef<HTMLDivElement>(null);
+  const paths = useRef(new Map<string, DayPathHandle>());
   const lastInteraction = useRef(0);
-  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const glide = useRef<AnimationPlaybackControls | null>(null);
-  const touching = useRef(false);
-  const scrollTop = useMotionValue(0);
-  const viewHeight = useMotionValue(0);
+  const keyboardTo = useRef<string | null>(null);
+  /** Where the pager is gliding to (scrollLeft), while it glides. */
+  const pagerTarget = useRef<number | null>(null);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
-  // The path fills the screen down to its bottom edge, under the tab bar.
+  // The days fill the screen down to its bottom edge, under the tab bar.
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return;
@@ -157,6 +223,308 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
+
+  const interact = useCallback(() => {
+    lastInteraction.current = Date.now();
+  }, []);
+
+  /** Slides the pager to a day. Scroll offsets run negative in right-to-left layouts. */
+  const scrollPager = useCallback(
+    (i: number, smooth: boolean) => {
+      const el = pager.current;
+      if (!el) return;
+      const sign = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+      const left = sign * i * el.clientWidth;
+      const glides = smooth && !reduced && Math.abs(el.scrollLeft - left) > 1;
+      // While it glides, the days it passes over do not take focus (see onPagerScroll).
+      pagerTarget.current = glides ? left : null;
+      el.scrollTo({ left, behavior: glides ? 'smooth' : 'instant' });
+    },
+    [reduced],
+  );
+
+  // Open on the day in focus, and stay on it when days come and go or the screen resizes.
+  const syncPager = useEffectEvent(() => scrollPager(index, false));
+  const dayKeys = days.map((d) => d.day).join();
+  useLayoutEffect(() => {
+    syncPager();
+  }, [dayKeys]);
+  useEffect(() => {
+    const el = pager.current;
+    if (!el) return;
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      syncPager();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  /**
+   * The page most in view becomes the day in focus, as the member swipes. A
+   * glide to a chosen day has already picked its day: the ones it passes
+   * over are skipped until it arrives.
+   */
+  const onPagerScroll = () => {
+    const el = pager.current;
+    if (!el?.clientWidth) return;
+    if (pagerTarget.current !== null) {
+      if (Math.abs(el.scrollLeft - pagerTarget.current) > 1) return;
+      pagerTarget.current = null;
+    }
+    const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+    const d = days[Math.min(days.length - 1, Math.max(0, i))];
+    if (d && d.day !== currentDay) setCurrentDay(d.day);
+  };
+
+  /** A swipe takes over from any glide. */
+  const takeOverPager = () => {
+    interact();
+    pagerTarget.current = null;
+  };
+
+  const goToDay = (i: number, keyboard = false) => {
+    const d = days[i];
+    if (!d) return;
+    interact();
+    if (keyboard) keyboardTo.current = d.day;
+    setCurrentDay(d.day);
+    scrollPager(i, true);
+  };
+
+  // A day reached from the keyboard takes keyboard focus once it is no longer inert.
+  useEffect(() => {
+    if (keyboardTo.current !== currentDay) return;
+    keyboardTo.current = null;
+    paths.current.get(currentDay)?.focusButton();
+  }, [currentDay]);
+
+  /** Focuses a point on any day; another day slides in with the point already in place. */
+  const goToPoint = (id: string, smooth = true) => {
+    const i = days.findIndex((d) => d.points.some((p) => p.activity.id === id));
+    const d = days[i];
+    if (!d) return;
+    interact();
+    setChosen((c) => ({ ...c, [d.day]: id }));
+    const path = paths.current.get(d.day);
+    if (i === index) {
+      path?.focusPoint(id, smooth);
+      return;
+    }
+    path?.focusPoint(id, false);
+    setCurrentDay(d.day);
+    scrollPager(i, smooth);
+  };
+
+  // Live: when the next activity starts, advance gently, only if the member has been idle.
+  const lastAuto = useRef(autoTarget);
+  const advance = useEffectEvent((id: string) => {
+    if (reduced || Date.now() - lastInteraction.current < IDLE_MS) return;
+    goToPoint(id, true);
+  });
+  useEffect(() => {
+    if (!autoTarget || autoTarget === lastAuto.current) return;
+    lastAuto.current = autoTarget;
+    advance(autoTarget);
+  }, [autoTarget]);
+
+  // Leaving the view counts as having seen what changed.
+  useEffect(() => {
+    const memberId = timeline.me.memberId;
+    return () => void markSeen(memberId);
+  }, [markSeen, timeline.me.memberId]);
+
+  const dayLabel = (day: string, style: 'short' | 'long') =>
+    format.dateTime(new Date(`${day}T12:00:00Z`), {
+      weekday: style === 'long' ? 'long' : 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+
+  const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
+  const firstOpen = points.find((p) => p.open.length);
+  const awayFromNow = autoTarget && focusOn(today) !== autoTarget;
+  const changes = timeline.changes.filter((c) => c.kind !== 'partner_status' || c.activityId);
+  const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
+
+  return (
+    <div className="-mb-36 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {openCount ? (
+          <Button
+            onClick={() => {
+              if (firstOpen) goToPoint(firstOpen.activity.id);
+              else router.push(`/trips/${timeline.trip.id}/todo`);
+            }}
+          >
+            <BellDot aria-hidden className="size-4" />
+            {t('needsYou', { count: openCount })}
+          </Button>
+        ) : null}
+        {changes.length ? (
+          <Button
+            variant="secondary"
+            onClick={() => setWhatsNewOpen(true)}
+            aria-label={t('whatsNew', { count: changes.length })}
+          >
+            <Sparkles aria-hidden className="size-4" />
+            {t('whatsNewShort', { count: changes.length })}
+          </Button>
+        ) : null}
+        <div className="ms-auto flex items-center gap-2">
+          {awayFromNow ? (
+            <IconButton
+              floating
+              label={t('jumpToNow')}
+              icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
+              className="size-10"
+              onClick={() => goToPoint(autoTarget)}
+            />
+          ) : null}
+          <DaySwitcher
+            days={days}
+            index={index}
+            label={(d) => dayLabel(d, 'short')}
+            longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
+            onPick={(i) => goToDay(i)}
+          />
+        </div>
+      </div>
+
+      <div
+        ref={frame}
+        className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
+      >
+        <div
+          ref={pager}
+          onScroll={onPagerScroll}
+          onScrollEnd={() => {
+            pagerTarget.current = null;
+            onPagerScroll();
+          }}
+          onTouchStart={takeOverPager}
+          onWheel={takeOverPager}
+          className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
+        >
+          {days.map((d, i) => (
+            <section
+              key={d.day}
+              aria-label={t('dayMarker', { day: dayLabel(d.day, 'long'), n: d.n })}
+              inert={i !== index}
+              className="relative h-full w-full shrink-0 snap-start snap-always [container-type:size]"
+            >
+              <DayPath
+                ref={(handle) => {
+                  if (!handle) return;
+                  paths.current.set(d.day, handle);
+                  return () => {
+                    if (paths.current.get(d.day) === handle) paths.current.delete(d.day);
+                  };
+                }}
+                day={d}
+                timeline={timeline}
+                focusedId={focusOn(d)}
+                onFocusChange={(id) =>
+                  setChosen((c) => (c[d.day] === id ? c : { ...c, [d.day]: id }))
+                }
+                onInteract={interact}
+                onStepDay={(step) => goToDay(i + step, true)}
+              />
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <Dialog
+        open={whatsNewOpen}
+        onOpenChange={(open) => {
+          setWhatsNewOpen(open);
+          if (!open) void markSeen(timeline.me.memberId);
+        }}
+        title={t('whatsNewTitle')}
+        closeLabel={t('gotIt')}
+        footer={
+          <Button onClick={() => setWhatsNewOpen(false)}>
+            <Check aria-hidden className="size-4" />
+            {t('gotIt')}
+          </Button>
+        }
+      >
+        <ul className="flex flex-col gap-3">
+          {changes.map((c) => (
+            <li key={c.id} className="card flex flex-col gap-0.5 px-4 py-3">
+              <span className="font-semibold">
+                {t(
+                  `changes.${(['created', 'updated', 'deleted', 'cancelled', 'partner_status'].includes(c.kind) ? c.kind : 'updated') as 'updated'}`,
+                  {
+                    activity: (c.activityId && titleOf.get(c.activityId)) || t('anActivity'),
+                  },
+                )}
+              </span>
+              {c.fields.length && c.kind === 'updated' ? (
+                <span className="text-sm text-text-muted">
+                  {c.fields
+                    .filter((f) => ['startAt', 'endAt', 'location', 'title', 'config'].includes(f))
+                    .map((f) => t(`fields.${f as 'startAt'}`))
+                    .join(', ')}
+                </span>
+              ) : null}
+              <span className="text-xs text-text-muted">
+                {[c.actorName, format.relativeTime(new Date(c.at), now)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
+    </div>
+  );
+}
+
+/**
+ * One day's path. It scrolls on its own, and the point crossing the middle
+ * of the view takes focus. When the member lets go, the nearest point
+ * settles in the middle on a soft spring.
+ */
+function DayPath({
+  ref,
+  day,
+  timeline,
+  focusedId,
+  onFocusChange,
+  onInteract,
+  onStepDay,
+}: {
+  ref?: Ref<DayPathHandle>;
+  day: Day;
+  timeline: Timeline;
+  focusedId: string;
+  onFocusChange: (id: string) => void;
+  onInteract: () => void;
+  /** +1 for the next day, -1 for the previous one. */
+  onStepDay: (step: 1 | -1) => void;
+}) {
+  const t = useTranslations('journey');
+  const locale = useLocale();
+  const format = useFormatter();
+  const router = useRouter();
+  const reduced = useReducedMotionPreference();
+  const tz = timeline.trip.timeZone;
+  const { points } = day;
+  const scroller = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const rows = useRef(new Map<string, Row>());
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const glide = useRef<AnimationPlaybackControls | null>(null);
+  const touching = useRef(false);
+  const scrollTop = useMotionValue(0);
+  const viewHeight = useMotionValue(0);
 
   /** Reads where every point sits; the points' motion follows the scroll from there. */
   const measure = useCallback(() => {
@@ -245,7 +613,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     return rect.top + rect.height / 2 - (box.getBoundingClientRect().top + box.clientHeight / 2);
   }, []);
 
-  /** Centres a point in the view, inside the journey only (never the page). */
+  /** Centres a point in the view, inside the path only (never the page). */
   const scrollToPoint = useCallback(
     (id: string, smooth: boolean) => {
       const box = scroller.current;
@@ -271,6 +639,15 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     if (nearest) scrollToPoint(nearest, true);
   }, [offsetFromMiddle, scrollToPoint]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      focusPoint: scrollToPoint,
+      focusButton: () => buttons.current.get(focusedId)?.focus({ preventScroll: true }),
+    }),
+    [scrollToPoint, focusedId],
+  );
+
   useLayoutEffect(() => {
     scrollToPoint(focusedId, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
@@ -286,6 +663,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   );
 
   // The point crossing the middle of the view takes focus: a 2 px band is the observer's root.
+  const reportFocus = useEffectEvent((id: string) => onFocusChange(id));
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
@@ -296,7 +674,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
         if (!hit) return;
         const id = (hit.target as HTMLElement).dataset.id!;
         clearTimeout(focusTimer.current);
-        focusTimer.current = setTimeout(() => setFocusedId(id), reduced ? 0 : 60);
+        focusTimer.current = setTimeout(() => reportFocus(id), reduced ? 0 : 60);
       },
       { root: box, rootMargin: `-${half - 1}px 0px -${half - 1}px 0px`, threshold: 0 },
     );
@@ -304,68 +682,35 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     return () => observer.disconnect();
   }, [points, reduced]);
 
-  const interact = useCallback(() => {
-    lastInteraction.current = Date.now();
-  }, []);
-
   const onScroll = () => {
     const box = scroller.current;
     if (!box) return;
     scrollTop.set(box.scrollTop);
     if (glide.current) return;
-    interact();
+    onInteract();
     clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(settle, SETTLE_MS);
   };
 
   /** The member takes over: stop any glide and wait for them to let go. */
   const takeOver = () => {
-    interact();
+    onInteract();
     stopGlide();
   };
 
-  // Live: when the next activity starts, advance gently, only if the member has been idle.
-  const autoTarget = points[startIndex]?.activity.id;
-  const lastAuto = useRef(autoTarget);
-  useEffect(() => {
-    if (!autoTarget || autoTarget === lastAuto.current) return;
-    lastAuto.current = autoTarget;
-    if (reduced || Date.now() - lastInteraction.current < IDLE_MS) return;
-    scrollToPoint(autoTarget, true);
-  }, [autoTarget, reduced, scrollToPoint]);
-
-  // Leaving the view counts as having seen what changed.
-  useEffect(() => {
-    const memberId = timeline.me.memberId;
-    return () => void markSeen(memberId);
-  }, [markSeen, timeline.me.memberId]);
-
   const focusPoint = (id: string) => {
-    interact();
-    setFocusedId(id);
+    onInteract();
+    onFocusChange(id);
     scrollToPoint(id, true);
   };
 
-  // Day markers go before each day's first point (below it, since the path climbs upward).
-  const days = useMemo(() => {
-    const out: { day: string; first: string; n: number; count: number }[] = [];
-    for (const point of points) {
-      const last = out.at(-1);
-      if (last?.day === point.day) last.count++;
-      else out.push({ day: point.day, first: point.activity.id, n: out.length + 1, count: 1 });
+  const onKey = (event: KeyboardEvent<HTMLElement>, index: number) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+      onStepDay((event.key === 'ArrowRight') !== rtl ? 1 : -1);
+      return;
     }
-    return out;
-  }, [points]);
-  const dayStarts = new Map(days.map((d) => [d.first, d]));
-  const dayLabel = (day: string, style: 'short' | 'long') =>
-    format.dateTime(new Date(`${day}T12:00:00Z`), {
-      weekday: style === 'long' ? 'long' : 'short',
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    });
-
-  const onKey = (event: KeyboardEvent, index: number) => {
     const target =
       event.key === 'ArrowUp' ? index + 1 : event.key === 'ArrowDown' ? index - 1 : null;
     if (target === null) return;
@@ -376,233 +721,114 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     focusPoint(point.activity.id);
   };
 
-  const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
-  const firstOpen = points.find((p) => p.open.length);
   const focusedIndex = points.findIndex((p) => p.activity.id === focusedId);
-  const focused = points[focusedIndex];
   const track: Track = { scrollTop, viewHeight, reduced, register };
-  const awayFromNow = autoTarget && focusedId !== autoTarget;
-  const changes = timeline.changes.filter((c) => c.kind !== 'partner_status' || c.activityId);
-  const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
 
   return (
-    <div className="-mb-36 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {openCount ? (
-          <Button
-            onClick={() => {
-              if (firstOpen) focusPoint(firstOpen.activity.id);
-              else router.push(`/trips/${timeline.trip.id}/todo`);
-            }}
-          >
-            <BellDot aria-hidden className="size-4" />
-            {t('needsYou', { count: openCount })}
-          </Button>
-        ) : null}
-        {changes.length ? (
-          <Button
-            variant="secondary"
-            onClick={() => setWhatsNewOpen(true)}
-            aria-label={t('whatsNew', { count: changes.length })}
-          >
-            <Sparkles aria-hidden className="size-4" />
-            {t('whatsNewShort', { count: changes.length })}
-          </Button>
-        ) : null}
-        <div className="ms-auto flex items-center gap-2">
-          {awayFromNow ? (
-            <IconButton
-              floating
-              label={t('jumpToNow')}
-              icon={<LocateFixed className="size-5" />}
-              onClick={() => focusPoint(autoTarget)}
-            />
-          ) : null}
-          {focused ? (
-            <DayPicker
-              days={days}
-              current={focused.day}
-              label={(d) => dayLabel(d, 'short')}
-              longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
-              onPick={focusPoint}
-            />
-          ) : null}
-        </div>
-      </div>
-
-      <div
-        ref={frame}
-        className="relative -mx-4 h-[calc(100dvh-15rem)] [container-type:size] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
+    <div
+      ref={scroller}
+      onScroll={onScroll}
+      onPointerDown={takeOver}
+      onWheel={takeOver}
+      onTouchStart={() => {
+        touching.current = true;
+        takeOver();
+      }}
+      onTouchEnd={() => {
+        touching.current = false;
+        clearTimeout(settleTimer.current);
+        settleTimer.current = setTimeout(settle, SETTLE_MS);
+      }}
+      onTouchCancel={() => {
+        touching.current = false;
+      }}
+      className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-y-contain [scrollbar-width:none]"
+    >
+      <ol
+        ref={list}
+        aria-label={t('label')}
+        className="relative mx-auto flex max-w-2xl flex-col-reverse py-[calc(50cqh-6.5rem)]"
       >
-        <div
-          ref={scroller}
-          onScroll={onScroll}
-          onPointerDown={takeOver}
-          onWheel={takeOver}
-          onTouchStart={() => {
-            touching.current = true;
-            takeOver();
-          }}
-          onTouchEnd={() => {
-            touching.current = false;
-            clearTimeout(settleTimer.current);
-            settleTimer.current = setTimeout(settle, SETTLE_MS);
-          }}
-          onTouchCancel={() => {
-            touching.current = false;
-          }}
-          className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]"
-        >
-          <ol
-            ref={list}
-            aria-label={t('label')}
-            className="relative mx-auto flex max-w-2xl flex-col-reverse py-[calc(50cqh-7.5rem)]"
-          >
-            <span
-              aria-hidden
-              className="journey-path absolute inset-y-0 start-1/2 w-[3px] -translate-x-1/2 rounded-pill rtl:translate-x-1/2"
-            />
-            {points.flatMap((point, index) => {
-              const nodes = [];
-              const day = dayStarts.get(point.activity.id);
-              if (day && days.length > 1) {
-                nodes.push(
-                  <li
-                    key={`day-${point.day}`}
-                    className="relative flex h-14 items-center justify-center"
+        <span
+          aria-hidden
+          className="journey-path absolute inset-y-0 start-1/2 w-[3px] -translate-x-1/2 rounded-pill rtl:translate-x-1/2"
+        />
+        {points.map((point, index) => {
+          const isFocused = point.activity.id === focusedId;
+          const title = pickText(point.activity.title, locale);
+          const time = point.activity.allDay
+            ? t('allDayShort')
+            : format.dateTime(new Date(point.activity.startAt), {
+                hour: 'numeric',
+                minute: '2-digit',
+                timeZone: tz,
+              });
+          return (
+            <JourneyPoint
+              key={point.activity.id}
+              point={point}
+              focused={isFocused}
+              track={track}
+              buttonRef={(el) => {
+                if (el) buttons.current.set(point.activity.id, el);
+                else buttons.current.delete(point.activity.id);
+              }}
+              label={[
+                title,
+                point.activity.allDay
+                  ? t('allDay')
+                  : format.dateTime(new Date(point.activity.startAt), {
+                      weekday: 'long',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      timeZone: tz,
+                    }),
+                stateLabel(point, t),
+              ]
+                .filter(Boolean)
+                .join(', ')}
+              onFocus={() => {
+                if (!isFocused) focusPoint(point.activity.id);
+              }}
+              onKeyDown={(e) => onKey(e, index)}
+              onClick={() => {
+                if (isFocused)
+                  router.push(`/trips/${timeline.trip.id}/activity/${point.activity.id}`);
+                else focusPoint(point.activity.id);
+              }}
+              caption={
+                <span
+                  className={cx(
+                    'glass flex max-w-[min(18rem,80vw)] items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm',
+                    point.changed && 'ring-2 ring-accent/70',
+                  )}
+                >
+                  <span className="shrink-0 tabular-nums text-text-muted">{time}</span>
+                  <span aria-hidden className="text-text-muted">
+                    ·
+                  </span>
+                  <span
+                    className={cx(
+                      'truncate font-bold text-text',
+                      point.activity.status === 'cancelled' && 'line-through decoration-2',
+                    )}
                   >
-                    <h2 className="glass rounded-pill px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">
-                      {t('dayMarker', { day: dayLabel(point.day, 'long'), n: day.n })}
-                    </h2>
-                  </li>,
-                );
-              }
-              const isFocused = point.activity.id === focusedId;
-              const title = pickText(point.activity.title, locale);
-              const time = point.activity.allDay
-                ? t('allDayShort')
-                : format.dateTime(new Date(point.activity.startAt), {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    timeZone: tz,
-                  });
-              nodes.push(
-                <JourneyPoint
-                  key={point.activity.id}
-                  point={point}
-                  focused={isFocused}
-                  track={track}
-                  buttonRef={(el) => {
-                    if (el) buttons.current.set(point.activity.id, el);
-                    else buttons.current.delete(point.activity.id);
-                  }}
-                  label={[
-                    title,
-                    point.activity.allDay
-                      ? t('allDay')
-                      : format.dateTime(new Date(point.activity.startAt), {
-                          weekday: 'long',
-                          hour: 'numeric',
-                          minute: '2-digit',
-                          timeZone: tz,
-                        }),
-                    state(point),
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                  onFocus={() => {
-                    if (!isFocused) focusPoint(point.activity.id);
-                  }}
-                  onKeyDown={(e) => onKey(e, index)}
-                  onClick={() => {
-                    if (isFocused)
-                      router.push(`/trips/${timeline.trip.id}/activity/${point.activity.id}`);
-                    else focusPoint(point.activity.id);
-                  }}
-                  caption={
-                    <span
-                      className={cx(
-                        'glass flex max-w-[min(18rem,80vw)] items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm',
-                        point.changed && 'ring-2 ring-accent/70',
-                      )}
-                    >
-                      <span className="shrink-0 tabular-nums text-text-muted">{time}</span>
-                      <span aria-hidden className="text-text-muted">
-                        ·
-                      </span>
-                      <span
-                        className={cx(
-                          'truncate font-bold text-text',
-                          point.activity.status === 'cancelled' && 'line-through decoration-2',
-                        )}
-                      >
-                        {title}
-                      </span>
-                    </span>
-                  }
-                  card={
-                    // The neighbours' cards are ready before they arrive, so nothing pops in.
-                    Math.abs(index - focusedIndex) <= 1 ? (
-                      <FocusCard point={point} timeline={timeline} />
-                    ) : null
-                  }
-                />,
-              );
-              return nodes;
-            })}
-          </ol>
-        </div>
-      </div>
-
-      <Dialog
-        open={whatsNewOpen}
-        onOpenChange={(open) => {
-          setWhatsNewOpen(open);
-          if (!open) void markSeen(timeline.me.memberId);
-        }}
-        title={t('whatsNewTitle')}
-        closeLabel={t('gotIt')}
-        footer={
-          <Button onClick={() => setWhatsNewOpen(false)}>
-            <Check aria-hidden className="size-4" />
-            {t('gotIt')}
-          </Button>
-        }
-      >
-        <ul className="flex flex-col gap-3">
-          {changes.map((c) => (
-            <li key={c.id} className="card flex flex-col gap-0.5 px-4 py-3">
-              <span className="font-semibold">
-                {t(
-                  `changes.${(['created', 'updated', 'deleted', 'cancelled', 'partner_status'].includes(c.kind) ? c.kind : 'updated') as 'updated'}`,
-                  {
-                    activity: (c.activityId && titleOf.get(c.activityId)) || t('anActivity'),
-                  },
-                )}
-              </span>
-              {c.fields.length && c.kind === 'updated' ? (
-                <span className="text-sm text-text-muted">
-                  {c.fields
-                    .filter((f) => ['startAt', 'endAt', 'location', 'title', 'config'].includes(f))
-                    .map((f) => t(`fields.${f as 'startAt'}`))
-                    .join(', ')}
+                    {title}
+                  </span>
                 </span>
-              ) : null}
-              <span className="text-xs text-text-muted">
-                {[c.actorName, format.relativeTime(new Date(c.at), now)]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
+              }
+              card={
+                // The neighbours' cards are ready before they arrive, so nothing pops in.
+                Math.abs(index - focusedIndex) <= 1 ? (
+                  <FocusCard point={point} timeline={timeline} />
+                ) : null
+              }
+            />
+          );
+        })}
+      </ol>
     </div>
   );
-
-  function state(point: Point) {
-    return stateLabel(point, t);
-  }
 }
 
 /**
@@ -633,7 +859,7 @@ function JourneyPoint({
   caption: ReactNode;
   card: ReactNode;
   onFocus: () => void;
-  onKeyDown: (event: KeyboardEvent) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   onClick: () => void;
 }) {
   const li = useRef<HTMLLIElement>(null);
@@ -641,9 +867,9 @@ function JourneyPoint({
   const bubble = useRef<HTMLSpanElement>(null);
   // Far away until measured, so nothing starts out of place.
   const center = useMotionValue(-1e6);
-  const height = useMotionValue(240);
+  const height = useMotionValue(208);
   const shift = useMotionValue(0);
-  const size = useMotionValue(128);
+  const size = useMotionValue(112);
   const focusValue = useMotionValue(focused ? 1 : 0);
   const { register, scrollTop, viewHeight, reduced } = track;
   const id = point.activity.id;
@@ -706,12 +932,9 @@ function JourneyPoint({
       ref={li}
       data-id={id}
       data-phase={point.phase}
-      className={cx('relative h-[15rem]', focused && 'z-20')}
+      className={cx('relative h-[13rem]', focused && 'z-20')}
     >
-      <motion.div
-        style={{ opacity: depthOpacity, scale: depthScale }}
-        className="absolute inset-0"
-      >
+      <motion.div style={{ opacity: depthOpacity, scale: depthScale }} className="absolute inset-0">
         <div className="absolute inset-0 grid place-items-center">
           <motion.button
             type="button"
@@ -729,7 +952,7 @@ function JourneyPoint({
                 tone={moduleTone(point.activity.type, point.activity.config)}
                 active={focused && !muted}
                 muted={muted && !focused}
-                className="size-32 sm:size-40"
+                className="size-28 sm:size-32"
               >
                 <ModuleArt type={point.activity.type} config={point.activity.config} />
               </Bubble>
@@ -863,7 +1086,7 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
         <ModuleIcon
           type={activity.type}
           config={activity.config}
-          className="mt-0.5 size-6 shrink-0 text-accent"
+          className="mt-0.5 size-5 shrink-0 text-accent"
         />
         <h3 className="min-w-0 flex-1 text-lg font-extrabold leading-snug text-text sm:text-xl">
           {title}
@@ -905,63 +1128,103 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
   );
 }
 
-/** The date pill of design/: shows the day in focus and jumps to another. */
-function DayPicker({
+/**
+ * The date pill of design/, between arrows to the previous and next day. The
+ * pill shows the day on screen and opens the list of days. A one-day trip
+ * shows only its date.
+ */
+function DaySwitcher({
   days,
-  current,
+  index,
   label,
   longLabel,
   onPick,
 }: {
-  days: { day: string; first: string; n: number; count: number }[];
-  current: string;
+  days: Day[];
+  index: number;
   label: (day: string) => string;
   longLabel: (day: string, n: number) => string;
-  onPick: (pointId: string) => void;
+  onPick: (index: number) => void;
 }) {
   const t = useTranslations('journey');
   const [open, setOpen] = useState(false);
   const [triggerRef, container] = usePortalContainer();
+  const current = days[index]!;
+  const pill =
+    'glass inline-flex min-h-10 items-center gap-2 rounded-pill px-3.5 text-sm font-semibold text-text';
+  if (days.length < 2)
+    return (
+      <span className={pill}>
+        <CalendarDays aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
+        {label(current.day)}
+      </span>
+    );
+  const step =
+    'glass grid size-10 shrink-0 place-items-center rounded-pill text-text transition-[background-color,transform] duration-150 hover:bg-surface-raised active:scale-95 disabled:pointer-events-none disabled:opacity-40';
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger
-        ref={triggerRef}
-        aria-label={t('pickDay', { day: label(current) })}
-        className="glass inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-sm font-semibold text-text"
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        aria-label={t('previousDay')}
+        title={t('previousDay')}
+        disabled={index === 0}
+        onClick={() => onPick(index - 1)}
+        className={step}
       >
-        <CalendarDays aria-hidden className="size-4 text-primary" />
-        {label(current)}
-        <ChevronDown aria-hidden className="size-4 text-text-muted" />
-      </Popover.Trigger>
-      <Popover.Portal container={container}>
-        <Popover.Content
-          align="end"
-          sideOffset={8}
-          collisionPadding={12}
-          className="z-50 flex w-64 flex-col gap-1 rounded-card bg-surface-raised p-2 text-text shadow-raised"
+        <ChevronLeft aria-hidden className="size-[1.125rem] rtl:-scale-x-100" strokeWidth={2} />
+      </button>
+      <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger
+          ref={triggerRef}
+          aria-label={t('pickDay', { day: longLabel(current.day, current.n) })}
+          className={pill}
         >
-          {days.map((d) => (
-            <button
-              key={d.day}
-              type="button"
-              aria-current={d.day === current ? 'date' : undefined}
-              onClick={() => {
-                setOpen(false);
-                onPick(d.first);
-              }}
-              className={cx(
-                'flex min-h-11 items-center justify-between gap-3 rounded-control px-3 text-start text-sm',
-                d.day === current
-                  ? 'bg-primary-soft font-bold text-on-primary-soft'
-                  : 'hover:bg-text/6',
-              )}
-            >
-              <span>{longLabel(d.day, d.n)}</span>
-              <span className="text-xs text-text-muted">{t('pointCount', { count: d.count })}</span>
-            </button>
-          ))}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+          <CalendarDays aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
+          {label(current.day)}
+          <ChevronDown aria-hidden className="size-4 text-text-muted" strokeWidth={1.75} />
+        </Popover.Trigger>
+        <Popover.Portal container={container}>
+          <Popover.Content
+            align="center"
+            sideOffset={8}
+            collisionPadding={12}
+            className="z-50 flex w-64 flex-col gap-1 rounded-card bg-surface-raised p-2 text-text shadow-raised"
+          >
+            {days.map((d, i) => (
+              <button
+                key={d.day}
+                type="button"
+                aria-current={i === index ? 'date' : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(i);
+                }}
+                className={cx(
+                  'flex min-h-11 items-center justify-between gap-3 rounded-control px-3 text-start text-sm',
+                  i === index
+                    ? 'bg-primary-soft font-bold text-on-primary-soft'
+                    : 'hover:bg-text/6',
+                )}
+              >
+                <span>{longLabel(d.day, d.n)}</span>
+                <span className="text-xs text-text-muted">
+                  {t('pointCount', { count: d.points.length })}
+                </span>
+              </button>
+            ))}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+      <button
+        type="button"
+        aria-label={t('nextDay')}
+        title={t('nextDay')}
+        disabled={index === days.length - 1}
+        onClick={() => onPick(index + 1)}
+        className={step}
+      >
+        <ChevronRight aria-hidden className="size-[1.125rem] rtl:-scale-x-100" strokeWidth={2} />
+      </button>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link } from '@/i18n/navigation';
 import { signOutEverywhere } from '@/lib/auth/actions';
+import { cx } from '@/lib/cx';
 import { isDev } from '@/lib/env';
 import { BottomNav, type NavContext } from './BottomNav';
 
@@ -21,6 +22,7 @@ export async function AppShell({
   themeId,
   header,
   backdrop,
+  scenery = true,
   children,
 }: {
   userName: string;
@@ -30,8 +32,10 @@ export async function AppShell({
   themeId: ThemeId;
   /** The screen's header. Defaults to the app's own (mark, name, bell, avatar). */
   header?: ReactNode;
-  /** Replaces the scenery, e.g. with the trip's cover photo. */
+  /** Replaces the scenery, e.g. with the trip's cover photo; sizes itself. */
   backdrop?: ReactNode;
+  /** Draw the theme's scenery when there is no backdrop. Trips without a cover show only the sky. */
+  scenery?: boolean;
   children: ReactNode;
 }) {
   const t = await getTranslations();
@@ -45,12 +49,17 @@ export async function AppShell({
       >
         {t('nav.skipToContent')}
       </a>
-      <div
-        aria-hidden
-        className="no-print pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 overflow-hidden sm:h-80"
-      >
-        {backdrop ?? <Scenery themeId={themeId} className="absolute inset-0 size-full" />}
-      </div>
+      {backdrop || scenery ? (
+        <div
+          aria-hidden
+          className={cx(
+            'no-print pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden',
+            !backdrop && 'h-56 sm:h-80',
+          )}
+        >
+          {backdrop ?? <Scenery themeId={themeId} className="absolute inset-0 size-full" />}
+        </div>
+      ) : null}
       <header className="mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6">
         {header ?? (
           <div className="flex items-center gap-3">

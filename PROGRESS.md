@@ -186,6 +186,18 @@ Feedback: the member view is right; the sign-in page and the organizer screens l
 
 **Checks after the follow-up (2026-12-04):** lint (i18n: 1001 keys in en and sv, logical CSS now also over the Keycloak theme), format, typecheck, production build, unit 137, end to end 11 (golden path through the themed Keycloak page and the new dish choice), Storybook visual + axe 384 (Notices and Dish Picker baselines updated on purpose) all pass. Permission tests not rerun: the server was not changed. The Journey's depth effect moved from a CSS view timeline to the same scroll-linked value as the rest; view-timeline animations never "finish", which made the end-to-end axe helper wait forever.
 
+### Main view, third review (2026-12-04)
+
+Feedback on the Journey screen against `Pastel Stockholm Trip Planner UI.png`: the drawn buildings took about a fifth of the screen where the mock-up weaves a real city photo into the background; the icons were too big; the red alarm button did not belong in the header; multi-day trips should be split by day and swiped.
+
+| Area | What changed |
+|---|---|
+| Cover photo | Inside a trip, the top of the screen is the organizer's cover photo, woven in: full strength behind the header, melting into the sky by about half its height, with a veil of the page colour behind the trip's name and a soft halo on the text. Its height follows the screen width (18–32 rem), so wide screens show the photo, not a sliver of sky. Trips without a cover show only the theme's sky: no drawn scenery and no reserved band under the header. The trip list and sign-in keep their drawn scenery. Fixed on the way: the photo never filled its box (`SecureImage`'s wrapper is always `relative`, which beat the `absolute` passed to it), so wide screens showed only the top of the photo. |
+| Header and icons | No emergency button in the header (the card stays in the Settings sheet). Smaller travel case, no emoji badge, title one step smaller, lighter 40 px bell. Journey bubbles 112 px in focus (128 px on wide screens), down from 128/160; rows 13 rem, down from 15. |
+| Days | One page per day, side by side: swipe left and right (mirrored in RTL), the arrows beside the date pill, the pill's list, or Arrow Left/Right on a point. Each day keeps its own point in focus. A day opens on what is now or next, else its first point, or for a past day, its last. Off-screen days are `inert`. "N things need you" and "Jump to now" slide to the right day with the point already in place. Day numbers count from the trip's first day. |
+
+**Checks (only what changed):** typecheck, lint (with the logical-CSS check and i18n, 1003 keys), format, the golden-path end-to-end test, and axe on the three-day demo trip (phone, desktop, pseudo-RTL) all pass. The day pager was driven in a real browser: the arrows, a trackpad swipe, a touch swipe, a half swipe released, and the keyboard, in LTR and RTL, with no console errors. The full suites were not rerun.
+
 ---
 
 ## Phase 3 · Delight & day-of
@@ -249,3 +261,4 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 2026-12-04 | Redesign after `design/`: pastel tokens with a contrast-gated call-to-action gradient, illustrated module art and theme scenery, floating tab bar and Settings sheet, new Journey and activity pages, trip cards, landing and sign-in. Unit 137, permissions 168, visual + axe 384, end to end 10, all passing. |
 | 2026-12-04 | Design follow-up after review: Keycloak login theme, organizer screens in the member screens' language, smooth Journey scrolling, dish choice and "choice saved" after the two new mock-ups. |
 | 2026-12-04 | 3.1 and 3.2 done: photo wall, documents vault with QR codes, who's who, cover photo. Media end-to-end test; axe checks now wait for entrance animations. Fixed a flaky dashboard test (sorting an array with a matcher in it) and a lint error left in `photos.ts`. |
+| 2026-12-04 | Main view after the third review: the cover photo woven into the top of the trip (no drawn scenery inside trips), smaller header and bubbles, no alarm button, and the Journey split into days you swipe between. |

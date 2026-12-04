@@ -17,7 +17,7 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 | Element | What it looks like | Where it lives |
 |---|---|---|
 | **Backdrop** | The theme's sky, fixed behind the content: in light themes a soft blue fading into a warm peach horizon, with faint clouds. | `gradients.ambient`, `.app-backdrop` |
-| **Scenery** | A landscape across the top of every screen in the theme's own setting (a waterfront town over the water, snowy fells under the aurora, rolling hills). It fades into the page and dims to dusk in dark mode. The trip's cover photo replaces it when there is one, and text over a photo sits on frosted glass. | `components/art/Scenery.tsx` |
+| **Scenery** | Inside a trip, the top of the screen is the trip's **cover photo**, chosen by an organizer (usually the city or a landmark). It is woven into the page as in `design/`: full strength behind the header, melting into the sky below, with a soft veil of the page's colour at the very top so the trip's name stays readable over any photo. A trip without a cover shows only its theme's sky. Outside trips (the trip list, sign-in), a drawn landscape in the theme's own setting sits across the top. | `components/trip/TripCover.tsx`, `components/art/Scenery.tsx` |
 | **Type** | Bold, friendly sans-serif headings in deep navy (Plus Jakarta Sans for Home and Archipelago), muted body text. | `typography` |
 | **Cards** | Frosted glass: translucent white, a blurred backdrop, a light rim and a soft, tinted shadow, with large radii (28 px cards, 16 px controls, pills for buttons). | `cardStyle: 'glass'`, `.card` |
 | **Illustrations** | Each module has a glossy, soft-3D illustration (a plate, a bus or ferry, binoculars, a map pin, a ticket, a shield) in a round "bubble" of its own colour. The point that is happening now or next glows warm. | `components/art/ModuleArt.tsx`, `Bubble.tsx` |
@@ -28,7 +28,7 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 | **Notes** | A soft tint with a round, filled icon ("You can change your choice until…"). Text stays in the text colour, so every tone reads at full contrast. | `Notice` |
 | **Dishes** | Dish cards with an illustration (dishes have no photos), green diet tags, "Contains …" and a round check; the chosen card has a blue ring. Allergy conflicts stay under the dish in the safety colours. Confirming shows a green check with warm rays and "Enjoy your lunch!". | `components/actions/DishPicker.tsx` |
 | **Sign-in** | Keycloak's pages (sign in, create an account, forgot password) use the app's sky, scenery, masthead, frosted card and orange pill, with tokens and art generated from the app. | `infra/keycloak/themes/trip-organizer` |
-| **Navigation** | A floating frosted tab bar: Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet. The emergency card is always in the trip header. | `components/layout/BottomNav.tsx` |
+| **Navigation** | A floating frosted tab bar: Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet, the emergency card included. The trip header carries only the travel case, the trip's name, where and when, and the notification bell. | `components/layout/BottomNav.tsx` |
 
 **Accessibility over imitation.** The mock-ups use white text on orange; that cannot reach 4.5:1, so the call to action uses dark ink on the same orange. The contrast gate checks `on-cta` against every stop of the CTA gradient, as it does for the hero.
 
@@ -103,7 +103,7 @@ Six themes at launch, chosen to cover Swedish seasons and an Arabic-speaking aud
 **Later themes:** Spring Bloom · City Nights (neon) · Travel Journal (paper, stamps, ticket stubs) · Corporate (neutral, with the organization's logo and brand colour) · Christmas Market · Lakeside Cabin.
 
 ### Per-trip personalization
-- **Cover photo** at the top of the trip, with a parallax header.
+- **Cover photo** at the top of the trip, woven into the page behind the header, with a slight parallax drift.
 - **Accent from the photo:** the dominant colour is extracted from the cover photo and offered as the accent, then contrast-corrected automatically (OKLCH lightness adjustment) until it passes AA.
 - **Logo or trip emoji** for company trips or inside jokes.
 - **Light / dark / auto** chosen per member, independent of the trip's theme.
@@ -209,12 +209,13 @@ The member's main trip view (product behaviour in [04 · Features](04-features.m
 - A vertical path down the middle of the screen. **Future points are above, past points below.** Each point is its module's illustration in a bubble on the path, with a pill below it: time and title.
 - The point in focus sits in the **middle of the view** (as built; the first spec had a focus line at 40 %). It moves to the *start* side, grows, glows warm and shows "Now" or "in 2 days" under it; its **focus card** sits on the *end* side, across the path, as in [`design/`](../design/). Sides are logical, so they mirror in RTL.
 - The focus card shows the name (linking to the full page), then the few facts that matter to the member (their dish, their allergies, the time, the place), then what still needs them as one orange button. The button opens the answer in a sheet, so the member never leaves the path.
-- Day markers sit on the path. A **date pill** above the path shows the day in focus and jumps to another day.
+- **One page per day.** A multi-day trip shows one day at a time; the member swipes left and right between days (mirrored in RTL), or uses the arrows beside the **date pill**, which shows the day on screen and opens the list of days. Arrow Left/Right on a point also change the day. Each day keeps its own point in focus while the member looks at another. A day opens on the point happening now or next when it has one, otherwise at its first point, or for a day gone by, at its last. Only the day on screen is in the accessibility tree.
 - A "Jump to now" button appears when the member has scrolled away from the current point.
 
 ### Motion
 - **One value per point.** How close a point is to the middle of the view (0 far away, 1 in the middle, eased) drives everything about it: how far it moves to the start side, how much it grows, the caption giving way to "Now" or "in 2 days", and its focus card fading and sliding in from the end side. So the bubbles glide with the member's finger and never jump when the focus changes hands; there is no layout swap at a threshold. (As built after review on 2026-12-04; the first build swapped layouts on focus change and felt jumpy.)
-- **Settling, not snapping:** when the member lets go, the nearest point glides to the middle on a soft spring (no bounce). The browser's scroll snap and smooth scroll are quick and cannot be tuned, so they are not used. Jumps (the date pill, "N things need you", "Jump to now") glide on the same spring. Touching or scrolling stops a glide at once.
+- **Settling, not snapping:** when the member lets go, the nearest point glides to the middle on a soft spring (no bounce). The browser's scroll snap and smooth scroll are quick and cannot be tuned, so they are not used for the path. Jumps within a day ("N things need you", "Jump to now") glide on the same spring. Touching or scrolling stops a glide at once.
+- **Days are pages:** the horizontal swipe between days follows the finger and uses the browser's paging (scroll snap, one day per swipe), the feel members know from photo galleries. A jump to a point on another day places the point first, then slides the day in.
 - **Distance effects:** points towards the edges of the view recede (scale 1.0 → 0.88, opacity 1 → 0.6), from the same scroll position, in every browser. Only `transform` and `opacity` are animated.
 - **Focus card:** the cards of the points next to the focus are ready (hidden from assistive technology and inert), so a card never pops in.
 - **Auto-advance** when the next activity starts uses a gentle spring scroll, and only if the member has been idle for more than 5 s.
@@ -289,7 +290,7 @@ Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL 
 |---|---|
 | Direction | `<html lang dir>` set from the locale. Arabic uses `dir="rtl"`. |
 | Layout | **Only logical properties.** Tailwind's `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`. A lint rule bans `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, and `text-right`. |
-| Motion | Horizontal motion is multiplied by the direction (`x * dir`). Swipes, carousels, and progress bars flow right-to-left in Arabic. The vertical Journey view is direction-neutral, and only its side labels mirror. |
+| Motion | Horizontal motion is multiplied by the direction (`x * dir`). Swipes, carousels, and progress bars flow right-to-left in Arabic. The vertical Journey path is direction-neutral, and only its side labels mirror; swiping between its days flows right-to-left. |
 | Icons | Directional icons (arrows, back, chevrons, send) are mirrored. Clocks, media controls, logos, and maps are not. |
 | Fonts | Each theme defines an Arabic font pair. `:lang(ar)` switches fonts and adds slightly more line height. |
 | Numbers & dates | `Intl` APIs throughout. The member chooses Western (0123) or Arabic-Indic (٠١٢٣) digits. Time zones are always explicit. |

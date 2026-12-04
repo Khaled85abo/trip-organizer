@@ -708,7 +708,7 @@
     "moreFor": "More for {email}"
   },
   "journey": {
-    "label": "The trip, from first to last",
+    "label": "The day, from first to last",
     "loadError": "The trip could not be loaded.",
     "emptyTitle": "Nothing planned yet",
     "emptyMember": "The organizers are still planning. New points appear here as soon as they are added.",
@@ -812,7 +812,9 @@
     "yourChoices": "Your choices",
     "yourChoicesHint": "Let the organizers know, or change your mind until it closes.",
     "details": "Details",
-    "back": "Back"
+    "back": "Back",
+    "previousDay": "Previous day",
+    "nextDay": "Next day"
   },
   "actions": {
     "closes": "Closes {when}",

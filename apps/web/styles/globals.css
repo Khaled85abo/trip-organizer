@@ -326,6 +326,28 @@
   }
 }
 
+/*
+ * The cover photo is woven into the page (design/): full strength behind the
+ * header, melting into the sky below. The veil of the page's own colour at
+ * the top keeps the trip's name readable over any photo.
+ */
+.trip-cover {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+}
+.trip-cover-veil {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-background) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color-background) 58%, transparent) 22%,
+    color-mix(in srgb, var(--color-background) 0%, transparent) 46%
+  );
+}
+.cover-legible {
+  text-shadow:
+    0 0 0.6rem color-mix(in srgb, var(--color-background) 85%, transparent),
+    0 0 1.4rem color-mix(in srgb, var(--color-background) 60%, transparent);
+}
+
 /* The cover photo drifts a little as the page scrolls. */
 @keyframes cover-drift {
   from {
