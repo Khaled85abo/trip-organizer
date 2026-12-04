@@ -1,7 +1,18 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Phone, Printer, Send } from 'lucide-react';
+import {
+  Accessibility,
+  CircleCheck,
+  Clock,
+  Download,
+  GlassWater,
+  Leaf,
+  Phone,
+  Printer,
+  Send,
+  type LucideIcon,
+} from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
@@ -12,15 +23,21 @@ import {
   type Severity,
   type TranslatableText,
 } from '@trip-organizer/shared';
+import { FactIcon, type FactHue } from '@/components/activity/ActivityFacts';
+import { ModuleArt, moduleTone, type ArtKind } from '@/components/art/ModuleArt';
 import { AllergenChip } from '@/components/ui/AllergenChip';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Notice } from '@/components/ui/Notice';
+import { PageHero, SectionHeading } from '@/components/ui/PageHero';
+import { RowArt } from '@/components/ui/RowCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
+import { useTimeline } from '@/lib/parse/timeline';
 
 interface Completion {
   members: {
@@ -80,6 +97,7 @@ export function Dashboard({ tripId }: { tripId: string }) {
     queryKey: key,
     queryFn: () => cloud<Completion>('getCompletion', { tripId }, sessionToken),
   });
+  const { data: timeline } = useTimeline(tripId);
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
   if (isPending) return <Skeleton className="h-96" />;
@@ -117,36 +135,176 @@ export function Dashboard({ tripId }: { tripId: string }) {
     (a[0]!.activityStartAt ?? '').localeCompare(b[0]!.activityStartAt ?? ''),
   );
 
+  const activityOf = new Map((timeline?.activities ?? []).map((a) => [a.id, a]));
+  const stats: { key: string; art: ArtKind; value: string; label: string }[] = [
+    {
+      key: 'travelling',
+      art: 'people',
+      value: `${data.totals.travelling}/${data.totals.members}`,
+      label: t('travelling'),
+    },
+    {
+      key: 'consented',
+      art: 'shield',
+      value: `${data.totals.consented}/${data.totals.members}`,
+      label: t('consented'),
+    },
+    { key: 'needs', art: 'meal', value: String(data.dietary.withNeeds), label: t('withNeeds') },
+  ];
+  const dietRows: { key: string; Icon: LucideIcon; hue: FactHue; label: string; n: number }[] = [
+    ...Object.entries(data.dietary.byDiet).map(([diet, n]) => ({
+      key: `diet-${diet}`,
+      Icon: Leaf,
+      hue: 'teal' as const,
+      label: tp(`dietTypes.${diet as 'vegan'}`),
+      n,
+    })),
+    {
+      key: 'alcohol',
+      Icon: GlassWater,
+      hue: 'blue',
+      label: tp('alcoholOptions.no'),
+      n: data.dietary.alcoholFree,
+    },
+    ...Object.entries(data.dietary.accessibility).map(([k, n]) => ({
+      key: `access-${k}`,
+      Icon: Accessibility,
+      hue: 'violet' as const,
+      label: tp(`accessibilityOptions.${k as 'wheelchair'}`),
+      n,
+    })),
+  ];
+
   return (
-    <div className="flex flex-col gap-8">
-      <section className="grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          [t('travelling'), `${data.totals.travelling}/${data.totals.members}`],
-          [t('consented'), `${data.totals.consented}/${data.totals.members}`],
-          [t('withNeeds'), String(data.dietary.withNeeds)],
-        ].map(([label, value]) => (
-          <div key={label} className="card flex flex-col-reverse justify-end p-3 sm:p-4">
-            <p className="text-xs text-text-muted sm:text-sm">{label}</p>
-            <p className="font-display text-2xl tabular-nums sm:text-3xl">{value}</p>
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <PageHero art="chart" title={t('heroTitle')} tagline={t('heroTagline')} />
+
+      <section aria-label={t('statsLabel')} className="grid grid-cols-3 gap-2 sm:gap-3">
+        {stats.map((stat) => (
+          <div
+            key={stat.key}
+            className="card flex flex-col items-center gap-1.5 px-2 py-4 text-center sm:px-4"
+          >
+            <RowArt art={stat.art} className="size-12 sm:size-14" />
+            <p className="text-2xl font-extrabold tabular-nums text-text sm:text-3xl">
+              {stat.value}
+            </p>
+            <p className="text-xs leading-snug text-text-muted sm:text-sm">{stat.label}</p>
           </div>
         ))}
       </section>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl">{t('actionsTitle')}</h2>
-        {groups.length === 0 ? <p className="text-text-muted">{t('noActions')}</p> : null}
-        {groups.map(([activityId, actions]) => (
-          <article key={activityId} className="card flex flex-col gap-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">
-                {actions[0]!.activityTitle
-                  ? pickText(actions[0]!.activityTitle, locale)
-                  : t('wholeTrip')}
-              </h3>
+      <section aria-labelledby="answers" className="flex flex-col gap-3">
+        <SectionHeading id="answers" as="h2" title={t('actionsTitle')} hint={t('actionsHint')} />
+        {groups.length === 0 ? <Notice>{t('noActions')}</Notice> : null}
+        {groups.map(([activityId, actions]) => {
+          const activity = activityOf.get(activityId);
+          return (
+            <article key={activityId} className="card flex flex-col gap-4 p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                {activity ? (
+                  <RowArt tone={moduleTone(activity.type, activity.config)}>
+                    <ModuleArt type={activity.type} config={activity.config} />
+                  </RowArt>
+                ) : (
+                  <RowArt art="calendar" />
+                )}
+                <div className="min-w-0 flex-1">
+                  {actions[0]!.activityStartAt ? (
+                    <p className="text-sm text-text-muted">
+                      {format.dateTime(new Date(actions[0]!.activityStartAt), {
+                        weekday: 'short',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        timeZone: timeline?.trip.timeZone,
+                      })}
+                    </p>
+                  ) : null}
+                  <h3 className="text-lg font-extrabold leading-snug text-text">
+                    {actions[0]!.activityTitle
+                      ? pickText(actions[0]!.activityTitle, locale)
+                      : t('wholeTrip')}
+                  </h3>
+                </div>
+              </div>
+              {actions.map((a) => {
+                const label = a.title
+                  ? pickText(a.title, locale)
+                  : ta(`module.${(a.moduleKey ?? 'menu') as 'menu'}`, { activity: '' });
+                const share = a.audience ? a.done / a.audience : 1;
+                const recentlyNudged =
+                  a.lastNudgedAt && Date.now() - Date.parse(a.lastNudgedAt) < 3600_000;
+                return (
+                  <div
+                    key={a.id}
+                    className="flex flex-col gap-2.5 rounded-control bg-surface-raised/80 p-3.5 ring-1 ring-inset ring-border/70"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="font-bold text-text">{label}</span>
+                      <span className="text-sm font-semibold tabular-nums text-text-muted">
+                        {t('progress', { done: a.done, total: a.audience })}
+                      </span>
+                    </div>
+                    <div
+                      className="h-2.5 overflow-hidden rounded-pill bg-surface-sunken"
+                      role="img"
+                      aria-label={t('progress', { done: a.done, total: a.audience })}
+                    >
+                      <div
+                        className="h-full rounded-pill bg-[linear-gradient(90deg,#34C48E,#16996C)] transition-[width] duration-500"
+                        style={{ width: `${share * 100}%` }}
+                      />
+                    </div>
+                    {a.missing.length ? (
+                      <p className="text-sm text-text-muted">
+                        {t('missing', {
+                          names: a.missing.map((id) => names.get(id)).join(', '),
+                        })}
+                      </p>
+                    ) : (
+                      <p className="inline-flex items-center gap-1.5 text-sm font-bold text-success">
+                        <CircleCheck aria-hidden className="size-4" />
+                        {t('allAnswered')}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {a.deadline ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+                          <FactIcon Icon={Clock} hue="teal" className="size-4" />
+                          {t('deadline', {
+                            when: format.dateTime(new Date(a.deadline), {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            }),
+                          })}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      {a.missing.length ? (
+                        !a.closedAt ? (
+                          <Button
+                            variant="secondary"
+                            disabled={Boolean(recentlyNudged)}
+                            onClick={() => void nudge(a.id)}
+                          >
+                            <Send aria-hidden className="size-4" />
+                            {recentlyNudged
+                              ? t('nudgedRecently')
+                              : t('nudge', { count: a.missing.length })}
+                          </Button>
+                        ) : (
+                          <Badge>{t('closed')}</Badge>
+                        )
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
               {activityId !== 'trip' ? (
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-2 border-t border-border/70 pt-3">
                   <Button variant="ghost" onClick={() => void exportCsv(activityId)}>
                     <Download aria-hidden className="size-4" />
                     {t('csv')}
@@ -159,131 +317,61 @@ export function Dashboard({ tripId }: { tripId: string }) {
                   </Button>
                 </div>
               ) : null}
-            </div>
-            {actions.map((a) => {
-              const label = a.title
-                ? pickText(a.title, locale)
-                : ta(`module.${(a.moduleKey ?? 'menu') as 'menu'}`, { activity: '' });
-              const share = a.audience ? a.done / a.audience : 1;
-              const recentlyNudged =
-                a.lastNudgedAt && Date.now() - Date.parse(a.lastNudgedAt) < 3600_000;
-              return (
-                <div
-                  key={a.id}
-                  className="flex flex-col gap-2 rounded-control bg-surface-sunken p-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-sm tabular-nums">
-                      {t('progress', { done: a.done, total: a.audience })}
-                    </span>
-                  </div>
-                  <div
-                    className="h-2 overflow-hidden rounded-pill bg-surface"
-                    role="img"
-                    aria-label={t('progress', { done: a.done, total: a.audience })}
-                  >
-                    <div
-                      className="h-full rounded-pill bg-success transition-[width]"
-                      style={{ width: `${share * 100}%` }}
-                    />
-                  </div>
-                  {a.missing.length ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm text-text-muted">
-                        {t('missing', { names: a.missing.map((id) => names.get(id)).join(', ') })}
-                      </p>
-                      {!a.closedAt ? (
-                        <Button
-                          variant="secondary"
-                          disabled={Boolean(recentlyNudged)}
-                          onClick={() => void nudge(a.id)}
-                        >
-                          <Send aria-hidden className="size-4" />
-                          {recentlyNudged
-                            ? t('nudgedRecently')
-                            : t('nudge', { count: a.missing.length })}
-                        </Button>
-                      ) : (
-                        <Badge>{t('closed')}</Badge>
-                      )}
-                    </div>
-                  ) : (
-                    <Badge tone="success" className="w-fit">
-                      {t('allAnswered')}
-                    </Badge>
-                  )}
-                  {a.deadline ? (
-                    <p className="text-xs text-text-muted">
-                      {t('deadline', {
-                        when: format.dateTime(new Date(a.deadline), {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        }),
-                      })}
-                    </p>
+            </article>
+          );
+        })}
+      </section>
+
+      <section aria-labelledby="dietary" className="flex flex-col gap-3">
+        <SectionHeading
+          id="dietary"
+          as="h2"
+          title={t('dietaryTitle')}
+          hint={t('dietaryBody', { count: data.dietary.notShared })}
+        />
+        <div className="card flex flex-col gap-4 p-4 sm:p-5">
+          {Object.keys(data.dietary.byAllergen).length ? (
+            <ul className="flex flex-wrap gap-2">
+              {Object.entries(data.dietary.byAllergen).flatMap(([code, counts]) =>
+                severities
+                  .filter((sev) => counts[sev])
+                  .map((sev) => (
+                    <li key={`${code}-${sev}`} className="inline-flex items-center gap-1">
+                      <AllergenChip code={code as AllergenCode} severity={sev} />
+                      <span className="font-bold tabular-nums text-text">× {counts[sev]}</span>
+                    </li>
+                  )),
+              )}
+            </ul>
+          ) : null}
+          <dl className="divide-y divide-border/80">
+            {dietRows.map((row) => (
+              <div key={row.key} className="flex items-center gap-3 py-2.5">
+                <FactIcon Icon={row.Icon} hue={row.hue} className="size-6" />
+                <dt className="min-w-0 flex-1 text-text">{row.label}</dt>
+                <dd className="text-lg font-extrabold tabular-nums text-text">{row.n}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section aria-labelledby="members" className="flex flex-col gap-3">
+        <SectionHeading id="members" as="h2" title={t('membersTitle')} />
+        <ul className="flex flex-col gap-3">
+          {data.members.map((m) => (
+            <li key={m.id} className="card flex flex-col gap-3 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center gap-3">
+                <Avatar name={m.displayName || '—'} decorative />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold leading-snug text-text">{m.displayName || '—'}</p>
+                  {m.guestNumber ? (
+                    <p className="text-sm text-text-muted">{t('guest', { n: m.guestNumber })}</p>
                   ) : null}
                 </div>
-              );
-            })}
-          </article>
-        ))}
-      </section>
-
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('dietaryTitle')}</h2>
-        <p className="text-sm text-text-muted">
-          {t('dietaryBody', { count: data.dietary.notShared })}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(data.dietary.byAllergen).flatMap(([code, counts]) =>
-            severities
-              .filter((s) => counts[s])
-              .map((s) => (
-                <span key={`${code}-${s}`} className="inline-flex items-center gap-1">
-                  <AllergenChip code={code as AllergenCode} severity={s} />
-                  <span className="font-semibold tabular-nums">× {counts[s]}</span>
-                </span>
-              )),
-          )}
-        </div>
-        <dl className="grid gap-2 sm:grid-cols-3">
-          {Object.entries(data.dietary.byDiet).map(([diet, n]) => (
-            <div key={diet} className="rounded-control bg-surface-sunken px-3 py-2">
-              <dt className="text-sm text-text-muted">{tp(`dietTypes.${diet as 'vegan'}`)}</dt>
-              <dd className="font-semibold">{n}</dd>
-            </div>
-          ))}
-          <div className="rounded-control bg-surface-sunken px-3 py-2">
-            <dt className="text-sm text-text-muted">{tp('alcoholOptions.no')}</dt>
-            <dd className="font-semibold">{data.dietary.alcoholFree}</dd>
-          </div>
-          {Object.entries(data.dietary.accessibility).map(([k, n]) => (
-            <div key={k} className="rounded-control bg-surface-sunken px-3 py-2">
-              <dt className="text-sm text-text-muted">
-                {tp(`accessibilityOptions.${k as 'wheelchair'}`)}
-              </dt>
-              <dd className="font-semibold">{n}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl">{t('membersTitle')}</h2>
-        <ul className="flex flex-col gap-2">
-          {data.members.map((m) => (
-            <li key={m.id} className="card flex flex-col gap-2 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{m.displayName || '—'}</span>
-                {m.guestNumber ? (
-                  <span className="text-xs text-text-muted">
-                    {t('guest', { n: m.guestNumber })}
-                  </span>
-                ) : null}
-                <span className="ms-auto flex gap-1">
+                <span className="flex flex-col items-end gap-1">
                   {m.rsvp === 'no' ? <Badge tone="warning">{t('notComing')}</Badge> : null}
-                  <Badge tone={m.consent?.organizers ? 'success' : 'warning'}>
+                  <Badge tone={m.consent?.organizers ? 'success' : 'neutral'}>
                     {m.consent?.organizers
                       ? t('shares')
                       : m.consent
@@ -292,8 +380,11 @@ export function Dashboard({ tripId }: { tripId: string }) {
                   </Badge>
                 </span>
               </div>
-              {m.needs ? (
-                <div className="flex flex-wrap gap-1.5">
+              {m.needs &&
+              ((m.needs.dietType && m.needs.dietType !== 'none') ||
+                m.needs.allergies?.length ||
+                m.needs.intolerances?.length) ? (
+                <div className="flex flex-wrap gap-1.5 ps-14">
                   {m.needs.dietType && m.needs.dietType !== 'none' ? (
                     <Badge tone="primary">{tp(`dietTypes.${m.needs.dietType}`)}</Badge>
                   ) : null}
@@ -315,7 +406,7 @@ export function Dashboard({ tripId }: { tripId: string }) {
               {m.emergencyContact ? (
                 <a
                   href={`tel:${m.emergencyContact.phone.replace(/[^+0-9]/g, '')}`}
-                  className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-primary"
+                  className="inline-flex min-h-11 w-fit items-center gap-2 ps-14 text-sm font-semibold text-primary"
                 >
                   <Phone aria-hidden className="size-4" />
                   {t('emergencyContact', {

@@ -126,8 +126,9 @@
     inset 0 -0.5rem 1.1rem color-mix(in srgb, var(--tone-glow) 28%, transparent),
     inset 0 0.35rem 0.7rem #ffffffa6;
   transition:
-    box-shadow 300ms ease,
-    filter 300ms ease;
+    box-shadow 600ms ease,
+    filter 600ms ease,
+    opacity 600ms ease;
 }
 .bubble > svg {
   width: 76%;
@@ -177,6 +178,10 @@
     0 1.4rem 2.4rem -0.8rem color-mix(in srgb, var(--tone-glow) 60%, transparent),
     inset 0 -0.6rem 1.2rem color-mix(in srgb, var(--tone-glow) 30%, transparent),
     inset 0 0.4rem 0.8rem #ffffffb3;
+}
+/* The same glossy tile with soft corners, for dishes (design/'s food photos). */
+.bubble.bubble-square {
+  border-radius: 1.4rem;
 }
 .bubble[data-muted] {
   filter: saturate(0.35);
@@ -267,32 +272,6 @@
     transparent
   );
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-path) 35%, transparent);
-}
-
-/* Points away from the focus recede: smaller and fainter with distance. */
-@keyframes journey-depth {
-  0% {
-    opacity: 0.6;
-    scale: 0.88;
-  }
-  35%,
-  65% {
-    opacity: 1;
-    scale: 1;
-  }
-  100% {
-    opacity: 0.6;
-    scale: 0.88;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='reduce']) .journey-depth {
-      animation: journey-depth linear both;
-      animation-timeline: view();
-    }
-  }
 }
 
 /* The point in focus breathes gently. */

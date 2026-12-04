@@ -7,8 +7,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
-const dirs = ['apps/web/styles', 'apps/web/components', 'apps/web/app'];
-const ignore = /themes\.generated\.css$/;
+const dirs = ['apps/web/styles', 'apps/web/components', 'apps/web/app', 'infra/keycloak/themes'];
+const ignore = /(themes\.generated|tokens)\.css$/;
 
 const checks = [
   [

@@ -12,3 +12,5 @@ docs
 package-lock.json
 apps/web/next-env.d.ts
 apps/web/AGENTS.md
+# Generated from the app by npm run keycloak:theme
+infra/keycloak/themes/trip-organizer/login/resources/css/tokens.css

@@ -13,14 +13,16 @@ import {
   utcToZonedDate,
   type ModuleType,
 } from '@trip-organizer/shared';
-import { ModuleIcon } from '@/components/activity/ModuleIcon';
+import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Select } from '@/components/ui/Field';
-import { IconButton } from '@/components/ui/IconButton';
+import { PageHero, SectionHeading } from '@/components/ui/PageHero';
+import { RowArt, RowCard } from '@/components/ui/RowCard';
+import { RowMenu } from '@/components/ui/RowMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { cx } from '@/lib/cx';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import {
@@ -120,120 +122,153 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
       ? t('allDay')
       : format.dateTime(new Date(a.startAt), { timeStyle: 'short', timeZone: trip.timeZone });
 
+  const tripDays = days.filter((d) => d.date !== 'outside');
+
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-text-muted">{t('intro')}</p>
-        <Button onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
-          <Plus aria-hidden className="size-4" />
-          {t('add')}
-        </Button>
-      </div>
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <PageHero
+        art="calendar"
+        title={t('heroTitle')}
+        tagline={t('heroTagline')}
+        actions={
+          <Button size="lg" onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
+            <Plus aria-hidden className="size-5" />
+            {t('add')}
+          </Button>
+        }
+      />
 
       {days.map(({ date, items }, dayIndex) => (
         <section key={date} aria-labelledby={`day-${date}`} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id={`day-${date}`} className="font-display text-2xl">
-              {date === 'outside'
-                ? t('outside')
-                : `${t('day', { n: dayIndex + 1 })} · ${format.dateTime(new Date(`${date}T12:00:00Z`), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}`}
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 px-1">
+            <div>
+              {date === 'outside' ? null : (
+                <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                  {t('day', { n: dayIndex + 1 })}
+                </p>
+              )}
+              <h3 id={`day-${date}`} className="text-2xl font-extrabold text-text">
+                {date === 'outside'
+                  ? t('outside')
+                  : format.dateTime(new Date(`${date}T12:00:00Z`), {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      timeZone: 'UTC',
+                    })}
+              </h3>
+            </div>
             {date !== 'outside' ? (
-              <Button variant="ghost" onClick={() => setPicker({ date })}>
-                <CalendarPlus aria-hidden className="size-4" />
+              <Button
+                variant="secondary"
+                onClick={() => setPicker({ date })}
+                aria-label={`${t('addToDay')}: ${t('day', { n: dayIndex + 1 })}`}
+              >
+                <Plus aria-hidden className="size-4" />
                 {t('addToDay')}
               </Button>
             ) : null}
           </div>
           {items.length === 0 ? (
-            <p className="rounded-card border border-dashed border-border-strong px-4 py-6 text-center text-sm text-text-muted">
+            <button
+              type="button"
+              onClick={() => setPicker({ date })}
+              className="flex min-h-20 items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong/40 bg-surface-raised/40 px-4 text-sm font-semibold text-text-muted transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              <Plus aria-hidden className="size-4" />
               {t('emptyDay')}
-            </p>
+            </button>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-3">
               {items.map((activity) => {
                 const hints = hintsFor(activity, trip);
+                const title = pickText(activity.title, locale);
+                const cancelled = activity.status === 'cancelled';
                 return (
-                  <li key={activity.id} className="card flex flex-col gap-3 p-4">
-                    <div className="flex items-start gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-primary-soft text-on-primary-soft">
-                        <ModuleIcon
-                          type={activity.type}
-                          config={activity.config}
-                          className="size-5"
-                        />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold tabular-nums text-text-muted">
+                  <li key={activity.id}>
+                    <RowCard
+                      onClick={() => setEditing(draftFrom(activity, trip.timeZone))}
+                      label={t('editActivity', { title })}
+                      chevron={false}
+                      leading={
+                        <RowArt tone={moduleTone(activity.type, activity.config)} muted={cancelled}>
+                          <ModuleArt type={activity.type} config={activity.config} />
+                        </RowArt>
+                      }
+                      meta={
+                        <span className="tabular-nums">
                           {time(activity)} · {tm(`${activity.type}.name`)}
-                        </p>
-                        <p className="font-semibold">{pickText(activity.title, locale)}</p>
-                        {activity.location?.name ? (
-                          <p className="text-sm text-text-muted">{activity.location.name}</p>
-                        ) : null}
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        {activity.status === 'cancelled' ? (
-                          <Badge tone="danger">{t('cancelled')}</Badge>
-                        ) : null}
-                        {activity.participation === 'opt_in' ? (
-                          <Badge>{t('participation.opt_in')}</Badge>
-                        ) : null}
-                      </div>
-                    </div>
-                    {hints.length ? (
-                      <ul className="flex flex-wrap gap-2">
-                        {hints.map((h) => (
-                          <li
-                            key={h}
-                            className="inline-flex items-center gap-1.5 rounded-pill bg-warning px-3 py-1 text-xs font-medium text-on-warning"
-                          >
-                            <Lightbulb aria-hidden className="size-3.5" />
-                            {t(`hints.${h as 'emptyMenu'}`)}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <div className="flex flex-wrap items-center gap-1 border-t border-border/70 pt-2">
-                      <Button
-                        variant="ghost"
-                        onClick={() => setEditing(draftFrom(activity, trip.timeZone))}
-                        aria-label={t('editActivity', { title: pickText(activity.title, locale) })}
-                      >
-                        <Pencil aria-hidden className="size-4" />
-                        {tc('edit')}
-                      </Button>
-                      <IconButton
-                        label={t('duplicate')}
-                        icon={<Copy className="size-4" />}
-                        onClick={() => void duplicate(activity)}
-                      />
-                      {days.length > 1 ? (
-                        <Select
-                          aria-label={t('copyTo')}
-                          className="min-h-11 w-auto max-w-40 text-sm"
-                          value=""
-                          onChange={(e) =>
-                            e.target.value && void duplicate(activity, e.target.value)
-                          }
-                        >
-                          <option value="">{t('copyTo')}…</option>
-                          {days
-                            .filter((d) => d.date !== 'outside')
-                            .map((d, i) => (
-                              <option key={d.date} value={d.date}>
-                                {t('day', { n: i + 1 })}
-                              </option>
-                            ))}
-                        </Select>
+                        </span>
+                      }
+                      title={
+                        <span className={cx(cancelled && 'line-through decoration-2')}>
+                          {title}
+                        </span>
+                      }
+                      subtitle={activity.location?.name}
+                      trailing={
+                        <>
+                          {cancelled ? (
+                            <Badge tone="danger">{t('cancelled')}</Badge>
+                          ) : activity.participation === 'opt_in' ? (
+                            <span className="hidden sm:inline-flex">
+                              <Badge tone="primary">{t('participation.opt_in')}</Badge>
+                            </span>
+                          ) : null}
+                          <RowMenu
+                            label={t('moreFor', { title })}
+                            items={[
+                              {
+                                key: 'edit',
+                                label: tc('edit'),
+                                icon: <Pencil className="size-4" />,
+                                onSelect: () => setEditing(draftFrom(activity, trip.timeZone)),
+                              },
+                              {
+                                key: 'duplicate',
+                                label: t('duplicate'),
+                                icon: <Copy className="size-4" />,
+                                onSelect: () => void duplicate(activity),
+                              },
+                              ...(tripDays.length > 1
+                                ? tripDays.map((d, i) => ({
+                                    key: `copy-${d.date}`,
+                                    label: t('copyToDay', { n: i + 1 }),
+                                    icon: <CalendarPlus className="size-4" />,
+                                    onSelect: () => void duplicate(activity, d.date),
+                                  }))
+                                : []),
+                              {
+                                key: 'delete',
+                                label: tc('delete'),
+                                icon: <Trash2 className="size-4" />,
+                                tone: 'danger' as const,
+                                onSelect: () => setDeleting(activity),
+                              },
+                            ]}
+                          />
+                        </>
+                      }
+                    >
+                      {hints.length || (activity.participation === 'opt_in' && !cancelled) ? (
+                        <ul className="flex flex-wrap gap-2 ps-[4.25rem] sm:ps-[4.5rem]">
+                          {activity.participation === 'opt_in' && !cancelled ? (
+                            <li className="sm:hidden">
+                              <Badge tone="primary">{t('participation.opt_in')}</Badge>
+                            </li>
+                          ) : null}
+                          {hints.map((h) => (
+                            <li
+                              key={h}
+                              className="inline-flex items-center gap-1.5 rounded-pill bg-[color-mix(in_srgb,var(--color-warning)_14%,var(--color-surface-raised))] px-3 py-1 text-xs font-bold text-text"
+                            >
+                              <Lightbulb aria-hidden className="size-3.5 text-warning" />
+                              {t(`hints.${h as 'emptyMenu'}`)}
+                            </li>
+                          ))}
+                        </ul>
                       ) : null}
-                      <IconButton
-                        className="ms-auto"
-                        label={tc('remove')}
-                        icon={<Trash2 className="size-4" />}
-                        onClick={() => setDeleting(activity)}
-                      />
-                    </div>
+                    </RowCard>
                   </li>
                 );
               })}
@@ -242,14 +277,22 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
         </section>
       ))}
 
-      <div className="card p-5">
-        <ActivityActions
-          tripId={trip.id}
-          timeZone={trip.timeZone}
-          actions={data.actions}
-          defaultDate={days[0]?.date ?? ''}
+      <section aria-labelledby="trip-questions" className="flex flex-col gap-3">
+        <SectionHeading
+          id="trip-questions"
+          title={t('actions.tripTitle')}
+          hint={t('actions.body')}
         />
-      </div>
+        <div className="card p-4 sm:p-5">
+          <ActivityActions
+            tripId={trip.id}
+            timeZone={trip.timeZone}
+            actions={data.actions}
+            defaultDate={days[0]?.date ?? ''}
+            hideHeading
+          />
+        </div>
+      </section>
 
       <Dialog
         open={Boolean(picker)}
@@ -270,13 +313,13 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
                   );
                   setPicker(null);
                 }}
-                className="flex w-full items-start gap-3 rounded-card border border-border p-4 text-start hover:border-primary hover:bg-primary-soft/40"
+                className="flex w-full items-center gap-4 rounded-card bg-surface-raised p-3 pe-4 text-start shadow-card ring-1 ring-inset ring-border/60 transition-[box-shadow,transform] duration-150 hover:shadow-raised hover:ring-primary/40 active:scale-[0.99]"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-pill bg-primary-soft text-on-primary-soft">
-                  <ModuleIcon type={type} className="size-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold">{tm(`${type}.name`)}</span>
+                <RowArt tone={moduleTone(type as ModuleType)}>
+                  <ModuleArt type={type as ModuleType} />
+                </RowArt>
+                <span className="min-w-0">
+                  <span className="block font-bold text-text">{tm(`${type}.name`)}</span>
                   <span className="block text-sm text-text-muted">{tm(`${type}.description`)}</span>
                 </span>
               </button>

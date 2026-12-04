@@ -258,7 +258,10 @@
       "dates": "Dates",
       "theme": "Theme",
       "invites": "Invitations"
-    }
+    },
+    "stepOf": "Step {n} of {total}",
+    "basicsBody": "A name and the dates. You can change everything later.",
+    "reviewBody": "Check the details, then create the trip."
   },
   "settings": {
     "details": "Details",
@@ -290,7 +293,9 @@
       "remove": "Remove the photo",
       "useAccent": "Use a colour from the photo",
       "useAccentHint": "The trip’s highlight colour follows the photo, adjusted so text stays easy to read in light and dark."
-    }
+    },
+    "heroTitle": "Trip settings",
+    "heroTagline": "The details, the look and what keeps everyone safe."
   },
   "modules": {
     "gathering": {
@@ -365,7 +370,7 @@
     "addToDay": "Add to this day",
     "day": "Day {n}",
     "outside": "Before or after the trip",
-    "emptyDay": "Nothing planned yet.",
+    "emptyDay": "Nothing planned yet: add the first activity",
     "allDay": "All day",
     "cancelled": "Cancelled",
     "duplicate": "Duplicate",
@@ -566,7 +571,11 @@
       "errors": {
         "title": "Write the question or statement."
       }
-    }
+    },
+    "heroTitle": "Plan the trip",
+    "heroTagline": "Build it day by day. Members see every change right away.",
+    "moreFor": "More for {title}",
+    "copyToDay": "Copy to day {n}"
   },
   "invite": {
     "label": "An invitation",
@@ -693,7 +702,10 @@
     "resend": "Send again",
     "revoke": "Withdraw",
     "rosterTitle": "{count, plural, one {# person on the trip} other {# people on the trip}}",
-    "notComing": "Not coming"
+    "notComing": "Not coming",
+    "heroTitle": "People",
+    "heroTagline": "Invite your group and see who has joined.",
+    "moreFor": "More for {email}"
   },
   "journey": {
     "label": "The trip, from first to last",
@@ -836,7 +848,21 @@
     "saving": "Saving…",
     "safety": "The kitchen sees your needs. For severe allergies, always confirm with the staff on site as well.",
     "allergenConflict": "Contains {allergen}. You listed: {severity}.",
-    "dietConflict": "Not marked as suitable for your diet ({diet})."
+    "dietConflict": "Not marked as suitable for your diet ({diet}).",
+    "contains": "Contains {list}",
+    "closed": "Choices are closed. Ask an organizer if something has changed.",
+    "changeUntil": "You can change your choice until {when}.",
+    "changeAnytime": "You can change your choice any time before the meal.",
+    "restaurant": "Restaurant",
+    "time": "Time",
+    "backToTrip": "Back to my trip",
+    "filterAll": "All",
+    "filterSuits": "Suits me",
+    "filterLabel": "Show dishes",
+    "noMatch": "No dishes in this course match. Choose All to see every dish.",
+    "confirm": "Confirm choice",
+    "savedTitle": "Your choice is saved!",
+    "enjoy": "{kind, select, breakfast {Enjoy your breakfast!} lunch {Enjoy your lunch!} dinner {Enjoy your dinner!} fika {Enjoy your fika!} other {Enjoy your meal!}}"
   },
   "pods": {
     "title": "Pods",
@@ -908,7 +934,11 @@
     "declined": "Does not share",
     "noConsent": "Not answered",
     "pen": "Adrenaline pen",
-    "emergencyContact": "Emergency contact: {name}, {phone}"
+    "emergencyContact": "Emergency contact: {name}, {phone}",
+    "heroTitle": "Answers and needs",
+    "heroTagline": "Who has answered, who needs a nudge, and what the kitchen should know.",
+    "statsLabel": "At a glance",
+    "actionsHint": "Remind the ones who have not answered yet with one tap."
   },
   "report": {
     "back": "Back to the dashboard",
@@ -1007,10 +1037,15 @@
     "lastViewed": "Last opened {when} ({count, plural, one {# view} other {# views}})",
     "notViewed": "Not opened yet",
     "expires": "expires {date}",
-    "regenerate": "New link",
+    "regenerate": "Replace the link",
     "newPinPrompt": "This link shows names. Choose a new PIN (4–8 digits):",
     "revoke": "Turn off",
-    "confirmRevoke": "Turn off this link? The partner will no longer be able to open it."
+    "confirmRevoke": "Turn off this link? The partner will no longer be able to open it.",
+    "heroTitle": "Partners",
+    "heroTagline": "The restaurant, the driver and the spa see exactly what they need.",
+    "emptyBody": "Add the restaurant or the bus company, then send them a link.",
+    "moreFor": "More for {name}",
+    "linkMenu": "More for this link"
   },
   "partnerView": {
     "for": "For {partner}",

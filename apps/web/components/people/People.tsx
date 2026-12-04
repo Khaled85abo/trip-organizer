@@ -5,11 +5,15 @@ import { Check, Mail, RotateCw, Send, Upload, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { parseEmailList, type InvitableRole } from '@trip-organizer/shared';
+import { FactDot } from '@/components/activity/ActivityFacts';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
+import { PageHero, SectionHeading } from '@/components/ui/PageHero';
+import { RowCard } from '@/components/ui/RowCard';
+import { RowMenu } from '@/components/ui/RowMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
@@ -111,149 +115,171 @@ export function People({ tripId }: { tripId: string }) {
 
   const pending = (invitations ?? []).filter((i) => i.status === 'needs_approval');
 
+  const roster = timeline?.roster ?? [];
+
   return (
-    <div className="flex flex-col gap-8">
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('inviteTitle')}</h2>
-        <Field label={t('emails')} hint={t('emailsHint')}>
-          <TextArea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={4}
-            placeholder="maria@example.se, ahmed@example.se"
-          />
-        </Field>
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-primary-soft px-4 text-sm font-medium text-on-primary-soft">
-            <Upload aria-hidden className="size-4" />
-            {t('csv')}
-            <input
-              type="file"
-              accept=".csv,text/csv,text/plain"
-              onChange={readCsv}
-              className="sr-only"
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <PageHero art="people" title={t('heroTitle')} tagline={t('heroTagline')} />
+
+      <section aria-labelledby="invite" className="flex flex-col gap-3">
+        <SectionHeading id="invite" as="h2" title={t('inviteTitle')} />
+        <div className="card flex flex-col gap-4 p-4 sm:p-5">
+          <Field label={t('emails')} hint={t('emailsHint')}>
+            <TextArea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={4}
+              placeholder="maria@example.se, ahmed@example.se"
             />
-          </label>
-          <Field label={t('role')} className="w-48">
-            <Select value={role} onChange={(e) => setRole(e.target.value as InvitableRole)}>
-              <option value="member">{tr('trips.role.member')}</option>
-              <option value="co_organizer">{tr('trips.role.co_organizer')}</option>
-            </Select>
           </Field>
-          <Button onClick={invite} disabled={busy || !emails.valid.length}>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill bg-surface-raised/80 px-5 text-sm font-semibold text-primary ring-1 ring-inset ring-border-strong/45 transition-colors focus-within:outline focus-within:outline-3 focus-within:outline-focus hover:bg-surface-raised">
+              <Upload aria-hidden className="size-4" />
+              {t('csv')}
+              <input
+                type="file"
+                accept=".csv,text/csv,text/plain"
+                onChange={readCsv}
+                className="sr-only"
+              />
+            </label>
+            <Field label={t('role')} className="w-48">
+              <Select value={role} onChange={(e) => setRole(e.target.value as InvitableRole)}>
+                <option value="member">{tr('trips.role.member')}</option>
+                <option value="co_organizer">{tr('trips.role.co_organizer')}</option>
+              </Select>
+            </Field>
+          </div>
+          {emails.invalid.length ? (
+            <p className="text-sm font-semibold text-danger">
+              {t('invalid', { list: emails.invalid.slice(0, 5).join(', ') })}
+            </p>
+          ) : null}
+          {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
+          <Button
+            size="lg"
+            className="w-full sm:w-fit"
+            onClick={invite}
+            disabled={busy || !emails.valid.length}
+          >
             <Send aria-hidden className="size-4" />
             {t('send', { count: emails.valid.length })}
           </Button>
         </div>
-        {emails.invalid.length ? (
-          <p className="text-sm text-danger">
-            {t('invalid', { list: emails.invalid.slice(0, 5).join(', ') })}
-          </p>
-        ) : null}
-        {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
       </section>
 
       {pending.length ? (
-        <section className="card flex flex-col gap-3 p-5">
-          <h2 className="font-display text-2xl">{t('approvalsTitle')}</h2>
-          <p className="text-sm text-text-muted">{t('approvalsBody')}</p>
-          <ul className="flex flex-col gap-2">
+        <section aria-labelledby="approvals" className="flex flex-col gap-3">
+          <SectionHeading
+            id="approvals"
+            as="h2"
+            title={t('approvalsTitle')}
+            hint={t('approvalsBody')}
+          />
+          <ul className="flex flex-col gap-3">
             {pending.map((i) => (
-              <li
-                key={i.id}
-                className="flex flex-wrap items-center gap-3 rounded-control bg-surface-sunken px-3 py-2"
-              >
-                <span className="flex-1 text-sm">
-                  {t('approvalLine', {
+              <li key={i.id}>
+                <RowCard
+                  leading={<Avatar name={i.acceptedByName ?? '?'} decorative />}
+                  title={i.acceptedByName ?? '—'}
+                  subtitle={t('approvalLine', {
                     name: i.acceptedByName ?? '—',
                     account: i.acceptedByEmail ?? '—',
                     invited: i.email,
                   })}
-                </span>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void act('approveInvitation', { invitationId: i.id, approve: true })
-                  }
                 >
-                  <Check aria-hidden className="size-4" />
-                  {t('approve')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    void act('approveInvitation', { invitationId: i.id, approve: false })
-                  }
-                >
-                  <X aria-hidden className="size-4" />
-                  {t('decline')}
-                </Button>
+                  <div className="flex flex-wrap gap-2 ps-14">
+                    <Button
+                      onClick={() =>
+                        void act('approveInvitation', { invitationId: i.id, approve: true })
+                      }
+                    >
+                      <Check aria-hidden className="size-4" />
+                      {t('approve')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        void act('approveInvitation', { invitationId: i.id, approve: false })
+                      }
+                    >
+                      <X aria-hidden className="size-4" />
+                      {t('decline')}
+                    </Button>
+                  </div>
+                </RowCard>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl">{t('invitationsTitle')}</h2>
+      <section aria-labelledby="roster" className="flex flex-col gap-3">
+        <SectionHeading id="roster" as="h2" title={t('rosterTitle', { count: roster.length })} />
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {roster.map((m) => (
+            <li key={m.id} className="card flex min-h-16 items-center gap-3 px-4 py-3">
+              <Avatar name={m.displayName || '?'} decorative />
+              <span className="min-w-0 flex-1 truncate font-bold text-text">
+                {m.displayName || tc('loading')}
+              </span>
+              {m.rsvp === 'no' ? <Badge tone="warning">{t('notComing')}</Badge> : null}
+              <Badge tone={m.role === 'member' ? 'neutral' : 'primary'}>
+                {tr(`trips.role.${m.role}`)}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="invitations" className="flex flex-col gap-3">
+        <SectionHeading id="invitations" as="h2" title={t('invitationsTitle')} />
         {isPending ? (
           <Skeleton className="h-24" />
         ) : !invitations?.length ? (
-          <p className="text-text-muted">{t('noInvitations')}</p>
+          <Notice>{t('noInvitations')}</Notice>
         ) : (
-          <ul className="card divide-y divide-border p-0">
+          <ul className="card divide-y divide-border/80 px-4 py-1 sm:px-5">
             {invitations.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <Mail aria-hidden className="size-4 text-text-muted" />
-                <span className="min-w-0 flex-1 truncate text-sm">{i.email}</span>
+              <li key={i.id} className="flex min-h-16 items-center gap-3 py-2.5">
+                <FactDot Icon={Mail} hue="blue" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-semibold text-text">{i.email}</span>
+                  {i.lastSentAt ? (
+                    <span className="text-xs text-text-muted">
+                      {t('sentAt', {
+                        date: format.dateTime(new Date(i.lastSentAt), { dateStyle: 'medium' }),
+                      })}
+                    </span>
+                  ) : null}
+                </span>
                 <Badge tone={statusTone[i.status]}>{t(`statuses.${i.status}`)}</Badge>
-                {i.lastSentAt ? (
-                  <span className="text-xs text-text-muted">
-                    {t('sentAt', {
-                      date: format.dateTime(new Date(i.lastSentAt), { dateStyle: 'medium' }),
-                    })}
-                  </span>
-                ) : null}
                 {i.status === 'sent' || i.status === 'expired' ? (
-                  <Button
-                    variant="ghost"
-                    onClick={() => void act('resendInvitation', { invitationId: i.id })}
-                  >
-                    <RotateCw aria-hidden className="size-4" />
-                    {t('resend')}
-                  </Button>
-                ) : null}
-                {i.status === 'sent' ? (
-                  <Button
-                    variant="ghost"
-                    onClick={() => void act('revokeInvitation', { invitationId: i.id })}
-                  >
-                    <X aria-hidden className="size-4" />
-                    {t('revoke')}
-                  </Button>
-                ) : null}
+                  <RowMenu
+                    label={t('moreFor', { email: i.email })}
+                    items={[
+                      {
+                        key: 'resend',
+                        label: t('resend'),
+                        icon: <RotateCw className="size-4" />,
+                        onSelect: () => void act('resendInvitation', { invitationId: i.id }),
+                      },
+                      i.status === 'sent' && {
+                        key: 'revoke',
+                        label: t('revoke'),
+                        icon: <X className="size-4" />,
+                        tone: 'danger',
+                        onSelect: () => void act('revokeInvitation', { invitationId: i.id }),
+                      },
+                    ]}
+                  />
+                ) : (
+                  <span aria-hidden className="size-11 shrink-0" />
+                )}
               </li>
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl">
-          {t('rosterTitle', { count: timeline?.roster.length ?? 0 })}
-        </h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {(timeline?.roster ?? []).map((m) => (
-            <li key={m.id} className="card flex items-center gap-3 px-4 py-3">
-              <Avatar name={m.displayName || '?'} decorative />
-              <span className="flex-1 truncate font-medium">{m.displayName || tc('loading')}</span>
-              <Badge tone={m.role === 'member' ? 'neutral' : 'primary'}>
-                {tr(`trips.role.${m.role}`)}
-              </Badge>
-              {m.rsvp === 'no' ? <Badge tone="warning">{t('notComing')}</Badge> : null}
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   );

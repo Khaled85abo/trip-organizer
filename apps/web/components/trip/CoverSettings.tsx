@@ -13,6 +13,7 @@ import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { TripInfo } from '@/lib/parse/timeline';
 import { useQueryClient } from '@tanstack/react-query';
+import { SettingsSection } from './SettingsSection';
 
 /**
  * The cover photo in trip settings: upload, replace or remove it, and choose
@@ -44,11 +45,7 @@ export function CoverSettings({ trip }: { trip: TripInfo }) {
   };
 
   return (
-    <section className="card flex flex-col gap-4 p-5" aria-labelledby="cover-heading">
-      <h2 id="cover-heading" className="font-display text-2xl">
-        {t('title')}
-      </h2>
-      <p className="text-sm text-text-muted">{t('body')}</p>
+    <SettingsSection id="cover-heading" title={t('title')} hint={t('body')}>
       {trip.cover ? (
         <SecureImage
           objectClass="Trip"
@@ -88,6 +85,6 @@ export function CoverSettings({ trip }: { trip: TripInfo }) {
         />
       ) : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
-    </section>
+    </SettingsSection>
   );
 }

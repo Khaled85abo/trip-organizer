@@ -19,6 +19,18 @@ const kinds: [ArtKind, BubbleTone][] = [
   ['ticket', 'rose'],
   ['shield', 'mint'],
   ['sparkles', 'sand'],
+  ['camera', 'rose'],
+  ['folder', 'sky'],
+  ['people', 'sunset'],
+  ['calendar', 'sky'],
+  ['chart', 'mint'],
+  ['store', 'sand'],
+  ['gear', 'lavender'],
+  ['cloche', 'sky'],
+  ['check', 'mint'],
+  ['salad', 'mint'],
+  ['plate', 'sunset'],
+  ['dessert', 'rose'],
 ];
 
 /** Development only: every illustration and scenery, for reviewing the art. Not translated. */

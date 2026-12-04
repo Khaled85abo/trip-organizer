@@ -14,6 +14,7 @@
     "dev": "npm run themes:build && concurrently -k -n server,worker,web -c blue,yellow,magenta \"npm:dev -w @trip-organizer/server\" \"npm:worker -w @trip-organizer/server\" \"npm:dev -w @trip-organizer/web\"",
     "build": "npm run themes:build && npm run build -w @trip-organizer/server && npm run build -w @trip-organizer/web",
     "themes:build": "npm run themes:build -w @trip-organizer/shared",
+    "keycloak:theme": "npm run keycloak-theme:build -w @trip-organizer/web",
     "lint": "eslint . && node tools/eslint/check-logical-css.mjs && npm run i18n:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

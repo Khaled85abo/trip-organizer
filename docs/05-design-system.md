@@ -12,7 +12,7 @@ Design is a top priority. The bar is that **people open the app just to enjoy it
 
 ## Visual language
 
-The reference is the two mock-ups in [`design/`](../design/): a member's trip as a path of illustrated points, and a lunch with its details and choices. Every theme keeps this language and changes its colours, scenery and type:
+The reference is the mock-ups in [`design/`](../design/): a member's trip as a path of illustrated points, a lunch with its details and choices, choosing a dish, and the "choice saved" moment. Every theme keeps this language and changes its colours, scenery and type. The organizer's tools and the sign-in pages speak the same language: planning should feel like the same place the members enjoy.
 
 | Element | What it looks like | Where it lives |
 |---|---|---|
@@ -23,6 +23,11 @@ The reference is the two mock-ups in [`design/`](../design/): a member's trip as
 | **Illustrations** | Each module has a glossy, soft-3D illustration (a plate, a bus or ferry, binoculars, a map pin, a ticket, a shield) in a round "bubble" of its own colour. The point that is happening now or next glows warm. | `components/art/ModuleArt.tsx`, `Bubble.tsx` |
 | **Main action** | A glossy orange pill ("Save changes", "Choose your meal") with dark ink, from the theme's `gradients.cta` and `on-cta`. Secondary actions are frosted pills with a hairline. Blue marks selection and navigation. | `Button` |
 | **Fact rows** | Small filled icons in fixed colours (a blue menu, a red allergy warning, a teal clock, a violet pin), each next to a label and a value. | `components/activity/ActivityFacts.tsx` |
+| **Screen header** | Every screen opens with an illustration in its bubble, a big title and a warm line under it ("Choose your lunch · A delicious meal awaits!"), the organizer's tools included (calendar for Plan, chart for the dashboard, a shop for partners, a gear for settings). | `components/ui/PageHero.tsx` |
+| **Rows** | Lists are white pill rows: an illustration or avatar on the start side, a title and a short line, a value or chevron on the end side. A row's extra actions (duplicate, copy, delete) sit behind a "more" button, never in a toolbar. | `RowCard`, `RowArt`, `RowMenu` |
+| **Notes** | A soft tint with a round, filled icon ("You can change your choice until…"). Text stays in the text colour, so every tone reads at full contrast. | `Notice` |
+| **Dishes** | Dish cards with an illustration (dishes have no photos), green diet tags, "Contains …" and a round check; the chosen card has a blue ring. Allergy conflicts stay under the dish in the safety colours. Confirming shows a green check with warm rays and "Enjoy your lunch!". | `components/actions/DishPicker.tsx` |
+| **Sign-in** | Keycloak's pages (sign in, create an account, forgot password) use the app's sky, scenery, masthead, frosted card and orange pill, with tokens and art generated from the app. | `infra/keycloak/themes/trip-organizer` |
 | **Navigation** | A floating frosted tab bar: Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet. The emergency card is always in the trip header. | `components/layout/BottomNav.tsx` |
 
 **Accessibility over imitation.** The mock-ups use white text on orange; that cannot reach 4.5:1, so the call to action uses dark ink on the same orange. The contrast gate checks `on-cta` against every stop of the CTA gradient, as it does for the hero.
@@ -208,12 +213,12 @@ The member's main trip view (product behaviour in [04 · Features](04-features.m
 - A "Jump to now" button appears when the member has scrolled away from the current point.
 
 ### Motion
-- **Scroll snapping:** `scroll-snap-type: y mandatory`, with `scroll-padding` centring each point in the view.
-- **Distance effects:** the scale (1.0 → 0.85) and opacity (1 → 0.55) of points depend on their distance from the line. This uses **CSS scroll-driven animations** (`animation-timeline: view()`) where supported, with a fallback to Motion's `useScroll`. Only `transform` and `opacity` are animated.
-- **Focus change:** the focus card uses a shared-layout animation (Motion `layout`). Card content staggers in, and the previously focused card collapses at the same time.
-- **Haptic tick** on snap where supported (Android).
+- **One value per point.** How close a point is to the middle of the view (0 far away, 1 in the middle, eased) drives everything about it: how far it moves to the start side, how much it grows, the caption giving way to "Now" or "in 2 days", and its focus card fading and sliding in from the end side. So the bubbles glide with the member's finger and never jump when the focus changes hands; there is no layout swap at a threshold. (As built after review on 2026-12-04; the first build swapped layouts on focus change and felt jumpy.)
+- **Settling, not snapping:** when the member lets go, the nearest point glides to the middle on a soft spring (no bounce). The browser's scroll snap and smooth scroll are quick and cannot be tuned, so they are not used. Jumps (the date pill, "N things need you", "Jump to now") glide on the same spring. Touching or scrolling stops a glide at once.
+- **Distance effects:** points towards the edges of the view recede (scale 1.0 → 0.88, opacity 1 → 0.6), from the same scroll position, in every browser. Only `transform` and `opacity` are animated.
+- **Focus card:** the cards of the points next to the focus are ready (hidden from assistive technology and inert), so a card never pops in.
 - **Auto-advance** when the next activity starts uses a gentle spring scroll, and only if the member has been idle for more than 5 s.
-- **Reduced motion:** no scale or fade by distance, no auto-advance, and instant card swaps. The focused point is marked by colour, border, and weight.
+- **Reduced motion:** no scale or fade by distance, no auto-advance, instant settling and instant card swaps. The focused point is marked by colour, border, and weight.
 
 ### Themed path
 As built, every theme draws the same soft line and bubbles, in its own colours, under its own scenery. The table is the longer-term idea for theme-specific path art.

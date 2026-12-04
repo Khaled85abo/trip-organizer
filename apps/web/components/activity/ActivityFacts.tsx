@@ -43,6 +43,8 @@ const hues = {
   pink: '#EC4899',
 } as const;
 
+export type FactHue = keyof typeof hues;
+
 export interface Fact {
   key: string;
   Icon: LucideIcon;
@@ -70,6 +72,33 @@ export function FactIcon({
       stroke="#FFFFFF"
       strokeWidth={2}
     />
+  );
+}
+
+/**
+ * An outline glyph (a link, an envelope) on a round dot in the same hues, like
+ * design/'s blue "i": for icons that do not read well filled.
+ */
+export function FactDot({
+  Icon,
+  hue,
+  className,
+}: {
+  Icon: LucideIcon;
+  hue: FactHue;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        'grid size-8 shrink-0 place-items-center rounded-pill text-white shadow-[inset_0_1px_0_#ffffff59,0_4px_10px_-4px_#0000004d]',
+        className,
+      )}
+      style={{ backgroundColor: hues[hue] }}
+    >
+      <Icon className="size-4" strokeWidth={2.5} />
+    </span>
   );
 }
 

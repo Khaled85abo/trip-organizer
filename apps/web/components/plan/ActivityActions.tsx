@@ -1,6 +1,14 @@
 'use client';
 
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  CircleCheck,
+  ClipboardList,
+  MessageSquareText,
+  Pencil,
+  Plus,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
@@ -9,7 +17,7 @@ import {
   type AnswerField,
   type OrganizerActionKind,
 } from '@trip-organizer/shared';
-import { Badge } from '@/components/ui/Badge';
+import { FactIcon } from '@/components/activity/ActivityFacts';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, Switch, TextArea, TextInput } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
@@ -20,6 +28,14 @@ import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { timelineKey, type TimelineAction } from '@/lib/parse/timeline';
 import { compact, fromInstant, toInstant } from './helpers';
+
+/** The fact-row icons of design/, one per kind of question. */
+const kindIcons: Record<OrganizerActionKind, LucideIcon> = {
+  acknowledge: CircleCheck,
+  rsvp: ClipboardList,
+  answer: MessageSquareText,
+};
+const kindHues = { acknowledge: 'teal', rsvp: 'orange', answer: 'blue' } as const;
 
 interface ActionDraft {
   actionId?: string;
@@ -93,6 +109,7 @@ export function ActivityActions({
   timeZone,
   actions,
   defaultDate,
+  hideHeading,
 }: {
   tripId: string;
   activityId?: string;
@@ -100,6 +117,8 @@ export function ActivityActions({
   timeZone: string;
   actions: TimelineAction[];
   defaultDate: string;
+  /** The caller shows the section's heading itself. */
+  hideHeading?: boolean;
 }) {
   const t = useTranslations('plan.actions');
   const tc = useTranslations('common');
@@ -187,18 +206,31 @@ export function ActivityActions({
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="font-semibold">{activityId ? t('title') : t('tripTitle')}</h3>
-      <p className="text-sm text-text-muted">{t('body')}</p>
+      {hideHeading ? null : (
+        <>
+          <h3 className="font-bold">{activityId ? t('title') : t('tripTitle')}</h3>
+          <p className="text-sm text-text-muted">{t('body')}</p>
+        </>
+      )}
       {mine.length ? (
         <ul className="flex flex-col gap-2">
           {mine.map((a) => (
             <li
               key={a.id}
-              className="flex items-center gap-2 rounded-control bg-surface-sunken px-3 py-2"
+              className="flex items-center gap-3 rounded-control bg-surface-raised/80 py-2 pe-1 ps-3 ring-1 ring-inset ring-border/70"
             >
-              <Badge tone="primary">{t(`kinds.${a.kind as OrganizerActionKind}`)}</Badge>
-              <span className="flex-1 text-sm">{a.title?.default}</span>
-              {a.required ? <Badge>{t('required')}</Badge> : null}
+              <FactIcon
+                Icon={kindIcons[a.kind as OrganizerActionKind] ?? ClipboardList}
+                hue={kindHues[a.kind as OrganizerActionKind] ?? 'blue'}
+                className="size-6 shrink-0"
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-semibold leading-snug text-text">{a.title?.default}</span>
+                <span className="text-xs text-text-muted">
+                  {t(`kinds.${a.kind as OrganizerActionKind}`)}
+                  {a.required ? ` · ${t('required')}` : ''}
+                </span>
+              </span>
               <IconButton
                 label={tc('edit')}
                 icon={<Pencil className="size-4" />}

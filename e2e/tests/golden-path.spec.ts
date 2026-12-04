@@ -108,7 +108,8 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   const dishes = memberPage.getByRole('radio', { name: /Baked cod|Walnut salad/ });
   await expect(dishes.first()).toHaveAccessibleName('Baked cod');
   await memberPage.getByRole('radio', { name: 'Baked cod' }).check();
-  await memberPage.getByRole('button', { name: 'Save my choice', exact: true }).click();
+  await memberPage.getByRole('button', { name: 'Confirm choice', exact: true }).click();
+  await expect(sheet.getByText('Your choice is saved!')).toBeVisible();
   await expectAccessible(memberPage);
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   // The focus card now shows the choice.

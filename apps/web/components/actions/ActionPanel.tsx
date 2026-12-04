@@ -112,11 +112,14 @@ export function ActionPanel({
   point,
   profile,
   timeZone,
+  onDone,
 }: {
   tripId: string;
   point: Point;
   profile: ProfileSnapshot | null;
   timeZone: string;
+  /** When the panel sits in a sheet: closes it ("Back to my trip"). */
+  onDone?: () => void;
 }) {
   const t = useTranslations('actions');
   const locale = useLocale();
@@ -137,7 +140,7 @@ export function ActionPanel({
         return (
           <section key={action.id} aria-label={title} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="font-semibold">{title}</h4>
+              <h4 className="text-lg font-extrabold text-text">{title}</h4>
               <Deadline action={action} timeZone={timeZone} />
             </div>
             {action.body ? (
@@ -150,6 +153,9 @@ export function ActionPanel({
                 profile={profile}
                 locked={deadlinePassed}
                 busy={call.busy}
+                deadline={action.deadline}
+                timeZone={timeZone}
+                {...(onDone ? { onDone } : {})}
                 onSave={(value, note) =>
                   void call.run('saveChoice', {
                     activityId: activity.id,

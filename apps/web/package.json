@@ -9,7 +9,8 @@
     "start": "next start --port 3000",
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
     "storybook": "npm run themes:build -w @trip-organizer/shared && storybook dev -p 6006 --no-open",
-    "storybook:build": "npm run themes:build -w @trip-organizer/shared && storybook build -o storybook-static"
+    "storybook:build": "npm run themes:build -w @trip-organizer/shared && storybook build -o storybook-static",
+    "keycloak-theme:build": "tsx scripts/build-keycloak-theme.tsx"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^11.0.2",

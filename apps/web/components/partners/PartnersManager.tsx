@@ -1,7 +1,19 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, KeyRound, Link2, Lock, Pencil, Plus, RotateCw, Trash2, X } from 'lucide-react';
+import {
+  CircleCheck,
+  Copy,
+  Eye,
+  KeyRound,
+  Link2,
+  Lock,
+  Pencil,
+  Plus,
+  RotateCw,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
@@ -13,16 +25,33 @@ import {
   type AvailablePartnerScope,
   type PartnerType,
 } from '@trip-organizer/shared';
+import { FactDot } from '@/components/activity/ActivityFacts';
+import { ModuleArt, type ArtKind } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Checkbox, Field, Select, Switch, TextInput } from '@/components/ui/Field';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Notice } from '@/components/ui/Notice';
+import { PageHero } from '@/components/ui/PageHero';
+import { RowArt } from '@/components/ui/RowCard';
+import { RowMenu } from '@/components/ui/RowMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { cx } from '@/lib/cx';
 import { loadParse } from '@/lib/parse/client';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+
+/** Each kind of partner drawn like the activity it serves. */
+const partnerArt: Record<PartnerType, ArtKind> = {
+  restaurant: 'meal',
+  transport: 'bus',
+  spa: 'ticket',
+  hotel: 'store',
+  guide: 'pin',
+  other: 'sparkles',
+};
 
 interface PartnerRow {
   id: string;
@@ -111,133 +140,180 @@ export function PartnersManager({ tripId }: { tripId: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-text-muted">{t('intro')}</p>
-        <Button onClick={() => setEditing({ type: 'restaurant', locale: 'sv', contact: {} })}>
-          <Plus aria-hidden className="size-4" />
-          {t('add')}
-        </Button>
-      </div>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <PageHero
+        art="store"
+        title={t('heroTitle')}
+        tagline={t('heroTagline')}
+        actions={
+          <Button
+            size="lg"
+            onClick={() => setEditing({ type: 'restaurant', locale: 'sv', contact: {} })}
+          >
+            <Plus aria-hidden className="size-5" />
+            {t('add')}
+          </Button>
+        }
+      />
+      <Notice>{t('intro')}</Notice>
       {error ? <Notice tone="danger">{error}</Notice> : null}
-      {isPending ? <Skeleton className="h-40" /> : null}
-      {partners && partners.length === 0 ? <p className="text-text-muted">{t('empty')}</p> : null}
+      {isPending ? <Skeleton className="h-40 rounded-card" /> : null}
+      {partners && partners.length === 0 ? (
+        <EmptyState
+          illustration={<ModuleArt kind="store" />}
+          tone="sand"
+          title={t('empty')}
+          body={t('emptyBody')}
+        />
+      ) : null}
       <ul className="flex flex-col gap-4">
         {(partners ?? []).map((partner) => {
           const mine = (links ?? []).filter((l) => l.partnerId === partner.id);
           return (
-            <li key={partner.id} className="card flex flex-col gap-3 p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-xl">{partner.name}</h2>
-                <Badge>{t(`types.${partner.type}`)}</Badge>
-                <span className="ms-auto flex gap-1">
-                  <Button variant="ghost" onClick={() => setEditing(partner)}>
-                    <Pencil aria-hidden className="size-4" />
-                    {tc('edit')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() =>
-                      window.confirm(t('confirmDelete', { name: partner.name })) &&
-                      void run('deletePartner', { partnerId: partner.id })
-                    }
-                  >
-                    <Trash2 aria-hidden className="size-4" />
-                    {tc('remove')}
-                  </Button>
-                </span>
+            <li key={partner.id} className="card flex flex-col gap-4 p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <RowArt art={partnerArt[partner.type]} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-text-muted">{t(`types.${partner.type}`)}</p>
+                  <h3 className="text-xl font-extrabold leading-snug text-text">{partner.name}</h3>
+                  {partner.contact.email || partner.contact.phone ? (
+                    <p className="truncate text-sm text-text-muted">
+                      {[partner.contact.name, partner.contact.email, partner.contact.phone]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  ) : null}
+                </div>
+                <RowMenu
+                  label={t('moreFor', { name: partner.name })}
+                  items={[
+                    {
+                      key: 'edit',
+                      label: tc('edit'),
+                      icon: <Pencil className="size-4" />,
+                      onSelect: () => setEditing(partner),
+                    },
+                    {
+                      key: 'remove',
+                      label: tc('remove'),
+                      icon: <Trash2 className="size-4" />,
+                      tone: 'danger',
+                      onSelect: () => {
+                        if (window.confirm(t('confirmDelete', { name: partner.name })))
+                          void run('deletePartner', { partnerId: partner.id });
+                      },
+                    },
+                  ]}
+                />
               </div>
-              {partner.contact.email || partner.contact.phone ? (
-                <p className="text-sm text-text-muted">
-                  {[partner.contact.name, partner.contact.email, partner.contact.phone]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              ) : null}
-              <ul className="flex flex-col gap-2">
-                {mine.map((link) => {
-                  const live = !link.revokedAt && Date.parse(link.expiresAt) > Date.now();
-                  return (
-                    <li
-                      key={link.id}
-                      className="flex flex-col gap-2 rounded-control bg-surface-sunken p-3"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link2 aria-hidden className="size-4" />
-                        <span className="font-medium">
-                          {link.activityIds.map((id) => titleOf.get(id) ?? '—').join(', ')}
-                        </span>
-                        {!live ? (
-                          <Badge>{link.revokedAt ? t('revoked') : t('expired')}</Badge>
-                        ) : null}
-                        {link.hasPin ? (
-                          <Badge tone="primary">
-                            <KeyRound aria-hidden className="size-3" />
-                            PIN
-                          </Badge>
-                        ) : null}
-                        {link.locked ? (
-                          <Badge tone="danger">
-                            <Lock aria-hidden className="size-3" />
-                            {t('locked')}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {link.scopes.map((s) => (
-                          <Badge key={s}>{t(`scopes.${s}`)}</Badge>
-                        ))}
-                      </div>
-                      <p className="text-xs text-text-muted">
-                        {link.lastViewedAt
-                          ? t('lastViewed', {
-                              when: format.dateTime(new Date(link.lastViewedAt), {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              }),
-                              count: link.viewCount,
-                            })
-                          : t('notViewed')}
-                        {' · '}
-                        {t('expires', {
-                          date: format.dateTime(new Date(link.expiresAt), { dateStyle: 'medium' }),
-                        })}
-                      </p>
-                      {live ? (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variant="ghost"
-                            onClick={async () => {
-                              const pin = link.hasPin
-                                ? (window.prompt(t('newPinPrompt')) ?? '')
-                                : undefined;
-                              if (link.hasPin && !/^[0-9]{4,8}$/.test(pin ?? '')) return;
-                              const res = await run<{ url: string }>('regeneratePartnerLink', {
-                                linkId: link.id,
-                                ...(pin ? { pin } : {}),
-                              });
-                              if (res) setCreated({ url: res.url, ...(pin ? { pin } : {}) });
-                            }}
-                          >
-                            <RotateCw aria-hidden className="size-4" />
-                            {t('regenerate')}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={() =>
-                              window.confirm(t('confirmRevoke')) &&
-                              void run('revokePartnerLink', { linkId: link.id })
-                            }
-                          >
-                            <X aria-hidden className="size-4" />
-                            {t('revoke')}
-                          </Button>
+              {mine.length ? (
+                <ul className="flex flex-col gap-2">
+                  {mine.map((link) => {
+                    const live = !link.revokedAt && Date.parse(link.expiresAt) > Date.now();
+                    return (
+                      <li
+                        key={link.id}
+                        className={cx(
+                          'flex flex-col gap-2.5 rounded-control bg-surface-raised/80 p-3.5 ring-1 ring-inset ring-border/70',
+                          !live && 'opacity-75',
+                        )}
+                      >
+                        <div className="flex items-start gap-3">
+                          <FactDot Icon={Link2} hue="blue" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold leading-snug text-text">
+                              {link.activityIds.map((id) => titleOf.get(id) ?? '—').join(', ')}
+                            </p>
+                            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
+                              <Eye aria-hidden className="size-3.5 shrink-0" />
+                              <span>
+                                {link.lastViewedAt
+                                  ? t('lastViewed', {
+                                      when: format.dateTime(new Date(link.lastViewedAt), {
+                                        dateStyle: 'medium',
+                                        timeStyle: 'short',
+                                      }),
+                                      count: link.viewCount,
+                                    })
+                                  : t('notViewed')}
+                                {' · '}
+                                {t('expires', {
+                                  date: format.dateTime(new Date(link.expiresAt), {
+                                    dateStyle: 'medium',
+                                  }),
+                                })}
+                              </span>
+                            </p>
+                          </div>
+                          {live ? (
+                            <RowMenu
+                              label={t('linkMenu')}
+                              items={[
+                                {
+                                  key: 'regenerate',
+                                  label: t('regenerate'),
+                                  icon: <RotateCw className="size-4" />,
+                                  onSelect: async () => {
+                                    const pin = link.hasPin
+                                      ? (window.prompt(t('newPinPrompt')) ?? '')
+                                      : undefined;
+                                    if (link.hasPin && !/^[0-9]{4,8}$/.test(pin ?? '')) return;
+                                    const res = await run<{ url: string }>(
+                                      'regeneratePartnerLink',
+                                      { linkId: link.id, ...(pin ? { pin } : {}) },
+                                    );
+                                    if (res) setCreated({ url: res.url, ...(pin ? { pin } : {}) });
+                                  },
+                                },
+                                {
+                                  key: 'revoke',
+                                  label: t('revoke'),
+                                  icon: <X className="size-4" />,
+                                  tone: 'danger',
+                                  onSelect: () => {
+                                    if (window.confirm(t('confirmRevoke')))
+                                      void run('revokePartnerLink', { linkId: link.id });
+                                  },
+                                },
+                              ]}
+                            />
+                          ) : null}
                         </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
+                        <div className="flex flex-wrap gap-1.5 ps-11 empty:hidden">
+                          {!live ? (
+                            <Badge>{link.revokedAt ? t('revoked') : t('expired')}</Badge>
+                          ) : null}
+                          {link.hasPin ? (
+                            <Badge tone="primary">
+                              <KeyRound aria-hidden className="size-3" />
+                              PIN
+                            </Badge>
+                          ) : null}
+                          {link.locked ? (
+                            <Badge tone="danger">
+                              <Lock aria-hidden className="size-3" />
+                              {t('locked')}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 ps-11 text-sm text-text">
+                          {link.scopes.map((sc) => (
+                            <li key={sc} className="flex items-center gap-1.5">
+                              <CircleCheck
+                                aria-hidden
+                                className="size-4 shrink-0"
+                                fill="#14B8A6"
+                                stroke="#FFFFFF"
+                              />
+                              {t(`scopes.${sc}`)}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
               <Button variant="secondary" className="w-fit" onClick={() => setLinking(partner)}>
                 <Link2 aria-hidden className="size-4" />
                 {t('newLink')}

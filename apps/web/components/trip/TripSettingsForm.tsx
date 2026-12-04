@@ -11,6 +11,7 @@ import {
   type TripThemeId,
 } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
+import { PageHero } from '@/components/ui/PageHero';
 import { Field, Select, Switch, TextInput } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/ui/Notice';
@@ -21,17 +22,24 @@ import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TripInfo } from '@/lib/parse/timeline';
 import { CoverSettings } from './CoverSettings';
+import { SettingsSection } from './SettingsSection';
 
 /** An organizer's trip settings: details, theme, emergency information and retention (Q9). */
 export function TripSettings({ tripId }: { tripId: string }) {
   const { data } = useTimeline(tripId);
   if (!data) return null;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <SettingsHero />
       <CoverSettings trip={data.trip} />
       <TripSettingsForm trip={data.trip} />
     </div>
   );
+}
+
+function SettingsHero() {
+  const t = useTranslations('settings');
+  return <PageHero art="gear" title={t('heroTitle')} tagline={t('heroTagline')} />;
 }
 
 function TripSettingsForm({ trip }: { trip: TripInfo }) {
@@ -119,8 +127,7 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('details')}</h2>
+      <SettingsSection id="settings-details" title={t('details')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={tw('fields.title')} className="sm:col-span-2">
             <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
@@ -156,10 +163,9 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
             </Select>
           </Field>
         </div>
-      </section>
+      </SettingsSection>
 
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('theme')}</h2>
+      <SettingsSection id="settings-theme" title={t('theme')}>
         <SegmentedControl
           label={ta('mode.label')}
           value={mode}
@@ -171,11 +177,9 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
           className="max-w-sm"
         />
         <ThemePicker value={themeId} onChange={setThemeId} mode={mode} />
-      </section>
+      </SettingsSection>
 
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('emergency')}</h2>
-        <p className="text-sm text-text-muted">{t('emergencyBody')}</p>
+      <SettingsSection id="settings-emergency" title={t('emergency')} hint={t('emergencyBody')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('emergencyNumber')}>
             <TextInput
@@ -227,7 +231,7 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
             />
           </Field>
         </div>
-        <h3 className="mt-2 font-semibold">{t('contacts')}</h3>
+        <h3 className="mt-2 text-lg font-extrabold text-text">{t('contacts')}</h3>
         <p className="text-sm text-text-muted">{t('contactsBody')}</p>
         <ul className="flex flex-col gap-3">
           {settings.contacts.map((contact, i) => (
@@ -273,10 +277,9 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
             {t('addContact')}
           </Button>
         ) : null}
-      </section>
+      </SettingsSection>
 
-      <section className="card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl">{t('privacy')}</h2>
+      <SettingsSection id="settings-privacy" title={t('privacy')}>
         <Field label={t('retention')} hint={t('retentionHint')}>
           <TextInput
             type="number"
@@ -298,10 +301,10 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
           checked={settings.memberPods}
           onChange={(memberPods) => setSettings((s) => ({ ...s, memberPods }))}
         />
-      </section>
+      </SettingsSection>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
-      <Button onClick={save} disabled={busy} size="lg" className="w-fit">
+      <Button onClick={save} disabled={busy} size="lg" className="w-full sm:w-fit">
         <Save aria-hidden className="size-4" />
         {busy ? tc('saving') : tc('save')}
       </Button>

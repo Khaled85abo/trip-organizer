@@ -16,7 +16,8 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { TimelineActivity } from '@/lib/parse/timeline';
-import { ModuleIcon } from '@/components/activity/ModuleIcon';
+import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { RowArt } from '@/components/ui/RowCard';
 import { cleanConfig, defaultConfig, ModuleEditor } from './editors/ModuleEditors';
 import { compact, fromInstant, toInstant } from './helpers';
 import { ActivityActions } from './ActivityActions';
@@ -185,8 +186,10 @@ export function ActivityEditor({
       size="lg"
       closeLabel={tc('close')}
       title={
-        <span className="inline-flex items-center gap-2">
-          <ModuleIcon type={draft.type} config={draft.config} className="size-5 text-primary" />
+        <span className="inline-flex items-center gap-3">
+          <RowArt tone={moduleTone(draft.type, draft.config)} className="size-10">
+            <ModuleArt type={draft.type} config={draft.config} />
+          </RowArt>
           {draft.activityId
             ? t('editTitle', { module: tm(`${draft.type}.name`) })
             : t('newTitle', { module: tm(`${draft.type}.name`) })}

@@ -1,6 +1,7 @@
 {
   "realm": "trip-organizer",
   "displayName": "Trip Organizer",
+  "loginTheme": "trip-organizer",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": true,

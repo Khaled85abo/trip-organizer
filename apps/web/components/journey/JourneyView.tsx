@@ -1,7 +1,14 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { AnimatePresence, motion } from 'motion/react';
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useTransform,
+  type AnimationPlaybackControls,
+  type MotionValue,
+} from 'motion/react';
 import {
   Ban,
   BellDot,
@@ -22,6 +29,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel, useActionTitle } from '@/components/actions/ActionPanel';
@@ -43,6 +51,33 @@ import { usePortalContainer } from '@/lib/theme/usePortalContainer';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 
 const IDLE_MS = 5_000;
+/** After the last scroll event, the path settles on the nearest point. */
+const SETTLE_MS = 140;
+/** A point far from the middle is drawn at this share of its focused size. */
+const SMALL = 0.62;
+
+/** Where a point sits on the path, measured by the view; read by its motion. */
+interface Row {
+  li: HTMLLIElement;
+  spacer: HTMLDivElement;
+  bubble: HTMLSpanElement;
+  /** Middle of the row, in the scroller's content coordinates. */
+  center: MotionValue<number>;
+  height: MotionValue<number>;
+  /** How far the bubble moves sideways when in focus (signed: RTL moves right). */
+  shift: MotionValue<number>;
+  /** The bubble's full size, before it is scaled down. */
+  size: MotionValue<number>;
+}
+
+interface Track {
+  scrollTop: MotionValue<number>;
+  viewHeight: MotionValue<number>;
+  reduced: boolean;
+  register: (id: string, row: Row) => () => void;
+}
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: string }) {
   const t = useTranslations('journey');
@@ -98,10 +133,16 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   );
   const frame = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const items = useRef(new Map<string, HTMLLIElement>());
+  const list = useRef<HTMLOListElement>(null);
+  const rows = useRef(new Map<string, Row>());
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const lastInteraction = useRef(0);
-  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const glide = useRef<AnimationPlaybackControls | null>(null);
+  const touching = useRef(false);
+  const scrollTop = useMotionValue(0);
+  const viewHeight = useMotionValue(0);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
   // The path fills the screen down to its bottom edge, under the tab bar.
@@ -117,28 +158,132 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     return () => window.removeEventListener('resize', fit);
   }, []);
 
+  /** Reads where every point sits; the points' motion follows the scroll from there. */
+  const measure = useCallback(() => {
+    const box = scroller.current;
+    if (!box) return;
+    viewHeight.set(box.clientHeight);
+    scrollTop.set(box.scrollTop);
+    const origin = box.getBoundingClientRect().top - box.scrollTop;
+    for (const row of rows.current.values()) {
+      const rect = row.li.getBoundingClientRect();
+      row.center.set(rect.top - origin + rect.height / 2);
+      row.height.set(rect.height);
+      // Offsets, not rects: the depth effect scales the row, the layout does not.
+      const overlay = row.spacer.offsetParent as HTMLElement | null;
+      if (overlay)
+        row.shift.set(row.spacer.offsetLeft + row.spacer.offsetWidth / 2 - overlay.clientWidth / 2);
+      row.size.set(row.bubble.offsetHeight);
+    }
+  }, [scrollTop, viewHeight]);
+
+  const register = useCallback((id: string, row: Row) => {
+    rows.current.set(id, row);
+    return () => {
+      if (rows.current.get(id) === row) rows.current.delete(id);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure, points]);
+
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(box);
+    if (list.current) observer.observe(list.current);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  const stopGlide = useCallback(() => {
+    glide.current?.stop();
+    glide.current = null;
+  }, []);
+
+  /**
+   * Scrolls the path to a position on a soft spring, so a point glides into
+   * focus instead of snapping (the browser's smooth scroll and scroll snap
+   * are quick and cannot be tuned). Instant under reduced motion.
+   */
+  const glideTo = useCallback(
+    (top: number, smooth: boolean) => {
+      const box = scroller.current;
+      if (!box) return;
+      stopGlide();
+      const target = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, top));
+      const distance = Math.abs(target - box.scrollTop);
+      if (distance < 1) return;
+      if (!smooth || reduced) {
+        box.scrollTop = target;
+        scrollTop.set(box.scrollTop);
+        return;
+      }
+      const controls = animate(box.scrollTop, target, {
+        type: 'spring',
+        bounce: 0,
+        visualDuration: Math.min(0.85, 0.42 + distance / 2400),
+        onUpdate: (v) => {
+          box.scrollTop = v;
+        },
+        onComplete: () => {
+          if (glide.current === controls) glide.current = null;
+        },
+      });
+      glide.current = controls;
+    },
+    [reduced, scrollTop, stopGlide],
+  );
+
+  /** How far a point is from the middle of the view (positive: below it). */
+  const offsetFromMiddle = useCallback((id: string) => {
+    const box = scroller.current;
+    const el = rows.current.get(id)?.li;
+    if (!box || !el) return null;
+    const rect = el.getBoundingClientRect();
+    return rect.top + rect.height / 2 - (box.getBoundingClientRect().top + box.clientHeight / 2);
+  }, []);
+
   /** Centres a point in the view, inside the journey only (never the page). */
   const scrollToPoint = useCallback(
     (id: string, smooth: boolean) => {
       const box = scroller.current;
-      const el = items.current.get(id);
-      if (!box || !el) return;
-      const delta =
-        el.getBoundingClientRect().top -
-        box.getBoundingClientRect().top -
-        (box.clientHeight - el.offsetHeight) / 2;
-      box.scrollTo({
-        top: box.scrollTop + delta,
-        behavior: smooth && !reduced ? 'smooth' : 'auto',
-      });
+      const delta = offsetFromMiddle(id);
+      if (!box || delta === null) return;
+      glideTo(box.scrollTop + delta, smooth);
     },
-    [reduced],
+    [glideTo, offsetFromMiddle],
   );
+
+  /** When the member stops scrolling, the nearest point glides to the middle. */
+  const settle = useCallback(() => {
+    if (touching.current || glide.current) return;
+    let nearest: string | null = null;
+    let best = Infinity;
+    for (const id of rows.current.keys()) {
+      const d = offsetFromMiddle(id);
+      if (d !== null && Math.abs(d) < Math.abs(best)) {
+        best = d;
+        nearest = id;
+      }
+    }
+    if (nearest) scrollToPoint(nearest, true);
+  }, [offsetFromMiddle, scrollToPoint]);
 
   useLayoutEffect(() => {
     scrollToPoint(focusedId, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
   }, []);
+
+  useEffect(
+    () => () => {
+      stopGlide();
+      clearTimeout(settleTimer.current);
+      clearTimeout(focusTimer.current);
+    },
+    [stopGlide],
+  );
 
   // The point crossing the middle of the view takes focus: a 2 px band is the observer's root.
   useEffect(() => {
@@ -150,14 +295,34 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
         const hit = entries.find((e) => e.isIntersecting);
         if (!hit) return;
         const id = (hit.target as HTMLElement).dataset.id!;
-        clearTimeout(settle.current);
-        settle.current = setTimeout(() => setFocusedId(id), reduced ? 0 : 90);
+        clearTimeout(focusTimer.current);
+        focusTimer.current = setTimeout(() => setFocusedId(id), reduced ? 0 : 60);
       },
       { root: box, rootMargin: `-${half - 1}px 0px -${half - 1}px 0px`, threshold: 0 },
     );
-    for (const el of items.current.values()) observer.observe(el);
+    for (const row of rows.current.values()) observer.observe(row.li);
     return () => observer.disconnect();
   }, [points, reduced]);
+
+  const interact = useCallback(() => {
+    lastInteraction.current = Date.now();
+  }, []);
+
+  const onScroll = () => {
+    const box = scroller.current;
+    if (!box) return;
+    scrollTop.set(box.scrollTop);
+    if (glide.current) return;
+    interact();
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(settle, SETTLE_MS);
+  };
+
+  /** The member takes over: stop any glide and wait for them to let go. */
+  const takeOver = () => {
+    interact();
+    stopGlide();
+  };
 
   // Live: when the next activity starts, advance gently, only if the member has been idle.
   const autoTarget = points[startIndex]?.activity.id;
@@ -174,10 +339,6 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     const memberId = timeline.me.memberId;
     return () => void markSeen(memberId);
   }, [markSeen, timeline.me.memberId]);
-
-  const interact = useCallback(() => {
-    lastInteraction.current = Date.now();
-  }, []);
 
   const focusPoint = (id: string) => {
     interact();
@@ -217,7 +378,9 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
 
   const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
   const firstOpen = points.find((p) => p.open.length);
-  const focused = points.find((p) => p.activity.id === focusedId);
+  const focusedIndex = points.findIndex((p) => p.activity.id === focusedId);
+  const focused = points[focusedIndex];
+  const track: Track = { scrollTop, viewHeight, reduced, register };
   const awayFromNow = autoTarget && focusedId !== autoTarget;
   const changes = timeline.changes.filter((c) => c.kind !== 'partner_status' || c.activityId);
   const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
@@ -271,14 +434,27 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
         ref={frame}
         className="relative -mx-4 h-[calc(100dvh-15rem)] [container-type:size] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
       >
-        <motion.div
-          layoutScroll
+        <div
           ref={scroller}
-          onScroll={interact}
-          onPointerDown={interact}
-          className="absolute inset-0 snap-y snap-mandatory overflow-y-auto overscroll-contain [scroll-padding-block:calc(50cqh-7.5rem)] [scrollbar-width:none]"
+          onScroll={onScroll}
+          onPointerDown={takeOver}
+          onWheel={takeOver}
+          onTouchStart={() => {
+            touching.current = true;
+            takeOver();
+          }}
+          onTouchEnd={() => {
+            touching.current = false;
+            clearTimeout(settleTimer.current);
+            settleTimer.current = setTimeout(settle, SETTLE_MS);
+          }}
+          onTouchCancel={() => {
+            touching.current = false;
+          }}
+          className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]"
         >
           <ol
+            ref={list}
             aria-label={t('label')}
             className="relative mx-auto flex max-w-2xl flex-col-reverse py-[calc(50cqh-7.5rem)]"
           >
@@ -310,16 +486,17 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                     minute: '2-digit',
                     timeZone: tz,
                   });
-              const muted = point.phase === 'past' || point.badge === 'cancelled';
-              const button = (
-                <button
-                  type="button"
-                  ref={(el) => {
+              nodes.push(
+                <JourneyPoint
+                  key={point.activity.id}
+                  point={point}
+                  focused={isFocused}
+                  track={track}
+                  buttonRef={(el) => {
                     if (el) buttons.current.set(point.activity.id, el);
                     else buttons.current.delete(point.activity.id);
                   }}
-                  aria-current={isFocused ? 'step' : undefined}
-                  aria-label={[
+                  label={[
                     title,
                     point.activity.allDay
                       ? t('allDay')
@@ -342,25 +519,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                       router.push(`/trips/${timeline.trip.id}/activity/${point.activity.id}`);
                     else focusPoint(point.activity.id);
                   }}
-                  className="group flex flex-col items-center gap-2 rounded-[2rem] outline-offset-4"
-                >
-                  <motion.span layout layoutId={`bubble-${point.activity.id}`} className="relative">
-                    <Bubble
-                      tone={moduleTone(point.activity.type, point.activity.config)}
-                      active={isFocused && !muted}
-                      muted={muted && !isFocused}
-                      className={cx(
-                        'transition-[width,height] duration-300',
-                        isFocused ? 'size-32 sm:size-40' : 'size-20 sm:size-24',
-                      )}
-                    >
-                      <ModuleArt type={point.activity.type} config={point.activity.config} />
-                    </Bubble>
-                    <PointBadge point={point} large={isFocused} />
-                  </motion.span>
-                  {isFocused ? (
-                    <PhasePill point={point} />
-                  ) : (
+                  caption={
                     <span
                       className={cx(
                         'glass flex max-w-[min(18rem,80vw)] items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm',
@@ -380,48 +539,19 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                         {title}
                       </span>
                     </span>
-                  )}
-                </button>
-              );
-              nodes.push(
-                <li
-                  key={point.activity.id}
-                  ref={(el) => {
-                    if (el) items.current.set(point.activity.id, el);
-                    else items.current.delete(point.activity.id);
-                  }}
-                  data-id={point.activity.id}
-                  data-phase={point.phase}
-                  className={cx('relative h-[15rem] snap-start', isFocused && 'z-20')}
-                >
-                  {isFocused && focused ? (
-                    <div className="absolute inset-0 flex items-center gap-3 px-3 sm:gap-5 sm:px-4">
-                      <div className="flex w-[38%] shrink-0 justify-center sm:w-[40%]">
-                        {button}
-                      </div>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.div
-                          key={point.activity.id}
-                          initial={{ opacity: 0, x: 16, scale: 0.97 }}
-                          animate={{ opacity: 1, x: 0, scale: 1 }}
-                          exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                          className="min-w-0 flex-1"
-                        >
-                          <FocusCard point={focused} timeline={timeline} />
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
-                  ) : (
-                    <div className="journey-depth absolute inset-0 grid place-items-center">
-                      {button}
-                    </div>
-                  )}
-                </li>,
+                  }
+                  card={
+                    // The neighbours' cards are ready before they arrive, so nothing pops in.
+                    Math.abs(index - focusedIndex) <= 1 ? (
+                      <FocusCard point={point} timeline={timeline} />
+                    ) : null
+                  }
+                />,
               );
               return nodes;
             })}
           </ol>
-        </motion.div>
+        </div>
       </div>
 
       <Dialog
@@ -475,40 +605,190 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   }
 }
 
+/**
+ * One point on the path. Everything about how it looks in focus (moving
+ * aside, growing, its card fading in, the caption giving way to "Now" or
+ * "in 2 days") follows one number: how close the point is to the middle of
+ * the view. So the bubbles glide with the member's finger and never jump
+ * when the focus changes hands. Under reduced motion the number is simply
+ * 1 for the point in focus and 0 for the others.
+ */
+function JourneyPoint({
+  point,
+  focused,
+  track,
+  buttonRef,
+  label,
+  caption,
+  card,
+  onFocus,
+  onKeyDown,
+  onClick,
+}: {
+  point: Point;
+  focused: boolean;
+  track: Track;
+  buttonRef: (el: HTMLButtonElement | null) => void;
+  label: string;
+  caption: ReactNode;
+  card: ReactNode;
+  onFocus: () => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+  onClick: () => void;
+}) {
+  const li = useRef<HTMLLIElement>(null);
+  const spacer = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  // Far away until measured, so nothing starts out of place.
+  const center = useMotionValue(-1e6);
+  const height = useMotionValue(240);
+  const shift = useMotionValue(0);
+  const size = useMotionValue(128);
+  const focusValue = useMotionValue(focused ? 1 : 0);
+  const { register, scrollTop, viewHeight, reduced } = track;
+  const id = point.activity.id;
+
+  useEffect(() => {
+    focusValue.set(focused ? 1 : 0);
+  }, [focused, focusValue]);
+
+  useLayoutEffect(() => {
+    if (!li.current || !spacer.current || !bubble.current) return;
+    return register(id, {
+      li: li.current,
+      spacer: spacer.current,
+      bubble: bubble.current,
+      center,
+      height,
+      shift,
+      size,
+    });
+  }, [id, register, center, height, shift, size]);
+
+  const progress = useTransform(
+    [scrollTop, viewHeight, center, height, focusValue],
+    ([top, view, middle, rowHeight, inFocus]: number[]) => {
+      if (reduced || !view) return inFocus!;
+      const t = clamp01(1 - Math.abs(top! + view / 2 - middle!) / rowHeight!);
+      return t * t * (3 - 2 * t);
+    },
+  );
+  const x = useTransform([progress, shift], ([p, s]: number[]) => p! * s!);
+  const scale = useTransform(progress, (p) => SMALL + (1 - SMALL) * p);
+  const unscale = useTransform(scale, (s) => 1 / s);
+  // The caption stays tucked under the bubble as it grows and shrinks.
+  const captionY = useTransform([scale, size], ([s, z]: number[]) => (-z! * (1 - s!)) / 2);
+  const captionOpacity = useTransform(progress, [0, 0.4], [1, 0]);
+  const phaseOpacity = useTransform(progress, [0.6, 1], [0, 1]);
+  const cardOpacity = useTransform(progress, [0.55, 0.95], [0, 1]);
+  const cardScale = useTransform(progress, [0.5, 1], [0.94, 1]);
+  // The card slides in from the side away from the bubble.
+  const cardX = useTransform(
+    [progress, shift],
+    ([p, s]: number[]) => (1 - p!) * -Math.sign(s!) * 32,
+  );
+
+  // Depth: points towards the edges of the view recede, smaller and fainter.
+  const depth = useTransform(
+    [scrollTop, viewHeight, center, height],
+    ([top, view, middle, rowHeight]: number[]) => {
+      if (reduced || !view) return 0;
+      const reach = (view + rowHeight!) / 2;
+      return clamp01((Math.abs(top! + view / 2 - middle!) - 0.3 * reach) / (0.7 * reach));
+    },
+  );
+  const depthOpacity = useTransform(depth, (d) => 1 - 0.4 * d);
+  const depthScale = useTransform(depth, (d) => 1 - 0.12 * d);
+
+  const muted = point.phase === 'past' || point.badge === 'cancelled';
+  return (
+    <li
+      ref={li}
+      data-id={id}
+      data-phase={point.phase}
+      className={cx('relative h-[15rem]', focused && 'z-20')}
+    >
+      <motion.div
+        style={{ opacity: depthOpacity, scale: depthScale }}
+        className="absolute inset-0"
+      >
+        <div className="absolute inset-0 grid place-items-center">
+          <motion.button
+            type="button"
+            ref={buttonRef}
+            style={{ x }}
+            aria-current={focused ? 'step' : undefined}
+            aria-label={label}
+            onFocus={onFocus}
+            onKeyDown={onKeyDown}
+            onClick={onClick}
+            className="group flex flex-col items-center gap-2 rounded-[2rem] outline-offset-4"
+          >
+            <motion.span ref={bubble} style={{ scale }} className="relative">
+              <Bubble
+                tone={moduleTone(point.activity.type, point.activity.config)}
+                active={focused && !muted}
+                muted={muted && !focused}
+                className="size-32 sm:size-40"
+              >
+                <ModuleArt type={point.activity.type} config={point.activity.config} />
+              </Bubble>
+              <motion.span style={{ scale: unscale }} className="absolute end-1 top-1 flex">
+                <PointBadge point={point} />
+              </motion.span>
+            </motion.span>
+            <motion.span style={{ y: captionY }} className="grid place-items-center">
+              <motion.span
+                style={{ opacity: captionOpacity }}
+                className="col-start-1 row-start-1 flex justify-center"
+              >
+                {caption}
+              </motion.span>
+              <motion.span
+                style={{ opacity: phaseOpacity }}
+                className="col-start-1 row-start-1 flex justify-center"
+              >
+                <PhasePill point={point} />
+              </motion.span>
+            </motion.span>
+          </motion.button>
+        </div>
+        <div className="pointer-events-none absolute inset-0 flex items-center gap-3 px-3 sm:gap-5 sm:px-4">
+          <div ref={spacer} className="w-[38%] shrink-0 sm:w-[40%]" />
+          {card ? (
+            <motion.div
+              style={{ opacity: cardOpacity, x: cardX, scale: cardScale }}
+              inert={!focused}
+              aria-hidden={!focused || undefined}
+              className={cx('min-w-0 flex-1', focused && 'pointer-events-auto')}
+            >
+              {card}
+            </motion.div>
+          ) : null}
+        </div>
+      </motion.div>
+    </li>
+  );
+}
+
 /** A small marker on a bubble: something to do, done, closing soon, or cancelled. */
-function PointBadge({ point, large }: { point: Point; large?: boolean }) {
+function PointBadge({ point }: { point: Point }) {
   const t = useTranslations('journey');
-  const position = large ? 'end-1 top-1' : 'end-0 top-0';
   if (point.badge === 'cancelled')
     return (
-      <span
-        className={cx(
-          'absolute grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card',
-          position,
-        )}
-      >
+      <span className="grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card">
         <Ban aria-hidden className="size-4" />
       </span>
     );
   if (point.badge === 'done')
     return (
-      <span
-        className={cx(
-          'absolute grid size-7 place-items-center rounded-pill bg-success text-on-success shadow-card',
-          position,
-        )}
-      >
+      <span className="grid size-7 place-items-center rounded-pill bg-success text-on-success shadow-card">
         <Check aria-hidden className="size-4" strokeWidth={3} />
       </span>
     );
   if (point.badge === 'deadline')
     return (
-      <span
-        className={cx(
-          'absolute grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card',
-          position,
-        )}
-      >
+      <span className="grid size-7 place-items-center rounded-pill bg-danger text-on-danger shadow-card">
         <Clock aria-hidden className="size-4" />
       </span>
     );
@@ -516,7 +796,7 @@ function PointBadge({ point, large }: { point: Point; large?: boolean }) {
     return (
       <span
         aria-hidden
-        className={cx('absolute flex size-5', position)}
+        className="relative flex size-5"
         title={t('state.action', { count: point.open.length })}
       >
         <span className="bg-cta absolute inline-flex size-full animate-ping rounded-pill opacity-60" />
@@ -616,6 +896,7 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
               point={point}
               profile={timeline.profile}
               timeZone={timeline.trip.timeZone}
+              onDone={() => setSheetOpen(false)}
             />
           </Dialog>
         ) : null}

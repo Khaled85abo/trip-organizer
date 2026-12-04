@@ -91,7 +91,8 @@ function block(selector: string, decl: Record<string, string>, indent = ''): str
   return `${indent}${selector} {\n${body}\n${indent}}`;
 }
 
-function themeRules(theme: ThemeDefinition): string {
+/** One theme's rules (light, dark, auto, Arabic), e.g. for the Keycloak login theme. */
+export function themeRules(theme: ThemeDefinition): string {
   const sel = `[data-theme='${theme.id}']`;
   const other: Mode = theme.defaultMode === 'light' ? 'dark' : 'light';
   return [

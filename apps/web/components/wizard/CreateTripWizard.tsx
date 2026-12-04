@@ -1,6 +1,16 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Check, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  FileText,
+  MapPin,
+  Palette,
+  Upload,
+  Users,
+} from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import {
@@ -9,9 +19,12 @@ import {
   type ModePreference,
   type TripThemeId,
 } from '@trip-organizer/shared';
+import { FactTable } from '@/components/activity/ActivityFacts';
+import type { ArtKind } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
+import { PageHero } from '@/components/ui/PageHero';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useRouter } from '@/i18n/navigation';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
@@ -19,6 +32,12 @@ import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { suggestTheme, ThemePicker } from './ThemePicker';
 
 const steps = ['basics', 'theme', 'people', 'review'] as const;
+const stepArt: Record<(typeof steps)[number], ArtKind> = {
+  basics: 'calendar',
+  theme: 'sparkles',
+  people: 'people',
+  review: 'check',
+};
 type Step = (typeof steps)[number];
 
 function browserTimeZone() {
@@ -145,10 +164,23 @@ export function CreateTripWizard() {
           </li>
         ))}
       </ol>
-      <h2 className="font-display text-2xl">{t(`steps.${step}`)}</h2>
+      <PageHero
+        art={stepArt[step]}
+        eyebrow={t('stepOf', { n: index + 1, total: steps.length })}
+        title={t(`steps.${step}`)}
+        tagline={
+          step === 'basics'
+            ? t('basicsBody')
+            : step === 'theme'
+              ? t('theme.body')
+              : step === 'people'
+                ? t('people.body')
+                : t('reviewBody')
+        }
+      />
 
       {step === 'basics' ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="card grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
           <Field label={t('fields.title')} error={errors.title ?? null} className="sm:col-span-2">
             <TextInput
               value={title}
@@ -206,8 +238,7 @@ export function CreateTripWizard() {
       ) : null}
 
       {step === 'theme' ? (
-        <div className="flex flex-col gap-4">
-          <p className="text-text-muted">{t('theme.body')}</p>
+        <div className="card flex flex-col gap-4 p-4 sm:p-5">
           <SegmentedControl
             label={te('appearance.mode.label')}
             value={mode}
@@ -223,8 +254,7 @@ export function CreateTripWizard() {
       ) : null}
 
       {step === 'people' ? (
-        <div className="flex flex-col gap-4">
-          <p className="text-text-muted">{t('people.body')}</p>
+        <div className="card flex flex-col gap-4 p-4 sm:p-5">
           <Field label={t('people.emails')} hint={t('people.emailsHint')}>
             <TextArea
               value={emailText}
@@ -233,7 +263,7 @@ export function CreateTripWizard() {
               placeholder="maria@example.se, ahmed@example.se"
             />
           </Field>
-          <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-control bg-primary-soft px-4 text-sm font-medium text-on-primary-soft">
+          <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-pill bg-surface-raised/80 px-5 text-sm font-semibold text-primary ring-1 ring-inset ring-border-strong/45 transition-colors focus-within:outline focus-within:outline-3 focus-within:outline-focus hover:bg-surface-raised">
             <Upload aria-hidden className="size-4" />
             {t('people.csv')}
             <input
@@ -243,7 +273,7 @@ export function CreateTripWizard() {
               className="sr-only"
             />
           </label>
-          <p aria-live="polite" className="text-sm">
+          <p aria-live="polite" className="text-sm font-semibold text-text">
             {t('people.count', { count: emails.valid.length })}
             {emails.invalid.length
               ? ` · ${t('people.invalid', { list: emails.invalid.slice(0, 5).join(', ') })}`
@@ -253,44 +283,65 @@ export function CreateTripWizard() {
       ) : null}
 
       {step === 'review' ? (
-        <dl className="card grid gap-3 p-5 sm:grid-cols-[auto_1fr]">
-          <dt className="font-medium">{t('fields.title')}</dt>
-          <dd>
-            {emoji ? `${emoji} ` : ''}
-            {title}
-          </dd>
-          <dt className="font-medium">{t('review.dates')}</dt>
-          <dd>
-            {startDate && endDate
-              ? format.dateTimeRange(
-                  new Date(`${startDate}T12:00:00Z`),
-                  new Date(`${endDate}T12:00:00Z`),
+        <FactTable
+          facts={[
+            {
+              key: 'title',
+              Icon: FileText,
+              hue: 'blue',
+              label: t('fields.title'),
+              value: `${emoji ? `${emoji} ` : ''}${title}`,
+            },
+            {
+              key: 'dates',
+              Icon: CalendarDays,
+              hue: 'teal',
+              label: t('review.dates'),
+              value: `${
+                startDate && endDate
+                  ? format.dateTimeRange(
+                      new Date(`${startDate}T12:00:00Z`),
+                      new Date(`${endDate}T12:00:00Z`),
+                      { dateStyle: 'long', timeZone: 'UTC' },
+                    )
+                  : '—'
+              } · ${timeZone.replaceAll('_', ' ')}`,
+            },
+            ...(destination
+              ? [
                   {
-                    dateStyle: 'long',
-                    timeZone: 'UTC',
+                    key: 'destination',
+                    Icon: MapPin,
+                    hue: 'violet' as const,
+                    label: t('fields.destination'),
+                    value: destination,
                   },
-                )
-              : '—'}{' '}
-            · {timeZone.replaceAll('_', ' ')}
-          </dd>
-          {destination ? (
-            <>
-              <dt className="font-medium">{t('fields.destination')}</dt>
-              <dd>{destination}</dd>
-            </>
-          ) : null}
-          <dt className="font-medium">{t('review.theme')}</dt>
-          <dd>{te(`themes.${theme}`)}</dd>
-          <dt className="font-medium">{t('review.invites')}</dt>
-          <dd>{t('people.count', { count: emails.valid.length })}</dd>
-        </dl>
+                ]
+              : []),
+            {
+              key: 'theme',
+              Icon: Palette,
+              hue: 'orange',
+              label: t('review.theme'),
+              value: te(`themes.${theme}`),
+            },
+            {
+              key: 'invites',
+              Icon: Users,
+              hue: 'pink',
+              label: t('review.invites'),
+              value: t('people.count', { count: emails.valid.length }),
+            },
+          ]}
+        />
       ) : null}
 
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
 
       <div className="flex justify-between gap-3">
         <Button
-          variant="ghost"
+          variant="secondary"
+          size="lg"
           onClick={() => setStep(steps[Math.max(index - 1, 0)]!)}
           disabled={index === 0 || busy}
         >
@@ -303,7 +354,7 @@ export function CreateTripWizard() {
             {busy ? t('creating') : t('create')}
           </Button>
         ) : (
-          <Button onClick={next}>
+          <Button size="lg" onClick={next}>
             {step === 'people' && !emails.valid.length ? t('people.skip') : tc('next')}
             <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
           </Button>

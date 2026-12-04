@@ -24,7 +24,16 @@ export type ArtKind =
   | 'sparkles'
   | 'camera'
   | 'folder'
-  | 'people';
+  | 'people'
+  | 'calendar'
+  | 'chart'
+  | 'store'
+  | 'gear'
+  | 'cloche'
+  | 'check'
+  | 'salad'
+  | 'plate'
+  | 'dessert';
 
 /** The bubble colour behind each illustration. */
 export type BubbleTone = 'sunset' | 'sky' | 'lavender' | 'mint' | 'rose' | 'sand' | 'violet';
@@ -75,7 +84,21 @@ const tones: Record<ArtKind, BubbleTone> = {
   camera: 'rose',
   folder: 'sky',
   people: 'sunset',
+  calendar: 'sky',
+  chart: 'mint',
+  store: 'sand',
+  gear: 'lavender',
+  cloche: 'sky',
+  check: 'mint',
+  salad: 'mint',
+  plate: 'sunset',
+  dessert: 'rose',
 };
+
+/** The bubble colour for any illustration. */
+export function artTone(kind: ArtKind): BubbleTone {
+  return tones[kind];
+}
 
 export function moduleTone(type: ModuleType, config?: Record<string, unknown>): BubbleTone {
   return tones[moduleArtKind(type, config)];
@@ -1000,6 +1023,482 @@ function People() {
   );
 }
 
+/* Organizer tools and moments: planning, answers, partners, settings, the menu, done. */
+
+function Calendar() {
+  const { ids, url } = useGradientIds(['page', 'band', 'ring', 'day'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.page}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#E3E9F6'],
+          ]}
+        />
+        <Linear
+          id={ids.band}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#7FB2FF'],
+            [1, '#2F5FE0'],
+          ]}
+        />
+        <Linear
+          id={ids.ring}
+          stops={[
+            [0, '#9AA6C8'],
+            [1, '#5E6A91'],
+          ]}
+        />
+        <Linear
+          id={ids.day}
+          stops={[
+            [0, '#FFC36B'],
+            [1, '#FF861C'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={104} rx={40} />
+      <rect x={20} y={24} width={80} height={76} rx={14} fill={url.page} />
+      <path d="M20 38 Q20 24 34 24 H86 Q100 24 100 38 V46 H20Z" fill={url.band} />
+      <rect x={38} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
+      <rect x={75} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
+      {[0, 1, 2].map((row) =>
+        [0, 1, 2, 3].map((col) =>
+          row === 1 && col === 2 ? null : (
+            <rect
+              key={`${row}-${col}`}
+              x={30 + col * 16}
+              y={54 + row * 14}
+              width={10}
+              height={8}
+              rx={3}
+              fill="#C9D3EA"
+            />
+          ),
+        ),
+      )}
+      <circle cx={67} cy={72} r={11} fill={url.day} />
+      <path
+        d="M61.5 72 L65.5 76 L73 68.5"
+        stroke="#FFFFFF"
+        strokeWidth={3.2}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Gloss d="M24 40 Q24 28 36 28 H70 Q40 30 28 44Z" opacity={0.4} />
+    </>
+  );
+}
+
+function Chart() {
+  const { ids, url } = useGradientIds(['board', 'a', 'b', 'c'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.board}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#E1E7F5'],
+          ]}
+        />
+        <Linear
+          id={ids.a}
+          stops={[
+            [0, '#8FC0FF'],
+            [1, '#3A6FE6'],
+          ]}
+        />
+        <Linear
+          id={ids.b}
+          stops={[
+            [0, '#8BE6C2'],
+            [1, '#1FAF8A'],
+          ]}
+        />
+        <Linear
+          id={ids.c}
+          stops={[
+            [0, '#FFC36B'],
+            [1, '#FF861C'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={104} rx={42} />
+      <rect x={16} y={22} width={88} height={78} rx={16} fill={url.board} />
+      <path d="M28 88 H92" stroke="#C9D3EA" strokeWidth={3} strokeLinecap="round" />
+      <rect x={32} y={60} width={14} height={26} rx={5} fill={url.a} />
+      <rect x={53} y={46} width={14} height={40} rx={5} fill={url.b} />
+      <rect x={74} y={34} width={14} height={52} rx={5} fill={url.c} />
+      <Gloss d="M34 62 Q34 60 38 60 H40 Q36 66 35 80Z" opacity={0.5} />
+      <Gloss d="M55 48 Q55 46 59 46 H61 Q57 54 56 72Z" opacity={0.5} />
+      <Gloss d="M76 36 Q76 34 80 34 H82 Q78 44 77 66Z" opacity={0.5} />
+      <Gloss d="M20 36 Q20 26 30 26 H64 Q36 28 24 42Z" opacity={0.45} />
+    </>
+  );
+}
+
+function Store() {
+  const { ids, url } = useGradientIds(['wall', 'awning', 'door', 'glass'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.wall}
+          stops={[
+            [0, '#FFF4E4'],
+            [1, '#F3D9B8'],
+          ]}
+        />
+        <Linear
+          id={ids.awning}
+          stops={[
+            [0, '#FFB06A'],
+            [1, '#F2742B'],
+          ]}
+        />
+        <Linear
+          id={ids.door}
+          stops={[
+            [0, '#7FA6F5'],
+            [1, '#3A62C9'],
+          ]}
+        />
+        <Linear
+          id={ids.glass}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#E6F3FF'],
+            [1, '#A9CBF2'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={104} rx={44} />
+      <rect x={22} y={44} width={76} height={58} rx={6} fill={url.wall} />
+      <path d="M16 30 Q16 24 22 24 H98 Q104 24 104 30 V46 H16Z" fill={url.awning} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path key={i} d={`M${24 + i * 16} 24 h8 v22 h-8z`} fill="#FFFFFF" opacity={0.85} />
+      ))}
+      <path
+        d="M16 46 Q24 54 32 46 Q40 54 48 46 Q56 54 64 46 Q72 54 80 46 Q88 54 96 46 Q100 50 104 46"
+        fill={url.awning}
+      />
+      <rect x={30} y={60} width={28} height={22} rx={5} fill={url.glass} />
+      <rect x={66} y={60} width={22} height={42} rx={5} fill={url.door} />
+      <circle cx={82} cy={82} r={2} fill="#FFFFFF" />
+      <path d="M36 66 L44 66" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
+      <Gloss d="M20 30 Q20 27 24 27 H60 Q36 30 22 40Z" opacity={0.35} />
+    </>
+  );
+}
+
+function Gear() {
+  const { ids, url } = useGradientIds(['cog', 'hub'] as const);
+  const teeth = Array.from({ length: 8 }, (_, i) => (i * 360) / 8);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.cog}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#B9B4FF'],
+            [0.55, '#7C74F0'],
+            [1, '#5A4FD6'],
+          ]}
+        />
+        <Radial
+          id={ids.hub}
+          cx={0.4}
+          cy={0.35}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#DCE2F5'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={106} rx={34} />
+      <g transform="translate(60 58)">
+        {teeth.map((deg) => (
+          <rect
+            key={deg}
+            x={-9}
+            y={-44}
+            width={18}
+            height={20}
+            rx={5}
+            fill={url.cog}
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        <circle r={32} fill={url.cog} />
+        <circle r={13} fill={url.hub} />
+      </g>
+      <Gloss d="M36 46 Q42 30 60 28 Q46 36 40 54Z" opacity={0.45} />
+    </>
+  );
+}
+
+function Cloche() {
+  const { ids, url } = useGradientIds(['dome', 'plate'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.dome}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#8CC2FF'],
+            [0.6, '#3B7BEA'],
+            [1, '#2852C2'],
+          ]}
+        />
+        <Linear
+          id={ids.plate}
+          stops={[
+            [0, '#6FA4F8'],
+            [1, '#2A55C4'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={100} rx={44} />
+      <circle cx={60} cy={30} r={6} fill={url.dome} />
+      <path d="M20 84 Q20 38 60 36 Q100 38 100 84Z" fill={url.dome} />
+      <rect x={12} y={84} width={96} height={9} rx={4.5} fill={url.plate} />
+      <Gloss d="M30 76 Q30 50 54 44 Q38 54 36 78Z" opacity={0.45} />
+    </>
+  );
+}
+
+function Check() {
+  const { ids, url } = useGradientIds(['disc'] as const);
+  return (
+    <>
+      <defs>
+        <Radial
+          id={ids.disc}
+          cx={0.42}
+          cy={0.34}
+          r={0.62}
+          stops={[
+            [0, '#8BEBC4'],
+            [0.6, '#34C48E'],
+            [1, '#16996C'],
+          ]}
+        />
+      </defs>
+      <circle cx={60} cy={60} r={42} fill={url.disc} />
+      <path
+        d="M41 61 L54 74 L80 47"
+        stroke="#FFFFFF"
+        strokeWidth={10}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Gloss d="M30 48 Q36 26 60 22 Q40 32 34 56Z" opacity={0.4} />
+    </>
+  );
+}
+
+function Salad() {
+  const { ids, url } = useGradientIds(['bowl', 'rim', 'leaf', 'leafDark'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.bowl}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D6DEEA'],
+          ]}
+        />
+        <Linear
+          id={ids.rim}
+          stops={[
+            [0, '#F2F5FA'],
+            [1, '#C9D3E2'],
+          ]}
+        />
+        <Linear
+          id={ids.leaf}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#A6E36E'],
+            [1, '#4DAE3C'],
+          ]}
+        />
+        <Linear
+          id={ids.leafDark}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#6CC75A'],
+            [1, '#2E8A3A'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={102} rx={42} />
+      <path d="M26 56 Q34 30 50 40 Q56 26 70 34 Q86 28 92 52Z" fill={url.leafDark} />
+      <path d="M30 58 Q36 40 52 46 Q60 34 74 42 Q88 40 90 58Z" fill={url.leaf} />
+      <circle cx={46} cy={50} r={7} fill="#FF5A4E" />
+      <circle cx={44} cy={48} r={2} fill="#FFFFFF" opacity={0.6} />
+      <circle cx={74} cy={48} r={6} fill="#FF7A45" />
+      <ellipse cx={61} cy={50} rx={7} ry={5} fill="#FFFFFF" />
+      <ellipse cx={61} cy={50} rx={3.4} ry={2.6} fill="#FFC93C" />
+      <path d="M18 56 H102 Q100 86 72 94 H48 Q20 86 18 56Z" fill={url.bowl} />
+      <rect x={16} y={52} width={88} height={8} rx={4} fill={url.rim} />
+      <Gloss d="M26 64 Q30 80 46 88 Q30 84 24 66Z" opacity={0.6} />
+    </>
+  );
+}
+
+function Plate() {
+  const { ids, url } = useGradientIds(['plate', 'well', 'food', 'herb'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.plate}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D9E0EA'],
+          ]}
+        />
+        <Linear
+          id={ids.well}
+          stops={[
+            [0, '#E9EDF3'],
+            [1, '#FAFBFD'],
+          ]}
+        />
+        <Linear
+          id={ids.food}
+          x1={0.2}
+          y1={0}
+          x2={0.8}
+          y2={1}
+          stops={[
+            [0, '#FFD27A'],
+            [0.6, '#F0A23B'],
+            [1, '#D9822B'],
+          ]}
+        />
+        <Linear
+          id={ids.herb}
+          stops={[
+            [0, '#8BD86A'],
+            [1, '#3E9E46'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={96} rx={46} ry={7} />
+      <ellipse cx={60} cy={72} rx={48} ry={20} fill={url.plate} />
+      <ellipse cx={60} cy={70} rx={36} ry={13} fill={url.well} />
+      <path d="M36 70 Q38 46 60 44 Q82 46 84 70 Q60 78 36 70Z" fill={url.food} />
+      <path
+        d="M44 60 Q52 54 60 58 Q68 54 76 60"
+        stroke="#FFFFFF"
+        strokeOpacity={0.55}
+        strokeWidth={3}
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path d="M56 46 Q54 36 62 34 Q62 42 58 46Z" fill={url.herb} />
+      <path d="M60 45 Q66 36 72 40 Q66 44 61 46Z" fill={url.herb} />
+      <circle cx={42} cy={74} r={4} fill="#FF6B5A" />
+      <circle cx={80} cy={73} r={3.4} fill="#7CC768" />
+      <Gloss d="M18 70 Q22 60 40 56 Q26 64 24 74Z" opacity={0.6} />
+    </>
+  );
+}
+
+function Dessert() {
+  const { ids, url } = useGradientIds(['plate', 'sponge', 'cream', 'berry'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.plate}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#D9E0EA'],
+          ]}
+        />
+        <Linear
+          id={ids.sponge}
+          x1={0}
+          y1={0}
+          x2={1}
+          y2={1}
+          stops={[
+            [0, '#FFE2A8'],
+            [1, '#E9B566'],
+          ]}
+        />
+        <Linear
+          id={ids.cream}
+          stops={[
+            [0, '#FFFFFF'],
+            [1, '#FBE6EE'],
+          ]}
+        />
+        <Radial
+          id={ids.berry}
+          cx={0.35}
+          cy={0.3}
+          stops={[
+            [0, '#FF8FA3'],
+            [1, '#D6264A'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={98} rx={44} ry={6} />
+      <ellipse cx={60} cy={84} rx={46} ry={13} fill={url.plate} />
+      <path d="M30 80 L34 50 L88 40 L90 74Z" fill={url.sponge} />
+      <path d="M31 68 L89 58 L89.6 64 L30.4 74Z" fill="#E5507A" opacity={0.75} />
+      <path d="M33 52 Q36 42 50 42 L86 36 Q92 36 89 42 L88 42 L34 52Z" fill={url.cream} />
+      <path
+        d="M36 50 Q40 44 46 48 Q52 42 58 46 Q64 40 70 44 Q76 38 82 42 Q86 38 88 41"
+        stroke={url.cream}
+        strokeWidth={5}
+        fill="none"
+        strokeLinecap="round"
+      />
+      <circle cx={70} cy={34} r={7} fill={url.berry} />
+      <path
+        d="M70 27 Q72 21 77 21"
+        stroke="#3E9E46"
+        strokeWidth={2.4}
+        fill="none"
+        strokeLinecap="round"
+      />
+      <Gloss d="M36 56 Q36 52 40 52 L44 52 Q38 60 38 72Z" opacity={0.45} />
+    </>
+  );
+}
+
 const artComponents: Record<ArtKind, () => React.JSX.Element> = {
   meal: Meal,
   bus: Bus,
@@ -1016,4 +1515,13 @@ const artComponents: Record<ArtKind, () => React.JSX.Element> = {
   camera: Camera,
   folder: Folder,
   people: People,
+  calendar: Calendar,
+  chart: Chart,
+  store: Store,
+  gear: Gear,
+  cloche: Cloche,
+  check: Check,
+  salad: Salad,
+  plate: Plate,
+  dessert: Dessert,
 };

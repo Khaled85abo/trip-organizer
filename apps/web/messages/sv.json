@@ -258,7 +258,10 @@
       "dates": "Datum",
       "theme": "Tema",
       "invites": "Inbjudningar"
-    }
+    },
+    "stepOf": "Steg {n} av {total}",
+    "basicsBody": "Ett namn och datumen. Du kan ändra allt senare.",
+    "reviewBody": "Kontrollera uppgifterna och skapa sedan resan."
   },
   "settings": {
     "details": "Uppgifter",
@@ -290,7 +293,9 @@
       "remove": "Ta bort bilden",
       "useAccent": "Använd en färg från bilden",
       "useAccentHint": "Resans markeringsfärg följer bilden, justerad så att texten är lätt att läsa i ljust och mörkt läge."
-    }
+    },
+    "heroTitle": "Inställningar för resan",
+    "heroTagline": "Detaljerna, utseendet och det som håller alla trygga."
   },
   "modules": {
     "gathering": {
@@ -365,7 +370,7 @@
     "addToDay": "Lägg till den här dagen",
     "day": "Dag {n}",
     "outside": "Före eller efter resan",
-    "emptyDay": "Inget planerat än.",
+    "emptyDay": "Inget planerat än: lägg till den första aktiviteten",
     "allDay": "Hela dagen",
     "cancelled": "Inställd",
     "duplicate": "Duplicera",
@@ -566,7 +571,11 @@
       "errors": {
         "title": "Skriv frågan eller påståendet."
       }
-    }
+    },
+    "heroTitle": "Planera resan",
+    "heroTagline": "Bygg den dag för dag. Deltagarna ser varje ändring direkt.",
+    "moreFor": "Mer för {title}",
+    "copyToDay": "Kopiera till dag {n}"
   },
   "invite": {
     "label": "En inbjudan",
@@ -693,7 +702,10 @@
     "resend": "Skicka igen",
     "revoke": "Dra tillbaka",
     "rosterTitle": "{count, plural, one {# person på resan} other {# personer på resan}}",
-    "notComing": "Kommer inte"
+    "notComing": "Kommer inte",
+    "heroTitle": "Deltagare",
+    "heroTagline": "Bjud in gruppen och se vilka som har gått med.",
+    "moreFor": "Mer för {email}"
   },
   "journey": {
     "label": "Resan, från första till sista punkten",
@@ -836,7 +848,21 @@
     "saving": "Sparar…",
     "safety": "Köket ser dina behov. Vid svåra allergier, bekräfta alltid också med personalen på plats.",
     "allergenConflict": "Innehåller {allergen}. Du har angett: {severity}.",
-    "dietConflict": "Inte märkt som lämplig för din kost ({diet})."
+    "dietConflict": "Inte märkt som lämplig för din kost ({diet}).",
+    "contains": "Innehåller {list}",
+    "closed": "Valen är stängda. Fråga en arrangör om något har ändrats.",
+    "changeUntil": "Du kan ändra ditt val fram till {when}.",
+    "changeAnytime": "Du kan ändra ditt val när som helst före måltiden.",
+    "restaurant": "Restaurang",
+    "time": "Tid",
+    "backToTrip": "Tillbaka till min resa",
+    "filterAll": "Alla",
+    "filterSuits": "Passar mig",
+    "filterLabel": "Visa rätter",
+    "noMatch": "Inga rätter i den här delen matchar. Välj Alla för att se alla rätter.",
+    "confirm": "Bekräfta valet",
+    "savedTitle": "Ditt val är sparat!",
+    "enjoy": "{kind, select, breakfast {Smaklig frukost!} lunch {Smaklig lunch!} dinner {Smaklig middag!} fika {Trevlig fika!} other {Smaklig måltid!}}"
   },
   "pods": {
     "title": "Poddar",
@@ -908,7 +934,11 @@
     "declined": "Delar inte",
     "noConsent": "Har inte svarat",
     "pen": "Adrenalinpenna",
-    "emergencyContact": "Nödkontakt: {name}, {phone}"
+    "emergencyContact": "Nödkontakt: {name}, {phone}",
+    "heroTitle": "Svar och behov",
+    "heroTagline": "Vem som har svarat, vem som behöver en påminnelse och vad köket behöver veta.",
+    "statsLabel": "I korthet",
+    "actionsHint": "Påminn dem som inte har svarat än med ett tryck."
   },
   "report": {
     "back": "Tillbaka till översikten",
@@ -1007,10 +1037,15 @@
     "lastViewed": "Senast öppnad {when} ({count, plural, one {# visning} other {# visningar}})",
     "notViewed": "Inte öppnad än",
     "expires": "gäller till {date}",
-    "regenerate": "Ny länk",
+    "regenerate": "Byt ut länken",
     "newPinPrompt": "Länken visar namn. Välj en ny PIN-kod (4–8 siffror):",
     "revoke": "Stäng av",
-    "confirmRevoke": "Stäng av länken? Partnern kommer inte längre att kunna öppna den."
+    "confirmRevoke": "Stäng av länken? Partnern kommer inte längre att kunna öppna den.",
+    "heroTitle": "Partner",
+    "heroTagline": "Restaurangen, chauffören och spat ser precis det de behöver.",
+    "emptyBody": "Lägg till restaurangen eller bussbolaget och skicka dem en länk.",
+    "moreFor": "Mer för {name}",
+    "linkMenu": "Mer för den här länken"
   },
   "partnerView": {
     "for": "För {partner}",

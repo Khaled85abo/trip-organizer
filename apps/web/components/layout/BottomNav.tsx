@@ -2,30 +2,23 @@
 
 import {
   CalendarRange,
-  ChartPie,
   ChevronRight,
-  Camera,
-  FolderOpen,
-  Handshake,
   House,
   ListChecks,
   LogOut,
   Luggage,
-  Rows3,
   Settings,
-  SlidersHorizontal,
-  Siren,
   SquarePen,
   UserRound,
-  Users,
-  UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
+import type { ArtKind } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { RowArt } from '@/components/ui/RowCard';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useTimeline } from '@/lib/parse/timeline';
@@ -187,36 +180,16 @@ export function BottomNav({
         <div className="flex flex-col gap-6">
           {nav.kind === 'trip' && nav.organizer ? (
             <SheetSection title={t('nav.organize')}>
-              <SheetLink
-                href={`${base}/people`}
-                Icon={Users}
-                tone="bg-[#E4ECFF] text-[#2F4BD0]"
-                onNavigate={() => setOpen(false)}
-              >
+              <SheetLink href={`${base}/people`} art="people" onNavigate={() => setOpen(false)}>
                 {t('tripNav.people')}
               </SheetLink>
-              <SheetLink
-                href={`${base}/dashboard`}
-                Icon={ChartPie}
-                tone="bg-[#E3F7EE] text-[#0E7A5A]"
-                onNavigate={() => setOpen(false)}
-              >
+              <SheetLink href={`${base}/dashboard`} art="chart" onNavigate={() => setOpen(false)}>
                 {t('tripNav.dashboard')}
               </SheetLink>
-              <SheetLink
-                href={`${base}/partners`}
-                Icon={Handshake}
-                tone="bg-[#FFF0DC] text-[#9A4A00]"
-                onNavigate={() => setOpen(false)}
-              >
+              <SheetLink href={`${base}/partners`} art="store" onNavigate={() => setOpen(false)}>
                 {t('tripNav.partners')}
               </SheetLink>
-              <SheetLink
-                href={`${base}/settings`}
-                Icon={SlidersHorizontal}
-                tone="bg-[#F1E9FF] text-[#6B3FC4]"
-                onNavigate={() => setOpen(false)}
-              >
+              <SheetLink href={`${base}/settings`} art="gear" onNavigate={() => setOpen(false)}>
                 {t('nav.tripSettings')}
               </SheetLink>
             </SheetSection>
@@ -226,35 +199,20 @@ export function BottomNav({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {(
                   [
-                    ['list', Rows3, 'bg-[#E4F1FF] text-[#1764C0]', t('tripNav.list')],
-                    ['photos', Camera, 'bg-[#FFE4EE] text-[#B4235A]', t('tripNav.photos')],
-                    [
-                      'documents',
-                      FolderOpen,
-                      'bg-[#E4EEFF] text-[#1F5FD6]',
-                      t('tripNav.documents'),
-                    ],
-                    [
-                      'directory',
-                      UsersRound,
-                      'bg-[#FFF0DC] text-[#9A4A00]',
-                      t('tripNav.directory'),
-                    ],
-                    ['emergency', Siren, 'bg-[#FFE4E4] text-[#B3261E]', t('trip.emergency')],
+                    ['list', 'calendar', t('tripNav.list')],
+                    ['photos', 'camera', t('tripNav.photos')],
+                    ['documents', 'folder', t('tripNav.documents')],
+                    ['directory', 'people', t('tripNav.directory')],
+                    ['emergency', 'shield', t('trip.emergency')],
                   ] as const
-                ).map(([path, Icon, tone, label]) => (
+                ).map(([path, art, label]) => (
                   <Link
                     key={path}
                     href={`${base}/${path}`}
                     onClick={() => setOpen(false)}
-                    className="card flex min-h-24 flex-col items-start justify-between gap-2 p-3 font-semibold transition-transform active:scale-[0.98]"
+                    className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
                   >
-                    <span
-                      aria-hidden
-                      className={cx('grid size-10 place-items-center rounded-control', tone)}
-                    >
-                      <Icon className="size-5" strokeWidth={2.2} />
-                    </span>
+                    <RowArt art={art} className="size-12" />
                     {label}
                   </Link>
                 ))}
@@ -262,12 +220,7 @@ export function BottomNav({
             </SheetSection>
           ) : null}
           <SheetSection title={t('nav.you')}>
-            <SheetLink
-              href="/profile"
-              Icon={UserRound}
-              tone="bg-[#E9ECF8] text-[#3A4570]"
-              onNavigate={() => setOpen(false)}
-            >
+            <SheetLink href="/profile" Icon={UserRound} onNavigate={() => setOpen(false)}>
               {t('nav.profile')}
             </SheetLink>
           </SheetSection>
@@ -324,15 +277,16 @@ function SheetSection({ title, children }: { title: string; children: ReactNode 
 
 function SheetLink({
   href,
+  art,
   Icon,
-  tone,
   onNavigate,
   children,
 }: {
   href: string;
-  Icon: LucideIcon;
-  /** Tile colours: fixed, like the icons in design/. */
-  tone: string;
+  /** The illustration of the screen it opens (the same one as that screen's header). */
+  art?: ArtKind;
+  /** For links without their own art (the profile): an icon in a bubble. */
+  Icon?: LucideIcon;
   onNavigate: () => void;
   children: ReactNode;
 }) {
@@ -340,11 +294,17 @@ function SheetLink({
     <Link
       href={href}
       onClick={onNavigate}
-      className="card flex min-h-14 items-center gap-3 px-3 py-2 font-semibold transition-transform active:scale-[0.99]"
+      className="card flex min-h-16 items-center gap-3 px-3 py-2 font-bold transition-transform active:scale-[0.99]"
     >
-      <span aria-hidden className={cx('grid size-10 place-items-center rounded-control', tone)}>
-        <Icon className="size-5" strokeWidth={2.2} />
-      </span>
+      {art ? (
+        <RowArt art={art} className="size-11" />
+      ) : Icon ? (
+        <RowArt tone="lavender" className="size-11">
+          <span className="grid place-items-center text-primary">
+            <Icon className="size-5" strokeWidth={2.4} />
+          </span>
+        </RowArt>
+      ) : null}
       <span className="flex-1">{children}</span>
       <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
     </Link>

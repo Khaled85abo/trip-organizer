@@ -52,7 +52,10 @@ services:
       KC_HOSTNAME: http://localhost:8080
       KC_HEALTH_ENABLED: 'true'
     ports: ['8080:8080']
-    volumes: ['./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro']
+    volumes:
+      - './keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro'
+      # The login pages in the app's look (realm `loginTheme`). start-dev does not cache themes, so edits show on reload.
+      - './keycloak/themes/trip-organizer:/opt/keycloak/themes/trip-organizer:ro'
     depends_on:
       keycloak-db: { condition: service_healthy }
     healthcheck:
