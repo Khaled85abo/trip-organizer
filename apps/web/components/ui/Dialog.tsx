@@ -39,7 +39,7 @@ export function Dialog({
   closeLabel: string;
   children: ReactNode;
   footer?: ReactNode;
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'xl';
 }) {
   const container = open ? themedContainer() : null;
 
@@ -52,7 +52,7 @@ export function Dialog({
             'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-card bg-surface-raised text-text shadow-raised',
             'sm:inset-x-auto sm:bottom-auto sm:start-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-y-1/2 sm:rounded-card',
             'sm:ltr:-translate-x-1/2 sm:rtl:translate-x-1/2',
-            size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
+            size === 'xl' ? 'sm:max-w-4xl' : size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
             'data-[state=open]:animate-[sheet-in_220ms_ease-out]',
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}

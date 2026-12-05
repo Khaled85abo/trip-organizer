@@ -6,6 +6,7 @@ import {
   Footprints,
   LifeBuoy,
   LocateFixed,
+  MapPinned,
   MapPinOff,
   Navigation,
   X,
@@ -27,8 +28,15 @@ import {
   type RoutedLeg,
 } from '@trip-organizer/shared';
 import { Bubble } from '@/components/art/Bubble';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { GuideHelpList, HelpSheet, useHelpActions } from '@/components/help/Help';
+import {
+  ShareLocationSheet,
+  useAudienceText,
+  useEndShare,
+  useMyShare,
+} from '@/components/location/LocationSharing';
+import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
@@ -36,6 +44,7 @@ import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
+import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
@@ -140,6 +149,11 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const { data: timeline } = useTimeline(tripId);
   const { data: requests = [] } = useHelpRequests(tripId);
   const help = useHelpActions(tripId);
+  const tl = useTranslations('location');
+  const { data: shares = [] } = useLocationShares(tripId);
+  const myShare = useMyShare(tripId);
+  const audienceText = useAudienceText(tripId);
+  const endShare = useEndShare(tripId);
   const frame = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLUListElement>(null);
   const railTarget = useRef<number | null>(null);
@@ -148,6 +162,8 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const moves = useRef(0);
 
   const [askOpen, setAskOpen] = useState(params.get('ask') === '1');
+  const [shareOpen, setShareOpen] = useState(params.get('share') === '1');
+  const [sharersOpen, setSharersOpen] = useState(false);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [me, setMe] = useState<{ geo: GeoPoint; accuracy: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -196,14 +212,22 @@ export function MapScreen({ tripId }: { tripId: string }) {
   );
   const target = people.find((r) => r.id === helpTarget);
   const mine = openRequests.filter((r) => r.memberId === timeline?.me.memberId);
+  // Members who share where they are with this member (as a guide, as one of everyone, or by name).
+  const sharers = useMemo(
+    () => shares.filter((s) => s.memberId !== timeline?.me.memberId && isLive(s, now)),
+    [shares, timeline, now],
+  );
+  const personTarget = sharers.find((s) => s.id === params.get('person'));
 
   // Where the camera starts: a member who asked for help (from the guide's
   // notification), else the next step, else the whole day.
   const firstView: MapView = target?.location
     ? { key: `person:${target.id}`, center: target.location, zoom: 15 }
-    : selectedGeo
-      ? { key: `stop:${selected}`, center: selectedGeo, zoom: 14.5 }
-      : { key: `day:${day}`, fit: located.map((p) => geoOf(p.activity)!) };
+    : personTarget
+      ? { key: `share:${personTarget.id}`, center: personTarget.location, zoom: 15 }
+      : selectedGeo
+        ? { key: `stop:${selected}`, center: selectedGeo, zoom: 14.5 }
+        : { key: `day:${day}`, fit: located.map((p) => geoOf(p.activity)!) };
   const view = picked.view ?? firstView;
 
   /** Brings a stop into focus: the map flies there, and its card slides in. */
@@ -271,6 +295,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
       geo: r.location!,
       z: 40,
       node: <PersonBubble name={r.name} live={isSharing(r, now)} />,
+    });
+  for (const s of sharers)
+    markers.push({
+      id: `share:${s.id}`,
+      geo: s.location,
+      z: 35,
+      node: <PersonBubble name={s.name} live tone="friend" />,
     });
   if (me) markers.push({ id: 'me', geo: me.geo, z: 50, node: <MeDot label={t('you')} /> });
 
@@ -449,6 +480,54 @@ export function MapScreen({ tripId }: { tripId: string }) {
                   {th('requests', { count: openRequests.length })}
                 </button>
               ) : null}
+              {myShare ? (
+                <div
+                  role="status"
+                  className="glass pointer-events-auto flex max-w-full items-center gap-2 rounded-pill py-1.5 ps-3 pe-1.5 text-sm font-semibold text-text shadow-card"
+                >
+                  <span aria-hidden className="relative grid size-2.5 place-items-center">
+                    <span className="absolute size-2.5 animate-ping rounded-pill bg-primary/50 motion-reduce:animate-none" />
+                    <span className="size-2 rounded-pill bg-primary" />
+                  </span>
+                  <span className="min-w-0 truncate">
+                    {tl('sharingBar', {
+                      who: audienceText(myShare.audience),
+                      until: format.dateTime(new Date(myShare.sharingUntil), {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      }),
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void endShare(myShare)}
+                    className="flex shrink-0 items-center gap-1 rounded-pill bg-surface-raised px-2.5 py-1 text-xs font-bold text-primary ring-1 ring-inset ring-border"
+                  >
+                    <X aria-hidden className="size-3.5" />
+                    {tl('stop')}
+                  </button>
+                </div>
+              ) : null}
+              {sharers.length ? (
+                <button
+                  type="button"
+                  onClick={() => setSharersOpen(true)}
+                  className="glass pointer-events-auto flex items-center gap-2 rounded-pill py-1.5 ps-1.5 pe-3.5 text-sm font-bold text-text shadow-card"
+                >
+                  <span className="flex -space-x-2 rtl:space-x-reverse">
+                    {sharers.slice(0, 3).map((s) => (
+                      <span
+                        key={s.id}
+                        aria-hidden
+                        className="grid size-7 place-items-center rounded-pill bg-primary text-[0.6875rem] font-extrabold text-on-primary ring-2 ring-surface-raised"
+                      >
+                        {initialsOf(s.name)}
+                      </span>
+                    ))}
+                  </span>
+                  {tl('sharingWithYou', { count: sharers.length })}
+                </button>
+              ) : null}
               {mine.length ? (
                 <div
                   role="status"
@@ -497,15 +576,32 @@ export function MapScreen({ tripId }: { tripId: string }) {
               >
                 <LocateFixed aria-hidden className={cx('size-5', locating && 'animate-pulse')} />
               </button>
-              <button
-                type="button"
-                onClick={() => setAskOpen(true)}
-                aria-label={th('ask')}
-                title={th('ask')}
-                className="glass grid size-11 place-items-center rounded-pill text-accent shadow-card"
-              >
-                <LifeBuoy aria-hidden className="size-5" />
-              </button>
+              {/* An archived trip is a keepsake: no help or live locations. */}
+              {timeline.trip.status !== 'archived' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShareOpen(true)}
+                    aria-label={tl('title')}
+                    title={tl('title')}
+                    className={cx(
+                      'glass grid size-11 place-items-center rounded-pill shadow-card',
+                      myShare ? 'text-on-primary !bg-primary' : 'text-primary',
+                    )}
+                  >
+                    <MapPinned aria-hidden className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAskOpen(true)}
+                    aria-label={th('ask')}
+                    title={th('ask')}
+                    className="glass grid size-11 place-items-center rounded-pill text-accent shadow-card"
+                  >
+                    <LifeBuoy aria-hidden className="size-5" />
+                  </button>
+                </>
+              ) : null}
             </div>
           </div>
 
@@ -544,6 +640,59 @@ export function MapScreen({ tripId }: { tripId: string }) {
       </div>
 
       <HelpSheet tripId={tripId} open={askOpen} onOpenChange={setAskOpen} />
+      {shareOpen ? <ShareLocationSheet tripId={tripId} open onOpenChange={setShareOpen} /> : null}
+      <Dialog
+        open={sharersOpen}
+        onOpenChange={setSharersOpen}
+        title={tl('sharingWithYou', { count: sharers.length })}
+        closeLabel={t('close')}
+      >
+        <ul className="flex flex-col divide-y divide-border/60">
+          {sharers.map((s) => (
+            <li key={s.id} className="flex items-center gap-3 py-3">
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-pill bg-primary text-sm font-extrabold text-on-primary"
+              >
+                {initialsOf(s.name)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-text">{s.name}</span>
+                <span className="block text-sm text-text-muted">
+                  {tl('seen', { ago: format.relativeTime(new Date(s.location.at), now) })} ·{' '}
+                  {tl('until', {
+                    until: format.dateTime(new Date(s.sharingUntil), {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    }),
+                  })}
+                </span>
+              </span>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSharersOpen(false);
+                  setPicked((p) => ({
+                    ...p,
+                    view: { key: `share:${s.id}:${++moves.current}`, center: s.location, zoom: 16 },
+                  }));
+                }}
+              >
+                {tl('show')}
+              </Button>
+              <a
+                href={directionsUrl(s.location)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={tl('directionsTo', { name: s.name })}
+                className="grid size-10 place-items-center rounded-pill text-primary ring-1 ring-inset ring-border"
+              >
+                <Navigation aria-hidden className="size-4" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
       {guide ? (
         <Dialog
           open={requestsOpen}
@@ -598,12 +747,12 @@ function StopBubble({
         )}
       >
         <Bubble
-          tone={moduleTone(activity.type, activity.config)}
+          tone={activityTone(activity)}
           active={selected}
           muted={past && !selected}
           className="size-16"
         >
-          <ModuleArt type={activity.type} config={activity.config} />
+          <ModuleArt kind={activityArt(activity)} live={selected} />
         </Bubble>
         <span
           aria-hidden
@@ -624,26 +773,43 @@ function StopBubble({
   );
 }
 
-/** A member who asked for help, where they shared it from. */
-function PersonBubble({ name, live }: { name: string; live: boolean }) {
-  const initials = name
+const initialsOf = (name: string) =>
+  name
     .split(/\s+/)
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+/** A member on the map: one who asked for help (warm), or one sharing where they are (blue). */
+function PersonBubble({
+  name,
+  live,
+  tone = 'help',
+}: {
+  name: string;
+  live: boolean;
+  tone?: 'help' | 'friend';
+}) {
+  const initials = initialsOf(name);
   return (
     <span className="flex flex-col items-center" role="img" aria-label={name}>
       <span className="relative grid size-12 place-items-center">
         {live ? (
           <span
             aria-hidden
-            className="absolute inset-0 animate-ping rounded-pill bg-accent/40 motion-reduce:animate-none"
+            className={cx(
+              'absolute inset-0 animate-ping rounded-pill motion-reduce:animate-none',
+              tone === 'friend' ? 'bg-primary/35' : 'bg-accent/40',
+            )}
           />
         ) : null}
         <span
           aria-hidden
-          className="relative grid size-11 place-items-center rounded-pill bg-accent text-base font-extrabold text-on-accent shadow-raised ring-[3px] ring-surface-raised"
+          className={cx(
+            'relative grid size-11 place-items-center rounded-pill text-base font-extrabold shadow-raised ring-[3px] ring-surface-raised',
+            tone === 'friend' ? 'bg-primary text-on-primary' : 'bg-accent text-on-accent',
+          )}
         >
           {initials}
         </span>
@@ -726,11 +892,11 @@ function StopCard({
           className="shrink-0 rounded-pill outline-none focus-visible:outline-2 focus-visible:outline-focus"
         >
           <Bubble
-            tone={moduleTone(activity.type, activity.config)}
+            tone={activityTone(activity)}
             active={selected && point.phase !== 'past'}
             className="size-14"
           >
-            <ModuleArt type={activity.type} config={activity.config} />
+            <ModuleArt kind={activityArt(activity)} />
           </Bubble>
         </button>
         <div className="min-w-0 flex-1">

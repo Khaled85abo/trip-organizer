@@ -141,7 +141,7 @@ export function CreateTripWizard() {
           sessionToken,
         ).catch(() => undefined);
       }
-      router.push(`/trips/${tripId}/plan`);
+      router.push(`/trips/${tripId}/plan?add=1`);
     } catch (error) {
       setFailure(errorDetail(error) ?? te(errorKey(error) as 'errors.GENERIC'));
       setBusy(false);

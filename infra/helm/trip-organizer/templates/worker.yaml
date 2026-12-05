@@ -1,0 +1,49 @@
+{{- range $kind := list "worker" "media-worker" }}
+{{- $values := ternary $.Values.worker $.Values.mediaWorker (eq $kind "worker") }}
+{{- if $values.enabled }}
+{{- $jobs := ternary (ternary "core" "all" $.Values.mediaWorker.enabled) "media" (eq $kind "worker") }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s-%s" (include "trip.fullname" $) $kind }}
+  labels: {{- include "trip.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $kind }}
+spec:
+  # Jobs are idempotent and claim work atomically, so one replica is enough and two are safe.
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: {{- include "trip.selector" (dict "root" $ "component" $kind) | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "trip.selector" (dict "root" $ "component" $kind) | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") $ | sha256sum }}
+    spec:
+      {{- with $.Values.image.pullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext: {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ $kind }}
+          image: {{ include "trip.image" (dict "root" $ "image" $.Values.server.image) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: ["node", "dist/worker.js"]
+          env:
+            {{- include "trip.serverEnv" $ | nindent 12 }}
+            - name: WORKER_JOBS
+              value: {{ $jobs }}
+            # The worker talks to Parse Server over the cluster network.
+            - name: PARSE_SERVER_URL
+              value: {{ printf "http://%s-server:1337/parse" (include "trip.fullname" $) }}
+          resources: {{- toYaml $values.resources | nindent 12 }}
+          securityContext: {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- include "trip.tmpVolume" (dict "size" ($values.tmpSize | default "1Gi")) | nindent 8 }}
+{{- end }}
+{{- end }}

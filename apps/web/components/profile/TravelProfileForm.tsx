@@ -260,6 +260,10 @@ function ProfileEditor({ initial, returnTo }: { initial: TravelProfile; returnTo
     'hearing',
     'vision',
     'motionSickness',
+    'restrooms',
+    'restBreaks',
+    'coldMedication',
+    'medicalDevice',
   ] as const;
   const contact = profile.emergencyContact ?? { name: '', phone: '' };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Eye, EyeOff, ImagePlus, Trash2 } from 'lucide-react';
+import { Download, Eye, EyeOff, ImagePlus, Play, Trash2 } from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { pickText } from '@trip-organizer/shared';
@@ -15,16 +15,19 @@ import { Notice } from '@/components/ui/Notice';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
+import { useFileUrls } from '@/lib/files/urls';
 import { cloud, errorKey } from '@/lib/parse/cloud';
+import { publicEnv } from '@/lib/env';
 import { photosKey, usePhotos, type PhotoItem } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
 
 /**
- * The trip's photo wall (docs/04-features.md#photos-p3): everyone adds
- * photos, per activity or for the trip; organizers can hide one. Images are
- * re-encoded on upload, so location data never leaves the phone that took
- * them, and every image is served through a short-lived signed URL.
+ * The trip's photos and videos (docs/04-features.md#photos-and-videos):
+ * everyone adds them, per activity or for the trip; organizers can hide one.
+ * Location data is removed on upload, full-quality originals are kept for
+ * download, and every file is served through a short-lived signed URL. The
+ * whole wall downloads as one ZIP, for keeping long after the trip.
  */
 export function PhotoWall({ tripId }: { tripId: string }) {
   const t = useTranslations('photos');
@@ -71,6 +74,7 @@ export function PhotoWall({ tripId }: { tripId: string }) {
     <UploadButton
       tripId={tripId}
       purpose="photo"
+      media
       multiple
       variant="primary"
       label={t('add')}
@@ -86,7 +90,12 @@ export function PhotoWall({ tripId }: { tripId: string }) {
           <h2 className="text-3xl font-extrabold">{t('title')}</h2>
           <p className="text-text-muted">{t('count', { count: all.length })}</p>
         </div>
-        {all.length ? upload : null}
+        {all.length ? (
+          <div className="flex flex-wrap items-start gap-2">
+            <DownloadAll tripId={tripId} />
+            {upload}
+          </div>
+        ) : null}
       </div>
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
@@ -131,7 +140,10 @@ export function PhotoWall({ tripId }: { tripId: string }) {
                 <button
                   type="button"
                   onClick={() => setOpenId(photo.id)}
-                  aria-label={photo.caption ?? t('photoBy', { name })}
+                  aria-label={
+                    photo.caption ??
+                    (photo.mediaType === 'video' ? t('videoBy', { name }) : t('photoBy', { name }))
+                  }
                   className="group relative block w-full overflow-hidden rounded-[1.25rem] shadow-card"
                 >
                   <span
@@ -154,6 +166,23 @@ export function PhotoWall({ tripId }: { tripId: string }) {
                       )}
                     />
                   </span>
+                  {photo.mediaType === 'video' ? (
+                    <>
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 grid place-items-center text-[#FFFFFF]"
+                      >
+                        <span className="grid size-12 place-items-center rounded-pill bg-[#00000059] backdrop-blur-sm">
+                          <Play className="ms-0.5 size-6" fill="currentColor" />
+                        </span>
+                      </span>
+                      {photo.file?.durationSec ? (
+                        <span className="absolute end-2 top-2 rounded-pill bg-[#000000a6] px-2 py-0.5 text-xs font-bold tabular-nums text-[#FFFFFF]">
+                          {clock(photo.file.durationSec)}
+                        </span>
+                      ) : null}
+                    </>
+                  ) : null}
                   {photo.hidden ? (
                     <span className="glass absolute start-2 top-2 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-bold text-text">
                       <EyeOff aria-hidden className="size-3.5" />
@@ -235,22 +264,40 @@ function Lightbox({
     <Dialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={photo.caption ?? t('photoBy', { name: uploader })}
-      description={[uploader, activity, format.relativeTime(new Date(photo.createdAt), now)]
+      title={
+        photo.caption ??
+        (photo.mediaType === 'video'
+          ? t('videoBy', { name: uploader })
+          : t('photoBy', { name: uploader }))
+      }
+      description={[
+        uploader,
+        activity,
+        Math.abs(now.getTime() - Date.parse(photo.takenAt)) < 7 * 24 * 3600_000
+          ? format.relativeTime(new Date(photo.takenAt), now)
+          : format.dateTime(new Date(photo.takenAt), { dateStyle: 'long', timeStyle: 'short' }),
+      ]
         .filter(Boolean)
         .join(' · ')}
       closeLabel={tc('close')}
       size="lg"
     >
       <div className="flex flex-col gap-4">
-        <SecureImage
-          objectClass="Photo"
-          objectId={photo.id}
-          variant="full"
-          alt={photo.caption ?? t('photoBy', { name: uploader })}
-          className="max-h-[60dvh] min-h-48 w-full rounded-control bg-surface-sunken"
-          imgClassName="object-contain"
-        />
+        {photo.mediaType === 'video' ? (
+          <VideoPlayer photo={photo} label={photo.caption ?? t('videoBy', { name: uploader })} />
+        ) : (
+          <SecureImage
+            objectClass="Photo"
+            objectId={photo.id}
+            variant="full"
+            alt={photo.caption ?? t('photoBy', { name: uploader })}
+            className="max-h-[60dvh] min-h-48 w-full rounded-control bg-surface-sunken"
+            imgClassName="object-contain"
+          />
+        )}
+        {photo.processing === 'transcode' ? (
+          <p className="text-sm text-text-muted">{t('converting')}</p>
+        ) : null}
         {mine ? (
           <form
             className="flex items-end gap-2"
@@ -273,6 +320,7 @@ function Lightbox({
         ) : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
         <div className="flex flex-wrap gap-2">
+          <DownloadOriginal photo={photo} />
           {organizer ? (
             <Button
               variant="secondary"
@@ -312,5 +360,82 @@ function Lightbox({
         ) : null}
       </div>
     </Dialog>
+  );
+}
+
+/** "1:05" for 65 seconds. */
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
+
+/** A video on the wall: the playable copy, the poster while it loads. */
+function VideoPlayer({ photo, label }: { photo: PhotoItem; label: string }) {
+  const { data: play } = useFileUrls('Photo', photo.id, 'play');
+  const { data: poster } = useFileUrls('Photo', photo.id, 'thumb');
+  const source = play?.[0];
+  if (!source) return <Skeleton className="aspect-video w-full rounded-control" />;
+  return (
+    <video
+      controls
+      playsInline
+      preload="metadata"
+      poster={poster?.[0]?.url}
+      aria-label={label}
+      className="max-h-[60dvh] w-full rounded-control bg-[#000000]"
+    >
+      <source src={source.url} type={source.contentType} />
+    </video>
+  );
+}
+
+const megabytes = (bytes: number) => Math.max(0.1, Math.round(bytes / 104_857.6) / 10);
+
+/** The full-quality original, named after what it is, saved rather than shown. */
+function DownloadOriginal({ photo }: { photo: PhotoItem }) {
+  const t = useTranslations('photos');
+  const { data } = useFileUrls('Photo', photo.id, 'original', true);
+  const file = data?.[0];
+  return (
+    <Button asChild variant="secondary" disabled={!file}>
+      <a href={file?.url} download aria-disabled={!file || undefined}>
+        <Download aria-hidden className="size-4" />
+        {file ? t('downloadOriginal', { size: megabytes(file.size) }) : t('download')}
+      </a>
+    </Button>
+  );
+}
+
+/**
+ * Every photo and video the member can see, as one ZIP of originals, made on
+ * the server as it downloads (folders per day, captions.txt).
+ */
+function DownloadAll({ tripId }: { tripId: string }) {
+  const t = useTranslations('photos');
+  const tr = useTranslations();
+  const locale = useLocale();
+  const { sessionToken } = useParseSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { path } = await cloud<{ path: string }>('mediaArchiveLink', { tripId }, sessionToken);
+      const url = new URL(path, new URL(publicEnv.parseServerUrl).origin);
+      url.searchParams.set('lang', locale === 'sv' ? 'sv' : 'en');
+      window.location.assign(url.toString());
+    } catch (err) {
+      setError(tr(errorKey(err) as 'errors.GENERIC'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <Button variant="secondary" onClick={() => void start()} disabled={busy}>
+        <Download aria-hidden className="size-4" />
+        {t('downloadAll')}
+      </Button>
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+    </div>
   );
 }

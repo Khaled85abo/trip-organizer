@@ -24,6 +24,17 @@ describe('content security policy', () => {
     );
   });
 
+  it('upgrades requests to https only when the page came over https', () => {
+    expect(contentSecurityPolicy({ ...base, dev: false })).toMatch(/upgrade-insecure-requests/);
+    expect(contentSecurityPolicy({ ...base, dev: false, https: true })).toMatch(
+      /upgrade-insecure-requests/,
+    );
+    // A laptop cluster over plain http: no upgrade to an https that does not exist.
+    expect(contentSecurityPolicy({ ...base, dev: false, https: false })).not.toMatch(
+      /upgrade-insecure-requests/,
+    );
+  });
+
   it('adds the file store and map tile origins only when they are elsewhere', () => {
     const withFiles = contentSecurityPolicy({
       ...base,
@@ -39,7 +50,11 @@ describe('content security policy', () => {
       ...base,
       mapTilesUrl: 'https://api.trips.example/tiles/sweden.pmtiles',
     });
-    expect(sameOrigin.match(/https:\/\/api\.trips\.example/g)).toHaveLength(2);
+    // Once each in img-src, media-src (videos) and connect-src, never twice in one.
+    expect(sameOrigin.match(/https:\/\/api\.trips\.example/g)).toHaveLength(3);
+    expect(withFiles).toContain(
+      "media-src 'self' blob: https://api.trips.example https://files.trips.example",
+    );
   });
 
   it('lets the map fetch its tiles and label fonts, and nothing more', () => {

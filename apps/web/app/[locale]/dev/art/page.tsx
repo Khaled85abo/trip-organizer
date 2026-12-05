@@ -2,36 +2,10 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { AppMark } from '@/components/art/AppMark';
 import { Bubble } from '@/components/art/Bubble';
-import { ModuleArt, type ArtKind, type BubbleTone } from '@/components/art/ModuleArt';
+import { artKinds, artTone } from '@/components/art/kinds';
+import { ModuleArt } from '@/components/art/ModuleArt';
 import { Scenery } from '@/components/art/Scenery';
 import { isDev } from '@/lib/env';
-
-const kinds: [ArtKind, BubbleTone][] = [
-  ['meal', 'sunset'],
-  ['bus', 'sky'],
-  ['train', 'sky'],
-  ['ferry', 'sky'],
-  ['sailboat', 'sky'],
-  ['plane', 'sky'],
-  ['car', 'sky'],
-  ['binoculars', 'lavender'],
-  ['pin', 'violet'],
-  ['ticket', 'rose'],
-  ['shield', 'mint'],
-  ['sparkles', 'sand'],
-  ['camera', 'rose'],
-  ['folder', 'sky'],
-  ['people', 'sunset'],
-  ['calendar', 'sky'],
-  ['chart', 'mint'],
-  ['store', 'sand'],
-  ['gear', 'lavender'],
-  ['cloche', 'sky'],
-  ['check', 'mint'],
-  ['salad', 'mint'],
-  ['plate', 'sunset'],
-  ['dessert', 'rose'],
-];
 
 /** Development only: every illustration and scenery, for reviewing the art. Not translated. */
 export default async function ArtGalleryPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -46,10 +20,10 @@ export default async function ArtGalleryPage({ params }: { params: Promise<{ loc
         Art
       </h1>
       <ul className="grid grid-cols-3 gap-10 sm:grid-cols-4">
-        {kinds.map(([kind, tone], i) => (
+        {artKinds.map((kind, i) => (
           <li key={kind} className="flex flex-col items-center gap-3">
-            <Bubble tone={tone} active={i === 0} className="size-40">
-              <ModuleArt kind={kind} />
+            <Bubble tone={artTone(kind)} active={i === 0} className="size-40">
+              <ModuleArt kind={kind} live />
             </Bubble>
             <span className="text-sm font-semibold">{kind}</span>
           </li>

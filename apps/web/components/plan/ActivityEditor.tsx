@@ -13,6 +13,9 @@ import {
   type GeoPoint,
   type ModuleType,
   type Participation,
+  type FacilityNeed,
+  type StepArt,
+  type StepKind,
 } from '@trip-organizer/shared';
 import { PlacePicker } from '@/components/map/PlacePicker';
 import { ChoicesClose } from './ChoicesClose';
@@ -24,7 +27,13 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { TimelineActivity } from '@/lib/parse/timeline';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
+import { LookPicker } from './LookPicker';
+import {
+  cleanFacilities,
+  FacilitiesEditor,
+  type FacilitiesValue,
+} from '@/components/facilities/FacilitiesEditor';
 import { RowArt } from '@/components/ui/RowCard';
 import { cleanConfig, defaultConfig, ModuleEditor } from './editors/ModuleEditors';
 import { compact, fromInstant, toInstant } from './helpers';
@@ -51,6 +60,9 @@ export interface Draft {
   deadlineTime: string;
   cancelled: boolean;
   config: Record<string, unknown>;
+  /** The look from the step gallery; null for the module's own art. */
+  art: StepArt | null;
+  facilities: FacilitiesValue | undefined;
 }
 
 export function newDraft(type: ModuleType, date: string, title: string): Draft {
@@ -74,6 +86,20 @@ export function newDraft(type: ModuleType, date: string, title: string): Draft {
     deadlineTime: '',
     cancelled: false,
     config: defaultConfig(type),
+    art: null,
+    facilities: undefined,
+  };
+}
+
+/** A new step from the gallery: its module, look, suggested time and head-start config. */
+export function newDraftFromKind(kind: StepKind, date: string, title: string): Draft {
+  const draft = newDraft(kind.type, date, title);
+  return {
+    ...draft,
+    art: kind.art,
+    startTime: kind.startTime ?? draft.startTime,
+    participation: kind.participation ?? draft.participation,
+    config: { ...draft.config, ...kind.config },
   };
 }
 
@@ -103,6 +129,8 @@ export function draftFrom(activity: TimelineActivity, timeZone: string): Draft {
     deadlineTime: deadline.time,
     cancelled: activity.status === 'cancelled',
     config: activity.config,
+    art: activity.art,
+    facilities: activity.facilities ?? undefined,
   };
 }
 
@@ -133,6 +161,8 @@ export function inputFrom(draft: Draft, tripId: string, timeZone: string) {
     choiceDeadline: deadlineOf(draft, timeZone),
     status: draft.cancelled ? 'cancelled' : 'planned',
     config: cleanConfig(draft.type, draft.config),
+    art: draft.art ?? undefined,
+    facilities: cleanFacilities(draft.facilities),
   });
 }
 
@@ -165,6 +195,7 @@ export function ActivityEditor({
   tripId,
   timeZone,
   organizerActions,
+  facilityNeeds,
   onSaved,
 }: {
   open: boolean;
@@ -173,6 +204,8 @@ export function ActivityEditor({
   tripId: string;
   timeZone: string;
   organizerActions: React.ComponentProps<typeof ActivityActions>['actions'];
+  /** How many members need each facility, to mark them in the facilities section. */
+  facilityNeeds?: Partial<Record<FacilityNeed, number>>;
   onSaved: () => void;
 }) {
   const t = useTranslations('plan');
@@ -221,8 +254,8 @@ export function ActivityEditor({
       closeLabel={tc('close')}
       title={
         <span className="inline-flex items-center gap-3">
-          <RowArt tone={moduleTone(draft.type, draft.config)} className="size-10">
-            <ModuleArt type={draft.type} config={draft.config} />
+          <RowArt tone={activityTone(draft)} className="size-10">
+            <ModuleArt kind={activityArt(draft)} live />
           </RowArt>
           {draft.activityId
             ? t('editTitle', { module: tm(`${draft.type}.name`) })
@@ -298,6 +331,13 @@ export function ActivityEditor({
           </p>
         </section>
 
+        <LookPicker
+          type={draft.type}
+          config={draft.config}
+          value={draft.art}
+          onChange={(art) => set({ art })}
+        />
+
         {draft.type !== 'briefing' ? (
           <section className="grid gap-4 sm:grid-cols-2">
             <h3 className="font-semibold sm:col-span-2">{t('fields.place')}</h3>
@@ -340,6 +380,14 @@ export function ActivityEditor({
             />
           </section>
         ) : null}
+
+        <div className="card p-4 sm:p-5">
+          <FacilitiesEditor
+            value={draft.facilities}
+            onChange={(facilities) => set({ facilities })}
+            needs={facilityNeeds}
+          />
+        </div>
 
         <section className="flex flex-col gap-4">
           <h3 className="font-semibold">{tm(`${draft.type}.name`)}</h3>

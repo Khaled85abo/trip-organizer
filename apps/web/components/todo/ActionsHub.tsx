@@ -43,6 +43,8 @@ function tripPoint(timeline: Timeline): Point {
     capacity: null,
     choiceDeadline: null,
     config: {},
+    art: null,
+    facilities: null,
     status: 'planned',
     liveStatus: null,
     updatedAt: timeline.trip.startDate,

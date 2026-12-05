@@ -11,7 +11,9 @@ import {
   validateMealChoice,
 } from '../modules/configs';
 import { participationValues } from '../modules/registry';
+import { stepArts } from '../modules/steps';
 import { translatableTextSchema } from './common';
+import { activityFacilitiesSchema } from './facilities';
 import { geoPointSchema } from './geo';
 import { objectIdSchema } from './ids';
 
@@ -42,6 +44,10 @@ const base = z.strictObject({
   capacity: z.number().int().min(1).max(10_000).optional(),
   choiceDeadline: instant.optional(),
   status: z.enum(activityStatuses).default('planned'),
+  /** The step's look, from the step gallery; the module's own art when omitted. */
+  art: z.enum(stepArts).optional(),
+  /** Access and health facilities at this step (docs/04-features.md#facilities-for-access-and-health). */
+  facilities: activityFacilitiesSchema.optional(),
 });
 
 /**

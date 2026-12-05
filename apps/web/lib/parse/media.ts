@@ -22,12 +22,17 @@ const id = (p: unknown) => (p as PObject | undefined)?.id ?? null;
 const tripPointer = (Parse: Parse, tripId: string) =>
   Parse.Object.extend('Trip').createWithoutData(tripId);
 
-type FileMeta = Pick<StoredFile, 'width' | 'height' | 'dominant' | 'contentType' | 'name' | 'size'>;
+type FileMeta = Pick<
+  StoredFile,
+  'width' | 'height' | 'dominant' | 'contentType' | 'name' | 'size' | 'durationSec' | 'originalSize'
+>;
 const fileMeta = (file: StoredFile | undefined): FileMeta | null =>
   file
     ? {
         contentType: file.contentType,
         size: file.size,
+        ...(file.durationSec ? { durationSec: file.durationSec } : {}),
+        ...(file.originalSize ? { originalSize: file.originalSize } : {}),
         ...(file.width ? { width: file.width, height: file.height } : {}),
         ...(file.dominant ? { dominant: file.dominant } : {}),
         ...(file.name ? { name: file.name } : {}),
@@ -41,6 +46,11 @@ export interface PhotoItem {
   caption: string | null;
   hidden: boolean;
   createdAt: string;
+  /** When it was taken or filmed (from the camera), else when it was added. */
+  takenAt: string;
+  mediaType: 'photo' | 'video';
+  /** A video waiting for (or failing) its playable copy. */
+  processing: 'transcode' | 'failed' | null;
   file: FileMeta | null;
 }
 
@@ -88,17 +98,27 @@ export function usePhotos(tripId: string) {
       const rows = await new Parse.Query('Photo')
         .equalTo('trip', tripPointer(Parse, tripId))
         .descending('createdAt')
-        .limit(1000)
+        .limit(5000)
         .find({ sessionToken });
-      return rows.map((p) => ({
-        id: p.id!,
-        uploaderId: id(p.get('uploader')),
-        activityId: id(p.get('activity')),
-        caption: p.get('caption') ?? null,
-        hidden: Boolean(p.get('hidden')),
-        createdAt: (p.createdAt ?? new Date()).toISOString(),
-        file: fileMeta(p.get('file')),
-      }));
+      const items = rows.map((p): PhotoItem => {
+        const createdAt = (p.createdAt ?? new Date()).toISOString();
+        const takenAt = p.get('takenAt') as Date | undefined;
+        const processing = p.get('processing') as string | undefined;
+        return {
+          id: p.id!,
+          uploaderId: id(p.get('uploader')),
+          activityId: id(p.get('activity')),
+          caption: p.get('caption') ?? null,
+          hidden: Boolean(p.get('hidden')),
+          createdAt,
+          takenAt: takenAt ? takenAt.toISOString() : createdAt,
+          mediaType: p.get('mediaType') === 'video' ? ('video' as const) : ('photo' as const),
+          processing: processing === 'transcode' || processing === 'failed' ? processing : null,
+          file: fileMeta(p.get('file')),
+        };
+      });
+      // The newest moments first, by when they happened.
+      return items.sort((a, b) => b.takenAt.localeCompare(a.takenAt));
     },
   });
 }

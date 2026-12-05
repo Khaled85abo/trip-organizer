@@ -19,6 +19,7 @@ A mobile-first app that keeps a group trip in **one living place**: the plan, ev
 | 08 | [Privacy & security](08-privacy-and-security.md) | GDPR (allergies are health data), consent, retention, hardening |
 | 09 | [Roadmap](09-roadmap.md) | Phases and their definition of done |
 | 10 | [Open questions](10-open-questions.md) | Decisions we still need |
+| – | [Deployment](deployment.md) | Images, the Helm chart and Makefile, free services for now, keeping media for decades |
 
 ### Decision records (ADRs)
 
@@ -33,6 +34,7 @@ Short records of *why* we chose something. New decisions get a new numbered file
 | [0005](decisions/0005-rtl-from-day-one.md) | RTL (Arabic) support built in from day one | Accepted |
 | [0006](decisions/0006-mongodb-for-parse.md) | MongoDB as Parse Server's database | Proposed |
 | [0007](decisions/0007-email-code-sign-in.md) | Members sign in with a code sent by email | Accepted |
+| [0008](decisions/0008-hosting-kubernetes-helm.md) | Self-hosted on Kubernetes with Helm and Make; free services only in the meantime | Proposed |
 
 ### Developer tools
 

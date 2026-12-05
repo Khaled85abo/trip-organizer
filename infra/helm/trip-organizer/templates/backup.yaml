@@ -1,0 +1,149 @@
+{{- $target := .Values.backup.target }}
+{{- define "trip.backupEnv" -}}
+- name: RCLONE_CONFIG_BACKUP_TYPE
+  value: s3
+- name: RCLONE_CONFIG_BACKUP_PROVIDER
+  value: Other
+- name: RCLONE_CONFIG_BACKUP_ENDPOINT
+  value: {{ required "backup.target.endpoint is required for backups" .Values.backup.target.endpoint | quote }}
+- name: RCLONE_CONFIG_BACKUP_REGION
+  value: {{ .Values.backup.target.region | quote }}
+- name: RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ required "backup.target.existingSecret is required for backups" .Values.backup.target.existingSecret }}
+      key: accessKey
+- name: RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.backup.target.existingSecret }}
+      key: secretKey
+{{- end -}}
+{{- if .Values.backup.database.enabled }}
+# The database every night: keys, checksums and everything else that points at
+# the media. Dumps older than backup.database.keep days are removed.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "trip.fullname" . }}-backup-database
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.database.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext: {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          initContainers:
+            - name: dump
+              image: {{ .Values.mongodb.image }}
+              command: ["sh", "-c"]
+              args:
+                - mongodump --uri="$DATABASE_URI" --archive=/backup/trip-organizer-$(date -u +%Y-%m-%dT%H%M).archive.gz --gzip
+              env:
+                {{- if .Values.mongodb.enabled }}
+                - name: DATABASE_URI
+                  value: {{ include "trip.mongoUri" . | quote }}
+                {{- else }}
+                {{- include "trip.secretEnv" (dict "root" . "name" "DATABASE_URI" "key" "databaseUri") | nindent 16 }}
+                {{- end }}
+                - name: HOME
+                  value: /tmp
+              securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - { name: backup, mountPath: /backup }
+                - { name: tmp, mountPath: /tmp }
+          containers:
+            - name: upload
+              image: {{ .Values.backup.image }}
+              args:
+                - copy
+                - /backup
+                - {{ printf "backup:%s/database" $target.bucket | quote }}
+              env:
+                {{- include "trip.backupEnv" . | nindent 16 }}
+                - name: XDG_CONFIG_HOME
+                  value: /tmp
+              securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - { name: backup, mountPath: /backup }
+                - { name: tmp, mountPath: /tmp }
+            - name: prune
+              image: {{ .Values.backup.image }}
+              args:
+                - delete
+                - {{ printf "backup:%s/database" $target.bucket | quote }}
+                - --min-age
+                - {{ printf "%dd" (int .Values.backup.database.keep) | quote }}
+              env:
+                {{- include "trip.backupEnv" . | nindent 16 }}
+                - name: XDG_CONFIG_HOME
+                  value: /tmp
+              securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: backup
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+{{- end }}
+{{- if and .Values.backup.media.enabled (ne .Values.storage.mode "gridfs") }}
+---
+# Photos and videos, copied to the backup store every night. Nothing is ever
+# lost there: files that changed or were deleted in the app move to a dated
+# folder (media-history/<date>) instead of disappearing.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "trip.fullname" . }}-backup-media
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.media.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext: {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: sync
+              image: {{ .Values.backup.image }}
+              command: ["sh", "-c"]
+              args:
+                - >-
+                  rclone sync media:{{ .Values.storage.bucket }} backup:{{ $target.bucket }}/media
+                  --backup-dir backup:{{ $target.bucket }}/media-history/$(date -u +%Y-%m-%d)
+                  --checksum --fast-list --transfers 8
+              env:
+                {{- include "trip.backupEnv" . | nindent 16 }}
+                - name: XDG_CONFIG_HOME
+                  value: /tmp
+                - name: RCLONE_CONFIG_MEDIA_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_MEDIA_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_MEDIA_ENDPOINT
+                  value: {{ include "trip.s3Endpoint" . | quote }}
+                - name: RCLONE_CONFIG_MEDIA_REGION
+                  value: {{ .Values.storage.region | quote }}
+                {{- include "trip.secretEnv" (dict "root" . "name" "RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID" "key" "s3AccessKey") | nindent 16 }}
+                {{- include "trip.secretEnv" (dict "root" . "name" "RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY" "key" "s3SecretKey") | nindent 16 }}
+              securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: tmp
+              emptyDir: {}
+{{- end }}

@@ -22,6 +22,8 @@ export const businessErrors = [
   'TOO_MANY_CODES',
   // Help requests: location updates after sharing ended or the request was closed.
   'SHARING_ENDED',
+  // An archived trip keeps its memories (photos, videos) but takes no new plans, answers or locations.
+  'TRIP_ARCHIVED',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

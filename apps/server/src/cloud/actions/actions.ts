@@ -25,17 +25,18 @@ import {
 import { z } from 'zod';
 import { assign, deleteActionCascade } from '../activities/activities';
 import {
+  assertWritable,
   audit,
   firstNameOf,
   master,
   memberPrivateAcl,
   organizerAccess,
-  requireUser,
-  tripAccess,
-  tripAcl,
   type ParseObject,
   type ParseUser,
+  requireUser,
+  tripAccess,
   type TripAccess,
+  tripAcl,
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -173,6 +174,7 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(saveActionInputSchema, request.params);
     const { trip } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
 
     let activity: ParseObject | undefined;
     if (input.activityId) {
@@ -219,7 +221,9 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
     const { actionId } = parseInput(z.object({ actionId: objectIdSchema }), request.params);
     const action = await new Parse.Query('Action').get(actionId, master).catch(() => null);
     if (!action) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Action not found.');
-    await organizerAccess(Parse, (action.get('trip') as ParseObject).id!, user);
+    assertWritable(
+      (await organizerAccess(Parse, (action.get('trip') as ParseObject).id!, user)).trip,
+    );
     if (action.get('source') !== 'organizer') throw forbidden('Edit this in the activity.');
     await deleteActionCascade(Parse, action);
     return { deleted: true };
@@ -231,6 +235,7 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
     const action = await new Parse.Query('Action').get(input.actionId, master).catch(() => null);
     if (!action) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Action not found.');
     const access = await tripAccess(Parse, (action.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     const { subject, onBehalf } = await resolveSubject(Parse, access, input.onBehalfOf);
     const kind = action.get('kind') as string;
     if (kind === 'choose') throw invalid('Make choices with saveChoice.');
@@ -378,6 +383,7 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
       .catch(() => null);
     if (!activity) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Activity not found.');
     const access = await tripAccess(Parse, (activity.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     const { subject, onBehalf } = await resolveSubject(Parse, access, input.onBehalfOf);
 
     const type = activity.get('type') as ModuleType;

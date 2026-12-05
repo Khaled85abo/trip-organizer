@@ -13,13 +13,14 @@ import {
   type TripMemberRole,
 } from '@trip-organizer/shared';
 import {
+  assertWritable,
   firstNameOf,
   master,
   objectAccess,
-  requireUser,
-  tripAccess,
   type ParseObject,
   type ParseUser,
+  requireUser,
+  tripAccess,
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -72,6 +73,7 @@ export function registerHelp(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(askForHelpInputSchema, request.params);
     const access = await tripAccess(Parse, input.tripId, user);
+    assertWritable(access.trip);
     const activity = input.activityId
       ? await activityOfTrip(Parse, input.tripId, input.activityId)
       : undefined;

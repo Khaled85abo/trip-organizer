@@ -1,5 +1,6 @@
 import type { CloudDeps, ParseSdk } from '../types';
 import { registerHelp } from './help';
+import { registerLocationShare } from './locationShare';
 import { registerPlaces } from './places';
 import { registerRoutes } from './routes';
 
@@ -10,6 +11,7 @@ import { registerRoutes } from './routes';
  */
 export function registerDayOf(Parse: ParseSdk, deps: CloudDeps) {
   registerHelp(Parse, deps);
+  registerLocationShare(Parse, deps);
   registerPlaces(Parse, deps);
   registerRoutes(Parse, deps);
 }

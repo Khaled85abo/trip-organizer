@@ -1,21 +1,22 @@
 'use client';
 
-import { CalendarPlus, Copy, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarPlus, Copy, HeartHandshake, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   calendarDays,
+  facilityAt,
   mealConfigSchema,
   transportConfigSchema,
   travelNeedsChoice,
   mealNeedsChoice,
-  moduleTypes,
   pickText,
   utcToZonedDate,
-  type ModuleType,
 } from '@trip-organizer/shared';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -23,6 +24,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { RowArt, RowCard } from '@/components/ui/RowCard';
 import { RowMenu } from '@/components/ui/RowMenu';
+import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
 import { cloud } from '@/lib/parse/cloud';
@@ -34,7 +36,16 @@ import {
   type TimelineActivity,
 } from '@/lib/parse/timeline';
 import { ActivityActions } from './ActivityActions';
-import { ActivityEditor, draftFrom, inputFrom, newDraft, type Draft } from './ActivityEditor';
+import {
+  ActivityEditor,
+  draftFrom,
+  inputFrom,
+  newDraftFromKind,
+  type Draft,
+} from './ActivityEditor';
+import { StepGallery } from './StepGallery';
+import { membersNeeding } from '@/components/facilities/FacilitiesEditor';
+import { useFacilityNeeds } from '@/lib/parse/facilities';
 
 /** Validation hints (docs/04-features.md#timeline-builder-p2): gentle, never blocking. */
 function hintsFor(activity: TimelineActivity, trip: Timeline['trip']): string[] {
@@ -70,13 +81,26 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
   const t = useTranslations('plan');
   const tc = useTranslations('common');
   const tm = useTranslations('modules');
+  const ts = useTranslations('steps');
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const format = useFormatter();
   const queryClient = useQueryClient();
   const { sessionToken } = useParseSession();
   const { data, isPending, error } = useTimeline(tripId);
+  const { data: needsSummary } = useFacilityNeeds(tripId, Boolean(data?.me.isOrganizer));
+  const tf = useTranslations('facilities');
+  const needed = useMemo(() => membersNeeding(needsSummary?.needs), [needsSummary]);
 
-  const [picker, setPicker] = useState<{ date: string } | null>(null);
+  // A new trip lands here with ?add=1: the gallery opens on its first day.
+  const [picker, setPicker] = useState<{ date: string } | null>(() =>
+    searchParams.get('add') ? { date: '' } : null,
+  );
+  useEffect(() => {
+    if (searchParams.get('add')) router.replace(pathname);
+  }, [searchParams, router, pathname]);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [deleting, setDeleting] = useState<TimelineActivity | null>(null);
 
@@ -130,6 +154,20 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
       : format.dateTime(new Date(a.startAt), { timeStyle: 'short', timeZone: trip.timeZone });
 
   const tripDays = days.filter((d) => d.date !== 'outside');
+  // An archived trip keeps its plan to look back on; reopening it allows changes again.
+  const archived = trip.status === 'archived';
+  const pickerDate = picker?.date || tripDays[0]?.date || '';
+
+  const dayLabel = (date: string) => {
+    const n = tripDays.findIndex((d) => d.date === date);
+    if (n < 0 || !date) return null;
+    return `${t('day', { n: n + 1 })} · ${format.dateTime(new Date(`${date}T12:00:00Z`), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    })}`;
+  };
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
@@ -138,12 +176,22 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
         title={t('heroTitle')}
         tagline={t('heroTagline')}
         actions={
-          <Button size="lg" onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
-            <Plus aria-hidden className="size-5" />
-            {t('add')}
-          </Button>
+          archived ? null : (
+            <Button size="lg" onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
+              <Plus aria-hidden className="size-5" />
+              {t('add')}
+            </Button>
+          )
         }
       />
+      {archived ? (
+        <Notice tone="info">
+          {t('archived')}{' '}
+          <Link href={`/trips/${trip.id}/settings`} className="font-bold text-primary underline">
+            {t('archivedReopen')}
+          </Link>
+        </Notice>
+      ) : null}
 
       {days.map(({ date, items }, dayIndex) => (
         <section key={date} aria-labelledby={`day-${date}`} className="flex flex-col gap-3">
@@ -165,7 +213,7 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
                     })}
               </h3>
             </div>
-            {date !== 'outside' ? (
+            {date !== 'outside' && !archived ? (
               <Button
                 variant="secondary"
                 onClick={() => setPicker({ date })}
@@ -189,6 +237,11 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
             <ul className="flex flex-col gap-3">
               {items.map((activity) => {
                 const hints = hintsFor(activity, trip);
+                // Facilities members need that this step does not describe yet.
+                const undescribed =
+                  activity.status === 'cancelled'
+                    ? []
+                    : [...needed.keys()].filter((kind) => !facilityAt(activity.facilities, kind));
                 const title = pickText(activity.title, locale);
                 const cancelled = activity.status === 'cancelled';
                 return (
@@ -198,8 +251,8 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
                       label={t('editActivity', { title })}
                       chevron={false}
                       leading={
-                        <RowArt tone={moduleTone(activity.type, activity.config)} muted={cancelled}>
-                          <ModuleArt type={activity.type} config={activity.config} />
+                        <RowArt tone={activityTone(activity)} muted={cancelled}>
+                          <ModuleArt kind={activityArt(activity)} live={!cancelled} />
                         </RowArt>
                       }
                       meta={
@@ -257,11 +310,25 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
                         </>
                       }
                     >
-                      {hints.length || (activity.participation === 'opt_in' && !cancelled) ? (
+                      {hints.length ||
+                      undescribed.length ||
+                      (activity.participation === 'opt_in' && !cancelled) ? (
                         <ul className="flex flex-wrap gap-2 ps-[4.25rem] sm:ps-[4.5rem]">
                           {activity.participation === 'opt_in' && !cancelled ? (
                             <li className="sm:hidden">
                               <Badge tone="primary">{t('participation.opt_in')}</Badge>
+                            </li>
+                          ) : null}
+                          {undescribed.length ? (
+                            <li className="inline-flex items-center gap-1.5 rounded-pill bg-primary-soft px-3 py-1 text-xs font-bold text-on-primary-soft">
+                              <HeartHandshake aria-hidden className="size-3.5" />
+                              {t('hints.facilities', {
+                                list: undescribed
+                                  .slice(0, 2)
+                                  .map((k) => tf(`kinds.${k}`))
+                                  .join(', '),
+                                more: Math.max(0, undescribed.length - 2),
+                              })}
                             </li>
                           ) : null}
                           {hints.map((h) => (
@@ -301,39 +368,26 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
         </div>
       </section>
 
-      <Dialog
+      <StepGallery
         open={Boolean(picker)}
         onOpenChange={(open) => !open && setPicker(null)}
-        title={t('pickModule')}
-        description={t('pickModuleBody')}
-        closeLabel={tc('close')}
-        size="lg"
-      >
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {moduleTypes.map((type) => (
-            <li key={type}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(
-                    newDraft(type as ModuleType, picker?.date ?? '', tm(`${type}.defaultTitle`)),
-                  );
-                  setPicker(null);
-                }}
-                className="flex w-full items-center gap-4 rounded-card bg-surface-raised p-3 pe-4 text-start shadow-card ring-1 ring-inset ring-border/60 transition-[box-shadow,transform] duration-150 hover:shadow-raised hover:ring-primary/40 active:scale-[0.99]"
-              >
-                <RowArt tone={moduleTone(type as ModuleType)}>
-                  <ModuleArt type={type as ModuleType} />
-                </RowArt>
-                <span className="min-w-0">
-                  <span className="block font-bold text-text">{tm(`${type}.name`)}</span>
-                  <span className="block text-sm text-text-muted">{tm(`${type}.description`)}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
+        dayLabel={picker ? dayLabel(pickerDate) : null}
+        activities={data.activities}
+        timeZone={trip.timeZone}
+        onPick={(kind) => {
+          setEditing(newDraftFromKind(kind, pickerDate, ts(`kinds.${kind.id as 'zoo'}.name`)));
+          setPicker(null);
+        }}
+        onReuse={(activity) => {
+          setEditing({
+            ...draftFrom(activity, trip.timeZone),
+            activityId: undefined,
+            cancelled: false,
+            date: pickerDate || draftFrom(activity, trip.timeZone).date,
+          });
+          setPicker(null);
+        }}
+      />
 
       {editing ? (
         <ActivityEditor
@@ -344,6 +398,7 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
           tripId={trip.id}
           timeZone={trip.timeZone}
           organizerActions={data.actions}
+          facilityNeeds={needsSummary?.needs}
           onSaved={() => void refresh()}
         />
       ) : null}

@@ -189,7 +189,11 @@ export async function buildParseOptions({
       deleteExtraFields: false,
       afterMigration: () => ensureIndexes(config.DATABASE_URI, logger),
     },
-    liveQuery: { classNames: liveQueryClasses },
+    // With several server replicas, LiveQuery events travel through Redis.
+    liveQuery: {
+      classNames: liveQueryClasses,
+      ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
+    },
     ...(filesAdapter ? { filesAdapter } : {}),
     // Uploads open with their own type and size rules in Phase 2 (cover photos).
     fileUpload: {
@@ -224,6 +228,10 @@ export async function buildParseOptions({
     },
     silent: silent ?? config.NODE_ENV === 'test',
     logLevel: config.NODE_ENV === 'test' ? 'error' : 'warn',
+    ...(config.MASTER_KEY_IPS?.length ? { masterKeyIps: config.MASTER_KEY_IPS } : {}),
+    // In production, no log files: they would hold request inputs (PROGRESS.md, Phase 2
+    // findings) and need a writable folder. pino writes structured logs to stdout instead.
+    ...(config.NODE_ENV === 'production' ? { logsFolder: null } : {}),
     verifyServerUrl: false,
   };
 }

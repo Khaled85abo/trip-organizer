@@ -1,0 +1,63 @@
+{{- if .Values.ingress.enabled }}
+{{- $web := (urlParse .Values.urls.web).host }}
+{{- $api := (urlParse .Values.urls.api).host }}
+{{- $files := (urlParse .Values.urls.files).host }}
+{{- $seaweed := eq .Values.storage.mode "seaweedfs" }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "trip.fullname" . }}
+  labels: {{- include "trip.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if .Values.ingress.tls.clusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.tls.clusterIssuer }}
+    {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - secretName: {{ .Values.ingress.tls.secretName }}
+      hosts:
+        - {{ $web }}
+        - {{ $api }}
+        {{- if $seaweed }}
+        - {{ $files }}
+        {{- end }}
+  {{- end }}
+  rules:
+    - host: {{ $web }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trip.fullname" . }}-web
+                port: { name: http }
+    - host: {{ $api }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trip.fullname" . }}-server
+                port: { name: http }
+    {{- if $seaweed }}
+    # Browsers fetch photos and videos with presigned links; the bucket stays private.
+    - host: {{ $files }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trip.fullname" . }}-seaweedfs
+                port: { name: s3 }
+    {{- end }}
+{{- end }}

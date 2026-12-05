@@ -7,6 +7,10 @@ import { objectIdSchema } from './ids';
  * Files arrive through the upload endpoint first; these inputs refer to the
  * upload by its id.
  */
+/** Photos and videos share the wall; a video is a `Photo` with `mediaType: 'video'`. */
+export const mediaTypes = ['photo', 'video'] as const;
+export type MediaType = (typeof mediaTypes)[number];
+
 export const addPhotoInputSchema = z.strictObject({
   tripId: objectIdSchema,
   uploadId: objectIdSchema,

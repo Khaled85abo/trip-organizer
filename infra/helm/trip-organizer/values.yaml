@@ -1,0 +1,186 @@
+# Trip Organizer: values for a production-shaped install (docs/deployment.md).
+# values-local.yaml runs it on a laptop cluster; values-production.example.yaml
+# shows a self-hosted production setup.
+
+# Images. `make images` builds both; push them to `registry` for a real cluster.
+image:
+  registry: ''
+  tag: latest
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+# Public addresses. Links in emails, CORS and the browser's API calls use them.
+urls:
+  web: https://trips.example.org
+  # Parse Server as browsers reach it (REST, LiveQuery websocket, uploads).
+  api: https://api.trips.example.org
+  # S3 as browsers reach it, for presigned media links (only with an S3 store).
+  files: https://files.trips.example.org
+
+web:
+  image:
+    repository: trip-organizer-web
+    tag: ''
+  replicas: 2
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 768Mi }
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  extraEnv: []
+
+server:
+  image:
+    repository: trip-organizer-server
+    tag: ''
+  # More than one replica needs redis.enabled (LiveQuery events go through Redis).
+  replicas: 1
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1536Mi }
+  # Videos are spooled here while they are checked: at least the largest upload.
+  tmpSize: 4Gi
+  extraEnv: []
+
+# Reminders, deadlines, trip statuses and purges.
+worker:
+  enabled: true
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 768Mi }
+
+# Video conversion and the media integrity check, with room for ffmpeg.
+# When disabled, the worker above runs these jobs too.
+mediaWorker:
+  enabled: true
+  tmpSize: 8Gi
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits: { cpu: '2', memory: 2Gi }
+
+config:
+  appId: trip-organizer
+  logLevel: info
+  sessionLengthSeconds: 86400
+  mailFrom: '"Trip Organizer" <no-reply@trips.example.org>'
+  # Who may use the master key: the worker calls Parse Server from another pod.
+  # Narrow this to your cluster's pod range where you can.
+  masterKeyIps: '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1,::1'
+  videoMaxMb: 2048
+  videoMaxMinutes: 30
+  # Place search, routes and the tiles the server reads for ferry lines. Empty: off.
+  geocoderUrl: ''
+  routerUrl: ''
+  mapTilesUrl: ''
+  keycloak:
+    enabled: false
+    issuer: ''
+    clientId: trip-organizer-web
+
+# Secrets. With create: true they come from these values (set them with
+# --set or a values file that is not in git); otherwise name an existing
+# Secret with the same keys (docs/deployment.md#secrets).
+secrets:
+  create: true
+  existingSecret: ''
+  parseMasterKey: ''
+  authSecret: ''
+  filesSigningSecret: ''
+  smtpUrl: ''
+  # Only when mongodb.enabled is false.
+  databaseUri: ''
+  # Only with storage.mode s3 (external) or seaweedfs.
+  s3AccessKey: ''
+  s3SecretKey: ''
+  keycloakClientSecret: ''
+
+# MongoDB for Parse: a single-node replica set in the cluster. For production
+# prefer an operator (Percona, MongoDB Community) or a managed service and set
+# secrets.databaseUri instead.
+mongodb:
+  enabled: true
+  image: mongo:8.0
+  storage: 20Gi
+  storageClass: ''
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 2Gi }
+
+# Media storage (photos, videos, documents):
+#   seaweedfs: S3-compatible storage in the cluster (self-hosted)
+#   s3:        any external S3 (RISE object storage, Cloudflare R2, Supabase Storage, AWS)
+#   gridfs:    files in MongoDB, served by Parse Server (small installs and tests only)
+storage:
+  mode: seaweedfs
+  bucket: trip-organizer
+  region: eu-north-1
+  s3:
+    endpoint: ''
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.97
+    storage: 100Gi
+    storageClass: ''
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 1Gi }
+
+redis:
+  enabled: false
+  image: redis:7.4-alpine
+
+# Catches all mail in development clusters. Never in production.
+mailpit:
+  enabled: false
+  image: axllent/mailpit:v1.27
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    # Uploads: videos up to config.videoMaxMb, and long LiveQuery websockets.
+    nginx.ingress.kubernetes.io/proxy-body-size: 2100m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '3600'
+    nginx.ingress.kubernetes.io/proxy-request-buffering: 'off'
+  tls:
+    enabled: true
+    # Set to use cert-manager; otherwise provide the Secret yourself.
+    clusterIssuer: ''
+    secretName: trip-organizer-tls
+
+# Backups to S3-compatible storage somewhere else than the cluster (another
+# site or provider). The database nightly; media copied with every change
+# kept in a dated folder, so a deleted photo can still be restored.
+backup:
+  database:
+    enabled: false
+    schedule: '15 2 * * *'
+    keep: 35
+  media:
+    enabled: false
+    schedule: '45 3 * * *'
+  target:
+    endpoint: ''
+    region: eu-north-1
+    bucket: trip-organizer-backup
+    # Keys in the Secret named here (keys: accessKey, secretKey).
+    existingSecret: ''
+  image: rclone/rclone:1.70
+
+networkPolicy:
+  enabled: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile: { type: RuntimeDefault }
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }

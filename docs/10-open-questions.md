@@ -10,7 +10,7 @@ Decisions still needed. Each has a recommendation so it can be answered quickly.
 | Q2 | Primary audience | Phase 1 | Open |
 | Q3 | MongoDB or Postgres for Parse | Phase 1 | Open (proposal: MongoDB) |
 | Q4 | Keycloak instance and passwordless method | Phase 1 | Decided: email codes ([ADR-0007](decisions/0007-email-code-sign-in.md)) |
-| Q5 | Hosting target and domain | Phase 1 (CI/CD), Phase 5 (production) | Open |
+| Q5 | Hosting target and domain | Phase 1 (CI/CD), Phase 5 (production) | Proposed: Kubernetes with Helm ([ADR-0008](decisions/0008-hosting-kubernetes-helm.md)); domain open |
 | Q6 | CI platform | Phase 1 | Open |
 | Q7 | Map tiles and geocoding provider | Phase 2 | Open (proposal: Protomaps) |
 | Q8 | Partner-link PIN default | Phase 2 | Open |
@@ -20,7 +20,7 @@ Decisions still needed. Each has a recommendation so it can be answered quickly.
 | Q12 | AI assistant features | Phase 5 | Open |
 | Q13 | Journey view orientation | Phase 2 | Open (proposal below) |
 | Q14 | Student accounts on school trips | Phase 4 | Open |
-| Q15 | Object storage now that MinIO community images are discontinued | Phase 2 (uploads) | Open |
+| Q15 | Object storage now that MinIO community images are discontinued | Phase 2 (uploads) | Proposed: SeaweedFS in the chart, or RISE's object storage ([ADR-0008](decisions/0008-hosting-kubernetes-helm.md)) |
 
 ---
 
@@ -61,7 +61,7 @@ Should partner links require a PIN by default?
 **Recommendation:** PIN **off** by default, because data is anonymized and friction for restaurants matters. The PIN turns **on automatically** when `names:read` is granted.
 
 ### Q9 · Retention defaults
-Health snapshots purged **30 days** after the trip ends, and trips archived after **12 months**. Organizers can change the snapshot purge from 0 to 90 days. Are these acceptable to the intended controllers and their DPOs?
+Health snapshots purged **30 days** after the trip ends. *Update 2026-12-05 (trip admin's request):* trips are archived **14 days** after they end and are **never deleted automatically**; photos and videos are kept for as long as the trip exists. Controllers and their DPOs should confirm this for personal data other than health data (names, photos, choices), and decide whether a trip deletion on request is needed. Organizers can change the snapshot purge from 0 to 90 days. Are these acceptable to the intended controllers and their DPOs?
 
 ### Q10 · Illustration and animation assets
 Design is the top priority, so the themes need custom illustrations (module icons, empty states, the envelope, the room door, celebrations).

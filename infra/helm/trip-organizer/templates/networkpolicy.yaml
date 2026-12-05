@@ -1,0 +1,35 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $root := . }}
+# Data services accept connections only from the app's own pods.
+{{- range $component := list "mongodb" "seaweedfs" "redis" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "%s-%s" (include "trip.fullname" $root) $component }}
+  labels: {{- include "trip.labels" $root | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "trip.selector" (dict "root" $root "component" $component) | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range $client := list "server" "worker" "media-worker" }}
+        - podSelector:
+            matchLabels: {{- include "trip.selector" (dict "root" $root "component" $client) | nindent 14 }}
+        {{- end }}
+        {{- if eq $component "seaweedfs" }}
+        # Browsers reach the bucket through the ingress controller, with presigned links.
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+        {{- end }}
+        {{- if eq $component "mongodb" }}
+        # The nightly dump.
+        - podSelector:
+            matchLabels:
+              batch.kubernetes.io/cronjob-name: {{ include "trip.fullname" $root }}-backup-database
+        {{- end }}
+{{- end }}
+{{- end }}

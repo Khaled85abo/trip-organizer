@@ -4,12 +4,15 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
+  groupSupportKinds,
   updateTripInputSchema,
   utcToZonedDate,
   type ModePreference,
   type TripContact,
   type TripThemeId,
 } from '@trip-organizer/shared';
+import { cleanFacilities, FacilitiesEditor } from '@/components/facilities/FacilitiesEditor';
+import { ArchiveSettings } from '@/components/memories/ArchiveSettings';
 import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
 import { Field, Select, Switch, TextInput } from '@/components/ui/Field';
@@ -63,6 +66,7 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
     trip.themeId === 'winter-aurora' ? 'winter-aurora' : 'archipelago',
   );
   const [mode, setMode] = useState<ModePreference>(trip.mode);
+  const tf = useTranslations('facilities');
   const [settings, setSettings] = useState(trip.settings);
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -94,6 +98,7 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
       settings: {
         ...settings,
         contacts: settings.contacts.filter((c) => c.name.trim() || c.phone.trim()),
+        groupSupport: cleanFacilities({ items: settings.groupSupport ?? [] })?.items ?? [],
         emergency: {
           ...settings.emergency,
           hospital: settings.emergency.hospital?.name.trim()
@@ -279,6 +284,22 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
         ) : null}
       </SettingsSection>
 
+      <SettingsSection
+        id="settings-support"
+        title={tf('overview.groupTitle')}
+        hint={tf('settingsHint')}
+      >
+        <FacilitiesEditor
+          value={{ items: settings.groupSupport ?? [] }}
+          onChange={(value) => setSettings((s) => ({ ...s, groupSupport: value.items }))}
+          kinds={groupSupportKinds}
+          withWalk={false}
+          defaultOpen
+          title={tf('settingsEditorTitle')}
+          hint={tf('settingsEditorHint')}
+        />
+      </SettingsSection>
+
       <SettingsSection id="settings-privacy" title={t('privacy')}>
         <Field label={t('retention')} hint={t('retentionHint')}>
           <TextInput
@@ -308,6 +329,8 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
         <Save aria-hidden className="size-4" />
         {busy ? tc('saving') : tc('save')}
       </Button>
+
+      <ArchiveSettings trip={trip} />
     </div>
   );
 }

@@ -20,6 +20,8 @@ const activity = (
   capacity: null,
   choiceDeadline: null,
   config: {},
+  art: null,
+  facilities: null,
   status: 'planned',
   liveStatus: null,
   updatedAt: startAt,

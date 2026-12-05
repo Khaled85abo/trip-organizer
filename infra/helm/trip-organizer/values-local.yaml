@@ -1,0 +1,63 @@
+# A laptop cluster (Docker Desktop, kind, k3d): `make k8s-up`.
+# Images are built locally (`make images`), nothing is exposed by an ingress:
+# `make k8s-forward` opens the three ports below on 127.0.0.1. Browsers treat
+# loopback addresses as secure, which the Parse SDK needs (crypto.randomUUID);
+# any other plain-http address would not work: production must use https.
+# The secrets here are for this local cluster only.
+
+image:
+  tag: local
+  pullPolicy: Never
+
+urls:
+  web: http://127.0.0.1:3100
+  api: http://127.0.0.1:1338
+  files: http://127.0.0.1:8334
+
+web:
+  replicas: 1
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { memory: 512Mi }
+
+server:
+  tmpSize: 2Gi
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 1Gi }
+
+worker:
+  resources:
+    requests: { cpu: 25m, memory: 192Mi }
+    limits: { memory: 1Gi }
+
+# One worker runs every job, video conversion included.
+mediaWorker:
+  enabled: false
+
+config:
+  mailFrom: '"Trip Organizer (local cluster)" <no-reply@trip-organizer.test>'
+
+secrets:
+  parseMasterKey: local-cluster-master-key-not-for-production
+  authSecret: local-cluster-auth-secret-not-for-production-0123456789
+  filesSigningSecret: local-cluster-files-signing-secret-0123456789abcdef
+  s3AccessKey: trip-local
+  s3SecretKey: trip-local-secret-not-for-production
+
+mongodb:
+  storage: 2Gi
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+
+storage:
+  mode: seaweedfs
+  seaweedfs:
+    storage: 5Gi
+
+mailpit:
+  enabled: true
+
+ingress:
+  enabled: false

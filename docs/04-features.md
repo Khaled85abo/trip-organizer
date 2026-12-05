@@ -13,11 +13,14 @@ stateDiagram-v2
     Invites_sent --> Planning: members join, profiles & choices
     Planning --> Live: first activity starts
     Live --> Wrapped: last activity ends
-    Wrapped --> Archived: retention period passes (health data purged)
-    Archived --> [*]
+    Wrapped --> Archived: 14 days after the last day, or by an organizer
+    Archived --> Wrapped: an organizer reopens it (14 more days)
 ```
 
-Each state changes what the home screen shows. *Planning* shows a countdown and to-dos. *Live* shows the Journey view focused on the current point. *Wrapped* shows memories and the survey.
+Each state changes what the home screen shows. *Planning* shows a countdown and to-dos. *Live* shows the Journey view focused on the current point. *Wrapped* and *Archived* show memories: the To-dos tab becomes **Memories** (photos and videos). Health snapshots are purged on their own clock (default 30 days after the end, see [08](08-privacy-and-security.md#retention)), independent of archiving.
+
+### Archive and memories (P3)
+Built 2026-12-05. **A trip that is over is archived, never deleted.** It stays for the group to come back to at any time, years later: the plan day by day, who was there, and every photo and video, to look at or download. The worker archives a trip 14 days after its last day (time for last uploads and corrections); an organizer can archive sooner, or reopen an archived trip (Trip settings → Archive), which archives it again 14 days later. In the trip list, finished trips move to **Memories**, newest first, with an "Archived" or "Just ended" mark. Inside, a card says the trip is a keepsake and leads to its photos and videos. What an archived trip refuses (`TRIP_ARCHIVED`): plan changes, answers and choices, groups, invitations, new partner links and partner writes, help requests and shared locations; questions still open show as closed. What stays open: reading everything, adding photos and videos, captions, the cover, withdrawing consent, revoking partner links.
 
 ---
 
@@ -104,6 +107,14 @@ A **Map** tab in the bottom bar, after the Map screen in `design/Pastel Stockhol
 ### Help and location sharing (P3)
 Built 2026-12-05. A member who is lost, or who books their own ticket, asks a **guide** for help: from the Map tab, the Settings sheet ("Get help"), or a leg's own-ticket card. Guides are the trip's organizers and its **group guides** (the `helper` role, invited as "Group guide"). They are told in the app and by email, and see the request with a message and a phone number to call back. A lost member can **share their location** for 15 to 120 minutes: it updates from their phone while the app is open (at most every 15 seconds), shows on the guides' map with its accuracy, and disappears when the member stops, says "I'm fine now", or a guide marks it sorted. Only the member, the organizers and the group guides can read a request; it is deleted two days after it last changed.
 
+### Facilities for access and health (P3)
+Built 2026-12-05. For senior members and members with medical conditions, who need certain facilities to be there most of the time. The organizer describes, per step, what it offers (Yes / Partly / No, with where it is and how far): **getting around** (step-free access, lift, seats and rest areas, short walk, drop-off and parking, a wheelchair to borrow), **comfort** (toilets, an accessible toilet, shelter, drinking water, a quiet space), **health** (first-aid kit, defibrillator, medical staff nearby, pharmacy, a fridge for medicine, power for medical devices) and **help** (hearing loop, someone to help), plus the ground (flat, gentle slopes, steep, stairs, uneven), how far members walk, and a note. In the trip settings, **Always with the group** lists what the group brings everywhere (a first-aid kit, a defibrillator, a trained guide, a wheelchair, a cool bag for medicine, power, water).
+
+Members add needs to their travel profile (wheelchair, walking slowly, hearing, vision, and, new: a toilet close by, rest breaks, medicine kept cold, a medical device that needs power). Their own device matches needs to facilities: a step's page shows **Matters to you** first (described or not), then what else is there; the Journey's card adds a gentle "Access" line when a step lacks, or only partly has, something they need; and **Access & health** (Settings → This trip) shows the group's support, then step by step the facilities the member follows (their own needs by default), with how many steps offer each. Organizers see, in the plan, which steps do not yet describe what members need ("Describe for members: toilets, step-free access"), and in the editor "2 members need this", from counts only (`facilityNeeds`: per need, from profiles shared with the organizers, never who).
+
+### Sharing a location (P3)
+Built 2026-12-05. Any member can share where they are, not only when lost: to find each other at a market, on a hike, after free time. From the Map tab (round button) or Settings ("Share my location"), they choose **who sees it**: their guides (organizers and group guides), everyone on the trip, and/or members they pick by name; and **for how long**: 30 minutes, 1, 3 or 8 hours. The position follows the phone while the app is open (at most every 15 to 20 seconds); a bar on every trip page says who sees it and until when, with Stop. Others see a blue bubble with the member's initials on their map, a "2 people sharing with you" pill with "seen 2 minutes ago", Show and Directions; members chosen by name get one in-app notification. One share per member and trip (`LocationShare`, its ACL lists exactly the chosen audience). Only the latest position is kept; stopping deletes the share, and MongoDB removes a forgotten one ten minutes after its time is up. Archived trips take no new shares.
+
 ### Documents vault (P3)
 Tickets, boarding passes, insurance, a packing list, and maps, per member and per trip. **Available offline**, with QR codes shown at full brightness. Later (P5): Apple Wallet and Google Wallet passes.
 **Tickets in their event** (built 2026-12-05): a document can belong to an activity. Every event with tickets (transport and ticketed activities, or any event that has one) shows a **Tickets** section with the member's own ticket and any group ticket, QR code one tap away. Organizers add each member's ticket (a file or a code) or one for everyone from that section, and see who still has none; a member travelling on their own adds their own.
@@ -117,8 +128,8 @@ The organizer pairs members as buddies (or lets them pair themselves). At check-
 ### Weather (P3)
 A forecast per located activity (SMHI for Sweden, Open-Meteo globally). Weather warnings on outdoor activities suggest **Plan B** to the organizer.
 
-### Photos (P3)
-A photo wall per trip and per activity. Members upload, and organizers moderate. The organizer can mark photos as shareable with followers. EXIF location is stripped on upload (privacy).
+### Photos and videos (P3)
+A wall of photos and videos per trip and per activity. Members and guides add them (several at once, photos and videos together), and organizers can hide one. Location data is removed on upload: photos are re-encoded, videos are rewritten without their metadata and data streams. They are **kept as long as the trip exists, archived trips included** (built 2026-12-05): each photo keeps a full-resolution original and each video its original stream, both downloadable ("Download original"), and **Download all** gives one ZIP of every original the member can see, in folders per day, with a captions file, so the trip can be kept outside the app too. The wall is ordered by when things happened (the camera's date), videos show their length, play in the lightbox, and get a playable copy when the phone filmed in a format some browsers do not play. Details in [06 · Architecture](06-architecture.md#photos-and-videos-for-the-long-term-2026-12-05).
 
 ### Memories & Trip Wrapped (P4)
 After the trip, an animated, swipeable **story** in the trip's theme: the cover, "we travelled 214 km", "ate 312 meals", "18 pods formed", the scavenger-hunt winners, the best photos, and a thank-you from the organizer. It can be shared as a link (no personal data) or exported as a short video or PDF (P5).

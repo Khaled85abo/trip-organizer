@@ -243,6 +243,16 @@ A separate process (same image as the server, different command) runs jobs on a 
 - Files are never public. A Cloud function checks access and returns a **short-lived presigned URL**. This applies to tickets, documents, and photos.
 - Uploads are checked for type and size. Images get thumbnails (sharp) and have **EXIF location stripped**.
 
+### Photos and videos for the long term (2026-12-05)
+Photos and videos are memories members may come back to in twenty years, so they are kept differently from tickets and avatars:
+- **Photos** keep three copies: a 2048 px WebP to show, a 480 px thumbnail, and a **full-resolution JPEG original** for download (turned upright, quality 92, 4:4:4). Every metadata block is dropped; only the capture date is read first (EXIF `DateTimeOriginal` with its offset) and stored as `takenAt`.
+- **Videos** (purpose `video`, up to `VIDEO_MAX_MB`, default 2 GB, and `VIDEO_MAX_MINUTES`, default 30) are spooled to disk, checked by what is inside (ffprobe: MP4/MOV/3GP or WebM/Matroska with a video stream), and rewritten stream by stream without metadata, chapters, subtitles or data streams (GoPro GPS tracks), keeping only the first picture and sound streams. A poster frame becomes the thumbnail. Clips every browser plays as filmed (H.264 with AAC in MP4) are served as they are; others (HEVC from iPhones, VP9, MPEG-4 part 2) get a playable H.264 copy from the worker (`processing: transcode`, leased, three attempts). The original is always what downloads.
+- Each original's **SHA-256** is stored. The worker checks every stored photo and video every 30 days (oldest check first, 50 a minute): missing or resized files are logged as errors and audited (`media_missing`) for the operators to restore from backup.
+- **Download all**: `mediaArchiveLink` signs a path for one member and trip (ten minutes); `GET /exports/trip-media/<trip>` checks the membership again and streams a ZIP64 of every original the member can see, in folders per day and activity, named by time and who added them, with a `captions.txt`. Stored, not compressed, so it streams at disk speed.
+- `fileUrls` hands out `full`, `thumb`, `original` (with a download name whose extension matches the bytes) and `play`.
+- ffmpeg and ffprobe run in the server and worker images (`FFMPEG_PATH`, `FFPROBE_PATH`); without them, video uploads are refused (`VIDEO_UNAVAILABLE`) and photos still work. `WORKER_JOBS=media` runs conversion and the integrity check in a worker of their own.
+- Durability is the store's job: versioning, a replica in another place, and backups of the database that records the keys and checksums. See [deployment](deployment.md#media-storage).
+
 ## Maps, places & weather
 
 - **MapLibre GL JS** with a style per theme. The tile source is an [open question](10-open-questions.md): self-hosted Protomaps (PMTiles on MinIO) or MapTiler.
@@ -312,8 +322,8 @@ The seed prints login links for test users (`organizer@example.test`, `member1â€
 
 ## Deployment
 
-- **Docker images:** `web` (Next.js standalone output) and `server` (Parse Server; the worker runs the same image with a different command).
-- **Kubernetes** manifests or Helm chart in `infra/k8s/` (later), aligned with RISE's existing cluster setup if that is the target ([open question](10-open-questions.md)).
+- **Docker images:** `web` (Next.js standalone output, `apps/web/Dockerfile`) and `server` (Parse Server with ffmpeg, `apps/server/Dockerfile`; the worker runs the same image with a different command).
+- **Kubernetes:** the Helm chart in `infra/helm/trip-organizer`, driven by the root `Makefile` (built 2026-12-05, [ADR-0008](decisions/0008-hosting-kubernetes-helm.md)). How to run it, the free services for the meantime and media durability: [Deployment](deployment.md).
 - MongoDB runs as a replica set with daily encrypted backups. Restores are tested every quarter.
 - Configuration comes from environment variables and secrets from Kubernetes Secrets. Nothing sensitive lives in the repository.
 - **Observability:** structured JSON logs (pino) with **redaction of tokens and health data**, health and readiness endpoints, and error tracking (self-hosted, such as GlitchTip or Sentry).

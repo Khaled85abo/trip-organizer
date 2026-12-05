@@ -5,6 +5,7 @@ import {
   Clock,
   FileText,
   Flag,
+  HeartHandshake,
   Info,
   MapPin,
   Route,
@@ -17,9 +18,11 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import {
+  facilityGaps,
   freeTimeConfigSchema,
   gatheringConfigSchema,
   mealConfigSchema,
+  needsOf,
   pickText,
   ticketedConfigSchema,
   transportConfigSchema,
@@ -108,6 +111,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
   const tf = useTranslations('journey.facts');
   const ta = useTranslations('allergens');
   const tm = useTranslations('transportModes');
+  const tfa = useTranslations('facilities');
   const locale = useLocale();
   const { activity } = point;
   const facts: Fact[] = [];
@@ -229,6 +233,22 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       break;
     }
   }
+
+  // A facility this member needs that the step lacks or only partly has.
+  const gaps = facilityGaps(activity.facilities, needsOf(timeline.profile?.accessibility)).filter(
+    (g) => g.status !== 'unknown',
+  );
+  if (gaps.length)
+    facts.push({
+      key: 'access',
+      Icon: HeartHandshake,
+      hue: 'pink',
+      label: tf('access'),
+      value: gaps
+        .map((g) => `${tfa(`kinds.${g.kind}`)}: ${tfa(`status.${g.status}`).toLowerCase()}`)
+        .join(' · '),
+      href: `/trips/${timeline.trip.id}/activity/${activity.id}#facilities`,
+    });
 
   facts.push({
     key: 'time',

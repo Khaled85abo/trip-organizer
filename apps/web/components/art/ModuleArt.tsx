@@ -1,7 +1,26 @@
 'use client';
 
-import type { ModuleType, TransportMode } from '@trip-organizer/shared';
-import { Gloss, GroundShadow, Linear, Radial, useGradientIds } from './paint';
+export {
+  activityArt,
+  activityTone,
+  artKinds,
+  artTone,
+  moduleArtKind,
+  moduleTone,
+  type ArtKind,
+  type BubbleTone,
+} from './kinds';
+
+import { useRef } from 'react';
+import type { ModuleType } from '@trip-organizer/shared';
+import { moduleArtKind, type ArtKind } from './kinds';
+import { Gloss, GroundShadow, Linear, lv, Radial, useGradientIds } from './paint';
+import { Bird, MovingWater, SpeedLines, Steam, Wheel } from './parts';
+import { useOnScreen } from './useOnScreen';
+import { Coffee, Dinner, Grill } from './live/food';
+import { Aquarium, Concert, Ferris, Museum, Sauna, Spa, Zoo } from './live/experiences';
+import { Aurora, Beach, Birdwatching, Campfire, Hiking, Kayak, Walk } from './live/outdoors';
+import { Care, Hotel, Megaphone, Party, Shopping, Workshop } from './live/together';
 
 /**
  * Illustrated module icons: soft, glossy objects in the style of design/
@@ -9,116 +28,37 @@ import { Gloss, GroundShadow, Linear, Radial, useGradientIds } from './paint';
  * always shown next to them, so they are aria-hidden.
  */
 
-export type ArtKind =
-  | 'meal'
-  | 'bus'
-  | 'train'
-  | 'ferry'
-  | 'sailboat'
-  | 'plane'
-  | 'car'
-  | 'binoculars'
-  | 'pin'
-  | 'ticket'
-  | 'shield'
-  | 'sparkles'
-  | 'camera'
-  | 'folder'
-  | 'people'
-  | 'calendar'
-  | 'chart'
-  | 'store'
-  | 'gear'
-  | 'cloche'
-  | 'check'
-  | 'salad'
-  | 'plate'
-  | 'dessert';
-
-/** The bubble colour behind each illustration. */
-export type BubbleTone = 'sunset' | 'sky' | 'lavender' | 'mint' | 'rose' | 'sand' | 'violet';
-
-const transportArt: Record<TransportMode, ArtKind> = {
-  bus: 'bus',
-  coach: 'bus',
-  train: 'train',
-  ferry: 'ferry',
-  boat: 'sailboat',
-  flight: 'plane',
-  car: 'car',
-  other: 'bus',
-};
-
-export function moduleArtKind(type: ModuleType, config?: Record<string, unknown>): ArtKind {
-  switch (type) {
-    case 'meal':
-      return 'meal';
-    case 'transport':
-      return transportArt[(config?.mode as TransportMode) ?? 'bus'] ?? 'bus';
-    case 'free_time':
-      return 'binoculars';
-    case 'gathering':
-      return 'pin';
-    case 'ticketed':
-      return 'ticket';
-    case 'briefing':
-      return 'shield';
-    case 'custom':
-      return 'sparkles';
-  }
-}
-
-const tones: Record<ArtKind, BubbleTone> = {
-  meal: 'sunset',
-  bus: 'sky',
-  train: 'sky',
-  ferry: 'sky',
-  sailboat: 'sky',
-  plane: 'sky',
-  car: 'sky',
-  binoculars: 'lavender',
-  pin: 'violet',
-  ticket: 'rose',
-  shield: 'mint',
-  sparkles: 'sand',
-  camera: 'rose',
-  folder: 'sky',
-  people: 'sunset',
-  calendar: 'sky',
-  chart: 'mint',
-  store: 'sand',
-  gear: 'lavender',
-  cloche: 'sky',
-  check: 'mint',
-  salad: 'mint',
-  plate: 'sunset',
-  dessert: 'rose',
-};
-
-/** The bubble colour for any illustration. */
-export function artTone(kind: ArtKind): BubbleTone {
-  return tones[kind];
-}
-
-export function moduleTone(type: ModuleType, config?: Record<string, unknown>): BubbleTone {
-  return tones[moduleArtKind(type, config)];
-}
-
 export function ModuleArt({
   type,
   config,
   kind,
+  live = false,
   className,
 }: {
   type?: ModuleType;
   config?: Record<string, unknown>;
   kind?: ArtKind;
+  /**
+   * Live art: the boat sails, the birds fly, the giraffe nods. On while the
+   * art is on screen; reduced motion keeps it still (styles/live-art.css).
+   */
+  live?: boolean;
   className?: string;
 }) {
   const art = kind ?? (type ? moduleArtKind(type, config) : 'sparkles');
-  const Component = artComponents[art];
+  const Component = artComponents[art] ?? artComponents.sparkles;
+  const ref = useRef<SVGSVGElement>(null);
+  const onScreen = useOnScreen(ref, live);
   return (
-    <svg viewBox="0 0 120 120" aria-hidden focusable="false" className={className}>
+    <svg
+      ref={ref}
+      viewBox="0 0 120 120"
+      aria-hidden
+      focusable="false"
+      className={className}
+      data-art={art}
+      data-live={live ? (onScreen ? 'on' : 'off') : undefined}
+    >
       <Component />
     </svg>
   );
@@ -265,6 +205,7 @@ function Meal() {
         strokeWidth={1.4}
         strokeLinecap="round"
       />
+      <Steam xs={[52, 64, 76]} y={40} />
     </>
   );
 }
@@ -303,30 +244,28 @@ function Bus() {
         />
       </defs>
       <GroundShadow cy={100} rx={48} ry={6.5} />
-      <rect x={16} y={26} width={90} height={10} rx={5} fill={url.roof} />
-      <rect x={12} y={30} width={98} height={58} rx={15} fill={url.body} />
-      <rect x={13} y={40} width={12} height={28} rx={5} fill={url.glass} />
-      {[29, 49, 69, 89].map((x) => (
-        <rect key={x} x={x} y={40} width={17} height={22} rx={4.5} fill={url.glass} />
-      ))}
-      <path
-        d="M31 42 l6 0 l-8 18 l-2 0Z M51 42 l6 0 l-8 18 l-2 0Z M71 42 l6 0 l-8 18 l-2 0Z M91 42 l6 0 l-8 18 l-2 0Z"
-        fill="#FFFFFF"
-        opacity={0.28}
-      />
-      <path d="M15 43 l4 0 l-4 12Z" fill="#FFFFFF" opacity={0.35} />
-      <rect x={12} y={66} width={98} height={5} fill="#FFFFFF" opacity={0.9} />
-      <rect x={12} y={80} width={98} height={8} rx={4} fill="#1E3A8A" opacity={0.85} />
-      <circle cx={18} cy={75} r={3.4} fill="#FFE27A" />
-      <rect x={103} y={73} width={4} height={5} rx={1.5} fill="#FF7A6B" />
-      <Gloss d="M24 32 H98 Q104 32 105 36 H17 Q18 32 24 32Z" opacity={0.45} />
-      {[34, 88].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy={88} r={11} fill="#1F2937" />
-          <circle cx={x} cy={88} r={5} fill="#CBD5E1" />
-          <circle cx={x - 1.5} cy={86.5} r={1.6} fill="#FFFFFF" opacity={0.8} />
-        </g>
-      ))}
+      <SpeedLines x={2} ys={[46, 58, 70]} />
+      <g className="la la-bob" style={lv({ d: '0.45s', amp: '-1.2px' })}>
+        <rect x={16} y={26} width={90} height={10} rx={5} fill={url.roof} />
+        <rect x={12} y={30} width={98} height={58} rx={15} fill={url.body} />
+        <rect x={13} y={40} width={12} height={28} rx={5} fill={url.glass} />
+        {[29, 49, 69, 89].map((x) => (
+          <rect key={x} x={x} y={40} width={17} height={22} rx={4.5} fill={url.glass} />
+        ))}
+        <path
+          d="M31 42 l6 0 l-8 18 l-2 0Z M51 42 l6 0 l-8 18 l-2 0Z M71 42 l6 0 l-8 18 l-2 0Z M91 42 l6 0 l-8 18 l-2 0Z"
+          fill="#FFFFFF"
+          opacity={0.28}
+        />
+        <path d="M15 43 l4 0 l-4 12Z" fill="#FFFFFF" opacity={0.35} />
+        <rect x={12} y={66} width={98} height={5} fill="#FFFFFF" opacity={0.9} />
+        <rect x={12} y={80} width={98} height={8} rx={4} fill="#1E3A8A" opacity={0.85} />
+        <circle cx={18} cy={75} r={3.4} fill="#FFE27A" />
+        <rect x={103} y={73} width={4} height={5} rx={1.5} fill="#FF7A6B" />
+        <Gloss d="M24 32 H98 Q104 32 105 36 H17 Q18 32 24 32Z" opacity={0.45} />
+      </g>
+      <Wheel cx={34} cy={88} />
+      <Wheel cx={88} cy={88} />
     </>
   );
 }
@@ -366,18 +305,53 @@ function Train() {
         strokeWidth={3}
         strokeLinecap="round"
       />
-      <path d="M38 96 H82 M33 102 H87" stroke="#CBD5E1" strokeWidth={2.5} strokeLinecap="round" />
-      <rect x={28} y={16} width={64} height={74} rx={20} fill={url.body} />
-      <rect x={36} y={26} width={48} height={28} rx={9} fill={url.glass} />
-      <path d="M40 30 l10 0 l-12 20 l-2 -2Z" fill="#FFFFFF" opacity={0.3} />
-      <rect x={28} y={60} width={64} height={5} fill="#FFFFFF" opacity={0.85} />
-      <circle cx={41} cy={74} r={5.5} fill="#FFE27A" />
-      <circle cx={79} cy={74} r={5.5} fill="#FFE27A" />
-      <circle cx={41} cy={74} r={9} fill="#FFE27A" opacity={0.25} />
-      <circle cx={79} cy={74} r={9} fill="#FFE27A" opacity={0.25} />
-      <rect x={50} y={70} width={20} height={8} rx={4} fill="#0F4C5C" opacity={0.6} />
-      <rect x={32} y={84} width={56} height={8} rx={4} fill="#1F2937" />
-      <Gloss d="M40 19 H80 Q88 19 90 26 H30 Q32 19 40 19Z" opacity={0.4} />
+      {[0, 1, 2].map((i) => (
+        <path
+          key={i}
+          className="la la-cross"
+          style={lv({
+            d: '0.9s',
+            delay: `${-i * 0.3}s`,
+            x0: '0px',
+            y0: '-6px',
+            x1: '0px',
+            y1: '8px',
+          })}
+          d="M38 99 H82"
+          stroke="#CBD5E1"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
+      ))}
+      <g className="la la-rock" style={lv({ d: '1.6s', amp: '1.2deg', o: '50% 100%' })}>
+        <rect x={28} y={16} width={64} height={74} rx={20} fill={url.body} />
+        <rect x={36} y={26} width={48} height={28} rx={9} fill={url.glass} />
+        <path d="M40 30 l10 0 l-12 20 l-2 -2Z" fill="#FFFFFF" opacity={0.3} />
+        <rect x={28} y={60} width={64} height={5} fill="#FFFFFF" opacity={0.85} />
+        <circle cx={41} cy={74} r={5.5} fill="#FFE27A" />
+        <circle cx={79} cy={74} r={5.5} fill="#FFE27A" />
+        <circle
+          className="la la-pulse"
+          style={lv({ d: '1.4s', s: 1.45 })}
+          cx={41}
+          cy={74}
+          r={9}
+          fill="#FFE27A"
+          opacity={0.3}
+        />
+        <circle
+          className="la la-pulse"
+          style={lv({ d: '1.4s', s: 1.45 })}
+          cx={79}
+          cy={74}
+          r={9}
+          fill="#FFE27A"
+          opacity={0.3}
+        />
+        <rect x={50} y={70} width={20} height={8} rx={4} fill="#0F4C5C" opacity={0.6} />
+        <rect x={32} y={84} width={56} height={8} rx={4} fill="#1F2937" />
+        <Gloss d="M40 19 H80 Q88 19 90 26 H30 Q32 19 40 19Z" opacity={0.4} />
+      </g>
     </>
   );
 }
@@ -409,27 +383,42 @@ function Ferry() {
           ]}
         />
       </defs>
-      <path d="M4 92 Q20 86 36 92 T68 92 T100 92 T120 90 V120 H0 V92Z" fill={url.water} />
-      <rect x={60} y={24} width={11} height={16} rx={2} fill="#F5B700" />
-      <rect x={60} y={24} width={11} height={4} rx={1.5} fill="#1F2937" />
-      <rect x={38} y={38} width={36} height={14} rx={4} fill={url.deck} />
-      <rect x={26} y={50} width={64} height={20} rx={5} fill={url.deck} />
-      {[42, 52, 62].map((x) => (
-        <rect key={x} x={x} y={42} width={7} height={5} rx={1.5} fill="#3B6FD8" />
-      ))}
-      {[31, 41, 51, 61, 71, 81].map((x) => (
-        <rect key={x} x={x} y={56} width={6} height={7} rx={1.8} fill="#3B6FD8" />
-      ))}
-      <path d="M10 70 H110 L98 90 Q60 97 22 90Z" fill={url.hull} />
-      <rect x={10} y={70} width={100} height={5} fill="#FFFFFF" />
-      <Gloss d="M30 52 H86 Q89 52 89 55 H27 Q27 52 30 52Z" opacity={0.6} />
-      <path
-        d="M18 98 q6 -4 12 0 M54 100 q6 -4 12 0 M88 98 q6 -4 12 0"
-        stroke="#FFFFFF"
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        fill="none"
+      <Bird
+        x={92}
+        y={18}
+        scale={0.8}
+        motion={lv({ d: '7s', x0: '30px', x1: '-80px', y1: '6px' })}
       />
+      {[0, 1, 2].map((i) => (
+        <circle
+          key={i}
+          className="la la-rise"
+          style={lv({ d: '2.6s', delay: `${-i * 0.85}s`, amp: '-16px', s: 1.6 })}
+          cx={64 - i * 2}
+          cy={18}
+          r={4}
+          fill="#FFFFFF"
+          opacity={0.85}
+        />
+      ))}
+      <g className="la la-bob" style={lv({ d: '3.2s', amp: '-2.5px' })}>
+        <g className="la la-rock" style={lv({ d: '4.4s', amp: '2deg', o: '50% 90%' })}>
+          <rect x={60} y={24} width={11} height={16} rx={2} fill="#F5B700" />
+          <rect x={60} y={24} width={11} height={4} rx={1.5} fill="#1F2937" />
+          <rect x={38} y={38} width={36} height={14} rx={4} fill={url.deck} />
+          <rect x={26} y={50} width={64} height={20} rx={5} fill={url.deck} />
+          {[42, 52, 62].map((x) => (
+            <rect key={x} x={x} y={42} width={7} height={5} rx={1.5} fill="#3B6FD8" />
+          ))}
+          {[31, 41, 51, 61, 71, 81].map((x) => (
+            <rect key={x} x={x} y={56} width={6} height={7} rx={1.8} fill="#3B6FD8" />
+          ))}
+          <path d="M10 70 H110 L98 90 Q60 97 22 90Z" fill={url.hull} />
+          <rect x={10} y={70} width={100} height={5} fill="#FFFFFF" />
+          <Gloss d="M30 52 H86 Q89 52 89 55 H27 Q27 52 30 52Z" opacity={0.6} />
+        </g>
+      </g>
+      <MovingWater fill={url.water} y={90} crestY={100} />
     </>
   );
 }
@@ -476,22 +465,37 @@ function Sailboat() {
           ]}
         />
       </defs>
-      <path d="M0 92 Q16 86 32 92 T64 92 T96 92 T120 91 V120 H0Z" fill={url.water} />
-      <rect x={60} y={14} width={3.4} height={64} rx={1.5} fill="#8B5E3C" />
-      <path d="M64 18 L64 74 L98 74Z" fill={url.sail} />
-      <path d="M64 30 L88 66 M64 46 L80 70" stroke="#C9D5E6" strokeWidth={1.2} />
-      <path d="M58 24 L58 74 L26 74Z" fill={url.jib} />
-      <path d="M63 14 L74 18 L63 22Z" fill="#F0453A" />
-      <path d="M18 78 H104 L92 92 Q60 97 28 92Z" fill={url.hull} />
-      <rect x={18} y={78} width={86} height={4} fill="#FFFFFF" opacity={0.9} />
-      <Gloss d="M66 24 L70 30 L70 66 L66 66Z" opacity={0.6} />
-      <path
-        d="M14 100 q6 -4 12 0 M52 102 q6 -4 12 0 M90 100 q6 -4 12 0"
-        stroke="#FFFFFF"
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        fill="none"
+      <Bird
+        x={28}
+        y={22}
+        scale={0.75}
+        motion={lv({ d: '8s', x0: '-30px', x1: '90px', y1: '-8px' })}
       />
+      <g className="la la-bob" style={lv({ d: '3s', amp: '-3px' })}>
+        <g className="la la-rock" style={lv({ d: '3.6s', amp: '3.5deg', o: '50% 95%' })}>
+          <rect x={60} y={14} width={3.4} height={64} rx={1.5} fill="#8B5E3C" />
+          <g className="la la-billow" style={lv({ d: '2.8s', s: 1.07, o: '0% 50%' })}>
+            <path d="M64 18 L64 74 L98 74Z" fill={url.sail} />
+            <path d="M64 30 L88 66 M64 46 L80 70" stroke="#C9D5E6" strokeWidth={1.2} />
+            <Gloss d="M66 24 L70 30 L70 66 L66 66Z" opacity={0.6} />
+          </g>
+          <path
+            className="la la-billow"
+            style={lv({ d: '2.8s', delay: '-0.6s', s: 1.08, o: '100% 50%' })}
+            d="M58 24 L58 74 L26 74Z"
+            fill={url.jib}
+          />
+          <path
+            className="la la-wave"
+            style={lv({ d: '0.8s', amp: '-14deg', o: '0% 50%' })}
+            d="M63 14 L74 18 L63 22Z"
+            fill="#F0453A"
+          />
+          <path d="M18 78 H104 L92 92 Q60 97 28 92Z" fill={url.hull} />
+          <rect x={18} y={78} width={86} height={4} fill="#FFFFFF" opacity={0.9} />
+        </g>
+      </g>
+      <MovingWater fill={url.water} y={91} crestY={101} />
     </>
   );
 }
@@ -516,25 +520,39 @@ function Plane() {
           ]}
         />
       </defs>
-      <g fill="#FFFFFF" opacity={0.9}>
+      <g
+        className="la la-cross"
+        style={lv({ d: '5s', x0: '70px', x1: '-70px' })}
+        fill="#FFFFFF"
+        opacity={0.9}
+      >
         <circle cx={22} cy={86} r={9} />
         <circle cx={33} cy={82} r={11} />
         <circle cx={45} cy={88} r={8} />
         <rect x={16} y={86} width={36} height={10} rx={5} />
+      </g>
+      <g
+        className="la la-cross"
+        style={lv({ d: '5s', delay: '-2.5s', x0: '50px', x1: '-110px' })}
+        fill="#FFFFFF"
+        opacity={0.9}
+      >
         <circle cx={92} cy={34} r={7} />
         <circle cx={101} cy={31} r={8} />
         <rect x={86} y={33} width={24} height={8} rx={4} />
       </g>
-      <g transform="rotate(-18 60 60)">
-        <path d="M40 58 L30 34 L39 34 L56 56Z" fill={url.wing} />
-        <path d="M54 66 L78 66 L62 96 L52 96Z" fill={url.wing} />
-        <path d="M54 56 L74 56 L62 36 L54 36Z" fill={url.wing} opacity={0.8} />
-        <rect x={20} y={52} width={88} height={18} rx={9} fill={url.body} />
-        <path d="M96 54 Q104 55 106 61 L96 61Z" fill="#1E3A8A" />
-        {[44, 54, 64, 74, 84].map((x) => (
-          <circle key={x} cx={x} cy={59} r={2.2} fill="#3B6FD8" />
-        ))}
-        <Gloss d="M26 54 H100 Q104 54 105 57 H22 Q23 54 26 54Z" opacity={0.8} />
+      <g className="la la-bob" style={lv({ d: '2.6s', amp: '-4px' })}>
+        <g transform="rotate(-18 60 60)">
+          <path d="M40 58 L30 34 L39 34 L56 56Z" fill={url.wing} />
+          <path d="M54 66 L78 66 L62 96 L52 96Z" fill={url.wing} />
+          <path d="M54 56 L74 56 L62 36 L54 36Z" fill={url.wing} opacity={0.8} />
+          <rect x={20} y={52} width={88} height={18} rx={9} fill={url.body} />
+          <path d="M96 54 Q104 55 106 61 L96 61Z" fill="#1E3A8A" />
+          {[44, 54, 64, 74, 84].map((x) => (
+            <circle key={x} cx={x} cy={59} r={2.2} fill="#3B6FD8" />
+          ))}
+          <Gloss d="M26 54 H100 Q104 54 105 57 H22 Q23 54 26 54Z" opacity={0.8} />
+        </g>
       </g>
     </>
   );
@@ -566,28 +584,27 @@ function Car() {
         />
       </defs>
       <GroundShadow cy={96} rx={46} ry={6} />
-      <path
-        d="M12 76 Q12 64 24 62 L36 60 L46 44 Q50 40 58 40 L80 40 Q88 40 92 46 L102 60 Q110 62 110 72 L110 80 Q110 84 106 84 L16 84 Q12 84 12 80Z"
-        fill={url.body}
-      />
-      <path d="M48 47 Q51 44 56 44 L66 44 L66 59 L40 59Z" fill={url.glass} />
-      <path d="M70 44 L80 44 Q86 44 89 49 L95 59 L70 59Z" fill={url.glass} />
-      <Gloss d="M50 46 l6 0 l-8 12 l-4 0Z" opacity={0.5} />
-      <rect x={104} y={66} width={6} height={5} rx={2} fill="#FFE27A" />
-      <rect x={12} y={66} width={5} height={5} rx={2} fill="#FFB3A8" />
-      <Gloss d="M28 64 H98 Q102 64 103 67 H24 Q25 64 28 64Z" opacity={0.4} />
-      {[34, 88].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy={84} r={11} fill="#1F2937" />
-          <circle cx={x} cy={84} r={5} fill="#CBD5E1" />
-        </g>
-      ))}
+      <SpeedLines x={0} ys={[52, 64, 76]} />
+      <g className="la la-bob" style={lv({ d: '0.4s', amp: '-1px' })}>
+        <path
+          d="M12 76 Q12 64 24 62 L36 60 L46 44 Q50 40 58 40 L80 40 Q88 40 92 46 L102 60 Q110 62 110 72 L110 80 Q110 84 106 84 L16 84 Q12 84 12 80Z"
+          fill={url.body}
+        />
+        <path d="M48 47 Q51 44 56 44 L66 44 L66 59 L40 59Z" fill={url.glass} />
+        <path d="M70 44 L80 44 Q86 44 89 49 L95 59 L70 59Z" fill={url.glass} />
+        <Gloss d="M50 46 l6 0 l-8 12 l-4 0Z" opacity={0.5} />
+        <rect x={104} y={66} width={6} height={5} rx={2} fill="#FFE27A" />
+        <rect x={12} y={66} width={5} height={5} rx={2} fill="#FFB3A8" />
+        <Gloss d="M28 64 H98 Q102 64 103 67 H24 Q25 64 28 64Z" opacity={0.4} />
+      </g>
+      <Wheel cx={34} cy={84} />
+      <Wheel cx={88} cy={84} />
     </>
   );
 }
 
 function Binoculars() {
-  const { ids, url } = useGradientIds(['barrel', 'rim', 'lens', 'cup'] as const);
+  const { ids, url } = useGradientIds(['barrel', 'rim', 'lens', 'cup', 'lensClip'] as const);
   return (
     <>
       <defs>
@@ -635,31 +652,46 @@ function Binoculars() {
           ]}
         />
       </defs>
+      <clipPath id={ids.lensClip}>
+        <circle cx={38} cy={78} r={15.5} />
+        <circle cx={82} cy={78} r={15.5} />
+      </clipPath>
       <GroundShadow cy={104} rx={42} ry={6} />
-      <rect x={21} y={24} width={34} height={52} rx={15} fill={url.barrel} />
-      <rect x={65} y={24} width={34} height={52} rx={15} fill={url.barrel} />
-      <ellipse cx={38} cy={26} rx={13} ry={6} fill={url.cup} />
-      <ellipse cx={82} cy={26} rx={13} ry={6} fill={url.cup} />
-      <rect x={51} y={36} width={18} height={20} rx={7} fill="#2B3A9E" />
-      <rect x={54} y={28} width={12} height={12} rx={4} fill="#7C8CF8" />
-      <path d="M56 30 v8 M60 30 v8 M64 30 v8" stroke="#3E4FBF" strokeWidth={1.4} />
-      <Gloss d="M26 32 Q28 28 32 28 L32 64 Q28 64 26 60Z" opacity={0.3} />
-      <Gloss d="M70 32 Q72 28 76 28 L76 64 Q72 64 70 60Z" opacity={0.3} />
-      {[38, 82].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy={78} r={21} fill={url.rim} />
-          <circle cx={x} cy={78} r={15.5} fill={url.lens} />
+      <g className="la la-rock" style={lv({ d: '5s', amp: '3deg', o: '50% 80%' })}>
+        <rect x={21} y={24} width={34} height={52} rx={15} fill={url.barrel} />
+        <rect x={65} y={24} width={34} height={52} rx={15} fill={url.barrel} />
+        <ellipse cx={38} cy={26} rx={13} ry={6} fill={url.cup} />
+        <ellipse cx={82} cy={26} rx={13} ry={6} fill={url.cup} />
+        <rect x={51} y={36} width={18} height={20} rx={7} fill="#2B3A9E" />
+        <rect x={54} y={28} width={12} height={12} rx={4} fill="#7C8CF8" />
+        <path d="M56 30 v8 M60 30 v8 M64 30 v8" stroke="#3E4FBF" strokeWidth={1.4} />
+        <Gloss d="M26 32 Q28 28 32 28 L32 64 Q28 64 26 60Z" opacity={0.3} />
+        <Gloss d="M70 32 Q72 28 76 28 L76 64 Q72 64 70 60Z" opacity={0.3} />
+        {[38, 82].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy={78} r={21} fill={url.rim} />
+            <circle cx={x} cy={78} r={15.5} fill={url.lens} />
+            <path
+              d={`M${x - 10} ${74} A11 11 0 0 1 ${x + 2} ${67}`}
+              stroke="#FFFFFF"
+              strokeWidth={3.2}
+              strokeLinecap="round"
+              fill="none"
+              opacity={0.85}
+            />
+            <circle cx={x + 7} cy={84} r={2.4} fill="#FFFFFF" opacity={0.6} />
+          </g>
+        ))}
+        <g clipPath={url.lensClip}>
           <path
-            d={`M${x - 10} ${74} A11 11 0 0 1 ${x + 2} ${67}`}
-            stroke="#FFFFFF"
-            strokeWidth={3.2}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.85}
+            className="la la-shine"
+            style={lv({ d: '3.4s', amp: '96px' })}
+            d="M6 100 L18 56 L26 56 L14 100Z"
+            fill="#FFFFFF"
+            opacity={0.75}
           />
-          <circle cx={x + 7} cy={84} r={2.4} fill="#FFFFFF" opacity={0.6} />
         </g>
-      ))}
+      </g>
     </>
   );
 }
@@ -689,22 +721,41 @@ function Pin() {
           ]}
         />
       </defs>
+      <ellipse
+        className="la la-ripple"
+        style={lv({ d: '2.2s', s: 1.7 })}
+        cx={60}
+        cy={100}
+        rx={24}
+        ry={6}
+        fill="none"
+        stroke="#5B3FD0"
+        strokeWidth={2}
+        opacity={0.35}
+      />
       <ellipse cx={60} cy={100} rx={24} ry={6} fill="#5B3FD0" opacity={0.18} />
       <ellipse cx={60} cy={100} rx={12} ry={3} fill="#5B3FD0" opacity={0.3} />
-      <path
-        d="M60 100 C60 100 28 68 28 46 A32 32 0 1 1 92 46 C92 68 60 100 60 100Z"
-        fill={url.pin}
-      />
-      <circle cx={60} cy={46} r={17} fill="#FFFFFF" />
-      <rect x={53} y={34} width={3} height={24} rx={1.5} fill="#1A2350" />
-      <path d="M56 35 L72 40 L56 46Z" fill={url.flag} />
-      <Gloss d="M38 30 Q46 18 58 16 Q46 24 42 40Z" opacity={0.45} />
+      <g className="la la-hop" style={lv({ d: '2.2s', amp: '-7px' })}>
+        <path
+          d="M60 100 C60 100 28 68 28 46 A32 32 0 1 1 92 46 C92 68 60 100 60 100Z"
+          fill={url.pin}
+        />
+        <circle cx={60} cy={46} r={17} fill="#FFFFFF" />
+        <rect x={53} y={34} width={3} height={24} rx={1.5} fill="#1A2350" />
+        <path
+          className="la la-wave"
+          style={lv({ d: '0.9s', amp: '-12deg', o: '0% 50%' })}
+          d="M56 35 L72 40 L56 46Z"
+          fill={url.flag}
+        />
+        <Gloss d="M38 30 Q46 18 58 16 Q46 24 42 40Z" opacity={0.45} />
+      </g>
     </>
   );
 }
 
 function TicketArt() {
-  const { ids, url } = useGradientIds(['ticket', 'star', 'notch'] as const);
+  const { ids, url } = useGradientIds(['ticket', 'star', 'notch', 'clip'] as const);
   return (
     <>
       <defs>
@@ -733,32 +784,48 @@ function TicketArt() {
           <circle cx={104} cy={60} r={7} fill="#000000" />
         </mask>
       </defs>
+      <clipPath id={ids.clip}>
+        <rect x={16} y={34} width={88} height={52} rx={9} />
+      </clipPath>
       <GroundShadow cy={100} rx={40} ry={6} />
-      <g transform="rotate(-12 60 60)">
-        <rect
-          x={16}
-          y={34}
-          width={88}
-          height={52}
-          rx={9}
-          fill={url.ticket}
-          mask={`url(#${ids.notch})`}
-        />
-        <path
-          d="M78 38 V82"
-          stroke="#FFFFFF"
-          strokeWidth={2}
-          strokeDasharray="3 4"
-          opacity={0.75}
-        />
-        <path
-          d="M48 44 L52.5 54 L63 55 L55 62 L57.5 72 L48 66.5 L38.5 72 L41 62 L33 55 L43.5 54Z"
-          fill={url.star}
-        />
-        <rect x={84} y={46} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
-        <rect x={84} y={56} width={9} height={4} rx={2} fill="#FFFFFF" opacity={0.55} />
-        <rect x={84} y={66} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
-        <Gloss d="M25 37 H96 Q101 37 101 41 H22 Q22 37 25 37Z" opacity={0.4} />
+      <g className="la la-rock" style={lv({ d: '4s', amp: '3deg', o: '50% 60%' })}>
+        <g transform="rotate(-12 60 60)">
+          <rect
+            x={16}
+            y={34}
+            width={88}
+            height={52}
+            rx={9}
+            fill={url.ticket}
+            mask={`url(#${ids.notch})`}
+          />
+          <path
+            d="M78 38 V82"
+            stroke="#FFFFFF"
+            strokeWidth={2}
+            strokeDasharray="3 4"
+            opacity={0.75}
+          />
+          <path
+            className="la la-pulse"
+            style={lv({ d: '1.8s', s: 1.14 })}
+            d="M48 44 L52.5 54 L63 55 L55 62 L57.5 72 L48 66.5 L38.5 72 L41 62 L33 55 L43.5 54Z"
+            fill={url.star}
+          />
+          <rect x={84} y={46} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
+          <rect x={84} y={56} width={9} height={4} rx={2} fill="#FFFFFF" opacity={0.55} />
+          <rect x={84} y={66} width={12} height={4} rx={2} fill="#FFFFFF" opacity={0.7} />
+          <Gloss d="M25 37 H96 Q101 37 101 41 H22 Q22 37 25 37Z" opacity={0.4} />
+          <g clipPath={url.clip}>
+            <path
+              className="la la-shine"
+              style={lv({ d: '3.2s', amp: '110px' })}
+              d="M-4 90 L8 30 L18 30 L6 90Z"
+              fill="#FFFFFF"
+              opacity={0.55}
+            />
+          </g>
+        </g>
       </g>
     </>
   );
@@ -794,21 +861,32 @@ function Shield() {
         />
       </defs>
       <GroundShadow cy={106} rx={30} ry={5} />
-      <path d="M60 14 L96 28 V56 C96 80 80 94 60 104 C40 94 24 80 24 56 V28Z" fill={url.shield} />
       <path
-        d="M60 24 L86 34 V56 C86 74 75 85 60 93 C45 85 34 74 34 56 V34Z"
-        fill={url.inner}
-        opacity={0.45}
-      />
-      <path
-        d="M44 58 L56 70 L78 46"
-        stroke="#FFFFFF"
-        strokeWidth={9}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        className="la la-ripple"
+        style={lv({ d: '2.8s', s: 1.35 })}
+        d="M60 14 L96 28 V56 C96 80 80 94 60 104 C40 94 24 80 24 56 V28Z"
         fill="none"
+        stroke="#22BFA6"
+        strokeWidth={3}
+        opacity={0.4}
       />
-      <Gloss d="M30 32 L58 20 L58 26 L34 36 V56 Q34 66 38 74 Q30 66 30 56Z" opacity={0.4} />
+      <g className="la la-pulse" style={lv({ d: '2.8s', s: 1.04 })}>
+        <path d="M60 14 L96 28 V56 C96 80 80 94 60 104 C40 94 24 80 24 56 V28Z" fill={url.shield} />
+        <path
+          d="M60 24 L86 34 V56 C86 74 75 85 60 93 C45 85 34 74 34 56 V34Z"
+          fill={url.inner}
+          opacity={0.45}
+        />
+        <path
+          d="M44 58 L56 70 L78 46"
+          stroke="#FFFFFF"
+          strokeWidth={9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <Gloss d="M30 32 L58 20 L58 26 L34 36 V56 Q34 66 38 74 Q30 66 30 56Z" opacity={0.4} />
+      </g>
     </>
   );
 }
@@ -843,16 +921,22 @@ function Sparkles() {
         />
       </defs>
       <GroundShadow cy={104} rx={28} ry={5} />
+      <g className="la la-pulse" style={lv({ d: '2.6s', s: 1.08 })}>
+        <path
+          d="M58 16 C61 44 68 52 96 56 C68 60 61 68 58 98 C55 68 48 60 20 56 C48 52 55 44 58 16Z"
+          fill={url.big}
+        />
+        <Gloss d="M58 24 C57 44 52 50 34 54 C50 50 55 44 58 24Z" opacity={0.6} />
+      </g>
       <path
-        d="M58 16 C61 44 68 52 96 56 C68 60 61 68 58 98 C55 68 48 60 20 56 C48 52 55 44 58 16Z"
-        fill={url.big}
-      />
-      <Gloss d="M58 24 C57 44 52 50 34 54 C50 50 55 44 58 24Z" opacity={0.6} />
-      <path
+        className="la la-twinkle"
+        style={lv({ d: '2s' })}
         d="M92 18 C93 28 96 31 104 32 C96 33 93 36 92 46 C91 36 88 33 80 32 C88 31 91 28 92 18Z"
         fill={url.small}
       />
       <path
+        className="la la-twinkle"
+        style={lv({ d: '2s', delay: '-1s' })}
         d="M30 76 C31 84 33 86 40 87 C33 88 31 90 30 98 C29 90 27 88 20 87 C27 86 29 84 30 76Z"
         fill={url.small}
       />
@@ -901,8 +985,22 @@ function Camera() {
       <rect x={40} y={28} width={30} height={12} rx={5} fill={url.top} />
       <rect x={16} y={36} width={88} height={58} rx={16} fill={url.body} />
       <rect x={80} y={42} width={14} height={8} rx={3} fill="#FFF3B0" />
+      <path
+        className="la la-twinkle"
+        style={lv({ d: '2.4s' })}
+        d="M87 30 L89 40 L99 42 L89 44 L87 54 L85 44 L75 42 L85 40Z"
+        fill="#FFF7C2"
+        opacity={0.95}
+      />
       <circle cx={58} cy={66} r={22} fill="#FFFFFF" />
-      <circle cx={58} cy={66} r={17} fill={url.lens} />
+      <circle
+        className="la la-pulse"
+        style={lv({ d: '2.4s', s: 0.9 })}
+        cx={58}
+        cy={66}
+        r={17}
+        fill={url.lens}
+      />
       <path
         d="M48 60 A11 11 0 0 1 58 53"
         stroke="#FFFFFF"
@@ -1524,4 +1622,27 @@ const artComponents: Record<ArtKind, () => React.JSX.Element> = {
   salad: Salad,
   plate: Plate,
   dessert: Dessert,
+  coffee: Coffee,
+  dinner: Dinner,
+  grill: Grill,
+  zoo: Zoo,
+  aquarium: Aquarium,
+  ferris: Ferris,
+  museum: Museum,
+  concert: Concert,
+  spa: Spa,
+  sauna: Sauna,
+  birdwatching: Birdwatching,
+  hiking: Hiking,
+  beach: Beach,
+  kayak: Kayak,
+  campfire: Campfire,
+  aurora: Aurora,
+  walk: Walk,
+  megaphone: Megaphone,
+  workshop: Workshop,
+  party: Party,
+  hotel: Hotel,
+  shopping: Shopping,
+  care: Care,
 };

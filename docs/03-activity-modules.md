@@ -55,6 +55,21 @@ Completing an action plays a short confirmation (stamp, check, or the theme's mi
 
 ---
 
+## Step gallery
+
+Built 2026-12-05. When an organizer adds a step (from the plan, or straight after creating a trip, when the gallery opens on the first day), they pick from a **gallery of step kinds**, not from the seven modules. A step kind is a module with a head start and its own live illustration: a *boat trip* is a transport leg by boat, a *zoo visit* a ticketed activity, *fika* a set meal at 15:00, *kayaking* an opt-in activity. The kinds are grouped (Getting there, Food & drink, Experiences, Outdoors, Wellbeing, Together & info) and searchable in the member's language, accents ignored. The trip's own steps come first ("Already in this trip"), so a lunch or a ferry is one tap from being repeated on another day; each kind shows how many times the trip already uses its look.
+
+| Group | Kinds (module) |
+|---|---|
+| Getting there | Meeting point (gathering), bus, train, ferry, boat trip, flight, carpool (transport) |
+| Food & drink | Breakfast, lunch, fika, dinner, barbecue (meal) |
+| Experiences | Museum, concert or show, zoo visit, aquarium, amusement park, ticketed activity (ticketed) |
+| Outdoors | Bird watching, hike, beach, walking tour, free time (free time); kayaking (ticketed, opt-in); campfire, northern lights (custom) |
+| Wellbeing | Spa (ticketed), sauna (custom, opt-in) |
+| Together & info | Welcome, safety briefing (briefing); workshop, party, hotel check-in, group photo, custom step (custom); shopping (free time) |
+
+The kind decides how the step looks and starts; the module decides what members do. An activity stores its **look** (`art`, one of `stepArts` in `packages/shared/src/modules/steps.ts`); the editor shows every look in a row and the chosen one comes alive. Without a stored look, the module's own art is used (a meal's art follows its kind: coffee for breakfast and fika, candles for dinner). See [05 · Design system](05-design-system.md#live-art) for the illustrations.
+
 ## Core modules (from the original brief)
 
 ### 1 · Gathering point

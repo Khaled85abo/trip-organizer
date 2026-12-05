@@ -29,7 +29,7 @@ import { FactLines, useActivityFacts } from '@/components/activity/ActivityFacts
 import { LiveStatusChip } from '@/components/activity/ActivityParts';
 import { ModuleIcon } from '@/components/activity/ModuleIcon';
 import { Bubble } from '@/components/art/Bubble';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -362,11 +362,8 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                     onClick={() => goToPoint(point.activity.id)}
                     className="glass flex items-center gap-2.5 rounded-pill py-1.5 ps-1.5 pe-4 text-start shadow-card ring-1 ring-inset ring-primary/40 transition-transform active:scale-[0.98]"
                   >
-                    <Bubble
-                      tone={moduleTone(point.activity.type, point.activity.config)}
-                      className="size-9 shrink-0"
-                    >
-                      <ModuleArt type={point.activity.type} config={point.activity.config} />
+                    <Bubble tone={activityTone(point.activity)} className="size-9 shrink-0">
+                      <ModuleArt kind={activityArt(point.activity)} />
                     </Bubble>
                     <span className="flex flex-col leading-tight">
                       <span className="text-sm font-bold text-text">
@@ -1011,12 +1008,13 @@ function JourneyPoint({
           >
             <motion.span ref={bubble} style={{ scale }} className="relative">
               <Bubble
-                tone={moduleTone(point.activity.type, point.activity.config)}
+                tone={activityTone(point.activity)}
                 active={focused && !muted}
                 muted={muted && !focused}
                 className="size-[5.75rem] sm:size-[6.5rem]"
               >
-                <ModuleArt type={point.activity.type} config={point.activity.config} />
+                {/* Only the point in focus comes alive: the boat sails, the rest rest. */}
+                <ModuleArt kind={activityArt(point.activity)} live={focused && !muted} />
               </Bubble>
               <motion.span style={{ scale: unscale }} className="absolute end-1 top-1 flex">
                 <PointBadge point={point} />

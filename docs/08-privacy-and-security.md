@@ -57,9 +57,10 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Per-trip health snapshots (`TripMemberPrivate.profileSnapshot`) | Purged **N days after the trip ends** (default 30, configurable from 0 to 90 per trip) |
 | Emergency contacts and care notes (per trip) | Same as the health snapshots |
 | Signed permission slips | As required by the school's or controller's own record-keeping rules, then deleted |
-| Partner links | Expire as configured, then deleted with the trip archive |
-| Choices, check-ins, chat, pods | Kept until the trip is archived (default 12 months after the end), then deleted or anonymized |
-| Photos | Kept until the trip is archived. Members can delete their own at any time. |
+| Partner links | Expire as configured (7 days after the last linked activity by default); archived trips take no new links |
+| The trip itself: plan, who took part, choices, pods | **Kept as long as the trip exists, for its members to look back on** (decided 2026-12-05: trips are archived 14 days after they end, never deleted automatically). Health snapshots are purged separately (above). |
+| Photos and videos | **Kept as long as the trip exists**, with full-quality originals for download. Members can delete their own at any time; organizers can hide any. |
+| Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |
 | Audit logs | 24 months |
 | Backups | Rolling 35 days. Purges reach backups through expiry. |

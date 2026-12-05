@@ -1,0 +1,24 @@
+Trip Organizer {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in {{ .Release.Namespace }}.
+
+  Web app:      {{ .Values.urls.web }}
+  Parse Server: {{ .Values.urls.api }}/parse
+{{- if ne .Values.storage.mode "gridfs" }}
+  Media (S3):   {{ .Values.urls.files }}  ({{ .Values.storage.mode }}, bucket {{ .Values.storage.bucket }})
+{{- end }}
+
+Watch it start:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }} -w
+{{- if not .Values.ingress.enabled }}
+
+No ingress: reach it with port-forwards (make k8s-forward does this):
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "trip.fullname" . }}-web 3100:3000
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "trip.fullname" . }}-server 1338:1337
+{{- if eq .Values.storage.mode "seaweedfs" }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "trip.fullname" . }}-seaweedfs 8334:8333
+{{- end }}
+{{- end }}
+{{- if and (not .Values.backup.database.enabled) (not .Values.mailpit.enabled) }}
+
+Backups are off. Photos and videos are meant to last for decades: turn on
+backup.database and backup.media before real trips (docs/deployment.md#media-storage).
+{{- end }}

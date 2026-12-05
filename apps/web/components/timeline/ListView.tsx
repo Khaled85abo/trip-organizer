@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActivityTime } from '@/components/activity/ActivityParts';
 import { Bubble } from '@/components/art/Bubble';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -92,12 +92,12 @@ export function ListView({ tripId }: { tripId: string }) {
                     )}
                   >
                     <Bubble
-                      tone={moduleTone(point.activity.type, point.activity.config)}
+                      tone={activityTone(point.activity)}
                       muted={cancelled || point.phase === 'past'}
                       active={point.phase === 'now'}
                       className="size-12 shrink-0"
                     >
-                      <ModuleArt type={point.activity.type} config={point.activity.config} />
+                      <ModuleArt kind={activityArt(point.activity)} />
                     </Bubble>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span

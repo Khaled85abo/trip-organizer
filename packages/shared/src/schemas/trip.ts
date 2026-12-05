@@ -2,9 +2,28 @@ import { z } from 'zod';
 import { tripThemeIds } from '../themes/registry';
 import { modePreferenceSchema, timeZoneSchema, translatableTextSchema } from './common';
 import { destinationKinds, geoPointSchema } from './geo';
+import { groupSupportSchema } from './facilities';
 
 export const tripStatuses = ['draft', 'planning', 'live', 'wrapped', 'archived'] as const;
 export type TripStatus = (typeof tripStatuses)[number];
+
+/**
+ * Days after a trip's last day before it is archived
+ * (docs/04-features.md#archive-and-memories). An archived trip is never
+ * deleted: it stays for its members to revisit, photos and videos included.
+ */
+export const ARCHIVE_AFTER_DAYS = 14;
+
+/** Archive a trip now, or reopen an archived one. */
+export const setTripArchivedInputSchema = z.strictObject({
+  tripId: z.string().regex(/^[A-Za-z0-9]{1,32}$/),
+  archived: z.boolean(),
+});
+
+/** Whether a trip's last day is behind it (the day after `endDate`, a UTC instant of its last day). */
+export function tripIsOver(trip: { endDate: string | Date }, now: Date = new Date()): boolean {
+  return new Date(trip.endDate).getTime() + 24 * 3600_000 <= now.getTime();
+}
 
 export const tripThemeSchema = z.object({
   id: z.enum(tripThemeIds),
@@ -89,6 +108,8 @@ export const tripSettingsSchema = z.strictObject({
       note: z.string().trim().max(300).optional(),
     })
     .default({ number: '112' }),
+  /** What the group always has with it: a first-aid kit, a defibrillator, a trained guide, … */
+  groupSupport: groupSupportSchema.default([]),
 });
 export type TripSettings = z.infer<typeof tripSettingsSchema>;
 export const defaultTripSettings: TripSettings = tripSettingsSchema.parse({});

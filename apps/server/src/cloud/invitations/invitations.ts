@@ -13,14 +13,15 @@ import { z } from 'zod';
 import { urlExpiry } from '../../files/store';
 import { emailLocale, formatDateRange, renderEmail } from '../../email/templates';
 import {
+  assertWritable,
   hashToken,
   master,
   newLinkToken,
   organizerAccess,
   organizerUsers,
-  requireUser,
   type ParseObject,
   type ParseUser,
+  requireUser,
 } from '../context';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -103,6 +104,7 @@ export function registerInvitations(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(inviteMembersInputSchema, request.params);
     const { trip, member } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
     const organizerName = (member.get('displayName') as string) || '';
     const emails = [...new Set(input.emails)];
 

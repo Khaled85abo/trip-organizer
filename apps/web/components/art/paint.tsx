@@ -95,3 +95,24 @@ export function seeded(seed: number) {
     return s / 4294967296;
   };
 }
+
+/**
+ * Motion settings for one part of live art (styles/live-art.css): `lv({ d: '3s', amp: '-2px' })`
+ * becomes `--d: 3s; --amp: -2px`.
+ */
+export function lv(vars: Record<string, string | number>): React.CSSProperties {
+  const style: Record<string, string> = {};
+  for (const [key, value] of Object.entries(vars)) style[`--${key}`] = String(value);
+  return style as React.CSSProperties;
+}
+
+/**
+ * A point on a circle, rounded to hundredths: Node and browsers disagree in the
+ * last digits of `Math.cos`, which would make server and client markup differ.
+ */
+export function polar(cx: number, cy: number, r: number, angle: number): [number, number] {
+  return [
+    Math.round((cx + Math.cos(angle) * r) * 100) / 100,
+    Math.round((cy + Math.sin(angle) * r) * 100) / 100,
+  ];
+}

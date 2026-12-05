@@ -1,10 +1,14 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { stat as fsStat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import {
   CreateBucketCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -26,6 +30,10 @@ import type { ServerConfig } from '../config';
 export interface FileStore {
   readonly kind: 's3' | 'gridfs';
   put(key: string, body: Buffer, contentType: string): Promise<void>;
+  /** Stores a file from disk without reading it into memory (videos). */
+  putFile(key: string, path: string, contentType: string): Promise<void>;
+  /** The stored size of a file, or null when it is missing (the worker's integrity check). */
+  stat(key: string): Promise<{ size: number } | null>;
   get(key: string): Promise<{ body: Readable; contentType: string; size: number } | null>;
   delete(keys: string[]): Promise<void>;
   /** A URL a browser can GET until `expiresAt`. `download` names the file and asks to save it. */
@@ -128,6 +136,18 @@ export function gridFsStore(options: {
         stream.end(body);
       });
     },
+    async putFile(key, path, contentType) {
+      const b = await open();
+      await pipeline(
+        createReadStream(path),
+        b.openUploadStream(key, { metadata: { contentType } }),
+      );
+    },
+    async stat(key) {
+      const b = await open();
+      const file = await b.find({ filename: key }).sort({ uploadDate: -1 }).limit(1).next();
+      return file ? { size: file.length } : null;
+    },
     async get(key) {
       const b = await open();
       const file = await b.find({ filename: key }).sort({ uploadDate: -1 }).limit(1).next();
@@ -205,6 +225,30 @@ export function s3Store(
         new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType }),
       );
     },
+    async putFile(key, path, contentType) {
+      await ensureBucket();
+      const { size } = await fsStat(path);
+      // One PUT holds up to 5 GB; videos are capped well below that (VIDEO_MAX_MB).
+      await s3.send(
+        new PutObjectCommand({
+          Bucket,
+          Key: key,
+          Body: createReadStream(path),
+          ContentLength: size,
+          ContentType: contentType,
+        }),
+      );
+    },
+    async stat(key) {
+      try {
+        const res = await s3.send(new HeadObjectCommand({ Bucket, Key: key }));
+        return { size: res.ContentLength ?? 0 };
+      } catch (err) {
+        const name = (err as { name?: string }).name;
+        if (name === 'NotFound' || name === 'NoSuchKey') return null;
+        throw err;
+      }
+    },
     async get(key) {
       try {
         const res = await s3.send(new GetObjectCommand({ Bucket, Key: key }));
@@ -269,4 +313,11 @@ export async function readAll(body: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of Readable.from(body)) chunks.push(Buffer.from(chunk as Uint8Array));
   return Buffer.concat(chunks);
+}
+
+/** SHA-256 of a file on disk, hex, without reading it into memory. */
+export async function sha256File(path: string): Promise<string> {
+  const hash = createHash('sha256');
+  await pipeline(createReadStream(path), hash);
+  return hash.digest('hex');
 }

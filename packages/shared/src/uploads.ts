@@ -4,10 +4,10 @@
  * sniffing the bytes, never by trusting the declared type; the browser uses
  * them to refuse a file before sending it.
  */
-export const uploadPurposes = ['photo', 'document', 'cover', 'avatar', 'chat'] as const;
+export const uploadPurposes = ['photo', 'video', 'document', 'cover', 'avatar', 'chat'] as const;
 export type UploadPurpose = (typeof uploadPurposes)[number];
 
-export type UploadKind = 'image' | 'pdf';
+export type UploadKind = 'image' | 'pdf' | 'video';
 
 export interface UploadRule {
   kinds: readonly UploadKind[];
@@ -18,6 +18,8 @@ export interface UploadRule {
   thumbSide: number;
   /** Only organizers may upload for this purpose. */
   organizersOnly: boolean;
+  /** Keep a full-quality original for download (photos and videos: memories for decades). */
+  keepOriginal?: boolean;
 }
 
 const MB = 1024 * 1024;
@@ -29,6 +31,17 @@ export const uploadRules: Record<UploadPurpose, UploadRule> = {
     maxSide: 2048,
     thumbSide: 480,
     organizersOnly: false,
+    keepOriginal: true,
+  },
+  // Phones film in 4K: a few minutes is hundreds of megabytes. The server can
+  // lower the limit (VIDEO_MAX_MB) and caps the length (VIDEO_MAX_MINUTES).
+  video: {
+    kinds: ['video'],
+    maxBytes: 2048 * MB,
+    maxSide: 1920,
+    thumbSide: 480,
+    organizersOnly: false,
+    keepOriginal: true,
   },
   // Tickets and boarding passes carry QR codes: keep them sharp.
   document: {
@@ -73,12 +86,29 @@ export const acceptedImageTypes = [
   'image/gif',
 ] as const;
 
+/** Video containers phones and cameras write: MP4 and QuickTime (iPhone), WebM (Android, browsers). */
+export const acceptedVideoTypes = [
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
+  'video/x-m4v',
+  'video/3gpp',
+] as const;
+
 export function acceptAttribute(purpose: UploadPurpose): string {
   const rule = uploadRules[purpose];
   return [
     ...(rule.kinds.includes('image') ? acceptedImageTypes : []),
+    ...(rule.kinds.includes('video') ? acceptedVideoTypes : []),
     ...(rule.kinds.includes('pdf') ? ['application/pdf'] : []),
   ].join(',');
+}
+
+/** The upload purpose for a picked file on the photo wall: videos go to `video`. */
+export function mediaPurposeOf(file: { type?: string; name?: string }): 'photo' | 'video' {
+  if (file.type?.startsWith('video/')) return 'video';
+  if (!file.type && /\.(mp4|mov|m4v|webm|3gp)$/i.test(file.name ?? '')) return 'video';
+  return 'photo';
 }
 
 /**
@@ -98,12 +128,40 @@ export interface StoredFile {
   dominant?: string;
   /** The original file name, cleaned. Shown for documents and used for downloads. */
   name?: string;
+  /**
+   * The full-quality copy kept for download (photos: a full-resolution JPEG;
+   * videos: the original stream, remuxed). Metadata such as GPS is removed.
+   */
+  originalKey?: string;
+  originalSize?: number;
+  originalType?: string;
+  /** SHA-256 of the original's bytes, hex: checked by the worker over the years. */
+  sha256?: string;
+  /** When the photo was taken or the video filmed, from the camera, before metadata was removed. */
+  takenAt?: string;
+  /** Videos: length in seconds. */
+  durationSec?: number;
+  /** Videos: a copy every browser plays (H.264), when the original is not one. */
+  playKey?: string;
+  /** Videos: the original must be converted before every browser can play it. */
+  needsTranscode?: boolean;
 }
 
 /** Reasons an upload is refused, as the server reports them (`files.errors.*` in the web app). */
-export const uploadErrors = ['UNSUPPORTED_TYPE', 'TOO_LARGE', 'RATE_LIMITED', 'FORBIDDEN'] as const;
+export const uploadErrors = [
+  'UNSUPPORTED_TYPE',
+  'TOO_LARGE',
+  'TOO_LONG',
+  'RATE_LIMITED',
+  'FORBIDDEN',
+  'VIDEO_UNAVAILABLE',
+] as const;
 export type UploadError = (typeof uploadErrors)[number];
 
 /** Classes whose objects carry files, and the variants `fileUrls` hands out. */
-export const fileVariants = ['full', 'thumb'] as const;
+/**
+ * `full`: the display copy; `thumb`: the small one (a video's poster);
+ * `original`: the full-quality copy for download; `play`: what a video player loads.
+ */
+export const fileVariants = ['full', 'thumb', 'original', 'play'] as const;
 export type FileVariant = (typeof fileVariants)[number];

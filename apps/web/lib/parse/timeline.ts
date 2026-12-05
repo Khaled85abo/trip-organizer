@@ -7,9 +7,12 @@ import {
   isOrganizerRole,
   travelProfileSchema,
   type ActionState,
+  type ActivityFacilities,
   type ActivityLocation,
   type ModePreference,
+  isStepArt,
   type ModuleType,
+  type StepArt,
   type Participation,
   type TranslatableText,
   type TravelProfile,
@@ -89,6 +92,10 @@ export interface TimelineActivity {
   capacity: number | null;
   choiceDeadline: string | null;
   config: Record<string, unknown>;
+  /** The look picked in the step gallery. */
+  art: StepArt | null;
+  /** Access and health facilities, as the organizer described them. */
+  facilities: ActivityFacilities | null;
   status: 'planned' | 'cancelled';
   liveStatus: LiveStatus | null;
   updatedAt: string;
@@ -201,6 +208,8 @@ export function mapActivity(a: PObject): TimelineActivity {
     capacity: a.get('capacity') ?? null,
     choiceDeadline: iso(a.get('choiceDeadline')),
     config: a.get('config') ?? {},
+    art: isStepArt(a.get('art')) ? a.get('art') : null,
+    facilities: a.get('facilities') ?? null,
     status: a.get('status') ?? 'planned',
     liveStatus: live
       ? { ...live, at: typeof live.at === 'string' ? live.at : iso(live.at)! }
@@ -303,7 +312,15 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
       rsvp: m.get('rsvp'),
     })),
     activities: activities.map(mapActivity),
-    actions: actions.map(mapAction),
+    // An archived trip takes no more answers (the server refuses them with
+    // TRIP_ARCHIVED): what is still open shows as closed everywhere.
+    actions: actions
+      .map(mapAction)
+      .map((a) =>
+        trip.get('status') === 'archived' && !a.closedAt
+          ? { ...a, closedAt: new Date().toISOString() }
+          : a,
+      ),
     responses: responses.map((r) => ({
       id: r.id!,
       actionId: id(r.get('action'))!,

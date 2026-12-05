@@ -51,8 +51,25 @@ jobs:
         with:
           path: ~/.cache/mongodb-binaries
           key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: ffmpeg for the video tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm ci
       - run: npm run test:permissions
+
+  deploy:
+    name: Helm chart and images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+      - name: Lint and render the chart (local and production example values)
+        run: make helm-lint
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the server image (Parse Server, worker, ffmpeg)
+        run: make server-image TAG=ci
+      - name: Build the web image
+        run: make web-image TAG=ci
 
   visual:
     name: Storybook visual regression and accessibility

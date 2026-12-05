@@ -16,6 +16,7 @@ import { emailLocale, formatDateTime, renderEmail } from '../../email/templates'
 import { invalidateStaleChoices, syncModuleActions } from '../activities/activities';
 import { recordChange } from '../changes';
 import {
+  assertWritable,
   audit,
   hashIp,
   hashToken,
@@ -23,10 +24,10 @@ import {
   newLinkToken,
   organizerAccess,
   organizerUsers,
-  requireUser,
-  travellingMembers,
   type ParseObject,
   type ParseUser,
+  requireUser,
+  travellingMembers,
 } from '../context';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -141,6 +142,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
       (partner.get('trip') as ParseObject).id!,
       user,
     );
+    assertWritable(trip);
     const activities = await loadLinkedActivities(Parse, trip, input.activityIds);
     if (activities.length !== new Set(input.activityIds).size)
       throw invalid('activityIds: Pick activities from this trip');
@@ -263,6 +265,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
       request.params,
     );
     const { link, trip } = await organizerLink(user, linkId);
+    assertWritable(trip);
     if (link.get('revokedAt')) throw invalid('LINK_INVALID');
     if (link.get('pinHash') && !pin) throw invalid('pin: Links that show names need a PIN');
     const { token, hash } = newLinkToken();
@@ -412,6 +415,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     const base = parseInput(viewInput, request.params);
     const input = parseInput(actionInput, request.params);
     const { link, trip, partner } = await openLink(base, request.ip);
+    assertWritable(trip);
     const scopes = link.get('scopes') as PartnerScope[];
     const partnerName = partner.get('name') as string;
     const ipHash = hashIp(request.ip, salt);

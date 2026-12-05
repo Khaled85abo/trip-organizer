@@ -8,12 +8,13 @@ import { z } from 'zod';
 import { assign } from '../activities/activities';
 import { isParticipant } from '../actions/actions';
 import {
+  assertWritable,
   master,
+  type ParseObject,
+  type ParseUser,
   requireUser,
   tripAccess,
   tripAcl,
-  type ParseObject,
-  type ParseUser,
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -114,6 +115,7 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     if (!activity || activity.get('type') !== 'free_time')
       throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Free time not found.');
     const access = await tripAccess(Parse, (activity.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     const config = freeTimeConfigSchema.parse(activity.get('config'));
     if (!access.isOrganizer && !config.memberPods)
       throw forbidden('Only organizers create pods here.');
@@ -163,6 +165,7 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     const pod = await loadPod(Parse, podId);
     const activity = pod.get('activity') as ParseObject;
     const access = await tripAccess(Parse, (pod.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     if (!(await isParticipant(Parse, activity, access.member))) throw invalid('NOT_PARTICIPANT');
     const previous = await currentRow(Parse, activity, access.member);
     if (previous && (previous.get('pod') as ParseObject).id === pod.id) {
@@ -178,6 +181,7 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     const { podId } = parseInput(z.object({ podId: objectIdSchema }), request.params);
     const pod = await loadPod(Parse, podId);
     const access = await tripAccess(Parse, (pod.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     const row = await new Parse.Query('PodMember')
       .equalTo('pod', pod)
       .equalTo('tripMember', access.member)
@@ -191,6 +195,7 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     const { podId } = parseInput(z.object({ podId: objectIdSchema }), request.params);
     const pod = await loadPod(Parse, podId);
     const access = await tripAccess(Parse, (pod.get('trip') as ParseObject).id!, user);
+    assertWritable(access.trip);
     const mine = (pod.get('createdBy') as ParseObject).id === access.member.id;
     if (!mine && !access.isOrganizer)
       throw forbidden('Only the pod creator or an organizer can remove it.');

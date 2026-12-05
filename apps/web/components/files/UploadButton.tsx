@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { acceptAttribute, type UploadPurpose } from '@trip-organizer/shared';
+import { acceptAttribute, mediaPurposeOf, type UploadPurpose } from '@trip-organizer/shared';
 import { Button, type ButtonVariant } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { uploadFile, UploadFailure, type UploadResult } from '@/lib/files/upload';
@@ -23,9 +23,12 @@ export function UploadButton({
   icon,
   multiple = false,
   disabled,
+  media = false,
 }: {
   tripId: string;
   purpose: UploadPurpose;
+  /** The photo wall: photos and videos, each sent for its own purpose. */
+  media?: boolean;
   /** Called once per file. A rejected promise shows the generic error. */
   onUploaded: (result: UploadResult, file: File) => Promise<void> | void;
   label?: string;
@@ -48,7 +51,7 @@ export function UploadButton({
       try {
         const result = await uploadFile(file, {
           tripId,
-          purpose,
+          purpose: media ? mediaPurposeOf(file) : purpose,
           sessionToken,
           onProgress: setProgress,
         });
@@ -70,7 +73,11 @@ export function UploadButton({
         ref={input}
         id={inputId}
         type="file"
-        accept={acceptAttribute(purpose)}
+        accept={
+          media
+            ? `${acceptAttribute('photo')},${acceptAttribute('video')}`
+            : acceptAttribute(purpose)
+        }
         multiple={multiple}
         className="sr-only"
         tabIndex={-1}
@@ -85,7 +92,10 @@ export function UploadButton({
       >
         {icon ?? <Upload aria-hidden className="size-4" />}
         {busy
-          ? t('uploading', { percent: Math.round((progress ?? 0) * 100) })
+          ? (progress ?? 0) >= 1
+            ? // Sent: the server is checking it (a video takes a few seconds).
+              t('preparing')
+            : t('uploading', { percent: Math.round((progress ?? 0) * 100) })
           : (label ?? t('choose'))}
       </Button>
       {busy ? (

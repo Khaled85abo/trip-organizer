@@ -1,21 +1,37 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import sharp from 'sharp';
 import busboy from 'busboy';
 import { Router, type Request, type Response } from 'express';
 import {
   objectIdSchema,
   uploadPurposes,
   uploadRules,
+  type StoredFile,
   type UploadError,
   type UploadPurpose,
 } from '@trip-organizer/shared';
 import { master, tripAccess, type ParseUser } from '../cloud/context';
 import type { ParseSdk } from '../cloud/types';
 import type { ServerConfig } from '../config';
-import { processUpload, UploadRefused } from '../files/process';
+import { cleanFileName, processUpload, UploadRefused } from '../files/process';
+import {
+  playsEverywhere,
+  posterFrame,
+  probeVideo,
+  stripVideo,
+  videoToolsAvailable,
+  type VideoTools,
+} from '../files/video';
 import {
   contentDisposition,
   mediaSigningSecret,
   verifyMediaUrl,
+  sha256File,
   type FileStore,
 } from '../files/store';
 import type { Logger } from '../logger';
@@ -105,6 +121,110 @@ function readFile(req: Request, maxBytes: number) {
   });
 }
 
+/** Runs `work` with a fresh temporary folder, removed afterwards whatever happens. */
+async function withTempDir<T>(root: string | undefined, work: (dir: string) => Promise<T>) {
+  const dir = await mkdtemp(join(root ?? tmpdir(), 'trip-upload-'));
+  try {
+    return await work(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+/** Writes the single file of a multipart request to disk, stopping at `maxBytes`. */
+function spoolFile(req: Request, maxBytes: number, path: string) {
+  return new Promise<{ name?: string; size: number } | 'TOO_LARGE' | null>((resolve, reject) => {
+    let parser: busboy.Busboy;
+    try {
+      parser = busboy({
+        headers: req.headers,
+        defParamCharset: 'utf8',
+        limits: { files: 1, fields: 0, fileSize: maxBytes },
+      });
+    } catch {
+      resolve(null);
+      return;
+    }
+    let result: { name?: string; size: number } | 'TOO_LARGE' | null = null;
+    let writing: Promise<void> = Promise.resolve();
+    parser.on('file', (_field, stream, info) => {
+      let size = 0;
+      stream.on('data', (chunk: Buffer) => (size += chunk.length));
+      stream.on('limit', () => {
+        result = 'TOO_LARGE';
+      });
+      writing = pipeline(stream, createWriteStream(path)).then(() => {
+        if (result !== 'TOO_LARGE') result = size ? { name: info.filename, size } : null;
+      });
+    });
+    parser.on('error', reject);
+    parser.on('close', () => {
+      writing.then(() => resolve(result), reject);
+    });
+    req.pipe(parser);
+  });
+}
+
+/**
+ * A video: checked by what is inside, rewritten without metadata, given a
+ * poster, and stored. Browsers that cannot play it get a converted copy from
+ * the worker later (`needsTranscode`).
+ */
+async function processVideo(options: {
+  tools: VideoTools;
+  dir: string;
+  input: string;
+  name?: string;
+  base: string;
+  files: FileStore;
+  maxSeconds: number;
+}): Promise<StoredFile> {
+  const { tools, dir, input, base, files } = options;
+  const probe = await probeVideo(tools, input);
+  if (!probe) throw new UploadRefused('UNSUPPORTED_TYPE', 415);
+  if (probe.durationSec > options.maxSeconds) throw new UploadRefused('TOO_LONG', 413);
+
+  const ext = probe.container === 'mp4' ? 'mp4' : 'webm';
+  const contentType = probe.container === 'mp4' ? 'video/mp4' : 'video/webm';
+  const stripped = join(dir, `out.${ext}`);
+  await stripVideo(tools, input, stripped, probe.container).catch(() => {
+    throw new UploadRefused('UNSUPPORTED_TYPE', 415);
+  });
+
+  const frame = await posterFrame(tools, stripped, Math.min(1, probe.durationSec / 3)).catch(
+    () => null,
+  );
+  const poster = frame
+    ? await sharp(frame)
+        .resize({ width: 960, height: 960, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 76 })
+        .toBuffer()
+    : null;
+  const dominant = poster ? (await sharp(poster).stats()).dominant : null;
+
+  const key = `${base}.${ext}`;
+  const thumbKey = poster ? `${base}-poster.webp` : undefined;
+  await files.putFile(key, stripped, contentType);
+  if (poster && thumbKey) await files.put(thumbKey, poster, 'image/webp');
+  const { size } = (await files.stat(key)) ?? { size: 0 };
+  const name = cleanFileName(options.name);
+  const hex = (n: number) => n.toString(16).padStart(2, '0');
+  return {
+    key,
+    ...(thumbKey ? { thumbKey } : {}),
+    contentType,
+    size,
+    width: probe.width,
+    height: probe.height,
+    durationSec: probe.durationSec,
+    sha256: await sha256File(stripped),
+    ...(dominant ? { dominant: `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}` } : {}),
+    ...(name ? { name } : {}),
+    ...(probe.takenAt ? { takenAt: probe.takenAt } : {}),
+    ...(playsEverywhere(probe) ? {} : { needsTranscode: true }),
+  };
+}
+
 export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoutesDeps): Router {
   const router = Router();
   const allow = rateLimiter();
@@ -136,17 +256,51 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
       const rule = uploadRules[purpose];
       if (rule.organizersOnly && !access.isOrganizer) return refuse(res, 403, 'FORBIDDEN');
 
-      const file = await readFile(req, rule.maxBytes);
-      if (file === 'TOO_LARGE') return refuse(res, 413, 'TOO_LARGE');
-      if (!file?.bytes.length) return refuse(res, 400, 'INVALID');
-
-      const processed = await processUpload(purpose, file.bytes, file.name);
       const base = `trips/${tripId.data}/${purpose}/${randomBytes(16).toString('base64url')}`;
-      const key = `${base}.${processed.main.ext}`;
-      const thumbKey = processed.thumb ? `${base}-thumb.${processed.thumb.ext}` : undefined;
-      await files.put(key, processed.main.data, processed.main.contentType);
-      if (processed.thumb && thumbKey) {
-        await files.put(thumbKey, processed.thumb.data, processed.thumb.contentType);
+      let stored: StoredFile;
+      if (purpose === 'video') {
+        const tools = { ffmpeg: config.FFMPEG_PATH, ffprobe: config.FFPROBE_PATH };
+        if (!(await videoToolsAvailable(tools))) return refuse(res, 503, 'VIDEO_UNAVAILABLE');
+        const maxBytes = Math.min(rule.maxBytes, config.VIDEO_MAX_MB * 1024 * 1024);
+        const result = await withTempDir(config.UPLOAD_TMP_DIR, async (dir) => {
+          const spooled = await spoolFile(req, maxBytes, join(dir, 'in'));
+          if (spooled === 'TOO_LARGE') return 'TOO_LARGE' as const;
+          if (!spooled) return null;
+          return processVideo({
+            tools,
+            dir,
+            input: join(dir, 'in'),
+            name: spooled.name,
+            base,
+            files,
+            maxSeconds: config.VIDEO_MAX_MINUTES * 60,
+          });
+        });
+        if (result === 'TOO_LARGE') return refuse(res, 413, 'TOO_LARGE');
+        if (!result) return refuse(res, 400, 'INVALID');
+        stored = result;
+      } else {
+        const file = await readFile(req, rule.maxBytes);
+        if (file === 'TOO_LARGE') return refuse(res, 413, 'TOO_LARGE');
+        if (!file?.bytes.length) return refuse(res, 400, 'INVALID');
+
+        const processed = await processUpload(purpose, file.bytes, file.name);
+        const key = `${base}.${processed.main.ext}`;
+        const thumbKey = processed.thumb ? `${base}-thumb.${processed.thumb.ext}` : undefined;
+        await files.put(key, processed.main.data, processed.main.contentType);
+        if (processed.thumb && thumbKey) {
+          await files.put(thumbKey, processed.thumb.data, processed.thumb.contentType);
+        }
+        let original: Partial<StoredFile> = {};
+        if (processed.original) {
+          const originalKey = `${base}-original.${processed.original.ext}`;
+          await files.put(originalKey, processed.original.data, processed.original.contentType);
+          original = {
+            originalKey,
+            sha256: createHash('sha256').update(processed.original.data).digest('hex'),
+          };
+        }
+        stored = { key, ...(thumbKey ? { thumbKey } : {}), ...processed.info, ...original };
       }
 
       const upload = new Parse.Object('Upload');
@@ -155,11 +309,13 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
         uploader: user,
         purpose,
         status: 'pending',
-        file: { key, ...(thumbKey ? { thumbKey } : {}), ...processed.info },
+        file: stored,
       });
       upload.setACL(new Parse.ACL());
       await upload.save(null, master);
-      return res.status(201).json({ uploadId: upload.id, file: processed.info });
+      // The browser gets what it shows; storage keys stay on the server.
+      const { key: _key, thumbKey: _thumb, originalKey: _orig, playKey: _play, ...info } = stored;
+      return res.status(201).json({ uploadId: upload.id, file: info });
     } catch (err) {
       if (err instanceof UploadRefused) return refuse(res, err.status, err.reason);
       logger.error({ err: (err as Error).message }, 'Upload failed');

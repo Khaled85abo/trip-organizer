@@ -49,7 +49,7 @@ function subscribeSharing(onChange: () => void) {
 }
 
 /** The help request this device shares a location for, if any. */
-function useSharingHere(tripId: string) {
+export function useSharingHere(tripId: string) {
   return useSyncExternalStore(
     subscribeSharing,
     () => localStorage.getItem(sharingStore(tripId)),

@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb';
 import {
+  ARCHIVE_AFTER_DAYS,
   appliesTo,
   getModule,
   joinedOptInActivities,
@@ -28,6 +29,7 @@ import {
 } from '../cloud/context';
 import { purgeAbandonedUploads } from '../cloud/files/files';
 import { notify } from '../cloud/notify';
+import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
 
 /**
@@ -304,7 +306,11 @@ export async function applyDeadlineFallbacks({ Parse }: JobContext, now = new Da
   return { closed: due.length, applied };
 }
 
-/** Planning → Live at the start, Live → Wrapped after the last day, Wrapped → Archived after a year (Q9). */
+/**
+ * Planning → Live at the start, Live → Wrapped after the last day, Wrapped →
+ * Archived 14 days after it (docs/04-features.md#archive-and-memories), or 14
+ * days after an organizer reopened it. Archived trips are never deleted.
+ */
 export async function advanceTripStatuses({ Parse }: JobContext, now = new Date()) {
   const changes: Record<string, number> = {};
   const move = async (
@@ -324,7 +330,18 @@ export async function advanceTripStatuses({ Parse }: JobContext, now = new Date(
   };
   await move('planning', 'startDate', 0, 'live');
   await move('live', 'endDate', DAY, 'wrapped');
-  await move('wrapped', 'endDate', 365 * DAY, 'archived');
+  const wrapped = await new Parse.Query('Trip')
+    .equalTo('status', 'wrapped')
+    .lessThanOrEqualTo('endDate', new Date(now.getTime() - DAY - ARCHIVE_AFTER_DAYS * DAY))
+    .limit(500)
+    .find(master);
+  const due = wrapped.filter((trip) => {
+    const reopened = trip.get('reopenedAt') as Date | undefined;
+    return !reopened || reopened.getTime() <= now.getTime() - ARCHIVE_AFTER_DAYS * DAY;
+  });
+  for (const trip of due) trip.set({ status: 'archived', archivedAt: now });
+  await Parse.Object.saveAll(due, master);
+  changes.archived = due.length;
   return changes;
 }
 
@@ -372,12 +389,28 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
   return { purged };
 }
 
+/**
+ * Every job, or one group of them (`WORKER_JOBS`): `core` for reminders,
+ * deadlines, statuses and purges; `media` for video conversion and the media
+ * integrity check, which can take minutes and more CPU.
+ */
 export async function runAllJobs(ctx: JobContext, now = new Date()) {
+  const which = ctx.deps.config.WORKER_JOBS;
   return {
-    reminders: await sendDueReminders(ctx, now),
-    fallbacks: await applyDeadlineFallbacks(ctx, now),
-    statuses: await advanceTripStatuses(ctx, now),
-    purge: await purgeHealthData(ctx, now),
-    uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
+    ...(which !== 'media'
+      ? {
+          reminders: await sendDueReminders(ctx, now),
+          fallbacks: await applyDeadlineFallbacks(ctx, now),
+          statuses: await advanceTripStatuses(ctx, now),
+          purge: await purgeHealthData(ctx, now),
+          uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
+        }
+      : {}),
+    ...(which !== 'core'
+      ? {
+          videos: await transcodeVideos(ctx, now),
+          verify: await verifyMedia(ctx, now),
+        }
+      : {}),
   };
 }

@@ -1,0 +1,290 @@
+/*
+ * Live art (components/art/ModuleArt.tsx, docs/05-design-system.md#live-art).
+ *
+ * Parts of an illustration opt into a motion with a class: `la la-bob`,
+ * `la la-spin`, … and tune it with custom properties on the element:
+ *   --d      duration            --delay  start offset (negative = mid-cycle)
+ *   --amp    distance or angle   --o      transform origin within the part
+ *   --s      scale               --x0/--y0, --x1/--y1  start and end offsets
+ *
+ * Nothing moves unless the art is live (`data-live="on"`): the gallery and the
+ * point in focus turn it on, and only while the art is on screen. Every motion
+ * starts and ends at the drawn pose, so a still illustration is complete, and
+ * reduced motion (the device or the in-app choice) shows exactly that pose.
+ * Only transforms and opacity change: no layout, no filters.
+ */
+.la {
+  transform-box: fill-box;
+  transform-origin: var(--o, 50% 50%);
+}
+
+svg[data-live='on'] .la-bob {
+  animation: la-bob var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-rock {
+  animation: la-rock var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-spin {
+  animation: la-spin var(--d, 2s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-spin-back {
+  animation: la-spin-back var(--d, 2s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-drift {
+  animation: la-drift var(--d, 4s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-cross {
+  animation: la-cross var(--d, 6s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-rise {
+  animation: la-rise var(--d, 3s) ease-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-fall {
+  animation: la-fall var(--d, 3s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-flap {
+  animation: la-flap var(--d, 0.5s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-twinkle {
+  animation: la-twinkle var(--d, 2.4s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-flicker {
+  animation: la-flicker var(--d, 0.9s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-pulse {
+  animation: la-pulse var(--d, 2.4s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-glow {
+  animation: la-glow var(--d, 2.4s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-ripple {
+  animation: la-ripple var(--d, 2.4s) ease-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-blink {
+  animation: la-blink var(--d, 4s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-billow {
+  animation: la-billow var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-hop {
+  animation: la-hop var(--d, 2.2s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-shine {
+  animation: la-shine var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-appear {
+  animation: la-appear var(--d, 2.4s) linear var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-wave {
+  animation: la-wave var(--d, 2.6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Up and down: a floating boat, a breathing pin, a bouncing bus. */
+@keyframes la-bob {
+  50% {
+    transform: translateY(var(--amp, -3px));
+  }
+}
+
+/* Side to side around the origin: a boat on a swell, a swinging lantern. */
+@keyframes la-rock {
+  25% {
+    transform: rotate(calc(var(--amp, 4deg) * -1));
+  }
+  75% {
+    transform: rotate(var(--amp, 4deg));
+  }
+}
+
+@keyframes la-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes la-spin-back {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* A repeating pattern sliding by one period: waves, road markings, clouds in a band. */
+@keyframes la-drift {
+  to {
+    transform: translateX(var(--amp, -24px));
+  }
+}
+
+/* Across the scene and out: a bird, a passing cloud. Fades at both ends. */
+@keyframes la-cross {
+  0% {
+    transform: translate(var(--x0, -30px), var(--y0, 0px));
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1, 30px), var(--y1, 0px));
+    opacity: 0;
+  }
+}
+
+/* Steam, smoke, bubbles and music notes: up, a little larger, gone. */
+@keyframes la-rise {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--amp, -22px)) scale(var(--s, 1.2));
+    opacity: 0;
+  }
+}
+
+/* Snow and confetti: down, turning, gone. */
+@keyframes la-fall {
+  0% {
+    transform: translateY(calc(var(--amp, 30px) * -0.4)) rotate(0deg);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--amp, 30px)) rotate(var(--turn, 200deg));
+    opacity: 0;
+  }
+}
+
+/* Wings: folding towards the body and back. */
+@keyframes la-flap {
+  50% {
+    transform: scaleY(var(--s, 0.25));
+  }
+}
+
+@keyframes la-twinkle {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.3;
+  }
+}
+
+/* Flames and candles: never quite the same shape twice. */
+@keyframes la-flicker {
+  25% {
+    transform: scale(0.93, 1.07) skewX(2deg);
+  }
+  50% {
+    transform: scale(1.05, 0.94);
+  }
+  75% {
+    transform: scale(0.97, 1.1) skewX(-2.5deg);
+  }
+}
+
+@keyframes la-pulse {
+  50% {
+    transform: scale(var(--s, 1.08));
+  }
+}
+
+@keyframes la-glow {
+  50% {
+    opacity: var(--lo, 0.35);
+  }
+}
+
+/* Rings spreading on water, sound waves leaving a megaphone. */
+@keyframes la-ripple {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s, 1.5));
+    opacity: 0;
+  }
+}
+
+@keyframes la-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* A sail filling with wind. */
+@keyframes la-billow {
+  50% {
+    transform: scaleX(var(--s, 1.06));
+  }
+}
+
+/* A small jump with a second, smaller one. */
+@keyframes la-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(var(--amp, -6px));
+  }
+  45% {
+    transform: translateY(calc(var(--amp, -6px) * 0.25));
+  }
+}
+
+/* A glint passing over glass or a ticket. Drawn off the shape, so a still image shows none. */
+@keyframes la-shine {
+  0%,
+  55% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--amp, 90px));
+  }
+}
+
+/* Footprints and lights: on for a while, then off, in turn. */
+@keyframes la-appear {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40%,
+  60% {
+    opacity: 0.12;
+  }
+}
+
+/* A flag or a waving hand. */
+@keyframes la-wave {
+  50% {
+    transform: skewY(var(--amp, -8deg)) scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg[data-live] .la {
+    animation: none !important;
+  }
+}
+
+[data-motion='reduce'] svg[data-live] .la {
+  animation: none !important;
+}

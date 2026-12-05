@@ -46,6 +46,27 @@ const envSchema = z.object({
    */
   FILES_SIGNING_SECRET: z.string().min(32).optional(),
   /**
+   * Videos (docs/06-architecture.md#files): the largest upload in megabytes and
+   * the longest clip in minutes. ffmpeg and ffprobe strip metadata, take the
+   * poster frame and convert for playback; videos are refused without them.
+   */
+  VIDEO_MAX_MB: z.coerce.number().int().positive().default(2048),
+  VIDEO_MAX_MINUTES: z.coerce.number().positive().default(30),
+  FFMPEG_PATH: z.string().default('ffmpeg'),
+  FFPROBE_PATH: z.string().default('ffprobe'),
+  /** Where uploads are spooled while they are checked (the OS temp folder when unset). */
+  UPLOAD_TMP_DIR: z.string().optional(),
+  /** Which worker jobs this worker runs: all, core (reminders, deadlines, purges) or media (video, integrity). */
+  WORKER_JOBS: z.enum(['all', 'core', 'media']).default('all'),
+  /**
+   * Addresses that may use the master key (Parse's masterKeyIps; IPs or CIDR
+   * ranges). Unset: this machine only. In Kubernetes the worker calls the server
+   * from another pod: the chart sets the cluster's private ranges.
+   */
+  MASTER_KEY_IPS: list.optional(),
+  /** Redis for LiveQuery when more than one server replica runs (Kubernetes). Unset: in process. */
+  LIVEQUERY_REDIS_URL: z.string().optional(),
+  /**
    * Sign-in codes one address can receive per hour and per day. Unset: 5 and
    * 10, except in development, where end-to-end runs and the seed sign the
    * same test users in again and again (100 and 1000).

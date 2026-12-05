@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './themes.generated.css';
+@import './live-art.css';
 
 /*
  * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).
@@ -134,37 +135,37 @@
   width: 76%;
   height: 76%;
 }
-.bubble[data-tone='sky'] {
+:is(.bubble, .step-tile)[data-tone='sky'] {
   --tone-1: #eef6ff;
   --tone-2: #a3cdf6;
   --tone-glow: #4a8fe0;
 }
-.bubble[data-tone='lavender'] {
+:is(.bubble, .step-tile)[data-tone='lavender'] {
   --tone-1: #f3f2ff;
   --tone-2: #b8bdf6;
   --tone-glow: #6b6fe0;
 }
-.bubble[data-tone='sunset'] {
+:is(.bubble, .step-tile)[data-tone='sunset'] {
   --tone-1: #ffe9b8;
   --tone-2: #ffa848;
   --tone-glow: #ff7a1a;
 }
-.bubble[data-tone='mint'] {
+:is(.bubble, .step-tile)[data-tone='mint'] {
   --tone-1: #eafbf4;
   --tone-2: #9be3c8;
   --tone-glow: #1faf8a;
 }
-.bubble[data-tone='rose'] {
+:is(.bubble, .step-tile)[data-tone='rose'] {
   --tone-1: #fff0f5;
   --tone-2: #f7b6ca;
   --tone-glow: #e0507a;
 }
-.bubble[data-tone='sand'] {
+:is(.bubble, .step-tile)[data-tone='sand'] {
   --tone-1: #fff8e2;
   --tone-2: #f5d48a;
   --tone-glow: #e0a21a;
 }
-.bubble[data-tone='violet'] {
+:is(.bubble, .step-tile)[data-tone='violet'] {
   --tone-1: #f4eeff;
   --tone-2: #c8b4fa;
   --tone-glow: #7a55e8;
@@ -186,6 +187,60 @@
 .bubble[data-muted] {
   filter: saturate(0.35);
   opacity: 0.8;
+}
+
+/*
+ * The step gallery (components/plan/StepGallery.tsx): each kind of step on a
+ * card washed in its bubble's tone, the live art floating above its name.
+ */
+.step-tile {
+  --tone-1: #eef6ff;
+  --tone-2: #a3cdf6;
+  --tone-glow: #4a8fe0;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--tone-1) 92%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tone-2) 34%, var(--color-surface-raised)) 0%,
+      var(--color-surface-raised) 72%
+    );
+  box-shadow:
+    0 0.9rem 1.8rem -1.1rem color-mix(in srgb, var(--tone-glow) 55%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--tone-2) 45%, transparent);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
+}
+.step-tile:hover,
+.step-tile:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    0 1.3rem 2.4rem -1.1rem color-mix(in srgb, var(--tone-glow) 70%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--tone-glow) 55%, transparent);
+}
+.step-tile .bubble {
+  transition: scale 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.step-tile:hover .bubble,
+.step-tile:focus-visible .bubble {
+  scale: 1.07;
+}
+.step-tile:active {
+  transform: translateY(0) scale(0.98);
+}
+@keyframes step-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.step-tile-in {
+  animation: step-tile-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 28ms);
 }
 
 /* Loading shimmer in the theme's own colours. */

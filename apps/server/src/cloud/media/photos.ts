@@ -46,6 +46,11 @@ async function uploaderUser(photo: ParseObject) {
   return member.get('user') as ParseUser | undefined;
 }
 
+async function uploadPurpose(Parse: ParseSdk, uploadId: string) {
+  const upload = await new Parse.Query('Upload').get(uploadId, master).catch(() => null);
+  return upload?.get('purpose') as string | undefined;
+}
+
 export function registerPhotos(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('addPhoto', async (request) => {
     const user = requireUser(Parse, request.user);
@@ -53,18 +58,25 @@ export function registerPhotos(Parse: ParseSdk, deps: CloudDeps) {
     const access = await tripAccess(Parse, input.tripId, user);
     const activity = await activityOfTrip(Parse, input.tripId, input.activityId);
     const photo = new Parse.Object('Photo');
+    const purpose = await uploadPurpose(Parse, input.uploadId);
     const file = await claimUpload(Parse, {
       uploadId: input.uploadId,
       user,
       tripId: input.tripId,
-      purposes: ['photo'],
+      purposes: ['photo', 'video'],
       claimedBy: { className: 'Photo' },
     });
+    const video = purpose === 'video';
     photo.set({
       trip: access.trip,
       uploader: access.member,
       file,
       hidden: false,
+      mediaType: video ? 'video' : 'photo',
+      // When it happened, for ordering memories; the upload time when the camera did not say.
+      takenAt: file.takenAt ? new Date(file.takenAt) : new Date(),
+      // Browsers that cannot play the original get a converted copy from the worker.
+      ...(video && file.needsTranscode ? { processing: 'transcode' } : {}),
       ...(activity ? { activity } : {}),
       ...(input.caption ? { caption: input.caption } : {}),
     });

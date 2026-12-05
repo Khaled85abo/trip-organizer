@@ -56,8 +56,11 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   const tripUrl = page.url().replace(/\/plan$/, '');
 
   // --- Organizer: a lunch with a menu and a deadline ------------------------
-  await page.getByRole('button', { name: 'Add activity', exact: true }).click();
-  await page.getByRole('button', { name: /^Meal/ }).click();
+  // A new trip opens the step gallery on its first day.
+  await page
+    .getByRole('dialog', { name: 'Add a step' })
+    .getByRole('button', { name: /^Lunch/ })
+    .click();
   const editor = page.getByRole('dialog');
   await editor.getByLabel('Title').fill('Lunch at the harbour');
   await editor.getByRole('button', { name: 'Add a course', exact: true }).click();

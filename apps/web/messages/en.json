@@ -61,7 +61,9 @@
     "emailNotifications": "Email notifications",
     "emailNotificationsHint": "Reminders and changes, by email too",
     "travelSupport": "Travel support",
-    "travelSupportHint": "Ask a guide for help, share where you are"
+    "travelSupportHint": "Ask a guide for help, share where you are",
+    "shareLocation": "Share my location",
+    "shareLocationHint": "With your guides or other members"
   },
   "trips": {
     "title": "Your trips",
@@ -82,7 +84,11 @@
       "helper": "Group guide",
       "member": "Member"
     },
-    "new": "Plan a trip"
+    "new": "Plan a trip",
+    "memories": "Memories",
+    "memoriesHint": "Trips that are over stay here, with their photos and videos.",
+    "archived": "Archived",
+    "justEnded": "Just ended"
   },
   "trip": {
     "back": "All trips",
@@ -188,7 +194,8 @@
     "NUDGED_RECENTLY": "You sent a reminder for this less than an hour ago.",
     "CODE_INVALID": "That code is not right. Check the email and try again.",
     "CODE_EXPIRED": "This code no longer works. Send yourself a new one.",
-    "TOO_MANY_CODES": "We have sent several codes already. Use the latest one, or try again in an hour."
+    "TOO_MANY_CODES": "We have sent several codes already. Use the latest one, or try again in an hour.",
+    "TRIP_ARCHIVED": "This trip is archived: it keeps its memories, but takes no new plans or answers."
   },
   "tripNav": {
     "label": "Trip",
@@ -202,11 +209,13 @@
     "settings": "Settings",
     "map": "Map",
     "chat": "Chat",
-    "photos": "Photos",
+    "photos": "Photos & videos",
     "documents": "Documents",
     "directory": "Who's who",
     "polls": "Polls",
-    "more": "More"
+    "more": "More",
+    "facilities": "Access & health",
+    "memories": "Memories"
   },
   "notifications": {
     "label": "Notifications",
@@ -236,7 +245,8 @@
       "partner_status": "{partner}: {activity}",
       "pod_promoted": "A place opened up: you are in {pod}.",
       "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
-      "help_requested": "{name} needs help: {helpKind, select, lost {they are lost} ticket {a ticket} other {something else}}. Tap to see."
+      "help_requested": "{name} needs help: {helpKind, select, lost {they are lost} ticket {a ticket} other {something else}}. Tap to see.",
+      "location_shared": "{name} is sharing their location with you. Tap to see them on the map."
     },
     "markAllRead": "Mark all as read",
     "titles": {
@@ -252,7 +262,8 @@
       "partner_status": "Live update",
       "pod_promoted": "You got a place",
       "ride_changed": "Travel update",
-      "help_requested": "Someone needs help"
+      "help_requested": "Someone needs help",
+      "location_shared": "Location shared"
     }
   },
   "wizard": {
@@ -411,7 +422,7 @@
   },
   "plan": {
     "intro": "Build the trip day by day. Members see changes right away, and those that affect them get a notification.",
-    "add": "Add activity",
+    "add": "Add a step",
     "addToDay": "Add to this day",
     "day": "Day {n}",
     "outside": "Before or after the trip",
@@ -467,7 +478,8 @@
       "emptyMenu": "The menu is empty",
       "noDeadline": "No deadline for answers",
       "noDeparture": "Add where it leaves from",
-      "outsideTrip": "Outside the trip dates"
+      "outsideTrip": "Outside the trip dates",
+      "facilities": "{more, plural, =0 {Describe for members: {list}} other {Describe for members: {list} and # more}}"
     },
     "gathering": {
       "instructions": "Meeting instructions",
@@ -660,7 +672,9 @@
       "thenDefault": "Anyone who has not chosen by then gets the default.",
       "thenNoDefault": "No default is set: anyone who has not chosen stays without a choice.",
       "noneWarning": "Without a deadline, members can change their choice right up to the start."
-    }
+    },
+    "archived": "This trip is archived: its plan stays to look back on.",
+    "archivedReopen": "Reopen it to plan again"
   },
   "invite": {
     "label": "An invitation",
@@ -742,7 +756,11 @@
       "reducedMobility": "I walk slowly or not far",
       "hearing": "I have a hearing impairment",
       "vision": "I have a visual impairment",
-      "motionSickness": "I get motion sick (front seats help)"
+      "motionSickness": "I get motion sick (front seats help)",
+      "restrooms": "I need a toilet close by, often",
+      "restBreaks": "I need to sit down and rest regularly",
+      "coldMedication": "My medicine must be kept cold",
+      "medicalDevice": "I use a medical device that needs power"
     },
     "accessibilityNote": "Anything else that helps",
     "emergency": "Emergency contact",
@@ -888,7 +906,8 @@
       "venue": "Venue",
       "note": "Note",
       "time": "Time",
-      "place": "Place"
+      "place": "Place",
+      "access": "Access"
     },
     "taglines": {
       "meal": "Enjoy your meal!",
@@ -1218,32 +1237,40 @@
     "remove": "Remove",
     "retry": "Try again",
     "errors": {
-      "UNSUPPORTED_TYPE": "That file type isn't supported. Use a photo (JPEG, PNG or WebP), or a PDF where allowed.",
+      "UNSUPPORTED_TYPE": "That file type isn't supported. Use a photo (JPEG, PNG or WebP), a video (MP4, MOV or WebM), or a PDF where allowed.",
       "TOO_LARGE": "That file is too large (the limit is {limit} MB).",
       "RATE_LIMITED": "Too many uploads at once. Try again in a few minutes.",
       "FORBIDDEN": "You can't upload that here.",
       "NETWORK": "The upload didn't reach the server. Check your connection and try again.",
-      "GENERIC": "The upload failed. Try again."
-    }
+      "GENERIC": "The upload failed. Try again.",
+      "TOO_LONG": "That video is too long for the wall. Trim it and try again.",
+      "VIDEO_UNAVAILABLE": "Videos can't be added right now. Try again later."
+    },
+    "preparing": "Preparing…"
   },
   "themeSuggest": {},
   "countdown": {},
   "moments": {},
   "photos": {
-    "title": "Photos",
-    "count": "{count, plural, =0 {No photos yet} one {# photo} other {# photos}}",
-    "add": "Add photos",
-    "filter": "Show photos from",
+    "title": "Photos & videos",
+    "count": "{count, plural, =0 {Nothing yet} one {# photo or video} other {# photos and videos}}",
+    "add": "Add photos & videos",
+    "filter": "Show from",
     "all": "All",
-    "emptyTitle": "No photos yet",
-    "emptyBody": "Share the moments of the trip. Location data is removed from every photo when it is uploaded.",
+    "emptyTitle": "No photos or videos yet",
+    "emptyBody": "Share the moments of the trip. Location data is removed when they are uploaded, and the originals are kept for everyone to download, for years.",
     "photoBy": "Photo by {name}",
     "hidden": "Hidden",
     "hide": "Hide from members",
     "show": "Show to members",
     "hiddenHint": "Hidden photos are seen only by organizers and the person who added them.",
     "caption": "Caption",
-    "confirmDelete": "Delete for good"
+    "confirmDelete": "Delete for good",
+    "videoBy": "Video by {name}",
+    "converting": "This video is being converted so every phone can play it. Meanwhile it plays here if this browser can.",
+    "download": "Download",
+    "downloadOriginal": "Download original ({size} MB)",
+    "downloadAll": "Download all"
   },
   "documents": {
     "title": "Documents",
@@ -1494,5 +1521,354 @@
     "add": "Add",
     "addFor": "Add a ticket for {name}",
     "ticketFor": "Ticket · {title}"
+  },
+  "steps": {
+    "title": "Add a step",
+    "subtitle": "Pick what happens on {day}. You can change everything afterwards.",
+    "subtitleNoDay": "Pick what happens next. You can change everything afterwards.",
+    "searchLabel": "Search steps",
+    "searchPlaceholder": "Boat, zoo, lunch, sauna…",
+    "clearSearch": "Clear search",
+    "categoriesLabel": "Kinds of step",
+    "all": "All",
+    "categories": {
+      "travel": "Getting there",
+      "food": "Food & drink",
+      "experiences": "Experiences",
+      "outdoors": "Outdoors",
+      "wellbeing": "Wellbeing",
+      "together": "Together & info"
+    },
+    "inTrip": "Already in this trip",
+    "inTripHint": "Tap one to use it again.",
+    "reuse": "Use “{title}” again",
+    "usedCount": "{count, plural, one {# in trip} other {# in trip}}",
+    "noMatch": "No step matches “{query}”.",
+    "noMatchHint": "Start from a custom step and make it your own.",
+    "customStep": "Custom step",
+    "lookLabel": "Look",
+    "lookHint": "The illustration members see on the Journey and the map.",
+    "looks": {
+      "pin": "Meeting point",
+      "bus": "Bus",
+      "train": "Train",
+      "ferry": "Ferry",
+      "sailboat": "Sailing boat",
+      "plane": "Plane",
+      "car": "Car",
+      "meal": "Plated meal",
+      "coffee": "Coffee and bun",
+      "dinner": "Candlelit dinner",
+      "grill": "Grill",
+      "ticket": "Ticket",
+      "museum": "Museum",
+      "concert": "Concert",
+      "zoo": "Zoo",
+      "aquarium": "Aquarium",
+      "ferris": "Ferris wheel",
+      "binoculars": "Binoculars",
+      "birdwatching": "Birds",
+      "hiking": "Mountains",
+      "beach": "Beach",
+      "kayak": "Kayak",
+      "walk": "Trail",
+      "campfire": "Campfire",
+      "aurora": "Northern lights",
+      "spa": "Spa",
+      "sauna": "Sauna",
+      "shield": "Safety",
+      "megaphone": "Megaphone",
+      "workshop": "Light bulb",
+      "party": "Balloons",
+      "hotel": "Bed",
+      "camera": "Camera",
+      "shopping": "Shopping bags",
+      "sparkles": "Sparkles"
+    },
+    "kinds": {
+      "meetingPoint": {
+        "name": "Meeting point",
+        "description": "Where and when everyone gathers."
+      },
+      "bus": {
+        "name": "Bus",
+        "description": "A coach or bus between places, with a seat for everyone."
+      },
+      "train": {
+        "name": "Train",
+        "description": "Travel together by train."
+      },
+      "ferry": {
+        "name": "Ferry",
+        "description": "Across the water on a scheduled ferry."
+      },
+      "boatTrip": {
+        "name": "Boat trip",
+        "description": "Sail out to the islands, or cruise along the shore."
+      },
+      "flight": {
+        "name": "Flight",
+        "description": "Flights out and home, with booking references."
+      },
+      "carpool": {
+        "name": "Carpool",
+        "description": "Members drive and share their seats."
+      },
+      "breakfast": {
+        "name": "Breakfast",
+        "description": "Start the day together."
+      },
+      "lunch": {
+        "name": "Lunch",
+        "description": "A menu members choose from, counted for the kitchen."
+      },
+      "fika": {
+        "name": "Fika",
+        "description": "Coffee and a cinnamon bun."
+      },
+      "dinner": {
+        "name": "Dinner",
+        "description": "An evening meal, with drinks to choose."
+      },
+      "barbecue": {
+        "name": "Barbecue",
+        "description": "Grill outdoors, buffet style."
+      },
+      "museum": {
+        "name": "Museum",
+        "description": "Galleries, exhibitions and guided tours."
+      },
+      "concert": {
+        "name": "Concert or show",
+        "description": "Music, theatre or a show, with tickets."
+      },
+      "zoo": {
+        "name": "Zoo visit",
+        "description": "Giraffes, elephants and everything in between."
+      },
+      "aquarium": {
+        "name": "Aquarium",
+        "description": "Fish, seals and life under water."
+      },
+      "amusementPark": {
+        "name": "Amusement park",
+        "description": "Rides and fun for the whole group."
+      },
+      "tickets": {
+        "name": "Ticketed activity",
+        "description": "Anything with tickets or time slots."
+      },
+      "birdwatching": {
+        "name": "Bird watching",
+        "description": "Early morning with binoculars and a guide."
+      },
+      "hiking": {
+        "name": "Hike",
+        "description": "A trail to a view, at the group's pace."
+      },
+      "beach": {
+        "name": "Beach",
+        "description": "Sun, swimming and time by the water."
+      },
+      "kayaking": {
+        "name": "Kayaking",
+        "description": "Paddle together; members sign up."
+      },
+      "walkingTour": {
+        "name": "Walking tour",
+        "description": "Explore on foot, with stops along the way."
+      },
+      "campfire": {
+        "name": "Campfire",
+        "description": "An evening by the fire."
+      },
+      "northernLights": {
+        "name": "Northern lights",
+        "description": "Out under the night sky, if the sky allows."
+      },
+      "freeTime": {
+        "name": "Free time",
+        "description": "Time of their own, with suggestions and groups."
+      },
+      "spa": {
+        "name": "Spa",
+        "description": "Treatments and pools in time slots."
+      },
+      "sauna": {
+        "name": "Sauna",
+        "description": "Warm up, then a dip in the lake."
+      },
+      "welcome": {
+        "name": "Welcome",
+        "description": "A few words to start the trip."
+      },
+      "safety": {
+        "name": "Safety briefing",
+        "description": "What everyone must know, confirmed by each member."
+      },
+      "workshop": {
+        "name": "Workshop",
+        "description": "Ideas, talks and working together."
+      },
+      "party": {
+        "name": "Party",
+        "description": "Celebrate together."
+      },
+      "hotel": {
+        "name": "Hotel check-in",
+        "description": "Rooms, keys and a good night's rest."
+      },
+      "groupPhoto": {
+        "name": "Group photo",
+        "description": "Everyone together, in one picture."
+      },
+      "shopping": {
+        "name": "Shopping",
+        "description": "Time for shops and markets."
+      },
+      "custom": {
+        "name": "Custom step",
+        "description": "Anything else, your way."
+      }
+    }
+  },
+  "facilities": {
+    "kinds": {
+      "stepFree": "Step-free access",
+      "elevator": "Lift",
+      "seating": "Seats and rest areas",
+      "shortWalk": "Short walk",
+      "parking": "Drop-off and parking close by",
+      "wheelchairLoan": "Wheelchair to borrow",
+      "toilet": "Toilets",
+      "accessibleToilet": "Accessible toilet",
+      "shelter": "Shelter from sun and rain",
+      "water": "Drinking water",
+      "quietRoom": "Quiet space",
+      "firstAid": "First-aid kit",
+      "defibrillator": "Defibrillator (AED)",
+      "medicalCare": "Medical staff nearby",
+      "pharmacy": "Pharmacy",
+      "fridge": "Fridge for medicine",
+      "power": "Power for medical devices",
+      "hearingLoop": "Hearing loop",
+      "assistance": "Someone to help"
+    },
+    "status": {
+      "yes": "Available",
+      "limited": "Limited",
+      "no": "Not available",
+      "unknown": "Not described"
+    },
+    "choice": {
+      "unset": "–",
+      "yes": "Yes",
+      "limited": "Partly",
+      "no": "No"
+    },
+    "groups": {
+      "moving": "Getting around",
+      "comfort": "Comfort",
+      "health": "Health",
+      "help": "Help"
+    },
+    "terrains": {
+      "flat": "Flat, even paths",
+      "gentle": "Gentle slopes",
+      "steep": "Steep in places",
+      "stairs": "Stairs",
+      "uneven": "Uneven ground"
+    },
+    "walk": "About {meters} m on foot",
+    "distance": "{meters} m away",
+    "sectionTitle": "Access & health",
+    "sectionHint": "What this step offers for getting around, comfort and health.",
+    "mattersToYou": "Matters to you",
+    "alsoHere": "Also here",
+    "noneDescribed": "The organizer has not described the facilities here yet. A guide can tell you.",
+    "seeTrip": "Access & health for the whole trip",
+    "loadError": "The facilities could not be loaded.",
+    "settingsHint": "For members with medical conditions and senior members: what the group brings along wherever it goes.",
+    "settingsEditorTitle": "What the group brings",
+    "settingsEditorHint": "Members count on these at every step. Add where it is kept or who to ask.",
+    "editor": {
+      "title": "Access & health facilities",
+      "hint": "For senior members and members with medical conditions: what this step offers. Leave anything you do not know.",
+      "summary": "{count, plural, =0 {Nothing described yet} one {# facility described} other {# facilities described}}",
+      "neededSummary": "{count, plural, one {# that members need} other {# that members need}}",
+      "needed": "{count, plural, one {# member needs this} other {# members need this}}",
+      "noteFor": "Where or what to know: {facility}",
+      "notePlaceholder": "Where, or what to know",
+      "distanceFor": "Distance in metres: {facility}",
+      "distancePlaceholder": "m away",
+      "terrain": "Ground",
+      "terrainUnset": "Not said",
+      "walk": "Walking at this step (metres)",
+      "note": "Anything else about access",
+      "optional": "optional"
+    },
+    "overview": {
+      "title": "Access & health",
+      "tagline": "What each step offers, and what the group always has along.",
+      "groupTitle": "Always with the group",
+      "groupHint": "Wherever the trip goes, these come too.",
+      "groupEmpty": "Nothing listed yet. Ask a guide.",
+      "groupEmptyOrganizer": "Nothing listed yet.",
+      "groupEdit": "Add in trip settings",
+      "stepsTitle": "Step by step",
+      "stepsHint": "Pick the facilities you want to follow through the trip.",
+      "stepsHintMine": "Showing what your needs call for. Pick others to follow them too.",
+      "chipsLabel": "Facilities to show",
+      "coverage": "{total, plural, =0 {No steps yet} other {At {yes} of # steps}}",
+      "day": "Day {n}",
+      "allDay": "All day",
+      "noSteps": "No steps planned yet.",
+      "notDescribed": "{count, plural, one {# more not described} other {# more not described}}",
+      "nothingDescribed": "Not described yet"
+    }
+  },
+  "location": {
+    "title": "Share my location",
+    "body": "Choose who can see where you are, and for how long. Only your latest position is kept; it is deleted when you stop.",
+    "whoTitle": "Who can see it",
+    "guides": "My guides",
+    "guidesHint": "The organizers and the group guides.",
+    "everyone": "Everyone on the trip",
+    "everyoneHint": "All members can find you on the map.",
+    "chooseTitle": "Or choose people",
+    "search": "Find a member",
+    "guideLabel": "Guide",
+    "howLong": "For how long",
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "privacy": "Your position updates from this phone while the app is open, at most every 20 seconds. Nobody sees where you have been, only where you are now.",
+    "nobody": "Choose at least one: your guides, everyone, or someone from the list.",
+    "noLocation": "Your phone did not give a location. Allow location for this app and try again.",
+    "start": "Start sharing",
+    "starting": "Finding you…",
+    "update": "Update",
+    "stop": "Stop",
+    "sharingNow": "You share your location with {who} until {until}.",
+    "sharingBar": "Sharing your location with {who} until {until}",
+    "sharingWithYou": "{count, plural, one {# person sharing with you} other {# people sharing with you}}",
+    "seen": "seen {ago}",
+    "until": "until {until}",
+    "show": "Show",
+    "directionsTo": "Directions to {name}",
+    "audience": {
+      "guides": "your guides",
+      "everyone": "everyone on the trip"
+    }
+  },
+  "memories": {
+    "archivedTitle": "A keepsake now",
+    "archivedBody": "This trip is archived and stays here for everyone who was there. Add photos and videos any time.",
+    "settingsTitle": "Archive",
+    "settingsHint": "When a trip is over it is archived, never deleted: members can look back at it, and add and download photos and videos, for as long as they like.",
+    "settingsArchived": "This trip is archived. Plans, answers and invitations are closed; photos and videos stay open. Reopen it to change the plan.",
+    "settingsSoon": "This trip will be archived on {date}.",
+    "settingsLater": "It will be archived {days} days after its last day.",
+    "archiveNow": "Archive now",
+    "reopen": "Reopen the trip"
   }
 }

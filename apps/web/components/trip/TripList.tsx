@@ -3,8 +3,10 @@
 import { Compass, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
+import { tripIsOver } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SectionHeading } from '@/components/ui/PageHero';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRouter } from '@/i18n/navigation';
 import { isSessionExpired } from '@/lib/parse/client';
@@ -90,16 +92,34 @@ export function TripListView({
     );
   }
 
+  // Trips that are over move to Memories, newest first: kept for good, one tap away.
+  const over = (trip: TripSummary) =>
+    trip.status === 'archived' || trip.status === 'wrapped' || tripIsOver(trip);
+  const current = trips.filter((trip) => !over(trip));
+  const memories = trips.filter(over).sort((a, b) => b.endDate.localeCompare(a.endDate));
+
   return (
     <>
       <p className="sr-only" aria-live="polite">
         {t('count', { count: trips.length })}
       </p>
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {trips.map((trip) => (
-          <TripCard key={trip.id} trip={trip} />
-        ))}
-      </ul>
+      {current.length ? (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {current.map((trip) => (
+            <TripCard key={trip.id} trip={trip} />
+          ))}
+        </ul>
+      ) : null}
+      {memories.length ? (
+        <section aria-labelledby="memories" className={current.length ? 'mt-10' : undefined}>
+          <SectionHeading id="memories" as="h2" title={t('memories')} hint={t('memoriesHint')} />
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {memories.map((trip) => (
+              <TripCard key={trip.id} trip={trip} memory />
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

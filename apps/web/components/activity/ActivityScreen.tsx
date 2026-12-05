@@ -6,8 +6,9 @@ import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel } from '@/components/actions/ActionPanel';
 import { OwnTicketInfo } from '@/components/actions/TravelPicker';
+import { FacilitiesSection } from '@/components/facilities/FacilitiesSection';
 import { Bubble } from '@/components/art/Bubble';
-import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -85,12 +86,12 @@ function ActivityView({
 
       <header className="flex items-center gap-4 sm:gap-6">
         <Bubble
-          tone={moduleTone(activity.type, activity.config)}
+          tone={activityTone(activity)}
           active={!muted}
           muted={muted}
           className="size-32 sm:size-44"
         >
-          <ModuleArt type={activity.type} config={activity.config} />
+          <ModuleArt kind={activityArt(activity)} />
         </Bubble>
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
@@ -144,6 +145,12 @@ function ActivityView({
           </div>
         </section>
       ) : null}
+
+      <FacilitiesSection
+        tripId={tripId}
+        facilities={activity.facilities}
+        profile={timeline.profile}
+      />
 
       <OwnTicketInfo tripId={tripId} activity={activity} />
       <EventTickets tripId={tripId} activity={activity} timeline={timeline} />

@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { exifTakenAt } from './exif';
 import {
   uploadRules,
   type StoredFile,
@@ -29,6 +30,8 @@ const MAX_PIXELS = 60_000_000;
 export interface ProcessedUpload {
   main: { data: Buffer; contentType: string; ext: string };
   thumb?: { data: Buffer; contentType: string; ext: string };
+  /** The full-quality copy kept for download, when the purpose keeps one. */
+  original?: { data: Buffer; contentType: string; ext: string };
   info: Omit<StoredFile, 'key' | 'thumbKey'>;
 }
 
@@ -89,10 +92,25 @@ export async function processUpload(
   const main = await encode(rule.maxSide, purpose === 'document' ? 90 : 82);
   const thumb = await encode(rule.thumbSide, 72);
   const { dominant } = await sharp(thumb.data).stats();
+  // Memories are kept for decades: a full-resolution JPEG (the format most
+  // likely to open in 20 years), turned upright, with every metadata block
+  // dropped, as sharp does unless asked to keep them. Only the date survives,
+  // read above and stored on its own.
+  const original = rule.keepOriginal
+    ? await input()
+        .rotate()
+        .jpeg({ quality: 92, chromaSubsampling: '4:4:4', mozjpeg: true })
+        .toBuffer()
+        .catch(() => {
+          throw new UploadRefused('UNSUPPORTED_TYPE', 415);
+        })
+    : undefined;
+  const takenAt = rule.keepOriginal ? exifTakenAt(meta.exif) : undefined;
 
   return {
     main: { data: main.data, contentType: 'image/webp', ext: 'webp' },
     thumb: { data: thumb.data, contentType: 'image/webp', ext: 'webp' },
+    ...(original ? { original: { data: original, contentType: 'image/jpeg', ext: 'jpg' } } : {}),
     info: {
       contentType: 'image/webp',
       size: main.data.length,
@@ -100,6 +118,8 @@ export async function processUpload(
       height: main.info.height,
       dominant: `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}`,
       ...(name ? { name } : {}),
+      ...(original ? { originalSize: original.length, originalType: 'image/jpeg' } : {}),
+      ...(takenAt ? { takenAt } : {}),
     },
   };
 }

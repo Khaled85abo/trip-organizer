@@ -4,6 +4,7 @@ import { registerChat } from './chat';
 import { registerDashboard } from './dashboard/dashboard';
 import { registerDayOf } from './dayOf';
 import { registerDirectory } from './directory';
+import { registerFacilities } from './facilities';
 import { registerFeedback } from './feedback';
 import { registerFiles } from './files/files';
 import { registerInvitations } from './invitations/invitations';
@@ -14,6 +15,7 @@ import { registerPods } from './pods/pods';
 import { registerPolls } from './polls';
 import { registerProfile } from './profile/profile';
 import { registerPush } from './push';
+import { registerArchive } from './trips/archive';
 import { registerCreateTrip } from './trips/createTrip';
 import { registerTripGuards } from './trips/guards';
 import { registerUpdateTrip } from './trips/updateTrip';
@@ -30,6 +32,7 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerTripGuards(Parse);
   registerCreateTrip(Parse, deps);
   registerUpdateTrip(Parse);
+  registerArchive(Parse);
   registerActivities(Parse, deps);
   registerActions(Parse, deps);
   registerProfile(Parse, deps);
@@ -46,5 +49,6 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerPolls(Parse, deps);
   registerFeedback(Parse, deps);
   registerDayOf(Parse, deps);
+  registerFacilities(Parse, deps);
   registerPush(Parse, deps);
 }

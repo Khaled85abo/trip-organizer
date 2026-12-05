@@ -24,7 +24,7 @@ import {
   type TranslatableText,
 } from '@trip-organizer/shared';
 import { FactIcon, type FactHue } from '@/components/activity/ActivityFacts';
-import { ModuleArt, moduleTone, type ArtKind } from '@/components/art/ModuleArt';
+import { activityArt, activityTone, ModuleArt, type ArtKind } from '@/components/art/ModuleArt';
 import { AllergenChip } from '@/components/ui/AllergenChip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -205,8 +205,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
             <article key={activityId} className="card flex flex-col gap-4 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 {activity ? (
-                  <RowArt tone={moduleTone(activity.type, activity.config)}>
-                    <ModuleArt type={activity.type} config={activity.config} />
+                  <RowArt tone={activityTone(activity)}>
+                    <ModuleArt kind={activityArt(activity)} />
                   </RowArt>
                 ) : (
                   <RowArt art="calendar" />

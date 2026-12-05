@@ -10,7 +10,14 @@ import { publicEnv } from '@/lib/env';
  * `uploadId`. XMLHttpRequest rather than fetch, for upload progress.
  */
 export type UploadFailureReason =
-  'UNSUPPORTED_TYPE' | 'TOO_LARGE' | 'RATE_LIMITED' | 'FORBIDDEN' | 'NETWORK' | 'GENERIC';
+  | 'UNSUPPORTED_TYPE'
+  | 'TOO_LARGE'
+  | 'TOO_LONG'
+  | 'VIDEO_UNAVAILABLE'
+  | 'RATE_LIMITED'
+  | 'FORBIDDEN'
+  | 'NETWORK'
+  | 'GENERIC';
 
 export class UploadFailure extends Error {
   constructor(
@@ -39,8 +46,16 @@ export function precheck(file: Blob, purpose: UploadPurpose): UploadFailure | nu
   if (file.size > rule.maxBytes) return new UploadFailure('TOO_LARGE', limitMb(purpose));
   const type = file.type;
   const image = type.startsWith('image/');
+  const video = type.startsWith('video/');
   const pdf = type === 'application/pdf';
-  if (type && !((image && rule.kinds.includes('image')) || (pdf && rule.kinds.includes('pdf')))) {
+  if (
+    type &&
+    !(
+      (image && rule.kinds.includes('image')) ||
+      (video && rule.kinds.includes('video')) ||
+      (pdf && rule.kinds.includes('pdf'))
+    )
+  ) {
     return new UploadFailure('UNSUPPORTED_TYPE');
   }
   return null;
@@ -81,7 +96,12 @@ export function uploadFile(
       }
       const reason = body.error as UploadFailureReason | undefined;
       if (reason === 'TOO_LARGE') reject(new UploadFailure('TOO_LARGE', limitMb(options.purpose)));
-      else if (reason && ['UNSUPPORTED_TYPE', 'RATE_LIMITED', 'FORBIDDEN'].includes(reason))
+      else if (
+        reason &&
+        ['UNSUPPORTED_TYPE', 'TOO_LONG', 'VIDEO_UNAVAILABLE', 'RATE_LIMITED', 'FORBIDDEN'].includes(
+          reason,
+        )
+      )
         reject(new UploadFailure(reason));
       else reject(new UploadFailure('GENERIC'));
     };

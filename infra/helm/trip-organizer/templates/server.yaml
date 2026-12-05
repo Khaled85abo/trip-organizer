@@ -1,0 +1,83 @@
+{{- $name := printf "%s-server" (include "trip.fullname" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "trip.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  replicas: {{ .Values.server.replicas }}
+  {{- if and (gt (int .Values.server.replicas) 1) (not .Values.redis.enabled) }}
+  {{- fail "server.replicas > 1 needs redis.enabled: LiveQuery events must reach every replica" }}
+  {{- end }}
+  selector:
+    matchLabels: {{- include "trip.selector" (dict "root" . "component" "server") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "trip.selector" (dict "root" . "component" "server") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: server
+          image: {{ include "trip.image" (dict "root" . "image" .Values.server.image) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["node", "dist/index.js"]
+          ports:
+            - name: http
+              containerPort: 1337
+          env:
+            # Cloud Code calls its own server: inside the pod.
+            - name: PARSE_SERVER_URL
+              value: http://localhost:1337/parse
+            {{- include "trip.serverEnv" . | nindent 12 }}
+            {{- with .Values.server.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          startupProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          resources: {{- toYaml .Values.server.resources | nindent 12 }}
+          securityContext: {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- include "trip.tmpVolume" (dict "size" .Values.server.tmpSize) | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "trip.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  selector: {{- include "trip.selector" (dict "root" . "component" "server") | nindent 4 }}
+  ports:
+    - name: http
+      port: 1337
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {{- include "trip.selector" (dict "root" . "component" "server") | nindent 6 }}

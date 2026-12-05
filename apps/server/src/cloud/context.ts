@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { isOrganizerRole, tripRoleName, type TripMemberRole } from '@trip-organizer/shared';
-import { forbidden } from './errors';
+import { forbidden, invalid } from './errors';
 import type { ParseSdk } from './types';
 
 /**
@@ -57,6 +57,15 @@ export async function organizerAccess(
 }
 
 /** Loads an object of a trip-scoped class and checks the caller's access to its trip. */
+/**
+ * An archived trip is a keepsake (docs/04-features.md#archive-and-memories):
+ * members can still add photos and videos and read everything, but plans,
+ * answers, invitations, partner links, help and shared locations are closed.
+ */
+export function assertWritable(trip: ParseObject) {
+  if (trip.get('status') === 'archived') throw invalid('TRIP_ARCHIVED');
+}
+
 export async function objectAccess(
   Parse: ParseSdk,
   className: string,

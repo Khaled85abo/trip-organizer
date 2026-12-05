@@ -83,7 +83,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `allergies` | array | `[{ code: EU14 code, severity: 'allergy' \| 'severe', adrenalinePen?: boolean, note? }]` |
 | `intolerances` | array | `[{ code?: EU14 code, label?: string, severity: 'preference' \| 'intolerance' }]` |
 | `alcohol` | string | `yes`, `no`, `no_preference` |
-| `accessibility` | object | `{ wheelchair, reducedMobility, hearing, vision, motionSickness, note }` |
+| `accessibility` | object | `{ wheelchair, reducedMobility, hearing, vision, motionSickness, restrooms, restBreaks, coldMedication, medicalDevice, note }` (the last four since 2026-12-05, for facilities) |
 | `emergencyContact` | object | `{ name, phone, relation }` |
 | `care` | object | `{ medications: [{ name, dose, schedule }], carePlan, notes }`. Mainly for school trips. Shared only with organizers and the participant's helpers. |
 | `photoConsent` | boolean | For minors, set by the guardian. Defaults to `false` on school trips. |
@@ -189,6 +189,8 @@ Helper groups (school classes split into small groups, or teams on large events)
 | `choiceDeadline` | Date | Optional |
 | `cost` | object | `{ amount, currency, included }` |
 | `config` | object | Validated by the module's `configSchema` |
+| `art` | string | The step's look from the step gallery (`stepArts`); the module's art when empty |
+| `facilities` | object | `{ items: [{ kind, status: yes/limited/no, note?, distanceMeters? }], terrain?, walkMeters?, note? }` ([facilities](04-features.md#facilities-for-access-and-health)) |
 | `planB` | object | `{ active, title?, description?, location?, startAt?, endAt? }` |
 | `surprise` | object | `{ enabled, revealAt?, revealed }` |
 | `status` | string | `planned`, `cancelled` (`upcoming`, `now`, and `done` are derived from time) |

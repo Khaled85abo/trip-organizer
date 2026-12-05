@@ -19,9 +19,19 @@ export const mediaSchema: SchemaModule = {
         caption: { type: 'String' },
         /** Hidden by an organizer: only organizers and the uploader still see it. */
         hidden: { type: 'Boolean', defaultValue: false },
+        /** `photo` or `video`: both live on the wall. */
+        mediaType: { type: 'String', defaultValue: 'photo' },
+        /** When it was taken (from the camera), else when it was added: memories in order. */
+        takenAt: { type: 'Date' },
+        /** `transcode` while a video waits for its playable copy; `failed` if that did not work. */
+        processing: { type: 'String' },
+        /** Worker bookkeeping: the transcode lease and attempts, and the last integrity check. */
+        leaseUntil: { type: 'Date' },
+        attempts: { type: 'Number' },
+        verifiedAt: { type: 'Date' },
         shareWithFollowers: { type: 'Boolean', defaultValue: false },
       },
-      indexes: { trip_1: { _p_trip: 1 } },
+      indexes: { trip_1: { _p_trip: 1 }, processing_1: { processing: 1 } },
       classLevelPermissions: readOnly,
     },
     {

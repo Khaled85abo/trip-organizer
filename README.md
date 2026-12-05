@@ -45,6 +45,10 @@ No `.env` is needed for local development; [.env.example](.env.example) lists ev
 
 The preferences menu (palette icon) switches language (English, Swedish, pseudo-RTL), colour mode and motion, and in development previews the app in each trip theme.
 
+## Deployment
+
+`make` lists the targets: images (`make images`), the Helm chart in `infra/helm/trip-organizer` (`make helm-lint`, `make k8s-up`), and a laptop cluster (`make k8s-load k8s-up k8s-forward`). See **[docs/deployment.md](docs/deployment.md)**, including free services for the meantime and how photos and videos are kept.
+
 ## Checks
 
 | Command | What it runs |

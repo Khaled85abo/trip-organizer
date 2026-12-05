@@ -25,6 +25,12 @@ export interface CspInput {
   mapTilesUrl?: string | null;
   /** The fonts for the map's labels. */
   mapGlyphsUrl?: string | null;
+  /**
+   * Whether the page was served over https. Over plain http (a laptop cluster)
+   * upgrading requests would send the browser to an https that does not exist.
+   * Unset: assumed in production.
+   */
+  https?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -36,6 +42,7 @@ export function contentSecurityPolicy({
   filesOrigin,
   mapTilesUrl,
   mapGlyphsUrl,
+  https,
 }: CspInput): string {
   const parse = originOf(parseServerUrl);
   const liveQuery = originOf(liveQueryUrl);
@@ -67,6 +74,8 @@ export function contentSecurityPolicy({
     // Motion and the theme engine set inline styles; style injection is the accepted trade-off.
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': unique(["'self'", 'data:', 'blob:', parse, files]),
+    // Videos on the photo wall stream from the same signed URLs as images.
+    'media-src': unique(["'self'", 'blob:', parse, files]),
     'font-src': ["'self'", 'data:'],
     'connect-src': connect,
     'worker-src': ["'self'", 'blob:'],
@@ -78,7 +87,7 @@ export function contentSecurityPolicy({
     'frame-ancestors': ["'none'"],
   };
   const policy = Object.entries(directives).map(([k, v]) => `${k} ${v.join(' ')}`);
-  if (!dev) policy.push('upgrade-insecure-requests');
+  if (!dev && https !== false) policy.push('upgrade-insecure-requests');
   return policy.join('; ');
 }
 

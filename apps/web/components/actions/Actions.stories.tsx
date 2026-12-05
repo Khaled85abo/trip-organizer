@@ -76,6 +76,8 @@ const lunch: TimelineActivity = {
       },
     ],
   }),
+  art: null,
+  facilities: null,
   status: 'planned',
   liveStatus: null,
   updatedAt: '2027-06-01T10:00:00.000Z',

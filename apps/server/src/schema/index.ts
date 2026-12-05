@@ -67,6 +67,10 @@ const coreDefinitions: ClassDefinition[] = [
       /** Hands out stable guest numbers ("Guest 12") for partner views. */
       guestCounter: { type: 'Number', defaultValue: 0 },
       purgedAt: { type: 'Date' },
+      /** When the trip was archived (docs/04-features.md#archive-and-memories). */
+      archivedAt: { type: 'Date' },
+      /** An organizer reopened an archived trip: it is archived again 14 days later. */
+      reopenedAt: { type: 'Date' },
     },
     indexes: { owner_1: { _p_owner: 1 }, startDate_1: { startDate: 1 } },
     // Created only by the `createTrip` Cloud function; the ACL limits reads to
@@ -156,6 +160,10 @@ const coreDefinitions: ClassDefinition[] = [
       choiceDeadline: { type: 'Date' },
       cost: { type: 'Object' },
       config: { type: 'Object', required: true },
+      /** The step's look from the step gallery (`stepArts`); the module's own art when empty. */
+      art: { type: 'String' },
+      /** Access and health facilities at this step (`activityFacilitiesSchema`). */
+      facilities: { type: 'Object' },
       status: { type: 'String', defaultValue: 'planned' },
       order: { type: 'Number', defaultValue: 0 },
       /** The latest partner or organizer status ("Table ready", "Bus 10 min late"). */

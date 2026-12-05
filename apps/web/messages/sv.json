@@ -61,7 +61,9 @@
     "emailNotifications": "Aviseringar via e-post",
     "emailNotificationsHint": "Påminnelser och ändringar, även via e-post",
     "travelSupport": "Resehjälp",
-    "travelSupportHint": "Be en guide om hjälp, dela var du är"
+    "travelSupportHint": "Be en guide om hjälp, dela var du är",
+    "shareLocation": "Dela min plats",
+    "shareLocationHint": "Med dina guider eller andra medlemmar"
   },
   "trips": {
     "title": "Dina resor",
@@ -82,7 +84,11 @@
       "helper": "Gruppguide",
       "member": "Deltagare"
     },
-    "new": "Planera en resa"
+    "new": "Planera en resa",
+    "memories": "Minnen",
+    "memoriesHint": "Resor som är över finns kvar här, med sina foton och videor.",
+    "archived": "Arkiverad",
+    "justEnded": "Nyss avslutad"
   },
   "trip": {
     "back": "Alla resor",
@@ -188,7 +194,8 @@
     "NUDGED_RECENTLY": "Du skickade en påminnelse om detta för mindre än en timme sedan.",
     "CODE_INVALID": "Koden stämmer inte. Kolla mejlet och försök igen.",
     "CODE_EXPIRED": "Koden gäller inte längre. Skicka en ny till dig själv.",
-    "TOO_MANY_CODES": "Vi har redan skickat flera koder. Använd den senaste, eller försök igen om en timme."
+    "TOO_MANY_CODES": "Vi har redan skickat flera koder. Använd den senaste, eller försök igen om en timme.",
+    "TRIP_ARCHIVED": "Resan är arkiverad: minnena finns kvar, men den tar inte emot nya planer eller svar."
   },
   "tripNav": {
     "label": "Resa",
@@ -202,11 +209,13 @@
     "settings": "Inställningar",
     "map": "Karta",
     "chat": "Chatt",
-    "photos": "Foton",
+    "photos": "Foton & videor",
     "documents": "Dokument",
     "directory": "Vem är vem",
     "polls": "Omröstningar",
-    "more": "Mer"
+    "more": "Mer",
+    "facilities": "Tillgänglighet & hälsa",
+    "memories": "Minnen"
   },
   "notifications": {
     "label": "Aviseringar",
@@ -236,7 +245,8 @@
       "partner_status": "{partner}: {activity}",
       "pod_promoted": "En plats blev ledig: du är med i {pod}.",
       "ride_changed": "{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.",
-      "help_requested": "{name} behöver hjälp: {helpKind, select, lost {har gått vilse} ticket {med en biljett} other {med något annat}}. Tryck för att se."
+      "help_requested": "{name} behöver hjälp: {helpKind, select, lost {har gått vilse} ticket {med en biljett} other {med något annat}}. Tryck för att se.",
+      "location_shared": "{name} delar sin plats med dig. Tryck för att se på kartan."
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -252,7 +262,8 @@
       "partner_status": "Direktuppdatering",
       "pod_promoted": "Du fick en plats",
       "ride_changed": "Reseuppdatering",
-      "help_requested": "Någon behöver hjälp"
+      "help_requested": "Någon behöver hjälp",
+      "location_shared": "Plats delad"
     }
   },
   "wizard": {
@@ -411,7 +422,7 @@
   },
   "plan": {
     "intro": "Bygg resan dag för dag. Deltagarna ser ändringar direkt, och de som berörs får en avisering.",
-    "add": "Lägg till aktivitet",
+    "add": "Lägg till ett steg",
     "addToDay": "Lägg till den här dagen",
     "day": "Dag {n}",
     "outside": "Före eller efter resan",
@@ -467,7 +478,8 @@
       "emptyMenu": "Menyn är tom",
       "noDeadline": "Ingen sista dag för svar",
       "noDeparture": "Ange var den avgår från",
-      "outsideTrip": "Utanför resans datum"
+      "outsideTrip": "Utanför resans datum",
+      "facilities": "{more, plural, =0 {Beskriv för medlemmar: {list}} other {Beskriv för medlemmar: {list} och # till}}"
     },
     "gathering": {
       "instructions": "Instruktioner för samlingen",
@@ -660,7 +672,9 @@
       "thenDefault": "Den som inte har valt då får standardvalet.",
       "thenNoDefault": "Inget standardval: den som inte har valt blir utan val.",
       "noneWarning": "Utan deadline kan deltagarna ändra sitt val ända fram till start."
-    }
+    },
+    "archived": "Resan är arkiverad: planen finns kvar att se tillbaka på.",
+    "archivedReopen": "Öppna den igen för att planera"
   },
   "invite": {
     "label": "En inbjudan",
@@ -742,7 +756,11 @@
       "reducedMobility": "Jag går långsamt eller inte långt",
       "hearing": "Jag har en hörselnedsättning",
       "vision": "Jag har en synnedsättning",
-      "motionSickness": "Jag blir åksjuk (främre platser hjälper)"
+      "motionSickness": "Jag blir åksjuk (främre platser hjälper)",
+      "restrooms": "Jag behöver ofta ha en toalett nära",
+      "restBreaks": "Jag behöver sitta ner och vila regelbundet",
+      "coldMedication": "Min medicin måste förvaras kallt",
+      "medicalDevice": "Jag använder en medicinsk apparat som behöver ström"
     },
     "accessibilityNote": "Annat som hjälper",
     "emergency": "Nödkontakt",
@@ -888,7 +906,8 @@
       "venue": "Plats",
       "note": "Obs",
       "time": "Tid",
-      "place": "Plats"
+      "place": "Plats",
+      "access": "Tillgänglighet"
     },
     "taglines": {
       "meal": "Smaklig måltid!",
@@ -1218,32 +1237,40 @@
     "remove": "Ta bort",
     "retry": "Försök igen",
     "errors": {
-      "UNSUPPORTED_TYPE": "Den filtypen stöds inte. Använd ett foto (JPEG, PNG eller WebP), eller en PDF där det går.",
+      "UNSUPPORTED_TYPE": "Den filtypen stöds inte. Använd ett foto (JPEG, PNG eller WebP), en video (MP4, MOV eller WebM), eller en PDF där det går.",
       "TOO_LARGE": "Filen är för stor (gränsen är {limit} MB).",
       "RATE_LIMITED": "För många uppladdningar på en gång. Försök igen om några minuter.",
       "FORBIDDEN": "Du kan inte ladda upp det här.",
       "NETWORK": "Uppladdningen nådde inte servern. Kontrollera anslutningen och försök igen.",
-      "GENERIC": "Uppladdningen misslyckades. Försök igen."
-    }
+      "GENERIC": "Uppladdningen misslyckades. Försök igen.",
+      "TOO_LONG": "Videon är för lång. Korta den och försök igen.",
+      "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare."
+    },
+    "preparing": "Förbereder…"
   },
   "themeSuggest": {},
   "countdown": {},
   "moments": {},
   "photos": {
-    "title": "Foton",
-    "count": "{count, plural, =0 {Inga foton än} one {# foto} other {# foton}}",
-    "add": "Lägg till foton",
-    "filter": "Visa foton från",
+    "title": "Foton & videor",
+    "count": "{count, plural, =0 {Inget än} one {# foto eller video} other {# foton och videor}}",
+    "add": "Lägg till foton & videor",
+    "filter": "Visa från",
     "all": "Alla",
-    "emptyTitle": "Inga foton än",
-    "emptyBody": "Dela resans ögonblick. Platsuppgifter tas bort från varje foto när det laddas upp.",
+    "emptyTitle": "Inga foton eller videor än",
+    "emptyBody": "Dela resans ögonblick. Platsdata tas bort när de laddas upp, och originalen sparas så att alla kan ladda ner dem, i många år.",
     "photoBy": "Foto av {name}",
     "hidden": "Dold",
     "hide": "Dölj för deltagarna",
     "show": "Visa för deltagarna",
     "hiddenHint": "Dolda foton ser bara arrangörerna och den som lade till dem.",
     "caption": "Bildtext",
-    "confirmDelete": "Radera för gott"
+    "confirmDelete": "Radera för gott",
+    "videoBy": "Video av {name}",
+    "converting": "Videon konverteras så att alla telefoner kan spela den. Under tiden spelas den här om webbläsaren klarar det.",
+    "download": "Ladda ner",
+    "downloadOriginal": "Ladda ner originalet ({size} MB)",
+    "downloadAll": "Ladda ner allt"
   },
   "documents": {
     "title": "Dokument",
@@ -1494,5 +1521,354 @@
     "add": "Lägg till",
     "addFor": "Lägg till en biljett för {name}",
     "ticketFor": "Biljett · {title}"
+  },
+  "steps": {
+    "title": "Lägg till ett steg",
+    "subtitle": "Välj vad som händer {day}. Du kan ändra allt efteråt.",
+    "subtitleNoDay": "Välj vad som händer härnäst. Du kan ändra allt efteråt.",
+    "searchLabel": "Sök steg",
+    "searchPlaceholder": "Båt, djurpark, lunch, bastu…",
+    "clearSearch": "Rensa sökningen",
+    "categoriesLabel": "Typer av steg",
+    "all": "Alla",
+    "categories": {
+      "travel": "Resor",
+      "food": "Mat & dryck",
+      "experiences": "Upplevelser",
+      "outdoors": "Ute i naturen",
+      "wellbeing": "Må bra",
+      "together": "Tillsammans & info"
+    },
+    "inTrip": "Redan i resan",
+    "inTripHint": "Tryck på ett för att använda det igen.",
+    "reuse": "Använd ”{title}” igen",
+    "usedCount": "{count, plural, one {# i resan} other {# i resan}}",
+    "noMatch": "Inget steg matchar ”{query}”.",
+    "noMatchHint": "Börja med ett eget steg och gör det till ditt.",
+    "customStep": "Eget steg",
+    "lookLabel": "Utseende",
+    "lookHint": "Bilden medlemmarna ser på resvägen och kartan.",
+    "looks": {
+      "pin": "Mötesplats",
+      "bus": "Buss",
+      "train": "Tåg",
+      "ferry": "Färja",
+      "sailboat": "Segelbåt",
+      "plane": "Flyg",
+      "car": "Bil",
+      "meal": "Serverad måltid",
+      "coffee": "Kaffe och bulle",
+      "dinner": "Middag med levande ljus",
+      "grill": "Grill",
+      "ticket": "Biljett",
+      "museum": "Museum",
+      "concert": "Konsert",
+      "zoo": "Djurpark",
+      "aquarium": "Akvarium",
+      "ferris": "Pariserhjul",
+      "binoculars": "Kikare",
+      "birdwatching": "Fåglar",
+      "hiking": "Fjäll",
+      "beach": "Strand",
+      "kayak": "Kajak",
+      "walk": "Led",
+      "campfire": "Lägereld",
+      "aurora": "Norrsken",
+      "spa": "Spa",
+      "sauna": "Bastu",
+      "shield": "Säkerhet",
+      "megaphone": "Megafon",
+      "workshop": "Glödlampa",
+      "party": "Ballonger",
+      "hotel": "Säng",
+      "camera": "Kamera",
+      "shopping": "Shoppingkassar",
+      "sparkles": "Gnistor"
+    },
+    "kinds": {
+      "meetingPoint": {
+        "name": "Mötesplats",
+        "description": "Var och när alla samlas."
+      },
+      "bus": {
+        "name": "Buss",
+        "description": "Buss mellan platser, med plats för alla."
+      },
+      "train": {
+        "name": "Tåg",
+        "description": "Res tillsammans med tåg."
+      },
+      "ferry": {
+        "name": "Färja",
+        "description": "Över vattnet med en reguljär färja."
+      },
+      "boatTrip": {
+        "name": "Båttur",
+        "description": "Segla ut till öarna, eller en tur längs stranden."
+      },
+      "flight": {
+        "name": "Flyg",
+        "description": "Flyg dit och hem, med bokningsnummer."
+      },
+      "carpool": {
+        "name": "Samåkning",
+        "description": "Medlemmar kör och delar sina platser."
+      },
+      "breakfast": {
+        "name": "Frukost",
+        "description": "Börja dagen tillsammans."
+      },
+      "lunch": {
+        "name": "Lunch",
+        "description": "En meny medlemmarna väljer från, räknad åt köket."
+      },
+      "fika": {
+        "name": "Fika",
+        "description": "Kaffe och kanelbulle."
+      },
+      "dinner": {
+        "name": "Middag",
+        "description": "En kvällsmåltid, med dryck att välja."
+      },
+      "barbecue": {
+        "name": "Grillkväll",
+        "description": "Grilla utomhus, som buffé."
+      },
+      "museum": {
+        "name": "Museum",
+        "description": "Utställningar och guidade visningar."
+      },
+      "concert": {
+        "name": "Konsert eller föreställning",
+        "description": "Musik, teater eller show, med biljetter."
+      },
+      "zoo": {
+        "name": "Djurpark",
+        "description": "Giraffer, elefanter och allt däremellan."
+      },
+      "aquarium": {
+        "name": "Akvarium",
+        "description": "Fiskar, sälar och livet under vattnet."
+      },
+      "amusementPark": {
+        "name": "Nöjespark",
+        "description": "Åkattraktioner och kul för hela gruppen."
+      },
+      "tickets": {
+        "name": "Aktivitet med biljett",
+        "description": "Allt med biljetter eller tider."
+      },
+      "birdwatching": {
+        "name": "Fågelskådning",
+        "description": "Tidig morgon med kikare och guide."
+      },
+      "hiking": {
+        "name": "Vandring",
+        "description": "En led till en utsikt, i gruppens takt."
+      },
+      "beach": {
+        "name": "Strand",
+        "description": "Sol, bad och tid vid vattnet."
+      },
+      "kayaking": {
+        "name": "Kajakpaddling",
+        "description": "Paddla tillsammans; medlemmar anmäler sig."
+      },
+      "walkingTour": {
+        "name": "Stadsvandring",
+        "description": "Upptäck till fots, med stopp längs vägen."
+      },
+      "campfire": {
+        "name": "Lägereld",
+        "description": "En kväll vid elden."
+      },
+      "northernLights": {
+        "name": "Norrsken",
+        "description": "Ut under natthimlen, om vädret tillåter."
+      },
+      "freeTime": {
+        "name": "Fri tid",
+        "description": "Egen tid, med förslag och grupper."
+      },
+      "spa": {
+        "name": "Spa",
+        "description": "Behandlingar och bad i tidspass."
+      },
+      "sauna": {
+        "name": "Bastu",
+        "description": "Värm upp och ta ett dopp i sjön."
+      },
+      "welcome": {
+        "name": "Välkomna",
+        "description": "Några ord för att starta resan."
+      },
+      "safety": {
+        "name": "Säkerhetsgenomgång",
+        "description": "Det alla måste veta, bekräftat av varje medlem."
+      },
+      "workshop": {
+        "name": "Workshop",
+        "description": "Idéer, föredrag och samarbete."
+      },
+      "party": {
+        "name": "Fest",
+        "description": "Fira tillsammans."
+      },
+      "hotel": {
+        "name": "Incheckning",
+        "description": "Rum, nycklar och en god natts sömn."
+      },
+      "groupPhoto": {
+        "name": "Gruppfoto",
+        "description": "Alla tillsammans på en bild."
+      },
+      "shopping": {
+        "name": "Shopping",
+        "description": "Tid för butiker och marknader."
+      },
+      "custom": {
+        "name": "Eget steg",
+        "description": "Något annat, på ditt sätt."
+      }
+    }
+  },
+  "facilities": {
+    "kinds": {
+      "stepFree": "Framkomligt utan trappsteg",
+      "elevator": "Hiss",
+      "seating": "Sittplatser och vila",
+      "shortWalk": "Kort promenad",
+      "parking": "Avlämning och parkering nära",
+      "wheelchairLoan": "Rullstol att låna",
+      "toilet": "Toaletter",
+      "accessibleToilet": "Tillgänglig toalett",
+      "shelter": "Skydd mot sol och regn",
+      "water": "Dricksvatten",
+      "quietRoom": "Lugn plats",
+      "firstAid": "Första hjälpen-låda",
+      "defibrillator": "Hjärtstartare",
+      "medicalCare": "Vårdpersonal i närheten",
+      "pharmacy": "Apotek",
+      "fridge": "Kylskåp för medicin",
+      "power": "Ström för medicinsk utrustning",
+      "hearingLoop": "Hörslinga",
+      "assistance": "Någon som kan hjälpa till"
+    },
+    "status": {
+      "yes": "Finns",
+      "limited": "Begränsat",
+      "no": "Finns inte",
+      "unknown": "Inte beskrivet"
+    },
+    "choice": {
+      "unset": "–",
+      "yes": "Ja",
+      "limited": "Delvis",
+      "no": "Nej"
+    },
+    "groups": {
+      "moving": "Ta sig fram",
+      "comfort": "Bekvämlighet",
+      "health": "Hälsa",
+      "help": "Hjälp"
+    },
+    "terrains": {
+      "flat": "Plana, jämna gångar",
+      "gentle": "Svaga backar",
+      "steep": "Branta partier",
+      "stairs": "Trappor",
+      "uneven": "Ojämn mark"
+    },
+    "walk": "Cirka {meters} m till fots",
+    "distance": "{meters} m bort",
+    "sectionTitle": "Tillgänglighet & hälsa",
+    "sectionHint": "Vad det här steget erbjuder för att ta sig fram, bekvämlighet och hälsa.",
+    "mattersToYou": "Viktigt för dig",
+    "alsoHere": "Finns också",
+    "noneDescribed": "Arrangören har inte beskrivit faciliteterna här än. En guide kan berätta.",
+    "seeTrip": "Tillgänglighet & hälsa för hela resan",
+    "loadError": "Faciliteterna kunde inte laddas.",
+    "settingsHint": "För medlemmar med sjukdomar och äldre medlemmar: det gruppen har med sig vart den än åker.",
+    "settingsEditorTitle": "Det gruppen har med sig",
+    "settingsEditorHint": "Medlemmarna räknar med detta vid varje steg. Skriv var det finns eller vem man frågar.",
+    "editor": {
+      "title": "Tillgänglighet & hälsa",
+      "hint": "För äldre medlemmar och medlemmar med sjukdomar: vad det här steget erbjuder. Hoppa över det du inte vet.",
+      "summary": "{count, plural, =0 {Inget beskrivet än} one {# facilitet beskriven} other {# faciliteter beskrivna}}",
+      "neededSummary": "{count, plural, one {# som medlemmar behöver} other {# som medlemmar behöver}}",
+      "needed": "{count, plural, one {# medlem behöver detta} other {# medlemmar behöver detta}}",
+      "noteFor": "Var eller bra att veta: {facility}",
+      "notePlaceholder": "Var, eller bra att veta",
+      "distanceFor": "Avstånd i meter: {facility}",
+      "distancePlaceholder": "m bort",
+      "terrain": "Underlag",
+      "terrainUnset": "Inte angivet",
+      "walk": "Gång vid det här steget (meter)",
+      "note": "Annat om tillgänglighet",
+      "optional": "valfritt"
+    },
+    "overview": {
+      "title": "Tillgänglighet & hälsa",
+      "tagline": "Vad varje steg erbjuder, och vad gruppen alltid har med sig.",
+      "groupTitle": "Alltid med gruppen",
+      "groupHint": "Vart resan än går följer detta med.",
+      "groupEmpty": "Inget listat än. Fråga en guide.",
+      "groupEmptyOrganizer": "Inget listat än.",
+      "groupEdit": "Lägg till i resans inställningar",
+      "stepsTitle": "Steg för steg",
+      "stepsHint": "Välj vilka faciliteter du vill följa genom resan.",
+      "stepsHintMine": "Visar det dina behov kräver. Välj fler för att följa dem också.",
+      "chipsLabel": "Faciliteter att visa",
+      "coverage": "{total, plural, =0 {Inga steg än} other {Vid {yes} av # steg}}",
+      "day": "Dag {n}",
+      "allDay": "Hela dagen",
+      "noSteps": "Inga steg planerade än.",
+      "notDescribed": "{count, plural, one {# till inte beskriven} other {# till inte beskrivna}}",
+      "nothingDescribed": "Inte beskrivet än"
+    }
+  },
+  "location": {
+    "title": "Dela min plats",
+    "body": "Välj vem som kan se var du är, och hur länge. Bara din senaste position sparas; den raderas när du slutar.",
+    "whoTitle": "Vem kan se den",
+    "guides": "Mina guider",
+    "guidesHint": "Arrangörerna och gruppguiderna.",
+    "everyone": "Alla på resan",
+    "everyoneHint": "Alla medlemmar kan hitta dig på kartan.",
+    "chooseTitle": "Eller välj personer",
+    "search": "Hitta en medlem",
+    "guideLabel": "Guide",
+    "howLong": "Hur länge",
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# timme} other {# timmar}}",
+    "privacy": "Din position uppdateras från den här telefonen medan appen är öppen, högst var 20:e sekund. Ingen ser var du har varit, bara var du är nu.",
+    "nobody": "Välj minst ett: dina guider, alla, eller någon i listan.",
+    "noLocation": "Telefonen gav ingen plats. Tillåt plats för appen och försök igen.",
+    "start": "Börja dela",
+    "starting": "Letar efter dig…",
+    "update": "Uppdatera",
+    "stop": "Sluta",
+    "sharingNow": "Du delar din plats med {who} till {until}.",
+    "sharingBar": "Delar din plats med {who} till {until}",
+    "sharingWithYou": "{count, plural, one {# person delar med dig} other {# personer delar med dig}}",
+    "seen": "sedd {ago}",
+    "until": "till {until}",
+    "show": "Visa",
+    "directionsTo": "Vägbeskrivning till {name}",
+    "audience": {
+      "guides": "dina guider",
+      "everyone": "alla på resan"
+    }
+  },
+  "memories": {
+    "archivedTitle": "Ett minne nu",
+    "archivedBody": "Resan är arkiverad och finns kvar här för alla som var med. Lägg till foton och videor när du vill.",
+    "settingsTitle": "Arkiv",
+    "settingsHint": "När en resa är över arkiveras den, den raderas aldrig: medlemmarna kan se tillbaka på den och lägga till och ladda ner foton och videor så länge de vill.",
+    "settingsArchived": "Resan är arkiverad. Planer, svar och inbjudningar är stängda; foton och videor är öppna. Öppna den igen för att ändra planen.",
+    "settingsSoon": "Resan arkiveras den {date}.",
+    "settingsLater": "Den arkiveras {days} dagar efter sista dagen.",
+    "archiveNow": "Arkivera nu",
+    "reopen": "Öppna resan igen"
   }
 }

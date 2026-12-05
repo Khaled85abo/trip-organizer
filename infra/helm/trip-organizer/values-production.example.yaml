@@ -1,0 +1,70 @@
+# Self-hosted production (docs/deployment.md#self-hosted-on-kubernetes).
+# Copy, fill in, and keep the secrets out of git: pass them with
+# --set-file or a sealed/external secret (secrets.existingSecret).
+
+image:
+  registry: registry.example.org/trip-organizer
+  tag: '0.1.0'
+  pullSecrets: [{ name: registry-credentials }]
+
+urls:
+  web: https://trips.example.org
+  api: https://api.trips.example.org
+  files: https://files.trips.example.org
+
+web:
+  replicas: 2
+  autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 6 }
+
+# Two Parse Server replicas share LiveQuery through Redis.
+server:
+  replicas: 2
+redis:
+  enabled: true
+
+mediaWorker:
+  enabled: true
+
+config:
+  mailFrom: '"Trip Organizer" <no-reply@trips.example.org>'
+  geocoderUrl: https://photon.internal.example.org/api
+  routerUrl: https://osrm.internal.example.org/route/v1/{profile}/{coordinates}
+
+secrets:
+  create: false
+  # Keys: parseMasterKey, authSecret, filesSigningSecret, smtpUrl, databaseUri,
+  # s3AccessKey, s3SecretKey, seaweedfsS3Config (with storage.mode seaweedfs).
+  existingSecret: trip-organizer-secrets
+
+# A managed or operator-run MongoDB replica set with backups of its own.
+mongodb:
+  enabled: false
+
+# Media on storage you operate. With seaweedfs, run several volume servers with
+# replication (SeaweedFS's own chart); with s3, point at your object storage.
+storage:
+  mode: s3
+  bucket: trip-organizer-media
+  region: eu-north-1
+  s3:
+    endpoint: https://objects.internal.example.org
+
+ingress:
+  enabled: true
+  className: nginx
+  tls:
+    enabled: true
+    clusterIssuer: letsencrypt
+
+backup:
+  database:
+    enabled: true
+  media:
+    enabled: true
+  target:
+    endpoint: https://objects.second-site.example.org
+    bucket: trip-organizer-backup
+    existingSecret: trip-organizer-backup-credentials
+
+networkPolicy:
+  enabled: true

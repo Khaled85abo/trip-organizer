@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Globe,
   LifeBuoy,
+  MapPinned,
   LogOut,
   Utensils,
   type LucideIcon,
@@ -227,6 +228,20 @@ export function SettingsYou({
             </Row>
           </label>
         </li>
+        {tripBase ? (
+          <li>
+            <Link href={`${tripBase}/map?share=1`} onClick={onNavigate} className={rowClass}>
+              <Row
+                Icon={MapPinned}
+                tint="bg-[#E0F0FF] text-[#2563EB]"
+                label={t('shareLocation')}
+                value={t('shareLocationHint')}
+              >
+                <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
+              </Row>
+            </Link>
+          </li>
+        ) : null}
         {tripBase ? (
           <li>
             <Link href={`${tripBase}/map?ask=1`} onClick={onNavigate} className={rowClass}>

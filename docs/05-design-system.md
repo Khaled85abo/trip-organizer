@@ -32,6 +32,17 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 
 **Accessibility over imitation.** The mock-ups use white text on orange; that cannot reach 4.5:1, so the call to action uses dark ink on the same orange. The contrast gate checks `on-cta` against every stop of the CTA gradient, as it does for the hero.
 
+### Live art
+
+Built 2026-12-05. The illustrations are **live**: the sailboat rocks on drifting waves and its sail fills, the ferry puffs smoke while a gull passes, the bus's wheels turn, the giraffe nods and blinks while the elephant flaps its ear and a bird hops on its back, robins bob on a birch twig while gulls cross the sky, fish swim through the aquarium, the Ferris wheel turns with its cabins upright, flames flicker, steam rises from coffee, snow falls by the sauna. 35 looks for steps, in `apps/web/components/art/` (`ModuleArt.tsx` and `live/`).
+
+Rules:
+- **Still is complete.** Every motion starts and ends at the drawn pose, so a still illustration is the full picture. Reduced motion (the device or the in-app choice) shows exactly that pose.
+- **Live only where it helps.** The step gallery, the plan's rows and the editor's chosen look move; on the Journey only the point in focus moves, and on the map only the selected stop. Everything else rests.
+- **Only on screen.** Live art animates only while it is on screen (one shared `IntersectionObserver`); a gallery of 36 kinds animates the dozen in view.
+- **Cheap motion.** CSS keyframes on transforms and opacity only (`styles/live-art.css`): parts opt in with a class (`la la-bob`, `la la-spin`, …) and tune duration, amplitude and origin with custom properties. No JavaScript per frame, no filters, no layout.
+- Computed coordinates are rounded (`polar()`), so server and browser render the same markup.
+
 ## Theme system
 
 ### What a theme contains

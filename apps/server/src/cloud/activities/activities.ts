@@ -17,12 +17,13 @@ import {
 } from '@trip-organizer/shared';
 import { diffSnapshots, recordChange, snapshotOf } from '../changes';
 import {
+  assertWritable,
   master,
   organizerAccess,
-  requireUser,
-  tripAcl,
   type ParseObject,
   type ParseUser,
+  requireUser,
+  tripAcl,
 } from '../context';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -177,6 +178,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(saveActivityInputSchema, request.params);
     const { trip, member } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
 
     let activity: ParseObject;
     let before: ReturnType<typeof snapshotOf> | null = null;
@@ -208,6 +210,8 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     assign(activity, 'description', input.description);
     assign(activity, 'endAt', input.endAt ? new Date(input.endAt) : undefined);
     assign(activity, 'location', input.location);
+    assign(activity, 'art', input.art);
+    assign(activity, 'facilities', input.facilities);
     assign(activity, 'capacity', input.capacity);
     assign(
       activity,
@@ -242,6 +246,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       (activity.get('trip') as ParseObject).id!,
       user,
     );
+    assertWritable(trip);
 
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);

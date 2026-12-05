@@ -4,12 +4,13 @@ import {
   CalendarRange,
   ChevronRight,
   House,
+  Images,
   ListChecks,
+  type LucideIcon,
   Luggage,
   Map as MapIcon,
   Settings,
   SquarePen,
-  type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -23,7 +24,15 @@ import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
 import { ProfileCard, SettingsYou } from './SettingsYou';
 
-export type NavContext = { kind: 'home' } | { kind: 'trip'; tripId: string; organizer: boolean };
+export type NavContext =
+  | { kind: 'home' }
+  | {
+      kind: 'trip';
+      tripId: string;
+      organizer: boolean;
+      /** The trip is over: the to-dos tab gives way to its photos and videos. */
+      memories?: boolean;
+    };
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
@@ -61,6 +70,7 @@ export function BottomNav({
         'photos',
         'documents',
         'directory',
+        'facilities',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -96,13 +106,21 @@ export function BottomNav({
       Icon: MapIcon,
       active: pathname.startsWith(`${base}/map`),
     });
-    tabs.push({
-      href: `${base}/todo`,
-      label: t('tripNav.todo'),
-      Icon: ListChecks,
-      active: pathname.startsWith(`${base}/todo`),
-      badge: nav.kind === 'trip' ? <OpenCount tripId={nav.tripId} /> : null,
-    });
+    if (nav.kind === 'trip' && nav.memories)
+      tabs.push({
+        href: `${base}/photos`,
+        label: t('tripNav.memories'),
+        Icon: Images,
+        active: pathname.startsWith(`${base}/photos`),
+      });
+    else
+      tabs.push({
+        href: `${base}/todo`,
+        label: t('tripNav.todo'),
+        Icon: ListChecks,
+        active: pathname.startsWith(`${base}/todo`),
+        badge: nav.kind === 'trip' ? <OpenCount tripId={nav.tripId} /> : null,
+      });
   } else {
     tabs.push({
       href: '/trips/new',
@@ -210,6 +228,7 @@ export function BottomNav({
                     ['photos', 'camera', t('tripNav.photos')],
                     ['documents', 'folder', t('tripNav.documents')],
                     ['directory', 'people', t('tripNav.directory')],
+                    ['facilities', 'care', t('tripNav.facilities')],
                     ['emergency', 'shield', t('trip.emergency')],
                   ] as const
                 ).map(([path, art, label]) => (

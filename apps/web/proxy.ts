@@ -12,6 +12,8 @@ const handleI18nRouting = createIntlMiddleware(routing);
  */
 export default function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
+  const https =
+    request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
   const csp = contentSecurityPolicy({
     nonce,
     parseServerUrl: publicEnv.parseServerUrl,
@@ -21,6 +23,7 @@ export default function proxy(request: NextRequest) {
     filesOrigin: publicEnv.filesOrigin,
     mapTilesUrl: publicEnv.mapTilesUrl,
     mapGlyphsUrl: publicEnv.mapGlyphsUrl,
+    https,
   });
 
   const requestHeaders = new Headers(request.headers);
@@ -32,8 +35,6 @@ export default function proxy(request: NextRequest) {
     ? NextResponse.next({ request: { headers: requestHeaders } })
     : handleI18nRouting(new NextRequest(request, { headers: requestHeaders }));
 
-  const https =
-    request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
   for (const [name, value] of Object.entries(securityHeaders({ csp, https }))) {
     response.headers.set(name, value);
   }

@@ -1,6 +1,7 @@
 import {
   fileVariants,
   objectIdSchema,
+  type FileVariant,
   type StoredFile,
   type UploadPurpose,
 } from '@trip-organizer/shared';
@@ -42,7 +43,44 @@ export function storedFilesOf(object: ParseObject, field: string): StoredFile[] 
 }
 
 export function storageKeys(files: (StoredFile | undefined)[]): string[] {
-  return files.flatMap((f) => (f ? [f.key, ...(f.thumbKey ? [f.thumbKey] : [])] : []));
+  return files.flatMap((f) =>
+    f ? [f.key, f.thumbKey, f.originalKey, f.playKey].filter((k): k is string => Boolean(k)) : [],
+  );
+}
+
+/** The stored key for a variant: the original falls back to the display copy, a video's player to the video. */
+export function variantKey(file: StoredFile, variant: FileVariant): { key: string; type: string } {
+  switch (variant) {
+    case 'thumb':
+      return file.thumbKey
+        ? { key: file.thumbKey, type: 'image/webp' }
+        : { key: file.key, type: file.contentType };
+    case 'original':
+      return file.originalKey
+        ? { key: file.originalKey, type: file.originalType ?? file.contentType }
+        : { key: file.key, type: file.contentType };
+    case 'play':
+      return file.playKey
+        ? { key: file.playKey, type: 'video/mp4' }
+        : { key: file.key, type: file.contentType };
+    default:
+      return { key: file.key, type: file.contentType };
+  }
+}
+
+const extensions: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'application/pdf': 'pdf',
+};
+
+/** A download name with the extension of what is actually sent ("IMG_2041.HEIC" → "IMG_2041.jpg"). */
+export function downloadName(name: string | undefined, type: string, fallback = 'file'): string {
+  const ext = extensions[type];
+  const stem = (name ?? fallback).replace(/\.[A-Za-z0-9]{1,5}$/, '') || fallback;
+  return ext ? `${stem}.${ext}` : stem;
 }
 
 /** Deletes files from storage. Never fails the operation that removed them. */
@@ -128,15 +166,15 @@ export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
         storedFilesOf(object, field)
           .filter((file) => tripId && file.key.startsWith(prefix))
           .map(async (file) => {
-            const key = input.variant === 'thumb' && file.thumbKey ? file.thumbKey : file.key;
+            const { key, type } = variantKey(file, input.variant);
             return {
               url: await deps.files.signedUrl(key, {
                 expiresAt,
-                ...(input.download ? { download: file.name ?? 'file' } : {}),
+                ...(input.download ? { download: downloadName(file.name, type) } : {}),
               }),
-              contentType:
-                input.variant === 'thumb' && file.thumbKey ? 'image/webp' : file.contentType,
-              size: file.size,
+              contentType: type,
+              size:
+                input.variant === 'original' && file.originalSize ? file.originalSize : file.size,
               ...(file.width ? { width: file.width, height: file.height } : {}),
               ...(file.dominant ? { dominant: file.dominant } : {}),
               ...(file.name ? { name: file.name } : {}),

@@ -3,6 +3,7 @@ import type { ParseSdk } from '../cloud/types';
 import type { ServerConfig } from '../config';
 import type { FileStore } from '../files/store';
 import type { Logger } from '../logger';
+import { exportRoutes } from './exports';
 import { fileRoutes } from './uploads';
 
 export interface HttpRouteDeps {
@@ -19,4 +20,5 @@ export interface HttpRouteDeps {
  */
 export function registerHttpRoutes(app: Express, deps: HttpRouteDeps) {
   app.use(fileRoutes(deps));
+  app.use(exportRoutes(deps));
 }

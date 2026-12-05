@@ -1,0 +1,24 @@
+# Build context for apps/server/Dockerfile and apps/web/Dockerfile (docs/deployment.md).
+**/node_modules
+**/.next
+**/dist
+**/storybook-static
+**/coverage
+**/*.tsbuildinfo
+**/.DS_Store
+.git
+.github
+.env
+.env.*
+!.env.example
+apps/server/logs
+apps/web/public/vendor
+apps/web/styles/themes.generated.css
+e2e
+test-results
+playwright-report
+design
+docs
+infra/helm
+infra/keycloak
+*.md

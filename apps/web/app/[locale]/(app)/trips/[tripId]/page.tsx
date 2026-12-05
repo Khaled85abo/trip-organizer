@@ -1,5 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { JourneyScreen } from '@/components/journey/JourneyView';
+import { ArchivedNotice } from '@/components/memories/ArchivedNotice';
 
 /** The member's main view of the trip: the Journey view (docs/04-features.md#journey-view-p2--p3). */
 export default async function TripPage({
@@ -13,9 +14,14 @@ export default async function TripPage({
   const { focus } = await searchParams;
   setRequestLocale(locale);
   return (
-    <JourneyScreen
-      tripId={tripId}
-      focus={focus && /^[A-Za-z0-9]{1,32}$/.test(focus) ? focus : undefined}
-    />
+    <>
+      <div className="mb-3">
+        <ArchivedNotice tripId={tripId} />
+      </div>
+      <JourneyScreen
+        tripId={tripId}
+        focus={focus && /^[A-Za-z0-9]{1,32}$/.test(focus) ? focus : undefined}
+      />
+    </>
   );
 }

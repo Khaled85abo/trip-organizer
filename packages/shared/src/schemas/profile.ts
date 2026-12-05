@@ -50,6 +50,14 @@ export const accessibilitySchema = z.strictObject({
   hearing: z.boolean().optional(),
   vision: z.boolean().optional(),
   motionSickness: z.boolean().optional(),
+  /** Needs a toilet close at hand, often. */
+  restrooms: z.boolean().optional(),
+  /** Needs to sit down and rest regularly. */
+  restBreaks: z.boolean().optional(),
+  /** Carries medication that must be kept cold. */
+  coldMedication: z.boolean().optional(),
+  /** Uses a medical device that needs power. */
+  medicalDevice: z.boolean().optional(),
   note: shortText.optional(),
 });
 export type Accessibility = z.infer<typeof accessibilitySchema>;
@@ -119,6 +127,10 @@ export function hasNeeds(profile: Partial<ProfileSnapshot> | null | undefined): 
     a.hearing ||
     a.vision ||
     a.motionSickness ||
+    a.restrooms ||
+    a.restBreaks ||
+    a.coldMedication ||
+    a.medicalDevice ||
     a.note,
   );
 }

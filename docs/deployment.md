@@ -1,0 +1,105 @@
+# Deployment
+
+[← Index](README.md)
+
+How Trip Organizer runs outside a developer's laptop: the images, the Helm chart, the Makefile, free services for the meantime, and how photos and videos are kept safe for decades. The decision is [ADR-0008](decisions/0008-hosting-kubernetes-helm.md).
+
+## What runs
+
+| Part | Image | State | Notes |
+|---|---|---|---|
+| Web app (Next.js) | `trip-organizer-web` | none | Built per environment: public settings (`NEXT_PUBLIC_*`) are inlined at build time. Health: `/api/health`. |
+| Parse Server + LiveQuery | `trip-organizer-server` | none | REST, websockets, uploads (`/uploads`), signed media (`/media`), "Download all" (`/exports`). Health: `/healthz`, `/readyz`. More than one replica needs Redis. |
+| Worker | same, `node dist/worker.js` | none | `WORKER_JOBS=core`: reminders, deadlines, trip statuses and archiving, purges. |
+| Media worker | same, `node dist/worker.js` | none | `WORKER_JOBS=media`: video conversion (ffmpeg, CPU-heavy) and the 30-day integrity check. Optional: without it, the worker runs every job. |
+| MongoDB 8 | `mongo:8.0` | **database** | Must be a replica set. Holds every record, including the keys and checksums of stored media. |
+| Object storage | any S3, or SeaweedFS | **media** | Private bucket; browsers get presigned links. Without S3, files go to MongoDB GridFS (tests and tiny installs). |
+| SMTP | any | none | Sign-in codes, invitations, notifications. |
+
+Both images run as a non-root user on a read-only root filesystem; the chart mounts `/tmp` for video uploads (size it to the largest upload).
+
+## The Makefile
+
+`make` lists every target. The ones that matter:
+
+| Target | What it does |
+|---|---|
+| `make install`, `make dev`, `make infra-up`, `make seed` | Local development, as in the [README](../README.md). |
+| `make images` | Builds both images (`TAG`, `REGISTRY`; `WEB_PARSE_URL`, `WEB_LIVEQUERY_URL`, `WEB_FILES_ORIGIN`, `WEB_MAP_TILES_URL` for the web build). |
+| `make push REGISTRY=… TAG=…` | Pushes them. |
+| `make helm-lint` | Lints the chart with the local and production example values. |
+| `make k8s-load` | Copies local images into a laptop cluster (Docker Desktop, kind, k3d). |
+| `make k8s-up` | `helm upgrade --install` with `VALUES` (default: `values-local.yaml`) into `NAMESPACE`. Refuses a context that is not a laptop cluster unless `CONFIRM=<context>`. |
+| `make k8s-forward` | Port-forwards the local cluster: web 3100, API 1338, media 8334, Mailpit 8026. |
+| `make k8s-status`, `make k8s-logs COMPONENT=…` | Pods, services, volumes; one component's logs. |
+| `make k8s-down`, `make k8s-purge` | Uninstall (volumes kept); delete the namespace and its data (asks first). |
+
+### On a laptop cluster
+
+```bash
+make images        # both images, tagged :local, the web app pointing at 127.0.0.1
+make k8s-load      # into Docker Desktop's (or kind's, k3d's) containerd
+make k8s-up        # MongoDB, SeaweedFS, Mailpit, server, worker, web
+make k8s-forward   # then open http://127.0.0.1:3100; codes arrive at http://127.0.0.1:8026
+```
+
+Verified on Docker Desktop's cluster (2026-12-05): sign-up with a code from the cluster's Mailpit, a new trip, the step gallery, a video uploaded, stripped, stored in SeaweedFS and played from a presigned link.
+
+## Self-hosted on Kubernetes
+
+Needs an ingress controller (the chart's annotations are for ingress-nginx), TLS (cert-manager or your own certificate), a storage class, and an image registry.
+
+1. **Images:** `make images push REGISTRY=registry.example.org/trip-organizer TAG=0.1.0 WEB_PARSE_URL=https://api.trips.example.org/parse WEB_LIVEQUERY_URL=wss://api.trips.example.org/parse WEB_FILES_ORIGIN=https://files.trips.example.org`
+2. **Secrets** (one Secret, named in `secrets.existingSecret`):
+
+   | Key | Value |
+   |---|---|
+   | `parseMasterKey` | `openssl rand -base64 48` |
+   | `authSecret` | `openssl rand -base64 48` |
+   | `filesSigningSecret` | `openssl rand -base64 48` (signs media and export links) |
+   | `smtpUrl` | `smtps://user:password@smtp.example.org:465` |
+   | `databaseUri` | with an external MongoDB |
+   | `s3AccessKey`, `s3SecretKey` | the bucket's keys |
+   | `seaweedfsS3Config` | with `storage.mode: seaweedfs`: SeaweedFS's identities JSON for the same keys (the chart writes it when it creates the Secret) |
+
+3. **Values:** start from `values-production.example.yaml`: `urls`, `image`, the database, `storage`, `ingress`, `backup`.
+4. **Install:** `make k8s-up VALUES=prod-values.yaml NAMESPACE=trip-organizer TAG=0.1.0 REGISTRY=… CONFIRM=<context>`.
+
+Rules of thumb:
+- **HTTPS everywhere.** Browsers give the Parse SDK `crypto.randomUUID` only in secure contexts (https or loopback): over plain http on any other address, nothing works.
+- **Uploads:** the ingress must accept bodies as large as `config.videoMaxMb` and keep websockets open (the chart's default annotations do both).
+- **Master key:** `config.masterKeyIps` lets the worker use the master key from its own pod. The default allows the private address ranges; narrow it to the cluster's pod range.
+- **Scaling:** web scales freely (HPA available). More than one server replica needs `redis.enabled`. Workers can run twice safely (jobs claim work atomically) but one is enough.
+- **`networkPolicy.enabled`:** MongoDB, SeaweedFS and Redis then accept only the app's pods (and the backup job, and the ingress controller for media links).
+
+## Media storage
+
+Photos and videos are memories people may look for in twenty years. What the app does (see [06 · Architecture](06-architecture.md#photos-and-videos-for-the-long-term-2026-12-05)): full-quality originals in formats that will still open (JPEG; the video's own stream, with H.264 copies for playback), no location metadata, a SHA-256 per original, a check of every file every 30 days, and **Download all** so members keep their own copy.
+
+What operations must add:
+1. **A store you control.** SeaweedFS from the chart for a start; for production, SeaweedFS with replication (its own chart, several volume servers) or object storage RISE operates. Turn on **bucket versioning** where the store supports it, and object lock or retention if the controller requires it.
+2. **A copy somewhere else.** `backup.media` copies the bucket every night to S3 at another site; files that changed or were deleted move to `media-history/<date>` there instead of disappearing.
+3. **The database too.** The records hold every key and checksum: without them the media is a pile of anonymous files. `backup.database` dumps it nightly (kept 35 days, see [08](08-privacy-and-security.md#retention)).
+4. **Restore drills** each quarter: restore a dump and a day of media into a test namespace and open an old trip.
+5. **Watch** the `Stored media is missing or changed` log line and the `media_missing` audit entries.
+
+Rough size: a trip of 30 people adding 100 photos each is about 15 GB of originals; a few minutes of video per person adds as much again.
+
+## Free services in the meantime
+
+Until the cluster is ready, free tiers can host what they fit. They suit a demo or a pilot without real health data; check each provider's current limits, terms (several free tiers exclude commercial or production use) and data-processing agreement first.
+
+| Part | Where | How |
+|---|---|---|
+| Web app | **Vercel** | Import the repository, root directory `apps/web`; build command `cd ../.. && npm run themes:build && npm run build -w @trip-organizer/web`; environment: the `NEXT_PUBLIC_*` values (pointing at the API below), `AUTH_SECRET`, `PARSE_SERVER_URL` (the API's public URL). |
+| Media | **Supabase Storage** (S3-compatible endpoint) or **Cloudflare R2** | `S3_ENDPOINT` (Supabase: `https://<project>.supabase.co/storage/v1/s3`), `S3_REGION`, `S3_BUCKET`, the S3 access keys; `NEXT_PUBLIC_FILES_ORIGIN` for the CSP. Free tiers are small (Supabase: about 1 GB and 50 MB per file, so set `VIDEO_MAX_MB=50`); R2's free tier is larger and has no egress fees. Check presigned-URL support before relying on a provider. |
+| Database | **MongoDB Atlas** free cluster, EU region | `DATABASE_URI` from Atlas. Not Supabase's Postgres: the code uses MongoDB features that would need porting (see [ADR-0008](decisions/0008-hosting-kubernetes-helm.md#context)). |
+| Parse Server + worker | a small always-on container host, or the cluster | The server image (`make server-image`), run twice: `node dist/index.js` and `node dist/worker.js`. Vercel and Supabase do not run long-lived processes with websockets and ffmpeg. |
+| Email | any SMTP provider's free tier | `SMTP_URL`, `MAIL_FROM`. |
+
+### Moving to self-hosted, media first
+
+1. Install the chart with `storage.mode: seaweedfs` (or your object storage) and the API on the cluster.
+2. Copy the media with the keys unchanged, so every record keeps working: `rclone copy supabase:<bucket> cluster:<bucket> --checksum`.
+3. Point `S3_ENDPOINT` and `NEXT_PUBLIC_FILES_ORIGIN` at the new store; redeploy; check old photos open; then delete the free bucket.
+4. Later: `mongodump` from Atlas and `mongorestore` into the cluster's MongoDB, then the web app.

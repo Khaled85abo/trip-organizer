@@ -1,0 +1,11 @@
+apiVersion: v2
+name: trip-organizer
+description: >-
+  Trip Organizer on Kubernetes: the Next.js web app, Parse Server with
+  LiveQuery, the background workers, and optionally the data services it
+  needs to run self-hosted (MongoDB, S3-compatible media storage with
+  SeaweedFS, Redis, Mailpit) and their backups. See docs/deployment.md.
+type: application
+version: 0.1.0
+appVersion: '0.1.0'
+keywords: [trips, parse-server, nextjs]

@@ -87,7 +87,12 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
 
   const liveQueryServer = await ParseServer.createLiveQueryServer(
     httpServer,
-    { appId: config.PARSE_APP_ID, masterKey: config.PARSE_MASTER_KEY, serverURL },
+    {
+      appId: config.PARSE_APP_ID,
+      masterKey: config.PARSE_MASTER_KEY,
+      serverURL,
+      ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
+    },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     parseOptions as any,
   );

@@ -35,6 +35,7 @@ const kinds = [
   'pod_promoted',
   'ride_changed',
   'help_requested',
+  'location_shared',
 ] as const;
 type Kind = (typeof kinds)[number];
 
@@ -61,6 +62,7 @@ const lookOf: Record<Kind, keyof typeof looks> = {
   pod_promoted: 'done',
   ride_changed: 'warn',
   help_requested: 'help',
+  location_shared: 'info',
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
@@ -77,6 +79,8 @@ function hrefFor(n: NotificationItem): string | null {
       return `/trips/${trip}/welcome`;
     case 'menu_published':
       return `/trips/${trip}/plan`;
+    case 'location_shared':
+      return `/trips/${trip}/map${n.payload.shareId ? `?person=${n.payload.shareId}` : ''}`;
     case 'help_requested':
       return `/trips/${trip}/map${n.payload.requestId ? `?help=${n.payload.requestId}` : ''}`;
     default:

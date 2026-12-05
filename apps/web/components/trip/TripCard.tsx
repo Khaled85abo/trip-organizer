@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronRight, Images } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { isThemeId, pickText } from '@trip-organizer/shared';
@@ -13,7 +13,8 @@ import type { TripSummary } from '@/lib/parse/trips';
  * A trip in the list. Its top shows the trip theme's own scenery in the
  * theme's own colours, so every trip is recognisable before you open it.
  */
-export function TripCard({ trip }: { trip: TripSummary }) {
+/** `memory`: a trip that is over, shown in Memories with its keepsake look. */
+export function TripCard({ trip, memory }: { trip: TripSummary; memory?: boolean }) {
   const t = useTranslations('trips');
   const format = useFormatter();
   const locale = useLocale();
@@ -43,6 +44,12 @@ export function TripCard({ trip }: { trip: TripSummary }) {
           <span className="glass absolute end-3 top-3 rounded-pill px-3 py-1 text-xs font-bold text-text">
             {t(`role.${trip.role}`)}
           </span>
+          {memory ? (
+            <span className="glass absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-bold text-text">
+              <Images aria-hidden className="size-3.5" />
+              {trip.status === 'archived' ? t('archived') : t('justEnded')}
+            </span>
+          ) : null}
         </div>
         <div className="flex items-center gap-3 p-4 sm:p-5">
           {trip.emoji ? (

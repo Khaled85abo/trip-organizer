@@ -38,6 +38,27 @@ export const dayOfSchema: SchemaModule = {
       classLevelPermissions: readOnly,
     },
     {
+      // A member sharing where they are with the guides, everyone, or chosen
+      // members (docs/04-features.md#sharing-a-location). The ACL names exactly
+      // that audience. One per member and trip; deleted when sharing stops, and
+      // by MongoDB at `purgeAt` (shortly after `sharingUntil`) if nobody stops it.
+      className: 'LocationShare',
+      fields: {
+        trip: pointer('Trip', true),
+        tripMember: pointer('TripMember', true),
+        /** First name, so the map can label the member without the member row. */
+        name: { type: 'String', required: true },
+        /** `{ guides, everyone, members: [TripMember ids] }`. */
+        audience: { type: 'Object', required: true },
+        /** `{ lat, lng, accuracy?, at }`: the latest position only. */
+        location: { type: 'Object', required: true },
+        sharingUntil: { type: 'Date', required: true },
+        purgeAt: { type: 'Date', required: true },
+      },
+      indexes: { trip_1: { _p_trip: 1 } },
+      classLevelPermissions: readOnly,
+    },
+    {
       // Master only: the ways the trip map draws between places, from the router
       // and the map's tiles. Holds places, never people; dropped after 60 days.
       className: 'RouteCache',
@@ -50,11 +71,15 @@ export const dayOfSchema: SchemaModule = {
       classLevelPermissions: clp({}),
     },
   ],
-  readable: ['HelpRequest'],
-  live: ['HelpRequest'],
-  unique: [{ collection: 'RouteCache', keys: { key: 1 }, name: 'unique_key' }],
+  readable: ['HelpRequest', 'LocationShare'],
+  live: ['HelpRequest', 'LocationShare'],
+  unique: [
+    { collection: 'RouteCache', keys: { key: 1 }, name: 'unique_key' },
+    { collection: 'LocationShare', keys: { _p_trip: 1, _p_tripMember: 1 }, name: 'unique_member' },
+  ],
   ttl: [
     { collection: 'HelpRequest', field: 'purgeAt', name: 'ttl_purgeAt' },
+    { collection: 'LocationShare', field: 'purgeAt', name: 'ttl_purgeAt' },
     { collection: 'RouteCache', field: 'purgeAt', name: 'ttl_purgeAt' },
   ],
 };
