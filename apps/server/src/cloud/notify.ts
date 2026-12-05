@@ -21,6 +21,8 @@ export const notificationKinds = [
   'menu_published',
   'partner_status',
   'pod_promoted',
+  'ride_changed',
+  'help_requested',
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
 

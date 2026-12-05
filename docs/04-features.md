@@ -63,6 +63,7 @@ Each state changes what the home screen shows. *Planning* shows a countdown and 
 ### Timeline list & map (P2 / P3)
 - A day-by-day **list**, the plain alternative to the [Journey view](#journey-view-p2--p3), with sticky day headers, activity cards, and a module icon per card. Organizers use it as their default editing view.
 - **Trip map:** every located activity on one map in the trip's theme style. The route is drawn in order with an animated line, and tapping a pin opens the card.
+- **Trip map** is its own tab, see [Trip map](#trip-map-p3).
 - **Calendar subscription (ICS feed)** (P3): a personal, secret feed URL that the member adds to Apple, Google, or Outlook calendar once. Every change in the app appears in their calendar automatically. This is the antidote to "the plan got lost in email".
 
 ### Actions hub: "My to-dos" (P2)
@@ -97,8 +98,15 @@ Quick polls by organizers, and optionally by members: date options, activity vot
 ### Who's who (P3)
 A member directory with photo, name, a short "about me", and fun-fact answers (used by icebreakers and the quiz). Contact details are shown only if the member opts in. It helps people put names to faces before they arrive.
 
+### Trip map (P3)
+A **Map** tab in the bottom bar, after the Map screen in `design/Pastel Stockholm Travel App Mockup.png` (built 2026-12-05, redesigned the same day). The map fills the screen under the trip's header in the app's own pastel style (cream land, sky-blue water, mint parks, white streets, few labels; a dusk version in dark mode), drawn from OpenMapTiles vector tiles. Each stop is the activity's glossy bubble, as on the Journey, with its step number; the route joins the day's stops in a solid line in the theme's colour, and a transfer is a dotted line from where it leaves to where it arrives. The map **opens on the member's next step** (what runs now, or comes next, by the Journey's rule), zoomed in, its bubble larger and glowing with its time and name. Frosted cards along the bottom are the day's stops in order (step, kind, time, walking time and distance once the member has shown where they are, "Get directions", details): swipe them and the map follows, tap a bubble and its card slides in. The cards are the accessible list of the stops. Day tabs float at the top, with "Show where I am" and "Ask a guide" as round buttons. Organizers put a place on the map in the activity editor, by searching (the server asks the geocoder) or by tapping the map.
+
+### Help and location sharing (P3)
+Built 2026-12-05. A member who is lost, or who books their own ticket, asks a **guide** for help: from the Map tab, the Settings sheet ("Get help"), or a leg's own-ticket card. Guides are the trip's organizers and its **group guides** (the `helper` role, invited as "Group guide"). They are told in the app and by email, and see the request with a message and a phone number to call back. A lost member can **share their location** for 15 to 120 minutes: it updates from their phone while the app is open (at most every 15 seconds), shows on the guides' map with its accuracy, and disappears when the member stops, says "I'm fine now", or a guide marks it sorted. Only the member, the organizers and the group guides can read a request; it is deleted two days after it last changed.
+
 ### Documents vault (P3)
 Tickets, boarding passes, insurance, a packing list, and maps, per member and per trip. **Available offline**, with QR codes shown at full brightness. Later (P5): Apple Wallet and Google Wallet passes.
+**Tickets in their event** (built 2026-12-05): a document can belong to an activity. Every event with tickets (transport and ticketed activities, or any event that has one) shows a **Tickets** section with the member's own ticket and any group ticket, QR code one tap away. Organizers add each member's ticket (a file or a code) or one for everyone from that section, and see who still has none; a member travelling on their own adds their own.
 
 ### Emergency card (P2)
 Always one tap away: local emergency number (112 in Sweden, EU-wide), organizer phone numbers, the nearest hospital or emergency room for the current activity's location, and the member's own critical needs ("Severe nut allergy, adrenaline pen in bag"). Organizers can see members' emergency contacts (consented).

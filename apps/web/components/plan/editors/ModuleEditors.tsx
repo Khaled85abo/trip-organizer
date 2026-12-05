@@ -4,10 +4,15 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   difficulties,
+  enabledTravelWays,
   mealKinds,
   menuModes,
   newLocalId,
   transportModes,
+  travelNeedsChoice,
+  validateMealChoice,
+  type TravelOptions,
+  type TravelWay,
   type BriefingConfig,
   type CustomConfig,
   type FreeTimeConfig,
@@ -34,6 +39,7 @@ import {
   withText,
 } from '../helpers';
 import { cleanMenu, MenuEditor } from '../MenuEditor';
+import { PlacePicker } from '@/components/map/PlacePicker';
 
 /**
  * One editor per module (docs/03-activity-modules.md): the organizer's form
@@ -41,9 +47,12 @@ import { cleanMenu, MenuEditor } from '../MenuEditor';
  * draft into what the shared schema accepts.
  */
 export interface EditorContext {
+  tripId: string;
   timeZone: string;
   date: string;
 }
+
+const defaultTravel: TravelOptions = { group: true, rideshare: false, own: false };
 
 type Props<C> = { config: C; onChange: (config: C) => void; ctx: EditorContext };
 
@@ -73,7 +82,9 @@ export function defaultConfig(type: ModuleType): Record<string, unknown> {
 }
 
 const place = (p: Place | undefined) =>
-  p?.name.trim() ? compact({ name: p.name.trim(), address: p.address?.trim() }) : undefined;
+  p?.name.trim()
+    ? compact({ name: p.name.trim(), address: p.address?.trim(), geo: p.geo })
+    : undefined;
 
 /** Removes blank optional values so the config passes the strict shared schema. */
 export function cleanConfig(
@@ -97,13 +108,16 @@ export function cleanConfig(
         bookingRef: c.bookingRef?.trim(),
         from: place(c.from),
         to: place(c.to),
+        travel: cleanTravel(c.travel ?? defaultTravel),
       });
     }
     case 'meal': {
       const c = config as MealConfig;
+      const courses = cleanMenu(c.courses);
       return compact({
         ...c,
-        courses: cleanMenu(c.courses),
+        courses,
+        defaultChoice: cleanDefaultChoice({ ...c, courses }),
         restaurant: c.restaurant?.name.trim()
           ? compact({
               name: c.restaurant.name.trim(),
@@ -155,6 +169,35 @@ export function cleanConfig(
       return compact({ body: optionalText(c.body), checklist: cleanTexts(c.checklist) });
     }
   }
+}
+
+function cleanTravel(t: TravelOptions): TravelOptions {
+  const ways = enabledTravelWays({ travel: t } as TransportConfig);
+  return compact({
+    group: t.group,
+    rideshare: t.rideshare,
+    own: t.own,
+    ownNote: t.own ? optionalText(t.ownNote) : undefined,
+    rideshareNote: t.rideshare ? optionalText(t.rideshareNote) : undefined,
+    // A default only means something when members choose, and must be offered.
+    defaultWay:
+      t.defaultWay &&
+      ways.includes(t.defaultWay) &&
+      travelNeedsChoice({ travel: t } as TransportConfig)
+        ? t.defaultWay
+        : undefined,
+  }) as TravelOptions;
+}
+
+/** The meal's default, kept only while it is a complete choice from the current menu. */
+function cleanDefaultChoice(c: MealConfig): MealConfig['defaultChoice'] {
+  const d = c.defaultChoice;
+  if (!d) return undefined;
+  const value = {
+    dishes: c.menuMode === 'choose' ? d.dishes : {},
+    ...(c.askDrinks && d.alcohol ? { alcohol: d.alcohol } : {}),
+  };
+  return validateMealChoice(c, value) === null ? value : undefined;
 }
 
 export function ModuleEditor({
@@ -220,10 +263,12 @@ function PlaceFields({
   legend,
   value,
   onChange,
+  tripId,
 }: {
   legend: string;
   value: Place | undefined;
   onChange: (p: Place) => void;
+  tripId: string;
 }) {
   const t = useTranslations('plan');
   const tc = useTranslations('common');
@@ -242,16 +287,94 @@ function PlaceFields({
           onChange={(e) => onChange({ name: value?.name ?? '', ...value, address: e.target.value })}
         />
       </Field>
+      <PlacePicker
+        tripId={tripId}
+        name={value?.name ?? ''}
+        geo={value?.geo}
+        onChange={({ geo, name, address }) =>
+          onChange({
+            ...value,
+            name: value?.name?.trim() ? value.name : (name ?? ''),
+            address: value?.address?.trim() ? value.address : address,
+            geo,
+          })
+        }
+      />
     </fieldset>
   );
 }
 
-function TransportEditor({ config, onChange }: Props<TransportConfig>) {
+function TransportEditor({ config, onChange, ctx }: Props<TransportConfig>) {
   const t = useTranslations('plan.transport');
   const tm = useTranslations('transportModes');
   const tc = useTranslations('common');
+  const travel = config.travel ?? defaultTravel;
+  const setTravel = (patch: Partial<TravelOptions>) =>
+    onChange({ ...config, travel: { ...travel, ...patch } });
+  const ways = enabledTravelWays({ ...config, travel });
+  const chooses = travelNeedsChoice({ ...config, travel });
   return (
     <div className="grid gap-4">
+      <section className="flex flex-col gap-3">
+        <h4 className="font-semibold">{t('ways.title')}</h4>
+        <p className="text-sm text-text-muted">{t('ways.hint')}</p>
+        {(['group', 'rideshare', 'own'] as const).map((way) => (
+          <Switch
+            key={way}
+            label={t(`ways.${way}`)}
+            description={t(`ways.${way}Hint`)}
+            checked={travel[way]}
+            // The last way offered cannot be switched off.
+            disabled={travel[way] && ways.length === 1}
+            onChange={(on) => setTravel({ [way]: on })}
+          />
+        ))}
+        {travel.rideshare ? (
+          <Field
+            label={t('ways.rideshareNote')}
+            hint={t('ways.rideshareNoteHint')}
+            optional
+            optionalLabel={tc('optional')}
+          >
+            <TextArea
+              value={travel.rideshareNote?.default ?? ''}
+              onChange={(e) =>
+                setTravel({ rideshareNote: withText(travel.rideshareNote, e.target.value) })
+              }
+            />
+          </Field>
+        ) : null}
+        {travel.own ? (
+          <Field
+            label={t('ways.ownNote')}
+            hint={t('ways.ownNoteHint')}
+            optional
+            optionalLabel={tc('optional')}
+          >
+            <TextArea
+              value={travel.ownNote?.default ?? ''}
+              onChange={(e) => setTravel({ ownNote: withText(travel.ownNote, e.target.value) })}
+            />
+          </Field>
+        ) : null}
+        {chooses ? (
+          <Field label={t('ways.default')} hint={t('ways.defaultHint')}>
+            <Select
+              value={travel.defaultWay && ways.includes(travel.defaultWay) ? travel.defaultWay : ''}
+              onChange={(e) =>
+                setTravel({ defaultWay: (e.target.value || undefined) as TravelWay | undefined })
+              }
+            >
+              <option value="">{t('ways.noDefault')}</option>
+              {ways.map((way) => (
+                <option key={way} value={way}>
+                  {t(`ways.${way}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
+      </section>
       <Field label={t('mode')}>
         <Select
           value={config.mode}
@@ -288,11 +411,13 @@ function TransportEditor({ config, onChange }: Props<TransportConfig>) {
         legend={t('from')}
         value={config.from}
         onChange={(from) => onChange({ ...config, from })}
+        tripId={ctx.tripId}
       />
       <PlaceFields
         legend={t('to')}
         value={config.to}
         onChange={(to) => onChange({ ...config, to })}
+        tripId={ctx.tripId}
       />
     </div>
   );
@@ -375,7 +500,79 @@ function MealEditor({ config, onChange }: Props<MealConfig>) {
           />
         </section>
       ) : null}
+      <MealDefault config={config} onChange={onChange} />
     </div>
+  );
+}
+
+/**
+ * What members get when they have not chosen by the deadline: a dish per
+ * course and a drink preference. Members see it next to the menu ("If you
+ * don't choose, you'll get …") and the kitchen counts it once choices close.
+ */
+function MealDefault({ config, onChange }: Omit<Props<MealConfig>, 'ctx'>) {
+  const t = useTranslations('plan.meal');
+  const courses = config.menuMode === 'choose' ? config.courses.filter((c) => c.dishes.length) : [];
+  if (!courses.length && !config.askDrinks) return null;
+  const current = config.defaultChoice;
+  const on = Boolean(current);
+  const filled = {
+    dishes: Object.fromEntries(
+      courses.map((c) => [c.id, current?.dishes[c.id] ?? c.dishes[0]!.id]),
+    ),
+    ...(config.askDrinks ? { alcohol: current?.alcohol ?? ('no' as const) } : {}),
+  };
+  return (
+    <section className="flex flex-col gap-3">
+      <Switch
+        label={t('default')}
+        description={t('defaultHint')}
+        checked={on}
+        onChange={(checked) => onChange({ ...config, defaultChoice: checked ? filled : undefined })}
+      />
+      {on ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {courses.map((course, i) => (
+            <Field key={course.id} label={course.title.default || t('course', { n: i + 1 })}>
+              <Select
+                value={filled.dishes[course.id]}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    defaultChoice: {
+                      ...filled,
+                      dishes: { ...filled.dishes, [course.id]: e.target.value },
+                    },
+                  })
+                }
+              >
+                {course.dishes.map((dish) => (
+                  <option key={dish.id} value={dish.id}>
+                    {dish.name.default || '…'}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ))}
+          {config.askDrinks ? (
+            <Field label={t('defaultDrinks')}>
+              <Select
+                value={filled.alcohol}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    defaultChoice: { ...filled, alcohol: e.target.value as 'yes' | 'no' },
+                  })
+                }
+              >
+                <option value="no">{t('drinksNo')}</option>
+                <option value="yes">{t('drinksYes')}</option>
+              </Select>
+            </Field>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 

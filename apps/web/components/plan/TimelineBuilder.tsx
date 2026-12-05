@@ -7,6 +7,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   calendarDays,
   mealConfigSchema,
+  transportConfigSchema,
+  travelNeedsChoice,
   mealNeedsChoice,
   moduleTypes,
   pickText,
@@ -46,6 +48,11 @@ function hintsFor(activity: TimelineActivity, trip: Timeline['trip']): string[] 
     }
   }
   if (activity.participation === 'opt_in' && !activity.choiceDeadline) hints.push('noDeadline');
+  if (activity.type === 'transport') {
+    const config = transportConfigSchema.safeParse(activity.config);
+    if (config.success && travelNeedsChoice(config.data) && !activity.choiceDeadline)
+      hints.push('noDeadline');
+  }
   if (
     activity.type === 'transport' &&
     !(activity.config as { from?: unknown }).from &&

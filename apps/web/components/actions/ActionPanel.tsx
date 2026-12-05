@@ -26,6 +26,7 @@ import {
 import type { Point } from '@/lib/trip/points';
 import { DishPicker } from './DishPicker';
 import { SlideToConfirm } from './SlideToConfirm';
+import { TravelPicker } from './TravelPicker';
 import { Stamp } from './Stamp';
 
 /** Calls a Cloud function for an action and refreshes the timeline; errors become messages. */
@@ -50,7 +51,8 @@ function useActionCall(tripId: string) {
       setBusy(false);
     }
   };
-  return { run, busy, error };
+  const refresh = () => queryClient.invalidateQueries({ queryKey: timelineKey(tripId) });
+  return { run, busy, error, refresh };
 }
 
 function Deadline({ action, timeZone }: { action: TimelineAction; timeZone: string }) {
@@ -103,7 +105,9 @@ export function useActionTitle() {
         ? t('module.rsvp', { activity: pickText(activity.title, locale) })
         : action.moduleKey === 'ack'
           ? pickText((activity.config.ackLabel as never) ?? null, locale) || t('module.ack')
-          : t(`module.${action.moduleKey === 'slot' ? 'slot' : 'menu'}`);
+          : t(
+              `module.${action.moduleKey === 'slot' ? 'slot' : action.moduleKey === 'travel' ? 'travel' : 'menu'}`,
+            );
 }
 
 /** Everything a point asks of the member, answerable right where it is shown. */
@@ -155,6 +159,7 @@ export function ActionPanel({
                 busy={call.busy}
                 deadline={action.deadline}
                 timeZone={timeZone}
+                defaulted={response?.status === 'defaulted'}
                 {...(onDone ? { onDone } : {})}
                 onSave={(value, note) =>
                   void call.run('saveChoice', {
@@ -163,6 +168,17 @@ export function ActionPanel({
                     ...(note ? { note } : {}),
                   })
                 }
+              />
+            ) : action.kind === 'choose' && action.moduleKey === 'travel' ? (
+              <TravelPicker
+                tripId={tripId}
+                activity={activity}
+                choice={point.choice}
+                locked={deadlinePassed}
+                defaulted={response?.status === 'defaulted'}
+                deadline={action.deadline ?? null}
+                timeZone={timeZone}
+                onSaved={() => call.refresh()}
               />
             ) : action.kind === 'choose' && action.moduleKey === 'slot' ? (
               <SlotPicker

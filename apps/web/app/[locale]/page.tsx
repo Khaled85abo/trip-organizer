@@ -6,11 +6,20 @@ import { ModuleArt, type ArtKind, type BubbleTone } from '@/components/art/Modul
 import { Scenery } from '@/components/art/Scenery';
 import { Button } from '@/components/ui/Button';
 import { Link, redirect } from '@/i18n/navigation';
+import { getHappeningTripId } from '@/lib/parse/server';
 
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  if ((await auth())?.parseSessionToken) redirect({ href: '/trips', locale });
+  const session = await auth();
+  if (session?.parseSessionToken) {
+    // Signed in: straight to the trip happening today, on its current step (the
+    // installed app starts here), or else the trip list.
+    const live = session.user?.id
+      ? await getHappeningTripId(session.user.id, session.parseSessionToken)
+      : null;
+    redirect({ href: live ? `/trips/${live}` : '/trips', locale });
+  }
   const t = await getTranslations('landing');
 
   const pillars: { key: 'plan' | 'needs' | 'partners'; art: ArtKind; tone: BubbleTone }[] = [

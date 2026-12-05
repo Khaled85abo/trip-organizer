@@ -166,7 +166,7 @@ function Section({
   );
 }
 
-function DocumentRow({
+export function DocumentRow({
   doc,
   timeline,
   owner,
@@ -237,7 +237,7 @@ function DocumentRow({
 }
 
 /** A QR code as plain SVG squares: no images, no injected markup, sharp at any size. */
-function QrCodeSvg({ payload, label }: { payload: string; label: string }) {
+export function QrCodeSvg({ payload, label }: { payload: string; label: string }) {
   const path = useMemo(() => {
     const { modules } = QRCodeLib.create(payload, { errorCorrectionLevel: 'M' });
     const parts: string[] = [];
@@ -260,16 +260,19 @@ function QrCodeSvg({ payload, label }: { payload: string; label: string }) {
   );
 }
 
-function DocumentForm({
+export function DocumentForm({
   tripId,
   timeline,
   doc,
   onClose,
+  preset,
 }: {
   tripId: string;
   timeline: Timeline;
   doc: DocumentItem | null;
   onClose: () => void;
+  /** For a new document: whose it is, the event it belongs to, its kind and title. */
+  preset?: { memberId?: string; activityId?: string; kind?: DocumentKind; title?: string };
 }) {
   const t = useTranslations('documents');
   const tc = useTranslations('common');
@@ -278,13 +281,15 @@ function DocumentForm({
   const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
   const me = timeline.me;
-  const [kind, setKind] = useState<DocumentKind>(doc?.kind ?? 'ticket');
-  const [title, setTitle] = useState(doc?.title ?? '');
+  const [kind, setKind] = useState<DocumentKind>(doc?.kind ?? preset?.kind ?? 'ticket');
+  const [title, setTitle] = useState(doc?.title ?? preset?.title ?? '');
   const [note, setNote] = useState(doc?.note ?? '');
   const [qrPayload, setQrPayload] = useState(doc?.qrPayload ?? '');
-  const [activityId, setActivityId] = useState(doc?.activityId ?? '');
+  const [activityId, setActivityId] = useState(doc?.activityId ?? preset?.activityId ?? '');
   // Whose document: 'group', or a member id. Members only ever file their own.
-  const [owner, setOwner] = useState(doc ? (doc.memberId ?? 'group') : me.memberId);
+  const [owner, setOwner] = useState(
+    doc ? (doc.memberId ?? 'group') : (preset?.memberId ?? me.memberId),
+  );
   const [upload, setUpload] = useState<{ uploadId: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);

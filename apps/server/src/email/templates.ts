@@ -76,6 +76,25 @@ const strings = {
       body: 'The menu for {activity} changed and your choice is no longer on it. Please choose again.',
       button: 'Choose again',
     },
+    travelChanged: {
+      subject: '{trip}: choose how you travel again',
+      heading: 'The travel plan changed',
+      body: 'The ways to travel for {activity} changed and your choice is no longer offered. Please choose again.',
+      button: 'Choose again',
+    },
+    rideChanged: {
+      subject: '{trip}: choose how you travel again',
+      heading: 'Your ride changed',
+      body: '{driver} no longer has a seat for you on {activity}. Please choose how you travel again.',
+      button: 'Choose again',
+    },
+    helpRequested: {
+      subject: '{trip}: {name} needs help',
+      heading: '{name} needs help',
+      body: '{name} asked the guides for help: {reason}. {message}',
+      button: 'See where they are',
+      note: 'Shared locations are visible only to the trip organizers and guides, and only while the member shares them.',
+    },
     needsApproval: {
       subject: '{trip}: {name} wants to join',
       heading: 'Someone wants to join',
@@ -154,6 +173,25 @@ const strings = {
       heading: 'Menyn har ändrats',
       body: 'Menyn för {activity} har ändrats och ditt val finns inte längre kvar. Välj igen.',
       button: 'Välj igen',
+    },
+    travelChanged: {
+      subject: '{trip}: välj hur du reser igen',
+      heading: 'Reseplanen har ändrats',
+      body: 'Sätten att resa till {activity} har ändrats och ditt val finns inte längre. Välj igen.',
+      button: 'Välj igen',
+    },
+    rideChanged: {
+      subject: '{trip}: välj hur du reser igen',
+      heading: 'Din skjuts har ändrats',
+      body: '{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.',
+      button: 'Välj igen',
+    },
+    helpRequested: {
+      subject: '{trip}: {name} behöver hjälp',
+      heading: '{name} behöver hjälp',
+      body: '{name} bad guiderna om hjälp: {reason}. {message}',
+      button: 'Se var de är',
+      note: 'Delade platser syns bara för resans arrangörer och guider, och bara medan deltagaren delar dem.',
     },
     needsApproval: {
       subject: '{trip}: {name} vill vara med',

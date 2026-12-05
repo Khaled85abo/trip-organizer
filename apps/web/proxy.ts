@@ -20,6 +20,7 @@ export default function proxy(request: NextRequest) {
     dev: process.env.NODE_ENV !== 'production',
     filesOrigin: publicEnv.filesOrigin,
     mapTilesUrl: publicEnv.mapTilesUrl,
+    mapGlyphsUrl: publicEnv.mapGlyphsUrl,
   });
 
   const requestHeaders = new Headers(request.headers);

@@ -7,6 +7,8 @@ import {
   mealConfigSchema,
   ticketedConfigSchema,
   transportConfigSchema,
+  enabledTravelWays,
+  validateMealChoice,
 } from '../modules/configs';
 import { participationValues } from '../modules/registry';
 import { translatableTextSchema } from './common';
@@ -65,6 +67,26 @@ export const saveActivityInputSchema = z
         message: 'Choices must close before the activity starts',
         path: ['choiceDeadline'],
       });
+    if (v.type === 'meal' && v.config.defaultChoice) {
+      const problem = validateMealChoice(v.config, v.config.defaultChoice);
+      if (problem)
+        ctx.addIssue({ code: 'custom', message: problem, path: ['config', 'defaultChoice'] });
+    }
+    if (v.type === 'transport') {
+      const travel = v.config.travel;
+      if (!enabledTravelWays(v.config).length)
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Offer at least one way to travel',
+          path: ['config', 'travel'],
+        });
+      if (travel.defaultWay && !travel[travel.defaultWay])
+        ctx.addIssue({
+          code: 'custom',
+          message: 'The default must be one of the offered ways',
+          path: ['config', 'travel', 'defaultWay'],
+        });
+    }
   });
 export type SaveActivityInput = z.input<typeof saveActivityInputSchema>;
 export type ActivityInput = z.infer<typeof saveActivityInputSchema>;

@@ -42,6 +42,18 @@ describe('content security policy', () => {
     expect(sameOrigin.match(/https:\/\/api\.trips\.example/g)).toHaveLength(2);
   });
 
+  it('lets the map fetch its tiles and label fonts, and nothing more', () => {
+    const withMap = contentSecurityPolicy({
+      ...base,
+      mapTilesUrl: 'https://tiles.openfreemap.org/planet',
+      mapGlyphsUrl: 'https://fonts.maps.example/fonts/{fontstack}/{range}.pbf',
+    });
+    expect(withMap).toMatch(/connect-src [^;]*https:\/\/tiles\.openfreemap\.org/);
+    expect(withMap).toMatch(/connect-src [^;]*https:\/\/fonts\.maps\.example/);
+    expect(withMap).not.toMatch(/img-src [^;]*openfreemap/);
+    expect(csp).not.toContain('openfreemap');
+  });
+
   it('lets the sign-in form hand over to Keycloak and nowhere else', () => {
     expect(csp).toContain("form-action 'self' https://id.trips.example");
   });

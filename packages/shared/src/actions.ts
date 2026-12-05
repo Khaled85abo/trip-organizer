@@ -1,4 +1,5 @@
 import type { ActionAudience, ActionKind, ResponseStatus } from './schemas/action';
+import { zonedDateTimeToUtc } from './time';
 
 /**
  * Which actions are open for a member (docs/07-data-model.md#action). The
@@ -103,4 +104,49 @@ export function deadlineUrgency(
   if (ms < 24 * 3600_000) return 'urgent';
   if (ms < 72 * 3600_000) return 'soon';
   return 'relaxed';
+}
+
+/**
+ * When choices close, relative to the activity's start: what an organizer
+ * picks in the editor. `eve` is 18:00 on the day before, in the trip's time
+ * zone. The server stores only the resulting instant (`choiceDeadline`), so
+ * the editor recognizes a preset again by comparing the two times.
+ */
+export const deadlinePresets = ['30m', '1h', '3h', 'eve'] as const;
+export type DeadlinePreset = (typeof deadlinePresets)[number];
+
+const presetOffsetMs: Record<Exclude<DeadlinePreset, 'eve'>, number> = {
+  '30m': 30 * 60_000,
+  '1h': 3600_000,
+  '3h': 3 * 3600_000,
+};
+
+function dayBefore(isoDate: string): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The instant choices close for a preset, given the activity's start in the trip's zone. */
+export function deadlineFromPreset(
+  preset: DeadlinePreset,
+  start: { date: string; time: string },
+  timeZone: string,
+): Date {
+  if (preset === 'eve') return zonedDateTimeToUtc(dayBefore(start.date), '18:00', timeZone);
+  const startAt = zonedDateTimeToUtc(start.date, start.time, timeZone);
+  return new Date(startAt.getTime() - presetOffsetMs[preset]);
+}
+
+/** The preset a stored deadline matches, if any. */
+export function presetOfDeadline(
+  deadline: Date,
+  start: { date: string; time: string },
+  timeZone: string,
+): DeadlinePreset | null {
+  return (
+    deadlinePresets.find(
+      (preset) => deadlineFromPreset(preset, start, timeZone).getTime() === deadline.getTime(),
+    ) ?? null
+  );
 }

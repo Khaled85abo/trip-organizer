@@ -4,10 +4,18 @@ import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
+  deadlineFromPreset,
+  presetOfDeadline,
   saveActivityInputSchema,
+  transportConfigSchema,
+  travelNeedsChoice,
+  type DeadlinePreset,
+  type GeoPoint,
   type ModuleType,
   type Participation,
 } from '@trip-organizer/shared';
+import { PlacePicker } from '@/components/map/PlacePicker';
+import { ChoicesClose } from './ChoicesClose';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Switch, TextArea, TextInput } from '@/components/ui/Field';
@@ -34,8 +42,11 @@ export interface Draft {
   locationName: string;
   address: string;
   directionsNote: string;
+  geo: GeoPoint | undefined;
   participation: Participation;
   capacity: string;
+  /** When choices close: a preset relative to the start, a custom date and time, or never. */
+  deadlinePreset: DeadlinePreset | 'custom' | 'none';
   deadlineDate: string;
   deadlineTime: string;
   cancelled: boolean;
@@ -54,8 +65,11 @@ export function newDraft(type: ModuleType, date: string, title: string): Draft {
     locationName: '',
     address: '',
     directionsNote: '',
+    geo: undefined,
     participation: 'everyone',
     capacity: '',
+    // Kitchens want numbers the day before; the organizer can change it.
+    deadlinePreset: type === 'meal' ? 'eve' : 'none',
     deadlineDate: '',
     deadlineTime: '',
     cancelled: false,
@@ -79,8 +93,12 @@ export function draftFrom(activity: TimelineActivity, timeZone: string): Draft {
     locationName: activity.location?.name ?? '',
     address: activity.location?.address ?? '',
     directionsNote: activity.location?.directionsNote ?? '',
+    geo: activity.location?.geo,
     participation: activity.participation,
     capacity: activity.capacity ? String(activity.capacity) : '',
+    deadlinePreset: activity.choiceDeadline
+      ? (presetOfDeadline(new Date(activity.choiceDeadline), start, timeZone) ?? 'custom')
+      : 'none',
     deadlineDate: deadline.date,
     deadlineTime: deadline.time,
     cancelled: activity.status === 'cancelled',
@@ -107,14 +125,28 @@ export function inputFrom(draft: Draft, tripId: string, timeZone: string) {
           name: draft.locationName.trim(),
           address: draft.address.trim(),
           directionsNote: draft.directionsNote.trim(),
+          geo: draft.geo,
         })
       : undefined,
     participation: draft.participation,
     capacity: draft.capacity ? Number(draft.capacity) : undefined,
-    choiceDeadline: toInstant(draft.deadlineDate, draft.deadlineTime, timeZone),
+    choiceDeadline: deadlineOf(draft, timeZone),
     status: draft.cancelled ? 'cancelled' : 'planned',
     config: cleanConfig(draft.type, draft.config),
   });
+}
+
+/** The instant choices close, from the preset or the custom date and time. */
+export function deadlineOf(draft: Draft, timeZone: string): string | undefined {
+  if (draft.deadlinePreset === 'none') return undefined;
+  if (draft.deadlinePreset === 'custom')
+    return toInstant(draft.deadlineDate, draft.deadlineTime, timeZone);
+  if (!draft.date || (!draft.allDay && !draft.startTime)) return undefined;
+  return deadlineFromPreset(
+    draft.deadlinePreset,
+    { date: draft.date, time: draft.allDay ? '00:00' : draft.startTime },
+    timeZone,
+  ).toISOString();
 }
 
 /** Modules whose members answer something, so a deadline makes sense. */
@@ -122,6 +154,8 @@ const asksSomething = (draft: Draft) =>
   draft.participation === 'opt_in' ||
   draft.type === 'meal' ||
   draft.type === 'ticketed' ||
+  (draft.type === 'transport' &&
+    travelNeedsChoice(transportConfigSchema.parse({ mode: 'bus', ...draft.config }))) ||
   (draft.type === 'briefing' && Boolean(draft.config.requireAck));
 
 export function ActivityEditor({
@@ -292,6 +326,18 @@ export function ActivityEditor({
                 onChange={(e) => set({ directionsNote: e.target.value })}
               />
             </Field>
+            <PlacePicker
+              tripId={tripId}
+              name={draft.locationName}
+              geo={draft.geo}
+              onChange={({ geo, name, address }) =>
+                set({
+                  geo,
+                  ...(name && !draft.locationName.trim() ? { locationName: name } : {}),
+                  ...(address && !draft.address.trim() ? { address } : {}),
+                })
+              }
+            />
           </section>
         ) : null}
 
@@ -301,7 +347,7 @@ export function ActivityEditor({
             type={draft.type}
             config={draft.config}
             onChange={(config) => set({ config })}
-            ctx={{ timeZone, date: draft.date }}
+            ctx={{ tripId, timeZone, date: draft.date }}
           />
         </section>
 
@@ -329,26 +375,16 @@ export function ActivityEditor({
               />
             </Field>
           ) : null}
-          {asksSomething(draft) ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <p className="text-sm text-text-muted sm:col-span-2">{t('deadlineHint')}</p>
-              <Field label={t('fields.deadlineDate')} optional optionalLabel={tc('optional')}>
-                <TextInput
-                  type="date"
-                  value={draft.deadlineDate}
-                  onChange={(e) => set({ deadlineDate: e.target.value })}
-                />
-              </Field>
-              <Field label={t('fields.deadlineTime')} optional optionalLabel={tc('optional')}>
-                <TextInput
-                  type="time"
-                  value={draft.deadlineTime}
-                  onChange={(e) => set({ deadlineTime: e.target.value })}
-                />
-              </Field>
-            </div>
-          ) : null}
         </section>
+
+        {asksSomething(draft) ? (
+          <ChoicesClose
+            draft={draft}
+            deadline={deadlineOf(draft, timeZone)}
+            timeZone={timeZone}
+            onChange={set}
+          />
+        ) : null}
 
         {draft.activityId ? (
           <>

@@ -20,6 +20,8 @@ export const businessErrors = [
   'CODE_INVALID',
   'CODE_EXPIRED',
   'TOO_MANY_CODES',
+  // Help requests: location updates after sharing ended or the request was closed.
+  'SHARING_ENDED',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

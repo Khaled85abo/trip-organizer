@@ -25,6 +25,8 @@ const kinds = [
   'menu_published',
   'partner_status',
   'pod_promoted',
+  'ride_changed',
+  'help_requested',
 ] as const;
 type Kind = (typeof kinds)[number];
 
@@ -42,6 +44,8 @@ function hrefFor(n: NotificationItem): string | null {
       return `/trips/${trip}/welcome`;
     case 'menu_published':
       return `/trips/${trip}/plan`;
+    case 'help_requested':
+      return `/trips/${trip}/map${n.payload.requestId ? `?help=${n.payload.requestId}` : ''}`;
     default:
       return activity ? `/trips/${trip}?focus=${activity}` : `/trips/${trip}`;
   }
@@ -81,6 +85,8 @@ export function NotificationBell() {
       organizer: p.organizer ?? '',
       partner: p.partner ?? '',
       pod: p.pod ?? '',
+      driver: p.driver ?? '',
+      helpKind: p.helpKind ?? 'other',
     });
   };
 

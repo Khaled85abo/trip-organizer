@@ -100,12 +100,25 @@ export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[]
   });
 }
 
-/** The point the Journey view opens on: running now, otherwise the next one, otherwise the last. */
-export function initialFocus(points: Point[]): number {
-  const now = points.findIndex((p) => p.phase === 'now');
-  if (now >= 0) return now;
-  const next = points.findIndex((p) => p.phase === 'next');
-  if (next >= 0) return next;
+/**
+ * The point the Journey view opens on: the member's current step. That is
+ * what runs now (the one that started last, so a long stay that began on day
+ * one does not hide today's lunch), unless it began on an earlier day and
+ * something is still to come today; otherwise the next point; otherwise the
+ * last. Cancelled points are passed over while there is anything else.
+ */
+export function initialFocus(points: Point[], today?: string): number {
+  const live = points.filter((p) => p.activity.status !== 'cancelled');
+  const pool = live.length ? live : points;
+  const indexOf = (p: Point | undefined) => (p ? points.indexOf(p) : -1);
+  const running = pool.filter((p) => p.phase === 'now');
+  const latest = running.at(-1);
+  const next = pool.find((p) => p.phase === 'next' || p.phase === 'future');
+  if (latest) {
+    const fromEarlierDay = today !== undefined && latest.day < today;
+    if (!fromEarlierDay || next?.day !== today) return indexOf(latest);
+  }
+  if (next) return indexOf(next);
   return Math.max(points.length - 1, 0);
 }
 

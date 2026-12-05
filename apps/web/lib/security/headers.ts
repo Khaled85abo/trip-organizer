@@ -21,8 +21,10 @@ export interface CspInput {
   dev: boolean;
   /** Where signed file URLs point when files live in S3 (production). Unset: files come from Parse's origin. */
   filesOrigin?: string | null;
-  /** The PMTiles map extract, when it is not on Parse's origin (a CDN or object storage). */
+  /** The map's vector tiles (TileJSON), when they are not on Parse's origin. */
   mapTilesUrl?: string | null;
+  /** The fonts for the map's labels. */
+  mapGlyphsUrl?: string | null;
 }
 
 export function contentSecurityPolicy({
@@ -33,12 +35,14 @@ export function contentSecurityPolicy({
   dev,
   filesOrigin,
   mapTilesUrl,
+  mapGlyphsUrl,
 }: CspInput): string {
   const parse = originOf(parseServerUrl);
   const liveQuery = originOf(liveQueryUrl);
   const keycloak = originOf(keycloakIssuer);
   const files = originOf(filesOrigin);
   const tiles = originOf(mapTilesUrl);
+  const glyphs = originOf(mapGlyphsUrl);
   const unique = (values: (string | null)[]) => [...new Set(values.filter(Boolean))] as string[];
   // Files are fetched for offline use as well as shown, so their origin is in both lists.
   const connect = unique([
@@ -48,6 +52,7 @@ export function contentSecurityPolicy({
     keycloak,
     files,
     tiles,
+    glyphs,
     ...(dev ? ['ws:'] : []),
   ]);
   const directives: Record<string, string[]> = {

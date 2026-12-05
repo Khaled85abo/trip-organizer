@@ -193,12 +193,15 @@ export function DishPicker({
   timeZone,
   onSave,
   onDone,
+  defaulted = false,
 }: {
   activity: TimelineActivity;
   choice: MyChoice | null;
   profile: ProfileSnapshot | null;
   locked: boolean;
   busy: boolean;
+  /** The member did not choose in time and got the organizer's default. */
+  defaulted?: boolean;
   /** When choices close, for "You can change your choice until …". */
   deadline?: string | null;
   timeZone?: string;
@@ -233,8 +236,33 @@ export function DishPicker({
     submitted && savedKey && (savedKey === submitted.sent || savedKey !== submitted.before),
   );
 
+  const when = (iso: string) =>
+    format.dateTime(new Date(iso), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone,
+    });
+  // What members get if they do not choose: named, so nobody is surprised at the table.
+  const fallback = config.defaultChoice
+    ? [
+        ...config.courses.flatMap((c) => {
+          const dish = c.dishes.find((d) => d.id === config.defaultChoice?.dishes[c.id]);
+          return dish ? [pickText(dish.name, locale)] : [];
+        }),
+        ...(config.askDrinks && config.defaultChoice.alcohol
+          ? [config.defaultChoice.alcohol === 'no' ? t('noAlcohol') : t('withAlcohol')]
+          : []),
+      ].join(', ')
+    : null;
   const changeLine = locked
-    ? t('closed')
+    ? defaulted
+      ? t('closedDefaulted')
+      : deadline
+        ? t('closedAt', { when: when(deadline) })
+        : t('closed')
     : deadline
       ? t('changeUntil', {
           when: format.dateTime(new Date(deadline), {
@@ -571,6 +599,13 @@ export function DishPicker({
       <Notice>
         {changeLine} {t('safety')}
       </Notice>
+      {fallback && !choice && !locked ? (
+        <p className="px-1 text-sm text-text-muted">
+          {deadline
+            ? t('defaultBy', { when: when(deadline), dishes: fallback })
+            : t('defaultAnyway', { dishes: fallback })}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-2 sm:flex-row">
         {choice ? (
           <Button

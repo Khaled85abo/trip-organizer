@@ -72,7 +72,7 @@
     "role": {
       "owner": "Organizer",
       "co_organizer": "Co-organizer",
-      "helper": "Helper",
+      "helper": "Group guide",
       "member": "Member"
     },
     "new": "Plan a trip"
@@ -223,11 +223,13 @@
       "nudge": "{organizer} is waiting for your answer: {action}.",
       "activity_changed": "{activity} has changed.",
       "activity_cancelled": "{activity} is cancelled.",
-      "choose_again": "The menu for {activity} changed. Please choose again.",
+      "choose_again": "Your choice for {activity} is no longer offered. Please choose again.",
       "consent_withdrawn": "{name} no longer shares their needs on {trip}.",
       "menu_published": "{partner} published the menu for {activity}.",
       "partner_status": "{partner}: {activity}",
-      "pod_promoted": "A place opened up: you are in {pod}."
+      "pod_promoted": "A place opened up: you are in {pod}.",
+      "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
+      "help_requested": "{name} needs help: {helpKind, select, lost {they are lost} ticket {a ticket} other {something else}}. Tap to see."
     }
   },
   "wizard": {
@@ -456,7 +458,24 @@
       "operator": "Operator",
       "bookingRef": "Booking reference",
       "from": "Leaves from",
-      "to": "Arrives at"
+      "to": "Arrives at",
+      "ways": {
+        "title": "Ways to travel",
+        "hint": "Offer one or more. With more than one, or with shared rides, members choose how they travel.",
+        "group": "Group transport",
+        "groupHint": "The bus, train or boat described below, booked for the group.",
+        "rideshare": "Shared rides",
+        "rideshareHint": "Members who drive offer seats in their car; others join a car.",
+        "own": "Own ticket",
+        "ownHint": "Members book their own ticket. They can ask a guide for help in the app.",
+        "rideshareNote": "For drivers and passengers",
+        "rideshareNoteHint": "Where cars meet, parking, sharing fuel costs.",
+        "ownNote": "For members booking their own ticket",
+        "ownNoteHint": "Which train to take, where to buy, what to keep for the receipt.",
+        "default": "If someone has not chosen",
+        "defaultHint": "When choices close, members who have not chosen get this.",
+        "noDefault": "Nothing: they stay without a choice"
+      }
     },
     "meal": {
       "kind": "Meal",
@@ -489,7 +508,12 @@
       "allergens": "Contains",
       "diets": "Suitable for",
       "addDish": "Add a dish",
-      "addCourse": "Add a course"
+      "addCourse": "Add a course",
+      "default": "Choose for those who do not",
+      "defaultHint": "Members see what they will get if they do not choose. When choices close, the kitchen counts it for them.",
+      "defaultDrinks": "Drinks",
+      "drinksNo": "Without alcohol",
+      "drinksYes": "With alcohol"
     },
     "ticketed": {
       "venue": "Venue",
@@ -595,7 +619,25 @@
     "heroTitle": "Plan the trip",
     "heroTagline": "Build it day by day. Members see every change right away.",
     "moreFor": "More for {title}",
-    "copyToDay": "Copy to day {n}"
+    "copyToDay": "Copy to day {n}",
+    "choicesClose": {
+      "title": "When choices close",
+      "hint": "Until then members can choose and change their mind. After that their choice is locked, so nothing changes minutes before it is served.",
+      "options": {
+        "30m": "30 min before",
+        "1h": "1 hour before",
+        "3h": "3 hours before",
+        "eve": "The evening before, 18:00",
+        "custom": "Pick a time",
+        "none": "No deadline"
+      },
+      "date": "Closes on",
+      "time": "At",
+      "result": "Members can choose and change until {when}.",
+      "thenDefault": "Anyone who has not chosen by then gets the default.",
+      "thenNoDefault": "No default is set: anyone who has not chosen stays without a choice.",
+      "noneWarning": "Without a deadline, members can change their choice right up to the start."
+    }
   },
   "invite": {
     "label": "An invitation",
@@ -725,7 +767,8 @@
     "notComing": "Not coming",
     "heroTitle": "People",
     "heroTagline": "Invite your group and see who has joined.",
-    "moreFor": "More for {email}"
+    "moreFor": "More for {email}",
+    "guideHint": "A group guide takes part like a member, and also gets help requests and sees where a member who asks for help is."
   },
   "journey": {
     "label": "The day, from first to last",
@@ -832,7 +875,10 @@
     "details": "Details",
     "back": "Back",
     "days": "Days of the trip",
-    "dayShort": "Day {n}"
+    "dayShort": "Day {n}",
+    "choicesWaiting": "Choices waiting for you",
+    "choiceBy": "{activity} · by {when}",
+    "moreNeedsYou": "{count, plural, one {# more thing} other {# more things}}"
   },
   "actions": {
     "closes": "Closes {when}",
@@ -849,7 +895,8 @@
       "menu": "Choose your meal",
       "slot": "Book a time",
       "ack": "I have read this",
-      "rsvp": "Join {activity}?"
+      "rsvp": "Join {activity}?",
+      "travel": "How will you travel?"
     }
   },
   "meal": {
@@ -882,7 +929,11 @@
     "noMatch": "No dishes in this course match. Choose All to see every dish.",
     "confirm": "Confirm choice",
     "savedTitle": "Your choice is saved!",
-    "enjoy": "{kind, select, breakfast {Enjoy your breakfast!} lunch {Enjoy your lunch!} dinner {Enjoy your dinner!} fika {Enjoy your fika!} other {Enjoy your meal!}}"
+    "enjoy": "{kind, select, breakfast {Enjoy your breakfast!} lunch {Enjoy your lunch!} dinner {Enjoy your dinner!} fika {Enjoy your fika!} other {Enjoy your meal!}}",
+    "closedAt": "Choices closed {when}. Ask a guide if something has changed.",
+    "closedDefaulted": "Choices closed before you chose, so you got the organizer's pick.",
+    "defaultBy": "If you don't choose by {when}, you'll get: {dishes}.",
+    "defaultAnyway": "If you don't choose, you'll get: {dishes}."
   },
   "pods": {
     "title": "Pods",
@@ -1240,9 +1291,46 @@
   "chat": {},
   "polls": {},
   "feedback": {},
-  "map": {},
+  "map": {
+    "title": "Map",
+    "loading": "Loading the map",
+    "days": "Days",
+    "day": "Day {n}",
+    "today": "today",
+    "mapLabel": "Map of the stops on {day}",
+    "stops": "Stops this day",
+    "notOnMap": "Not on the map yet",
+    "allDay": "All day",
+    "empty": "Nothing planned this day.",
+    "directions": "Get directions",
+    "stopLabel": "Step {n}: {title}",
+    "step": "Step {n}",
+    "you": "You are here",
+    "locate": "Show where I am",
+    "close": "Close",
+    "walk": "{minutes} min walk · {distance}",
+    "showOnMap": "Show {title} on the map",
+    "openStop": "Open {title}",
+    "notOnMapOrganizer": "Not on the map yet: add a pin in the plan",
+    "away": "{distance} away"
+  },
   "weather": {},
-  "places": {},
+  "places": {
+    "putOnMap": "Put it on the map",
+    "onMap": "On the map",
+    "change": "Move the pin",
+    "remove": "Take off the map",
+    "title": "Where is it?",
+    "body": "Search for the place, or tap the map where it is. Members see it on the trip map.",
+    "search": "Search",
+    "searchPlaceholder": "Restaurant, station, address…",
+    "searchOff": "Place search is not set up here. Tap the map instead.",
+    "results": "Places found",
+    "noResults": "Nothing found. Try another name, or tap the map.",
+    "tapHint": "Tap the map to put the pin exactly where it is.",
+    "mapLabel": "Map for placing the pin",
+    "use": "Use this place"
+  },
   "calendar": {},
   "pwa": {
     "title": "Keep your trip one tap away",
@@ -1251,5 +1339,126 @@
     "iosSteps": "Tap <share>Share</share> in Safari, then <add>Add to Home Screen</add>.",
     "dismiss": "Not now"
   },
-  "notificationSettings": {}
+  "notificationSettings": {},
+  "help": {
+    "askShort": "Get help",
+    "ask": "Ask a guide",
+    "cardTitle": "Lost or stuck?",
+    "cardBody": "Your guides can see where you are and help you back to the group.",
+    "title": "Ask a guide for help",
+    "goesTo": "Goes to {names}.",
+    "noGuides": "This trip has no guide yet. Ask the organizer to add one.",
+    "what": "What do you need?",
+    "kinds": {
+      "lost": "I'm lost",
+      "ticket": "Help with a ticket",
+      "other": "Something else"
+    },
+    "shareLocation": "Share where I am",
+    "shareLocationHint": "Only your organizers and guides see it, and only while you share. Keep the app open so it stays current.",
+    "shareFor": "Share for",
+    "minutes": "{n} min",
+    "whereLabel": "Anything that helps them find you",
+    "messageLabel": "Your message",
+    "placeholders": {
+      "lost": "Next to a red kiosk by the harbour",
+      "ticket": "Which train should I book?",
+      "other": "What do you need help with?"
+    },
+    "phone": "Phone",
+    "phoneHint": "So a guide can call you back.",
+    "locating": "Finding you…",
+    "send": "Send",
+    "sendShare": "Share and send",
+    "sent": "Your guides have been told.",
+    "sentBody": "They will get back to you here or by phone.",
+    "sentSharing": "They can see where you are. Stay where you are if you can.",
+    "noLocation": "We could not get your location. Check that location is allowed for this site, or write where you think you are.",
+    "sharingUntil": "Sharing your location with your guides until {when}",
+    "stop": "Stop",
+    "asked": {
+      "lost": "You asked for help finding the group",
+      "ticket": "You asked for help with a ticket",
+      "other": "You asked a guide for help"
+    },
+    "locationShared": "location shared",
+    "fineNow": "I'm fine now",
+    "requests": "{count, plural, one {# person needs help} other {# people need help}}",
+    "needs": {
+      "lost": "{name} is lost",
+      "ticket": "{name} needs help with a ticket",
+      "other": "{name} needs help"
+    },
+    "liveSeen": "seen",
+    "lastSeen": "last seen",
+    "showOnMap": "Show on map",
+    "directions": "Directions",
+    "call": "Call {phone}",
+    "sorted": "Sorted",
+    "guidesKnow": "Your guides know you need help"
+  },
+  "travel": {
+    "legend": "How you travel",
+    "yourChoice": "Your choice",
+    "ways": {
+      "group": "Group transport",
+      "groupHint": "Travel together with the group.",
+      "rideshare": "Shared ride",
+      "rideshareHint": "Offer seats in your car, or ride with someone.",
+      "own": "Own ticket",
+      "ownHint": "Get there on your own; a guide can help you book."
+    },
+    "rideRole": "Driving or riding",
+    "iDrive": "I'm driving",
+    "iNeedSeat": "I need a seat",
+    "seats": "Free seats",
+    "fewerSeats": "One seat fewer",
+    "moreSeats": "One seat more",
+    "leavingFrom": "Leaving from",
+    "optional": "optional",
+    "offerSeats": "{n, plural, one {Offer # seat} other {Offer # seats}}",
+    "updateCar": "Update my car",
+    "fewerThanRiders": "{n, plural, one {# person rides with you already. With fewer seats, the last to join is asked to choose again.} other {# people ride with you already. With fewer seats, the last to join are asked to choose again.}}",
+    "yourRiders": "Riding with you: {names}. {left, plural, =0 {Car full.} one {# seat left.} other {# seats left.}}",
+    "noRidersYet": "Nobody has joined your car yet.",
+    "stillLooking": "Still looking for a seat: {names}",
+    "ridingWith": "You ride with {name}",
+    "from": "from {place}",
+    "cars": "Cars with seats",
+    "carOf": "{name}'s car",
+    "seatsLeft": "{n, plural, =0 {full} one {# seat left} other {# seats left}}",
+    "joined": "Your car",
+    "join": "Join",
+    "noCars": "No one has offered seats yet. Say you are looking, and drivers will see you.",
+    "lookingForSeat": "I'm looking for a seat",
+    "youAreLooking": "Drivers can see you are looking for a seat.",
+    "ownTicketHint": "Add your ticket to this event below, so it is at hand on the day.",
+    "askGuide": "Ask a guide for help",
+    "ownOnly": "You book your own ticket",
+    "changeUntil": "You can change how you travel until {when}.",
+    "changeAnytime": "You can change how you travel any time before it leaves.",
+    "closed": "Choices are closed. Ask a guide if something has changed.",
+    "closedAt": "Choices closed {when}. Ask a guide if something has changed.",
+    "defaulted": "Choices closed before you chose, so you travel by: {way}.",
+    "defaultBy": "If you don't choose by {when}, you'll travel by: {way}.",
+    "defaultAnyway": "If you don't choose, you'll travel by: {way}."
+  },
+  "tickets": {
+    "title": "Tickets",
+    "manage": "Tickets · {have} of {total}",
+    "noneYet": "No ticket here yet. Your organizer may add it, or you can add your own.",
+    "none": "No tickets for this event.",
+    "addMine": "Add my ticket",
+    "manageTitle": "Tickets for {title}",
+    "manageBody": "Add each member's ticket as a file or a code, or one ticket for everyone. Members find theirs right in this event.",
+    "groupHas": "A ticket for everyone is added.",
+    "groupNone": "No ticket for everyone yet.",
+    "addGroup": "Add one for everyone",
+    "members": "Members",
+    "has": "has a ticket",
+    "hasNone": "no ticket yet",
+    "add": "Add",
+    "addFor": "Add a ticket for {name}",
+    "ticketFor": "Ticket · {title}"
+  }
 }

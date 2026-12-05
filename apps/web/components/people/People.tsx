@@ -146,9 +146,13 @@ export function People({ tripId }: { tripId: string }) {
             <Field label={t('role')} className="w-48">
               <Select value={role} onChange={(e) => setRole(e.target.value as InvitableRole)}>
                 <option value="member">{tr('trips.role.member')}</option>
+                <option value="helper">{tr('trips.role.helper')}</option>
                 <option value="co_organizer">{tr('trips.role.co_organizer')}</option>
               </Select>
             </Field>
+            {role === 'helper' ? (
+              <p className="basis-full text-sm text-text-muted">{t('guideHint')}</p>
+            ) : null}
           </div>
           {emails.invalid.length ? (
             <p className="text-sm font-semibold text-danger">

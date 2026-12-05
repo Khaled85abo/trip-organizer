@@ -12,9 +12,13 @@ import {
   slotChoiceSchema,
   ticketedConfigSchema,
   transportConfigSchema,
+  travelChoiceSchema,
+  travelNeedsChoice,
+  validateMealChoice,
   type BriefingConfig,
   type MealConfig,
   type TicketedConfig,
+  type TransportConfig,
 } from './configs';
 
 /**
@@ -37,12 +41,12 @@ export const participationValues = ['everyone', 'opt_in'] as const;
 export type Participation = (typeof participationValues)[number];
 
 /** The choice kinds modules collect. One `Choice` per member, activity and kind. */
-export const choiceKinds = ['menu', 'slot'] as const;
+export const choiceKinds = ['menu', 'slot', 'travel'] as const;
 export type ChoiceKind = (typeof choiceKinds)[number];
 
 /** An action a module adds by itself, identified by `moduleKey` so saves can update it. */
 export interface ModuleActionSpec {
-  moduleKey: 'menu' | 'slot' | 'ack' | 'rsvp';
+  moduleKey: 'menu' | 'slot' | 'travel' | 'ack' | 'rsvp';
   kind: ActionKind;
   required: boolean;
   audience: ActionAudience;
@@ -64,13 +68,30 @@ function defineModule<Config>(definition: ModuleDefinition<Config>): ModuleDefin
   return definition;
 }
 
-const choose = (moduleKey: 'menu' | 'slot', choiceKind: ChoiceKind) => ({
+const choose = (
+  moduleKey: 'menu' | 'slot' | 'travel',
+  choiceKind: ChoiceKind,
+  defaultValue?: Record<string, unknown>,
+): Omit<ModuleActionSpec, 'audience'> => ({
   moduleKey,
   kind: 'choose' as const,
   required: true,
-  fallback: { type: 'keep_open' as const },
+  // With a default, members who have not chosen when choices close get it.
+  fallback: defaultValue ? { type: 'default', defaultValue } : { type: 'keep_open' },
   choiceKind,
 });
+
+/** The meal's default choice, when it is still a valid choice for the menu. */
+export function mealDefaultChoice(config: MealConfig) {
+  const value = config.defaultChoice;
+  return value && validateMealChoice(config, value) === null ? value : undefined;
+}
+
+/** The leg's default way, when it is still offered. Passengers get no car: they look for one. */
+export function travelDefaultChoice(config: TransportConfig) {
+  const way = config.travel.defaultWay;
+  return way && config.travel[way] ? { way } : undefined;
+}
 
 export const modules = {
   gathering: defineModule({
@@ -84,8 +105,10 @@ export const modules = {
     type: 'transport',
     version: 1,
     configSchema: transportConfigSchema,
-    capabilities: { location: true, choices: false, partnerPresets: ['transport'] },
-    actions: () => [],
+    choice: { kind: 'travel', schema: travelChoiceSchema },
+    capabilities: { location: true, choices: true, partnerPresets: ['transport'] },
+    actions: (config: TransportConfig) =>
+      travelNeedsChoice(config) ? [choose('travel', 'travel', travelDefaultChoice(config))] : [],
   }),
   meal: defineModule({
     type: 'meal',
@@ -93,7 +116,8 @@ export const modules = {
     configSchema: mealConfigSchema,
     choice: { kind: 'menu', schema: mealChoiceSchema },
     capabilities: { location: true, choices: true, partnerPresets: ['restaurant'] },
-    actions: (config: MealConfig) => (mealNeedsChoice(config) ? [choose('menu', 'menu')] : []),
+    actions: (config: MealConfig) =>
+      mealNeedsChoice(config) ? [choose('menu', 'menu', mealDefaultChoice(config))] : [],
   }),
   ticketed: defineModule({
     type: 'ticketed',

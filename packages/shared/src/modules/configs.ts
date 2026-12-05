@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { eu14Allergens } from '../allergens';
 import { translatableTextSchema } from '../schemas/common';
+import { geoPointSchema } from '../schemas/geo';
 import { localIdSchema } from '../schemas/ids';
 
 /**
@@ -35,6 +36,8 @@ const withUniqueIds = <T extends z.ZodType<{ id: string }>>(item: T, max: number
 export const placeSchema = z.strictObject({
   name: line(120),
   address: z.string().trim().max(200).optional(),
+  /** Set when the organizer places it on the map: the trip map draws transfers from it. */
+  geo: geoPointSchema.optional(),
 });
 export type Place = z.infer<typeof placeSchema>;
 
@@ -60,6 +63,28 @@ export const transportModes = [
 ] as const;
 export type TransportMode = (typeof transportModes)[number];
 
+/**
+ * The ways a member can travel a leg: the organized group transport described
+ * by `mode`, `operator` and `vehicle`; ride sharing, where members who drive
+ * offer seats in their cars; or on their own, booking their own ticket (with
+ * the guide one tap away for help).
+ */
+export const travelWays = ['group', 'rideshare', 'own'] as const;
+export type TravelWay = (typeof travelWays)[number];
+
+export const travelOptionsSchema = z.strictObject({
+  group: z.boolean().default(true),
+  rideshare: z.boolean().default(false),
+  own: z.boolean().default(false),
+  /** What members travelling on their own should know: which train to book, what to keep. */
+  ownNote: text.optional(),
+  /** Where drivers and passengers meet, shown to everyone who shares a ride. */
+  rideshareNote: text.optional(),
+  /** Given to members who have not chosen when choices close. */
+  defaultWay: z.enum(travelWays).optional(),
+});
+export type TravelOptions = z.infer<typeof travelOptionsSchema>;
+
 export const transportConfigSchema = z.strictObject({
   mode: z.enum(transportModes),
   operator: line(80).optional(),
@@ -67,8 +92,54 @@ export const transportConfigSchema = z.strictObject({
   from: placeSchema.optional(),
   to: placeSchema.optional(),
   bookingRef: line(60).optional(),
+  travel: travelOptionsSchema.default({ group: true, rideshare: false, own: false }),
 });
 export type TransportConfig = z.infer<typeof transportConfigSchema>;
+
+/** The ways a leg offers, in a stable order. */
+export function enabledTravelWays(config: TransportConfig): TravelWay[] {
+  return travelWays.filter((way) => config.travel[way]);
+}
+
+/**
+ * Whether members choose how they travel: when there is more than one way, or
+ * when rides are shared (drivers offer seats, passengers pick a car).
+ */
+export function travelNeedsChoice(config: TransportConfig): boolean {
+  const ways = enabledTravelWays(config);
+  return ways.length > 1 || ways.includes('rideshare');
+}
+
+export const MAX_RIDE_SEATS = 8;
+
+/**
+ * How a member travels a leg. With ride sharing, a driver offers seats (and
+ * says where they leave from); a passenger joins a driver's car, or leaves
+ * `rideWith` empty while still looking for one.
+ */
+export const travelChoiceSchema = z.strictObject({
+  way: z.enum(travelWays),
+  drive: z
+    .strictObject({
+      seats: z.number().int().min(1).max(MAX_RIDE_SEATS),
+      from: z.string().trim().max(120).optional(),
+    })
+    .optional(),
+  rideWith: z
+    .string()
+    .regex(/^[A-Za-z0-9]{1,32}$/)
+    .optional(),
+});
+export type TravelChoice = z.infer<typeof travelChoiceSchema>;
+
+/** Checks a travel choice against the leg: the way is offered, and only ride sharing has cars. */
+export function validateTravelChoice(config: TransportConfig, choice: TravelChoice): string | null {
+  if (!config.travel[choice.way]) return 'That way of travelling is not offered';
+  if (choice.way !== 'rideshare' && (choice.drive || choice.rideWith))
+    return 'Only shared rides have drivers and passengers';
+  if (choice.drive && choice.rideWith) return 'A driver does not ride with someone else';
+  return null;
+}
 
 // --- Meal ------------------------------------------------------------------
 
@@ -112,6 +183,13 @@ export const menuSchema = withUniqueIds(courseSchema, 10).refine(
   { message: 'Duplicate dish id' },
 );
 
+/** What a member picks at a meal: one dish per course, and a drink preference if asked. */
+export const mealChoiceSchema = z.strictObject({
+  dishes: z.record(localIdSchema, localIdSchema).default({}),
+  alcohol: z.enum(['yes', 'no']).optional(),
+});
+export type MealChoice = z.infer<typeof mealChoiceSchema>;
+
 export const mealConfigSchema = z.strictObject({
   mealKind: z.enum(mealKinds).default('lunch'),
   restaurant: z
@@ -125,15 +203,10 @@ export const mealConfigSchema = z.strictObject({
   courses: menuSchema.default([]),
   askDrinks: z.boolean().default(false),
   kitchenNotes: z.boolean().default(true),
+  /** Given to members who have not chosen when choices close; must be a valid choice. */
+  defaultChoice: mealChoiceSchema.optional(),
 });
 export type MealConfig = z.infer<typeof mealConfigSchema>;
-
-/** What a member picks at a meal: one dish per course, and a drink preference if asked. */
-export const mealChoiceSchema = z.strictObject({
-  dishes: z.record(localIdSchema, localIdSchema).default({}),
-  alcohol: z.enum(['yes', 'no']).optional(),
-});
-export type MealChoice = z.infer<typeof mealChoiceSchema>;
 
 /** Checks a meal choice against the menu: every course chosen, every dish real. */
 export function validateMealChoice(config: MealConfig, choice: MealChoice): string | null {

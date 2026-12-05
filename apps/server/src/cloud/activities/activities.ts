@@ -7,7 +7,10 @@ import {
   pickText,
   saveActivityInputSchema,
   ticketedConfigSchema,
+  transportConfigSchema,
+  travelChoiceSchema,
   validateMealChoice,
+  validateTravelChoice,
   type ModuleType,
   type Participation,
   type TranslatableText,
@@ -98,7 +101,7 @@ export async function invalidateStaleChoices(
   activity: ParseObject,
 ) {
   const type = activity.get('type') as ModuleType;
-  if (type !== 'meal' && type !== 'ticketed') return;
+  if (type !== 'meal' && type !== 'ticketed' && type !== 'transport') return;
   const choices = await new Parse.Query('Choice')
     .equalTo('activity', activity)
     .include('tripMember')
@@ -110,10 +113,28 @@ export async function invalidateStaleChoices(
       const value = mealChoiceSchema.safeParse(choice.get('value'));
       return !value.success || validateMealChoice(config, value.data) !== null;
     }
+    if (type === 'transport') {
+      // A way the organizer no longer offers. Passengers of a driver who has
+      // to choose again lose their seat too: they are asked as well.
+      const config = transportConfigSchema.parse(activity.get('config'));
+      const value = travelChoiceSchema.safeParse(choice.get('value'));
+      return !value.success || validateTravelChoice(config, value.data) !== null;
+    }
     const config = ticketedConfigSchema.parse(activity.get('config'));
     const slotId = (choice.get('value') as { slotId?: string }).slotId;
     return !config.slots.some((s) => s.id === slotId);
   });
+  if (type === 'transport') {
+    const goneDrivers = new Set(
+      stale
+        .filter((c) => (c.get('value') as { drive?: unknown }).drive)
+        .map((c) => (c.get('tripMember') as ParseObject).id),
+    );
+    for (const choice of choices) {
+      const rideWith = (choice.get('value') as { rideWith?: string }).rideWith;
+      if (rideWith && goneDrivers.has(rideWith) && !stale.includes(choice)) stale.push(choice);
+    }
+  }
   if (!stale.length) return;
 
   const actions = await new Parse.Query('Action')
@@ -141,7 +162,7 @@ export async function invalidateStaleChoices(
     kind: 'choose_again',
     payload: { activity: title, trip: tripTitle, tripId: trip.id, activityId: activity.id },
     email: {
-      kind: 'chooseAgain',
+      kind: type === 'transport' ? 'travelChanged' : 'chooseAgain',
       path: `/trips/${trip.id}?focus=${activity.id}`,
       params: (locale) => ({
         trip: pickText(tripTitle, locale),

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel } from '@/components/actions/ActionPanel';
+import { OwnTicketInfo } from '@/components/actions/TravelPicker';
 import { Bubble } from '@/components/art/Bubble';
 import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
+import { EventTickets } from '@/components/documents/EventTickets';
 import { FactTable, useActivityFacts } from './ActivityFacts';
 import { Countdown, Directions, LiveStatusChip, ModuleContent, YourPart } from './ActivityParts';
 import { PodBoard } from './PodBoard';
@@ -142,6 +144,9 @@ function ActivityView({
           </div>
         </section>
       ) : null}
+
+      <OwnTicketInfo tripId={tripId} activity={activity} />
+      <EventTickets tripId={tripId} activity={activity} timeline={timeline} />
 
       {activity.type === 'free_time' && point.joined ? (
         <section className="card p-4 sm:p-5">

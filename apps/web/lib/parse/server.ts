@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { publicEnv } from '@/lib/env';
+import { happeningTrip } from '@/lib/trip/happening';
 
 /**
  * Server-side Parse REST reads with the member's own session token. The
@@ -77,6 +78,36 @@ export const getMyMembership = cache(
     return status === 200 ? (body?.results[0] ?? null) : null;
   },
 );
+
+/** The trip the user is on today, for opening the app on it. Its id, or null. */
+export async function getHappeningTripId(
+  userId: string,
+  sessionToken: string,
+): Promise<string | null> {
+  if (!/^[A-Za-z0-9]{1,32}$/.test(userId)) return null;
+  const where = encodeURIComponent(
+    JSON.stringify({ user: { __type: 'Pointer', className: '_User', objectId: userId } }),
+  );
+  const { status, body } = await parseGet<{ results: { trip?: TripRecord }[] }>(
+    `/classes/TripMember?where=${where}&include=trip&limit=200&keys=trip.startDate,trip.endDate,trip.timeZone,trip.status`,
+    sessionToken,
+  );
+  if (status !== 200 || !body) return null;
+  const trips = body.results.flatMap((r) =>
+    r.trip?.startDate && r.trip.endDate
+      ? [
+          {
+            id: r.trip.objectId,
+            startDate: r.trip.startDate.iso,
+            endDate: r.trip.endDate.iso,
+            timeZone: r.trip.timeZone,
+            status: r.trip.status,
+          },
+        ]
+      : [],
+  );
+  return happeningTrip(trips)?.id ?? null;
+}
 
 export interface FunctionResult<T> {
   ok: boolean;

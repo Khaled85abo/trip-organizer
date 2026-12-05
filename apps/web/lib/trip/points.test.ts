@@ -134,6 +134,63 @@ describe('Journey points', () => {
 
   it('opens on the point that is happening now', () => {
     expect(points[initialFocus(points)]!.activity.id).toBe('briefing');
+    expect(points[initialFocus(points, '2027-06-18')]!.activity.id).toBe('briefing');
+  });
+
+  describe('on a later day of the trip', () => {
+    // Day 2, 11:45 in Stockholm: the day-1 meeting is long over, lunch is next.
+    const day2 = new Date('2027-06-19T09:45:00.000Z');
+    const trip = (extra: TimelineActivity[] = []) =>
+      buildPoints(
+        timeline({
+          activities: [
+            activity('meeting', '2027-06-18T07:00:00.000Z', {
+              type: 'gathering',
+              endAt: '2027-06-18T07:30:00.000Z',
+            }),
+            activity('workshop', '2027-06-19T07:00:00.000Z', {
+              endAt: '2027-06-19T09:00:00.000Z',
+            }),
+            activity('lunch', '2027-06-19T10:00:00.000Z', { type: 'meal' }),
+            activity('dinner', '2027-06-19T17:00:00.000Z'),
+            ...extra,
+          ],
+        }),
+        day2,
+      );
+
+    it('opens on the step that comes next today, not on day one', () => {
+      const p = trip();
+      expect(p[initialFocus(p, '2027-06-19')]!.activity.id).toBe('lunch');
+    });
+
+    it('prefers today over something long that began on an earlier day', () => {
+      const p = trip([
+        activity('conference', '2027-06-18T06:00:00.000Z', { endAt: '2027-06-20T15:00:00.000Z' }),
+      ]);
+      expect(p[initialFocus(p, '2027-06-19')]!.activity.id).toBe('lunch');
+    });
+
+    it('opens on what runs now, the latest to start', () => {
+      const p = trip([
+        activity('conference', '2027-06-18T06:00:00.000Z', { endAt: '2027-06-20T15:00:00.000Z' }),
+        activity('coffee', '2027-06-19T09:30:00.000Z', { endAt: '2027-06-19T10:15:00.000Z' }),
+      ]);
+      expect(p[initialFocus(p, '2027-06-19')]!.activity.id).toBe('coffee');
+    });
+
+    it('passes over a cancelled step', () => {
+      const p = buildPoints(
+        timeline({
+          activities: [
+            activity('lunch', '2027-06-19T10:00:00.000Z', { status: 'cancelled' }),
+            activity('dinner', '2027-06-19T17:00:00.000Z'),
+          ],
+        }),
+        day2,
+      );
+      expect(p[initialFocus(p, '2027-06-19')]!.activity.id).toBe('dinner');
+    });
   });
 
   it('badges answered, open, urgent and cancelled points', () => {

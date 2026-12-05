@@ -23,3 +23,14 @@ export type TripMemberRole = (typeof tripMemberRoles)[number];
 export function isOrganizerRole(role: TripMemberRole): boolean {
   return role === 'owner' || role === 'co_organizer';
 }
+
+/**
+ * Who members can turn to for help on the trip: the organizers and the group
+ * guides (the `helper` role). They receive help requests and see the location
+ * a member shares with them.
+ */
+export const guideRoles = ['owner', 'co_organizer', 'helper'] as const satisfies TripMemberRole[];
+
+export function isGuideRole(role: TripMemberRole): boolean {
+  return (guideRoles as readonly string[]).includes(role);
+}

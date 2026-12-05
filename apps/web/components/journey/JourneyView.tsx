@@ -161,10 +161,11 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const now = useNow({ updateInterval: 60_000 });
   const reduced = useReducedMotionPreference();
   const markSeen = useMarkSeen(timeline.trip.id);
+  const actionTitle = useActionTitle();
   const tz = timeline.trip.timeZone;
 
   const points = useMemo(() => buildPoints(timeline, now), [timeline, now]);
-  const autoTarget = points[initialFocus(points)]?.activity.id;
+  const autoTarget = points[initialFocus(points, utcToZonedDate(now, tz))]?.activity.id;
   const firstDay = utcToZonedDate(new Date(timeline.trip.startDate), tz);
   const days = useMemo(() => groupDays(points, firstDay), [points, firstDay]);
   const dayOf = (id: string | undefined) => points.find((p) => p.activity.id === id)?.day;
@@ -338,7 +339,12 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     );
 
   const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
-  const firstOpen = points.find((p) => p.open.length);
+  // Choices (a dish, how to travel, a time slot) get a chip each, so they are hard to miss.
+  const choices = points.flatMap((p) =>
+    p.open.filter((a) => a.kind === 'choose').map((action) => ({ point: p, action })),
+  );
+  const otherOpen = openCount - choices.length;
+  const firstOpen = points.find((p) => p.open.some((a) => a.kind !== 'choose'));
   const awayFromNow = autoTarget && focusOn(today) !== autoTarget;
   const changes = timeline.changes.filter((c) => c.kind !== 'partner_status' || c.activityId);
   const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
@@ -346,21 +352,63 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   return (
     <div className="-mb-36 flex flex-col gap-3">
       {openCount || changes.length ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {openCount ? (
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {choices.length ? (
+            <ul aria-label={t('choicesWaiting')} className="contents">
+              {choices.map(({ point, action }) => (
+                <li key={action.id} className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => goToPoint(point.activity.id)}
+                    className="glass flex items-center gap-2.5 rounded-pill py-1.5 ps-1.5 pe-4 text-start shadow-card ring-1 ring-inset ring-primary/40 transition-transform active:scale-[0.98]"
+                  >
+                    <Bubble
+                      tone={moduleTone(point.activity.type, point.activity.config)}
+                      className="size-9 shrink-0"
+                    >
+                      <ModuleArt type={point.activity.type} config={point.activity.config} />
+                    </Bubble>
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-sm font-bold text-text">
+                        {actionTitle(action, point.activity)}
+                      </span>
+                      <span className="text-xs text-text-muted">
+                        {action.deadline
+                          ? t('choiceBy', {
+                              activity: pickText(point.activity.title, locale),
+                              when: format.dateTime(new Date(action.deadline), {
+                                weekday: 'short',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                timeZone: tz,
+                              }),
+                            })
+                          : pickText(point.activity.title, locale)}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {otherOpen ? (
             <Button
+              className="shrink-0"
               onClick={() => {
                 if (firstOpen) goToPoint(firstOpen.activity.id);
                 else router.push(`/trips/${timeline.trip.id}/todo`);
               }}
             >
               <BellDot aria-hidden className="size-4" />
-              {t('needsYou', { count: openCount })}
+              {choices.length
+                ? t('moreNeedsYou', { count: otherOpen })
+                : t('needsYou', { count: otherOpen })}
             </Button>
           ) : null}
           {changes.length ? (
             <Button
               variant="secondary"
+              className="shrink-0"
               onClick={() => setWhatsNewOpen(true)}
               aria-label={t('whatsNew', { count: changes.length })}
             >

@@ -14,7 +14,8 @@ A trip's timeline is built from **activities**. Each activity has a **module typ
 | **Participation** | *Everyone* (default), *opt-in with RSVP*, or *assigned* (the organizer picks who). |
 | **Capacity & waitlist** | Optional maximum. When someone leaves, the waitlist moves up automatically and the next person is notified. |
 | **Actions** | What the point asks of each member: choose a dish, acknowledge, RSVP, answer, upload, or sign. Each action is required or optional and has a deadline. See [Actions](#actions-what-a-point-asks-of-you) below. |
-| **Choice deadline** | After the deadline, choices lock. Organizers can still edit. Reminders go out automatically (see [04 · Features](04-features.md#notifications-p2--p3)). |
+| **Choice deadline** | After the deadline, choices lock. Organizers can still edit. Reminders go out automatically (see [04 · Features](04-features.md#notifications-p2--p3)). The organizer picks it relative to the start (30 minutes, 1 hour or 3 hours before, the evening before at 18:00) or a time of their own, and sees in plain words until when members can change; new meals start at "the evening before". Members see "You can change until …" next to the choice, a chip at the top of their trip for every choice still open, and "Choices closed …" afterwards. |
+| **Default choice** | Optional, for a meal's dishes and drinks and for a leg's way to travel: what members who have not chosen get when choices close. Members see it before then ("If you don't choose by …, you'll get …"); at the deadline it becomes their choice, counted by the kitchen and marked as defaulted. |
 | **Cost** | Per person, or included. Feeds into [Expenses](04-features.md#expenses-p4). |
 | **Partner link** | Attach one or more partners with scopes (see [02 · Roles](02-roles-and-permissions.md#partner-scopes)). |
 | **Plan B** | An alternative version (place, time, description) for bad weather. The organizer flips to Plan B with one tap, everyone is notified, and the card does a "flip" animation. |
@@ -78,6 +79,8 @@ Completing an action plays a short confirmation (stamp, check, or the theme's mi
 | **Boarding** | Optional boarding check-in, like the gathering-point headcount but per vehicle. |
 | **Partner view** (`Transport` preset) | Times, pickup points, headcount per stop, accessibility needs (anonymized), and a status button: *On time / Delayed N min / Arrived*. Status updates are pushed to members. |
 | **Car-pool variant** | Drivers offer seats and passengers request them. Shows who rides with whom. |
+| **Ways to travel** (built 2026-12-05) | The organizer offers one or more: **group transport** (the vehicle above), **shared rides** (members who drive offer seats; others join a car, or say they are looking for one), and **own ticket** (members book themselves, with a note on what to book and "Ask a guide for help"). With more than one way, or with shared rides, members choose how they travel before choices close, and the organizer can set the way members get if they do not choose. A car fills up to its seats; a driver who offers fewer seats or stops driving keeps the passengers who joined first, and the others are told to choose again. Who rides in a car is shown to that car and the guides; who is still looking, to drivers and guides. |
+| **Tickets** (built 2026-12-05) | Each member's ticket, or one for everyone, belongs to the leg and shows in its Tickets section (see [Documents vault](04-features.md#documents-vault-p3)). |
 | **Delight** | Seats "pop" when taken in real time. When a pair is matched, their two seats link with a small heart or handshake animation. |
 
 ### 3 · Meal (lunch, breakfast, fika)

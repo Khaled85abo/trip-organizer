@@ -170,6 +170,10 @@ export async function buildParseOptions({
         120,
         'Too many requests. Try again in a minute.',
       ),
+      // A shared location updates at most every 15 s (the function skips faster ones).
+      ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.'),
+      ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.'),
+      ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.'),
       ...perFunction(
         ['nudge', 'createPartnerLink', 'regeneratePartnerLink'],
         30,

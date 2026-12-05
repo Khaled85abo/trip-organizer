@@ -14,7 +14,8 @@ export const invitationStatuses = [
 ] as const;
 export type InvitationStatus = (typeof invitationStatuses)[number];
 
-export const invitableRoles = ['member', 'co_organizer'] as const;
+/** `helper` is shown as "Group guide": a member who also gets help requests and shared locations. */
+export const invitableRoles = ['member', 'helper', 'co_organizer'] as const;
 export type InvitableRole = (typeof invitableRoles)[number];
 
 export const MAX_INVITES_PER_CALL = 200;

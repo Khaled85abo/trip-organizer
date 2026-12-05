@@ -72,7 +72,7 @@
     "role": {
       "owner": "Arrangör",
       "co_organizer": "Medarrangör",
-      "helper": "Hjälpledare",
+      "helper": "Gruppguide",
       "member": "Deltagare"
     },
     "new": "Planera en resa"
@@ -223,11 +223,13 @@
       "nudge": "{organizer} väntar på ditt svar: {action}.",
       "activity_changed": "{activity} har ändrats.",
       "activity_cancelled": "{activity} är inställd.",
-      "choose_again": "Menyn för {activity} har ändrats. Välj igen.",
+      "choose_again": "Ditt val för {activity} finns inte längre. Välj igen.",
       "consent_withdrawn": "{name} delar inte längre sina behov på {trip}.",
       "menu_published": "{partner} har publicerat menyn för {activity}.",
       "partner_status": "{partner}: {activity}",
-      "pod_promoted": "En plats blev ledig: du är med i {pod}."
+      "pod_promoted": "En plats blev ledig: du är med i {pod}.",
+      "ride_changed": "{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.",
+      "help_requested": "{name} behöver hjälp: {helpKind, select, lost {har gått vilse} ticket {med en biljett} other {med något annat}}. Tryck för att se."
     }
   },
   "wizard": {
@@ -456,7 +458,24 @@
       "operator": "Bolag",
       "bookingRef": "Bokningsnummer",
       "from": "Avgår från",
-      "to": "Ankommer till"
+      "to": "Ankommer till",
+      "ways": {
+        "title": "Sätt att resa",
+        "hint": "Erbjud ett eller flera. Med fler än ett, eller med samåkning, väljer deltagarna hur de reser.",
+        "group": "Gruppresa",
+        "groupHint": "Bussen, tåget eller båten nedan, bokad för gruppen.",
+        "rideshare": "Samåkning",
+        "rideshareHint": "Deltagare som kör erbjuder platser i sin bil; andra åker med.",
+        "own": "Egen biljett",
+        "ownHint": "Deltagarna bokar sin egen biljett. De kan be en guide om hjälp i appen.",
+        "rideshareNote": "Till förare och passagerare",
+        "rideshareNoteHint": "Var bilarna samlas, parkering, delade bränslekostnader.",
+        "ownNote": "Till dem som bokar egen biljett",
+        "ownNoteHint": "Vilket tåg, var man köper, vad man sparar som kvitto.",
+        "default": "Om någon inte har valt",
+        "defaultHint": "När valen stänger får de som inte har valt det här.",
+        "noDefault": "Inget: de blir utan val"
+      }
     },
     "meal": {
       "kind": "Måltid",
@@ -489,7 +508,12 @@
       "allergens": "Innehåller",
       "diets": "Passar för",
       "addDish": "Lägg till en rätt",
-      "addCourse": "Lägg till en del"
+      "addCourse": "Lägg till en del",
+      "default": "Välj åt dem som inte väljer",
+      "defaultHint": "Deltagarna ser vad de får om de inte väljer. När valen stänger räknar köket med det åt dem.",
+      "defaultDrinks": "Dryck",
+      "drinksNo": "Alkoholfritt",
+      "drinksYes": "Med alkohol"
     },
     "ticketed": {
       "venue": "Plats",
@@ -595,7 +619,25 @@
     "heroTitle": "Planera resan",
     "heroTagline": "Bygg den dag för dag. Deltagarna ser varje ändring direkt.",
     "moreFor": "Mer för {title}",
-    "copyToDay": "Kopiera till dag {n}"
+    "copyToDay": "Kopiera till dag {n}",
+    "choicesClose": {
+      "title": "När valen stänger",
+      "hint": "Fram till dess kan deltagarna välja och ångra sig. Sedan låses valet, så att inget ändras minuter innan det serveras.",
+      "options": {
+        "30m": "30 min före",
+        "1h": "1 timme före",
+        "3h": "3 timmar före",
+        "eve": "Kvällen före, 18:00",
+        "custom": "Välj tid",
+        "none": "Ingen deadline"
+      },
+      "date": "Stänger den",
+      "time": "Klockan",
+      "result": "Deltagarna kan välja och ändra till {when}.",
+      "thenDefault": "Den som inte har valt då får standardvalet.",
+      "thenNoDefault": "Inget standardval: den som inte har valt blir utan val.",
+      "noneWarning": "Utan deadline kan deltagarna ändra sitt val ända fram till start."
+    }
   },
   "invite": {
     "label": "En inbjudan",
@@ -725,7 +767,8 @@
     "notComing": "Kommer inte",
     "heroTitle": "Deltagare",
     "heroTagline": "Bjud in gruppen och se vilka som har gått med.",
-    "moreFor": "Mer för {email}"
+    "moreFor": "Mer för {email}",
+    "guideHint": "En gruppguide är med som deltagare, och får också hjälpförfrågningar och ser var en deltagare som ber om hjälp befinner sig."
   },
   "journey": {
     "label": "Dagen, från första till sista punkten",
@@ -832,7 +875,10 @@
     "details": "Detaljer",
     "back": "Tillbaka",
     "days": "Resans dagar",
-    "dayShort": "Dag {n}"
+    "dayShort": "Dag {n}",
+    "choicesWaiting": "Val som väntar på dig",
+    "choiceBy": "{activity} · senast {when}",
+    "moreNeedsYou": "{count, plural, one {# sak till} other {# saker till}}"
   },
   "actions": {
     "closes": "Stänger {when}",
@@ -849,7 +895,8 @@
       "menu": "Välj din måltid",
       "slot": "Boka en tid",
       "ack": "Jag har läst detta",
-      "rsvp": "Följer du med på {activity}?"
+      "rsvp": "Följer du med på {activity}?",
+      "travel": "Hur reser du?"
     }
   },
   "meal": {
@@ -882,7 +929,11 @@
     "noMatch": "Inga rätter i den här delen matchar. Välj Alla för att se alla rätter.",
     "confirm": "Bekräfta valet",
     "savedTitle": "Ditt val är sparat!",
-    "enjoy": "{kind, select, breakfast {Smaklig frukost!} lunch {Smaklig lunch!} dinner {Smaklig middag!} fika {Trevlig fika!} other {Smaklig måltid!}}"
+    "enjoy": "{kind, select, breakfast {Smaklig frukost!} lunch {Smaklig lunch!} dinner {Smaklig middag!} fika {Trevlig fika!} other {Smaklig måltid!}}",
+    "closedAt": "Valen stängde {when}. Fråga en guide om något har ändrats.",
+    "closedDefaulted": "Valen stängde innan du valde, så du fick arrangörens val.",
+    "defaultBy": "Om du inte väljer senast {when} får du: {dishes}.",
+    "defaultAnyway": "Om du inte väljer får du: {dishes}."
   },
   "pods": {
     "title": "Poddar",
@@ -1240,9 +1291,46 @@
   "chat": {},
   "polls": {},
   "feedback": {},
-  "map": {},
+  "map": {
+    "title": "Karta",
+    "loading": "Laddar kartan",
+    "days": "Dagar",
+    "day": "Dag {n}",
+    "today": "i dag",
+    "mapLabel": "Karta över stoppen {day}",
+    "stops": "Dagens stopp",
+    "notOnMap": "Inte på kartan än",
+    "allDay": "Hela dagen",
+    "empty": "Inget planerat den här dagen.",
+    "directions": "Hitta hit",
+    "stopLabel": "Steg {n}: {title}",
+    "step": "Steg {n}",
+    "you": "Här är du",
+    "locate": "Visa var jag är",
+    "close": "Stäng",
+    "walk": "{minutes} min promenad · {distance}",
+    "showOnMap": "Visa {title} på kartan",
+    "openStop": "Öppna {title}",
+    "notOnMapOrganizer": "Inte på kartan än: lägg till en nål i planen",
+    "away": "{distance} bort"
+  },
   "weather": {},
-  "places": {},
+  "places": {
+    "putOnMap": "Sätt ut på kartan",
+    "onMap": "På kartan",
+    "change": "Flytta nålen",
+    "remove": "Ta bort från kartan",
+    "title": "Var ligger det?",
+    "body": "Sök efter platsen, eller tryck på kartan där den ligger. Deltagarna ser den på resans karta.",
+    "search": "Sök",
+    "searchPlaceholder": "Restaurang, station, adress…",
+    "searchOff": "Platssökning är inte inställd här. Tryck på kartan i stället.",
+    "results": "Hittade platser",
+    "noResults": "Inget hittades. Prova ett annat namn, eller tryck på kartan.",
+    "tapHint": "Tryck på kartan för att sätta nålen precis där det ligger.",
+    "mapLabel": "Karta för att sätta ut nålen",
+    "use": "Använd den här platsen"
+  },
   "calendar": {},
   "pwa": {
     "title": "Ha resan ett tryck bort",
@@ -1251,5 +1339,126 @@
     "iosSteps": "Tryck på <share>Dela</share> i Safari och sedan <add>Lägg till på hemskärmen</add>.",
     "dismiss": "Inte nu"
   },
-  "notificationSettings": {}
+  "notificationSettings": {},
+  "help": {
+    "askShort": "Få hjälp",
+    "ask": "Fråga en guide",
+    "cardTitle": "Vilse eller fast?",
+    "cardBody": "Dina guider kan se var du är och hjälpa dig tillbaka till gruppen.",
+    "title": "Be en guide om hjälp",
+    "goesTo": "Går till {names}.",
+    "noGuides": "Resan har ingen guide än. Be arrangören lägga till en.",
+    "what": "Vad behöver du?",
+    "kinds": {
+      "lost": "Jag har gått vilse",
+      "ticket": "Hjälp med en biljett",
+      "other": "Något annat"
+    },
+    "shareLocation": "Dela var jag är",
+    "shareLocationHint": "Bara arrangörer och guider ser den, och bara medan du delar. Håll appen öppen så att den är aktuell.",
+    "shareFor": "Dela i",
+    "minutes": "{n} min",
+    "whereLabel": "Något som hjälper dem att hitta dig",
+    "messageLabel": "Ditt meddelande",
+    "placeholders": {
+      "lost": "Vid en röd kiosk nere vid hamnen",
+      "ticket": "Vilket tåg ska jag boka?",
+      "other": "Vad behöver du hjälp med?"
+    },
+    "phone": "Telefon",
+    "phoneHint": "Så att en guide kan ringa upp.",
+    "locating": "Letar efter dig…",
+    "send": "Skicka",
+    "sendShare": "Dela och skicka",
+    "sent": "Dina guider har fått veta.",
+    "sentBody": "De hör av sig här eller på telefon.",
+    "sentSharing": "De kan se var du är. Stanna där du är om du kan.",
+    "noLocation": "Vi kunde inte hitta din plats. Kontrollera att platsåtkomst är tillåten för sidan, eller skriv var du tror att du är.",
+    "sharingUntil": "Du delar din plats med dina guider till {when}",
+    "stop": "Sluta",
+    "asked": {
+      "lost": "Du bad om hjälp att hitta gruppen",
+      "ticket": "Du bad om hjälp med en biljett",
+      "other": "Du bad en guide om hjälp"
+    },
+    "locationShared": "plats delad",
+    "fineNow": "Jag klarar mig nu",
+    "requests": "{count, plural, one {# person behöver hjälp} other {# personer behöver hjälp}}",
+    "needs": {
+      "lost": "{name} har gått vilse",
+      "ticket": "{name} behöver hjälp med en biljett",
+      "other": "{name} behöver hjälp"
+    },
+    "liveSeen": "sågs",
+    "lastSeen": "sågs senast",
+    "showOnMap": "Visa på kartan",
+    "directions": "Vägbeskrivning",
+    "call": "Ring {phone}",
+    "sorted": "Löst",
+    "guidesKnow": "Dina guider vet att du behöver hjälp"
+  },
+  "travel": {
+    "legend": "Hur du reser",
+    "yourChoice": "Ditt val",
+    "ways": {
+      "group": "Gruppresa",
+      "groupHint": "Res tillsammans med gruppen.",
+      "rideshare": "Samåkning",
+      "rideshareHint": "Erbjud platser i din bil, eller åk med någon.",
+      "own": "Egen biljett",
+      "ownHint": "Ta dig dit själv; en guide kan hjälpa dig boka."
+    },
+    "rideRole": "Kör eller åker med",
+    "iDrive": "Jag kör",
+    "iNeedSeat": "Jag behöver skjuts",
+    "seats": "Lediga platser",
+    "fewerSeats": "En plats färre",
+    "moreSeats": "En plats till",
+    "leavingFrom": "Åker från",
+    "optional": "valfritt",
+    "offerSeats": "{n, plural, one {Erbjud # plats} other {Erbjud # platser}}",
+    "updateCar": "Uppdatera min bil",
+    "fewerThanRiders": "{n, plural, one {# person åker redan med dig. Med färre platser får den som kom sist välja igen.} other {# personer åker redan med dig. Med färre platser får de som kom sist välja igen.}}",
+    "yourRiders": "Åker med dig: {names}. {left, plural, =0 {Bilen är full.} one {# plats kvar.} other {# platser kvar.}}",
+    "noRidersYet": "Ingen har hoppat in i din bil än.",
+    "stillLooking": "Letar fortfarande skjuts: {names}",
+    "ridingWith": "Du åker med {name}",
+    "from": "från {place}",
+    "cars": "Bilar med platser",
+    "carOf": "{name}s bil",
+    "seatsLeft": "{n, plural, =0 {full} one {# plats kvar} other {# platser kvar}}",
+    "joined": "Din bil",
+    "join": "Åk med",
+    "noCars": "Ingen har erbjudit platser än. Säg att du letar, så ser förarna dig.",
+    "lookingForSeat": "Jag letar skjuts",
+    "youAreLooking": "Förarna ser att du letar skjuts.",
+    "ownTicketHint": "Lägg till din biljett till händelsen nedan, så har du den till hands på dagen.",
+    "askGuide": "Be en guide om hjälp",
+    "ownOnly": "Du bokar din egen biljett",
+    "changeUntil": "Du kan ändra hur du reser till {when}.",
+    "changeAnytime": "Du kan ändra hur du reser fram till avgång.",
+    "closed": "Valen är stängda. Fråga en guide om något har ändrats.",
+    "closedAt": "Valen stängde {when}. Fråga en guide om något har ändrats.",
+    "defaulted": "Valen stängde innan du valde, så du reser med: {way}.",
+    "defaultBy": "Om du inte väljer senast {when} reser du med: {way}.",
+    "defaultAnyway": "Om du inte väljer reser du med: {way}."
+  },
+  "tickets": {
+    "title": "Biljetter",
+    "manage": "Biljetter · {have} av {total}",
+    "noneYet": "Ingen biljett här än. Arrangören kan lägga till den, eller så lägger du till din egen.",
+    "none": "Inga biljetter till den här händelsen.",
+    "addMine": "Lägg till min biljett",
+    "manageTitle": "Biljetter till {title}",
+    "manageBody": "Lägg till varje deltagares biljett som fil eller kod, eller en biljett för alla. Deltagarna hittar sin direkt i händelsen.",
+    "groupHas": "En biljett för alla är tillagd.",
+    "groupNone": "Ingen biljett för alla än.",
+    "addGroup": "Lägg till en för alla",
+    "members": "Deltagare",
+    "has": "har biljett",
+    "hasNone": "ingen biljett än",
+    "add": "Lägg till",
+    "addFor": "Lägg till en biljett för {name}",
+    "ticketFor": "Biljett · {title}"
+  }
 }

@@ -10,8 +10,20 @@ export const publicEnv = {
     process.env.NEXT_PUBLIC_KEYCLOAK_ISSUER ?? 'http://localhost:8080/realms/trip-organizer',
   /** Origin of presigned file URLs when files live in S3. Unset: Parse's origin serves them. */
   filesOrigin: process.env.NEXT_PUBLIC_FILES_ORIGIN ?? null,
-  /** The map tile source, once open question Q7 (map tiles) is decided. Unset: no base map. */
-  mapTilesUrl: process.env.NEXT_PUBLIC_MAP_TILES_URL ?? null,
+  /**
+   * The trip map's base map: vector tiles in the OpenMapTiles schema, as a
+   * TileJSON URL, drawn in the app's own style (components/map/mapStyle.ts).
+   * Unset: OpenFreeMap (OpenStreetMap data, no key), a provisional answer to
+   * Q7; `off` draws the stops on plain land colour.
+   */
+  mapTilesUrl:
+    process.env.NEXT_PUBLIC_MAP_TILES_URL === 'off'
+      ? null
+      : (process.env.NEXT_PUBLIC_MAP_TILES_URL ?? 'https://tiles.openfreemap.org/planet'),
+  /** Fonts for the map's labels (MapLibre glyphs). */
+  mapGlyphsUrl:
+    process.env.NEXT_PUBLIC_MAP_GLYPHS_URL ??
+    'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
 };
 
 /**

@@ -7,6 +7,7 @@ import {
   ListChecks,
   LogOut,
   Luggage,
+  Map as MapIcon,
   Settings,
   SquarePen,
   UserRound,
@@ -30,7 +31,7 @@ export type NavContext = { kind: 'home' } | { kind: 'trip'; tripId: string; orga
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
- * Home, My trip, To-dos and Settings (organizers also get Plan). Everything
+ * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Everything
  * else (organizer tools, the day list, the emergency card, profile,
  * appearance, sign-out) is one tap away in the Settings sheet.
  */
@@ -91,6 +92,12 @@ export function BottomNav({
         Icon: SquarePen,
         active: pathname.startsWith(`${base}/plan`),
       });
+    tabs.push({
+      href: `${base}/map`,
+      label: t('tripNav.map'),
+      Icon: MapIcon,
+      active: pathname.startsWith(`${base}/map`),
+    });
     tabs.push({
       href: `${base}/todo`,
       label: t('tripNav.todo'),
@@ -204,6 +211,7 @@ export function BottomNav({
                     ['photos', 'camera', t('tripNav.photos')],
                     ['documents', 'folder', t('tripNav.documents')],
                     ['directory', 'people', t('tripNav.directory')],
+                    ['map?ask=1', 'pin', t('help.askShort')],
                     ['emergency', 'shield', t('trip.emergency')],
                   ] as const
                 ).map(([path, art, label]) => (

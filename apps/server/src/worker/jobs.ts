@@ -1,10 +1,18 @@
 import type { Db } from 'mongodb';
 import {
   appliesTo,
+  getModule,
   joinedOptInActivities,
+  mealConfigSchema,
   pickText,
   rsvpValueSchema,
+  transportConfigSchema,
+  validateMealChoice,
+  validateTravelChoice,
   type ActionState,
+  type MealChoice,
+  type ModuleType,
+  type TravelChoice,
   type ResponseState,
   type TranslatableText,
   type TripSettings,
@@ -157,6 +165,78 @@ export async function sendDueReminders({ Parse, deps, db }: JobContext, now = ne
 }
 
 /**
+ * The default a `choose` action gives members who did not choose, checked
+ * against the activity as it is now: a default that no longer fits the menu
+ * or the offered ways is not applied.
+ */
+function defaultChoiceFor(activity: ParseObject, defaultValue: unknown) {
+  const type = activity.get('type') as ModuleType;
+  const spec = getModule(type).choice;
+  const parsed = spec?.schema.safeParse(defaultValue);
+  if (!spec || !parsed?.success) return null;
+  const value = parsed.data as Record<string, unknown>;
+  const config = activity.get('config');
+  const problem =
+    type === 'meal'
+      ? validateMealChoice(mealConfigSchema.parse(config), value as MealChoice)
+      : type === 'transport'
+        ? validateTravelChoice(transportConfigSchema.parse(config), value as TravelChoice)
+        : 'No default for this module';
+  return problem ? null : { kind: spec.kind, value };
+}
+
+/** Gives each member who did not choose the default: a real choice the kitchen counts, marked as defaulted. */
+async function applyDefaultChoices(
+  Parse: ParseSdk,
+  action: ParseObject,
+  missing: ParseObject[],
+  defaultValue: unknown,
+  now: Date,
+) {
+  const ref = action.get('activity') as ParseObject | undefined;
+  const activity = ref ? await ref.fetch(master).catch(() => null) : null;
+  if (!activity || activity.get('status') === 'cancelled') return 0;
+  const choice = defaultChoiceFor(activity, defaultValue);
+  if (!choice) return 0;
+  const trip = action.get('trip') as ParseObject;
+  let applied = 0;
+  for (const member of missing) {
+    const acl = memberPrivateAcl(Parse, trip.id!, member.get('user') as ParseUser | undefined);
+    const existing = await new Parse.Query('Choice')
+      .equalTo('activity', activity)
+      .equalTo('tripMember', member)
+      .equalTo('kind', choice.kind)
+      .first(master);
+    const row = existing ?? new Parse.Object('Choice');
+    if (!existing) {
+      row.set({ activity, trip, tripMember: member, kind: choice.kind, value: choice.value });
+      row.setACL(acl);
+      // The unique (activity, member, kind) index makes a second worker's save fail harmlessly.
+      const saved = await row.save(null, master).then(
+        () => true,
+        () => false,
+      );
+      if (!saved) continue;
+    }
+    const response = new Parse.Object('ActionResponse');
+    response.set({
+      action,
+      trip,
+      subject: member,
+      status: 'defaulted',
+      value: { choiceId: row.id },
+      at: now,
+    });
+    response.setACL(acl);
+    await response
+      .save(null, master)
+      .then(() => (applied += 1))
+      .catch(() => undefined);
+  }
+  return applied;
+}
+
+/**
  * At a deadline: apply the action's fallback to everyone who has not answered
  * (keep open, decline, or a default answer), lock the activity's choices, and
  * close the action (docs/03-activity-modules.md#actions-what-a-point-asks-of-you).
@@ -174,7 +254,10 @@ export async function applyDeadlineFallbacks({ Parse }: JobContext, now = new Da
       defaultValue?: unknown;
     };
     const trip = action.get('trip') as ParseObject;
-    if (fallback.type === 'decline' || fallback.type === 'default') {
+    if (fallback.type === 'default' && action.get('kind') === 'choose') {
+      const missing = await membersMissing(Parse, action);
+      applied += await applyDefaultChoices(Parse, action, missing, fallback.defaultValue, now);
+    } else if (fallback.type === 'decline' || fallback.type === 'default') {
       const missing = await membersMissing(Parse, action);
       const isRsvp = action.get('kind') === 'rsvp';
       const value =

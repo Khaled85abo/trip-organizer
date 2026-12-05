@@ -133,6 +133,12 @@ export async function organizerUsers(Parse: ParseSdk, trip: ParseObject): Promis
   return rows.map((r) => r.get('user') as ParseUser | undefined).filter(Boolean) as ParseUser[];
 }
 
+/** The first word of a member's display name: what other members see of them. */
+export function firstNameOf(member: ParseObject, fallback = 'A member'): string {
+  const name = (member.get('displayName') as string | undefined)?.trim();
+  return name?.split(/\s+/)[0] || fallback;
+}
+
 /** Writes an audit entry. Never fails the operation it records. */
 export async function audit(
   Parse: ParseSdk,

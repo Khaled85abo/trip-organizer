@@ -52,7 +52,11 @@ const envSchema = z.object({
    */
   SIGN_IN_CODES_PER_HOUR: z.coerce.number().int().positive().optional(),
   SIGN_IN_CODES_PER_DAY: z.coerce.number().int().positive().optional(),
-  /** Place search (geocoding). Unset: place search is off. The provider is open question Q7. */
+  /**
+   * Place search (geocoding): a Photon API endpoint (`…/api`). Unset: place
+   * search is off, except in development, which uses the public Photon
+   * instance. Production should run its own (open question Q7).
+   */
   GEOCODER_URL: z.url().optional(),
   /** Weather forecasts. Unset: weather is off. The provider is open question Q7. */
   WEATHER_URL: z.url().optional(),
@@ -82,6 +86,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
   if (config.NODE_ENV === 'production' && new URL(config.WEB_URL).hostname === 'localhost') {
     throw new Error('WEB_URL must be set in production.');
+  }
+  if (!config.GEOCODER_URL && config.NODE_ENV === 'development') {
+    config.GEOCODER_URL = 'https://photon.komoot.io/api';
   }
   return config;
 }
