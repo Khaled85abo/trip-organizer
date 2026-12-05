@@ -34,6 +34,14 @@ Short records of *why* we chose something. New decisions get a new numbered file
 | [0006](decisions/0006-mongodb-for-parse.md) | MongoDB as Parse Server's database | Proposed |
 | [0007](decisions/0007-email-code-sign-in.md) | Members sign in with a code sent by email | Accepted |
 
+### Developer tools
+
+Tools for working on the app. None of them ships with the product.
+
+| Tool | Documents |
+|---|---|
+| Parse Dashboard (http://localhost:4040): browse and debug the local database | [Reference](tools/parse-dashboard.md) · [Handbook](tools/parse-dashboard-handbook.md) |
+
 ## Glossary
 
 | Term | Meaning |

@@ -144,6 +144,8 @@ As in Phase 1, the open questions the roadmap lists for Phase 2 use the document
 - **`Parse.Query(Parse.User).get()` is a find** on `_User`, which the CLP refuses by design; `Parse.User.me(sessionToken)` reads the member's own record without storing a current user.
 - **Message keys are type-checked** (next-intl `AppConfig`), so a missing English key fails the typecheck.
 - **Swedish strings** for Phase 2 were written without a native-speaker review. Worth a read-through, especially the allergy, consent and safety wording.
+- ⚠️ **Parse log files hold request inputs and are committed.** Parse writes every failed Cloud function call and trigger to `apps/server/logs/` with its full input: sign-in addresses and codes, and allergies from a failed profile save. The folder is not in `.gitignore`; its four files (test data only, no remote yet) went into git. Ignore and untrack it before the first push, and decide Parse's `logLevels` for production. Found while documenting the Parse Dashboard (2026-12-05).
+- ⚠️ **The Parse Dashboard reads health data without an audit entry**, while docs 02 promises that platform-admin access to trip data is logged. Fine for development; it must not be the operators' route to real data. See [docs/tools/parse-dashboard.md](docs/tools/parse-dashboard.md#privacy-and-security).
 
 ### Not done in Phase 2 (deferred, with reason)
 
@@ -282,3 +284,4 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 2026-12-04 | 3.1 and 3.2 done: photo wall, documents vault with QR codes, who's who, cover photo. Media end-to-end test; axe checks now wait for entrance animations. Fixed a flaky dashboard test (sorting an array with a matcher in it) and a lint error left in `photos.ts`. |
 | 2026-12-04 | Main view after the third review: the cover photo woven into the top of the trip (no drawn scenery inside trips), smaller header and bubbles, no alarm button, and the Journey split into days you swipe between. |
 | 2026-12-05 | Fourth review: smaller point in focus and card; the path line from the first point to the last; day tabs that follow the swipe; sign-in with a code sent by email (ADR-0007, Keycloak kept behind `AUTH_KEYCLOAK=on`); installable app with an install offer and an offline page. |
+| 2026-12-05 | Parse Dashboard documented: [reference](docs/tools/parse-dashboard.md) and [handbook](docs/tools/parse-dashboard-handbook.md), linked from both READMEs. Not restyled: it is a third-party development tool. Two findings recorded under Phase 2 (log files with inputs in git; no audit of dashboard reads). |

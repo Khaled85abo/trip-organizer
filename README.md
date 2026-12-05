@@ -38,7 +38,7 @@ No `.env` is needed for local development; [.env.example](.env.example) lists ev
 | Web app | http://localhost:3000 |
 | Theme gallery (development only) | http://localhost:3000/en/dev/themes |
 | Parse Server | http://localhost:1337/parse |
-| Parse Dashboard (`admin` / `admin`) | http://localhost:4040 |
+| Parse Dashboard (`admin` / `admin`, development only: [reference](docs/tools/parse-dashboard.md), [handbook](docs/tools/parse-dashboard-handbook.md)) | http://localhost:4040 |
 | Keycloak admin (`admin` / `admin`) | http://localhost:8080 |
 | Mailpit | http://localhost:8025 |
 | Storybook (`npm run storybook`) | http://localhost:6006 |
