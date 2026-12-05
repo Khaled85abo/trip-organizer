@@ -281,6 +281,22 @@ Six user stories: a lost member shares their location with the group guide; the 
 
 **Map review (2026-12-05):** "very pale and disappointing": it used a grey stock style, numbered dots and a list under a framed map. Rebuilt as above. Checks: typecheck, ESLint, Prettier, logical CSS, i18n (1211 keys), the web tests touching the CSP and messages (25), and the map driven in a browser at 390 px (opening on the next step, a bubble tapped, cards swiped, Day 2, "Show where I am", asking for help, the guide's pill and the member on the map) and at 1280 px in dark mode, with no console errors.
 
+### Design sheet review (2026-12-05)
+
+Feedback: the map drew straight lines between stops where the mock-up's lines follow the way people travel; the other screens of `design/Pastel Stockholm Travel App Mockup.png` should be used too, keeping what matters (the dietary screen must show the allergy level).
+
+| Area | What changed |
+|---|---|
+| Routes along real paths | `tripRoutes` (server): walks via OSRM foot (car when there is no footpath or over 15 km), bus and car transfers via OSRM car, boats along the ferry lines read from the map's vector tiles (Dijkstra over the ferry graph, gaps up to 500 m at piers and tile edges joined at a cost), trains and flights as a gentle curve. Simplified, rounded, cached 60 days in `RouteCache` (master only, TTL, unique key); 60 calls a minute. The map draws walks solid and transfers dotted, nothing until the routes are in. Strömkajen → Sandhamn now follows the waterway through the archipelago. New server dependencies: `@mapbox/vector-tile`, `pbf` (already in the lockfile through MapLibre). |
+| Dietary preferences | After the mock-up's rows: diets as radio rows and the 14 allergens as check rows, each with a tinted icon and a round check. A ticked allergen opens "How serious is your … allergy?" (Allergy: "I react, but it is not dangerous" / Severe allergy: "A trace can be dangerous", in the safety colour) and the adrenaline pen, and its level shows on the row as a badge, announced as the checkbox's description (its name stays the allergen). |
+| Settings | Profile card at the top (initials, name, email). One grouped list: Dietary preferences with a summary ("Tree nuts (severe allergy), Peanuts"), Language and look (opens the appearance controls), Email notifications (switch), Travel support (ask a guide); Install; an outlined red Sign out. |
+| Travel options | Radio circles and a "Confirm choice" button, as on the mock-up (no more saving on tap); "Saved" marks the stored way. |
+| Notifications | Each one has a coloured round icon by kind (green done, blue info, orange warning, violet new, red help), a bold title, the message and the time; "Mark all as read". |
+| Trip overview (day by day) | A card with the trip and its dates; each day a list of glossy steps with time, kind and place, a green check when done or a ring with "N to do"; "Have a great trip! Next up: …". |
+| Free time | Suggestions as cards with glossy art, duration, difficulty and place icons. |
+
+**Checks (only what changed; the full suites were not run):** server `test/routing.test.ts` (new, 8: simplify, the water path across gaps and when lines do not connect, OSRM answers, tile ranges, leg modes, curves) and `test/dayOf.test.ts` (4 new: streets for a walk and roads without a footpath, the cache, no routing for trains, flights or next-door places, members only; 24 in the file), plus `test/schema.test.ts`. Typecheck, ESLint and Prettier on the touched files, logical CSS, i18n (1241 keys). End to end: the golden path (its profile and deadline steps updated to the new controls) and foundations (sign-out through the new Settings), both passing. In a browser at 390 px: the routes on the map (Day 1 whole), dietary rows with a severe allergy, Settings, notifications, the trip overview, travel options and free-time suggestions, with no console errors. Found and fixed on the way: a find-and-replace had turned the hidden "Diet" legend into an invisible layer over the page; hidden inputs now cover their rows so taps and tests reach them.
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -318,3 +334,4 @@ Six user stories: a lost member shares their location with the group guide; the 
 | 2026-12-05 | Fourth review: smaller point in focus and card; the path line from the first point to the last; day tabs that follow the swipe; sign-in with a code sent by email (ADR-0007, Keycloak kept behind `AUTH_KEYCLOAK=on`); installable app with an install offer and an offline page. |
 | 2026-12-05 | Parse Dashboard documented: [reference](docs/tools/parse-dashboard.md) and [handbook](docs/tools/parse-dashboard-handbook.md), linked from both READMEs. Not restyled: it is a third-party development tool. Two findings recorded under Phase 2 (log files with inputs in git; no audit of dashboard reads). |
 | 2026-12-05 | Requests from the trip admin: help from a group guide with a shared location, deadline presets and default choices, choice chips on the Journey, ways to travel with ride sharing and own tickets, tickets in each event, a Map tab with place search (Q7 provisional), and the app opening on today's step. |
+| 2026-12-05 | Design sheet review: trip map routes along streets, roads and ferry lines (`tripRoutes`); dietary preferences, Settings, travel options, notifications, trip overview and free-time suggestions after the travel app mock-up, keeping allergy levels. |

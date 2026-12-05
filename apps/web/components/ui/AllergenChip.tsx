@@ -22,10 +22,13 @@ export function AllergenChip({
   code,
   severity,
   className,
+  compact = false,
 }: {
   code: AllergenCode;
   severity: Severity;
   className?: string;
+  /** Beside the allergen's name: only the level, smaller. */
+  compact?: boolean;
 }) {
   const t = useTranslations('allergens');
   const { className: tone, Icon } = styles[severity];
@@ -33,14 +36,21 @@ export function AllergenChip({
     <span
       data-severity={severity}
       className={cx(
-        'inline-flex min-h-8 items-center gap-1.5 rounded-pill px-3 text-sm',
+        'inline-flex items-center gap-1.5 rounded-pill',
+        compact ? 'min-h-6 px-2 text-xs' : 'min-h-8 px-3 text-sm',
         tone,
         className,
       )}
     >
-      <Icon aria-hidden className="size-4 shrink-0" strokeWidth={2.5} />
+      <Icon
+        aria-hidden
+        className={cx('shrink-0', compact ? 'size-3.5' : 'size-4')}
+        strokeWidth={2.5}
+      />
       <span>
-        {t('label', { allergen: t(`codes.${code}`), severity: t(`severity.${severity}`) })}
+        {compact
+          ? t(`severity.${severity}`)
+          : t('label', { allergen: t(`codes.${code}`), severity: t(`severity.${severity}`) })}
       </span>
     </span>
   );

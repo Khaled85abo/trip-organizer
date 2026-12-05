@@ -58,6 +58,17 @@ const envSchema = z.object({
    * instance. Production should run its own (open question Q7).
    */
   GEOCODER_URL: z.url().optional(),
+  /**
+   * Routes for the trip map: an OSRM endpoint, with `{profile}` (foot, car)
+   * and `{coordinates}` in it. Unset: off (the map draws curves), except in
+   * development, which uses the public FOSSGIS servers.
+   */
+  ROUTER_URL: z.string().optional(),
+  /**
+   * The map's vector tiles (a TileJSON URL, OpenMapTiles schema), which the
+   * server reads to follow ferry lines. Unset: off, except in development (OpenFreeMap).
+   */
+  MAP_TILES_URL: z.url().optional(),
   /** Weather forecasts. Unset: weather is off. The provider is open question Q7. */
   WEATHER_URL: z.url().optional(),
   /**
@@ -87,8 +98,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (config.NODE_ENV === 'production' && new URL(config.WEB_URL).hostname === 'localhost') {
     throw new Error('WEB_URL must be set in production.');
   }
-  if (!config.GEOCODER_URL && config.NODE_ENV === 'development') {
-    config.GEOCODER_URL = 'https://photon.komoot.io/api';
+  if (config.NODE_ENV === 'development') {
+    config.GEOCODER_URL ??= 'https://photon.komoot.io/api';
+    config.ROUTER_URL ??=
+      'https://routing.openstreetmap.de/routed-{profile}/route/v1/driving/{coordinates}';
+    config.MAP_TILES_URL ??= 'https://tiles.openfreemap.org/planet';
   }
   return config;
 }

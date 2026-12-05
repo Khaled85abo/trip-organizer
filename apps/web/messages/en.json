@@ -54,7 +54,14 @@
     "thisTrip": "This trip",
     "you": "You",
     "tripSettings": "Trip settings",
-    "openCount": "{count, plural, one {# to-do open} other {# to-dos open}}"
+    "openCount": "{count, plural, one {# to-do open} other {# to-dos open}}",
+    "dietary": "Dietary preferences",
+    "notSet": "Not set yet",
+    "languageLook": "Language and look",
+    "emailNotifications": "Email notifications",
+    "emailNotificationsHint": "Reminders and changes, by email too",
+    "travelSupport": "Travel support",
+    "travelSupportHint": "Ask a guide for help, share where you are"
   },
   "trips": {
     "title": "Your trips",
@@ -230,6 +237,22 @@
       "pod_promoted": "A place opened up: you are in {pod}.",
       "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
       "help_requested": "{name} needs help: {helpKind, select, lost {they are lost} ticket {a ticket} other {something else}}. Tap to see."
+    },
+    "markAllRead": "Mark all as read",
+    "titles": {
+      "invite_needs_approval": "Someone wants to join",
+      "invite_approved": "You are in",
+      "action_reminder": "Reminder",
+      "nudge": "Your answer is needed",
+      "activity_changed": "Plan update",
+      "activity_cancelled": "Cancelled",
+      "choose_again": "Please choose again",
+      "consent_withdrawn": "Consent withdrawn",
+      "menu_published": "Menu published",
+      "partner_status": "Live update",
+      "pod_promoted": "You got a place",
+      "ride_changed": "Travel update",
+      "help_requested": "Someone needs help"
     }
   },
   "wizard": {
@@ -735,6 +758,12 @@
     "errors": {
       "emergency": "Give your emergency contact both a name and a phone number.",
       "phone": "Use digits, spaces and + ( ) - in the phone number."
+    },
+    "dietBody": "Choose the one that fits you best.",
+    "howSerious": "How serious is your {allergen} allergy?",
+    "levelHints": {
+      "allergy": "I react, but it is not dangerous",
+      "severe": "A trace can be dangerous"
     }
   },
   "people": {
@@ -878,7 +907,10 @@
     "dayShort": "Day {n}",
     "choicesWaiting": "Choices waiting for you",
     "choiceBy": "{activity} · by {when}",
-    "moreNeedsYou": "{count, plural, one {# more thing} other {# more things}}"
+    "moreNeedsYou": "{count, plural, one {# more thing} other {# more things}}",
+    "greatTrip": "Have a great trip!",
+    "nextUp": "Next up: {title}",
+    "allDone": "That was the last step. Thank you for coming along!"
   },
   "actions": {
     "closes": "Closes {when}",
@@ -1441,7 +1473,9 @@
     "closedAt": "Choices closed {when}. Ask a guide if something has changed.",
     "defaulted": "Choices closed before you chose, so you travel by: {way}.",
     "defaultBy": "If you don't choose by {when}, you'll travel by: {way}.",
-    "defaultAnyway": "If you don't choose, you'll travel by: {way}."
+    "defaultAnyway": "If you don't choose, you'll travel by: {way}.",
+    "confirm": "Confirm choice",
+    "saved": "Saved"
   },
   "tickets": {
     "title": "Tickets",

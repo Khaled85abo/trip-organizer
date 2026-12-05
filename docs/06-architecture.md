@@ -247,6 +247,7 @@ A separate process (same image as the server, different command) runs jobs on a 
 
 - **MapLibre GL JS** with a style per theme. The tile source is an [open question](10-open-questions.md): self-hosted Protomaps (PMTiles on MinIO) or MapTiler.
 - **Geocoding:** Photon or Nominatim (self-hostable, OpenStreetMap-based).
+- **Routes on the trip map** (built 2026-12-05): `tripRoutes` asks an OSRM server (`ROUTER_URL`; the public FOSSGIS servers in development) for walks (foot profile, falling back to car) and drives, and follows boats along the ferry lines it reads from the map's own vector tiles (`MAP_TILES_URL`, decoded with `@mapbox/vector-tile`), since no free router takes passenger boats. Only places leave the installation, never a member's position. Answers are simplified, rounded and cached for 60 days in `RouteCache` (master only, TTL).
 - **Directions:** deep links to Apple Maps or Google Maps. Walking-time estimates for "leave in N min" come first from straight-line distance, and later from a routing engine.
 - **Weather:** SMHI open data for Sweden and Open-Meteo globally, cached on the server per location and hour.
 

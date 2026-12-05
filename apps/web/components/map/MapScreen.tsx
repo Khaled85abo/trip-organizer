@@ -10,16 +10,21 @@ import {
   Navigation,
   X,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  curveBetween,
   distanceMeters,
   isGuideRole,
+  legModeFor,
   pickText,
   transportConfigSchema,
   utcToZonedDate,
   type GeoPoint,
+  type LegMode,
+  type RoutedLeg,
 } from '@trip-organizer/shared';
 import { Bubble } from '@/components/art/Bubble';
 import { ModuleArt, moduleTone } from '@/components/art/ModuleArt';
@@ -29,7 +34,9 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
+import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
 import {
@@ -60,6 +67,50 @@ export function transferOf(activity: TimelineActivity): GeoPoint[] | null {
   return from && to ? [from, to] : null;
 }
 
+interface Leg {
+  id: string;
+  from: GeoPoint;
+  to: GeoPoint;
+  by: LegMode;
+  kind: MapLine['kind'];
+}
+
+/**
+ * The legs of a day, in order: from where one stop ends to where the next
+ * begins on foot, and within a transfer from where it leaves to where it
+ * arrives, by its mode.
+ */
+export function legsOf(activities: TimelineActivity[]): Leg[] {
+  const legs: Leg[] = [];
+  let previous: { id: string; end: GeoPoint } | null = null;
+  for (const activity of activities) {
+    const at = geoOf(activity);
+    if (!at) continue;
+    const transfer = transferOf(activity);
+    const begin = transfer?.[0] ?? at;
+    if (previous)
+      legs.push({
+        id: `walk-${previous.id}-${activity.id}`,
+        from: previous.end,
+        to: begin,
+        by: 'walk',
+        kind: 'route',
+      });
+    if (transfer) {
+      const mode = transportConfigSchema.safeParse(activity.config);
+      legs.push({
+        id: `transfer-${activity.id}`,
+        from: transfer[0]!,
+        to: transfer[1]!,
+        by: mode.success ? legModeFor(mode.data.mode) : 'walk',
+        kind: 'transfer',
+      });
+    }
+    previous = { id: activity.id, end: transfer?.[1] ?? at };
+  }
+  return legs;
+}
+
 /** About how long a walk takes: 80 m a minute, plus a little for streets that do not go straight. */
 export function walk(from: GeoPoint, to: GeoPoint) {
   const metres = distanceMeters(from, to);
@@ -67,7 +118,7 @@ export function walk(from: GeoPoint, to: GeoPoint) {
 }
 
 /** Room the map keeps clear for the day tabs above and the stop cards below. */
-const PADDING: MapPadding = { top: 76, bottom: 300, left: 28, right: 28 };
+const PADDING: MapPadding = { top: 84, bottom: 300, left: 56, right: 64 };
 
 /**
  * The Map tab, after design/'s Map screen ("Pastel Stockholm Travel App
@@ -223,18 +274,37 @@ export function MapScreen({ tripId }: { tripId: string }) {
     });
   if (me) markers.push({ id: 'me', geo: me.geo, z: 50, node: <MeDot label={t('you')} /> });
 
-  const lines: MapLine[] = useMemo(
-    () => [
-      { id: 'route', kind: 'route', points: located.map((p) => geoOf(p.activity)!) },
-      ...dayPoints.flatMap((p) => {
-        const line = transferOf(p.activity);
-        return line
-          ? [{ id: `transfer-${p.activity.id}`, kind: 'transfer' as const, points: line }]
-          : [];
-      }),
-    ],
-    [located, dayPoints],
-  );
+  // The way between stops, as people travel it: a walk from one stop to the
+  // next, and each transfer by its own mode (the server follows streets,
+  // roads and ferry lines; trains and flights are drawn as curves).
+  const legs = useMemo(() => legsOf(located.map((p) => p.activity)), [located]);
+  const legKey = legs
+    .map(
+      (l) =>
+        `${l.by}:${l.from.lat.toFixed(5)},${l.from.lng.toFixed(5)}>${l.to.lat.toFixed(5)},${l.to.lng.toFixed(5)}`,
+    )
+    .join('|');
+  const { sessionToken } = useParseSession();
+  const routed = useQuery({
+    queryKey: ['trip', tripId, 'routes', legKey],
+    enabled: legs.length > 0,
+    staleTime: Infinity,
+    retry: 1,
+    queryFn: () =>
+      cloud<{ legs: RoutedLeg[] }>(
+        'tripRoutes',
+        { tripId, legs: legs.map(({ from, to, by }) => ({ from, to, by })) },
+        sessionToken,
+      ),
+  });
+  const lines: MapLine[] = useMemo(() => {
+    // Until the routes are in, draw nothing rather than ruler lines that then jump.
+    if (routed.isPending && legs.length) return [];
+    return legs.map((leg, i) => {
+      const points = routed.data?.legs[i]?.points ?? curveBetween(leg.from, leg.to);
+      return { id: leg.id, kind: leg.kind, points: points.map(([lng, lat]) => ({ lat, lng })) };
+    });
+  }, [legs, routed.data, routed.isPending]);
   const halos: MapHalo[] = useMemo(
     () => [
       ...people

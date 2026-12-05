@@ -54,7 +54,14 @@
     "thisTrip": "Den här resan",
     "you": "Du",
     "tripSettings": "Reseinställningar",
-    "openCount": "{count, plural, one {# att göra kvar} other {# att göra kvar}}"
+    "openCount": "{count, plural, one {# att göra kvar} other {# att göra kvar}}",
+    "dietary": "Kost och allergier",
+    "notSet": "Inte ifyllt än",
+    "languageLook": "Språk och utseende",
+    "emailNotifications": "Aviseringar via e-post",
+    "emailNotificationsHint": "Påminnelser och ändringar, även via e-post",
+    "travelSupport": "Resehjälp",
+    "travelSupportHint": "Be en guide om hjälp, dela var du är"
   },
   "trips": {
     "title": "Dina resor",
@@ -230,6 +237,22 @@
       "pod_promoted": "En plats blev ledig: du är med i {pod}.",
       "ride_changed": "{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.",
       "help_requested": "{name} behöver hjälp: {helpKind, select, lost {har gått vilse} ticket {med en biljett} other {med något annat}}. Tryck för att se."
+    },
+    "markAllRead": "Markera alla som lästa",
+    "titles": {
+      "invite_needs_approval": "Någon vill vara med",
+      "invite_approved": "Du är med",
+      "action_reminder": "Påminnelse",
+      "nudge": "Ditt svar behövs",
+      "activity_changed": "Ändring i planen",
+      "activity_cancelled": "Inställt",
+      "choose_again": "Välj igen",
+      "consent_withdrawn": "Samtycke återkallat",
+      "menu_published": "Menyn är publicerad",
+      "partner_status": "Direktuppdatering",
+      "pod_promoted": "Du fick en plats",
+      "ride_changed": "Reseuppdatering",
+      "help_requested": "Någon behöver hjälp"
     }
   },
   "wizard": {
@@ -735,6 +758,12 @@
     "errors": {
       "emergency": "Ge din nödkontakt både namn och telefonnummer.",
       "phone": "Använd siffror, mellanslag och + ( ) - i telefonnumret."
+    },
+    "dietBody": "Välj det som passar dig bäst.",
+    "howSerious": "Hur allvarlig är din allergi mot {allergen}?",
+    "levelHints": {
+      "allergy": "Jag reagerar, men det är inte farligt",
+      "severe": "Redan spår kan vara farliga"
     }
   },
   "people": {
@@ -878,7 +907,10 @@
     "dayShort": "Dag {n}",
     "choicesWaiting": "Val som väntar på dig",
     "choiceBy": "{activity} · senast {when}",
-    "moreNeedsYou": "{count, plural, one {# sak till} other {# saker till}}"
+    "moreNeedsYou": "{count, plural, one {# sak till} other {# saker till}}",
+    "greatTrip": "Ha en härlig resa!",
+    "nextUp": "Härnäst: {title}",
+    "allDone": "Det var sista steget. Tack för att du var med!"
   },
   "actions": {
     "closes": "Stänger {when}",
@@ -1441,7 +1473,9 @@
     "closedAt": "Valen stängde {when}. Fråga en guide om något har ändrats.",
     "defaulted": "Valen stängde innan du valde, så du reser med: {way}.",
     "defaultBy": "Om du inte väljer senast {when} reser du med: {way}.",
-    "defaultAnyway": "Om du inte väljer reser du med: {way}."
+    "defaultAnyway": "Om du inte väljer reser du med: {way}.",
+    "confirm": "Bekräfta valet",
+    "saved": "Sparat"
   },
   "tickets": {
     "title": "Biljetter",

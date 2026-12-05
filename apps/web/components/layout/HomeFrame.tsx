@@ -11,6 +11,7 @@ export async function HomeFrame({ children }: { children: ReactNode }) {
   const shell = (
     <AppShell
       userName={session?.user?.name ?? session?.user?.email ?? ''}
+      userEmail={session?.user?.email ?? null}
       previewTheme={previewTheme}
       nav={{ kind: 'home' }}
       themeId={previewTheme ?? 'home'}

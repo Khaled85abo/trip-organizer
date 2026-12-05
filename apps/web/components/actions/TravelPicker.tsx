@@ -165,11 +165,7 @@ export function TravelPicker({
                 type="radio"
                 name={`travel-${activity.id}`}
                 checked={way === w}
-                onChange={() => {
-                  setWay(w);
-                  // Group transport and own tickets need nothing more: save at once.
-                  if (w !== 'rideshare' && saved?.way !== w) void save({ way: w });
-                }}
+                onChange={() => setWay(w)}
                 className="sr-only"
               />
               <RowArt art={wayArt(w, config)} className="size-11" />
@@ -190,15 +186,32 @@ export function TravelPicker({
                 </span>
               </span>
               {chosen ? (
-                <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-success text-on-success">
-                  <Check aria-hidden className="size-4" strokeWidth={3} />
-                  <span className="sr-only">{t('yourChoice')}</span>
+                <span className="shrink-0 rounded-pill bg-success/15 px-2 py-0.5 text-xs font-bold text-success">
+                  {t('saved')}
                 </span>
               ) : null}
+              {/* The radio circle of the mock-up: filled with a check when picked. */}
+              <span
+                aria-hidden
+                className={cx(
+                  'grid size-6 shrink-0 place-items-center rounded-pill ring-2 ring-inset transition-colors',
+                  way === w ? 'bg-primary text-on-primary ring-primary' : 'ring-border-strong/50',
+                )}
+              >
+                {way === w ? <Check className="size-4" strokeWidth={3} /> : null}
+              </span>
             </label>
           );
         })}
       </fieldset>
+
+      {/* Group transport and an own ticket need nothing more than a confirmation. */}
+      {way && way !== 'rideshare' && saved?.way !== way && !locked ? (
+        <Button size="lg" disabled={busy} onClick={() => void save({ way })}>
+          <Check aria-hidden className="size-4" strokeWidth={3} />
+          {t('confirm')}
+        </Button>
+      ) : null}
 
       {way === 'rideshare' ? (
         <section className="flex flex-col gap-3 rounded-card bg-surface-raised p-3 ring-1 ring-inset ring-border/60">

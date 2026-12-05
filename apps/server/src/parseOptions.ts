@@ -174,6 +174,7 @@ export async function buildParseOptions({
       ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.'),
       ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.'),
       ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.'),
+      ...perFunction(['tripRoutes'], 60, 'Too many requests. Try again in a minute.'),
       ...perFunction(
         ['nudge', 'createPartnerLink', 'regeneratePartnerLink'],
         30,

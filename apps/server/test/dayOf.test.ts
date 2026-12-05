@@ -34,12 +34,30 @@ let cleoRow: string;
 
 const hours = (n: number) => new Date(Date.now() + n * 3600_000);
 const geocoderCalls: URL[] = [];
+const routerCalls: URL[] = [];
+
+/** A pretend OSRM: no footpath to the island (59.29, 18.92), roads everywhere. */
+function router(url: URL) {
+  routerCalls.push(url);
+  const [, profile, coords] = url.pathname.split('/');
+  const [a, b] = coords!.split(';').map((c) => c.split(',').map(Number) as [number, number]);
+  if (profile === 'foot' && b![1] < 59.3) return Response.json({ code: 'NoRoute' });
+  const bend: [number, number] = [(a![0] + b![0]) / 2, Math.max(a![1], b![1]) + 0.01];
+  return Response.json({
+    code: 'Ok',
+    routes: [{ distance: 1200, geometry: { coordinates: [a, bend, b] } }],
+  });
+}
 
 beforeAll(async () => {
   t = await startTestServer({
-    env: { GEOCODER_URL: 'https://geocoder.test/api' },
+    env: {
+      GEOCODER_URL: 'https://geocoder.test/api',
+      ROUTER_URL: 'https://router.test/{profile}/{coordinates}',
+    },
     fetch: async (input) => {
       const url = new URL(String(input));
+      if (url.hostname === 'router.test') return router(url);
       geocoderCalls.push(url);
       return Response.json({
         type: 'FeatureCollection',
@@ -498,5 +516,84 @@ describe('default choices', () => {
       owner.session,
     );
     expect(res.status).toBe(400);
+  });
+});
+
+describe('trip routes', () => {
+  const office = { lat: 59.33, lng: 18.06 };
+  const museum = { lat: 59.33, lng: 18.09 };
+  const island = { lat: 59.29, lng: 18.92 };
+
+  it('follow the streets for a walk, and the roads when there is no footpath', async () => {
+    const res = await t.ok(
+      'tripRoutes',
+      {
+        tripId,
+        legs: [
+          { from: office, to: museum, by: 'walk' },
+          // Across the water, 4 km: no footpath, so by road.
+          { from: office, to: { lat: 59.295, lng: 18.08 }, by: 'walk' },
+          // Too far to walk: by road straight away.
+          { from: museum, to: island, by: 'walk' },
+        ],
+      },
+      anna.session,
+    );
+    expect(res.legs[0]).toEqual({
+      by: 'walk',
+      points: [
+        [18.06, 59.33],
+        [18.075, 59.34],
+        [18.09, 59.33],
+      ],
+    });
+    expect(res.legs[1].points).toHaveLength(3);
+    expect(res.legs[2].points).toHaveLength(3);
+    const profiles = routerCalls.map((u) => u.pathname.split('/')[1]).sort();
+    expect(profiles).toEqual(['car', 'car', 'foot', 'foot']);
+  });
+
+  it('come from the cache the second time', async () => {
+    const before = routerCalls.length;
+    await t.ok(
+      'tripRoutes',
+      { tripId, legs: [{ from: office, to: museum, by: 'walk' }] },
+      ben.session,
+    );
+    expect(routerCalls.length).toBe(before);
+    const cached = await t.api('GET', '/classes/RouteCache', { master: true });
+    expect(cached.body.results.length).toBeGreaterThanOrEqual(2);
+    // Members cannot read the cache.
+    expectForbidden(await t.api('GET', '/classes/RouteCache', { session: anna.session }));
+  });
+
+  it('leave trains, flights and next-door places for the map to draw as a curve', async () => {
+    const before = routerCalls.length;
+    const res = await t.ok(
+      'tripRoutes',
+      {
+        tripId,
+        legs: [
+          { from: office, to: island, by: 'rail' },
+          { from: office, to: island, by: 'air' },
+          { from: office, to: { lat: 59.3301, lng: 18.0601 }, by: 'walk' },
+        ],
+      },
+      anna.session,
+    );
+    expect(res.legs.map((l: { points: unknown }) => l.points)).toEqual([null, null, null]);
+    expect(routerCalls.length).toBe(before);
+  });
+
+  it("are for the trip's members only", async () => {
+    expect(
+      (
+        await t.call(
+          'tripRoutes',
+          { tripId, legs: [{ from: office, to: museum, by: 'walk' }] },
+          outsider.session,
+        )
+      ).code,
+    ).toBe(101);
   });
 });

@@ -41,6 +41,7 @@ export default async function TripLayout({
     <ThemeScope themeId={themeId} mode={mode} accent={trip?.theme.accent} className="min-h-dvh">
       <AppShell
         userName={session?.user?.name ?? session?.user?.email ?? ''}
+        userEmail={session?.user?.email ?? null}
         previewTheme={previewTheme}
         themeId={themeId}
         nav={

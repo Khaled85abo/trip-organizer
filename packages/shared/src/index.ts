@@ -19,6 +19,7 @@ export * from './schemas/signIn';
 export * from './schemas/pod';
 export * from './schemas/media';
 export * from './schemas/help';
+export * from './schemas/routes';
 export * from './modules/configs';
 export * from './modules/registry';
 export * from './roles';

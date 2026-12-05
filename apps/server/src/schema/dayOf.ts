@@ -1,3 +1,4 @@
+import { clp } from './clp';
 import { pointer, readOnly } from './fields';
 import type { SchemaModule } from './modules';
 
@@ -36,8 +37,24 @@ export const dayOfSchema: SchemaModule = {
       indexes: { trip_status: { _p_trip: 1, status: 1 } },
       classLevelPermissions: readOnly,
     },
+    {
+      // Master only: the ways the trip map draws between places, from the router
+      // and the map's tiles. Holds places, never people; dropped after 60 days.
+      className: 'RouteCache',
+      fields: {
+        key: { type: 'String', required: true },
+        by: { type: 'String', required: true },
+        points: { type: 'Array' },
+        purgeAt: { type: 'Date', required: true },
+      },
+      classLevelPermissions: clp({}),
+    },
   ],
   readable: ['HelpRequest'],
   live: ['HelpRequest'],
-  ttl: [{ collection: 'HelpRequest', field: 'purgeAt', name: 'ttl_purgeAt' }],
+  unique: [{ collection: 'RouteCache', keys: { key: 1 }, name: 'unique_key' }],
+  ttl: [
+    { collection: 'HelpRequest', field: 'purgeAt', name: 'ttl_purgeAt' },
+    { collection: 'RouteCache', field: 'purgeAt', name: 'ttl_purgeAt' },
+  ],
 };

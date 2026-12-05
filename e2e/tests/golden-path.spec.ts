@@ -68,8 +68,11 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   await editor.getByRole('button', { name: 'Add a dish', exact: true }).click();
   await editor.getByLabel('Dish', { exact: true }).nth(1).fill('Walnut salad');
   await editor.getByRole('button', { name: 'Tree nuts', exact: true }).nth(1).click();
-  await editor.getByLabel('Answer by (date)').fill(isoDay(20));
-  await editor.getByLabel('Answer by (time)').fill('18:00');
+  // When choices close: a time of our own instead of a preset.
+  await editor.getByText('Pick a time', { exact: true }).click();
+  await editor.getByLabel('Closes on').fill(isoDay(20));
+  await editor.getByLabel('At', { exact: true }).fill('18:00');
+  await expect(editor.getByText(/Members can choose and change until/)).toBeVisible();
   await editor.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(editor).toBeHidden();
   await expect(page.getByText('Lunch at the harbour')).toBeVisible();
@@ -97,11 +100,16 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   await signInFromInvitation(memberPage, await invitationLink(memberPage, member.email, title));
   await memberPage.waitForURL(/\/trips\/[A-Za-z0-9]+\/welcome/);
   await memberPage.getByRole('link', { name: /Fill in your profile|Review your profile/ }).click();
+  // Tick the allergen, then say how serious it is (design/'s Dietary Preferences rows).
+  await memberPage.getByRole('checkbox', { name: 'Tree nuts', exact: true }).check();
   await memberPage
-    .getByRole('radiogroup', { name: 'Tree nuts' })
-    .getByRole('radio', { name: 'Severe allergy' })
-    .click();
-  await memberPage.getByRole('checkbox', { name: 'I carry an adrenaline pen' }).check();
+    .getByRole('group', { name: 'How serious is your Tree nuts allergy?' })
+    .getByRole('radio', { name: /^Severe allergy/ })
+    .check();
+  // The member may have a profile from an earlier run: switch the pen on, never off.
+  const pen = memberPage.getByRole('switch', { name: 'I carry an adrenaline pen' });
+  if ((await pen.getAttribute('aria-checked')) !== 'true') await pen.click();
+  await expect(pen).toHaveAttribute('aria-checked', 'true');
   await memberPage.getByRole('button', { name: 'Save and continue', exact: true }).click();
   await memberPage.waitForURL(/\/welcome$/);
   await memberPage.getByRole('button', { name: 'Continue to the trip', exact: true }).click();

@@ -5,27 +5,23 @@ import {
   ChevronRight,
   House,
   ListChecks,
-  LogOut,
   Luggage,
   Map as MapIcon,
   Settings,
   SquarePen,
-  UserRound,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
 import type { ArtKind } from '@/components/art/ModuleArt';
-import { InstallRow } from '@/components/pwa/InstallApp';
-import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { RowArt } from '@/components/ui/RowCard';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
-import { AppearanceControls } from './AppearanceControls';
+import { ProfileCard, SettingsYou } from './SettingsYou';
 
 export type NavContext = { kind: 'home' } | { kind: 'trip'; tripId: string; organizer: boolean };
 
@@ -37,11 +33,13 @@ export type NavContext = { kind: 'home' } | { kind: 'trip'; tripId: string; orga
  */
 export function BottomNav({
   nav,
+  user,
   signOut,
   previewTheme,
   showThemePreview,
 }: {
   nav: NavContext;
+  user: { name: string; email: string | null };
   /** The sign-out server action, bound to the locale. */
   signOut: () => Promise<void>;
   previewTheme: ThemeId | null;
@@ -186,6 +184,7 @@ export function BottomNav({
         closeLabel={t('nav.close')}
       >
         <div className="flex flex-col gap-6">
+          <ProfileCard user={user} onNavigate={() => setOpen(false)} />
           {nav.kind === 'trip' && nav.organizer ? (
             <SheetSection title={t('nav.organize')}>
               <SheetLink href={`${base}/people`} art="people" onNavigate={() => setOpen(false)}>
@@ -211,7 +210,6 @@ export function BottomNav({
                     ['photos', 'camera', t('tripNav.photos')],
                     ['documents', 'folder', t('tripNav.documents')],
                     ['directory', 'people', t('tripNav.directory')],
-                    ['map?ask=1', 'pin', t('help.askShort')],
                     ['emergency', 'shield', t('trip.emergency')],
                   ] as const
                 ).map(([path, art, label]) => (
@@ -228,23 +226,13 @@ export function BottomNav({
               </div>
             </SheetSection>
           ) : null}
-          <SheetSection title={t('nav.you')}>
-            <SheetLink href="/profile" Icon={UserRound} onNavigate={() => setOpen(false)}>
-              {t('nav.profile')}
-            </SheetLink>
-            <InstallRow />
-          </SheetSection>
-          <SheetSection title={t('appearance.title')}>
-            <div className="card p-4">
-              <AppearanceControls previewTheme={previewTheme} showThemePreview={showThemePreview} />
-            </div>
-          </SheetSection>
-          <form action={signOut}>
-            <Button type="submit" variant="secondary" className="w-full">
-              <LogOut aria-hidden className="size-4 rtl:-scale-x-100" />
-              {t('nav.signOut')}
-            </Button>
-          </form>
+          <SettingsYou
+            tripBase={base}
+            previewTheme={previewTheme}
+            showThemePreview={showThemePreview}
+            signOut={signOut}
+            onNavigate={() => setOpen(false)}
+          />
         </div>
       </Dialog>
     </>

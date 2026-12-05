@@ -1,7 +1,15 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { Bell } from 'lucide-react';
+import {
+  Bell,
+  CircleCheck,
+  Info,
+  LifeBuoy,
+  Star,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
@@ -29,6 +37,31 @@ const kinds = [
   'help_requested',
 ] as const;
 type Kind = (typeof kinds)[number];
+
+/** design/'s notification rows: a round icon whose colour says what kind of news it is. */
+const looks: Record<'done' | 'info' | 'warn' | 'new' | 'help', { Icon: LucideIcon; tone: string }> =
+  {
+    done: { Icon: CircleCheck, tone: 'bg-[#22C55E]' },
+    info: { Icon: Info, tone: 'bg-[#3B82F6]' },
+    warn: { Icon: TriangleAlert, tone: 'bg-[#F97316]' },
+    new: { Icon: Star, tone: 'bg-[#8B5CF6]' },
+    help: { Icon: LifeBuoy, tone: 'bg-[#E11D48]' },
+  };
+const lookOf: Record<Kind, keyof typeof looks> = {
+  invite_needs_approval: 'new',
+  invite_approved: 'done',
+  action_reminder: 'info',
+  nudge: 'info',
+  activity_changed: 'info',
+  activity_cancelled: 'warn',
+  choose_again: 'warn',
+  consent_withdrawn: 'warn',
+  menu_published: 'done',
+  partner_status: 'info',
+  pod_promoted: 'done',
+  ride_changed: 'warn',
+  help_requested: 'help',
+};
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
 function hrefFor(n: NotificationItem): string | null {
@@ -112,26 +145,46 @@ export function NotificationBell() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-[min(24rem,calc(100vw-2rem))] rounded-card bg-surface-raised p-2 text-text shadow-raised"
+          className="z-50 w-[min(26rem,calc(100vw-2rem))] rounded-[1.75rem] bg-surface-raised p-2 text-text shadow-raised"
         >
-          <h2 className="px-3 pb-2 pt-1 font-display text-lg">{t('title')}</h2>
+          <h2 className="px-3 pb-2 pt-2 text-xl font-extrabold">{t('title')}</h2>
           {data.length === 0 ? (
             <p className="px-3 pb-3 text-sm text-text-muted">{t('empty')}</p>
           ) : (
             <ul className="flex max-h-[60dvh] flex-col overflow-y-auto">
               {data.map((n) => {
                 const href = hrefFor(n);
+                const kind = (kinds as readonly string[]).includes(n.kind)
+                  ? (n.kind as Kind)
+                  : null;
+                const { Icon, tone } = looks[kind ? lookOf[kind] : 'info'];
                 const body = (
                   <>
-                    <span className="text-sm">{message(n)}</span>
-                    <span className="text-xs text-text-muted">
-                      {format.relativeTime(new Date(n.createdAt), now)}
+                    <span
+                      aria-hidden
+                      className={cx(
+                        'grid size-10 shrink-0 place-items-center rounded-pill text-[#FFFFFF] shadow-[inset_0_1px_0_#ffffff59,0_6px_14px_-6px_#0000004d]',
+                        tone,
+                      )}
+                    >
+                      <Icon className="size-5" strokeWidth={2.4} />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="font-bold text-text">
+                          {kind ? t(`titles.${kind}`) : t('title')}
+                        </span>
+                        <span className="shrink-0 text-xs text-text-muted">
+                          {format.relativeTime(new Date(n.createdAt), now)}
+                        </span>
+                      </span>
+                      <span className="text-sm text-text-muted">{message(n)}</span>
                     </span>
                   </>
                 );
                 const cls = cx(
-                  'flex flex-col gap-0.5 rounded-control px-3 py-2',
-                  !n.readAt && 'bg-primary-soft/60',
+                  'flex items-start gap-3 rounded-[1.25rem] px-3 py-2.5',
+                  !n.readAt && 'bg-primary-soft/50',
                 );
                 return (
                   <li key={n.id}>
@@ -149,6 +202,15 @@ export function NotificationBell() {
               })}
             </ul>
           )}
+          {unread ? (
+            <button
+              type="button"
+              onClick={() => markRead.mutate({})}
+              className="mx-auto mb-1 mt-2 flex min-h-10 w-2/3 items-center justify-center rounded-pill text-sm font-bold text-primary ring-1 ring-inset ring-primary/50 hover:bg-primary-soft/40"
+            >
+              {t('markAllRead')}
+            </button>
+          ) : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

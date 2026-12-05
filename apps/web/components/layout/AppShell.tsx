@@ -17,6 +17,7 @@ import { BottomNav, type NavContext } from './BottomNav';
  */
 export async function AppShell({
   userName,
+  userEmail = null,
   previewTheme,
   nav,
   themeId,
@@ -26,6 +27,7 @@ export async function AppShell({
   children,
 }: {
   userName: string;
+  userEmail?: string | null;
   previewTheme: ThemeId | null;
   nav: NavContext;
   /** Whose scenery to draw across the top. */
@@ -98,6 +100,7 @@ export async function AppShell({
       </main>
       <BottomNav
         nav={nav}
+        user={{ name: userName, email: userEmail }}
         signOut={signOutEverywhere.bind(null, locale)}
         previewTheme={previewTheme}
         showThemePreview={isDev}

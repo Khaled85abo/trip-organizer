@@ -1,6 +1,15 @@
 'use client';
 
-import { Clock, ExternalLink, MapPin, Megaphone, Navigation, Phone, Ticket } from 'lucide-react';
+import {
+  Clock,
+  ExternalLink,
+  Footprints,
+  MapPin,
+  Megaphone,
+  Navigation,
+  Phone,
+  Ticket,
+} from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import {
   briefingConfigSchema,
@@ -13,6 +22,8 @@ import {
   transportConfigSchema,
   type ActivityLocation,
 } from '@trip-organizer/shared';
+import { Bubble } from '@/components/art/Bubble';
+import { ModuleArt, type BubbleTone } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import type { LiveStatus, Timeline, TimelineActivity } from '@/lib/parse/timeline';
 import { endOf, type Point } from '@/lib/trip/points';
@@ -228,6 +239,8 @@ export function YourPart({ point, timeline }: { point: Point; timeline: Timeline
   );
 }
 
+const suggestionTones: BubbleTone[] = ['violet', 'sky', 'mint', 'sunset', 'rose'];
+
 /** The module's own content: briefing text, checklists, the ticket pass, suggestions, menu overview. */
 export function ModuleContent({ activity }: { activity: TimelineActivity }) {
   const t = useTranslations('journey');
@@ -340,30 +353,60 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
         <div className="flex flex-col gap-2">
           <h4 className="text-sm font-semibold">{t('suggestions')}</h4>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {c.suggestions.map((s) => (
-              <li key={s.id} className="rounded-control bg-surface-sunken p-3 text-sm">
-                <p className="font-medium">{pickText(s.title, locale)}</p>
-                {s.description ? (
-                  <p className="text-text-muted">{pickText(s.description, locale)}</p>
-                ) : null}
-                <p className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
-                  {s.durationMinutes ? (
-                    <span>{t('minutes', { count: s.durationMinutes })}</span>
+            {c.suggestions.map((s, i) => (
+              <li
+                key={s.id}
+                className="flex items-center gap-3 rounded-[1.25rem] bg-surface-raised p-2.5 shadow-card ring-1 ring-inset ring-border/60"
+              >
+                <Bubble
+                  tone={suggestionTones[i % suggestionTones.length]!}
+                  className="size-14 shrink-0"
+                >
+                  <ModuleArt kind={s.place ? 'pin' : 'binoculars'} />
+                </Bubble>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+                  <p className="font-bold text-text">{pickText(s.title, locale)}</p>
+                  {s.description ? (
+                    <p className="line-clamp-2 text-text-muted">
+                      {pickText(s.description, locale)}
+                    </p>
                   ) : null}
-                  {s.difficulty ? <span>{td(s.difficulty)}</span> : null}
-                  {s.place?.name ? <span>{s.place.name}</span> : null}
-                </p>
-                {s.url ? (
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-primary underline"
-                  >
-                    {t('moreInfo')}
-                    <ExternalLink aria-hidden className="size-3" />
-                  </a>
-                ) : null}
+                  <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-text-muted">
+                    {s.durationMinutes ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock aria-hidden className="size-3.5 text-[#14B8A6]" strokeWidth={2.4} />
+                        {t('minutes', { count: s.durationMinutes })}
+                      </span>
+                    ) : null}
+                    {s.difficulty ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Footprints
+                          aria-hidden
+                          className="size-3.5 text-[#22C55E]"
+                          strokeWidth={2.4}
+                        />
+                        {td(s.difficulty)}
+                      </span>
+                    ) : null}
+                    {s.place?.name ? (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin aria-hidden className="size-3.5 text-[#8B5CF6]" strokeWidth={2.4} />
+                        {s.place.name}
+                      </span>
+                    ) : null}
+                  </p>
+                  {s.url ? (
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-0.5 inline-flex w-fit items-center gap-1 text-xs font-bold text-primary"
+                    >
+                      {t('moreInfo')}
+                      <ExternalLink aria-hidden className="size-3" />
+                    </a>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>
