@@ -10,6 +10,7 @@ import { ThemeScope } from '@/lib/theme/ThemeScope';
 
 interface Preview {
   status: 'sent' | 'accepted' | 'needs_approval' | 'revoked' | 'expired' | 'invalid';
+  email?: string;
   emailHint?: string;
   organizerName?: string | null;
   trip?: {
@@ -32,13 +33,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  */
 export default async function InvitePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; token: string }>;
-  searchParams: Promise<{ join?: string }>;
 }) {
   const { locale, token } = await params;
-  const { join } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations('invite');
   const format = await getFormatter();
@@ -104,7 +102,8 @@ export default async function InvitePage({
                 <JoinButton
                   token={token}
                   locale={locale}
-                  autoAccept={join === '1' && Boolean(session?.parseSessionToken)}
+                  email={preview.email ?? ''}
+                  signedIn={Boolean(session?.parseSessionToken)}
                 />
                 <p className="text-sm text-text-muted">{t('privacy')}</p>
               </>

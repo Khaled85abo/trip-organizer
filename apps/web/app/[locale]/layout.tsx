@@ -7,6 +7,7 @@ import { localeDirection } from '@trip-organizer/shared';
 import { routing } from '@/i18n/routing';
 import { AppearanceProvider } from '@/lib/appearance/AppearanceProvider';
 import { readAppearance } from '@/lib/appearance/server';
+import { PwaSetup } from '@/components/pwa/PwaSetup';
 import { MotionProvider } from '@/lib/motion/MotionProvider';
 import { fontVariables } from '@/lib/theme/fonts';
 import { ThemeProvider } from '@/lib/theme/ThemeContext';
@@ -22,6 +23,15 @@ export async function generateMetadata({
   return {
     title: { default: t('name'), template: `%s · ${t('name')}` },
     description: t('tagline'),
+    // Installable from the home screen (app/manifest.ts; iOS reads the Apple tags).
+    icons: {
+      icon: [
+        { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      ],
+      apple: '/icons/apple-touch-icon.png',
+    },
+    appleWebApp: { title: t('name'), statusBarStyle: 'default' },
   };
 }
 
@@ -29,6 +39,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#D7E0FA' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B112C' },
+  ],
 };
 
 export default async function LocaleLayout({
@@ -57,6 +71,7 @@ export default async function LocaleLayout({
           <AppearanceProvider initialMode={mode} initialMotion={motion}>
             <ThemeProvider themeId="home">
               <MotionProvider>{children}</MotionProvider>
+              <PwaSetup />
             </ThemeProvider>
           </AppearanceProvider>
         </NextIntlClientProvider>

@@ -15,8 +15,25 @@
   },
   "signIn": {
     "title": "Välkommen",
-    "body": "Logga in med ditt konto. Ny här? Du kan skapa ett konto på nästa sida.",
+    "body": "Logga in med din e-post. Vi skickar en kod: inget lösenord att komma ihåg.",
+    "email": "Din e-postadress",
+    "sendCode": "Skicka en kod",
+    "sending": "Skickar…",
+    "codeTitle": "Kolla din e-post",
+    "codeBody": "Vi har skickat en sexsiffrig kod till {email}. Den gäller i {minutes} minuter.",
+    "code": "Koden från mejlet",
+    "verify": "Logga in",
+    "verifying": "Loggar in…",
+    "resend": "Skicka en ny kod",
+    "resendIn": "Skicka en ny kod om {seconds} s",
+    "resent": "En ny kod är på väg.",
+    "otherEmail": "Använd en annan adress",
+    "nameTitle": "Trevligt att träffas",
+    "nameBody": "Vad ska vi kalla dig? Arrangörerna och de andra på resan ser namnet.",
+    "name": "Ditt namn",
     "continue": "Fortsätt",
+    "saving": "Sparar…",
+    "keycloak": "Logga in med ett organisationskonto",
     "error": "Inloggningen fungerade inte. Försök igen.",
     "expired": "Din session har gått ut. Logga in igen."
   },
@@ -161,7 +178,10 @@
     "PIN_INVALID": "PIN-koden stämmer inte. Försök igen.",
     "LINK_LOCKED": "Länken är spärrad efter för många felaktiga PIN-koder. Kontakta arrangören.",
     "LINK_INVALID": "Länken fungerar inte längre. Be arrangören om en ny.",
-    "NUDGED_RECENTLY": "Du skickade en påminnelse om detta för mindre än en timme sedan."
+    "NUDGED_RECENTLY": "Du skickade en påminnelse om detta för mindre än en timme sedan.",
+    "CODE_INVALID": "Koden stämmer inte. Kolla mejlet och försök igen.",
+    "CODE_EXPIRED": "Koden gäller inte längre. Skicka en ny till dig själv.",
+    "TOO_MANY_CODES": "Vi har redan skickat flera koder. Använd den senaste, eller försök igen om en timme."
   },
   "tripNav": {
     "label": "Resa",
@@ -782,8 +802,6 @@
     "whatsNewShort": "{count} nytt",
     "nowShort": "Nu",
     "close": "Stäng",
-    "pickDay": "Dag: {day}. Hoppa till en annan dag",
-    "pointCount": "{count, plural, one {# punkt} other {# punkter}}",
     "facts": {
       "menu": "Meny",
       "notChosen": "Inte valt än",
@@ -813,8 +831,8 @@
     "yourChoicesHint": "Berätta för arrangörerna, eller ändra dig tills det stänger.",
     "details": "Detaljer",
     "back": "Tillbaka",
-    "previousDay": "Föregående dag",
-    "nextDay": "Nästa dag"
+    "days": "Resans dagar",
+    "dayShort": "Dag {n}"
   },
   "actions": {
     "closes": "Stänger {when}",
@@ -1226,6 +1244,12 @@
   "weather": {},
   "places": {},
   "calendar": {},
-  "pwa": {},
+  "pwa": {
+    "title": "Ha resan ett tryck bort",
+    "body": "Lägg {app} på hemskärmen. Den öppnas i helskärm, som en app.",
+    "install": "Lägg till på hemskärmen",
+    "iosSteps": "Tryck på <share>Dela</share> i Safari och sedan <add>Lägg till på hemskärmen</add>.",
+    "dismiss": "Inte nu"
+  },
   "notificationSettings": {}
 }

@@ -1,6 +1,5 @@
 'use client';
 
-import * as Popover from '@radix-ui/react-popover';
 import {
   animate,
   motion,
@@ -9,18 +8,7 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from 'motion/react';
-import {
-  Ban,
-  BellDot,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  LocateFixed,
-  Sparkles,
-} from 'lucide-react';
+import { Ban, BellDot, Check, ChevronRight, Clock, LocateFixed, Sparkles } from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import {
   useCallback,
@@ -51,14 +39,16 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
-import { usePortalContainer } from '@/lib/theme/usePortalContainer';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 
 const IDLE_MS = 5_000;
 /** After the last scroll event, the path settles on the nearest point. */
 const SETTLE_MS = 140;
-/** A point far from the middle is drawn at this share of its focused size. */
-const SMALL = 0.62;
+/**
+ * A point far from the middle is drawn at this share of its focused size:
+ * about 69 px on phones (78 px wide), growing to 92 px (104 px) in focus.
+ */
+const SMALL = 0.75;
 
 /** Where a point sits on the path, measured by the view; read by its motion. */
 interface Row {
@@ -209,6 +199,8 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const keyboardTo = useRef<string | null>(null);
   /** Where the pager is gliding to (scrollLeft), while it glides. */
   const pagerTarget = useRef<number | null>(null);
+  /** The pager's position in days, as it scrolls: the day tabs follow it. */
+  const pagerPosition = useMotionValue(index);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
   // The days fill the screen down to its bottom edge, under the tab bar.
@@ -270,6 +262,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const onPagerScroll = () => {
     const el = pager.current;
     if (!el?.clientWidth) return;
+    pagerPosition.set(Math.abs(el.scrollLeft) / el.clientWidth);
     if (pagerTarget.current !== null) {
       if (Math.abs(el.scrollLeft - pagerTarget.current) > 1) return;
       pagerTarget.current = null;
@@ -336,13 +329,13 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
     return () => void markSeen(memberId);
   }, [markSeen, timeline.me.memberId]);
 
-  const dayLabel = (day: string, style: 'short' | 'long') =>
-    format.dateTime(new Date(`${day}T12:00:00Z`), {
-      weekday: style === 'long' ? 'long' : 'short',
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    });
+  const dayLabel = (day: string, style: 'weekday' | 'long') =>
+    format.dateTime(
+      new Date(`${day}T12:00:00Z`),
+      style === 'long'
+        ? { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }
+        : { weekday: 'short', day: 'numeric', timeZone: 'UTC' },
+    );
 
   const openCount = points.reduce((n, p) => n + p.open.length, 0) + tripLevelOpen(timeline).length;
   const firstOpen = points.find((p) => p.open.length);
@@ -352,89 +345,96 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
 
   return (
     <div className="-mb-36 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {openCount ? (
-          <Button
-            onClick={() => {
-              if (firstOpen) goToPoint(firstOpen.activity.id);
-              else router.push(`/trips/${timeline.trip.id}/todo`);
-            }}
-          >
-            <BellDot aria-hidden className="size-4" />
-            {t('needsYou', { count: openCount })}
-          </Button>
-        ) : null}
-        {changes.length ? (
-          <Button
-            variant="secondary"
-            onClick={() => setWhatsNewOpen(true)}
-            aria-label={t('whatsNew', { count: changes.length })}
-          >
-            <Sparkles aria-hidden className="size-4" />
-            {t('whatsNewShort', { count: changes.length })}
-          </Button>
-        ) : null}
-        <div className="ms-auto flex items-center gap-2">
-          {awayFromNow ? (
-            <IconButton
-              floating
-              label={t('jumpToNow')}
-              icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
-              className="size-10"
-              onClick={() => goToPoint(autoTarget)}
-            />
+      {openCount || changes.length ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {openCount ? (
+            <Button
+              onClick={() => {
+                if (firstOpen) goToPoint(firstOpen.activity.id);
+                else router.push(`/trips/${timeline.trip.id}/todo`);
+              }}
+            >
+              <BellDot aria-hidden className="size-4" />
+              {t('needsYou', { count: openCount })}
+            </Button>
           ) : null}
-          <DaySwitcher
+          {changes.length ? (
+            <Button
+              variant="secondary"
+              onClick={() => setWhatsNewOpen(true)}
+              aria-label={t('whatsNew', { count: changes.length })}
+            >
+              <Sparkles aria-hidden className="size-4" />
+              {t('whatsNewShort', { count: changes.length })}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* "Jump to now" floats over the tabs' end (or the path's top), so it never moves them. */}
+      <div className="relative flex flex-col gap-3">
+        {days.length > 1 ? (
+          <DayTabs
             days={days}
             index={index}
-            label={(d) => dayLabel(d, 'short')}
+            position={pagerPosition}
+            weekday={(d) => dayLabel(d, 'weekday')}
             longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
             onPick={(i) => goToDay(i)}
           />
-        </div>
-      </div>
+        ) : null}
+        {awayFromNow ? (
+          <IconButton
+            floating
+            label={t('jumpToNow')}
+            icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
+            className="absolute end-0 top-3.5 z-30 size-10 motion-safe:animate-[fade-in_200ms_ease-out]"
+            onClick={() => goToPoint(autoTarget)}
+          />
+        ) : null}
 
-      <div
-        ref={frame}
-        className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
-      >
         <div
-          ref={pager}
-          onScroll={onPagerScroll}
-          onScrollEnd={() => {
-            pagerTarget.current = null;
-            onPagerScroll();
-          }}
-          onTouchStart={takeOverPager}
-          onWheel={takeOverPager}
-          className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
+          ref={frame}
+          className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
         >
-          {days.map((d, i) => (
-            <section
-              key={d.day}
-              aria-label={t('dayMarker', { day: dayLabel(d.day, 'long'), n: d.n })}
-              inert={i !== index}
-              className="relative h-full w-full shrink-0 snap-start snap-always [container-type:size]"
-            >
-              <DayPath
-                ref={(handle) => {
-                  if (!handle) return;
-                  paths.current.set(d.day, handle);
-                  return () => {
-                    if (paths.current.get(d.day) === handle) paths.current.delete(d.day);
-                  };
-                }}
-                day={d}
-                timeline={timeline}
-                focusedId={focusOn(d)}
-                onFocusChange={(id) =>
-                  setChosen((c) => (c[d.day] === id ? c : { ...c, [d.day]: id }))
-                }
-                onInteract={interact}
-                onStepDay={(step) => goToDay(i + step, true)}
-              />
-            </section>
-          ))}
+          <div
+            ref={pager}
+            onScroll={onPagerScroll}
+            onScrollEnd={() => {
+              pagerTarget.current = null;
+              onPagerScroll();
+            }}
+            onTouchStart={takeOverPager}
+            onWheel={takeOverPager}
+            className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
+          >
+            {days.map((d, i) => (
+              <section
+                key={d.day}
+                aria-label={t('dayMarker', { day: dayLabel(d.day, 'long'), n: d.n })}
+                inert={i !== index}
+                className="relative h-full w-full shrink-0 snap-start snap-always [container-type:size]"
+              >
+                <DayPath
+                  ref={(handle) => {
+                    if (!handle) return;
+                    paths.current.set(d.day, handle);
+                    return () => {
+                      if (paths.current.get(d.day) === handle) paths.current.delete(d.day);
+                    };
+                  }}
+                  day={d}
+                  timeline={timeline}
+                  focusedId={focusOn(d)}
+                  onFocusChange={(id) =>
+                    setChosen((c) => (c[d.day] === id ? c : { ...c, [d.day]: id }))
+                  }
+                  onInteract={interact}
+                  onStepDay={(step) => goToDay(i + step, true)}
+                />
+              </section>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -525,6 +525,9 @@ function DayPath({
   const touching = useRef(false);
   const scrollTop = useMotionValue(0);
   const viewHeight = useMotionValue(0);
+  // The line runs from the first point's bubble to the last one's, and no further.
+  const lineTop = useMotionValue(0);
+  const lineHeight = useMotionValue(0);
 
   /** Reads where every point sits; the points' motion follows the scroll from there. */
   const measure = useCallback(() => {
@@ -533,7 +536,13 @@ function DayPath({
     viewHeight.set(box.clientHeight);
     scrollTop.set(box.scrollTop);
     const origin = box.getBoundingClientRect().top - box.scrollTop;
+    let lineStart = Infinity;
+    let lineEnd = -Infinity;
     for (const row of rows.current.values()) {
+      // Offsets ignore the motion's transforms: the bubble's resting middle, in the list.
+      const middle = row.li.offsetTop + row.bubble.offsetTop + row.bubble.offsetHeight / 2;
+      lineStart = Math.min(lineStart, middle);
+      lineEnd = Math.max(lineEnd, middle);
       const rect = row.li.getBoundingClientRect();
       row.center.set(rect.top - origin + rect.height / 2);
       row.height.set(rect.height);
@@ -543,7 +552,9 @@ function DayPath({
         row.shift.set(row.spacer.offsetLeft + row.spacer.offsetWidth / 2 - overlay.clientWidth / 2);
       row.size.set(row.bubble.offsetHeight);
     }
-  }, [scrollTop, viewHeight]);
+    lineTop.set(Number.isFinite(lineStart) ? lineStart : 0);
+    lineHeight.set(Number.isFinite(lineEnd) ? Math.max(0, lineEnd - lineStart) : 0);
+  }, [scrollTop, viewHeight, lineTop, lineHeight]);
 
   const register = useCallback((id: string, row: Row) => {
     rows.current.set(id, row);
@@ -749,10 +760,13 @@ function DayPath({
         aria-label={t('label')}
         className="relative mx-auto flex max-w-2xl flex-col-reverse py-[calc(50cqh-6.5rem)]"
       >
-        <span
-          aria-hidden
-          className="journey-path absolute inset-y-0 start-1/2 w-[3px] -translate-x-1/2 rounded-pill rtl:translate-x-1/2"
-        />
+        {points.length > 1 ? (
+          <motion.span
+            aria-hidden
+            style={{ top: lineTop, height: lineHeight }}
+            className="journey-path absolute start-1/2 w-[3px] -translate-x-1/2 rounded-pill rtl:translate-x-1/2"
+          />
+        ) : null}
         {points.map((point, index) => {
           const isFocused = point.activity.id === focusedId;
           const title = pickText(point.activity.title, locale);
@@ -869,7 +883,7 @@ function JourneyPoint({
   const center = useMotionValue(-1e6);
   const height = useMotionValue(208);
   const shift = useMotionValue(0);
-  const size = useMotionValue(112);
+  const size = useMotionValue(92);
   const focusValue = useMotionValue(focused ? 1 : 0);
   const { register, scrollTop, viewHeight, reduced } = track;
   const id = point.activity.id;
@@ -952,7 +966,7 @@ function JourneyPoint({
                 tone={moduleTone(point.activity.type, point.activity.config)}
                 active={focused && !muted}
                 muted={muted && !focused}
-                className="size-28 sm:size-32"
+                className="size-[5.75rem] sm:size-[6.5rem]"
               >
                 <ModuleArt type={point.activity.type} config={point.activity.config} />
               </Bubble>
@@ -977,7 +991,7 @@ function JourneyPoint({
           </motion.button>
         </div>
         <div className="pointer-events-none absolute inset-0 flex items-center gap-3 px-3 sm:gap-5 sm:px-4">
-          <div ref={spacer} className="w-[38%] shrink-0 sm:w-[40%]" />
+          <div ref={spacer} className="w-[34%] shrink-0 sm:w-[38%]" />
           {card ? (
             <motion.div
               style={{ opacity: cardOpacity, x: cardX, scale: cardScale }}
@@ -1036,21 +1050,21 @@ function PhasePill({ point }: { point: Point }) {
   const now = useNow({ updateInterval: 30_000 });
   if (point.activity.status === 'cancelled')
     return (
-      <span className="rounded-pill bg-danger px-3.5 py-1.5 text-sm font-bold text-on-danger shadow-card">
+      <span className="rounded-pill bg-danger px-3 py-1 text-[0.8125rem] font-bold text-on-danger shadow-card">
         {t('cancelled')}
       </span>
     );
   if (point.phase === 'past')
     return (
-      <span className="glass rounded-pill px-3.5 py-1.5 text-sm font-semibold text-text-muted">
+      <span className="glass rounded-pill px-3 py-1 text-[0.8125rem] font-semibold text-text-muted">
         {t('ended')}
       </span>
     );
   return (
-    <span className="bg-cta inline-flex items-center gap-1.5 rounded-pill px-4 py-1.5 text-sm font-extrabold text-on-cta">
+    <span className="bg-cta inline-flex items-center gap-1 rounded-pill px-3 py-1 text-[0.8125rem] font-extrabold text-on-cta">
       {point.phase === 'now' ? (
         <>
-          <Check aria-hidden className="size-4" strokeWidth={3} />
+          <Check aria-hidden className="size-3.5" strokeWidth={3} />
           {t('nowShort')}
         </>
       ) : (
@@ -1077,29 +1091,29 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
   const title = pickText(activity.title, locale);
 
   return (
-    <article className="card max-h-[15rem] overflow-hidden bg-surface-raised/92 p-4 shadow-raised sm:p-5">
+    <article className="card max-h-[12.5rem] overflow-hidden rounded-[1.5rem] bg-surface-raised/92 p-3.5 shadow-raised sm:max-h-[13.5rem] sm:p-4">
       <Link
         href={href}
-        className="flex items-start gap-2.5 rounded-control"
+        className="flex items-start gap-2 rounded-control"
         aria-label={`${title}, ${t('allDetails')}`}
       >
         <ModuleIcon
           type={activity.type}
           config={activity.config}
-          className="mt-0.5 size-5 shrink-0 text-accent"
+          className="mt-0.5 size-4 shrink-0 text-accent"
         />
-        <h3 className="min-w-0 flex-1 text-lg font-extrabold leading-snug text-text sm:text-xl">
+        <h3 className="line-clamp-2 min-w-0 flex-1 text-[0.9375rem] font-extrabold leading-snug text-text sm:text-base">
           {title}
         </h3>
         <ChevronRight
           aria-hidden
-          className="mt-1 size-5 shrink-0 text-text-muted rtl:-scale-x-100"
+          className="mt-0.5 size-4 shrink-0 text-text-muted rtl:-scale-x-100"
         />
       </Link>
-      <div aria-hidden className="my-3 h-px bg-border" />
-      <div className="flex flex-col gap-3">
+      <div aria-hidden className="my-2.5 h-px bg-border" />
+      <div className="flex flex-col gap-2.5">
         <LiveStatusChip status={activity.liveStatus} />
-        <FactLines facts={facts} max={firstOpen ? 3 : 5} />
+        <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
         {firstOpen && activity.status !== 'cancelled' ? (
           <Button size="md" className="w-full" onClick={() => setSheetOpen(true)}>
             {actionTitle(firstOpen, activity)}
@@ -1129,102 +1143,168 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
 }
 
 /**
- * The date pill of design/, between arrows to the previous and next day. The
- * pill shows the day on screen and opens the list of days. A one-day trip
- * shows only its date.
+ * The days as tabs: "Day 1", "Day 2", … with the weekday under each. The
+ * highlight and the sizes follow the pager's scroll position, so they glide
+ * with the member's finger during a swipe and on the same glide after a tap;
+ * the day in view is the large, solid one. Under reduced motion the pager
+ * jumps, and so do they.
  */
-function DaySwitcher({
+function DayTabs({
   days,
   index,
-  label,
+  position,
+  weekday,
   longLabel,
   onPick,
 }: {
   days: Day[];
   index: number;
-  label: (day: string) => string;
+  /** The pager's position in days (1.5 is halfway from the second day to the third). */
+  position: MotionValue<number>;
+  weekday: (day: string) => string;
   longLabel: (day: string, n: number) => string;
   onPick: (index: number) => void;
 }) {
   const t = useTranslations('journey');
-  const [open, setOpen] = useState(false);
-  const [triggerRef, container] = usePortalContainer();
-  const current = days[index]!;
-  const pill =
-    'glass inline-flex min-h-10 items-center gap-2 rounded-pill px-3.5 text-sm font-semibold text-text';
-  if (days.length < 2)
-    return (
-      <span className={pill}>
-        <CalendarDays aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
-        {label(current.day)}
-      </span>
-    );
-  const step =
-    'glass grid size-10 shrink-0 place-items-center rounded-pill text-text transition-[background-color,transform] duration-150 hover:bg-surface-raised active:scale-95 disabled:pointer-events-none disabled:opacity-40';
+  const row = useRef<HTMLDivElement>(null);
+  const chips = useRef<(HTMLButtonElement | null)[]>([]);
+  const x = useMotionValue(0);
+  const width = useMotionValue(0);
+
+  // The highlight travels between the tabs as the pager moves, re-measured when the row resizes.
+  useLayoutEffect(() => {
+    let boxes: { left: number; width: number }[] = [];
+    const place = (p: number) => {
+      if (!boxes.length) return;
+      const clamped = Math.max(0, Math.min(boxes.length - 1, p));
+      const i = Math.floor(clamped);
+      const f = clamped - i;
+      const a = boxes[i]!;
+      const b = boxes[i + 1] ?? a;
+      x.set(a.left + (b.left - a.left) * f);
+      width.set(a.width + (b.width - a.width) * f);
+    };
+    const measure = () => {
+      boxes = chips.current
+        .slice(0, days.length)
+        .map((c) => ({ left: c?.offsetLeft ?? 0, width: c?.offsetWidth ?? 0 }));
+      place(position.get());
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (row.current) observer.observe(row.current);
+    const unsubscribe = position.on('change', place);
+    return () => {
+      observer.disconnect();
+      unsubscribe();
+    };
+  }, [days.length, position, x, width]);
+
+  // With many days the row scrolls: keep the day in view in the middle of it.
+  useEffect(() => {
+    chips.current[index]?.scrollIntoView({
+      block: 'nearest',
+      inline: 'center',
+      behavior: 'smooth',
+    });
+  }, [index]);
+
   return (
-    <div className="flex items-center gap-1.5">
-      <button
-        type="button"
-        aria-label={t('previousDay')}
-        title={t('previousDay')}
-        disabled={index === 0}
-        onClick={() => onPick(index - 1)}
-        className={step}
+    <nav aria-label={t('days')} className="-mx-4 sm:mx-0">
+      <div
+        ref={row}
+        className="relative mx-auto flex w-max max-w-full items-center gap-1.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:px-1"
       >
-        <ChevronLeft aria-hidden className="size-[1.125rem] rtl:-scale-x-100" strokeWidth={2} />
-      </button>
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger
-          ref={triggerRef}
-          aria-label={t('pickDay', { day: longLabel(current.day, current.n) })}
-          className={pill}
+        <motion.span
+          aria-hidden
+          style={{ x, width, left: 0 }}
+          className="absolute top-1.5 h-14 rounded-[1.25rem] bg-primary shadow-raised"
+        />
+        {days.map((d, i) => (
+          <DayTab
+            key={d.day}
+            ref={(el) => {
+              chips.current[i] = el;
+            }}
+            i={i}
+            n={d.n}
+            weekday={weekday(d.day)}
+            label={longLabel(d.day, d.n)}
+            current={i === index}
+            position={position}
+            onClick={() => onPick(i)}
+          />
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/** One day's tab: grows and turns to the highlight's colours as its day comes into view. */
+function DayTab({
+  ref,
+  i,
+  n,
+  weekday,
+  label,
+  current,
+  position,
+  onClick,
+}: {
+  ref: Ref<HTMLButtonElement>;
+  i: number;
+  n: number;
+  weekday: string;
+  label: string;
+  current: boolean;
+  position: MotionValue<number>;
+  onClick: () => void;
+}) {
+  const t = useTranslations('journey');
+  // 1 when this day fills the pager, 0 a whole day away.
+  const near = useTransform(position, (p) => Math.max(0, 1 - Math.abs(p - i)));
+  const scale = useTransform(near, [0, 1], [0.8, 1]);
+  const onHighlight = useTransform(near, [0.35, 0.75], [0, 1]);
+  const offHighlight = useTransform(onHighlight, (v) => 1 - v);
+  const lines = (tone: string) => (
+    <>
+      <span className={cx('text-[0.9375rem] font-extrabold leading-tight', tone)}>
+        {t('dayShort', { n })}
+      </span>
+      <span className={cx('text-[0.6875rem] font-semibold leading-tight', tone)}>{weekday}</span>
+    </>
+  );
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={label}
+      aria-current={current ? 'date' : undefined}
+      onClick={onClick}
+      className="relative grid h-14 w-[4.75rem] shrink-0 place-items-center rounded-[1.25rem] outline-offset-2"
+    >
+      <motion.span
+        style={{ scale }}
+        className="col-start-1 row-start-1 grid size-full place-items-center rounded-[1.25rem]"
+      >
+        <motion.span
+          aria-hidden
+          style={{ opacity: offHighlight }}
+          className="glass col-start-1 row-start-1 size-full rounded-[1.25rem]"
+        />
+        <motion.span
+          style={{ opacity: offHighlight }}
+          className="col-start-1 row-start-1 flex flex-col items-center"
         >
-          <CalendarDays aria-hidden className="size-4 text-primary" strokeWidth={1.75} />
-          {label(current.day)}
-          <ChevronDown aria-hidden className="size-4 text-text-muted" strokeWidth={1.75} />
-        </Popover.Trigger>
-        <Popover.Portal container={container}>
-          <Popover.Content
-            align="center"
-            sideOffset={8}
-            collisionPadding={12}
-            className="z-50 flex w-64 flex-col gap-1 rounded-card bg-surface-raised p-2 text-text shadow-raised"
-          >
-            {days.map((d, i) => (
-              <button
-                key={d.day}
-                type="button"
-                aria-current={i === index ? 'date' : undefined}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(i);
-                }}
-                className={cx(
-                  'flex min-h-11 items-center justify-between gap-3 rounded-control px-3 text-start text-sm',
-                  i === index
-                    ? 'bg-primary-soft font-bold text-on-primary-soft'
-                    : 'hover:bg-text/6',
-                )}
-              >
-                <span>{longLabel(d.day, d.n)}</span>
-                <span className="text-xs text-text-muted">
-                  {t('pointCount', { count: d.points.length })}
-                </span>
-              </button>
-            ))}
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
-      <button
-        type="button"
-        aria-label={t('nextDay')}
-        title={t('nextDay')}
-        disabled={index === days.length - 1}
-        onClick={() => onPick(index + 1)}
-        className={step}
-      >
-        <ChevronRight aria-hidden className="size-[1.125rem] rtl:-scale-x-100" strokeWidth={2} />
-      </button>
-    </div>
+          {lines('text-text-muted')}
+        </motion.span>
+        <motion.span
+          style={{ opacity: onHighlight }}
+          className="col-start-1 row-start-1 flex flex-col items-center"
+        >
+          {lines('text-on-primary')}
+        </motion.span>
+      </motion.span>
+    </button>
   );
 }

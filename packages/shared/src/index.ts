@@ -15,6 +15,7 @@ export * from './schemas/profile';
 export * from './schemas/activity';
 export * from './schemas/action';
 export * from './schemas/invitation';
+export * from './schemas/signIn';
 export * from './schemas/pod';
 export * from './schemas/media';
 export * from './modules/configs';

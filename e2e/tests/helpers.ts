@@ -1,21 +1,64 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-export const organizer = { email: 'organizer@example.test', password: 'organizer' };
+export const organizer = { email: 'organizer@example.test' };
 /** A test user nothing else adds to trips, so their list stays empty (Phase 1 definition of done). */
-export const newcomer = { email: 'member10@example.test', password: 'member' };
+export const newcomer = { email: 'member10@example.test' };
 
-/** Signs in through the real Keycloak login page, as a member would. */
-export async function signIn(page: Page, user = organizer) {
-  await page.goto('/en');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  // Keycloak may skip the form when an SSO session already exists.
-  await page.waitForURL(/\/realms\/trip-organizer\/|\/en\/trips/);
-  if (page.url().includes('/realms/trip-organizer/')) {
-    await page.locator('#username').fill(user.email);
-    await page.locator('#password').fill(user.password);
-    await page.locator('#kc-login').click();
+async function newestMessage(page: Page, email: string) {
+  const search = (await (
+    await page.request.get(
+      `http://localhost:8025/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`,
+    )
+  ).json()) as { messages?: { ID: string; Subject: string }[] };
+  return search.messages?.[0] ?? null;
+}
+
+/** The newest email to an address, before a code is asked for: the code's email is the next one. */
+export async function mailboxMark(page: Page, email: string): Promise<string | null> {
+  return (await newestMessage(page, email))?.ID ?? null;
+}
+
+/** The sign-in code in the first email to an address after `mark`, from Mailpit's API. */
+export async function signInCode(page: Page, email: string, mark: string | null): Promise<string> {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const message = await newestMessage(page, email);
+    const code = message && message.ID !== mark ? message.Subject.match(/\b(\d{6})\b/)?.[1] : null;
+    if (code) return code;
+    await page.waitForTimeout(250);
   }
+  throw new Error(`No sign-in code email to ${email}`);
+}
+
+/**
+ * Types the code from the email into the code step, and a name if the
+ * account is new. The code step must be on screen; `mark` is from `mailboxMark`.
+ */
+export async function enterSignInCode(
+  page: Page,
+  email: string,
+  mark: string | null,
+  name = 'Test',
+) {
+  const codeField = page.getByLabel('Code from the email');
+  await codeField.fill(await signInCode(page, email, mark));
+  // The code step gives way to the name step (a new account) or to the next page.
+  await expect(codeField).toBeHidden({ timeout: 20_000 });
+  const nameField = page.getByLabel('Your name');
+  if (await nameField.isVisible().catch(() => false)) {
+    await nameField.fill(name);
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  }
+}
+
+/** Signs in with a code sent by email, as a member would. */
+export async function signIn(page: Page, user: { email: string } = organizer) {
+  await page.goto('/en');
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByLabel('Your email').fill(user.email);
+  const mark = await mailboxMark(page, user.email);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await enterSignInCode(page, user.email, mark);
   await page.waitForURL('**/en/trips');
 }
 

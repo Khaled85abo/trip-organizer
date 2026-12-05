@@ -248,14 +248,31 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
   return facts;
 }
 
-/** Facts as compact lines ("Menu: Grilled salmon"), for the Journey's focus card. */
-export function FactLines({ facts, max = 5 }: { facts: Fact[]; max?: number }) {
+/**
+ * Facts as short lines ("Menu: Grilled salmon"). `compact` is the Journey's
+ * focus card: smaller type and icons, and each fact kept to two lines.
+ */
+export function FactLines({
+  facts,
+  max = 5,
+  compact,
+}: {
+  facts: Fact[];
+  max?: number;
+  compact?: boolean;
+}) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className={cx('flex flex-col', compact ? 'gap-1.5' : 'gap-2')}>
       {facts.slice(0, max).map((f) => (
-        <li key={f.key} className="flex items-start gap-2.5 text-sm leading-snug">
-          <FactIcon Icon={f.Icon} hue={f.hue} className="size-5" />
-          <span className="min-w-0">
+        <li
+          key={f.key}
+          className={cx(
+            'flex items-start leading-snug',
+            compact ? 'gap-2 text-[0.8125rem]' : 'gap-2.5 text-sm',
+          )}
+        >
+          <FactIcon Icon={f.Icon} hue={f.hue} className={compact ? 'size-4' : 'size-5'} />
+          <span className={cx('min-w-0', compact && 'line-clamp-2')}>
             <span className="text-text-muted">{f.label}: </span>
             <span className="font-semibold text-text">{f.value}</span>
           </span>

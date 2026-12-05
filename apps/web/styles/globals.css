@@ -172,10 +172,10 @@
 /* Now or next: the warm glow of design/'s "Active" point. */
 .bubble[data-active] {
   box-shadow:
-    0 0 0 0.35rem color-mix(in srgb, var(--color-surface-raised) 92%, transparent),
-    0 0 0 0.85rem color-mix(in srgb, #ffb547 30%, transparent),
-    0 0 2.6rem 0.6rem color-mix(in srgb, #ff9a30 40%, transparent),
-    0 1.4rem 2.4rem -0.8rem color-mix(in srgb, var(--tone-glow) 60%, transparent),
+    0 0 0 0.3rem color-mix(in srgb, var(--color-surface-raised) 92%, transparent),
+    0 0 0 0.6rem color-mix(in srgb, #ffb547 30%, transparent),
+    0 0 1.6rem 0.3rem color-mix(in srgb, #ff9a30 38%, transparent),
+    0 1rem 1.8rem -0.7rem color-mix(in srgb, var(--tone-glow) 60%, transparent),
     inset 0 -0.6rem 1.2rem color-mix(in srgb, var(--tone-glow) 30%, transparent),
     inset 0 0.4rem 0.8rem #ffffffb3;
 }
@@ -263,14 +263,10 @@
  * design/: a soft line down the middle, illustrated bubbles on it, and the
  * point in focus lifted to one side with its card beside it.
  */
+/* Solid from the first bubble to the last: it connects the day's points and
+   suggests nothing before the first or after the last. */
 .journey-path {
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--color-path) 55%, transparent) 6%,
-    color-mix(in srgb, var(--color-path) 55%, transparent) 94%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--color-path) 55%, transparent);
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-path) 35%, transparent);
 }
 

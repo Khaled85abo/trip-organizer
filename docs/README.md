@@ -32,6 +32,7 @@ Short records of *why* we chose something. New decisions get a new numbered file
 | [0004](decisions/0004-partner-scoped-links.md) | Partners use scoped links, not accounts | Proposed |
 | [0005](decisions/0005-rtl-from-day-one.md) | RTL (Arabic) support built in from day one | Accepted |
 | [0006](decisions/0006-mongodb-for-parse.md) | MongoDB as Parse Server's database | Proposed |
+| [0007](decisions/0007-email-code-sign-in.md) | Members sign in with a code sent by email | Accepted |
 
 ## Glossary
 

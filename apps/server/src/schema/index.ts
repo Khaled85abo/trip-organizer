@@ -1,6 +1,6 @@
 import { authenticated, clp } from './clp';
 import { pointer, readOnly } from './fields';
-import { schemaModules, type ClassDefinition, type UniqueIndex } from './modules';
+import { schemaModules, type ClassDefinition, type TtlIndex, type UniqueIndex } from './modules';
 
 /**
  * Parse's defined schema: classes, fields, indexes and CLPs under version
@@ -407,6 +407,8 @@ export const uniqueIndexes: UniqueIndex[] = [
   ...coreUniqueIndexes,
   ...schemaModules.flatMap((m) => m.unique ?? []),
 ];
+
+export const ttlIndexes: TtlIndex[] = schemaModules.flatMap((m) => m.ttl ?? []);
 
 /** Classes clients may query (REST route allow-list). Writes are refused by CLPs; Cloud functions write. */
 export const readableClasses = [

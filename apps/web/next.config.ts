@@ -13,7 +13,20 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: 'standalone',
   transpilePackages: ['@trip-organizer/shared'],
-  // Security headers, including the nonce-based CSP, are set per request in proxy.ts.
+  // Security headers, including the nonce-based CSP, are set per request in proxy.ts,
+  // which skips files. The service worker gets its own: never cached, and only same-origin code.
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

@@ -2,32 +2,11 @@
 
 import { isBusinessError } from '@trip-organizer/shared';
 import { redirect } from 'next/navigation';
-import { auth, signIn } from '@/auth';
+import { auth } from '@/auth';
 import { parseFunction } from '@/lib/parse/server';
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const LOCALES = new Set(['en', 'sv', 'en-XB']);
-
-/**
- * "Join" on the invitation page. Signed out: sign in (or register) with
- * Keycloak, the invited address prefilled, and come back here to accept.
- * Signed in: accept straight away.
- */
-export async function joinInvitation(token: string, locale: string) {
-  if (!TOKEN.test(token) || !LOCALES.has(locale)) redirect('/');
-  const session = await auth();
-  if (session?.parseSessionToken) {
-    const outcome = await acceptInvitationNow(token, locale);
-    return outcome;
-  }
-  const preview = await parseFunction<{ email?: string }>('getInvitationPreview', { token });
-  await signIn(
-    'keycloak',
-    { redirectTo: `/${locale}/invite/${token}?join=1` },
-    preview.result?.email ? { login_hint: preview.result.email } : undefined,
-  );
-  return { error: null };
-}
 
 /** Accepts the invitation as the signed-in user and moves on to the consent step. */
 export async function acceptInvitationNow(

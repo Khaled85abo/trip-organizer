@@ -15,8 +15,25 @@
   },
   "signIn": {
     "title": "Welcome",
-    "body": "Sign in with your account. New here? You can create one on the next screen.",
+    "body": "Sign in with your email. We send you a code: no password to remember.",
+    "email": "Your email",
+    "sendCode": "Send me a code",
+    "sending": "Sending…",
+    "codeTitle": "Check your email",
+    "codeBody": "We sent a 6-digit code to {email}. It works for {minutes} minutes.",
+    "code": "Code from the email",
+    "verify": "Sign in",
+    "verifying": "Signing in…",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {seconds} s",
+    "resent": "A new code is on its way.",
+    "otherEmail": "Use another email",
+    "nameTitle": "Nice to meet you",
+    "nameBody": "What should we call you? Organizers and the people on your trip see this name.",
+    "name": "Your name",
     "continue": "Continue",
+    "saving": "Saving…",
+    "keycloak": "Sign in with an organization account",
     "error": "Signing in did not work. Please try again.",
     "expired": "Your session has ended. Please sign in again."
   },
@@ -161,7 +178,10 @@
     "PIN_INVALID": "That PIN is not right. Please try again.",
     "LINK_LOCKED": "This link is locked after too many wrong PINs. Contact the organizer.",
     "LINK_INVALID": "This link no longer works. Contact the organizer for a new one.",
-    "NUDGED_RECENTLY": "You sent a reminder for this less than an hour ago."
+    "NUDGED_RECENTLY": "You sent a reminder for this less than an hour ago.",
+    "CODE_INVALID": "That code is not right. Check the email and try again.",
+    "CODE_EXPIRED": "This code no longer works. Send yourself a new one.",
+    "TOO_MANY_CODES": "We have sent several codes already. Use the latest one, or try again in an hour."
   },
   "tripNav": {
     "label": "Trip",
@@ -782,8 +802,6 @@
     "whatsNewShort": "{count} new",
     "nowShort": "Now",
     "close": "Close",
-    "pickDay": "Day: {day}. Jump to another day",
-    "pointCount": "{count, plural, one {# point} other {# points}}",
     "facts": {
       "menu": "Menu",
       "notChosen": "Not chosen yet",
@@ -813,8 +831,8 @@
     "yourChoicesHint": "Let the organizers know, or change your mind until it closes.",
     "details": "Details",
     "back": "Back",
-    "previousDay": "Previous day",
-    "nextDay": "Next day"
+    "days": "Days of the trip",
+    "dayShort": "Day {n}"
   },
   "actions": {
     "closes": "Closes {when}",
@@ -1226,6 +1244,12 @@
   "weather": {},
   "places": {},
   "calendar": {},
-  "pwa": {},
+  "pwa": {
+    "title": "Keep your trip one tap away",
+    "body": "Add {app} to your home screen. It opens full screen, like an app.",
+    "install": "Add to home screen",
+    "iosSteps": "Tap <share>Share</share> in Safari, then <add>Add to Home Screen</add>.",
+    "dismiss": "Not now"
+  },
   "notificationSettings": {}
 }

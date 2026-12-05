@@ -45,6 +45,13 @@ const envSchema = z.object({
    * MongoDB GridFS when S3_ENDPOINT is unset). Derived from the master key if unset.
    */
   FILES_SIGNING_SECRET: z.string().min(32).optional(),
+  /**
+   * Sign-in codes one address can receive per hour and per day. Unset: 5 and
+   * 10, except in development, where end-to-end runs and the seed sign the
+   * same test users in again and again (100 and 1000).
+   */
+  SIGN_IN_CODES_PER_HOUR: z.coerce.number().int().positive().optional(),
+  SIGN_IN_CODES_PER_DAY: z.coerce.number().int().positive().optional(),
   /** Place search (geocoding). Unset: place search is off. The provider is open question Q7. */
   GEOCODER_URL: z.url().optional(),
   /** Weather forecasts. Unset: weather is off. The provider is open question Q7. */

@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
 import type { ArtKind } from '@/components/art/ModuleArt';
+import { InstallRow } from '@/components/pwa/InstallApp';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { RowArt } from '@/components/ui/RowCard';
@@ -223,6 +224,7 @@ export function BottomNav({
             <SheetLink href="/profile" Icon={UserRound} onNavigate={() => setOpen(false)}>
               {t('nav.profile')}
             </SheetLink>
+            <InstallRow />
           </SheetSection>
           <SheetSection title={t('appearance.title')}>
             <div className="card p-4">

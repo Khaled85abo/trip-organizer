@@ -19,12 +19,14 @@ import { registerTripGuards } from './trips/guards';
 import { registerUpdateTrip } from './trips/updateTrip';
 import type { CloudDeps, ParseSdk } from './types';
 import { registerUserGuards } from './users/guards';
+import { registerSignInCode } from './users/signInCode';
 import { registerSyncProfile } from './users/syncProfile';
 
 /** Registers every trigger and Cloud function. Called once by Parse Server at start. */
 export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerUserGuards(Parse);
   registerSyncProfile(Parse, deps);
+  registerSignInCode(Parse, deps);
   registerTripGuards(Parse);
   registerCreateTrip(Parse, deps);
   registerUpdateTrip(Parse);

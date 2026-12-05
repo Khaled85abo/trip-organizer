@@ -7,7 +7,13 @@ import type { KeycloakVerifier } from './auth/keycloakVerifier';
 import { registerCloud } from './cloud';
 import type { ParseSdk } from './cloud/types';
 import type { Logger } from './logger';
-import { liveQueryClasses, readableClasses, schemaDefinitions, uniqueIndexes } from './schema';
+import {
+  liveQueryClasses,
+  readableClasses,
+  schemaDefinitions,
+  ttlIndexes,
+  uniqueIndexes,
+} from './schema';
 
 export { readableClasses };
 
@@ -52,6 +58,11 @@ async function ensureIndexes(databaseURI: string, logger: Logger) {
           ? { partialFilterExpression: { [index.partialOn]: { $exists: true } } }
           : {}),
       });
+    }
+    for (const index of ttlIndexes) {
+      await db
+        .collection(index.collection)
+        .createIndex({ [index.field]: 1 }, { name: index.name, expireAfterSeconds: 0 });
     }
   } catch (err) {
     logger.error({ err }, 'Could not ensure unique indexes');
@@ -133,6 +144,10 @@ export async function buildParseOptions({
         requestCount: 30,
         errorResponseMessage: 'Too many sign-in attempts. Try again in a minute.',
       },
+      // Per address, the functions themselves bound guessing (docs/08-privacy-and-security.md);
+      // these bound one network. Generous: a whole office may sign in behind one address.
+      ...perFunction(['requestSignInCode'], 20, 'Too many codes requested. Try again in a minute.'),
+      ...perFunction(['signInWithCode'], 60, 'Too many attempts. Try again in a minute.'),
       {
         requestPath: '/functions/createTrip',
         requestTimeWindow: 60_000,

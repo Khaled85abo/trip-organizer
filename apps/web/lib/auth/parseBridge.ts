@@ -1,9 +1,9 @@
 import 'server-only';
 
 /**
- * Turns a verified Keycloak access token into a Parse session
- * (docs/06-architecture.md#authentication-keycloak--parse). Runs only on the
- * Next.js server. Errors are sanitized: the token never appears in an error
+ * The Next.js server's calls to Parse for sign-in: a verified Keycloak access
+ * token into a Parse session, checking a session from an email code, and the
+ * new account's name (docs/06-architecture.md#authentication). Server only. Errors are sanitized: the token never appears in an error
  * or a log line (the lesson from Huge's exchangeToken.js).
  */
 const PARSE_TIMEOUT_MS = 10_000;
@@ -77,6 +77,59 @@ export async function parseLoginWithKeycloak({
     throw new ParseBridgeError('login');
   await parseRequest('/functions/syncProfile', 'syncProfile', { accessToken }, sessionToken);
   return { sessionToken, userId };
+}
+
+/**
+ * The user a Parse session belongs to, or null when the session is not valid.
+ * Checks a session the browser got from `signInWithCode` before it becomes
+ * the app's cookie.
+ */
+export async function parseMe(
+  sessionToken: string,
+): Promise<{ objectId: string; email?: string; displayName?: string } | null> {
+  try {
+    const res = await fetch(`${serverUrl()}/users/me`, {
+      headers: { 'X-Parse-Application-Id': appId(), 'X-Parse-Session-Token': sessionToken },
+      signal: AbortSignal.timeout(PARSE_TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const me = (await res.json()) as Record<string, unknown>;
+    if (typeof me.objectId !== 'string') return null;
+    return {
+      objectId: me.objectId,
+      ...(typeof me.email === 'string' ? { email: me.email } : {}),
+      ...(typeof me.displayName === 'string' && me.displayName
+        ? { displayName: me.displayName }
+        : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Saves the signed-in user's name on their own record (a new account has none). */
+export async function parseSetDisplayName(
+  sessionToken: string,
+  userId: string,
+  displayName: string,
+): Promise<boolean> {
+  try {
+    const res = await fetch(`${serverUrl()}/users/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      headers: {
+        'X-Parse-Application-Id': appId(),
+        'X-Parse-Session-Token': sessionToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ displayName }),
+      signal: AbortSignal.timeout(PARSE_TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 /** Revokes the Parse session. Best effort: a sign-out must not fail because Parse is down. */

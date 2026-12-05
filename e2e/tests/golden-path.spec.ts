@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, invitationLink, organizer, signIn } from './helpers';
+import {
+  enterSignInCode,
+  expectAccessible,
+  invitationLink,
+  mailboxMark,
+  organizer,
+  signIn,
+} from './helpers';
 
 /**
  * The Phase 2 golden path (docs/06-architecture.md#testing): an organizer
@@ -7,20 +14,20 @@ import { expectAccessible, invitationLink, organizer, signIn } from './helpers';
  * profile and picks a lunch dish; the restaurant opens its link and sees the
  * right count and the allergy flag, without the member's name.
  */
-const member = { email: 'member11@example.test', password: 'member', name: 'Omar Farouk' };
+const member = { email: 'member11@example.test', name: 'Omar Farouk' };
 
 const isoDay = (offset: number) => {
   const d = new Date(Date.now() + offset * 24 * 3600_000);
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Stockholm' }).format(d);
 };
 
+/** Join sends a code to the invited address; the code (and a name, the first time) joins the trip. */
 async function signInFromInvitation(page: Page, link: string) {
   await page.goto(link);
+  const mark = await mailboxMark(page, member.email);
   await page.getByRole('button', { name: 'Join the trip', exact: true }).click();
-  await page.waitForURL(/\/realms\/trip-organizer\//);
-  await page.locator('#username').fill(member.email);
-  await page.locator('#password').fill(member.password);
-  await page.locator('#kc-login').click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await enterSignInCode(page, member.email, mark, member.name);
 }
 
 test('an organizer plans a lunch, a member chooses, and the restaurant sees it', async ({

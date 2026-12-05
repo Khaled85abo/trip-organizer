@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeFrame } from '@/components/layout/HomeFrame';
+import { InstallCard } from '@/components/pwa/InstallApp';
 import { TripList } from '@/components/trip/TripList';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/i18n/navigation';
@@ -26,6 +27,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
             </Link>
           </Button>
         </div>
+        <InstallCard />
         <TripList />
       </div>
     </HomeFrame>

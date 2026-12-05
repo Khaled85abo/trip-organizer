@@ -4,6 +4,7 @@ import { dayOfSchema } from './dayOf';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
 import { pushSchema } from './push';
+import { signInSchema } from './signIn';
 
 /**
  * One class in Parse's defined schema. Index keys must be schema field names
@@ -27,6 +28,13 @@ export interface UniqueIndex {
   partialOn?: string;
 }
 
+/** MongoDB deletes each document once the Date in `field` has passed. */
+export interface TtlIndex {
+  collection: string;
+  field: string;
+  name: string;
+}
+
 /**
  * The classes of one feature area. Phase 3 areas keep their classes in their
  * own file so they can grow independently; `index.ts` merges them.
@@ -38,6 +46,7 @@ export interface SchemaModule {
   /** Classes LiveQuery serves. */
   live?: string[];
   unique?: UniqueIndex[];
+  ttl?: TtlIndex[];
 }
 
 export const schemaModules: SchemaModule[] = [
@@ -46,4 +55,5 @@ export const schemaModules: SchemaModule[] = [
   communicationSchema,
   dayOfSchema,
   pushSchema,
+  signInSchema,
 ];

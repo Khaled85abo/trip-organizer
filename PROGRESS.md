@@ -2,7 +2,7 @@
 
 Living tracker for the [roadmap](docs/09-roadmap.md). Updated as work lands.
 
-**Current phase:** Phase 3 · Delight & day-of: in progress (see below). The whole app was redesigned after the mock-ups in [`design/`](design/) on 2026-12-04 (see "Redesign"). Phase 2 is built and verified locally; its remaining items are the first CI run on GitHub, a pilot trip, and the deferred items listed under Phase 2.
+**Current phase:** Phase 3 · Delight & day-of: in progress (see below). The whole app was redesigned after the mock-ups in [`design/`](design/) on 2026-12-04 (see "Redesign"); members sign in with an emailed code since 2026-12-05 (see "Fourth review"). Phase 2 is built and verified locally; its remaining items are the first CI run on GitHub, a pilot trip, and the deferred items listed under Phase 2.
 **Legend:** ✅ done · 🟡 in progress or waiting · ⬜ not started · ⏸ deferred (reason given)
 
 ---
@@ -20,7 +20,7 @@ Living tracker for the [roadmap](docs/09-roadmap.md). Updated as work lands.
 | Question | Assumed for now | Cost of changing later |
 |---|---|---|
 | Q3 MongoDB or Postgres | **MongoDB 8** (single-node replica set locally) | Low in Phase 1: only `DATABASE_URI` and the compose service. |
-| Q4 Keycloak | **Dedicated realm** `trip-organizer` in a local Keycloak 26.8. Seeded users sign in with a password locally; passkeys are enabled in the realm. The magic link is not set up. | Low: the realm export is the only artefact. |
+| Q4 Keycloak | **Decided 2026-12-05: members sign in with a code sent by email** ([ADR-0007](docs/decisions/0007-email-code-sign-in.md)). Keycloak (dedicated realm `trip-organizer`, local 26.8) is kept, off unless `AUTH_KEYCLOAK=on`. | Low: the realm export is the only artefact. |
 | Q6 CI platform | **GitHub Actions** | Low: one workflow file of plain npm scripts. |
 | Q10 Assets | **Lucide icons + code-drawn ambient effects.** No commissioned art yet. | None: assets slot in per theme. |
 | Q15 Object storage | **`pgsty/minio`** locally (official MinIO images are discontinued) | None for code: only the S3 endpoint changes. |
@@ -198,6 +198,25 @@ Feedback on the Journey screen against `Pastel Stockholm Trip Planner UI.png`: t
 
 **Checks (only what changed):** typecheck, lint (with the logical-CSS check and i18n, 1003 keys), format, the golden-path end-to-end test, and axe on the three-day demo trip (phone, desktop, pseudo-RTL) all pass. The day pager was driven in a real browser: the arrows, a trackpad swipe, a touch swipe, a half swipe released, and the keyboard, in LTR and RTL, with no console errors. The full suites were not rerun.
 
+### Fourth review (2026-12-05)
+
+Feedback: the icons were better, but the point in focus and its card were still oversized; signing in through Keycloak was too much for members, who should be in quickly, with an emailed code and an installable app instead (Keycloak kept for later); the path's line suggested something before the first point and after the last; the day arrows said little.
+
+| Area | What changed |
+|---|---|
+| Point in focus | 92 px on phones, 104 px wide (was 112/128); the others stay about 69/78 px. Softer, smaller warm halo. Compact focus card: 15–16 px title, 13 px facts kept to two lines, at most four facts (two when an answer is needed), 16 px icons, smaller "in 2 days" pill. |
+| Path line | Runs from the day's first bubble to its last, measured with the points (offsets, so the motion's transforms do not move it), solid with no fades. No line for a one-point day. |
+| Day tabs | "Day 1 · Mon 7", "Day 2 · Tue 8", … replace the arrows and the date pill. The pager publishes its position in days as it scrolls; the highlight travels between tabs and each tab grows (0.8 → 1) and takes the highlight's colours by how much of its day is on screen, so a swipe or a tap moves them continuously. Many days: the row scrolls and keeps the day in view. "Jump to now" floats at the end of the tab row, so it no longer pushes the path down when it appears. |
+| Sign-in with an emailed code | [ADR-0007](docs/decisions/0007-email-code-sign-in.md). Server: `requestSignInCode` and `signInWithCode`; `SignInCode` class (master only, HMACs of address and code, TTL index); 10-minute codes, 5 guesses counted atomically before the check, single use, latest code only, 5 codes an hour and 10 a day per address (configurable; development 100/1000), per-network limits 20 and 60 a minute; sessions from Parse's `/loginAs`; new accounts get the verified address. The code email shows the code large and in the subject. Web: sign-in card (email → code → name for a new account), auto-submit on six digits, resend after 30 s, `parse-session` Auth.js provider that checks the token with Parse. Invitations: Join sends the code to the invited address and joins once the code (and name) is in. Keycloak: provider, adapter, realm and theme kept; on with `AUTH_KEYCLOAK=on`. |
+| Installable app | `app/manifest.ts`, icons from the app mark on the Home sky (`npm run icons:build -w @trip-organizer/web`), Apple web-app tags, theme colour. "Keep your trip one tap away" card on the trip list (the browser's prompt on Chromium, Safari's Share steps on iOS; Not now hides it for 30 days) and an "Add to home screen" row in the Settings sheet; both hidden once installed. `public/sw.js` (production builds only): an offline page and cache-first hashed static files, no pages or trip data; served with `no-cache` and its own CSP. |
+
+**Checks (only what changed):** server tests for sign-in codes (new, 19), schema and auth (63 with them); web unit tests that load the messages (8); typecheck, lint, logical CSS, i18n (1026 keys) on the changed files; end to end: foundations (now signing in with a code, axe on both sign-in steps) and the golden path (Join with a code from Mailpit, name step), 9 passing; Storybook visual + axe for the bubble story (12). In a real browser: sign-in as a new and an existing user, the Journey at 390 px and 1280 px and in pseudo-RTL, a tab tap mid-glide, the install card on an iPhone profile (axe clean, Not now survives a reload), the manifest and icons, and the service worker serving the offline page. The full suites were not rerun.
+
+**Open:**
+- Sessions still end after 24 h without use (Parse and the cookie). An installed app will ask for a new code after a quiet day; a longer rolling session (say 14 days) is a one-line change in each, but a security decision.
+- `npm run seed` still signs its test users in through Keycloak's form, so it needs the Keycloak container; the app itself does not.
+- The service worker only registers in production builds; development always serves fresh code.
+
 ---
 
 ## Phase 3 · Delight & day-of
@@ -223,7 +242,7 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 3.3 | Launch themes (Midsommar, Autumn, Fjäll, Desert), suggestions, theme switch reveal | ⬜ | |
 | 3.4 | Calendar feed (ICS) and the full Journey view (day scrubber, leave in N min, past memories) | ⬜ | |
 | 3.5 | Chat, polls, feedback | ⬜ | |
-| 3.6 | PWA: install, offline data and files, offline writes, Web Push, notification settings | ⬜ | |
+| 3.6 | PWA: install, offline data and files, offline writes, Web Push, notification settings | 🟡 | Installable app done (manifest, icons, install offer, service worker with an offline page; see the fourth review). Offline data and files, offline writes, Web Push and notification settings remain. |
 | 3.7 | Signature moments: animated invitation, countdown, dish ticket, pull to refresh, pod pop-in | ⬜ | |
 | 3.8 | Trip map, place search, weather | ⏸ | Waiting for Q7. |
 | 3.9 | Accessibility audit (WCAG 2.2 AA) and Lighthouse budgets in CI | ⬜ | |
@@ -262,3 +281,4 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 2026-12-04 | Design follow-up after review: Keycloak login theme, organizer screens in the member screens' language, smooth Journey scrolling, dish choice and "choice saved" after the two new mock-ups. |
 | 2026-12-04 | 3.1 and 3.2 done: photo wall, documents vault with QR codes, who's who, cover photo. Media end-to-end test; axe checks now wait for entrance animations. Fixed a flaky dashboard test (sorting an array with a matcher in it) and a lint error left in `photos.ts`. |
 | 2026-12-04 | Main view after the third review: the cover photo woven into the top of the trip (no drawn scenery inside trips), smaller header and bubbles, no alarm button, and the Journey split into days you swipe between. |
+| 2026-12-05 | Fourth review: smaller point in focus and card; the path line from the first point to the last; day tabs that follow the swipe; sign-in with a code sent by email (ADR-0007, Keycloak kept behind `AUTH_KEYCLOAK=on`); installable app with an install offer and an offline page. |

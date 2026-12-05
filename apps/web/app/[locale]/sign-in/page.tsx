@@ -1,12 +1,31 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { auth } from '@/auth';
 import { AppMark } from '@/components/art/AppMark';
 import { Scenery } from '@/components/art/Scenery';
+import { SignInForm } from '@/components/auth/SignInForm';
 import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
+import { redirect } from '@/i18n/navigation';
 import { signInWithKeycloak } from '@/lib/auth/actions';
+import { keycloakEnabled } from '@/lib/auth/config';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return { title: (await getTranslations({ locale, namespace: 'signIn' }))('title') };
+}
+
+/** Only a path on this site, in this locale: never an open redirect. */
+function nextPath(locale: string, callbackUrl: string | undefined): string {
+  const fallback = `/${locale}/trips`;
+  if (!callbackUrl) return fallback;
+  try {
+    const url = new URL(callbackUrl, 'http://app.invalid');
+    if (url.origin !== 'http://app.invalid' || !url.pathname.startsWith(`/${locale}/`))
+      return fallback;
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return fallback;
+  }
 }
 
 export default async function SignInPage({
@@ -18,7 +37,9 @@ export default async function SignInPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { error, expired } = await searchParams;
+  const { error, expired, callbackUrl } = await searchParams;
+  const next = nextPath(locale, callbackUrl);
+  if (!expired && (await auth())?.parseSessionToken) redirect({ href: '/trips', locale });
   const t = await getTranslations('signIn');
 
   return (
@@ -32,21 +53,19 @@ export default async function SignInPage({
       </div>
       <div className="card flex w-full max-w-sm flex-col items-center gap-5 p-8 text-center shadow-raised">
         <AppMark className="size-16" />
-        <h1 className="text-3xl font-extrabold">{t('title')}</h1>
-        <p className="text-text-muted">{t('body')}</p>
         {error || expired ? (
-          <p
-            role="alert"
-            className="w-full rounded-control bg-surface-sunken p-3 text-sm text-danger"
-          >
+          <Notice tone="danger" className="w-full text-start">
             {expired ? t('expired') : t('error')}
-          </p>
+          </Notice>
         ) : null}
-        <form action={signInWithKeycloak.bind(null, `/${locale}/trips`)} className="w-full">
-          <Button type="submit" size="lg" className="w-full">
-            {t('continue')}
-          </Button>
-        </form>
+        <SignInForm locale={locale} next={next} />
+        {keycloakEnabled() ? (
+          <form action={signInWithKeycloak.bind(null, next)} className="w-full">
+            <Button type="submit" variant="ghost" className="w-full">
+              {t('keycloak')}
+            </Button>
+          </form>
+        ) : null}
       </div>
     </main>
   );

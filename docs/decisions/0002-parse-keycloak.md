@@ -1,6 +1,6 @@
 # ADR-0002 · Self-hosted Parse Server + Keycloak
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0007](0007-email-code-sign-in.md): members sign in with an emailed code, Keycloak is kept behind `AUTH_KEYCLOAK=on`
 - **Date:** 2026-12-04
 
 ## Context

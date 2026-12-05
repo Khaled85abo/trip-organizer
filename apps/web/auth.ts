@@ -1,21 +1,30 @@
 import NextAuth, { type DefaultSession } from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
 import Keycloak from 'next-auth/providers/keycloak';
+import { keycloakEnabled } from '@/lib/auth/config';
 import { devClientSecret, keycloakLogout } from '@/lib/auth/keycloakLogout';
-import { parseLoginWithKeycloak, parseLogout } from '@/lib/auth/parseBridge';
+import { parseLoginWithKeycloak, parseLogout, parseMe } from '@/lib/auth/parseBridge';
 
 /**
- * Auth.js with Keycloak: a confidential client using the authorization code
- * flow with PKCE and state. The client secret and the code exchange stay on
- * the server (docs/06-architecture.md#authentication-keycloak--parse).
+ * Auth.js holds the app's session: an encrypted cookie with the Parse session
+ * token in it (docs/06-architecture.md#authentication).
  *
- * The Auth.js session is an encrypted cookie. The Keycloak tokens it holds
- * never reach the browser; only the Parse session token does, because the
- * Parse SDK and LiveQuery need it.
+ * Members sign in with a code sent to their email. The browser asks Parse for
+ * the code and trades it for a Parse session (`signInWithCode`); the
+ * `parse-session` provider then checks that session with Parse before it
+ * becomes the cookie, so it grants nothing a valid Parse session does not.
+ *
+ * Keycloak (a confidential client with PKCE and state, the secret and code
+ * exchange on the server) stays available behind `AUTH_KEYCLOAK=on`. Its
+ * tokens never reach the browser.
  */
 declare module 'next-auth' {
   interface Session {
     parseSessionToken: string;
     user: { id: string } & DefaultSession['user'];
+  }
+  interface User {
+    parseSessionToken?: string;
   }
 }
 
@@ -35,17 +44,42 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   trustHost: true,
   session: { strategy: 'jwt', maxAge: SESSION_SECONDS },
   providers: [
-    Keycloak({
-      clientId: process.env.KEYCLOAK_CLIENT_ID ?? 'trip-organizer-web',
-      clientSecret: process.env.KEYCLOAK_CLIENT_SECRET ?? devClientSecret(),
-      issuer: process.env.KEYCLOAK_ISSUER ?? 'http://localhost:8080/realms/trip-organizer',
-      checks: ['pkce', 'state'],
-      authorization: { params: { scope: 'openid email profile' } },
+    Credentials({
+      id: 'parse-session',
+      name: 'Email code',
+      credentials: { sessionToken: {} },
+      async authorize(credentials) {
+        const token = credentials?.sessionToken;
+        if (typeof token !== 'string' || !/^r:[A-Za-z0-9]{16,64}$/.test(token)) return null;
+        const me = await parseMe(token);
+        if (!me) return null;
+        return {
+          id: me.objectId,
+          email: me.email ?? null,
+          name: me.displayName ?? null,
+          parseSessionToken: token,
+        };
+      },
     }),
+    ...(keycloakEnabled()
+      ? [
+          Keycloak({
+            clientId: process.env.KEYCLOAK_CLIENT_ID ?? 'trip-organizer-web',
+            clientSecret: process.env.KEYCLOAK_CLIENT_SECRET ?? devClientSecret(),
+            issuer: process.env.KEYCLOAK_ISSUER ?? 'http://localhost:8080/realms/trip-organizer',
+            checks: ['pkce', 'state'],
+            authorization: { params: { scope: 'openid email profile' } },
+          }),
+        ]
+      : []),
   ],
   pages: { signIn: '/sign-in', error: '/sign-in' },
   callbacks: {
-    async jwt({ token, account }) {
+    async jwt({ token, account, user }) {
+      if (account?.provider === 'parse-session' && user?.parseSessionToken) {
+        token.parseSessionToken = user.parseSessionToken;
+        token.parseUserId = user.id;
+      }
       if (account?.provider === 'keycloak') {
         if (!account.access_token || !account.providerAccountId)
           throw new Error('Keycloak returned no access token');

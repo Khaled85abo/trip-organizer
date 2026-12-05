@@ -82,9 +82,10 @@ The app **supports** communicating dietary needs. It does **not replace** confir
 ## Security
 
 ### Authentication & sessions
-- Keycloak OIDC with PKCE. The client secret is used only on the server. Code exchange errors are sanitized so the secret, code, and verifier are never logged (the lesson from Huge's `exchangeToken.js`).
-- Parse sessions come only from verified Keycloak JWTs (JWKS, issuer, audience, expiry). Sessions roll at 24 h, are revoked on logout, and are also revoked through Keycloak back-channel logout.
-- Organizers may be required to use passkeys or MFA (Keycloak policy).
+- Members sign in with a **6-digit code sent by email** ([ADR-0007](decisions/0007-email-code-sign-in.md)). A code works for 10 minutes and for 5 guesses, once; only the latest code for an address works. An address receives at most 5 codes an hour and 10 a day, and Parse limits each network as well. Guesses are counted atomically before they are checked. Addresses and codes are stored only as HMACs, and the records expire after a day. Requesting a code and a wrong code answer the same whether or not an account exists.
+- An account is its email inbox: whoever can read a member's email can sign in as them, as with any password reset by email.
+- Parse sessions are minted only by Cloud Code after a correct code (`/loginAs`, master key) or, with `AUTH_KEYCLOAK=on`, from verified Keycloak JWTs (JWKS, issuer, audience, expiry). Sessions roll at 24 h and are revoked on logout. The Next.js server checks a session with Parse before keeping it in its cookie.
+- Keycloak (kept, off by default): OIDC with PKCE, the client secret only on the server, sanitized code-exchange errors (the lesson from Huge's `exchangeToken.js`). Passkeys or MFA for organizers would come back with it.
 
 ### Tokens in links (invitations, partners)
 - 256-bit random tokens. Only **SHA-256 hashes** are stored. A plain token is shown or sent once.

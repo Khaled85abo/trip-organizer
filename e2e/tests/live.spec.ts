@@ -17,7 +17,7 @@ test('a new trip appears live and opens in its own theme', async ({ page }) => {
       });
     });
   });
-  await signIn(page, { email: 'member12@example.test', password: 'member' });
+  await signIn(page, { email: 'member12@example.test' });
   await subscribed;
   const session = (await (await page.request.get('/api/auth/session')).json()) as {
     parseSessionToken: string;

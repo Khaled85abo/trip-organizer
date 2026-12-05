@@ -16,6 +16,10 @@ export const businessErrors = [
   'LINK_LOCKED',
   'LINK_INVALID',
   'NUDGED_RECENTLY',
+  // Sign-in codes: wrong code; expired or used up (ask for a new one); too many sent.
+  'CODE_INVALID',
+  'CODE_EXPIRED',
+  'TOO_MANY_CODES',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

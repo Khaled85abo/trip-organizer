@@ -164,6 +164,14 @@ export async function startTestServer(
     return token;
   }
 
+  /** The sign-in code in the latest email to an address. */
+  function signInCodeFor(email: string): string {
+    const message = [...mailer.outbox].reverse().find((m) => m.to === email);
+    const code = message?.subject.match(/\b(\d{6})\b/)?.[1];
+    if (!code) throw new Error(`No sign-in code for ${email}`);
+    return code;
+  }
+
   /** Adds a user to a trip through the real flow: an invitation email, then accepting it. */
   async function join(tripId: string, organizer: TestUser, user: TestUser, role = 'member') {
     await ok('inviteMembers', { tripId, emails: [user.email], role }, organizer.session);
@@ -250,6 +258,7 @@ export async function startTestServer(
     ok,
     join,
     inviteTokenFor,
+    signInCodeFor,
     mailer,
     close,
     databaseUri: mongod.getUri('trip_organizer_test'),

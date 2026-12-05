@@ -1,14 +1,30 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, newcomer, setCookie, signIn } from './helpers';
+import {
+  enterSignInCode,
+  expectAccessible,
+  mailboxMark,
+  newcomer,
+  setCookie,
+  signIn,
+} from './helpers';
 
 /**
- * Phase 1 definition of done (docs/09-roadmap.md): a developer signs in with a
- * seeded Keycloak user and sees an empty trip list in both themes, both
+ * Phase 1 definition of done (docs/09-roadmap.md): a developer signs in (now
+ * with a code sent by email) and sees an empty trip list in both themes, both
  * languages and pseudo-RTL.
  */
 test.describe('Phase 1 foundations', () => {
-  test('a seeded user signs in through Keycloak and sees an empty trip list', async ({ page }) => {
-    await signIn(page, newcomer);
+  test('a user signs in with an emailed code and sees an empty trip list', async ({ page }) => {
+    // Each sign-in step passes axe, then the code from the email signs in.
+    await page.goto('/en/sign-in');
+    await expectAccessible(page);
+    await page.getByLabel('Your email').fill(newcomer.email);
+    const mark = await mailboxMark(page, newcomer.email);
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await expectAccessible(page);
+    await enterSignInCode(page, newcomer.email, mark);
+    await page.waitForURL('**/en/trips');
     await expect(page.getByRole('heading', { level: 1, name: 'Your trips' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'No trips yet' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

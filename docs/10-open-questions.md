@@ -9,7 +9,7 @@ Decisions still needed. Each has a recommendation so it can be answered quickly.
 | Q1 | Product name | Phase 2 (emails, invitations) | Open |
 | Q2 | Primary audience | Phase 1 | Open |
 | Q3 | MongoDB or Postgres for Parse | Phase 1 | Open (proposal: MongoDB) |
-| Q4 | Keycloak instance and passwordless method | Phase 1 | Open |
+| Q4 | Keycloak instance and passwordless method | Phase 1 | Decided: email codes ([ADR-0007](decisions/0007-email-code-sign-in.md)) |
 | Q5 | Hosting target and domain | Phase 1 (CI/CD), Phase 5 (production) | Open |
 | Q6 | CI platform | Phase 1 | Open |
 | Q7 | Map tiles and geocoding provider | Phase 2 | Open (proposal: Protomaps) |
@@ -42,6 +42,7 @@ Three audiences are now in scope: **company events** (kick-offs, offsites), **sc
 - Use an **existing RISE Keycloak** with a new realm, or a **dedicated instance**?
 - Which passwordless methods for members: **passkeys only** (built into Keycloak), passkeys plus an **email magic link** (needs an open-source Keycloak extension), or social login (Google, Microsoft, Apple)?
 **Recommendation:** a dedicated realm, and passkeys plus a magic link. Many members join one trip, and a password is the biggest drop-off point. Social login can be added later.
+**Decided (2026-12-05):** members sign in with a 6-digit code sent by email, handled by Parse, with no Keycloak page in between ([ADR-0007](decisions/0007-email-code-sign-in.md)). Keycloak stays in the repository, off unless `AUTH_KEYCLOAK=on`; which instance to use is open again only if it is turned back on.
 
 ### Q5 · Hosting target and domain
 Production on RISE's Kubernetes cluster (like the Huge services) or elsewhere? Which domain?

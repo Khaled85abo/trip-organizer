@@ -60,7 +60,7 @@ async function createTrip(page: Page, title: string): Promise<string> {
 }
 
 test('photos, documents with a QR code, and a who’s-who card', async ({ page }) => {
-  await signIn(page, { email: 'member12@example.test', password: 'member' });
+  await signIn(page, { email: 'member12@example.test' });
   const tripId = await createTrip(page, `Skärgård ${Date.now()}`);
 
   // Photos: the upload is re-encoded, claimed and shown through a signed URL.

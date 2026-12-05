@@ -5,8 +5,7 @@ import { Bubble } from '@/components/art/Bubble';
 import { ModuleArt, type ArtKind, type BubbleTone } from '@/components/art/ModuleArt';
 import { Scenery } from '@/components/art/Scenery';
 import { Button } from '@/components/ui/Button';
-import { redirect } from '@/i18n/navigation';
-import { signInWithKeycloak } from '@/lib/auth/actions';
+import { Link, redirect } from '@/i18n/navigation';
 
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,11 +31,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {t('title')}
         </h1>
         <p className="max-w-lg text-lg text-text-muted">{t('body')}</p>
-        <form action={signInWithKeycloak.bind(null, `/${locale}/trips`)}>
-          <Button type="submit" size="lg">
-            {t('signIn')}
-          </Button>
-        </form>
+        <Button asChild size="lg">
+          <Link href="/sign-in">{t('signIn')}</Link>
+        </Button>
       </section>
       <div
         aria-hidden

@@ -32,6 +32,13 @@ function fill(template: string, params: Params): string {
 const strings = {
   en: {
     footer: 'You receive this because you take part in a trip on {product}.',
+    signInCode: {
+      subject: '{code} is your {product} code',
+      heading: 'Your sign-in code',
+      body: 'Enter this code in {product} to sign in. It works for {minutes} minutes.',
+      note: 'Did not ask for it? You can ignore this email: nobody can sign in without the code.',
+      footer: 'You receive this because someone asked to sign in to {product} with this address.',
+    },
     invitation: {
       subject: '{organizer} invited you to {trip}',
       heading: 'You are invited',
@@ -104,6 +111,13 @@ const strings = {
   },
   sv: {
     footer: 'Du får detta eftersom du är med på en resa i {product}.',
+    signInCode: {
+      subject: '{code} är din kod till {product}',
+      heading: 'Din inloggningskod',
+      body: 'Skriv in koden i {product} för att logga in. Den gäller i {minutes} minuter.',
+      note: 'Bad du inte om den? Då kan du strunta i mejlet: ingen kan logga in utan koden.',
+      footer: 'Du får detta eftersom någon bad om att logga in i {product} med den här adressen.',
+    },
     invitation: {
       subject: '{organizer} har bjudit in dig till {trip}',
       heading: 'Du är inbjuden',
@@ -183,7 +197,10 @@ export interface EmailInput {
   to: string;
   locale: EmailLocale;
   themeId?: string;
-  link: string;
+  /** The button's target. Without one, the email has no button (a sign-in code). */
+  link?: string;
+  /** A one-time code, shown large where the button would be. */
+  code?: string;
   params: Params;
   /** Show the PIN note (partner links). */
   withPin?: boolean;
@@ -192,7 +209,11 @@ export interface EmailInput {
 export function renderEmail(input: EmailInput): MailMessage {
   const t = strings[input.locale];
   const s = t[input.kind] as Record<string, string>;
-  const params: Params = { product: PRODUCT_NAME, ...input.params };
+  const params: Params = {
+    product: PRODUCT_NAME,
+    ...input.params,
+    ...(input.code ? { code: input.code } : {}),
+  };
   const theme = getTheme(input.themeId).light;
   const c = theme.colors;
   // Mail clients without gradients show the first stop, which on-hero and on-cta are tested against.
@@ -217,11 +238,12 @@ export function renderEmail(input: EmailInput): MailMessage {
 </td></tr>
 <tr><td style="padding:24px 28px">
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc('body')}</p>
-<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${ctaSolid};background-image:${theme.gradients.cta};color:${c['on-cta']};text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">${esc('button')}</a>
+${input.code ? `<p style="margin:0;display:inline-block;padding:14px 22px;border-radius:16px;background:${c['surface-sunken']};border:1px solid ${c.border};font-size:34px;line-height:1;font-weight:800;letter-spacing:.3em;font-variant-numeric:tabular-nums;color:${c.text}">${escapeHtml(input.code)}</p>` : ''}
+${input.link ? `<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${ctaSolid};background-image:${theme.gradients.cta};color:${c['on-cta']};text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">${esc('button')}</a>` : ''}
 ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${c['text-muted']}">${n}</p>`).join('\n')}
 </td></tr>
 </table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${c['text-muted']}">${escapeHtml(fill(t.footer, params))}</p>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${c['text-muted']}">${escapeHtml(fill(s.footer ?? t.footer, params))}</p>
 </td></tr>
 </table>
 </body>
@@ -231,8 +253,8 @@ ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;col
     fill(s.heading ?? '', params),
     '',
     fill(s.body ?? '', params),
-    '',
-    `${fill(s.button ?? '', params)}: ${input.link}`,
+    ...(input.code ? ['', input.code] : []),
+    ...(input.link ? ['', `${fill(s.button ?? '', params)}: ${input.link}`] : []),
     ...(s.note ? ['', fill(s.note, params)] : []),
     ...(input.withPin && s.pin ? ['', fill(s.pin, params)] : []),
   ].join('\n');

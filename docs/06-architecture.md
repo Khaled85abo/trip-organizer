@@ -5,7 +5,7 @@
 ## Overview
 
 - **Web app:** Next.js + React, an installable PWA ([ADR-0001](decisions/0001-nextjs-react.md)).
-- **Backend:** self-hosted **Parse Server** for data, Cloud Code, LiveQuery, and files, with **Keycloak** for identity ([ADR-0002](decisions/0002-parse-keycloak.md)). This is the same family as the Huge webportal, so operations and know-how carry over.
+- **Backend:** self-hosted **Parse Server** for data, Cloud Code, LiveQuery, and files ([ADR-0002](decisions/0002-parse-keycloak.md)). Members sign in with a code sent by email; Keycloak is kept, off by default ([ADR-0007](decisions/0007-email-code-sign-in.md)). This is the same family as the Huge webportal, so operations and know-how carry over.
 - **Database:** MongoDB ([ADR-0006](decisions/0006-mongodb-for-parse.md)). **Files:** MinIO (S3-compatible).
 - Everything runs in Docker locally and in Kubernetes in production.
 
@@ -20,7 +20,7 @@ flowchart LR
         PS["Parse Server<br/>REST + Cloud Code"]
         LQ["LiveQuery<br/>WebSocket"]
         WK["Worker<br/>reminders, digests, purge"]
-        KC["Keycloak<br/>identity"]
+        KC["Keycloak<br/>identity (optional, off)"]
         DB[("MongoDB")]
         S3[("MinIO<br/>S3 files")]
     end
@@ -32,12 +32,13 @@ flowchart LR
     end
     U -->|pages, login| W
     P -->|partner pages| W
-    U -->|OIDC| KC
-    U -->|Parse SDK| PS
+    U -.->|OIDC, if on| KC
+    U -->|Parse SDK, sign-in codes| PS
     U -->|subscriptions| LQ
     W -->|login bridge, SSR| PS
-    W -->|code exchange| KC
-    PS -->|JWKS| KC
+    W -.->|code exchange| KC
+    PS -.->|JWKS| KC
+    PS -->|sign-in codes| SMTP
     PS --> DB
     PS --> S3
     LQ --> DB
@@ -60,13 +61,13 @@ flowchart LR
 | Data access | Parse JS SDK + **TanStack Query** | LiveQuery events update the query cache. |
 | Forms & validation | Controlled React forms + **zod** | The same zod schemas run in Cloud Code. (React Hook Form was planned; the nested module editors fit plain state better.) |
 | i18n | **next-intl** (ICU messages) | en, sv, ar, plus a pseudo-RTL locale. |
-| Auth (web) | **Auth.js** with the Keycloak provider | Confidential client, PKCE, server-side code exchange. |
+| Auth (web) | **Auth.js** | Holds the session cookie. `parse-session` provider for email codes; the Keycloak provider with `AUTH_KEYCLOAK=on`. |
 | PWA | **Serwist** | Service worker, offline caches, Web Push. |
 | Maps | **MapLibre GL JS** | Themed styles. Tiles and geocoding are an [open question](10-open-questions.md). |
 | Backend | **Parse Server** (Node) | Cloud Code in TypeScript. Defined schema (classes, CLPs, indexes) as code. |
 | Realtime | **Parse LiveQuery** | Redis pub/sub when scaled beyond one instance. |
 | Database | **MongoDB** (replica set) | |
-| Identity | **Keycloak** | Realm `trip-organizer`, passkeys, magic link (proposed), optional social login. |
+| Identity | **Email codes in Parse** ([ADR-0007](decisions/0007-email-code-sign-in.md)) | 6-digit codes; Keycloak (realm `trip-organizer`) kept, off by default. |
 | Files | **MinIO** via the Parse S3 adapter | Private bucket and presigned URLs. |
 | Email | Nodemailer + themed HTML templates | Inline-styled, built from the trip theme's tokens, en and sv. Mailpit in development. |
 | Push | `web-push` (VAPID) | |
@@ -106,36 +107,42 @@ trip-organizer/
 
 ---
 
-## Authentication: Keycloak → Parse
+## Authentication
 
-Members and organizers sign in with Keycloak. Parse sessions are derived from a **verified Keycloak token** through a **custom Parse auth adapter**.
+Members sign in with a **6-digit code sent to their email** ([ADR-0007](decisions/0007-email-code-sign-in.md)). Keycloak is kept for later and turned on with `AUTH_KEYCLOAK=on` (see [below](#keycloak-kept-for-later)).
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Member
+    participant B as Browser
     participant W as Next.js server
-    participant KC as Keycloak
     participant PS as Parse Server
-    U->>W: Open app (not signed in)
-    W->>KC: Redirect to authorize (code + PKCE, login_hint)
-    U->>KC: Sign in (passkey, magic link or password)
-    KC->>W: Redirect back with authorization code
-    W->>KC: Exchange code + code_verifier + client secret
-    KC-->>W: ID, access and refresh tokens
-    W->>PS: Log in with authData.keycloak (id = sub, access_token)
-    PS->>PS: Adapter verifies JWT via JWKS (iss, aud, exp, sub)
-    PS-->>W: Parse session token (user created on first login)
-    W-->>U: httpOnly session cookie + Parse session token for the SDK
-    U->>PS: Queries and LiveQuery subscriptions with the session token
+    participant MAIL as Email
+    U->>B: Enter email
+    B->>PS: requestSignInCode(email)
+    PS->>PS: Limits per address, store HMAC of the code (10 min)
+    PS->>MAIL: "123456 is your Trip Organizer code"
+    U->>B: Type the code
+    B->>PS: signInWithCode(email, code)
+    PS->>PS: Count the guess, check, delete the code
+    PS->>PS: Find or create the user by email, /loginAs (master key)
+    PS-->>B: Parse session token
+    B->>W: startSession(token) (server action)
+    W->>PS: GET /users/me with the token
+    W-->>B: httpOnly Auth.js cookie holding the session token
 ```
 
 Key points:
-- **The client secret and code exchange stay on the server.** This is the same approach as the Huge webportal's `server/src/services/exchangeToken.js`: PKCE `code_verifier` sent only when present, a finite timeout, and **sanitized errors that never log the secret, code, or verifier**.
-- **JWT verification uses JWKS** (issuer, audience/`azp`, expiry, RS256), as in Huge's `server/src/authMiddleware.js`. We use a custom adapter rather than Parse's built-in Keycloak adapter so that verification is local, with no userinfo call per login, and the audience and issuer checks are explicit.
-- **Parse session tokens** live in memory and IndexedDB on the client. The SDK and LiveQuery need them. The risk of exposing them to JavaScript is mitigated by a strict nonce-based CSP, a rolling session length (default 24 h), and revocation on logout. A Keycloak back-channel logout deletes the user's Parse sessions.
-- **Members sign in with as little friction as possible:** passkeys (Keycloak WebAuthn passwordless), an optional email magic link (Keycloak extension, [open question](10-open-questions.md)), and optional Google, Microsoft, or Apple login through Keycloak identity brokering.
-- The user record stores the Keycloak `sub`, email, display name, and locale. Keycloak remains the source of truth for identity.
+- **The browser asks Parse directly**, so Parse's per-network rate limits see the member's own address. The Next.js server then checks the session with Parse before it becomes the app's cookie (the `parse-session` provider), so the cookie grants nothing a valid Parse session does not.
+- **Codes:** 6 digits from `crypto.randomInt`, valid 10 minutes, 5 guesses (counted atomically before the check), single use, only the latest works; an address gets at most 5 codes an hour and 10 a day (configurable; development allows more for end-to-end runs). The address and code are stored as HMACs keyed from the master key; MongoDB drops each record a day later (TTL index). Both functions answer the same for every address, so they do not reveal who has an account.
+- **New accounts** are created on the first correct code, with the verified address and a random username and password that are never used (the route allow-list refuses password sign-in). The app asks for a name before anything else, because trips copy it onto the membership.
+- **Codes, not links:** an installed PWA on iOS does not share cookies with the mail app's browser, so a link would sign the member in to Safari, not the app.
+- **Parse session tokens** live in memory on the client; the SDK and LiveQuery need them. The risk of exposing them to JavaScript is mitigated by a strict nonce-based CSP, a rolling session length (default 24 h), and revocation on logout.
+
+### Keycloak, kept for later
+
+With `AUTH_KEYCLOAK=on`, the sign-in page also offers "Sign in with an organization account": Auth.js with Keycloak (confidential client, PKCE and state, the code exchange on the server, as in the Huge webportal's `exchangeToken.js`), and a custom Parse auth adapter that verifies the access token locally against JWKS (issuer, audience/`azp`, expiry). The realm export, the login theme and the adapter stay in the repository. A Keycloak account and an email-code account with the same address are the same user.
 
 ## Invitation flow
 
@@ -147,7 +154,6 @@ sequenceDiagram
     participant PS as Parse Server
     participant MAIL as Email
     participant W as Next.js
-    participant KC as Keycloak
     O->>PS: inviteMembers(tripId, emails)
     PS->>PS: Create Invitation (token hash, role, expiry)
     PS->>MAIL: Themed invitation email with the invite link
@@ -156,8 +162,8 @@ sequenceDiagram
     PS-->>W: Trip name, dates, theme, organizer name (no member data)
     W-->>M: Animated invitation card (no login needed)
     M->>W: Tap Join
-    W->>KC: Sign in or register (login_hint = invited email)
-    KC-->>W: Signed in
+    W->>PS: requestSignInCode(invited email)
+    M->>W: Code from the email (and a name, the first time)
     W->>PS: acceptInvitation(token)
     PS->>PS: Check email, add to trip roles, create TripMember
     PS-->>M: Welcome, consent, travel profile, to-dos
@@ -246,7 +252,9 @@ A separate process (same image as the server, different command) runs jobs on a 
 
 ## Offline & PWA
 
-- **Installable PWA** with a custom install prompt shown at a good moment, such as after the RSVP.
+- **Installable PWA** (built): `app/manifest.ts`, icons drawn from the app mark (`npm run icons:build -w @trip-organizer/web`), Apple web-app tags, and an offer to add the app to the home screen on the trip list and in the Settings sheet: the browser's own prompt where there is one (Chromium), Safari's two Share-sheet steps on iOS. Hidden once the app runs installed.
+- **Service worker** (built, `public/sw.js`, production builds only): an offline page when a page cannot load, and Next.js's hashed static files cache-first. It stores no pages and no trip data. Served with `no-cache` and its own CSP.
+- *Still to come (Phase 3.6):* the rest of this section.
 - **App shell** is precached. **Trip data** persists from the TanStack Query cache to IndexedDB.
 - **Tickets and documents** for the next 48 h are cached automatically. Members can mark others "available offline".
 - **Map tiles** for the trip area are cached when viewed.
