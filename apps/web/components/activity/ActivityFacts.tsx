@@ -27,6 +27,8 @@ import {
   ticketedConfigSchema,
   transportConfigSchema,
 } from '@trip-organizer/shared';
+import { AppIcon } from '@/components/icons/AppIcon';
+import type { AppIconName } from '@/components/icons/catalog';
 import { cx } from '@/lib/cx';
 import type { Timeline } from '@/lib/parse/timeline';
 import type { Point } from '@/lib/trip/points';
@@ -50,6 +52,9 @@ export type FactHue = keyof typeof hues;
 
 export interface Fact {
   key: string;
+  /** The library's icon, for the activity page's table (components/icons). */
+  icon: AppIconName;
+  /** The small glyph, for the Journey card's lines (below the library's 24 px). */
   Icon: LucideIcon;
   hue: keyof typeof hues;
   label: string;
@@ -127,6 +132,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
         .map((d) => pickText(d!.name, locale));
       facts.push({
         key: 'menu',
+        icon: 'menu',
         Icon: FileText,
         hue: 'blue',
         label: tf('menu'),
@@ -135,6 +141,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       const allergies = timeline.profile?.allergies ?? [];
       facts.push({
         key: 'allergies',
+        icon: 'allergies',
         Icon: TriangleAlert,
         hue: 'red',
         label: tf('allergies'),
@@ -145,6 +152,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.data.restaurant?.name && !activity.location?.name)
         facts.push({
           key: 'restaurant',
+          icon: 'restaurant',
           Icon: Store,
           hue: 'violet',
           label: tf('restaurant'),
@@ -157,6 +165,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (!config.success) break;
       facts.push({
         key: 'vehicle',
+        icon: 'transport',
         Icon: Bus,
         hue: 'blue',
         label: tm(config.data.mode),
@@ -165,6 +174,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.data.from || config.data.to)
         facts.push({
           key: 'route',
+          icon: 'trip-route',
           Icon: Route,
           hue: 'orange',
           label: tf('route'),
@@ -173,6 +183,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.data.bookingRef)
         facts.push({
           key: 'booking',
+          icon: 'boarding-pass',
           Icon: Ticket,
           hue: 'pink',
           label: t('bookingRef'),
@@ -184,6 +195,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (!freeTimeConfigSchema.safeParse(activity.config).success) break;
       facts.push({
         key: 'group',
+        icon: 'profile',
         Icon: Users,
         hue: 'blue',
         label: tf('group'),
@@ -192,6 +204,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (point.pod?.meetingPoint)
         facts.push({
           key: 'meet',
+          icon: 'directions',
           Icon: Flag,
           hue: 'orange',
           label: tf('meet'),
@@ -205,6 +218,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.data.groupTicketCode)
         facts.push({
           key: 'ticket',
+          icon: 'activities',
           Icon: Ticket,
           hue: 'pink',
           label: t('ticket'),
@@ -213,6 +227,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.data.venue && !activity.location?.name)
         facts.push({
           key: 'venue',
+          icon: 'map',
           Icon: MapPin,
           hue: 'violet',
           label: tf('venue'),
@@ -225,6 +240,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       if (config.success && config.data.instructions)
         facts.push({
           key: 'note',
+          icon: 'travel-info',
           Icon: Info,
           hue: 'blue',
           label: tf('note'),
@@ -241,6 +257,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
   if (gaps.length)
     facts.push({
       key: 'access',
+      icon: 'help',
       Icon: HeartHandshake,
       hue: 'pink',
       label: tf('access'),
@@ -252,6 +269,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
 
   facts.push({
     key: 'time',
+    icon: 'schedule',
     Icon: Clock,
     hue: 'teal',
     label: tf('time'),
@@ -260,6 +278,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
   if (activity.location?.name)
     facts.push({
       key: 'place',
+      icon: 'map',
       Icon: MapPin,
       hue: 'violet',
       label: tf('place'),
@@ -311,7 +330,7 @@ export function FactTable({ facts }: { facts: Fact[] }) {
           key={f.key}
           className="grid grid-cols-[1.75rem_minmax(5rem,0.8fr)_1.6fr] items-center gap-x-3 py-3"
         >
-          <FactIcon Icon={f.Icon} hue={f.hue} className="size-6" />
+          <AppIcon name={f.icon} size="xs" />
           <dt className="text-sm text-text-muted">{f.label}</dt>
           <dd className="min-w-0 font-semibold text-text">{f.value}</dd>
         </div>

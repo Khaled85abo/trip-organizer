@@ -1,7 +1,6 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { Bell } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { AppIcon, type AppIconState } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
@@ -123,17 +122,16 @@ export function NotificationBell() {
         ref={triggerRef}
         aria-label={unread ? t('labelUnread', { count: unread }) : t('label')}
         title={t('label')}
-        className="glass relative inline-flex size-10 shrink-0 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
+        className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-pill"
       >
-        <Bell aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
-        {unread ? (
-          <span
-            aria-hidden
-            className="bg-cta absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-pill px-1 text-xs font-extrabold text-on-cta"
-          >
-            {unread > 9 ? '9+' : unread}
-          </span>
-        ) : null}
+        {/* The library's bell: it swings and carries the count while there is news. */}
+        <AppIcon
+          name="notifications"
+          size="sm"
+          state={unread ? 'attention' : 'default'}
+          count={unread || undefined}
+          live={unread > 0}
+        />
       </Popover.Trigger>
       <Popover.Portal container={container}>
         <Popover.Content

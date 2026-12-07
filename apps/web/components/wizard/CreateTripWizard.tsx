@@ -287,6 +287,7 @@ export function CreateTripWizard() {
           facts={[
             {
               key: 'title',
+              icon: 'my-trip' as const,
               Icon: FileText,
               hue: 'blue',
               label: t('fields.title'),
@@ -294,6 +295,7 @@ export function CreateTripWizard() {
             },
             {
               key: 'dates',
+              icon: 'schedule' as const,
               Icon: CalendarDays,
               hue: 'teal',
               label: t('review.dates'),
@@ -311,6 +313,7 @@ export function CreateTripWizard() {
               ? [
                   {
                     key: 'destination',
+                    icon: 'map' as const,
                     Icon: MapPin,
                     hue: 'violet' as const,
                     label: t('fields.destination'),
@@ -320,6 +323,7 @@ export function CreateTripWizard() {
               : []),
             {
               key: 'theme',
+              icon: 'weather' as const,
               Icon: Palette,
               hue: 'orange',
               label: t('review.theme'),
@@ -327,6 +331,7 @@ export function CreateTripWizard() {
             },
             {
               key: 'invites',
+              icon: 'profile' as const,
               Icon: Users,
               hue: 'pink',
               label: t('review.invites'),

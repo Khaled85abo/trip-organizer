@@ -28,7 +28,7 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 | **Notes** | A soft tint with a round, filled icon ("You can change your choice until…"). Text stays in the text colour, so every tone reads at full contrast. | `Notice` |
 | **Dishes** | Dish cards with an illustration (dishes have no photos), green diet tags, "Contains …" and a round check; the chosen card has a blue ring. Allergy conflicts stay under the dish in the safety colours. Confirming shows a green check with warm rays and "Enjoy your lunch!". | `components/actions/DishPicker.tsx` |
 | **Sign-in** | Keycloak's pages (sign in, create an account, forgot password) use the app's sky, scenery, masthead, frosted card and orange pill, with tokens and art generated from the app. | `infra/keycloak/themes/trip-organizer` |
-| **Navigation** | A floating frosted tab bar: Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet, the emergency card included. The trip header carries only the travel case, the trip's name, where and when, and the notification bell. | `components/layout/BottomNav.tsx` |
+| **Navigation** | A floating frosted tab bar of feature icons (the current tab active and live, open to-dos as the To-dos icon's badge): Home, My trip, To-dos and Settings (organizers also get Plan). Everything else is one tap away in the Settings sheet, the emergency card included. The trip header carries only the travel case, the trip's name, where and when, and the notification bell. | `components/layout/BottomNav.tsx` |
 
 **Accessibility over imitation.** The mock-ups use white text on orange; that cannot reach 4.5:1, so the call to action uses dark ink on the same orange. The contrast gate checks `on-cta` against every stop of the CTA gradient, as it does for the hero.
 
@@ -92,9 +92,9 @@ The app has three kinds of pictures, each with its own job:
 
 | Kind | What | Where | Source |
 |---|---|---|---|
-| **Feature icons** | The guide's 32 glossy 3D objects on frosted medallions: the shared vocabulary for features and statuses | list rows, settings, notifications, empty states, feature tiles; 24–64 px | `components/icons/` (`AppIcon`, `catalog.ts`), files in `apps/web/public/app-icons` |
-| **Illustrations** | A drawn scene per kind of trip step (a sailboat, the zoo, a spa) | the Journey, step rows, screen headers (`PageHero`), 56 px and up | `components/art/` ([live art](#live-art)) |
-| **UI glyphs** | Flat, single-colour symbols (Lucide, filled at 12–22 %) | the tab bar, buttons, chevrons, inline controls | `lucide-react` |
+| **Feature icons** | The guide's 32 glossy 3D objects on frosted medallions: the shared vocabulary for features and statuses | the tab bar, the header's bell, the Settings sheet (links, tiles, settings list), notifications, the activity page's and the wizard's fact tables; 24–64 px | `components/icons/` (`AppIcon`, `catalog.ts`), files in `apps/web/public/app-icons` |
+| **Illustrations** | A drawn scene per kind of trip step (a sailboat, the zoo, a spa) | the Journey, step rows, screen headers (`PageHero`), empty states, 56 px and up | `components/art/` ([live art](#live-art)) |
+| **UI glyphs** | Flat, single-colour symbols (Lucide) | buttons, chevrons, inline controls, the Journey card's small fact lines (below 24 px) | `lucide-react` |
 
 One family per place: a list uses feature icons *or* illustrations, not both. Add a feature icon only when a new feature genuinely needs its own symbol; first try an existing one with a [state](#icon-states).
 

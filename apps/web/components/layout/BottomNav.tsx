@@ -1,23 +1,12 @@
 'use client';
 
-import {
-  CalendarRange,
-  ChevronRight,
-  House,
-  Images,
-  ListChecks,
-  type LucideIcon,
-  Luggage,
-  Map as MapIcon,
-  Settings,
-  SquarePen,
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
-import type { ArtKind } from '@/components/art/ModuleArt';
+import { AppIcon } from '@/components/icons/AppIcon';
+import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
-import { RowArt } from '@/components/ui/RowCard';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useTimeline } from '@/lib/parse/timeline';
@@ -39,6 +28,10 @@ export type NavContext =
  * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Everything
  * else (organizer tools, the day list, the emergency card, profile,
  * appearance, sign-out) is one tap away in the Settings sheet.
+ *
+ * Each tab is a feature icon from the library (components/icons): the current
+ * tab is active (ring, halo, a little larger) and live; open to-dos show as
+ * the To-dos icon's badge, and that icon is live while any are open.
  */
 export function BottomNav({
   nav,
@@ -78,15 +71,18 @@ export function BottomNav({
   const tabs: {
     href: string;
     label: string;
-    Icon: LucideIcon;
+    icon: AppIconName;
     active: boolean;
-    badge?: ReactNode;
-  }[] = [{ href: '/trips', label: t('nav.home'), Icon: House, active: pathname === '/trips' }];
+    /** Instead of a plain icon: one that counts something (the open to-dos). */
+    render?: (active: boolean) => ReactNode;
+  }[] = [
+    { href: '/trips', label: t('nav.home'), icon: 'travel-info', active: pathname === '/trips' },
+  ];
   if (base) {
     tabs.push({
       href: base,
       label: t('nav.myTrip'),
-      Icon: Luggage,
+      icon: 'my-trip',
       active:
         pathname === base ||
         pathname.startsWith(`${base}/list`) ||
@@ -97,35 +93,38 @@ export function BottomNav({
       tabs.push({
         href: `${base}/plan`,
         label: t('tripNav.plan'),
-        Icon: SquarePen,
+        icon: 'schedule',
         active: pathname.startsWith(`${base}/plan`),
       });
     tabs.push({
       href: `${base}/map`,
       label: t('tripNav.map'),
-      Icon: MapIcon,
+      icon: 'map',
       active: pathname.startsWith(`${base}/map`),
     });
     if (nav.kind === 'trip' && nav.memories)
       tabs.push({
         href: `${base}/photos`,
         label: t('tripNav.memories'),
-        Icon: Images,
+        icon: 'photos',
         active: pathname.startsWith(`${base}/photos`),
       });
     else
       tabs.push({
         href: `${base}/todo`,
         label: t('tripNav.todo'),
-        Icon: ListChecks,
+        icon: 'confirmed',
         active: pathname.startsWith(`${base}/todo`),
-        badge: nav.kind === 'trip' ? <OpenCount tripId={nav.tripId} /> : null,
+        render:
+          nav.kind === 'trip'
+            ? (active) => <TodoIcon tripId={nav.tripId} active={active} />
+            : undefined,
       });
   } else {
     tabs.push({
       href: '/trips/new',
       label: t('nav.newTrip'),
-      Icon: CalendarRange,
+      icon: 'trip-route',
       active: pathname === '/trips/new',
     });
   }
@@ -137,7 +136,7 @@ export function BottomNav({
         className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <ul className="glass pointer-events-auto mx-auto flex max-w-lg items-stretch justify-around rounded-card px-1.5 py-1.5 shadow-raised">
-          {tabs.map(({ href, label, Icon, active, badge }) => (
+          {tabs.map(({ href, label, icon, active, render }) => (
             <li key={href} className="flex flex-1">
               <Link
                 href={href}
@@ -147,16 +146,7 @@ export function BottomNav({
                   active ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
-                <span className="relative">
-                  <Icon
-                    aria-hidden
-                    className="size-6"
-                    strokeWidth={2.1}
-                    fill="currentColor"
-                    fillOpacity={active ? 0.22 : 0.12}
-                  />
-                  {badge}
-                </span>
+                {render ? render(active) : <TabIcon name={icon} active={active} />}
                 {label}
                 {active ? (
                   <span
@@ -177,13 +167,7 @@ export function BottomNav({
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >
-              <Settings
-                aria-hidden
-                className="size-6"
-                strokeWidth={2.1}
-                fill="currentColor"
-                fillOpacity={inSheet ? 0.22 : 0.12}
-              />
+              <TabIcon name="settings" active={inSheet} />
               {t('nav.settings')}
               {inSheet ? (
                 <span
@@ -205,16 +189,28 @@ export function BottomNav({
           <ProfileCard user={user} onNavigate={() => setOpen(false)} />
           {nav.kind === 'trip' && nav.organizer ? (
             <SheetSection title={t('nav.organize')}>
-              <SheetLink href={`${base}/people`} art="people" onNavigate={() => setOpen(false)}>
+              <SheetLink href={`${base}/people`} icon="profile" onNavigate={() => setOpen(false)}>
                 {t('tripNav.people')}
               </SheetLink>
-              <SheetLink href={`${base}/dashboard`} art="chart" onNavigate={() => setOpen(false)}>
+              <SheetLink
+                href={`${base}/dashboard`}
+                icon="explore"
+                onNavigate={() => setOpen(false)}
+              >
                 {t('tripNav.dashboard')}
               </SheetLink>
-              <SheetLink href={`${base}/partners`} art="store" onNavigate={() => setOpen(false)}>
+              <SheetLink
+                href={`${base}/partners`}
+                icon="restaurant"
+                onNavigate={() => setOpen(false)}
+              >
                 {t('tripNav.partners')}
               </SheetLink>
-              <SheetLink href={`${base}/settings`} art="gear" onNavigate={() => setOpen(false)}>
+              <SheetLink
+                href={`${base}/settings`}
+                icon="settings"
+                onNavigate={() => setOpen(false)}
+              >
                 {t('nav.tripSettings')}
               </SheetLink>
             </SheetSection>
@@ -224,21 +220,21 @@ export function BottomNav({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {(
                   [
-                    ['list', 'calendar', t('tripNav.list')],
-                    ['photos', 'camera', t('tripNav.photos')],
-                    ['documents', 'folder', t('tripNav.documents')],
-                    ['directory', 'people', t('tripNav.directory')],
-                    ['facilities', 'care', t('tripNav.facilities')],
-                    ['emergency', 'shield', t('trip.emergency')],
+                    ['list', 'schedule', t('tripNav.list')],
+                    ['photos', 'photos', t('tripNav.photos')],
+                    ['documents', 'boarding-pass', t('tripNav.documents')],
+                    ['directory', 'profile', t('tripNav.directory')],
+                    ['facilities', 'help', t('tripNav.facilities')],
+                    ['emergency', 'safety', t('trip.emergency')],
                   ] as const
-                ).map(([path, art, label]) => (
+                ).map(([path, icon, label]) => (
                   <Link
                     key={path}
                     href={`${base}/${path}`}
                     onClick={() => setOpen(false)}
                     className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
                   >
-                    <RowArt art={art} className="size-12" />
+                    <AppIcon name={icon} size="lg" />
                     {label}
                   </Link>
                 ))}
@@ -258,8 +254,13 @@ export function BottomNav({
   );
 }
 
-/** Open required to-dos for the member, as a small count on the To-dos tab. */
-function OpenCount({ tripId }: { tripId: string }) {
+/** A tab's icon: active (and live) when it is the current tab. */
+function TabIcon({ name, active }: { name: AppIconName; active: boolean }) {
+  return <AppIcon name={name} size="xs" state={active ? 'active' : 'default'} live={active} />;
+}
+
+/** The To-dos tab: open required to-dos as the icon's badge, live while any are open. */
+function TodoIcon({ tripId, active }: { tripId: string; active: boolean }) {
   const t = useTranslations('nav');
   const { data } = useTimeline(tripId);
   const count = useMemo(
@@ -269,15 +270,10 @@ function OpenCount({ tripId }: { tripId: string }) {
         : 0,
     [data],
   );
-  if (!count) return null;
+  if (!count) return <TabIcon name="confirmed" active={active} />;
   return (
     <>
-      <span
-        aria-hidden
-        className="bg-cta absolute -end-2.5 -top-1.5 grid min-w-5 place-items-center rounded-pill px-1 text-[0.7rem] font-extrabold leading-5 text-on-cta"
-      >
-        {count > 9 ? '9+' : count}
-      </span>
+      <AppIcon name="confirmed" size="xs" state="attention" count={count} />
       <span className="sr-only">{t('openCount', { count })}</span>
     </>
   );
@@ -294,16 +290,13 @@ function SheetSection({ title, children }: { title: string; children: ReactNode 
 
 function SheetLink({
   href,
-  art,
-  Icon,
+  icon,
   onNavigate,
   children,
 }: {
   href: string;
-  /** The illustration of the screen it opens (the same one as that screen's header). */
-  art?: ArtKind;
-  /** For links without their own art (the profile): an icon in a bubble. */
-  Icon?: LucideIcon;
+  /** The feature icon of the screen it opens. */
+  icon: AppIconName;
   onNavigate: () => void;
   children: ReactNode;
 }) {
@@ -313,15 +306,7 @@ function SheetLink({
       onClick={onNavigate}
       className="card flex min-h-16 items-center gap-3 px-3 py-2 font-bold transition-transform active:scale-[0.99]"
     >
-      {art ? (
-        <RowArt art={art} className="size-11" />
-      ) : Icon ? (
-        <RowArt tone="lavender" className="size-11">
-          <span className="grid place-items-center text-primary">
-            <Icon className="size-5" strokeWidth={2.4} />
-          </span>
-        </RowArt>
-      ) : null}
+      <AppIcon name={icon} size="md" />
       <span className="flex-1">{children}</span>
       <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
     </Link>
