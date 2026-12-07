@@ -35,7 +35,17 @@
     "saving": "Saving…",
     "keycloak": "Sign in with an organization account",
     "error": "Signing in did not work. Please try again.",
-    "expired": "Your session has ended. Please sign in again."
+    "expired": "Your session has ended. Please sign in again.",
+    "dev": {
+      "title": "Development sign-in",
+      "body": "No email service yet: sign in without a code. Only in development, only on this computer.",
+      "organizer": "Organizer",
+      "member": "Member {n}",
+      "asAddress": "Sign in as {email}",
+      "typeAddress": "Type an address to sign in as it",
+      "skipCode": "Skip the code",
+      "off": "Development sign-in is off on the server. Start it in development, or set DEV_SIGN_IN=on."
+    }
   },
   "nav": {
     "skipToContent": "Skip to content",

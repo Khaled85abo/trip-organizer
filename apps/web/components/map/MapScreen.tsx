@@ -879,7 +879,7 @@ function StopCard({
     <article
       aria-current={selected ? 'true' : undefined}
       className={cx(
-        'glass flex flex-col gap-3 rounded-[1.75rem] p-3 shadow-raised',
+        'glass flex flex-col gap-3 rounded-card p-3 shadow-raised',
         point.phase === 'past' && 'opacity-80',
       )}
     >

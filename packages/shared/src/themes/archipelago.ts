@@ -1,3 +1,4 @@
+import { brandRadius } from './brand';
 import type { ThemeDefinition } from './types';
 
 /**
@@ -103,7 +104,7 @@ export const archipelago: ThemeDefinition = {
     },
   },
   shape: {
-    radius: { card: '1.75rem', control: '1rem', pill: '999px' },
+    radius: brandRadius,
     cardStyle: 'glass',
   },
   texture: 'none',

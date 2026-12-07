@@ -140,6 +140,19 @@ Key points:
 - **Codes, not links:** an installed PWA on iOS does not share cookies with the mail app's browser, so a link would sign the member in to Safari, not the app.
 - **Parse session tokens** live in memory on the client; the SDK and LiveQuery need them. The risk of exposing them to JavaScript is mitigated by a strict nonce-based CSP, a rolling session length (default 24 h), and revocation on logout.
 
+### Development sign-in
+
+Added 2026-12-07, while no email service delivers codes. In development the sign-in page shows a **Development sign-in** panel under the address field: one tap signs in as a seeded account (Organizer, Member 1, Member 2), or as any address typed above it, without a code. On the code step (an invitation, say) it offers "Skip the code". The account and session are exactly those `signInWithCode` gives (find or create the user by email, `/loginAs`), and a new account still names itself first, so everything after sign-in behaves as in production.
+
+| Guard | How |
+|---|---|
+| Development only | The Cloud function `devSignIn` exists only when `DEV_SIGN_IN` allows: on by default with `NODE_ENV=development`, off otherwise; `DEV_SIGN_IN=off` turns it off, `on` turns it on in tests. Production refuses to start with `DEV_SIGN_IN=on`. |
+| This machine only | It answers loopback addresses only (`127.0.0.0/8`, `::1`); anyone else on the network gets the same answer as for a function that does not exist. Parse does not trust `X-Forwarded-For` (no `trustProxy`), so the address cannot be forged. A phone on the local network signs in with a real code instead; Mailpit (http://localhost:8025) catches it. |
+| Out of production builds | The web app renders the panel only when `process.env.NODE_ENV === 'development'`, which Next.js inlines, so production bundles leave it out. |
+| Logged | The server logs a warning at start and on every development sign-in. |
+
+Tests: `apps/server/test/devSignIn.test.ts`, `apps/web/components/auth/DevSignIn.test.tsx`.
+
 ### Keycloak, kept for later
 
 With `AUTH_KEYCLOAK=on`, the sign-in page also offers "Sign in with an organization account": Auth.js with Keycloak (confidential client, PKCE and state, the code exchange on the server, as in the Huge webportal's `exchangeToken.js`), and a custom Parse auth adapter that verifies the access token locally against JWKS (issuer, audience/`azp`, expiry). The realm export, the login theme and the adapter stay in the repository. A Keycloak account and an email-code account with the same address are the same user.
@@ -305,7 +318,7 @@ npm run seed       # Keycloak test users + a demo trip using every module + a pa
 | MinIO (API / console) | 9000 / 9001 |
 | MongoDB | 27017 |
 
-The seed prints login links for test users (`organizer@example.test`, `member1…12@example.test`) and the partner link for the demo restaurant. All emails land in Mailpit.
+The seed prints login links for test users (`organizer@example.test`, `member1…12@example.test`) and the partner link for the demo restaurant. All emails land in Mailpit. To sign in without email, use the sign-in page's [development sign-in](#development-sign-in).
 
 ## Testing
 

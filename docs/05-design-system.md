@@ -19,7 +19,7 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 | **Backdrop** | The theme's sky, fixed behind the content: in light themes a soft blue fading into a warm peach horizon, with faint clouds. | `gradients.ambient`, `.app-backdrop` |
 | **Scenery** | Inside a trip, the top of the screen is the trip's **cover photo**, chosen by an organizer (usually the city or a landmark). It is woven into the page as in `design/`: full strength behind the header, melting into the sky below, with a soft veil of the page's colour at the very top so the trip's name stays readable over any photo. A trip without a cover shows only its theme's sky. Outside trips (the trip list, sign-in), a drawn landscape in the theme's own setting sits across the top. | `components/trip/TripCover.tsx`, `components/art/Scenery.tsx` |
 | **Type** | Bold, friendly sans-serif headings in deep navy (Plus Jakarta Sans for Home and Archipelago), muted body text. | `typography` |
-| **Cards** | Frosted glass: translucent white, a blurred backdrop, a light rim and a soft, tinted shadow, with large radii (28 px cards, 16 px controls, pills for buttons). | `cardStyle: 'glass'`, `.card` |
+| **Cards** | Frosted glass: translucent white, a blurred backdrop, a light rim and a soft, tinted shadow, with large radii (24 px cards, 16 px controls, pills for buttons; see [Foundations](#foundations)). | `cardStyle: 'glass'`, `.card` |
 | **Illustrations** | Each module has a glossy, soft-3D illustration (a plate, a bus or ferry, binoculars, a map pin, a ticket, a shield) in a round "bubble" of its own colour. The point that is happening now or next glows warm. | `components/art/ModuleArt.tsx`, `Bubble.tsx` |
 | **Main action** | A glossy orange pill ("Save changes", "Choose your meal") with dark ink, from the theme's `gradients.cta` and `on-cta`. Secondary actions are frosted pills with a hairline. Blue marks selection and navigation. | `Button` |
 | **Fact rows** | Small filled icons in fixed colours (a blue menu, a red allergy warning, a teal clock, a violet pin), each next to a label and a value. | `components/activity/ActivityFacts.tsx` |
@@ -42,6 +42,116 @@ Rules:
 - **Only on screen.** Live art animates only while it is on screen (one shared `IntersectionObserver`); a gallery of 36 kinds animates the dozen in view.
 - **Cheap motion.** CSS keyframes on transforms and opacity only (`styles/live-art.css`): parts opt in with a class (`la la-bob`, `la la-spin`, …) and tune duration, amplitude and origin with custom properties. No JavaScript per frame, no filters, no layout.
 - Computed coordinates are rounded (`polar()`), so server and browser render the same markup.
+
+
+## Foundations
+
+Added 2026-12-07 from the visual direction guide, [`design/travel_app_visual_direction_and_icon_design_guide.pdf`](../design/travel_app_visual_direction_and_icon_design_guide.pdf): *a calm, welcoming travel companion with expressive, story-like 3D icons, clear navigation and small moments of delight; premium and friendly, not busy or childish.* The values live in `packages/shared/src/themes/brand.ts` and reach CSS as variables on `:root` (`themes.generated.css`), the same in every theme and mode.
+
+### Brand palette
+
+| Colour | Guide | Use | In the Home theme |
+|---|---|---|---|
+| Ocean blue | `#168BEE` · `--brand-ocean` | Primary actions, links, active navigation | `primary` `#006EC3` (ocean darkened in OKLCH to 4.7:1, so it reads as text); `focus` and `path` are the guide's ocean itself (UI only, 3.2:1); dark mode `#45A3FF` |
+| Warm orange | `#FF9E25` · `--brand-orange` | The main call to action, food, highlights | the heart of `gradients.cta` (`#FFB84F → #FF9E25 → #FF8A14`), dark ink on it |
+| Fresh green | `#43C9A0` · `--brand-green` | Success, completed states, healthy choices | `success` `#007A5C` (same hue, 4.8:1); the completed icon halo |
+| Lavender | `#8064E9` · `--brand-lavender` | Secondary features, help, special activities | icon halos |
+| Sunshine | `#FFCA50` · `--brand-sunshine` | Rewards, attention accents, cheerful details | icon halos |
+| Warm cream | `#F5F0E9` · `--brand-cream` | Soft surfaces, warm neutral backgrounds | available for soft surfaces |
+
+Rules:
+- **Blue acts, orange calls.** Blue marks interaction and selection; orange is reserved for the one important action of a screen.
+- **Brand colours are decorative.** Text and controls use the semantic tokens (`primary`, `success`, …), which the contrast gate tests; the brand colours tint halos, glows and illustrations. Trip themes keep their own semantic colours, so a trip still feels like its own place, but every theme shares the foundations below and the icon library.
+- **Few glowing things at once.** One active glow per screen region; the rest stays quiet.
+
+### Shape, spacing, type
+
+| Foundation | Value |
+|---|---|
+| Corner radius | cards 24 px (`rounded-card`), controls 16 px (`rounded-control`), pills fully round (`rounded-pill`). Every theme uses `brandRadius`; a surface inside a card takes the card radius minus its padding. |
+| Spacing | 8 px steps (Tailwind 2, 4, 6, 8, …); 4 px only inside dense controls. `--space-step`. |
+| Surfaces | rounded cards, generous spacing, soft shadows, translucent (frosted) surfaces where useful. Photos (a trip cover, a restaurant) sit softly blurred behind key content so text stays legible. |
+| Type | deep navy text (`text`) on light themes; bold, friendly display headings. |
+
+### Motion foundations
+
+| Token | Value | For |
+|---|---|---|
+| `--motion-quick` | 150 ms | presses, small toggles |
+| `--motion-base` | 250 ms | most feedback: a state change, a badge |
+| `--motion-slow` | 350 ms | a choice settling, a check revealed |
+| `--motion-scene` | 600 ms | only a meaningful scene change |
+| `--ease-standard` / `ease-standard` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | most feedback |
+| `--ease-settle` / `ease-settle` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | scale-and-settle (a favourite saved, a badge arriving) |
+
+Feedback stays between 150 and 350 ms. Reduced motion (the device or the in-app choice) is respected everywhere, and animation never carries a status alone.
+
+## Icon library
+
+The app has three kinds of pictures, each with its own job:
+
+| Kind | What | Where | Source |
+|---|---|---|---|
+| **Feature icons** | The guide's 32 glossy 3D objects on frosted medallions: the shared vocabulary for features and statuses | list rows, settings, notifications, empty states, feature tiles; 24–64 px | `components/icons/` (`AppIcon`, `catalog.ts`), files in `apps/web/public/app-icons` |
+| **Illustrations** | A drawn scene per kind of trip step (a sailboat, the zoo, a spa) | the Journey, step rows, screen headers (`PageHero`), 56 px and up | `components/art/` ([live art](#live-art)) |
+| **UI glyphs** | Flat, single-colour symbols (Lucide, filled at 12–22 %) | the tab bar, buttons, chevrons, inline controls | `lucide-react` |
+
+One family per place: a list uses feature icons *or* illustrations, not both. Add a feature icon only when a new feature genuinely needs its own symbol; first try an existing one with a [state](#icon-states).
+
+### Catalogue
+
+Named in lowercase kebab-case, as the guide asks, in its four groups:
+
+| Group | Icons |
+|---|---|
+| Core navigation | `my-trip` · `map` · `restaurant` · `activities` · `transport` · `directions` · `schedule` · `notifications` |
+| Personal & account | `settings` · `profile` · `favorites` · `rewards` · `safety` · `travel-info` · `support` · `help` |
+| Restaurant & dietary | `dietary-preferences` · `allergies` · `menu` · `table-number` |
+| Travel utilities | `qr-scanner` · `boarding-pass` · `baggage` · `wifi` · `battery` · `weather` · `photos` · `payment` · `trip-route` · `explore` · `achievements` · `confirmed` |
+
+Storybook shows them all under *Design system / Icon library* (Library, States, Sizes, Cues), in every theme and mode.
+
+```tsx
+<AppIcon name="restaurant" />                                  // 40 px, decorative, live
+<AppIcon name="notifications" state="attention" count={3} />   // a warm badge with 3
+<AppIcon name="confirmed" state="completed" size="lg" />       // a green check
+<AppIcon name="safety" label="Emergency card" />               // stands alone: has a name
+<AppIcon name="schedule" live={false} />                       // a long, dense list: still
+```
+
+Sizes: `xs` 24, `sm` 32, `md` 40, `lg` 48, `xl` 64 px (the medallion; what pokes out of it, like the bus's nose, draws a little beyond). The files are 192 and 96 px WebP (5–15 kB), chosen by `srcset`, so icons stay sharp up to 64 px on 3× screens. Bigger moments use an illustration instead.
+
+### Icon states
+
+| State | Looks | When |
+|---|---|---|
+| `default` | the icon on its medallion, a soft halo in its colour | available, not selected |
+| `active` | brighter, a ring and a stronger halo in its colour, 8 % larger | the current tab, a selected meal, the active step |
+| `completed` | a green check badge | a finished activity, a saved preference, a confirmed booking |
+| `attention` | a small warm badge (with a count if given), livelier motion | a new notification, missing information, a time-sensitive update |
+| `disabled` | desaturated, no halo, no motion | unavailable or not yet open |
+
+The row around an icon always says its state in words too.
+
+### Live icons
+
+The user asked for live icons that draw the eye and make the app more fun (2026-12-07), so every feature icon has an idle motion of its own, in the spirit of the [live art](#live-art): the bell swings, the heart beats, the bus drives off and back, the gear turns a tooth, the suitcase hops, the camera flashes, the QR code gets scanned, the trophy and the shield gleam, wifi sends out a ring. Rules:
+
+- **Move, then rest.** A motion takes about a second, then the icon rests in its drawn pose for about four (`attention` rests less). Instances are staggered, so a screen of icons takes turns rather than moving together.
+- **Only on screen.** One shared `IntersectionObserver` (`useOnScreen`): off-screen icons rest. Read notifications rest; unread ones are live.
+- **Answer the finger.** Hovering or focusing an icon's row plays its motion once, at once.
+- **Still is complete.** Every motion starts and ends at the drawn pose; reduced motion shows the still icon.
+- **Cheap.** CSS keyframes on transforms and opacity only (`styles/app-icons.css`), no JavaScript per frame. `live={false}` for long lists.
+
+This goes further than the guide's "avoid continuous looping animation", on purpose: the rests, the staggering and the on-screen rule keep it calm.
+
+On top, the guide's one-shot **cues** play when an icon's state changes (never on arrival): the map pin pulses when it becomes active, the restaurant and menu lift, transport and the boarding pass nudge forward, the bell wiggles when an alert arrives, favourites, rewards and achievements pop, and the confirmation's check is revealed with a soft green glow.
+
+### Where the files come from
+
+The guide's catalogue is one 1536 × 1024 image inside the PDF. `npm run icons:library -w @trip-organizer/web` (`apps/web/scripts/build-icon-library.ts`) cuts each icon out of it: it finds each medallion's centre, keeps the medallion as a solid disc (so white details, like a plate or a cloud, stay solid on dark backgrounds), keeps what pokes out of it with the page colour un-mixed, drops the label and the soft glow (the halo is drawn in CSS, per state), and writes the WebP files, which are committed. `--preview <file.png>` writes a review sheet on the light and dark page colours. `components/icons/catalog.test.ts` checks every file is there, transparent at the corners and solid at the centre.
+
+To replace the art (say, with separately exported or animated assets from a designer, as the guide's handoff section suggests), keep the names and the medallion's share of the square (`APP_ICON_MEDALLION_SHARE`), and `AppIcon` keeps working.
 
 ## Theme system
 
@@ -275,10 +385,11 @@ A small, opinionated component library built on **Radix UI primitives**, which g
 | Overlay | Sheet, Dialog, Popover, ConfirmSheet |
 | Theme | ThemeProvider, AmbientLayer, Celebration, ThemePreview, ThemePicker |
 | Art | AppMark, ModuleArt (one illustration per module and transport mode), Bubble, Scenery (one per theme) |
+| Icons | AppIcon (the feature icon library: 32 live icons, five states) |
 
 Every component has a **Storybook** story with toolbar switches for **theme × light/dark × LTR/RTL × reduced motion**. Visual regression tests run on those combinations (see [06 · Architecture](06-architecture.md#testing)).
 
-**Icons:** [Lucide](https://lucide.dev) for UI icons, plus themed illustrated icons per module type.
+**Icons:** three kinds, each with its job (see [Icon library](#icon-library)): the guide's feature icons (`AppIcon`), illustrations per kind of step (`ModuleArt`), and [Lucide](https://lucide.dev) glyphs for controls.
 
 ---
 

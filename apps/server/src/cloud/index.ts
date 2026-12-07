@@ -20,6 +20,7 @@ import { registerCreateTrip } from './trips/createTrip';
 import { registerTripGuards } from './trips/guards';
 import { registerUpdateTrip } from './trips/updateTrip';
 import type { CloudDeps, ParseSdk } from './types';
+import { registerDevSignIn } from './users/devSignIn';
 import { registerUserGuards } from './users/guards';
 import { registerSignInCode } from './users/signInCode';
 import { registerSyncProfile } from './users/syncProfile';
@@ -29,6 +30,7 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerUserGuards(Parse);
   registerSyncProfile(Parse, deps);
   registerSignInCode(Parse, deps);
+  registerDevSignIn(Parse, deps);
   registerTripGuards(Parse);
   registerCreateTrip(Parse, deps);
   registerUpdateTrip(Parse);

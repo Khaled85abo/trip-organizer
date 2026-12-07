@@ -1,0 +1,631 @@
+/*
+ * Feature icons (components/icons/AppIcon.tsx, docs/05-design-system.md#icon-library).
+ *
+ * The box is the medallion (--icon-size); the image is drawn larger around
+ * it so what pokes out (the bus's nose, the bell's rays) shows. The halo,
+ * ring and badges are drawn here, so every state stays one family.
+ *
+ * Live icons: each icon has an idle motion (data-idle) that runs while it is
+ * on screen (data-live="on"). Every motion happens in the first quarter of its
+ * cycle and rests at the drawn pose for the rest, so icons on one screen take
+ * turns (staggered --ai-delay), hovering a row replays just the motion, and
+ * reduced motion (styles/globals.css) shows the still icon. Only transforms
+ * and opacity animate.
+ */
+.app-icon {
+  --icon-size: 2.5rem;
+  --icon-tint: var(--brand-ocean);
+  --ai-cycle: 5.2s;
+  --ai-name: none;
+  --ai-origin: 50% 50%;
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  border-radius: 9999px;
+  vertical-align: middle;
+  /* Default: a soft halo in the icon's colour under the frosted medallion. */
+  box-shadow:
+    0 calc(var(--icon-size) * 0.1) calc(var(--icon-size) * 0.26) calc(var(--icon-size) * -0.08)
+      color-mix(in srgb, var(--icon-tint) 38%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-surface-raised) 55%, transparent);
+  transition:
+    scale var(--motion-base) var(--ease-settle),
+    box-shadow var(--motion-base) var(--ease-standard),
+    opacity var(--motion-base) var(--ease-standard);
+}
+.app-icon[data-tint='orange'] {
+  --icon-tint: var(--brand-orange);
+}
+.app-icon[data-tint='green'] {
+  --icon-tint: var(--brand-green);
+}
+.app-icon[data-tint='lavender'] {
+  --icon-tint: var(--brand-lavender);
+}
+.app-icon[data-tint='sunshine'] {
+  --icon-tint: var(--brand-sunshine);
+}
+
+/* (196 / 148 − 1) / 2: the image's margin around the medallion (catalog.ts). */
+.app-icon-art {
+  position: absolute;
+  inset: calc(var(--icon-size) * -0.1622);
+  pointer-events: none;
+}
+.app-icon-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  user-select: none;
+  transform-origin: var(--ai-origin);
+}
+
+/* Light effects over the medallion (shine, scan, flash), clipped to it. */
+.app-icon-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.app-icon-fx::before,
+.app-icon-fx::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* A ring that ripples out (wifi, a route): outside the medallion. */
+.app-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--icon-tint) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- States ---------- */
+
+.app-icon[data-state='active'] {
+  scale: 1.08;
+  box-shadow:
+    0 0 0 calc(var(--icon-size) * 0.05 + 1px)
+      color-mix(in srgb, var(--icon-tint) 60%, var(--color-surface-raised)),
+    0 0 calc(var(--icon-size) * 0.45) calc(var(--icon-size) * 0.04)
+      color-mix(in srgb, var(--icon-tint) 45%, transparent);
+}
+.app-icon[data-state='active'] .app-icon-img {
+  filter: saturate(1.12) brightness(1.04);
+}
+.app-icon[data-state='completed'] {
+  box-shadow: 0 calc(var(--icon-size) * 0.1) calc(var(--icon-size) * 0.3)
+    calc(var(--icon-size) * -0.06) color-mix(in srgb, var(--brand-green) 45%, transparent);
+}
+.app-icon[data-state='attention'] {
+  --ai-cycle: 3.6s;
+}
+.app-icon[data-state='disabled'] {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.app-icon[data-state='disabled'] .app-icon-img {
+  filter: grayscale(0.9) contrast(0.85);
+}
+
+.app-icon-check,
+.app-icon-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--color-surface-raised);
+}
+.app-icon-check {
+  inset-block-end: -8%;
+  inset-inline-end: -8%;
+  inline-size: max(0.875rem, calc(var(--icon-size) * 0.42));
+  block-size: max(0.875rem, calc(var(--icon-size) * 0.42));
+  background: var(--color-success);
+  color: var(--color-on-success);
+}
+.app-icon-check > svg {
+  inline-size: 62%;
+  block-size: 62%;
+}
+.app-icon-badge {
+  inset-block-start: -6%;
+  inset-inline-end: -6%;
+  inline-size: max(0.625rem, calc(var(--icon-size) * 0.3));
+  block-size: max(0.625rem, calc(var(--icon-size) * 0.3));
+  background-image: var(--gradient-cta);
+  color: var(--color-on-cta);
+}
+.app-icon-badge[data-count] {
+  inline-size: auto;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Idle motions (live) ---------- */
+
+.app-icon[data-idle='hop'] {
+  --ai-name: ai-hop;
+  --ai-origin: 50% 80%;
+}
+.app-icon[data-idle='float'] {
+  --ai-name: ai-float;
+}
+.app-icon[data-idle='lift'] {
+  --ai-name: ai-lift;
+  --ai-origin: 50% 80%;
+}
+.app-icon[data-idle='wobble'] {
+  --ai-name: ai-wobble;
+}
+.app-icon[data-idle='drive'] {
+  --ai-name: ai-drive;
+}
+.app-icon[data-idle='sway'] {
+  --ai-name: ai-sway;
+  --ai-origin: 45% 85%;
+}
+.app-icon[data-idle='tick'] {
+  --ai-name: ai-tick;
+}
+.app-icon[data-idle='swing'] {
+  --ai-name: ai-swing;
+  --ai-origin: 50% 20%;
+}
+.app-icon[data-idle='turn'] {
+  --ai-name: ai-turn;
+}
+.app-icon[data-idle='nod'] {
+  --ai-name: ai-nod;
+  --ai-origin: 50% 85%;
+}
+.app-icon[data-idle='beat'] {
+  --ai-name: ai-beat;
+}
+.app-icon[data-idle='orbit'] {
+  --ai-name: ai-orbit;
+}
+.app-icon[data-idle='glide'] {
+  --ai-name: ai-glide;
+}
+.app-icon:is([data-idle='shine'], [data-idle='flash'], [data-idle='ping']) {
+  --ai-name: ai-bump;
+}
+
+.app-icon[data-live='on'] .app-icon-img {
+  animation: var(--ai-name) var(--ai-cycle) ease-in-out var(--ai-delay, 0s) infinite;
+}
+.app-icon[data-live='on'][data-idle='shine'] .app-icon-fx::before {
+  background: linear-gradient(115deg, #ffffff00 35%, #ffffffc4 50%, #ffffff00 65%);
+  animation: ai-shine var(--ai-cycle) ease-in-out var(--ai-delay, 0s) infinite;
+}
+.app-icon[data-live='on'][data-idle='scan'] .app-icon-fx::before {
+  background: linear-gradient(
+    180deg,
+    #ffffff00 42%,
+    color-mix(in srgb, var(--brand-ocean) 55%, #ffffff) 50%,
+    #ffffff00 58%
+  );
+  animation: ai-scan var(--ai-cycle) linear var(--ai-delay, 0s) infinite;
+}
+.app-icon[data-live='on'][data-idle='flash'] .app-icon-fx::before {
+  background: radial-gradient(circle at 50% 45%, #ffffffeb 0%, #ffffff00 68%);
+  animation: ai-flash var(--ai-cycle) ease-out var(--ai-delay, 0s) infinite;
+}
+.app-icon[data-live='on'][data-idle='ping']::after {
+  animation: ai-ping var(--ai-cycle) ease-out var(--ai-delay, 0s) infinite;
+}
+
+/* Hovering (or focusing) the row an icon sits in plays its motion once, at once. */
+@media (hover: hover) {
+  :is(a, button, label, .app-icon):hover .app-icon:not([data-state='disabled']) .app-icon-img,
+  .app-icon:not([data-state='disabled']):hover .app-icon-img {
+    animation: var(--ai-name) var(--ai-cycle) ease-in-out 0s 0.24;
+  }
+}
+:is(a, button, label):focus-visible .app-icon:not([data-state='disabled']) .app-icon-img {
+  animation: var(--ai-name) var(--ai-cycle) ease-in-out 0s 0.24;
+}
+
+/* ---------- One-shot cues on a state change (the guide's section 4) ---------- */
+
+.app-icon[data-state='active'][data-cue='pulse'] .app-icon-art[data-play] {
+  animation: ai-cue-pulse 600ms var(--ease-standard);
+}
+.app-icon[data-state='active'][data-cue='lift'] .app-icon-art[data-play] {
+  animation: ai-cue-lift var(--motion-slow) var(--ease-settle);
+}
+.app-icon[data-state='active'][data-cue='nudge'] .app-icon-art[data-play] {
+  animation: ai-cue-nudge var(--motion-slow) var(--ease-standard);
+}
+.app-icon[data-state='attention'][data-cue='wiggle'] .app-icon-art[data-play] {
+  transform-origin: 50% 20%;
+  animation: ai-cue-wiggle 520ms ease-in-out;
+}
+.app-icon:is([data-state='active'], [data-state='completed'])[data-cue='pop']
+  .app-icon-art[data-play] {
+  animation: ai-cue-pop var(--motion-slow) var(--ease-settle);
+}
+.app-icon[data-state='completed'][data-cue='reveal'] .app-icon-art[data-play] {
+  animation: ai-cue-pop var(--motion-slow) var(--ease-settle);
+}
+.app-icon[data-state='completed'][data-cue='reveal']
+  .app-icon-art[data-play]
+  ~ .app-icon-fx::after {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-green) 55%, transparent) 0%,
+    #ffffff00 70%
+  );
+  animation: ai-glow 700ms ease-out;
+}
+.app-icon-art[data-play] ~ .app-icon-check {
+  animation: ai-badge-in var(--motion-slow) var(--ease-settle);
+}
+.app-icon-art[data-play] ~ .app-icon-badge {
+  animation: ai-badge-in var(--motion-base) var(--ease-settle);
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes ai-hop {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: scale(1.06, 0.93);
+  }
+  11% {
+    transform: translateY(-13%) scale(0.97, 1.04);
+  }
+  17% {
+    transform: scale(1.04, 0.96);
+  }
+  21% {
+    transform: scale(1);
+  }
+}
+@keyframes ai-float {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(-8%) rotate(-2deg);
+  }
+}
+@keyframes ai-lift {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: translateY(-11%) rotate(-4deg);
+  }
+  14% {
+    transform: translateY(-9%) rotate(3deg);
+  }
+  20% {
+    transform: translateY(1%) scale(1.02, 0.98);
+  }
+}
+@keyframes ai-wobble {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: rotate(-10deg) scale(1.04);
+  }
+  9% {
+    transform: rotate(8deg);
+  }
+  14% {
+    transform: rotate(-5deg);
+  }
+  19% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes ai-drive {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: translate(-3%, 0) rotate(-1deg);
+  }
+  10% {
+    transform: translate(10%, -3%) rotate(1.5deg);
+  }
+  15% {
+    transform: translate(8%, 0);
+  }
+  20% {
+    transform: translate(-2%, -1%);
+  }
+}
+@keyframes ai-sway {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: rotate(8deg);
+  }
+  12% {
+    transform: rotate(-6deg);
+  }
+  18% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes ai-tick {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  3%,
+  9%,
+  15% {
+    transform: rotate(-6deg) scale(1.03);
+  }
+  6%,
+  12%,
+  18% {
+    transform: rotate(5deg);
+  }
+  21% {
+    transform: rotate(0);
+  }
+}
+@keyframes ai-swing {
+  0%,
+  25%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: rotate(17deg);
+  }
+  8% {
+    transform: rotate(-14deg);
+  }
+  12% {
+    transform: rotate(10deg);
+  }
+  16% {
+    transform: rotate(-6deg);
+  }
+  20% {
+    transform: rotate(3deg);
+  }
+  23% {
+    transform: rotate(-1deg);
+  }
+}
+/* The gear has eight teeth: turning it 45° shows it in its drawn pose again. */
+@keyframes ai-turn {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(52deg);
+  }
+  24%,
+  56% {
+    transform: rotate(45deg);
+  }
+  74% {
+    transform: rotate(-7deg);
+  }
+  80% {
+    transform: none;
+  }
+}
+@keyframes ai-nod {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: rotate(-7deg) translateY(-3%);
+  }
+  12% {
+    transform: rotate(5deg);
+  }
+  18% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes ai-beat {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: scale(1.15);
+  }
+  9% {
+    transform: scale(0.98);
+  }
+  14% {
+    transform: scale(1.1);
+  }
+  19% {
+    transform: scale(1);
+  }
+}
+@keyframes ai-orbit {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-9deg) translateY(-5%);
+  }
+  16% {
+    transform: rotate(6deg) translateY(-2%);
+  }
+}
+@keyframes ai-glide {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: translate(9%, -5%) rotate(-5deg);
+  }
+  14% {
+    transform: translate(-3%, 0) rotate(2deg);
+  }
+  20% {
+    transform: translate(1%, 0);
+  }
+}
+@keyframes ai-bump {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  9% {
+    transform: scale(1.07);
+  }
+  16% {
+    transform: scale(0.99);
+  }
+}
+@keyframes ai-shine {
+  0% {
+    translate: -120% 0;
+    opacity: 1;
+  }
+  22% {
+    translate: 120% 0;
+    opacity: 1;
+  }
+  23%,
+  100% {
+    translate: 120% 0;
+    opacity: 0;
+  }
+}
+@keyframes ai-scan {
+  0% {
+    translate: 0 -55%;
+    opacity: 0;
+  }
+  3%,
+  19% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    translate: 0 55%;
+    opacity: 0;
+  }
+}
+@keyframes ai-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.95;
+  }
+  16% {
+    opacity: 0;
+  }
+}
+@keyframes ai-ping {
+  0% {
+    scale: 1;
+    opacity: 0.8;
+  }
+  22%,
+  100% {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+@keyframes ai-cue-pulse {
+  30% {
+    transform: scale(1.16);
+  }
+  60% {
+    transform: scale(0.97);
+  }
+}
+@keyframes ai-cue-lift {
+  45% {
+    transform: translateY(-12%) scale(1.04);
+  }
+}
+@keyframes ai-cue-nudge {
+  35% {
+    transform: translateX(12%);
+  }
+  70% {
+    transform: translateX(-4%);
+  }
+}
+@keyframes ai-cue-wiggle {
+  15% {
+    transform: rotate(16deg);
+  }
+  35% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes ai-cue-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+@keyframes ai-glow {
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes ai-badge-in {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}

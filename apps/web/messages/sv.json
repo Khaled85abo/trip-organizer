@@ -35,7 +35,17 @@
     "saving": "Sparar…",
     "keycloak": "Logga in med ett organisationskonto",
     "error": "Inloggningen fungerade inte. Försök igen.",
-    "expired": "Din session har gått ut. Logga in igen."
+    "expired": "Din session har gått ut. Logga in igen.",
+    "dev": {
+      "title": "Inloggning för utveckling",
+      "body": "Ingen e-posttjänst än: logga in utan kod. Bara under utveckling, bara på den här datorn.",
+      "organizer": "Arrangör",
+      "member": "Medlem {n}",
+      "asAddress": "Logga in som {email}",
+      "typeAddress": "Skriv en adress för att logga in som den",
+      "skipCode": "Hoppa över koden",
+      "off": "Inloggning för utveckling är avstängd på servern. Starta den i utvecklingsläge eller sätt DEV_SIGN_IN=on."
+    }
   },
   "nav": {
     "skipToContent": "Hoppa till innehållet",

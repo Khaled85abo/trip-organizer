@@ -74,6 +74,12 @@ const envSchema = z.object({
   SIGN_IN_CODES_PER_HOUR: z.coerce.number().int().positive().optional(),
   SIGN_IN_CODES_PER_DAY: z.coerce.number().int().positive().optional(),
   /**
+   * Development sign-in: any address, no emailed code, from this machine only
+   * (docs/06-architecture.md#development-sign-in). Unset: on in development,
+   * off otherwise. Production refuses to start with it on.
+   */
+  DEV_SIGN_IN: z.enum(['on', 'off']).optional(),
+  /**
    * Place search (geocoding): a Photon API endpoint (`…/api`). Unset: place
    * search is off, except in development, which uses the public Photon
    * instance. Production should run its own (open question Q7).
@@ -111,6 +117,12 @@ const envSchema = z.object({
 
 export type ServerConfig = z.infer<typeof envSchema>;
 
+/** Whether `devSignIn` exists: asked for, or development with nothing said. */
+export function devSignInEnabled(config: Pick<ServerConfig, 'NODE_ENV' | 'DEV_SIGN_IN'>): boolean {
+  if (config.NODE_ENV === 'production') return false;
+  return config.DEV_SIGN_IN === 'on' || (!config.DEV_SIGN_IN && config.NODE_ENV === 'development');
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const config = envSchema.parse(env);
   if (config.NODE_ENV === 'production' && config.PARSE_MASTER_KEY === DEV_MASTER_KEY) {
@@ -118,6 +130,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
   if (config.NODE_ENV === 'production' && new URL(config.WEB_URL).hostname === 'localhost') {
     throw new Error('WEB_URL must be set in production.');
+  }
+  if (config.NODE_ENV === 'production' && config.DEV_SIGN_IN === 'on') {
+    throw new Error('DEV_SIGN_IN signs anyone in without a code: never in production.');
   }
   if (config.NODE_ENV === 'development') {
     config.GEOCODER_URL ??= 'https://photon.komoot.io/api';

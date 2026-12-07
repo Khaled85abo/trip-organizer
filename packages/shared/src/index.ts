@@ -2,6 +2,7 @@ export * from './color/color';
 export * from './themes/types';
 export * from './themes/springs';
 export * from './themes/safety';
+export * from './themes/brand';
 export * from './themes/contrast';
 export * from './themes/registry';
 export * from './themes/css';

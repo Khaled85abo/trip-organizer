@@ -24,12 +24,9 @@ npm run seed        # optional, in another terminal: a demo trip using every mod
 
 The seed signs the test users in through Keycloak, builds a three-day archipelago trip (gathering point, boat, safety briefing, lunch with a menu, free time with pods, spa slots, dinner, workshop), onboards eight members with profiles, consent and choices, and prints the restaurant's partner link. Run it again for another demo trip.
 
-Open http://localhost:3000 and sign in as a seeded user:
+Open http://localhost:3000 and sign in with the **Development sign-in** panel under the address field: one tap for the seeded `organizer@example.test`, `member1@example.test` or `member2@example.test`, or any address you type, without a code. It exists only in development and only for this computer ([details](docs/06-architecture.md#development-sign-in)). To try the real flow, ask for a code: it lands in Mailpit.
 
-| User | Password |
-|---|---|
-| `organizer@example.test` | `organizer` |
-| `member1@example.test` … `member12@example.test` | `member` |
+With `AUTH_KEYCLOAK=on`, the seeded Keycloak users sign in with passwords: `organizer@example.test` / `organizer`, `member1@example.test` … `member12@example.test` / `member`.
 
 No `.env` is needed for local development; [.env.example](.env.example) lists every setting and its default.
 
@@ -41,7 +38,7 @@ No `.env` is needed for local development; [.env.example](.env.example) lists ev
 | Parse Dashboard (`admin` / `admin`, development only: [reference](docs/tools/parse-dashboard.md), [handbook](docs/tools/parse-dashboard-handbook.md)) | http://localhost:4040 |
 | Keycloak admin (`admin` / `admin`) | http://localhost:8080 |
 | Mailpit | http://localhost:8025 |
-| Storybook (`npm run storybook`) | http://localhost:6006 |
+| Storybook (`npm run storybook`; the icon library is under *Design system / Icon library*) | http://localhost:6006 |
 
 The preferences menu (palette icon) switches language (English, Swedish, pseudo-RTL), colour mode and motion, and in development previews the app in each trip theme.
 

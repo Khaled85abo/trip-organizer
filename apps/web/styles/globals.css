@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './themes.generated.css';
 @import './live-art.css';
+@import './app-icons.css';
 
 /*
  * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).

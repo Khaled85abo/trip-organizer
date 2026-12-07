@@ -35,3 +35,13 @@ export const signInWithCodeInputSchema = z.strictObject({
 });
 
 export const displayNameSchema = z.string().trim().min(1).max(80);
+
+/**
+ * Development only: sign in as an address without a code while no email
+ * service runs (docs/06-architecture.md#development-sign-in). The server
+ * offers it only when `DEV_SIGN_IN` allows, and only to this machine.
+ */
+export const devSignInInputSchema = z.strictObject({
+  email: emailSchema,
+  locale: z.enum(['en', 'sv']).optional(),
+});

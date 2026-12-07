@@ -1,16 +1,10 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import {
-  Bell,
-  CircleCheck,
-  Info,
-  LifeBuoy,
-  Star,
-  TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { AppIcon, type AppIconState } from '@/components/icons/AppIcon';
+import type { AppIconName } from '@/components/icons/catalog';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useCloud } from '@/lib/parse/cloud';
@@ -39,30 +33,26 @@ const kinds = [
 ] as const;
 type Kind = (typeof kinds)[number];
 
-/** design/'s notification rows: a round icon whose colour says what kind of news it is. */
-const looks: Record<'done' | 'info' | 'warn' | 'new' | 'help', { Icon: LucideIcon; tone: string }> =
-  {
-    done: { Icon: CircleCheck, tone: 'bg-[#22C55E]' },
-    info: { Icon: Info, tone: 'bg-[#3B82F6]' },
-    warn: { Icon: TriangleAlert, tone: 'bg-[#F97316]' },
-    new: { Icon: Star, tone: 'bg-[#8B5CF6]' },
-    help: { Icon: LifeBuoy, tone: 'bg-[#E11D48]' },
-  };
-const lookOf: Record<Kind, keyof typeof looks> = {
-  invite_needs_approval: 'new',
-  invite_approved: 'done',
-  action_reminder: 'info',
-  nudge: 'info',
-  activity_changed: 'info',
-  activity_cancelled: 'warn',
-  choose_again: 'warn',
-  consent_withdrawn: 'warn',
-  menu_published: 'done',
-  partner_status: 'info',
-  pod_promoted: 'done',
-  ride_changed: 'warn',
-  help_requested: 'help',
-  location_shared: 'info',
+/**
+ * design/'s notification rows: an icon from the library for what the news is
+ * about, and its state for what kind of news it is (done: a check; needs a
+ * look: a warm badge). The title says it in words too.
+ */
+const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
+  invite_needs_approval: { icon: 'profile', state: 'attention' },
+  invite_approved: { icon: 'my-trip', state: 'completed' },
+  action_reminder: { icon: 'schedule' },
+  nudge: { icon: 'notifications' },
+  activity_changed: { icon: 'schedule' },
+  activity_cancelled: { icon: 'activities', state: 'attention' },
+  choose_again: { icon: 'menu', state: 'attention' },
+  consent_withdrawn: { icon: 'safety', state: 'attention' },
+  menu_published: { icon: 'menu' },
+  partner_status: { icon: 'restaurant' },
+  pod_promoted: { icon: 'confirmed' },
+  ride_changed: { icon: 'transport', state: 'attention' },
+  help_requested: { icon: 'support', state: 'attention' },
+  location_shared: { icon: 'map' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
@@ -149,7 +139,7 @@ export function NotificationBell() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-[min(26rem,calc(100vw-2rem))] rounded-[1.75rem] bg-surface-raised p-2 text-text shadow-raised"
+          className="z-50 w-[min(26rem,calc(100vw-2rem))] rounded-card bg-surface-raised p-2 text-text shadow-raised"
         >
           <h2 className="px-3 pb-2 pt-2 text-xl font-extrabold">{t('title')}</h2>
           {data.length === 0 ? (
@@ -161,18 +151,11 @@ export function NotificationBell() {
                 const kind = (kinds as readonly string[]).includes(n.kind)
                   ? (n.kind as Kind)
                   : null;
-                const { Icon, tone } = looks[kind ? lookOf[kind] : 'info'];
+                const look: (typeof looks)[Kind] = kind ? looks[kind] : { icon: 'notifications' };
                 const body = (
                   <>
-                    <span
-                      aria-hidden
-                      className={cx(
-                        'grid size-10 shrink-0 place-items-center rounded-pill text-[#FFFFFF] shadow-[inset_0_1px_0_#ffffff59,0_6px_14px_-6px_#0000004d]',
-                        tone,
-                      )}
-                    >
-                      <Icon className="size-5" strokeWidth={2.4} />
-                    </span>
+                    {/* New news is live; what was read rests. */}
+                    <AppIcon name={look.icon} state={look.state} live={!n.readAt} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="font-bold text-text">

@@ -134,7 +134,7 @@ export function registerSignInCode(Parse: ParseSdk, { config, mailer, logger }: 
   });
 }
 
-async function findUser(Parse: ParseSdk, email: string): Promise<ParseUser | undefined> {
+export async function findUser(Parse: ParseSdk, email: string): Promise<ParseUser | undefined> {
   return new Parse.Query(Parse.User).equalTo('email', email).first(master);
 }
 
@@ -143,7 +143,11 @@ async function findUser(Parse: ParseSdk, email: string): Promise<ParseUser | und
  * for an account without `authData`: both are random, and the password is
  * never used, because the REST route allow-list refuses password sign-in.
  */
-async function createUser(Parse: ParseSdk, email: string, locale?: string): Promise<ParseUser> {
+export async function createUser(
+  Parse: ParseSdk,
+  email: string,
+  locale?: string,
+): Promise<ParseUser> {
   const user = new Parse.User();
   user.set({
     username: `u_${randomBytes(12).toString('hex')}`,
@@ -166,7 +170,7 @@ async function createUser(Parse: ParseSdk, email: string, locale?: string): Prom
 }
 
 /** A session for a user, through Parse's master-key-only `/loginAs` route. */
-async function loginAs(Parse: ParseSdk, userId: string): Promise<string> {
+export async function loginAs(Parse: ParseSdk, userId: string): Promise<string> {
   const rest = Parse.CoreManager.getRESTController();
   const res = (await rest.request('POST', 'loginAs', { userId }, { useMasterKey: true })) as {
     sessionToken?: unknown;

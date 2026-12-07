@@ -136,14 +136,14 @@ export function BottomNav({
         aria-label={t('nav.main')}
         className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <ul className="glass pointer-events-auto mx-auto flex max-w-lg items-stretch justify-around rounded-[1.75rem] px-1.5 py-1.5 shadow-raised">
+        <ul className="glass pointer-events-auto mx-auto flex max-w-lg items-stretch justify-around rounded-card px-1.5 py-1.5 shadow-raised">
           {tabs.map(({ href, label, Icon, active, badge }) => (
             <li key={href} className="flex flex-1">
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] px-1 text-xs font-semibold transition-colors',
+                  'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
                   active ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
@@ -173,7 +173,7 @@ export function BottomNav({
               onClick={() => setOpen(true)}
               aria-haspopup="dialog"
               className={cx(
-                'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] px-1 text-xs font-semibold transition-colors',
+                'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >

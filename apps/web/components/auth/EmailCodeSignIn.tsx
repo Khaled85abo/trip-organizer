@@ -13,8 +13,16 @@ import { Field, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { saveMyName, startSession } from '@/lib/auth/actions';
 import { cloud, errorKey } from '@/lib/parse/cloud';
+import { DevSignIn } from './DevSignIn';
 
 type Step = 'email' | 'code' | 'name';
+type SignedIn = { sessionToken: string; displayName: string | null };
+
+/** Development sign-in is missing when the server has it off (or is not in development). */
+function devErrorKey(err: unknown): string {
+  const { code, message } = (err ?? {}) as { code?: number; message?: string };
+  return code === 141 && message?.includes('devSignIn') ? 'signIn.dev.off' : errorKey(err);
+}
 
 /**
  * Sign-in with a code sent by email (docs/06-architecture.md#authentication):
@@ -25,6 +33,9 @@ type Step = 'email' | 'code' | 'name';
  * The browser asks Parse directly (so Parse's per-network limits see the
  * member's own address), then hands the Parse session to the server, which
  * checks it and keeps it in the app's cookie.
+ *
+ * In development a panel signs in without the code (DevSignIn), as long as
+ * no email service delivers codes.
  */
 export function EmailCodeSignIn({
   locale,
@@ -103,6 +114,21 @@ export function EmailCodeSignIn({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
+  /** The Parse session becomes the app's cookie; a new account names itself first. */
+  async function finish(result: SignedIn): Promise<boolean> {
+    const session = await startSession(result.sessionToken);
+    if (session.error) {
+      setError(`errors.${session.error}`);
+      return false;
+    }
+    if (!result.displayName) {
+      setStep('name');
+      return false;
+    }
+    await onSignedIn();
+    return true;
+  }
+
   async function verify(value: string) {
     if (pending) return;
     setPending('verify');
@@ -110,21 +136,12 @@ export function EmailCodeSignIn({
     setNotice(null);
     let next: 'done' | null = null;
     try {
-      const result = await cloud<{ sessionToken: string; displayName: string | null }>(
-        'signInWithCode',
-        { email, code: value, locale: emailLocale },
-      );
-      const session = await startSession(result.sessionToken);
-      if (session.error) {
-        setError(`errors.${session.error}`);
-        return;
-      }
-      if (!result.displayName) {
-        setStep('name');
-        return;
-      }
-      await onSignedIn();
-      next = 'done';
+      const result = await cloud<SignedIn>('signInWithCode', {
+        email,
+        code: value,
+        locale: emailLocale,
+      });
+      if (await finish(result)) next = 'done';
     } catch (err) {
       setError(errorKey(err));
       if (errorKey(err) === 'errors.CODE_INVALID') setCode('');
@@ -132,6 +149,35 @@ export function EmailCodeSignIn({
       setPending(next);
     }
   }
+
+  /** Development only: the same account and session, without the emailed code. */
+  async function signInWithoutCode(address: string) {
+    if (pending) return;
+    setPending('verify');
+    setError(null);
+    setNotice(null);
+    let next: 'done' | null = null;
+    try {
+      const result = await cloud<SignedIn>('devSignIn', { email: address, locale: emailLocale });
+      setEmail(address.trim().toLowerCase());
+      if (await finish(result)) next = 'done';
+    } catch (err) {
+      setError(devErrorKey(err));
+    } finally {
+      setPending(next);
+    }
+  }
+
+  // Next.js inlines NODE_ENV, so production builds leave the panel out entirely.
+  const devPanel = (panelStep: 'email' | 'code') =>
+    process.env.NODE_ENV === 'development' ? (
+      <DevSignIn
+        step={panelStep}
+        email={email}
+        disabled={pending !== null}
+        onSignIn={(address) => void signInWithoutCode(address)}
+      />
+    ) : null;
 
   async function submitName(event: FormEvent) {
     event.preventDefault();
@@ -243,6 +289,7 @@ export function EmailCodeSignIn({
             {t('otherEmail')}
           </Button>
         </div>
+        {devPanel('code')}
       </form>
     );
 
@@ -270,6 +317,7 @@ export function EmailCodeSignIn({
       <Button type="submit" size="lg" className="w-full" disabled={pending !== null}>
         {pending === 'send' ? t('sending') : t('sendCode')}
       </Button>
+      {devPanel('email')}
     </form>
   );
 }

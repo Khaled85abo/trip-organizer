@@ -47,7 +47,7 @@ export function ListView({ tripId }: { tripId: string }) {
   return (
     <div className="flex flex-col gap-5">
       {/* design/'s "Trip Overview": the trip, then its days as lists of glossy steps. */}
-      <header className="glass flex items-center gap-3 rounded-[1.75rem] p-4 shadow-card">
+      <header className="glass flex items-center gap-3 rounded-card p-4 shadow-card">
         <span
           aria-hidden
           className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-primary-soft text-primary"
@@ -134,7 +134,7 @@ export function ListView({ tripId }: { tripId: string }) {
         </section>
       ))}
 
-      <aside className="glass flex items-center gap-3 rounded-[1.75rem] p-4 shadow-card">
+      <aside className="glass flex items-center gap-3 rounded-card p-4 shadow-card">
         <span
           aria-hidden
           className="grid size-11 shrink-0 place-items-center rounded-pill bg-[#FEF3C7] text-[#F59E0B]"

@@ -1,19 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-  Bell,
-  ChevronRight,
-  Globe,
-  LifeBuoy,
-  MapPinned,
-  LogOut,
-  Utensils,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
+import { AppIcon } from '@/components/icons/AppIcon';
+import type { AppIconName } from '@/components/icons/catalog';
 import { InstallRow } from '@/components/pwa/InstallApp';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link } from '@/i18n/navigation';
@@ -25,30 +18,24 @@ import { AppearanceControls } from './AppearanceControls';
 
 /**
  * The member's part of the Settings sheet, after design/'s "Settings" (the
- * travel app sheet): a profile card, one list of settings with a tinted icon,
- * the current value and a chevron each, and an outlined Log out at the end.
+ * travel app sheet): a profile card, one list of settings with a live icon
+ * from the library, the current value and a chevron each, and an outlined
+ * Log out at the end.
  */
 function Row({
-  Icon,
-  tint,
+  icon,
   label,
   value,
   children,
 }: {
-  Icon: LucideIcon;
-  tint: string;
+  icon: AppIconName;
   label: string;
   value?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <>
-      <span
-        aria-hidden
-        className={cx('grid size-9 shrink-0 place-items-center rounded-pill', tint)}
-      >
-        <Icon className="size-[1.125rem]" strokeWidth={2.3} />
-      </span>
+      <AppIcon name={icon} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-text">{label}</span>
         {value ? <span className="block truncate text-sm text-text-muted">{value}</span> : null}
@@ -157,12 +144,7 @@ export function SettingsYou({
       <ul className="card divide-y divide-border/70 overflow-hidden p-0">
         <li>
           <Link href="/profile" onClick={onNavigate} className={rowClass}>
-            <Row
-              Icon={Utensils}
-              tint="bg-[#FFF1DB] text-[#D97706]"
-              label={t('dietary')}
-              value={dietSummary}
-            >
+            <Row icon="dietary-preferences" label={t('dietary')} value={dietSummary}>
               <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
             </Row>
           </Link>
@@ -174,12 +156,7 @@ export function SettingsYou({
             onClick={() => setLookOpen((o) => !o)}
             className={rowClass}
           >
-            <Row
-              Icon={Globe}
-              tint="bg-[#E0F0FF] text-[#2563EB]"
-              label={t('languageLook')}
-              value={tl(locale as 'en')}
-            >
+            <Row icon="travel-info" label={t('languageLook')} value={tl(locale as 'en')}>
               <ChevronRight
                 aria-hidden
                 className={cx(
@@ -198,8 +175,7 @@ export function SettingsYou({
         <li>
           <label className={cx(rowClass, 'cursor-pointer')}>
             <Row
-              Icon={Bell}
-              tint="bg-[#FEF3C7] text-[#D97706]"
+              icon="notifications"
               label={t('emailNotifications')}
               value={t('emailNotificationsHint')}
             >
@@ -231,12 +207,7 @@ export function SettingsYou({
         {tripBase ? (
           <li>
             <Link href={`${tripBase}/map?share=1`} onClick={onNavigate} className={rowClass}>
-              <Row
-                Icon={MapPinned}
-                tint="bg-[#E0F0FF] text-[#2563EB]"
-                label={t('shareLocation')}
-                value={t('shareLocationHint')}
-              >
+              <Row icon="map" label={t('shareLocation')} value={t('shareLocationHint')}>
                 <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
               </Row>
             </Link>
@@ -245,12 +216,7 @@ export function SettingsYou({
         {tripBase ? (
           <li>
             <Link href={`${tripBase}/map?ask=1`} onClick={onNavigate} className={rowClass}>
-              <Row
-                Icon={LifeBuoy}
-                tint="bg-[#FFE4E1] text-[#E11D48]"
-                label={t('travelSupport')}
-                value={t('travelSupportHint')}
-              >
+              <Row icon="support" label={t('travelSupport')} value={t('travelSupportHint')}>
                 <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
               </Row>
             </Link>
