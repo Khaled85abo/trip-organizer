@@ -91,6 +91,14 @@ describe('createTrip', () => {
     expect((await t.api('POST', '/functions/createTrip', { body: sampleTrip })).status).toBe(400);
   });
 
+  it('refuses someone who only takes part in trips as a member', async () => {
+    const res = await t.api('POST', '/functions/createTrip', {
+      session: member.session,
+      body: sampleTrip,
+    });
+    expectForbidden(res);
+  });
+
   it('is the only way to create a trip', async () => {
     const res = await t.api('POST', '/classes/Trip', {
       session: owner.session,

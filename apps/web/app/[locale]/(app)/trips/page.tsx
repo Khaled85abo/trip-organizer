@@ -1,10 +1,8 @@
-import { Plus } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeFrame } from '@/components/layout/HomeFrame';
 import { InstallCard } from '@/components/pwa/InstallApp';
+import { NewTripButton } from '@/components/trip/StartTrip';
 import { TripList } from '@/components/trip/TripList';
-import { Button } from '@/components/ui/Button';
-import { Link } from '@/i18n/navigation';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -20,12 +18,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-4xl">{t('title')}</h1>
-          <Button asChild>
-            <Link href="/trips/new">
-              <Plus aria-hidden className="size-4" />
-              {t('new')}
-            </Link>
-          </Button>
+          <NewTripButton />
         </div>
         <InstallCard />
         <TripList />

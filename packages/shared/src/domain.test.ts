@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { actionProgress, deadlineUrgency, openActionsFor, type ActionState } from './actions';
 import { conflictRank, dishConflicts, sortBySafety, worstSeverity } from './conflicts';
 import { createPartnerLinkInputSchema, pinRequired } from './partners';
+import { canStartTrips } from './roles';
 import { maskEmail, parseEmailList } from './schemas/invitation';
 import { hasNeeds, normalizeConsent, toSnapshot, travelProfileSchema } from './schemas/profile';
 import { calendarDays, utcToZonedTime, zonedDateTimeToUtc } from './time';
@@ -204,5 +205,15 @@ describe('zoned times', () => {
       '2027-06-30',
       '2027-07-01',
     ]);
+  });
+});
+
+describe('who may start a trip', () => {
+  it('lets organizers and new accounts start one, but not people who only take part', () => {
+    expect(canStartTrips([])).toBe(true);
+    expect(canStartTrips(['member', 'owner'])).toBe(true);
+    expect(canStartTrips(['co_organizer'])).toBe(true);
+    expect(canStartTrips(['member'])).toBe(false);
+    expect(canStartTrips(['member', 'helper'])).toBe(false);
   });
 });

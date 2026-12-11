@@ -4,6 +4,8 @@
 
 Roles are **per trip**. The same person can organize one trip and be a member of another.
 
+**Starting a trip** is for organizers: anyone who organizes (owns or co-organizes) at least one trip, and a new account with no trips yet. Someone who takes part in trips only as a member or helper cannot start their own. `createTrip` enforces it, and the app hides *New trip* and *Plan a trip* from them.
+
 ## Roles
 
 ### Organizer (owner)

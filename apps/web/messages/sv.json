@@ -281,6 +281,10 @@
     "progress": "Steg",
     "create": "Skapa resan",
     "creating": "Skapar…",
+    "organizersOnly": {
+      "title": "Bara arrangörer kan starta en resa",
+      "body": "Resor du är inbjuden till finns under Dina resor."
+    },
     "steps": {
       "basics": "Namn och datum",
       "theme": "Välj tema",

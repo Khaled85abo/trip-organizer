@@ -281,6 +281,10 @@
     "progress": "Steps",
     "create": "Create trip",
     "creating": "Creating…",
+    "organizersOnly": {
+      "title": "Only organizers can start a trip",
+      "body": "Trips you are invited to appear under Your trips."
+    },
     "steps": {
       "basics": "Name and dates",
       "theme": "Pick a theme",

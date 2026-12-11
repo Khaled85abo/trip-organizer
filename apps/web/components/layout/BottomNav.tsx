@@ -10,6 +10,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useTimeline } from '@/lib/parse/timeline';
+import { useCanStartTrips } from '@/lib/parse/trips';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
 import { ProfileCard, SettingsYou } from './SettingsYou';
 
@@ -25,7 +26,8 @@ export type NavContext =
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
- * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Everything
+ * Home, My trip, Map, To-dos and Settings (organizers also get Plan; outside a
+ * trip, people who may start trips get New trip). Everything
  * else (organizer tools, the day list, the emergency card, profile,
  * appearance, sign-out) is one tap away in the Settings sheet.
  *
@@ -51,6 +53,8 @@ export function BottomNav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const base = nav.kind === 'trip' ? `/trips/${nav.tripId}` : null;
+  // Only organizers (and new accounts) start trips: members never see the tab.
+  const canStartTrips = useCanStartTrips(!base);
 
   const sheetPaths = base
     ? [
@@ -120,7 +124,7 @@ export function BottomNav({
             ? (active) => <TodoIcon tripId={nav.tripId} active={active} />
             : undefined,
       });
-  } else {
+  } else if (canStartTrips) {
     tabs.push({
       href: '/trips/new',
       label: t('nav.newTrip'),

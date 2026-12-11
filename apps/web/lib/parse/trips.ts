@@ -1,11 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type {
-  ModePreference,
-  TranslatableText,
-  TripMemberRole,
-  TripStatus,
+import {
+  canStartTrips,
+  type ModePreference,
+  type TranslatableText,
+  type TripMemberRole,
+  type TripStatus,
 } from '@trip-organizer/shared';
 import { loadParse } from './client';
 import { useLiveInvalidation } from './liveQuery';
@@ -67,4 +68,22 @@ export function useMyTrips() {
     [session.userId],
   );
   return useQuery({ queryKey: myTripsKey, queryFn: () => fetchMyTrips(session) });
+}
+
+/**
+ * Whether the signed-in user may start a trip (organizers, and new accounts
+ * with no trips yet): `undefined` while their trips load. The server refuses
+ * everyone else; this only decides whether to offer it.
+ *
+ * It shares `useMyTrips`' cached list without a live subscription of its own;
+ * pass `enabled: false` where the answer is not needed (inside a trip).
+ */
+export function useCanStartTrips(enabled = true): boolean | undefined {
+  const session = useParseSession();
+  const { data } = useQuery({
+    queryKey: myTripsKey,
+    queryFn: () => fetchMyTrips(session),
+    enabled,
+  });
+  return data ? canStartTrips(data.map((trip) => trip.role)) : undefined;
 }

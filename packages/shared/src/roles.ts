@@ -25,6 +25,16 @@ export function isOrganizerRole(role: TripMemberRole): boolean {
 }
 
 /**
+ * Who may start a new trip, given the roles they hold across their trips:
+ * anyone who organizes a trip, and a new account that has no trips yet (so a
+ * group organizer can start their first one). People who only take part in
+ * trips as members or guides cannot start their own.
+ */
+export function canStartTrips(roles: readonly TripMemberRole[]): boolean {
+  return roles.length === 0 || roles.some(isOrganizerRole);
+}
+
+/**
  * Who members can turn to for help on the trip: the organizers and the group
  * guides (the `helper` role). They receive help requests and see the location
  * a member shares with them.
