@@ -246,7 +246,7 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 3.5 | Chat, polls, feedback | ⬜ | |
 | 3.6 | PWA: install, offline data and files, offline writes, Web Push, notification settings | 🟡 | Installable app done (manifest, icons, install offer, service worker with an offline page; see the fourth review). Offline data and files, offline writes, Web Push and notification settings remain. |
 | 3.7 | Signature moments: animated invitation, countdown, dish ticket, pull to refresh, pod pop-in | ⬜ | |
-| 3.8 | Trip map, place search, weather | 🟡 | Map tab and place search built on a provisional Q7 answer (see "Requests from the trip admin"). Weather not started. |
+| 3.8 | Trip map, place search, weather | 🟡 | Map tab and place search built on a provisional Q7 answer (see "Requests from the trip admin"). Weather: planned 2026-12-11 after `design/My Trip_ Stockholm Weather Themes.png` (9 conditions × day/night, seasons, Open-Meteo, painted scenes on My Trip), see [plans/weather-scenes.md](docs/plans/weather-scenes.md); not started. |
 | 3.9 | Accessibility audit (WCAG 2.2 AA) and Lighthouse budgets in CI | ⬜ | |
 
 ### Requests from the trip admin (2026-12-05)
