@@ -2,6 +2,7 @@
 @import './themes.generated.css';
 @import './live-art.css';
 @import './app-icons.css';
+@import './weather.css';
 
 /*
  * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).

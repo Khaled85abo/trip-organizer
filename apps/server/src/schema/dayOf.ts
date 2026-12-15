@@ -70,16 +70,33 @@ export const dayOfSchema: SchemaModule = {
       },
       classLevelPermissions: clp({}),
     },
+    {
+      // Weather answers (docs/plans/weather-scenes.md#4-data), master only:
+      // `forecast:<zone>:<place>` (refreshed after an hour, kept 6 h for when
+      // the provider fails), `recorded:<zone>:<place>:<date>` (a year) and
+      // `typical:<zone>:<place>` (a year). Places are rounded to about a km.
+      className: 'WeatherCache',
+      fields: {
+        key: { type: 'String', required: true },
+        kind: { type: 'String', required: true },
+        data: { type: 'Object', required: true },
+        fetchedAt: { type: 'Date', required: true },
+        purgeAt: { type: 'Date', required: true },
+      },
+      classLevelPermissions: clp({}),
+    },
   ],
   readable: ['HelpRequest', 'LocationShare'],
   live: ['HelpRequest', 'LocationShare'],
   unique: [
     { collection: 'RouteCache', keys: { key: 1 }, name: 'unique_key' },
+    { collection: 'WeatherCache', keys: { key: 1 }, name: 'unique_key' },
     { collection: 'LocationShare', keys: { _p_trip: 1, _p_tripMember: 1 }, name: 'unique_member' },
   ],
   ttl: [
     { collection: 'HelpRequest', field: 'purgeAt', name: 'ttl_purgeAt' },
     { collection: 'LocationShare', field: 'purgeAt', name: 'ttl_purgeAt' },
     { collection: 'RouteCache', field: 'purgeAt', name: 'ttl_purgeAt' },
+    { collection: 'WeatherCache', field: 'purgeAt', name: 'ttl_purgeAt' },
   ],
 };

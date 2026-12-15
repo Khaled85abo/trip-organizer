@@ -14,7 +14,8 @@
     "storybook:build": "npm run themes:build -w @trip-organizer/shared && storybook build -o storybook-static",
     "keycloak-theme:build": "tsx scripts/build-keycloak-theme.tsx",
     "icons:build": "tsx scripts/build-app-icons.tsx",
-    "icons:library": "tsx scripts/build-icon-library.ts"
+    "icons:library": "tsx scripts/build-icon-library.ts",
+    "weather:plates": "tsx scripts/build-weather-plates.ts"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^11.0.2",

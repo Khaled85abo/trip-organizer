@@ -1,12 +1,12 @@
 # Plan · Weather scenes on My Trip
 
-Status: **planned** (2026-12-11); **scene sets built** (2026-12-15: organizers paint the twelve plates per city in Trip settings and reuse them, section 5). Roadmap item 3.8 (weather). Reference: [`design/My Trip_ Stockholm Weather Themes.png`](../../design/My%20Trip_%20Stockholm%20Weather%20Themes.png) (six panels), with [`design/Stockholm Waterfront Through Six Seasons.png`](../../design/Stockholm%20Waterfront%20Through%20Six%20Seasons.png) for the storm and fog skies.
+Status: **built** (2026-12-15), steps 0–6 and 8; step 7 waits for organizers' painted sets and a stubbed end-to-end spec (see PROGRESS.md). Scene sets: organizers paint the twelve plates per city in Trip settings and reuse them (section 5). Roadmap item 3.8 (weather). Reference: [`design/My Trip_ Stockholm Weather Themes.png`](../../design/My%20Trip_%20Stockholm%20Weather%20Themes.png) (six panels), with [`design/Stockholm Waterfront Through Six Seasons.png`](../../design/Stockholm%20Waterfront%20Through%20Six%20Seasons.png) for the storm and fog skies.
 
 ## 1. Goal and scope
 
 My Trip (the Journey screen, `/trips/[tripId]`) shows the weather the way the mock-up does: the whole screen becomes a painted scene of the city under that weather, with a frosted badge (icon + temperature) in the top corner, and the tab bar's icons dressed for the weather (snow caps when it snows, moonlight at night, …).
 
-**Taken from the mock-up:** the city scene behind the whole screen, the weather badge, the weather's live effects (rain, snow, leaves, stars), the light tint the scene gives cards and pills.
+**Taken from the mock-up:** the city scene behind the whole screen, the weather badge, the weather's live effects (rain, snow, leaves, stars), the light tint the scene gives cards and pills. **From the newer mock-up** (`design/Stockholm Adventure_ Six Weather Themes.png`, 2026-12-15): a frosted weather pill above the card in focus ("16°C Sunny").
 
 **Not taken from the mock-up:** "My Trip" with the travel case and "Stockholm Adventure" (top left), and the "Thu, Apr 24" date pill (top right). The activities stay as they are now: chips, day tabs, path, bubbles, focus card and its facts. Nothing in the Journey's content changes.
 
@@ -145,6 +145,8 @@ The cover photo (as today) graded by the state with CSS (night: darker and bluer
 - **Privacy**: only rounded place coordinates and dates leave the installation. Never a member, never a member's shared location.
 - **Scene sets** (built 2026-12-15, `cloud/scenes/`): class `SceneSet` (`name`, `place` `{ name, geo? }` copied from the trip it was started on, `plates`: `StoredFile`s with `slot` = the plate, `createdBy`) and `Trip.sceneSet`. Functions: `sceneSets({ tripId })` lists every set for the trip's organizers, those within 60 km of the destination first (or with the same place name when either has no position), with plates painted, distance, whether the caller started it and how many trips use it; `saveSceneSet` starts a set for the trip's destination and uses it (or renames one of yours); `setScenePlate` puts an upload (purpose `scene`) in one of the 12 places or empties it (only the set's maker; atomic array operations, so parallel uploads are kept); `setTripSceneSet`; `deleteSceneSet` (maker only, refused with `SCENE_SET_IN_USE` while a trip shows it). Plates are art, not personal data: they are stored under `scenes/` (no trip owns them) and any signed-in user gets signed URLs through `fileUrls` (`SceneSet` is readable with a session, `createdBy` is a protected field, and the class is not on the REST allow-list).
 
+Built differently from the first draft: sunrise, sunset and day or night are computed in `shared` for every source (ADR-0009), not read from the provider.
+
 ### 4.2 Shared (`packages/shared/src/weather/`)
 
 The condition enum, the WMO mapping, intensity, the windy rule, day/night (with the sunrise equation), the season, the typical summary, the hour picked for a step, and the plate chosen for a state (section 5.3). All pure and unit-tested. Already there (`weather/scenes.ts`, 2026-12-15): the conditions, lights and seasons, the 12 plates, `plateFor`, and the scene set inputs.
@@ -231,14 +233,14 @@ One area at a time in the main session, each checked before the next; PROGRESS.m
 | Step | Area | Done when |
 |---|---|---|
 | 0 | ✅ Scene sets (2026-12-15): shared plates and `plateFor`, `SceneSet` and its Cloud functions, the `scene` upload, Trip settings → Weather scenes | Done: `weather/scenes.test.ts` (7), `test/scenes.test.ts` (13), the files, media and schema tests; the flow in a browser at 390 px, 1280 px and pseudo-RTL with axe |
-| 1 | Shared weather model (2.1–2.5, 5.3) | Every WMO code mapped, edges of wind and intensity, day/night incl. polar cases, seasons in both hemispheres, the plate for every state × season, all unit-tested |
-| 2 | Server: adapter, `WeatherCache`, `tripWeather`, config | Server tests with a stubbed `fetch` pass (section 7) |
-| 3 | Scene: the trip's set's plates, branch, haze, glass tint, crossfade; the temporary Stockholm set in the seed; dev override and `/dev/weather` | All 18 states × 4 seasons render in the gallery at 390 px and 1280 px |
-| 4 | Live effects on the ambient engine: rain, drizzle, sleet, snow, leaves, petals, stars, fog, glints, lightning; still frames under reduced motion | Each effect within the 2 ms frame budget on a 4× CPU-throttled phone profile; no flash faster than WCAG allows |
-| 5 | My Trip: header removed, bell (measured, then placed), badge and hourly sheet, scene following the focused step, card and pill tint, cover photo with weather outside Stockholm | The Journey matches the mock-up's weather parts side by side, with the activities unchanged |
-| 6 | Tab bar dressing for the 18 states | Snow caps, moonlight, drops, sway, glint, cloud puff, mist; live, still under reduced motion |
+| 1 ✅ | Shared weather model (2.1–2.5, 5.3) | Every WMO code mapped, edges of wind and intensity, day/night incl. polar cases, seasons in both hemispheres, the plate for every state × season, all unit-tested |
+| 2 ✅ | Server: adapter, `WeatherCache`, `tripWeather`, config | Server tests with a stubbed `fetch` pass (section 7) |
+| 3 ✅ | Scene: the trip's set's plates, branch, haze, glass tint, crossfade; the temporary Stockholm set in the seed; dev override and `/dev/weather` | All 18 states × 4 seasons render in the gallery at 390 px and 1280 px |
+| 4 ✅ | Live effects on the ambient engine: rain, drizzle, sleet, snow, leaves, petals, stars, fog, glints, lightning; still frames under reduced motion | Each effect within the 2 ms frame budget on a 4× CPU-throttled phone profile; no flash faster than WCAG allows |
+| 5 ✅ | My Trip: header removed, bell (measured, then placed), badge and hourly sheet, scene following the focused step, card and pill tint, cover photo with weather outside Stockholm | The Journey matches the mock-up's weather parts side by side, with the activities unchanged |
+| 6 ✅ | Tab bar dressing for the 18 states | Snow caps, moonlight, drops, sway, glint, cloud puff, mist; live, still under reduced motion |
 | 7 | The organizers' art, final pass | A real set uploaded through Trip settings; screenshots next to each mock-up panel; axe in every state, light and dark, LTR and RTL; image weight and frame budget checked |
-| 8 | Docs | 04 Weather, 05 weather scenes, badge and icon dressing, 06 provider and cache, 07 `WeatherCache`, 08 what leaves the installation, 10 Q7, ADR-0009 (weather provider), PROGRESS.md |
+| 8 ✅ | Docs | 04 Weather, 05 weather scenes, badge and icon dressing, 06 provider and cache, 07 `WeatherCache`, 08 what leaves the installation, 10 Q7, ADR-0009 (weather provider), PROGRESS.md |
 
 ## 7. Checks (only what changes)
 

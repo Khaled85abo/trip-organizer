@@ -7,6 +7,7 @@ import type { ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
+import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useTimeline } from '@/lib/parse/timeline';
@@ -52,6 +53,8 @@ export function BottomNav({
   const t = useTranslations();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const scene = useWeatherScene();
+  const weather = scene?.active ? scene.state : null;
   const base = nav.kind === 'trip' ? `/trips/${nav.tripId}` : null;
   // Only organizers (and new accounts) start trips: members never see the tab.
   const canStartTrips = useCanStartTrips(!base);
@@ -139,14 +142,20 @@ export function BottomNav({
         aria-label={t('nav.main')}
         className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <ul className="glass pointer-events-auto mx-auto flex max-w-lg items-stretch justify-around rounded-card px-1.5 py-1.5 shadow-raised">
+        <ul
+          className="tabbar glass pointer-events-auto mx-auto flex max-w-lg items-stretch justify-around rounded-card px-1.5 py-1.5 shadow-raised"
+          // My Trip dresses the tab bar for the weather (weather.css): snow caps, drops, moonlight…
+          data-weather={weather?.condition}
+          data-light={weather?.light}
+          data-season={weather?.season}
+        >
           {tabs.map(({ href, label, icon, active, render }) => (
             <li key={href} className="flex flex-1">
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                  'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
                   active ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
@@ -167,7 +176,7 @@ export function BottomNav({
               onClick={() => setOpen(true)}
               aria-haspopup="dialog"
               className={cx(
-                'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >

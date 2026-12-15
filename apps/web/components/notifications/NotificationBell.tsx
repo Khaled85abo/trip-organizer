@@ -78,7 +78,14 @@ function hrefFor(n: NotificationItem): string | null {
 }
 
 /** The in-app notification centre (docs/04-features.md#notifications-p2--p3). */
-export function NotificationBell() {
+export function NotificationBell({
+  className,
+  align = 'end',
+}: {
+  /** My Trip shows it as a glass button in the top-start corner. */
+  className?: string;
+  align?: 'start' | 'end';
+} = {}) {
   const t = useTranslations('notifications');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -122,7 +129,10 @@ export function NotificationBell() {
         ref={triggerRef}
         aria-label={unread ? t('labelUnread', { count: unread }) : t('label')}
         title={t('label')}
-        className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-pill"
+        className={cx(
+          'relative inline-flex size-11 shrink-0 items-center justify-center rounded-pill',
+          className,
+        )}
       >
         {/* The library's bell: it swings and carries the count while there is news. */}
         <AppIcon
@@ -135,7 +145,7 @@ export function NotificationBell() {
       </Popover.Trigger>
       <Popover.Portal container={container}>
         <Popover.Content
-          align="end"
+          align={align}
           sideOffset={8}
           className="z-50 w-[min(26rem,calc(100vw-2rem))] rounded-card bg-surface-raised p-2 text-text shadow-raised"
         >

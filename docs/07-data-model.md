@@ -309,6 +309,7 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 
 - `ChangeLog`: `trip`, `activity?`, `actor`, `kind` (`created`, `updated`, `deleted`, `shifted`, `plan_b`, `revealed`), `diff` `{ field: [old, new] }`, `affects` (`all`, or lists of TripMember and PartnerLink ids), `at`.
 - `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, …), `target`, `ipHash`, `at`.
+- `WeatherCache` (master only, built 2026-12-15): `key` (`forecast:<zone>:<place>`, `recorded:<zone>:<place>:<date>`, `typical:<zone>:<place>`, places rounded to two decimals), `kind`, `data` (the provider's hours, or a typical summary), `fetchedAt`, `purgeAt` (TTL: 6 h for forecasts, a year otherwise).
 - `ScheduledReminder` (master only): `trip`, `activity?`, `kind`, `sendAt`, `audience`, `status`, `leaseUntil`, `attempts`.
 
 ## Key indexes
@@ -328,6 +329,7 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 | `ChangeLog` | `(trip, at)` |
 | `AuditLog` | `(trip, at)` |
 | `Trip` | `(sceneSet)` |
+| `WeatherCache` | unique `key`, TTL on `purgeAt` |
 | `SceneSet` | `(createdBy)` |
 
 ---

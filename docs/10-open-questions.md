@@ -55,6 +55,7 @@ GitHub Actions or RISE's GitLab CI? Docker image registry?
 - **Self-hosted Protomaps** (one PMTiles file on MinIO): no per-request costs and no third party sees users' map views, but the extract must be built and updated.
 - **MapTiler** (hosted): quickest start and beautiful base styles, but it needs an API key and has usage limits.
 **Recommendation:** start with MapTiler in Phase 2 for speed, then move to self-hosted Protomaps before external launch. Geocoding with Photon.
+*Weather, answered 2026-12-11:* Open-Meteo for the forecast, recorded days and typical weather, behind an adapter so SMHI can be added ([ADR-0009](decisions/0009-weather-open-meteo.md)). Its free API is for non-commercial use; a commercial pilot needs its paid plan or a self-hosted copy.
 
 ### Q8 · Partner-link PIN default
 Should partner links require a PIN by default?

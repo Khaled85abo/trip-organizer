@@ -57,6 +57,7 @@ function timeline(overrides: Partial<Timeline>): Timeline {
       emoji: null,
       status: 'planning',
       destination: null,
+      destinationGeo: null,
       settings: defaultTripSettings,
       sceneSetId: null,
     },

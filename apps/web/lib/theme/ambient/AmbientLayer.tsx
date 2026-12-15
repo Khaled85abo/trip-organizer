@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useOptionalAppearance } from '@/lib/appearance/AppearanceProvider';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { useWeatherSceneShown } from '@/lib/weather/sceneShown';
 import { useTheme } from '../ThemeContext';
 
 const effects = {
@@ -18,6 +19,9 @@ const effects = {
 export function AmbientLayer({ position = 'fixed' }: { position?: 'fixed' | 'absolute' }) {
   const { theme } = useTheme();
   const reduced = useReducedMotionPreference();
+  // My Trip's weather scene has its own live layer: the theme's effect steps aside.
+  const weatherShown = useWeatherSceneShown();
+  const off = reduced || weatherShown;
   const { mode } = useOptionalAppearance();
   const ref = useRef<HTMLCanvasElement>(null);
   const [schemeVersion, setSchemeVersion] = useState(0);
@@ -32,7 +36,7 @@ export function AmbientLayer({ position = 'fixed' }: { position?: 'fixed' | 'abs
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || reduced || theme.ambient === 'none') return;
+    if (!canvas || off || theme.ambient === 'none') return;
     let stop: (() => void) | undefined;
     let cancelled = false;
     const start = async () => {
@@ -56,9 +60,9 @@ export function AmbientLayer({ position = 'fixed' }: { position?: 'fixed' | 'abs
       window.clearTimeout(handle);
       stop?.();
     };
-  }, [theme.ambient, reduced, mode, schemeVersion]);
+  }, [theme.ambient, off, mode, schemeVersion]);
 
-  if (theme.ambient === 'none' || reduced) return null;
+  if (theme.ambient === 'none' || off) return null;
   return (
     <canvas
       ref={ref}

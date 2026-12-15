@@ -29,7 +29,8 @@
     "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "infra:reset": "docker compose -f infra/docker-compose.yml down -v && npm run infra:up",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "seed:scenes": "tsx scripts/seed-scenes.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

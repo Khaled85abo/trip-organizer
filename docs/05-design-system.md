@@ -368,6 +368,16 @@ As built, every theme draws the same soft line and bubbles, in its own colours, 
 
 ---
 
+### Weather scenes on My Trip
+Built 2026-12-15 after `design/My Trip_ Stockholm Weather Themes.png` and `design/Stockholm Adventure_ Six Weather Themes.png` ([plan](plans/weather-scenes.md)).
+- **The scene, bottom to top:** the painted plate of the trip's scene set for the state (one of twelve per city, uploaded by organizers in Trip settings), fixed behind the screen and anchored to the top (on wide screens shifted so the skyline stays in the upper third); without a plate, the theme's sky and the cover photo graded by the weather (night darker and bluer, rain cooler, snow paler, fog veiled, storm dark). Then the season's **branch** in the top-start corner (blossom, leaves, autumn leaves, frost; drawn in code until painted branches arrive; sways, in gusts when windy), a **haze** in the scene's colour behind the cards, and the **live layer** on the ambient engine. The theme's own ambient effect steps aside on this screen.
+- **Changing scenes:** a new plate is decoded first, then crossfades over 600 ms with the settle easing; particles change over the same 600 ms. Nothing changes while the member drags the path.
+- **Glass:** cards and pills take a light tint per state (see-through blue at night, icier with a frosted rim in snow, cooler in rain and storm, milky in fog). Text tokens stay; checked with axe in every state, light and dark, LTR and RTL.
+- **Badge:** a frosted disc in the top-end corner with a live icon over the temperature: dark text on light glass by day, white on deep glass at night. The bell moves to a glass button in the top-start corner (seven tabs do not fit at 320 px).
+- **Weather icons:** twelve glossy live icons (sun, moon, sun and cloud, moon and cloud, cloud, dark cloud, fog, rain, sleet, snow, storm, wind): rays turn, drops fall, the flake turns, the bolt flickers once every few seconds (never a strobe).
+- **Tab bar:** dressed for the state: moonlight, a glint, a cloud puff, mist, drops (one runs down), snow caps, swaying icons and a crossing leaf, a soft flash every 9 s in a storm.
+- **Reduced motion:** a still frame of everything: no particles moving, no sway, no flashes, no crossfade.
+
 ## Components
 
 A small, opinionated component library built on **Radix UI primitives**, which give accessible behaviour. shadcn/ui is the starting point, heavily restyled. **vaul** handles bottom sheets, which are the main pattern on mobile.

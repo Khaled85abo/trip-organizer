@@ -80,6 +80,9 @@ The app **supports** communicating dietary needs. It does **not replace** confir
 
 ---
 
+### Weather
+Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-open-meteo.md)): the server sends Open-Meteo a place rounded to two decimals (about a kilometre), the trip's time zone and dates. No member, trip name or shared location leaves the installation, and the browser never calls the provider. Organizers' painted scene sets are art, readable by anyone signed in; nobody's name is attached to them in what members see.
+
 ## Security
 
 ### Authentication & sessions

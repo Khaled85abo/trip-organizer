@@ -34,6 +34,11 @@ export class QualityController {
     this.average = budgetMs / 2;
   }
 
+  /** The running average of the draw cost, in ms. */
+  get averageMs(): number {
+    return this.average;
+  }
+
   /** Records one frame's draw cost and returns the quality to use next. */
   record(frameMs: number): number {
     this.average = this.average * 0.9 + frameMs * 0.1;

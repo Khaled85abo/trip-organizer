@@ -40,6 +40,8 @@ import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
+import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
+import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 
 const IDLE_MS = 5_000;
 /** After the last scroll event, the path settles on the nearest point. */
@@ -349,184 +351,196 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const changes = timeline.changes.filter((c) => c.kind !== 'partner_status' || c.activityId);
   const titleOf = new Map(timeline.activities.map((a) => [a.id, pickText(a.title, locale)]));
 
+  // The step in focus sets My Trip's weather, once the path settles (docs/plans/weather-scenes.md, 3.3).
+  const publishWeather = useWeatherScene()?.publish;
+  const focusedStep = focusOn(today);
+  useEffect(() => {
+    publishWeather?.(focusedStep);
+  }, [publishWeather, focusedStep]);
+  useEffect(() => () => publishWeather?.(null), [publishWeather]);
+
   return (
-    <div className="-mb-36 flex flex-col gap-3">
-      {openCount || changes.length ? (
-        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          {choices.length ? (
-            <ul aria-label={t('choicesWaiting')} className="contents">
-              {choices.map(({ point, action }) => (
-                <li key={action.id} className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => goToPoint(point.activity.id)}
-                    className="glass flex items-center gap-2.5 rounded-pill py-1.5 ps-1.5 pe-4 text-start shadow-card ring-1 ring-inset ring-primary/40 transition-transform active:scale-[0.98]"
-                  >
-                    <Bubble tone={activityTone(point.activity)} className="size-9 shrink-0">
-                      <ModuleArt kind={activityArt(point.activity)} />
-                    </Bubble>
-                    <span className="flex flex-col leading-tight">
-                      <span className="text-sm font-bold text-text">
-                        {actionTitle(action, point.activity)}
+    <JourneyGlass>
+      <div className="-mb-36 flex flex-col gap-3">
+        {openCount || changes.length ? (
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {choices.length ? (
+              <ul aria-label={t('choicesWaiting')} className="contents">
+                {choices.map(({ point, action }) => (
+                  <li key={action.id} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => goToPoint(point.activity.id)}
+                      className="glass flex items-center gap-2.5 rounded-pill py-1.5 ps-1.5 pe-4 text-start shadow-card ring-1 ring-inset ring-primary/40 transition-transform active:scale-[0.98]"
+                    >
+                      <Bubble tone={activityTone(point.activity)} className="size-9 shrink-0">
+                        <ModuleArt kind={activityArt(point.activity)} />
+                      </Bubble>
+                      <span className="flex flex-col leading-tight">
+                        <span className="text-sm font-bold text-text">
+                          {actionTitle(action, point.activity)}
+                        </span>
+                        <span className="text-xs text-text-muted">
+                          {action.deadline
+                            ? t('choiceBy', {
+                                activity: pickText(point.activity.title, locale),
+                                when: format.dateTime(new Date(action.deadline), {
+                                  weekday: 'short',
+                                  hour: 'numeric',
+                                  minute: '2-digit',
+                                  timeZone: tz,
+                                }),
+                              })
+                            : pickText(point.activity.title, locale)}
+                        </span>
                       </span>
-                      <span className="text-xs text-text-muted">
-                        {action.deadline
-                          ? t('choiceBy', {
-                              activity: pickText(point.activity.title, locale),
-                              when: format.dateTime(new Date(action.deadline), {
-                                weekday: 'short',
-                                hour: 'numeric',
-                                minute: '2-digit',
-                                timeZone: tz,
-                              }),
-                            })
-                          : pickText(point.activity.title, locale)}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {otherOpen ? (
-            <Button
-              className="shrink-0"
-              onClick={() => {
-                if (firstOpen) goToPoint(firstOpen.activity.id);
-                else router.push(`/trips/${timeline.trip.id}/todo`);
-              }}
-            >
-              <BellDot aria-hidden className="size-4" />
-              {choices.length
-                ? t('moreNeedsYou', { count: otherOpen })
-                : t('needsYou', { count: otherOpen })}
-            </Button>
-          ) : null}
-          {changes.length ? (
-            <Button
-              variant="secondary"
-              className="shrink-0"
-              onClick={() => setWhatsNewOpen(true)}
-              aria-label={t('whatsNew', { count: changes.length })}
-            >
-              <Sparkles aria-hidden className="size-4" />
-              {t('whatsNewShort', { count: changes.length })}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* "Jump to now" floats over the tabs' end (or the path's top), so it never moves them. */}
-      <div className="relative flex flex-col gap-3">
-        {days.length > 1 ? (
-          <DayTabs
-            days={days}
-            index={index}
-            position={pagerPosition}
-            weekday={(d) => dayLabel(d, 'weekday')}
-            longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
-            onPick={(i) => goToDay(i)}
-          />
-        ) : null}
-        {awayFromNow ? (
-          <IconButton
-            floating
-            label={t('jumpToNow')}
-            icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
-            className="absolute end-0 top-3.5 z-30 size-10 motion-safe:animate-[fade-in_200ms_ease-out]"
-            onClick={() => goToPoint(autoTarget)}
-          />
-        ) : null}
-
-        <div
-          ref={frame}
-          className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
-        >
-          <div
-            ref={pager}
-            onScroll={onPagerScroll}
-            onScrollEnd={() => {
-              pagerTarget.current = null;
-              onPagerScroll();
-            }}
-            onTouchStart={takeOverPager}
-            onWheel={takeOverPager}
-            className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
-          >
-            {days.map((d, i) => (
-              <section
-                key={d.day}
-                aria-label={t('dayMarker', { day: dayLabel(d.day, 'long'), n: d.n })}
-                inert={i !== index}
-                className="relative h-full w-full shrink-0 snap-start snap-always [container-type:size]"
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {otherOpen ? (
+              <Button
+                className="shrink-0"
+                onClick={() => {
+                  if (firstOpen) goToPoint(firstOpen.activity.id);
+                  else router.push(`/trips/${timeline.trip.id}/todo`);
+                }}
               >
-                <DayPath
-                  ref={(handle) => {
-                    if (!handle) return;
-                    paths.current.set(d.day, handle);
-                    return () => {
-                      if (paths.current.get(d.day) === handle) paths.current.delete(d.day);
-                    };
-                  }}
-                  day={d}
-                  timeline={timeline}
-                  focusedId={focusOn(d)}
-                  onFocusChange={(id) =>
-                    setChosen((c) => (c[d.day] === id ? c : { ...c, [d.day]: id }))
-                  }
-                  onInteract={interact}
-                  onStepDay={(step) => goToDay(i + step, true)}
-                />
-              </section>
-            ))}
+                <BellDot aria-hidden className="size-4" />
+                {choices.length
+                  ? t('moreNeedsYou', { count: otherOpen })
+                  : t('needsYou', { count: otherOpen })}
+              </Button>
+            ) : null}
+            {changes.length ? (
+              <Button
+                variant="secondary"
+                className="shrink-0"
+                onClick={() => setWhatsNewOpen(true)}
+                aria-label={t('whatsNew', { count: changes.length })}
+              >
+                <Sparkles aria-hidden className="size-4" />
+                {t('whatsNewShort', { count: changes.length })}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* "Jump to now" floats over the tabs' end (or the path's top), so it never moves them. */}
+        <div className="relative flex flex-col gap-3">
+          {days.length > 1 ? (
+            <DayTabs
+              days={days}
+              index={index}
+              position={pagerPosition}
+              weekday={(d) => dayLabel(d, 'weekday')}
+              longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
+              onPick={(i) => goToDay(i)}
+            />
+          ) : null}
+          {awayFromNow ? (
+            <IconButton
+              floating
+              label={t('jumpToNow')}
+              icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
+              className="absolute end-0 top-3.5 z-30 size-10 motion-safe:animate-[fade-in_200ms_ease-out]"
+              onClick={() => goToPoint(autoTarget)}
+            />
+          ) : null}
+
+          <div
+            ref={frame}
+            className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
+          >
+            <div
+              ref={pager}
+              onScroll={onPagerScroll}
+              onScrollEnd={() => {
+                pagerTarget.current = null;
+                onPagerScroll();
+              }}
+              onTouchStart={takeOverPager}
+              onWheel={takeOverPager}
+              className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
+            >
+              {days.map((d, i) => (
+                <section
+                  key={d.day}
+                  aria-label={t('dayMarker', { day: dayLabel(d.day, 'long'), n: d.n })}
+                  inert={i !== index}
+                  className="relative h-full w-full shrink-0 snap-start snap-always [container-type:size]"
+                >
+                  <DayPath
+                    ref={(handle) => {
+                      if (!handle) return;
+                      paths.current.set(d.day, handle);
+                      return () => {
+                        if (paths.current.get(d.day) === handle) paths.current.delete(d.day);
+                      };
+                    }}
+                    day={d}
+                    timeline={timeline}
+                    focusedId={focusOn(d)}
+                    onFocusChange={(id) =>
+                      setChosen((c) => (c[d.day] === id ? c : { ...c, [d.day]: id }))
+                    }
+                    onInteract={interact}
+                    onStepDay={(step) => goToDay(i + step, true)}
+                  />
+                </section>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <Dialog
-        open={whatsNewOpen}
-        onOpenChange={(open) => {
-          setWhatsNewOpen(open);
-          if (!open) void markSeen(timeline.me.memberId);
-        }}
-        title={t('whatsNewTitle')}
-        closeLabel={t('gotIt')}
-        footer={
-          <Button onClick={() => setWhatsNewOpen(false)}>
-            <Check aria-hidden className="size-4" />
-            {t('gotIt')}
-          </Button>
-        }
-      >
-        <ul className="flex flex-col gap-3">
-          {changes.map((c) => (
-            <li key={c.id} className="card flex flex-col gap-0.5 px-4 py-3">
-              <span className="font-semibold">
-                {t(
-                  `changes.${(['created', 'updated', 'deleted', 'cancelled', 'partner_status'].includes(c.kind) ? c.kind : 'updated') as 'updated'}`,
-                  {
-                    activity: (c.activityId && titleOf.get(c.activityId)) || t('anActivity'),
-                  },
-                )}
-              </span>
-              {c.fields.length && c.kind === 'updated' ? (
-                <span className="text-sm text-text-muted">
-                  {c.fields
-                    .filter((f) => ['startAt', 'endAt', 'location', 'title', 'config'].includes(f))
-                    .map((f) => t(`fields.${f as 'startAt'}`))
-                    .join(', ')}
+        <Dialog
+          open={whatsNewOpen}
+          onOpenChange={(open) => {
+            setWhatsNewOpen(open);
+            if (!open) void markSeen(timeline.me.memberId);
+          }}
+          title={t('whatsNewTitle')}
+          closeLabel={t('gotIt')}
+          footer={
+            <Button onClick={() => setWhatsNewOpen(false)}>
+              <Check aria-hidden className="size-4" />
+              {t('gotIt')}
+            </Button>
+          }
+        >
+          <ul className="flex flex-col gap-3">
+            {changes.map((c) => (
+              <li key={c.id} className="card flex flex-col gap-0.5 px-4 py-3">
+                <span className="font-semibold">
+                  {t(
+                    `changes.${(['created', 'updated', 'deleted', 'cancelled', 'partner_status'].includes(c.kind) ? c.kind : 'updated') as 'updated'}`,
+                    {
+                      activity: (c.activityId && titleOf.get(c.activityId)) || t('anActivity'),
+                    },
+                  )}
                 </span>
-              ) : null}
-              <span className="text-xs text-text-muted">
-                {[c.actorName, format.relativeTime(new Date(c.at), now)]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
-    </div>
+                {c.fields.length && c.kind === 'updated' ? (
+                  <span className="text-sm text-text-muted">
+                    {c.fields
+                      .filter((f) =>
+                        ['startAt', 'endAt', 'location', 'title', 'config'].includes(f),
+                      )
+                      .map((f) => t(`fields.${f as 'startAt'}`))
+                      .join(', ')}
+                  </span>
+                ) : null}
+                <span className="text-xs text-text-muted">
+                  {[c.actorName, format.relativeTime(new Date(c.at), now)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      </div>
+    </JourneyGlass>
   );
 }
 
@@ -560,6 +574,7 @@ function DayPath({
   const reduced = useReducedMotionPreference();
   const tz = timeline.trip.timeZone;
   const { points } = day;
+  const weatherFor = useWeatherScene()?.weatherFor;
   const scroller = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const rows = useRef(new Map<string, Row>());
@@ -879,7 +894,10 @@ function DayPath({
               card={
                 // The neighbours' cards are ready before they arrive, so nothing pops in.
                 Math.abs(index - focusedIndex) <= 1 ? (
-                  <FocusCard point={point} timeline={timeline} />
+                  <div className="relative">
+                    <StepWeatherPill weather={weatherFor?.(point.activity) ?? null} />
+                    <FocusCard point={point} timeline={timeline} />
+                  </div>
                 ) : null
               }
             />

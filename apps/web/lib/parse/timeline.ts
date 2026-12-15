@@ -9,6 +9,7 @@ import {
   type ActionState,
   type ActivityFacilities,
   type ActivityLocation,
+  type GeoPoint,
   type ModePreference,
   isStepArt,
   type ModuleType,
@@ -48,6 +49,8 @@ export interface TripInfo {
   emoji: string | null;
   status: TripStatus;
   destination: string | null;
+  /** Where the trip goes, when known: the weather's fallback place. */
+  destinationGeo: GeoPoint | null;
   settings: TripSettings;
   /** The painted weather scenes My Trip shows (docs/plans/weather-scenes.md), if any. */
   sceneSetId: string | null;
@@ -191,6 +194,7 @@ export function mapTrip(trip: PObject): TripInfo {
     emoji: trip.get('emoji') ?? null,
     status: trip.get('status'),
     destination: (trip.get('destination') as { name?: string } | undefined)?.name ?? null,
+    destinationGeo: (trip.get('destination') as { geo?: GeoPoint } | undefined)?.geo ?? null,
     settings: { ...defaultTripSettings, ...(trip.get('settings') ?? {}) },
     sceneSetId: id(trip.get('sceneSet')),
   };

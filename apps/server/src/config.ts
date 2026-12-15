@@ -96,8 +96,16 @@ const envSchema = z.object({
    * server reads to follow ferry lines. Unset: off, except in development (OpenFreeMap).
    */
   MAP_TILES_URL: z.url().optional(),
-  /** Weather forecasts. Unset: weather is off. The provider is open question Q7. */
+  /**
+   * Weather (docs/plans/weather-scenes.md#4-data): Open-Meteo's forecast
+   * endpoint (`…/v1/forecast`). Unset: weather is off, except in development,
+   * which uses the public endpoints. Only rounded places and dates are sent.
+   */
   WEATHER_URL: z.url().optional(),
+  /** Open-Meteo's archive (`…/v1/archive`): days gone by and typical weather beyond the forecast. */
+  WEATHER_ARCHIVE_URL: z.url().optional(),
+  /** Open-Meteo's commercial hosts take an API key; the free ones are for non-commercial use. */
+  WEATHER_API_KEY: z.string().optional(),
   /**
    * Web Push (VAPID). Without keys, development generates a pair once and keeps
    * it in MongoDB; production without keys sends no push.
@@ -139,6 +147,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     config.ROUTER_URL ??=
       'https://routing.openstreetmap.de/routed-{profile}/route/v1/driving/{coordinates}';
     config.MAP_TILES_URL ??= 'https://tiles.openfreemap.org/planet';
+    config.WEATHER_URL ??= 'https://api.open-meteo.com/v1/forecast';
+    config.WEATHER_ARCHIVE_URL ??= 'https://archive-api.open-meteo.com/v1/archive';
   }
   return config;
 }

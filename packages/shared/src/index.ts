@@ -36,3 +36,8 @@ export * from './product';
 export * from './errors';
 export * from './uploads';
 export * from './weather/scenes';
+export * from './weather/conditions';
+export * from './weather/sun';
+export * from './weather/moment';
+export * from './weather/typical';
+export * from './weather/state';

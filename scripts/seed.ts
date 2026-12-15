@@ -12,6 +12,7 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { zonedDateTimeToUtc } from '@trip-organizer/shared';
+import { seedScenes } from './seed-scenes';
 
 const KEYCLOAK = process.env.KEYCLOAK_ISSUER ?? 'http://localhost:8080/realms/trip-organizer';
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
@@ -575,6 +576,13 @@ async function main() {
       ],
     },
     organizer,
+  );
+
+  console.log('Painting the weather scenes (temporary Stockholm plates)…');
+  await seedScenes(organizer.session, tripId).catch((err: Error) =>
+    console.warn(
+      `  Skipped: ${err.message} (npm run weather:plates -w @trip-organizer/web, then npm run seed:scenes)`,
+    ),
   );
 
   console.log(`

@@ -7,6 +7,8 @@ import { LocationShareKeeper } from '@/components/location/LocationSharing';
 import { AppShell } from '@/components/layout/AppShell';
 import { TripCover } from '@/components/trip/TripCover';
 import { TripHeader } from '@/components/trip/TripHeader';
+import { TripBackdropSwitch, TripHeaderSwitch } from '@/components/weather/TripChrome';
+import { WeatherSceneProvider } from '@/components/weather/WeatherSceneProvider';
 import { readAppearance } from '@/lib/appearance/server';
 import { getMyMembership, getTrip } from '@/lib/parse/server';
 import { ThemeScope } from '@/lib/theme/ThemeScope';
@@ -38,33 +40,44 @@ export default async function TripLayout({
   const t = await getTranslations('trip');
   const themeId: ThemeId = trip && isThemeId(trip.theme.id) ? trip.theme.id : 'home';
 
+  const shell = (
+    <AppShell
+      userName={session?.user?.name ?? session?.user?.email ?? ''}
+      userEmail={session?.user?.email ?? null}
+      previewTheme={previewTheme}
+      themeId={themeId}
+      nav={
+        trip
+          ? {
+              kind: 'trip',
+              tripId,
+              organizer: Boolean(membership && isOrganizerRole(membership.role)),
+              memories: trip.status === 'wrapped' || trip.status === 'archived',
+            }
+          : { kind: 'home' }
+      }
+      header={trip ? <TripHeaderSwitch header={<TripHeader trip={trip} />} /> : undefined}
+      scenery={!trip}
+      backdrop={
+        trip ? (
+          <TripBackdropSwitch
+            backdrop={
+              trip.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
+            }
+          />
+        ) : undefined
+      }
+    >
+      {children}
+      {trip ? <SharingKeeper tripId={tripId} /> : null}
+      {trip ? <LocationShareKeeper tripId={tripId} /> : null}
+    </AppShell>
+  );
+
   return (
     <ThemeScope themeId={themeId} mode={mode} accent={trip?.theme.accent} className="min-h-dvh">
-      <AppShell
-        userName={session?.user?.name ?? session?.user?.email ?? ''}
-        userEmail={session?.user?.email ?? null}
-        previewTheme={previewTheme}
-        themeId={themeId}
-        nav={
-          trip
-            ? {
-                kind: 'trip',
-                tripId,
-                organizer: Boolean(membership && isOrganizerRole(membership.role)),
-                memories: trip.status === 'wrapped' || trip.status === 'archived',
-              }
-            : { kind: 'home' }
-        }
-        header={trip ? <TripHeader trip={trip} /> : undefined}
-        scenery={!trip}
-        backdrop={
-          trip?.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : undefined
-        }
-      >
-        {children}
-        {trip ? <SharingKeeper tripId={tripId} /> : null}
-        {trip ? <LocationShareKeeper tripId={tripId} /> : null}
-      </AppShell>
+      {/* My Trip's weather scene, badge and bell (docs/plans/weather-scenes.md); idle elsewhere. */}
+      {trip ? <WeatherSceneProvider tripId={tripId}>{shell}</WeatherSceneProvider> : shell}
     </ThemeScope>
   );
 }
