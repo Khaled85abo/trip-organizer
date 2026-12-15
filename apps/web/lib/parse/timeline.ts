@@ -49,6 +49,8 @@ export interface TripInfo {
   status: TripStatus;
   destination: string | null;
   settings: TripSettings;
+  /** The painted weather scenes My Trip shows (docs/plans/weather-scenes.md), if any. */
+  sceneSetId: string | null;
 }
 
 export interface Me {
@@ -190,6 +192,7 @@ export function mapTrip(trip: PObject): TripInfo {
     status: trip.get('status'),
     destination: (trip.get('destination') as { name?: string } | undefined)?.name ?? null,
     settings: { ...defaultTripSettings, ...(trip.get('settings') ?? {}) },
+    sceneSetId: id(trip.get('sceneSet')),
   };
 }
 

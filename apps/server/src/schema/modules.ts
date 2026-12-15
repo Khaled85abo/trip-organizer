@@ -4,6 +4,7 @@ import { dayOfSchema } from './dayOf';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
 import { pushSchema } from './push';
+import { scenesSchema } from './scenes';
 import { signInSchema } from './signIn';
 
 /**
@@ -56,4 +57,5 @@ export const schemaModules: SchemaModule[] = [
   dayOfSchema,
   pushSchema,
   signInSchema,
+  scenesSchema,
 ];

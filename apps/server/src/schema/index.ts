@@ -71,8 +71,14 @@ const coreDefinitions: ClassDefinition[] = [
       archivedAt: { type: 'Date' },
       /** An organizer reopened an archived trip: it is archived again 14 days later. */
       reopenedAt: { type: 'Date' },
+      /** The painted weather scenes My Trip shows (`SceneSet`); set only by `setTripSceneSet`. */
+      sceneSet: pointer('SceneSet'),
     },
-    indexes: { owner_1: { _p_owner: 1 }, startDate_1: { startDate: 1 } },
+    indexes: {
+      owner_1: { _p_owner: 1 },
+      startDate_1: { startDate: 1 },
+      sceneSet_1: { _p_sceneSet: 1 },
+    },
     // Created only by the `createTrip` Cloud function; the ACL limits reads to
     // the trip's members and writes to its organizers.
     classLevelPermissions: clp({

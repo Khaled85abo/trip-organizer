@@ -246,7 +246,7 @@ Built one area at a time in the main session (parallel agents were tried and sto
 | 3.5 | Chat, polls, feedback | ⬜ | |
 | 3.6 | PWA: install, offline data and files, offline writes, Web Push, notification settings | 🟡 | Installable app done (manifest, icons, install offer, service worker with an offline page; see the fourth review). Offline data and files, offline writes, Web Push and notification settings remain. |
 | 3.7 | Signature moments: animated invitation, countdown, dish ticket, pull to refresh, pod pop-in | ⬜ | |
-| 3.8 | Trip map, place search, weather | 🟡 | Map tab and place search built on a provisional Q7 answer (see "Requests from the trip admin"). Weather: planned 2026-12-11 after `design/My Trip_ Stockholm Weather Themes.png` (9 conditions × day/night, seasons, Open-Meteo, painted scenes on My Trip), see [plans/weather-scenes.md](docs/plans/weather-scenes.md); not started. |
+| 3.8 | Trip map, place search, weather | 🟡 | Map tab and place search built on a provisional Q7 answer (see "Requests from the trip admin"). Weather: planned 2026-12-11 after `design/My Trip_ Stockholm Weather Themes.png` (9 conditions × day/night, seasons, Open-Meteo, painted scenes on My Trip), see [plans/weather-scenes.md](docs/plans/weather-scenes.md). Scene sets built 2026-12-15 (organizers paint the twelve plates per city and reuse them, see "Weather scene sets"); the forecast, the scene on My Trip and the badge are not started. |
 | 3.9 | Accessibility audit (WCAG 2.2 AA) and Lighthouse budgets in CI | ⬜ | |
 
 ### Requests from the trip admin (2026-12-05)
@@ -348,6 +348,24 @@ The visual direction guide (`design/travel_app_visual_direction_and_icon_design_
 - The icons are cut from a 1536 px sheet, so they stay sharp up to 64 px; bigger uses (screen headers) keep the drawn illustrations. Separately exported or animated assets (the guide's handoff: PNG/SVG, Lottie or Rive) would replace the cut-outs file for file.
 - The live idle loops go beyond the guide's "avoid continuous looping animation", as the user asked; worth a look on a real phone with a full notification list.
 
+### Weather scene sets (2026-12-15)
+
+The user asked that organizers add the twelve painted scenes themselves, and that a new trip to a city already painted can reuse them. This replaces the plan's single Stockholm pack with **scene sets**: the twelve plates of one place, shared between trips ([plan](docs/plans/weather-scenes.md), sections 1, 2.5, 4 and 5).
+
+| Area | Status | What exists |
+|---|---|---|
+| Shared | ✅ | `weather/scenes.ts`: the 9 conditions, day and night, the 4 seasons, the 12 plates (tiers 1 and 2), `plateFor` (plan 5.3 with sets of 12: grey autumn and winter days and clear autumn and winter nights use the fallbacks), `SCENE_SET_NEAR_METERS` (60 km), inputs for the five functions. Upload purpose `scene` (images up to 30 MB, kept up to 2880 px, organizers only); `StoredFile.slot`; business reason `SCENE_SET_IN_USE`. |
+| Server | ✅ | Class `SceneSet` (`name`, `place`, `plates`, `createdBy`) and `Trip.sceneSet`. `sceneSets`, `saveSceneSet` (starts a set for the trip's destination and uses it, or renames), `setScenePlate`, `setTripSceneSet`, `deleteSceneSet`. Scene uploads are stored under `scenes/`, not under a trip; `fileUrls` takes classes with a shared prefix and returns each file's `slot`. Anyone signed in can see a set's plates (art, not personal data); only the organizer who started it changes or deletes it, and not while a trip uses it. |
+| Web | ✅ | Trip settings → **Weather scenes**, under the cover photo: sets painted near the destination with **Use**, **Paint a new set**, sets for other places; the trip's set as a grid of its 12 places, the one in hand with what to paint, when My Trip shows it, a hint for small or wide paintings, and Add, Replace and Remove for its maker; the next empty place is taken up after each upload; Rename, Choose another set, Stop using, Delete (unused sets you started). `TripInfo.sceneSetId` for the scene on My Trip later. English and Swedish. |
+
+**Checks (only what changed; the full suites were not run):** shared `weather/scenes.test.ts` (new, 7: all 72 state × season combinations map to the 12 and each plate is used, season and rough-weather rules, inputs); server `test/scenes.test.ts` (new, 13: organizers only, stored under `scenes/`, three plates arriving at once all kept, replace and remove delete the old painting, only the caller's own `scene` uploads and only once, signed URLs with slots for anyone signed in and none without a session, no REST reads or writes of `SceneSet` or `Trip.sceneSet`, near sets first by distance, reuse by another organizer without changing it, rename, delete only when no trip uses it), plus `schema.test.ts`, `files.test.ts` and `media.test.ts` (61) because the schema, uploads and `fileUrls` changed; web `messages.test.ts` and `points.test.ts` (12). Typecheck (shared, server, web), ESLint and Prettier on the touched files, logical CSS, i18n (1604 keys). In a browser against the running dev stack, with paintings cut from the weather mock-up: on the demo trip (Sandhamn, no position) a new set prefilled "Sandhamn", six paintings uploaded, a small wide picture showing both hints and then removed; the library from the set's menu; the other demo trip offered the set as "Painted here" and used it as it is; both stopped using it and it was deleted with its paintings. 390 px, 1280 px and pseudo-RTL, axe clean on the set and the library, no console errors. Fixed on the way: set rows squeezed their text to five lines at 390 px (now one painting and Use under the text on phones). The local database is as before (no sets, no trip using one, no pending uploads).
+
+**Open:**
+- The scene itself on My Trip (plan steps 1–5) is not built: until then the chosen set is stored and managed but not yet shown behind the Journey.
+- Scene sets are visible to every organizer of the installation. Fine for one organization per installation; installations shared by unrelated organizations may want sets per organization.
+- Plates are stored as WebP at full size; AVIF and a 780 px copy for 2× phones are still to do (plan 5.1).
+- The temporary Stockholm set for development (plan 5.5) is not in the seed yet.
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -388,3 +406,4 @@ The visual direction guide (`design/travel_app_visual_direction_and_icon_design_
 | 2026-12-05 | Design sheet review: trip map routes along streets, roads and ferry lines (`tripRoutes`); dietary preferences, Settings, travel options, notifications, trip overview and free-time suggestions after the travel app mock-up, keeping allergy levels. |
 | 2026-12-05 | Requests from the trip admin, part 2: live art and the step gallery; facilities for access and health; sharing a location with guides or members; archive and memories (archived 14 days after the end, never deleted); photos and videos kept for decades (originals, video, Download all, integrity check); deployment with Docker, Helm and Make (ADR-0008, verified on a local cluster). |
 | 2026-12-07 | Design system and icon library from the visual direction guide: brand foundations (palette, 24 px cards, 8 px spacing, motion tokens), the Home theme derived from them, 32 live feature icons cut from the guide with five states and one-shot cues, used in Settings and notifications; development sign-in without email (`devSignIn`, development and this machine only). |
+| 2026-12-15 | Weather scene sets: organizers paint the twelve weather scenes of a city in Trip settings, and any trip to the same place can reuse them (`SceneSet`, `scene` uploads under `scenes/`, five Cloud functions, the Weather scenes section). Plan, 04 and 07 updated. |

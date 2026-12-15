@@ -15,6 +15,7 @@ import { registerPods } from './pods/pods';
 import { registerPolls } from './polls';
 import { registerProfile } from './profile/profile';
 import { registerPush } from './push';
+import { registerScenes } from './scenes';
 import { registerArchive } from './trips/archive';
 import { registerCreateTrip } from './trips/createTrip';
 import { registerTripGuards } from './trips/guards';
@@ -53,4 +54,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerDayOf(Parse, deps);
   registerFacilities(Parse, deps);
   registerPush(Parse, deps);
+  registerScenes(Parse, deps);
 }

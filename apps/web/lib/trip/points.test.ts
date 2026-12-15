@@ -58,6 +58,7 @@ function timeline(overrides: Partial<Timeline>): Timeline {
       status: 'planning',
       destination: null,
       settings: defaultTripSettings,
+      sceneSetId: null,
     },
     me: {
       memberId: 'me',

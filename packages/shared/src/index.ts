@@ -35,3 +35,4 @@ export * from './time';
 export * from './product';
 export * from './errors';
 export * from './uploads';
+export * from './weather/scenes';

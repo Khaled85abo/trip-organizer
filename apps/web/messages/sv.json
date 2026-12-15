@@ -205,7 +205,8 @@
     "CODE_INVALID": "Koden stämmer inte. Kolla mejlet och försök igen.",
     "CODE_EXPIRED": "Koden gäller inte längre. Skicka en ny till dig själv.",
     "TOO_MANY_CODES": "Vi har redan skickat flera koder. Använd den senaste, eller försök igen om en timme.",
-    "TRIP_ARCHIVED": "Resan är arkiverad: minnena finns kvar, men den tar inte emot nya planer eller svar."
+    "TRIP_ARCHIVED": "Resan är arkiverad: minnena finns kvar, men den tar inte emot nya planer eller svar.",
+    "SCENE_SET_IN_USE": "En resa visar fortfarande de här scenerna, så serien kan inte raderas än."
   },
   "tripNav": {
     "label": "Resa",
@@ -363,6 +364,50 @@
       "remove": "Ta bort bilden",
       "useAccent": "Använd en färg från bilden",
       "useAccentHint": "Resans markeringsfärg följer bilden, justerad så att texten är lätt att läsa i ljust och mörkt läge."
+    },
+    "scenes": {
+      "title": "Väderscener",
+      "body": "Tolv målningar av resmålet, en för varje sorts väder, dag och natt. Min resa visar den som passar vädret vid varje steg.",
+      "none": "Resan har inga scener än, så Min resa visar omslagsbilden med vädret ovanpå. Använd en serie som målats för en plats i närheten, eller måla en ny.",
+      "nearTitle": "Målade nära {place}",
+      "nearNoPlace": "Målade för andra resor",
+      "others": "{count, plural, one {Serier för en annan plats (#)} other {Serier för andra platser (#)}}",
+      "count": "{count} av 12 scener",
+      "distance": "{km} km bort",
+      "here": "Målad här",
+      "paintedFor": "Målad för {place}",
+      "usedOn": "{count, plural, =0 {inte på någon resa än} one {på # resa} other {på # resor}}",
+      "byYou": "startad av dig",
+      "shared": "delad av en annan arrangör",
+      "inUse": "Används",
+      "use": "Använd",
+      "useNamed": "Använd scenerna för {name}",
+      "start": "Måla en ny serie",
+      "name": "Seriens namn",
+      "nameHint": "Arrangörer ser det när de väljer scener för en resa. Platsens namn fungerar bra.",
+      "create": "Börja måla",
+      "saveName": "Spara namnet",
+      "keep": "Behåll {name}",
+      "more": "Mer för {name}",
+      "rename": "Byt namn",
+      "change": "Välj en annan serie",
+      "stopUsing": "Sluta använda scenerna",
+      "delete": "Radera serien",
+      "confirmDelete": "Radera scenerna för {name} och deras målningar? Det går inte att ångra.",
+      "missing": "{count, plural, one {En scen kvar att måla. Tills den finns visar Min resa omslagsbilden med vädret ovanpå i det vädret.} other {# scener kvar att måla. Tills de finns visar Min resa omslagsbilden med vädret ovanpå i de vädren.}}",
+      "complete": "Alla tolv scener är målade.",
+      "notYours": "Bara arrangören som startade serien kan ändra dess målningar.",
+      "plates": "De tolv scenerna",
+      "painted": "målad",
+      "notPainted": "inte målad än",
+      "preview": "Målningen för {title}",
+      "shownOn": "Visas {when}.",
+      "add": "Lägg till en målning",
+      "replace": "Byt målning",
+      "remove": "Ta bort",
+      "soft": "Målningen är {width} px bred, så den kan se suddig ut på telefoner. 1 290 px är bäst.",
+      "wide": "Målningen är bredare än en telefonskärm, så telefoner visar bara mitten. Höga målningar passar bäst.",
+      "tips": "Måla den på höjden, {width} × {height} px: stadssiluetten i övre tredjedelen, lugn himmel i övre högra hörnet där väderbrickan sitter, och ingen text, inget fallande regn eller snö, inga löv eller blixtar (appen ritar dem levande)."
     },
     "heroTitle": "Inställningar för resan",
     "heroTagline": "Detaljerna, utseendet och det som håller alla trygga."
@@ -1387,7 +1432,70 @@
     "notOnMapOrganizer": "Inte på kartan än: lägg till en nål i planen",
     "away": "{distance} bort"
   },
-  "weather": {},
+  "weather": {
+    "plates": {
+      "bright-day-spring": {
+        "title": "Vårdag",
+        "scene": "Blå himmel, fluffiga moln, blommande träd.",
+        "when": "soliga, halvklara och blåsiga vårdagar"
+      },
+      "clear-day-summer": {
+        "title": "Sommardag",
+        "scene": "Blå himmel, persikofärgade moln, en låg gyllene sol, gröna träd.",
+        "when": "soliga, halvklara och blåsiga sommardagar"
+      },
+      "bright-day-autumn": {
+        "title": "Höstdag",
+        "scene": "Mjukt blå himmel, strimmiga moln, orange och gula träd.",
+        "when": "soliga, halvklara och blåsiga höstdagar"
+      },
+      "clear-day-winter": {
+        "title": "Vinterdag",
+        "scene": "Klarblå himmel, snö på taken, frostiga träd.",
+        "when": "soliga, halvklara och blåsiga vinterdagar"
+      },
+      "overcast-day-green": {
+        "title": "Grå dag",
+        "scene": "En jämn gråvit himmel, en torr stad, mjukt ljus.",
+        "when": "grå dagar på våren och sommaren"
+      },
+      "rain-day-green": {
+        "title": "Regn",
+        "scene": "Mörka skiffergrå moln, en dunkel stad med tända fönster, våta speglingar.",
+        "when": "dagar med regn och snöblandat regn, och grå höstdagar"
+      },
+      "snow-day-winter": {
+        "title": "Snö",
+        "scene": "En blek blåvit himmel, snö på taken, frostiga träd.",
+        "when": "snöiga dagar, och grå vinterdagar"
+      },
+      "fog-day": {
+        "title": "Dimma",
+        "scene": "Dis över vattnet, staden blek, lyktor som lyser.",
+        "when": "dimmiga dagar"
+      },
+      "storm-day": {
+        "title": "Åska",
+        "scene": "Mörka, dramatiska ovädersmoln, staden fortfarande upplyst.",
+        "when": "dagar med åska"
+      },
+      "clear-night-green": {
+        "title": "Klar natt",
+        "scene": "En djupt marinblå himmel med stjärnor och måne, staden upplyst, gyllene speglingar.",
+        "when": "klara, halvklara och blåsiga nätter från vår till höst"
+      },
+      "cloudy-night": {
+        "title": "Molnig natt",
+        "scene": "En mulen natt, tända fönster, våta speglingar, inga stjärnor.",
+        "when": "molniga, dimmiga, regniga och stormiga nätter från vår till höst"
+      },
+      "snow-night-winter": {
+        "title": "Vinternatt",
+        "scene": "En snöig natt, snö på taken, tända fönster.",
+        "when": "snöiga nätter, och alla vinternätter"
+      }
+    }
+  },
   "places": {
     "putOnMap": "Sätt ut på kartan",
     "onMap": "På kartan",

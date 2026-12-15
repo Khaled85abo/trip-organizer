@@ -205,7 +205,8 @@
     "CODE_INVALID": "That code is not right. Check the email and try again.",
     "CODE_EXPIRED": "This code no longer works. Send yourself a new one.",
     "TOO_MANY_CODES": "We have sent several codes already. Use the latest one, or try again in an hour.",
-    "TRIP_ARCHIVED": "This trip is archived: it keeps its memories, but takes no new plans or answers."
+    "TRIP_ARCHIVED": "This trip is archived: it keeps its memories, but takes no new plans or answers.",
+    "SCENE_SET_IN_USE": "A trip still shows these scenes, so the set cannot be deleted yet."
   },
   "tripNav": {
     "label": "Trip",
@@ -363,6 +364,50 @@
       "remove": "Remove the photo",
       "useAccent": "Use a colour from the photo",
       "useAccentHint": "The trip’s highlight colour follows the photo, adjusted so text stays easy to read in light and dark."
+    },
+    "scenes": {
+      "title": "Weather scenes",
+      "body": "Twelve paintings of the destination, one for each kind of weather by day and by night. My trip shows the one that matches the weather at each step.",
+      "none": "This trip has no scenes yet, so My trip shows the cover photo with the weather on top. Use a set painted for a place nearby, or paint a new one.",
+      "nearTitle": "Painted near {place}",
+      "nearNoPlace": "Painted for other trips",
+      "others": "{count, plural, one {Sets for another place (#)} other {Sets for other places (#)}}",
+      "count": "{count} of 12 scenes",
+      "distance": "{km} km away",
+      "here": "Painted here",
+      "paintedFor": "Painted for {place}",
+      "usedOn": "{count, plural, =0 {not on a trip yet} one {on # trip} other {on # trips}}",
+      "byYou": "started by you",
+      "shared": "shared by another organizer",
+      "inUse": "In use",
+      "use": "Use",
+      "useNamed": "Use the {name} scenes",
+      "start": "Paint a new set",
+      "name": "Name of the set",
+      "nameHint": "Organizers see it when they choose scenes for a trip. The place's name works well.",
+      "create": "Start painting",
+      "saveName": "Save the name",
+      "keep": "Keep {name}",
+      "more": "More for {name}",
+      "rename": "Rename",
+      "change": "Choose another set",
+      "stopUsing": "Stop using these scenes",
+      "delete": "Delete the set",
+      "confirmDelete": "Delete the {name} scenes and their paintings? This cannot be undone.",
+      "missing": "{count, plural, one {One scene still to paint. Until it is, My trip shows the cover photo with the weather on top in that weather.} other {# scenes still to paint. Until they are, My trip shows the cover photo with the weather on top in those kinds of weather.}}",
+      "complete": "All twelve scenes are painted.",
+      "notYours": "Only the organizer who started this set can change its paintings.",
+      "plates": "The twelve scenes",
+      "painted": "painted",
+      "notPainted": "not painted yet",
+      "preview": "The painting for {title}",
+      "shownOn": "Shown on {when}.",
+      "add": "Add a painting",
+      "replace": "Replace the painting",
+      "remove": "Remove",
+      "soft": "This painting is {width} px wide, so it may look soft on phones. 1,290 px is best.",
+      "wide": "This painting is wider than a phone screen, so phones show only its middle. Tall paintings fit best.",
+      "tips": "Paint it tall, {width} × {height} px: the skyline across the upper third, calm sky in the top-right corner where the weather badge sits, and no text, falling rain or snow, leaves or lightning (the app draws those live)."
     },
     "heroTitle": "Trip settings",
     "heroTagline": "The details, the look and what keeps everyone safe."
@@ -1387,7 +1432,70 @@
     "notOnMapOrganizer": "Not on the map yet: add a pin in the plan",
     "away": "{distance} away"
   },
-  "weather": {},
+  "weather": {
+    "plates": {
+      "bright-day-spring": {
+        "title": "Spring day",
+        "scene": "Blue sky, fluffy clouds, trees in blossom.",
+        "when": "sunny, partly cloudy and windy spring days"
+      },
+      "clear-day-summer": {
+        "title": "Summer day",
+        "scene": "Blue sky, peach clouds, a low golden sun, green trees.",
+        "when": "sunny, partly cloudy and windy summer days"
+      },
+      "bright-day-autumn": {
+        "title": "Autumn day",
+        "scene": "Soft blue sky, streaky clouds, orange and yellow trees.",
+        "when": "sunny, partly cloudy and windy autumn days"
+      },
+      "clear-day-winter": {
+        "title": "Winter day",
+        "scene": "Clear blue sky, snow on the roofs, frosted trees.",
+        "when": "sunny, partly cloudy and windy winter days"
+      },
+      "overcast-day-green": {
+        "title": "Grey day",
+        "scene": "An even grey-white sky, a dry city, soft light.",
+        "when": "grey days in spring and summer"
+      },
+      "rain-day-green": {
+        "title": "Rain",
+        "scene": "Dark slate clouds, a dim city with lit windows, wet reflections.",
+        "when": "rainy and sleety days, and grey autumn days"
+      },
+      "snow-day-winter": {
+        "title": "Snow",
+        "scene": "A pale blue-white sky, snow on the roofs, frosted trees.",
+        "when": "snowy days, and grey winter days"
+      },
+      "fog-day": {
+        "title": "Fog",
+        "scene": "Mist over the water, the city faded, lamps glowing.",
+        "when": "foggy days"
+      },
+      "storm-day": {
+        "title": "Storm",
+        "scene": "Dark, dramatic storm clouds, the city still lit.",
+        "when": "days with thunder"
+      },
+      "clear-night-green": {
+        "title": "Clear night",
+        "scene": "A deep navy sky with stars and a moon, the city lit, golden reflections.",
+        "when": "clear, partly cloudy and windy nights from spring to autumn"
+      },
+      "cloudy-night": {
+        "title": "Cloudy night",
+        "scene": "An overcast night, lit windows, wet reflections, no stars.",
+        "when": "cloudy, foggy, rainy and stormy nights from spring to autumn"
+      },
+      "snow-night-winter": {
+        "title": "Winter night",
+        "scene": "A snowy night, snow on the roofs, lit windows.",
+        "when": "snowy nights, and every winter night"
+      }
+    }
+  },
   "places": {
     "putOnMap": "Put it on the map",
     "onMap": "On the map",

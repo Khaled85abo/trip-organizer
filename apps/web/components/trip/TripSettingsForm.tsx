@@ -26,6 +26,7 @@ import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TripInfo } from '@/lib/parse/timeline';
 import { CoverSettings } from './CoverSettings';
 import { SettingsSection } from './SettingsSection';
+import { WeatherScenesSettings } from './WeatherScenesSettings';
 
 /** An organizer's trip settings: details, theme, emergency information and retention (Q9). */
 export function TripSettings({ tripId }: { tripId: string }) {
@@ -35,6 +36,7 @@ export function TripSettings({ tripId }: { tripId: string }) {
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <SettingsHero />
       <CoverSettings trip={data.trip} />
+      <WeatherScenesSettings trip={data.trip} />
       <TripSettingsForm trip={data.trip} />
     </div>
   );

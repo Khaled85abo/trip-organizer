@@ -256,7 +256,10 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
       const rule = uploadRules[purpose];
       if (rule.organizersOnly && !access.isOrganizer) return refuse(res, 403, 'FORBIDDEN');
 
-      const base = `trips/${tripId.data}/${purpose}/${randomBytes(16).toString('base64url')}`;
+      // Scene sets are shared between trips, so their plates are stored outside any one trip.
+      const random = randomBytes(16).toString('base64url');
+      const base =
+        purpose === 'scene' ? `scenes/${random}` : `trips/${tripId.data}/${purpose}/${random}`;
       let stored: StoredFile;
       if (purpose === 'video') {
         const tools = { ffmpeg: config.FFMPEG_PATH, ffprobe: config.FFPROBE_PATH };

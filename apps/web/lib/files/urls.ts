@@ -19,6 +19,8 @@ export interface FileUrl {
   height?: number;
   dominant?: string;
   name?: string;
+  /** The named place the file fills (a scene set's plate). */
+  slot?: string;
 }
 
 interface Batch {

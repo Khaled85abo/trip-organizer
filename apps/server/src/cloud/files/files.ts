@@ -31,9 +31,20 @@ const fileFields = new Map<string, string>([
   ['TripMember', 'avatarImage'],
 ]);
 
+/**
+ * Classes whose files belong to no trip (a weather scene set, shared between
+ * trips): the storage prefix their keys must have, in place of `trips/<id>/`.
+ */
+const sharedPrefixes = new Map<string, string>();
+
 /** Lets a feature area make its class's files readable through `fileUrls`. */
-export function registerFileClass(className: string, field: string) {
+export function registerFileClass(
+  className: string,
+  field: string,
+  options: { sharedPrefix?: string } = {},
+) {
   fileFields.set(className, field);
+  if (options.sharedPrefix) sharedPrefixes.set(className, options.sharedPrefix);
 }
 
 export function storedFilesOf(object: ParseObject, field: string): StoredFile[] {
@@ -129,6 +140,8 @@ export interface FileUrl {
   height?: number;
   dominant?: string;
   name?: string;
+  /** The named place the file fills (a scene set's plate). */
+  slot?: string;
   size: number;
 }
 
@@ -146,25 +159,27 @@ export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
     const input = parseInput(fileUrlsInput, request.params);
     const field = fileFields.get(input.className);
     if (!field) throw forbidden('No files there.');
+    const shared = sharedPrefixes.get(input.className);
     // The caller's own session: Parse returns only the objects their ACLs allow.
     const objects = await new Parse.Query(input.className)
       .containedIn('objectId', [...new Set(input.ids)])
-      .select(field, ...(input.className === 'Trip' ? [] : ['trip']))
+      .select(field, ...(input.className === 'Trip' || shared ? [] : ['trip']))
       .limit(100)
       .find({ sessionToken: user.getSessionToken() ?? '' });
 
     const expiresAt = urlExpiry();
     const files: Record<string, FileUrl[]> = {};
     for (const object of objects) {
-      // Defence in depth: only keys stored under the object's own trip are signed.
+      // Defence in depth: only keys stored under the object's own trip (or
+      // its class's shared prefix) are signed.
       const tripId =
         input.className === 'Trip'
           ? object.id
           : (object.get('trip') as ParseObject | undefined)?.id;
-      const prefix = `trips/${tripId}/`;
+      const prefix = shared ?? (tripId ? `trips/${tripId}/` : null);
       files[object.id!] = await Promise.all(
         storedFilesOf(object, field)
-          .filter((file) => tripId && file.key.startsWith(prefix))
+          .filter((file) => prefix && file.key.startsWith(prefix))
           .map(async (file) => {
             const { key, type } = variantKey(file, input.variant);
             return {
@@ -178,6 +193,7 @@ export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
               ...(file.width ? { width: file.width, height: file.height } : {}),
               ...(file.dominant ? { dominant: file.dominant } : {}),
               ...(file.name ? { name: file.name } : {}),
+              ...(file.slot ? { slot: file.slot } : {}),
             };
           }),
       );

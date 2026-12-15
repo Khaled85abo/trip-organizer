@@ -24,6 +24,8 @@ export const businessErrors = [
   'SHARING_ENDED',
   // An archived trip keeps its memories (photos, videos) but takes no new plans, answers or locations.
   'TRIP_ARCHIVED',
+  // A weather scene set still shown on a trip cannot be deleted.
+  'SCENE_SET_IN_USE',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

@@ -4,7 +4,15 @@
  * sniffing the bytes, never by trusting the declared type; the browser uses
  * them to refuse a file before sending it.
  */
-export const uploadPurposes = ['photo', 'video', 'document', 'cover', 'avatar', 'chat'] as const;
+export const uploadPurposes = [
+  'photo',
+  'video',
+  'document',
+  'cover',
+  'avatar',
+  'chat',
+  'scene',
+] as const;
 export type UploadPurpose = (typeof uploadPurposes)[number];
 
 export type UploadKind = 'image' | 'pdf' | 'video';
@@ -71,6 +79,17 @@ export const uploadRules: Record<UploadPurpose, UploadRule> = {
     maxSide: 1600,
     thumbSide: 480,
     organizersOnly: false,
+  },
+  // A painted weather scene of a city (docs/plans/weather-scenes.md#5-art):
+  // tall, 1290 × 2796 for phones (wide 2880 × 1620 for desktop later), kept
+  // at full size. Scene sets are shared between trips, so their files are
+  // stored outside any one trip (`scenes/…`).
+  scene: {
+    kinds: ['image'],
+    maxBytes: 30 * MB,
+    maxSide: 2880,
+    thumbSide: 480,
+    organizersOnly: true,
   },
 };
 
@@ -145,6 +164,8 @@ export interface StoredFile {
   playKey?: string;
   /** Videos: the original must be converted before every browser can play it. */
   needsTranscode?: boolean;
+  /** Which named place the file fills on an object with several (a scene set's plate). */
+  slot?: string;
 }
 
 /** Reasons an upload is refused, as the server reports them (`files.errors.*` in the web app). */

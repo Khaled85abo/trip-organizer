@@ -121,6 +121,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `organizersRole`, `membersRole` | Pointer `_Role` | |
 | `settings` | object | `{ gamification, memberPods, followerLink, retentionDays (default 30), currency }` |
 | `fromTemplate` | Pointer `Template` | |
+| `sceneSet` | Pointer `SceneSet` | The painted weather scenes My Trip shows ([plan](plans/weather-scenes.md#5-art-the-organizers-part)). Set only by `setTripSceneSet` (or `saveSceneSet` when starting one). |
 **ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers`.
 
 ### `TripMember`: what other members may see
@@ -302,6 +303,7 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 - `Payment`: `expense`, `tripMember`, `status` (`owed`, `paid`, `waived`), `paidAt`, `markedBy`.
 - `Feedback`: `trip`, `activity?`, `tripMember`, `rating` (1–5), `comment`.
 - `Template`: `title`, `description`, `owner`, `visibility` (`private`, `org`, `gallery`), `themeId`, `structure` (activities and module config **without** personal data).
+- `SceneSet` (built 2026-12-15): the twelve painted weather plates of one place, shared between trips. `name`, `place` `{ name, geo? }` (the destination of the trip it was started on), `plates` (array of `StoredFile` with `slot` = the plate, files under `scenes/`), `createdBy`. Art, not personal data: ACL public read with a CLP that requires a session, so anyone signed in can see a set's plates through `fileUrls`; `createdBy` is a protected field; not on the REST allow-list. Written only by Cloud functions; only `createdBy` changes or deletes it, and not while a trip uses it.
 
 ## System
 
@@ -325,6 +327,8 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 | `ScheduledReminder` | `(status, sendAt)` |
 | `ChangeLog` | `(trip, at)` |
 | `AuditLog` | `(trip, at)` |
+| `Trip` | `(sceneSet)` |
+| `SceneSet` | `(createdBy)` |
 
 ---
 
