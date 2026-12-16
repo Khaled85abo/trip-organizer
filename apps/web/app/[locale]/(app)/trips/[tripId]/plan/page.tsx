@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { TimelineBuilder } from '@/components/plan/TimelineBuilder';
+import { cookies } from 'next/headers';
+import { PlanScreen } from '@/components/plan/PlanScreen';
+import { parsePlannerStyle, PLANNER_COOKIE } from '@/lib/plan/plannerStyle';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -13,5 +15,6 @@ export default async function PlanPage({
 }) {
   const { locale, tripId } = await params;
   setRequestLocale(locale);
-  return <TimelineBuilder tripId={tripId} />;
+  const style = parsePlannerStyle((await cookies()).get(PLANNER_COOKIE)?.value);
+  return <PlanScreen tripId={tripId} initialStyle={style} />;
 }

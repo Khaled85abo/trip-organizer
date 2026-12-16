@@ -19,4 +19,26 @@ describe('messages', () => {
       for (const code of eu14Allergens) expect(messages.allergens.codes[code], code).toBeTruthy();
     }
   });
+
+  it('names and describes every step kind, look and transport mode in every language', async () => {
+    const { stepArts, stepCategories, stepKinds, transportModes } =
+      await import('@trip-organizer/shared');
+    for (const messages of [en, sv]) {
+      const steps = messages.steps as unknown as {
+        kinds: Record<string, { name?: string; description?: string; keywords?: string }>;
+        looks: Record<string, string>;
+        categories: Record<string, string>;
+      };
+      for (const kind of stepKinds) {
+        const text = steps.kinds[kind.id];
+        expect(text?.name, kind.id).toBeTruthy();
+        expect(text?.description, kind.id).toBeTruthy();
+        expect(text?.keywords, kind.id).toBeTruthy();
+      }
+      for (const art of stepArts) expect(steps.looks[art], art).toBeTruthy();
+      for (const c of stepCategories) expect(steps.categories[c], c).toBeTruthy();
+      const modes = messages.transportModes as Record<string, string>;
+      for (const mode of transportModes) expect(modes[mode], mode).toBeTruthy();
+    }
+  });
 });

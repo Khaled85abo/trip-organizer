@@ -496,6 +496,12 @@
     "boat": "Båt",
     "flight": "Flyg",
     "car": "Bil",
+    "tram": "Spårvagn",
+    "metro": "Tunnelbana",
+    "taxi": "Taxi",
+    "bike": "Cykel",
+    "walk": "Till fots",
+    "cableCar": "Linbana",
     "other": "Annat"
   },
   "mealKinds": {
@@ -772,7 +778,20 @@
       "noneWarning": "Utan deadline kan deltagarna ändra sitt val ända fram till start."
     },
     "archived": "Resan är arkiverad: planen finns kvar att se tillbaka på.",
-    "archivedReopen": "Öppna den igen för att planera"
+    "archivedReopen": "Öppna den igen för att planera",
+    "style": {
+      "label": "Planeringsvy",
+      "path": "Resan",
+      "list": "Lista"
+    },
+    "path": {
+      "label": "Dagens steg, från första till sista",
+      "addTo": "Lägg till ett steg: {day}",
+      "planned": "{count, plural, =0 {Inget planerat än} one {# steg planerat} other {# steg planerade}}",
+      "hintsWaiting": "Något att kontrollera",
+      "tripQuestions": "Frågor för resan",
+      "nothing": "Inget planerades för den här resan."
+    }
   },
   "invite": {
     "label": "En inbjudan",
@@ -1038,7 +1057,8 @@
     "moreNeedsYou": "{count, plural, one {# sak till} other {# saker till}}",
     "greatTrip": "Ha en härlig resa!",
     "nextUp": "Härnäst: {title}",
-    "allDone": "Det var sista steget. Tack för att du var med!"
+    "allDone": "Det var sista steget. Tack för att du var med!",
+    "dayOutside": "{day}, utanför resans datum"
   },
   "actions": {
     "closes": "Stänger {when}",
@@ -1734,14 +1754,16 @@
     "subtitle": "Välj vad som händer {day}. Du kan ändra allt efteråt.",
     "subtitleNoDay": "Välj vad som händer härnäst. Du kan ändra allt efteråt.",
     "searchLabel": "Sök steg",
-    "searchPlaceholder": "Båt, djurpark, lunch, bastu…",
+    "searchPlaceholder": "Båt, taxi, picknick, golf…",
     "clearSearch": "Rensa sökningen",
     "categoriesLabel": "Typer av steg",
     "all": "Alla",
     "categories": {
       "travel": "Resor",
       "food": "Mat & dryck",
+      "sights": "Sevärdheter & kultur",
       "experiences": "Upplevelser",
+      "active": "Sport & rörelse",
       "outdoors": "Ute i naturen",
       "wellbeing": "Må bra",
       "together": "Tillsammans & info"
@@ -1750,6 +1772,7 @@
     "inTripHint": "Tryck på ett för att använda det igen.",
     "reuse": "Använd ”{title}” igen",
     "usedCount": "{count, plural, one {# i resan} other {# i resan}}",
+    "matchCount": "{count, plural, one {# träff} other {# träffar}}",
     "noMatch": "Inget steg matchar ”{query}”.",
     "noMatchHint": "Börja med ett eget steg och gör det till ditt.",
     "customStep": "Eget steg",
@@ -1790,152 +1813,446 @@
       "hotel": "Säng",
       "camera": "Kamera",
       "shopping": "Shoppingkassar",
-      "sparkles": "Gnistor"
+      "sparkles": "Gnistor",
+      "tram": "Spårvagn",
+      "taxi": "Taxi",
+      "bike": "Cykel",
+      "cableCar": "Linbana",
+      "picnic": "Picknickkorg",
+      "salad": "Salladsskål",
+      "dessert": "Tårtbit",
+      "cloche": "Serveringskupa",
+      "wine": "Vin och druvor",
+      "drinks": "Drink",
+      "store": "Butik",
+      "castle": "Slott",
+      "theatre": "Teatermasker",
+      "cinema": "Popcorn",
+      "bowling": "Bowling",
+      "ski": "Skidor",
+      "golf": "Golfflagga",
+      "fishing": "Fiskespö",
+      "sports": "Boll",
+      "chart": "Diagram",
+      "people": "Grupp",
+      "check": "Bock",
+      "care": "Hjärta"
     },
     "kinds": {
       "meetingPoint": {
         "name": "Mötesplats",
-        "description": "Var och när alla samlas."
+        "description": "Var och när alla samlas.",
+        "keywords": "träffpunkt, samling, samlas, start"
       },
       "bus": {
         "name": "Buss",
-        "description": "Buss mellan platser, med plats för alla."
+        "description": "Buss mellan platser, med plats för alla.",
+        "keywords": "buss, turistbuss, busstransfer"
       },
       "train": {
         "name": "Tåg",
-        "description": "Res tillsammans med tåg."
+        "description": "Res tillsammans med tåg.",
+        "keywords": "järnväg, station, tågresa"
       },
       "ferry": {
         "name": "Färja",
-        "description": "Över vattnet med en reguljär färja."
+        "description": "Över vattnet med en reguljär färja.",
+        "keywords": "båt, överfart, ö, hamn, waxholmsbåt"
       },
       "boatTrip": {
         "name": "Båttur",
-        "description": "Segla ut till öarna, eller en tur längs stranden."
+        "description": "Segla ut till öarna, eller en tur längs stranden.",
+        "keywords": "båt, segling, skärgård, öar, rib"
       },
       "flight": {
         "name": "Flyg",
-        "description": "Flyg dit och hem, med bokningsnummer."
+        "description": "Flyg dit och hem, med bokningsnummer.",
+        "keywords": "flygplan, flygplats, flygbolag, flyga"
       },
       "carpool": {
         "name": "Samåkning",
-        "description": "Medlemmar kör och delar sina platser."
+        "description": "Medlemmar kör och delar sina platser.",
+        "keywords": "bil, köra, skjuts, samåka"
       },
       "breakfast": {
         "name": "Frukost",
-        "description": "Börja dagen tillsammans."
+        "description": "Börja dagen tillsammans.",
+        "keywords": "morgon, buffé, kaffe, morgonmål"
       },
       "lunch": {
         "name": "Lunch",
-        "description": "En meny medlemmarna väljer från, räknad åt köket."
+        "description": "En meny medlemmarna väljer från, räknad åt köket.",
+        "keywords": "restaurang, meny, dagens, måltid"
       },
       "fika": {
         "name": "Fika",
-        "description": "Kaffe och kanelbulle."
+        "description": "Kaffe och kanelbulle.",
+        "keywords": "kaffepaus, kaffe, bulle, kaka, te"
       },
       "dinner": {
         "name": "Middag",
-        "description": "En kvällsmåltid, med dryck att välja."
+        "description": "En kvällsmåltid, med dryck att välja.",
+        "keywords": "kvällsmat, restaurang, supé"
       },
       "barbecue": {
         "name": "Grillkväll",
-        "description": "Grilla utomhus, som buffé."
+        "description": "Grilla utomhus, som buffé.",
+        "keywords": "bbq, grill, grilla, utomhusmiddag"
       },
       "museum": {
         "name": "Museum",
-        "description": "Utställningar och guidade visningar."
+        "description": "Utställningar och guidade visningar.",
+        "keywords": "utställning, historia, vetenskap, visning"
       },
       "concert": {
         "name": "Konsert eller föreställning",
-        "description": "Musik, teater eller show, med biljetter."
+        "description": "Musik, teater eller show, med biljetter.",
+        "keywords": "musik, spelning, show, livemusik, band"
       },
       "zoo": {
         "name": "Djurpark",
-        "description": "Giraffer, elefanter och allt däremellan."
+        "description": "Giraffer, elefanter och allt däremellan.",
+        "keywords": "djur, djurpark, skansen"
       },
       "aquarium": {
         "name": "Akvarium",
-        "description": "Fiskar, sälar och livet under vattnet."
+        "description": "Fiskar, sälar och livet under vattnet.",
+        "keywords": "fiskar, havsliv, hajar"
       },
       "amusementPark": {
         "name": "Nöjespark",
-        "description": "Åkattraktioner och kul för hela gruppen."
+        "description": "Åkattraktioner och kul för hela gruppen.",
+        "keywords": "temapark, åkattraktioner, berg-och-dalbana, tivoli"
       },
       "tickets": {
         "name": "Aktivitet med biljett",
-        "description": "Allt med biljetter eller tider."
+        "description": "Allt med biljetter eller tider.",
+        "keywords": "bokning, tidspass, entré, inträde"
       },
       "birdwatching": {
         "name": "Fågelskådning",
-        "description": "Tidig morgon med kikare och guide."
+        "description": "Tidig morgon med kikare och guide.",
+        "keywords": "fåglar, kikare, natur, guide"
       },
       "hiking": {
         "name": "Vandring",
-        "description": "En led till en utsikt, i gruppens takt."
+        "description": "En led till en utsikt, i gruppens takt.",
+        "keywords": "led, vandra, fjäll, naturstig"
       },
       "beach": {
         "name": "Strand",
-        "description": "Sol, bad och tid vid vattnet."
+        "description": "Sol, bad och tid vid vattnet.",
+        "keywords": "hav, bada, sol, sand, badplats"
       },
       "kayaking": {
         "name": "Kajakpaddling",
-        "description": "Paddla tillsammans; medlemmar anmäler sig."
+        "description": "Paddla tillsammans; medlemmar anmäler sig.",
+        "keywords": "kanot, paddla, paddelbräda, rodd"
       },
       "walkingTour": {
         "name": "Stadsvandring",
-        "description": "Upptäck till fots, med stopp längs vägen."
+        "description": "Upptäck till fots, med stopp längs vägen.",
+        "keywords": "promenad, gamla stan, guidad promenad"
       },
       "campfire": {
         "name": "Lägereld",
-        "description": "En kväll vid elden."
+        "description": "En kväll vid elden.",
+        "keywords": "eld, brasa, kväll, utomhus"
       },
       "northernLights": {
         "name": "Norrsken",
-        "description": "Ut under natthimlen, om vädret tillåter."
+        "description": "Ut under natthimlen, om vädret tillåter.",
+        "keywords": "aurora, natthimmel, stjärnor"
       },
       "freeTime": {
         "name": "Fri tid",
-        "description": "Egen tid, med förslag och grupper."
+        "description": "Egen tid, med förslag och grupper.",
+        "keywords": "ledigt, egen tid, utforska, paus"
       },
       "spa": {
         "name": "Spa",
-        "description": "Behandlingar och bad i tidspass."
+        "description": "Behandlingar och bad i tidspass.",
+        "keywords": "wellness, pool, avkoppling, behandling"
       },
       "sauna": {
         "name": "Bastu",
-        "description": "Värm upp och ta ett dopp i sjön."
+        "description": "Värm upp och ta ett dopp i sjön.",
+        "keywords": "bastu, badtunna, kallbad, vinterbad"
       },
       "welcome": {
         "name": "Välkomna",
-        "description": "Några ord för att starta resan."
+        "description": "Några ord för att starta resan.",
+        "keywords": "start, kick-off, introduktion, tal, öppning"
       },
       "safety": {
         "name": "Säkerhetsgenomgång",
-        "description": "Det alla måste veta, bekräftat av varje medlem."
+        "description": "Det alla måste veta, bekräftat av varje medlem.",
+        "keywords": "regler, nödläge, genomgång, instruktioner"
       },
       "workshop": {
         "name": "Workshop",
-        "description": "Idéer, föredrag och samarbete."
+        "description": "Idéer, föredrag och samarbete.",
+        "keywords": "pass, brainstorm, föredrag, lärande"
       },
       "party": {
         "name": "Fest",
-        "description": "Fira tillsammans."
+        "description": "Fira tillsammans.",
+        "keywords": "firande, dans, disco, kväll"
       },
       "hotel": {
         "name": "Incheckning",
-        "description": "Rum, nycklar och en god natts sömn."
+        "description": "Rum, nycklar och en god natts sömn.",
+        "keywords": "checka in, boende, rum, stuga, vandrarhem"
       },
       "groupPhoto": {
         "name": "Gruppfoto",
-        "description": "Alla tillsammans på en bild."
+        "description": "Alla tillsammans på en bild.",
+        "keywords": "foto, bild, fotograf, minne"
       },
       "shopping": {
         "name": "Shopping",
-        "description": "Tid för butiker och marknader."
+        "description": "Tid för butiker och marknader.",
+        "keywords": "butiker, marknad, souvenirer, köpcentrum"
       },
       "custom": {
         "name": "Eget steg",
-        "description": "Något annat, på ditt sätt."
+        "description": "Något annat, på ditt sätt.",
+        "keywords": "annat, valfritt, eget"
+      },
+      "airportTransfer": {
+        "name": "Flygtransfer",
+        "description": "Buss mellan flygplatsen och hotellet.",
+        "keywords": "transfer, buss, flygbuss, ankomst, avresa, flygplats"
+      },
+      "nightTrain": {
+        "name": "Nattåg",
+        "description": "Sovkupé: somna här, vakna där.",
+        "keywords": "sovvagn, liggvagn, natt, järnväg"
+      },
+      "tram": {
+        "name": "Spårvagn",
+        "description": "Genom stan med spårvagn.",
+        "keywords": "spårväg, lokaltrafik, kollektivtrafik"
+      },
+      "metro": {
+        "name": "Tunnelbana",
+        "description": "Några stationer under jord.",
+        "keywords": "t-bana, tunnelbanan, lokaltrafik, kollektivtrafik"
+      },
+      "cruise": {
+        "name": "Kryssning",
+        "description": "En natt till sjöss, med hytter och middag ombord.",
+        "keywords": "fartyg, hytt, båt, färja, sjöresa, natt"
+      },
+      "rentalCar": {
+        "name": "Hyrbil",
+        "description": "Bilar som gruppen hyr och kör tillsammans.",
+        "keywords": "biluthyrning, köra, roadtrip, bil"
+      },
+      "taxi": {
+        "name": "Taxi",
+        "description": "Taxi eller minibuss, bokad åt gruppen.",
+        "keywords": "minibuss, bil, skjuts"
+      },
+      "bikeRide": {
+        "name": "Med cykel",
+        "description": "Cykla dit tillsammans, eller med lånecyklar.",
+        "keywords": "cykel, cykla, lånecykel, elcykel"
+      },
+      "onFoot": {
+        "name": "Till fots",
+        "description": "Promenera tillsammans till nästa plats.",
+        "keywords": "gå, promenad, promenera"
+      },
+      "cableCar": {
+        "name": "Linbana",
+        "description": "Upp på fjället med gondol eller lift.",
+        "keywords": "gondol, skidlift, stolslift, bergbana, kabinbana"
+      },
+      "brunch": {
+        "name": "Brunch",
+        "description": "En sen och lugn frukost som blir lunch.",
+        "keywords": "frukost, buffé, förmiddag"
+      },
+      "packedLunch": {
+        "name": "Matsäck",
+        "description": "Lunchlådor att ta med; medlemmarna väljer sin.",
+        "keywords": "lunchlåda, smörgås, ta med, mat på vägen"
+      },
+      "picnic": {
+        "name": "Picknick",
+        "description": "En filt i gräset och mat att dela.",
+        "keywords": "park, utomhus, filt, korg, lunch"
+      },
+      "iceCream": {
+        "name": "Något sött",
+        "description": "Glass, tårta eller bakelser på vägen.",
+        "keywords": "glass, efterrätt, tårta, bakelse, godis, dessert"
+      },
+      "galaDinner": {
+        "name": "Galamiddag",
+        "description": "En festmiddag med en meny att välja från.",
+        "keywords": "bankett, festmiddag, finmiddag, tre rätter, prisutdelning"
+      },
+      "foodMarket": {
+        "name": "Matmarknad",
+        "description": "Gatumat och stånd: alla väljer själva.",
+        "keywords": "gatumat, saluhall, marknad, food court"
+      },
+      "wineTasting": {
+        "name": "Vinprovning",
+        "description": "Smaka och lär, med tilltugg; medlemmarna anmäler sig.",
+        "keywords": "vingård, vin, ölprovning, whisky, sommelier, provning"
+      },
+      "afterWork": {
+        "name": "Afterwork",
+        "description": "Afterwork, bar eller takterrass; medlemmarna anmäler sig.",
+        "keywords": "bar, drinkar, pub, öl, cocktail, takbar"
+      },
+      "gallery": {
+        "name": "Konsthall",
+        "description": "Måleri, fotografi och modern konst.",
+        "keywords": "konst, galleri, utställning, måleri, fotografi, design"
+      },
+      "castle": {
+        "name": "Slott",
+        "description": "Kungliga salar, trädgårdar och gamla murar.",
+        "keywords": "slott, borg, fästning, kunglig, historia, herrgård"
+      },
+      "sightseeing": {
+        "name": "Sightseeing",
+        "description": "Stadens höjdpunkter, med guide.",
+        "keywords": "stadsrundtur, guidad tur, sevärdheter, gamla stan"
+      },
+      "theatre": {
+        "name": "Teater eller opera",
+        "description": "En kväll på teater, opera eller balett, med biljetter.",
+        "keywords": "opera, balett, musikal, pjäs, föreställning, scen, komedi"
+      },
+      "festival": {
+        "name": "Festival",
+        "description": "Musik, mat och folkliv en hel dag.",
+        "keywords": "musikfestival, evenemang, utomhuskonsert, marknad"
+      },
+      "cinema": {
+        "name": "Bio",
+        "description": "En film tillsammans, popcorn ingår.",
+        "keywords": "film, biograf, visning, popcorn"
+      },
+      "bowling": {
+        "name": "Bowling",
+        "description": "Banor, lag och poängtavla.",
+        "keywords": "bowlinghall, banor, lag, spel"
+      },
+      "escapeRoom": {
+        "name": "Escape room",
+        "description": "Lös gåtorna i lag innan tiden tar slut.",
+        "keywords": "pussel, gåtor, mysterium, lagutmaning"
+      },
+      "cookingClass": {
+        "name": "Matlagningskurs",
+        "description": "Laga mat med en kock, och ät den sedan.",
+        "keywords": "kock, laga mat, baka, kurs, matlagning"
+      },
+      "sportsMatch": {
+        "name": "Se en match",
+        "description": "Fotboll, hockey eller lopp, från läktaren.",
+        "keywords": "match, fotboll, hockey, arena, stadion, idrott"
+      },
+      "karaoke": {
+        "name": "Karaoke",
+        "description": "Sjung för full hals; medlemmarna anmäler sig.",
+        "keywords": "sjunga, sång, mikrofon, utekväll"
+      },
+      "quizNight": {
+        "name": "Quiz eller spelkväll",
+        "description": "Lag, frågor och en vinnare.",
+        "keywords": "frågesport, tipspromenad, sällskapsspel, spel, tävling"
+      },
+      "skiing": {
+        "name": "Skidåkning",
+        "description": "Backar, liftar och liftkort; hyrutrustning vid behov.",
+        "keywords": "skidor, snowboard, backe, liftkort, längdskidor, slalom"
+      },
+      "cyclingTour": {
+        "name": "Cykeltur",
+        "description": "En guidad tur, med cyklar att hyra.",
+        "keywords": "cykel, cykla, elcykel, cykeltur"
+      },
+      "golf": {
+        "name": "Golf",
+        "description": "En runda på banan, eller rangen; medlemmarna anmäler sig.",
+        "keywords": "golfbana, driving range, minigolf, puttning"
+      },
+      "fishing": {
+        "name": "Fiske",
+        "description": "Spön, guide och kanske en fångst; medlemmarna anmäler sig.",
+        "keywords": "fiska, fisketur, sjö, havsfiske, pimpling, isfiske"
+      },
+      "climbing": {
+        "name": "Klättring",
+        "description": "Klättervägg eller riktig klippa, med instruktörer; medlemmarna anmäler sig.",
+        "keywords": "bouldering, klättervägg, höghöjdsbana, äventyrspark"
+      },
+      "swimming": {
+        "name": "Bad",
+        "description": "En pool, en sjö eller havet.",
+        "keywords": "simma, bada, pool, sjö, badhus, äventyrsbad"
+      },
+      "teamGames": {
+        "name": "Lagspel",
+        "description": "Fotboll, kubb eller stafett på gräset.",
+        "keywords": "idrott, kubb, fotboll, stafett, utomhuslekar, lekar"
+      },
+      "morningRun": {
+        "name": "Morgonlöpning",
+        "description": "En lugn runda före frukost; medlemmarna anmäler sig.",
+        "keywords": "jogga, löpning, springa, träning, motion"
+      },
+      "wildlifeSafari": {
+        "name": "Djursafari",
+        "description": "Leta älg, rådjur eller säl med guide.",
+        "keywords": "älgsafari, safari, djur, natur, bäver, säl"
+      },
+      "massage": {
+        "name": "Massage",
+        "description": "Behandlingar bokade i tidspass; medlemmarna anmäler sig.",
+        "keywords": "behandling, avslappning, wellness, friskvård"
+      },
+      "yoga": {
+        "name": "Yoga",
+        "description": "Stretcha och andas tillsammans; medlemmarna anmäler sig.",
+        "keywords": "stretching, meditation, mindfulness, pilates"
+      },
+      "rest": {
+        "name": "Vila",
+        "description": "En lugn stund att ladda batterierna.",
+        "keywords": "tupplur, paus, ledigt, avkoppling, vila"
+      },
+      "registration": {
+        "name": "Registrering",
+        "description": "Namnbrickor, nycklar och välkomstpåsar.",
+        "keywords": "incheckning, namnbricka, ankomst, reception"
+      },
+      "meeting": {
+        "name": "Möte",
+        "description": "En agenda, ett rum och vem som presenterar.",
+        "keywords": "konferens, presentation, möte, agenda, föredrag"
+      },
+      "teamBuilding": {
+        "name": "Teambuilding",
+        "description": "Utmaningar som för gruppen samman.",
+        "keywords": "teamaktivitet, lagbygge, utmaning, gruppövning"
+      },
+      "checkOut": {
+        "name": "Utcheckning",
+        "description": "Rummen tomma, nycklarna tillbaka, bagaget klart.",
+        "keywords": "checka ut, avresa, bagage, nycklar"
+      },
+      "farewell": {
+        "name": "Avslutning",
+        "description": "Ett tack och hej innan alla åker hem.",
+        "keywords": "hejdå, avslut, tack, avsked"
       }
     }
   },

@@ -496,6 +496,12 @@
     "boat": "Boat",
     "flight": "Flight",
     "car": "Car",
+    "tram": "Tram",
+    "metro": "Metro",
+    "taxi": "Taxi",
+    "bike": "Bike",
+    "walk": "On foot",
+    "cableCar": "Cable car",
     "other": "Other"
   },
   "mealKinds": {
@@ -772,7 +778,20 @@
       "noneWarning": "Without a deadline, members can change their choice right up to the start."
     },
     "archived": "This trip is archived: its plan stays to look back on.",
-    "archivedReopen": "Reopen it to plan again"
+    "archivedReopen": "Reopen it to plan again",
+    "style": {
+      "label": "How to plan",
+      "path": "Journey",
+      "list": "List"
+    },
+    "path": {
+      "label": "The day's steps, from first to last",
+      "addTo": "Add a step to {day}",
+      "planned": "{count, plural, =0 {Nothing planned yet} one {# step planned} other {# steps planned}}",
+      "hintsWaiting": "Something to check",
+      "tripQuestions": "Trip questions",
+      "nothing": "Nothing was planned for this trip."
+    }
   },
   "invite": {
     "label": "An invitation",
@@ -1038,7 +1057,8 @@
     "moreNeedsYou": "{count, plural, one {# more thing} other {# more things}}",
     "greatTrip": "Have a great trip!",
     "nextUp": "Next up: {title}",
-    "allDone": "That was the last step. Thank you for coming along!"
+    "allDone": "That was the last step. Thank you for coming along!",
+    "dayOutside": "{day}, outside the trip's dates"
   },
   "actions": {
     "closes": "Closes {when}",
@@ -1734,14 +1754,16 @@
     "subtitle": "Pick what happens on {day}. You can change everything afterwards.",
     "subtitleNoDay": "Pick what happens next. You can change everything afterwards.",
     "searchLabel": "Search steps",
-    "searchPlaceholder": "Boat, zoo, lunch, sauna…",
+    "searchPlaceholder": "Boat, taxi, picnic, golf…",
     "clearSearch": "Clear search",
     "categoriesLabel": "Kinds of step",
     "all": "All",
     "categories": {
       "travel": "Getting there",
       "food": "Food & drink",
+      "sights": "Sights & culture",
       "experiences": "Experiences",
+      "active": "Sport & active",
       "outdoors": "Outdoors",
       "wellbeing": "Wellbeing",
       "together": "Together & info"
@@ -1750,6 +1772,7 @@
     "inTripHint": "Tap one to use it again.",
     "reuse": "Use “{title}” again",
     "usedCount": "{count, plural, one {# in trip} other {# in trip}}",
+    "matchCount": "{count, plural, one {# match} other {# matches}}",
     "noMatch": "No step matches “{query}”.",
     "noMatchHint": "Start from a custom step and make it your own.",
     "customStep": "Custom step",
@@ -1790,152 +1813,446 @@
       "hotel": "Bed",
       "camera": "Camera",
       "shopping": "Shopping bags",
-      "sparkles": "Sparkles"
+      "sparkles": "Sparkles",
+      "tram": "Tram",
+      "taxi": "Taxi",
+      "bike": "Bicycle",
+      "cableCar": "Cable car",
+      "picnic": "Picnic basket",
+      "salad": "Salad bowl",
+      "dessert": "Cake",
+      "cloche": "Cloche",
+      "wine": "Wine and grapes",
+      "drinks": "Cocktail",
+      "store": "Shop",
+      "castle": "Castle",
+      "theatre": "Theatre masks",
+      "cinema": "Popcorn",
+      "bowling": "Bowling",
+      "ski": "Skis",
+      "golf": "Golf flag",
+      "fishing": "Fishing rod",
+      "sports": "Ball",
+      "chart": "Chart",
+      "people": "Group",
+      "check": "Tick",
+      "care": "Heart"
     },
     "kinds": {
       "meetingPoint": {
         "name": "Meeting point",
-        "description": "Where and when everyone gathers."
+        "description": "Where and when everyone gathers.",
+        "keywords": "meet, gather, rendezvous, start, assembly point"
       },
       "bus": {
         "name": "Bus",
-        "description": "A coach or bus between places, with a seat for everyone."
+        "description": "A coach or bus between places, with a seat for everyone.",
+        "keywords": "coach, bus, shuttle"
       },
       "train": {
         "name": "Train",
-        "description": "Travel together by train."
+        "description": "Travel together by train.",
+        "keywords": "rail, railway, station"
       },
       "ferry": {
         "name": "Ferry",
-        "description": "Across the water on a scheduled ferry."
+        "description": "Across the water on a scheduled ferry.",
+        "keywords": "boat, crossing, island, harbour"
       },
       "boatTrip": {
         "name": "Boat trip",
-        "description": "Sail out to the islands, or cruise along the shore."
+        "description": "Sail out to the islands, or cruise along the shore.",
+        "keywords": "boat, sailing, archipelago, islands, cruise, RIB"
       },
       "flight": {
         "name": "Flight",
-        "description": "Flights out and home, with booking references."
+        "description": "Flights out and home, with booking references.",
+        "keywords": "plane, airport, airline, fly"
       },
       "carpool": {
         "name": "Carpool",
-        "description": "Members drive and share their seats."
+        "description": "Members drive and share their seats.",
+        "keywords": "car, drive, rideshare, lift"
       },
       "breakfast": {
         "name": "Breakfast",
-        "description": "Start the day together."
+        "description": "Start the day together.",
+        "keywords": "morning, buffet, coffee"
       },
       "lunch": {
         "name": "Lunch",
-        "description": "A menu members choose from, counted for the kitchen."
+        "description": "A menu members choose from, counted for the kitchen.",
+        "keywords": "restaurant, menu, midday, meal"
       },
       "fika": {
         "name": "Fika",
-        "description": "Coffee and a cinnamon bun."
+        "description": "Coffee and a cinnamon bun.",
+        "keywords": "coffee break, cake, bun, tea, snack"
       },
       "dinner": {
         "name": "Dinner",
-        "description": "An evening meal, with drinks to choose."
+        "description": "An evening meal, with drinks to choose.",
+        "keywords": "evening meal, restaurant, supper"
       },
       "barbecue": {
         "name": "Barbecue",
-        "description": "Grill outdoors, buffet style."
+        "description": "Grill outdoors, buffet style.",
+        "keywords": "bbq, grill, cookout, outdoor dinner"
       },
       "museum": {
         "name": "Museum",
-        "description": "Galleries, exhibitions and guided tours."
+        "description": "Galleries, exhibitions and guided tours.",
+        "keywords": "exhibition, history, science, guided tour"
       },
       "concert": {
         "name": "Concert or show",
-        "description": "Music, theatre or a show, with tickets."
+        "description": "Music, theatre or a show, with tickets.",
+        "keywords": "music, gig, show, live, band"
       },
       "zoo": {
         "name": "Zoo visit",
-        "description": "Giraffes, elephants and everything in between."
+        "description": "Giraffes, elephants and everything in between.",
+        "keywords": "animals, wildlife park, safari park"
       },
       "aquarium": {
         "name": "Aquarium",
-        "description": "Fish, seals and life under water."
+        "description": "Fish, seals and life under water.",
+        "keywords": "fish, sea life, sharks"
       },
       "amusementPark": {
         "name": "Amusement park",
-        "description": "Rides and fun for the whole group."
+        "description": "Rides and fun for the whole group.",
+        "keywords": "theme park, rides, roller coaster, funfair"
       },
       "tickets": {
         "name": "Ticketed activity",
-        "description": "Anything with tickets or time slots."
+        "description": "Anything with tickets or time slots.",
+        "keywords": "booking, time slot, entry, admission"
       },
       "birdwatching": {
         "name": "Bird watching",
-        "description": "Early morning with binoculars and a guide."
+        "description": "Early morning with binoculars and a guide.",
+        "keywords": "birds, binoculars, nature, guide"
       },
       "hiking": {
         "name": "Hike",
-        "description": "A trail to a view, at the group's pace."
+        "description": "A trail to a view, at the group's pace.",
+        "keywords": "trail, trek, mountain, nature walk"
       },
       "beach": {
         "name": "Beach",
-        "description": "Sun, swimming and time by the water."
+        "description": "Sun, swimming and time by the water.",
+        "keywords": "sea, swim, sun, sand, bathing"
       },
       "kayaking": {
         "name": "Kayaking",
-        "description": "Paddle together; members sign up."
+        "description": "Paddle together; members sign up.",
+        "keywords": "canoe, paddle, SUP, rowing"
       },
       "walkingTour": {
         "name": "Walking tour",
-        "description": "Explore on foot, with stops along the way."
+        "description": "Explore on foot, with stops along the way.",
+        "keywords": "city walk, stroll, old town, guided walk"
       },
       "campfire": {
         "name": "Campfire",
-        "description": "An evening by the fire."
+        "description": "An evening by the fire.",
+        "keywords": "fire, s’mores, evening, outdoors"
       },
       "northernLights": {
         "name": "Northern lights",
-        "description": "Out under the night sky, if the sky allows."
+        "description": "Out under the night sky, if the sky allows.",
+        "keywords": "aurora, night sky, stars, stargazing"
       },
       "freeTime": {
         "name": "Free time",
-        "description": "Time of their own, with suggestions and groups."
+        "description": "Time of their own, with suggestions and groups.",
+        "keywords": "free, own time, explore, break"
       },
       "spa": {
         "name": "Spa",
-        "description": "Treatments and pools in time slots."
+        "description": "Treatments and pools in time slots.",
+        "keywords": "wellness, pool, relax, treatment"
       },
       "sauna": {
         "name": "Sauna",
-        "description": "Warm up, then a dip in the lake."
+        "description": "Warm up, then a dip in the lake.",
+        "keywords": "steam, hot tub, cold dip, bathing"
       },
       "welcome": {
         "name": "Welcome",
-        "description": "A few words to start the trip."
+        "description": "A few words to start the trip.",
+        "keywords": "opening, kick-off, introduction, speech"
       },
       "safety": {
         "name": "Safety briefing",
-        "description": "What everyone must know, confirmed by each member."
+        "description": "What everyone must know, confirmed by each member.",
+        "keywords": "rules, emergency, briefing, instructions"
       },
       "workshop": {
         "name": "Workshop",
-        "description": "Ideas, talks and working together."
+        "description": "Ideas, talks and working together.",
+        "keywords": "session, brainstorm, talk, learning"
       },
       "party": {
         "name": "Party",
-        "description": "Celebrate together."
+        "description": "Celebrate together.",
+        "keywords": "celebration, dancing, disco, evening"
       },
       "hotel": {
         "name": "Hotel check-in",
-        "description": "Rooms, keys and a good night's rest."
+        "description": "Rooms, keys and a good night's rest.",
+        "keywords": "check-in, accommodation, rooms, cabin, hostel"
       },
       "groupPhoto": {
         "name": "Group photo",
-        "description": "Everyone together, in one picture."
+        "description": "Everyone together, in one picture.",
+        "keywords": "photo, picture, photographer, memory"
       },
       "shopping": {
         "name": "Shopping",
-        "description": "Time for shops and markets."
+        "description": "Time for shops and markets.",
+        "keywords": "shops, market, souvenirs, mall"
       },
       "custom": {
         "name": "Custom step",
-        "description": "Anything else, your way."
+        "description": "Anything else, your way.",
+        "keywords": "other, anything, own"
+      },
+      "airportTransfer": {
+        "name": "Airport transfer",
+        "description": "A coach between the airport and the hotel.",
+        "keywords": "shuttle, coach, bus, arrival, departure, transfer"
+      },
+      "nightTrain": {
+        "name": "Night train",
+        "description": "Sleeper cabins: go to bed, wake up there.",
+        "keywords": "sleeper, overnight, couchette, rail"
+      },
+      "tram": {
+        "name": "Tram",
+        "description": "Across town on the tram.",
+        "keywords": "streetcar, light rail, public transport"
+      },
+      "metro": {
+        "name": "Metro",
+        "description": "A few stops underground.",
+        "keywords": "subway, underground, tube, public transport"
+      },
+      "cruise": {
+        "name": "Cruise",
+        "description": "A night at sea, with cabins and dinner on board.",
+        "keywords": "ship, overnight, cabin, ferry, sea"
+      },
+      "rentalCar": {
+        "name": "Rental car",
+        "description": "Cars the group rents and drives together.",
+        "keywords": "hire car, drive, road trip, vehicle"
+      },
+      "taxi": {
+        "name": "Taxi",
+        "description": "A taxi or a minibus, booked for the group.",
+        "keywords": "cab, minibus, ride, uber"
+      },
+      "bikeRide": {
+        "name": "By bike",
+        "description": "Ride there together, or on city bikes.",
+        "keywords": "bicycle, cycle, city bikes, e-bike"
+      },
+      "onFoot": {
+        "name": "On foot",
+        "description": "Walk to the next place together.",
+        "keywords": "walk, walking, stroll"
+      },
+      "cableCar": {
+        "name": "Cable car",
+        "description": "Up the mountain by gondola or lift.",
+        "keywords": "gondola, ski lift, chairlift, cable railway, funicular"
+      },
+      "brunch": {
+        "name": "Brunch",
+        "description": "A late, slow breakfast that runs into lunch.",
+        "keywords": "breakfast, buffet, late morning"
+      },
+      "packedLunch": {
+        "name": "Packed lunch",
+        "description": "Lunch boxes to take along; members choose theirs.",
+        "keywords": "lunch box, takeaway, sandwiches, on the go"
+      },
+      "picnic": {
+        "name": "Picnic",
+        "description": "A blanket on the grass and food to share.",
+        "keywords": "park, outdoor lunch, blanket, basket"
+      },
+      "iceCream": {
+        "name": "Something sweet",
+        "description": "Ice cream, cake or pastries on the way.",
+        "keywords": "ice cream, dessert, cake, pastry, gelato, sweets"
+      },
+      "galaDinner": {
+        "name": "Gala dinner",
+        "description": "A festive dinner with a menu to choose from.",
+        "keywords": "banquet, formal dinner, awards, fine dining, three courses"
+      },
+      "foodMarket": {
+        "name": "Food market",
+        "description": "Street food and stalls: everyone picks their own.",
+        "keywords": "street food, food hall, market, stalls, food court"
+      },
+      "wineTasting": {
+        "name": "Wine tasting",
+        "description": "Taste and learn, with something to nibble; members sign up.",
+        "keywords": "vineyard, winery, wine, beer tasting, whisky, sommelier"
+      },
+      "afterWork": {
+        "name": "Drinks",
+        "description": "After work, a bar or a rooftop; members sign up.",
+        "keywords": "bar, after work, cocktails, pub, beer, rooftop"
+      },
+      "gallery": {
+        "name": "Art gallery",
+        "description": "Paintings, photography and modern art.",
+        "keywords": "art, exhibition, painting, photography, design"
+      },
+      "castle": {
+        "name": "Castle or palace",
+        "description": "Royal rooms, gardens and old walls.",
+        "keywords": "palace, fortress, royal, history, manor, heritage"
+      },
+      "sightseeing": {
+        "name": "Sightseeing",
+        "description": "The city’s highlights, with a guide.",
+        "keywords": "city tour, guided tour, landmarks, hop-on hop-off, old town"
+      },
+      "theatre": {
+        "name": "Theatre or opera",
+        "description": "A night at the theatre, opera or ballet, with tickets.",
+        "keywords": "opera, ballet, musical, play, show, comedy, stage"
+      },
+      "festival": {
+        "name": "Festival",
+        "description": "Music, food and crowds for a day.",
+        "keywords": "music festival, fair, event, outdoor concert"
+      },
+      "cinema": {
+        "name": "Cinema",
+        "description": "A film together, popcorn included.",
+        "keywords": "movie, film, screening, popcorn"
+      },
+      "bowling": {
+        "name": "Bowling",
+        "description": "Lanes, teams and a scoreboard.",
+        "keywords": "ten-pin, alley, lanes, games"
+      },
+      "escapeRoom": {
+        "name": "Escape room",
+        "description": "Solve the puzzles in teams before time runs out.",
+        "keywords": "puzzle, mystery, team challenge, riddles"
+      },
+      "cookingClass": {
+        "name": "Cooking class",
+        "description": "Cook together with a chef, then eat it.",
+        "keywords": "chef, cooking, baking, culinary, workshop"
+      },
+      "sportsMatch": {
+        "name": "Watch a game",
+        "description": "Football, hockey or a race, from the stands.",
+        "keywords": "match, football, soccer, hockey, stadium, arena, sports"
+      },
+      "karaoke": {
+        "name": "Karaoke",
+        "description": "Sing your heart out; members sign up.",
+        "keywords": "singing, songs, microphone, night out"
+      },
+      "quizNight": {
+        "name": "Quiz or game night",
+        "description": "Teams, questions and a winner.",
+        "keywords": "trivia, pub quiz, board games, games, competition"
+      },
+      "skiing": {
+        "name": "Skiing",
+        "description": "Slopes, lifts and ski passes; rental if needed.",
+        "keywords": "ski, snowboard, slopes, lift pass, piste, cross-country"
+      },
+      "cyclingTour": {
+        "name": "Cycling tour",
+        "description": "A guided ride, with bikes to rent.",
+        "keywords": "bike tour, bicycle, cycling, e-bike"
+      },
+      "golf": {
+        "name": "Golf",
+        "description": "A round on the course, or the driving range; members sign up.",
+        "keywords": "golf course, driving range, mini golf, putting"
+      },
+      "fishing": {
+        "name": "Fishing",
+        "description": "Rods, a guide and maybe a catch; members sign up.",
+        "keywords": "angling, fishing trip, lake, sea fishing, ice fishing"
+      },
+      "climbing": {
+        "name": "Climbing",
+        "description": "A wall or real rock, with instructors; members sign up.",
+        "keywords": "bouldering, rock climbing, climbing wall, high ropes, adventure park"
+      },
+      "swimming": {
+        "name": "Swimming",
+        "description": "A pool, a lake or the sea.",
+        "keywords": "swim, pool, bathing, lake, water park"
+      },
+      "teamGames": {
+        "name": "Team games",
+        "description": "Football, kubb or relay races on the grass.",
+        "keywords": "sports, kubb, football, relay, outdoor games, field day"
+      },
+      "morningRun": {
+        "name": "Morning run",
+        "description": "An easy run before breakfast; members sign up.",
+        "keywords": "jogging, running, run, exercise"
+      },
+      "wildlifeSafari": {
+        "name": "Wildlife safari",
+        "description": "Look for moose, deer or seals with a guide.",
+        "keywords": "moose, safari, animals, nature, beaver, seals"
+      },
+      "massage": {
+        "name": "Massage",
+        "description": "Treatments booked in time slots; members sign up.",
+        "keywords": "treatment, wellness, therapy, relax"
+      },
+      "yoga": {
+        "name": "Yoga",
+        "description": "Stretch and breathe together; members sign up.",
+        "keywords": "stretching, meditation, mindfulness, pilates"
+      },
+      "rest": {
+        "name": "Rest",
+        "description": "A quiet hour to recharge.",
+        "keywords": "nap, siesta, break, downtime, relax, free"
+      },
+      "registration": {
+        "name": "Registration",
+        "description": "Name badges, keys and welcome bags.",
+        "keywords": "check-in, badges, arrival, reception, welcome desk"
+      },
+      "meeting": {
+        "name": "Meeting",
+        "description": "An agenda, a room and who presents.",
+        "keywords": "conference, session, presentation, offsite, agenda, keynote"
+      },
+      "teamBuilding": {
+        "name": "Team building",
+        "description": "Challenges that bring the group together.",
+        "keywords": "team activity, icebreaker, challenge, group games"
+      },
+      "checkOut": {
+        "name": "Hotel check-out",
+        "description": "Rooms empty, keys back, luggage ready.",
+        "keywords": "check out, departure, luggage, keys"
+      },
+      "farewell": {
+        "name": "Farewell",
+        "description": "A thank you and goodbye before everyone heads home.",
+        "keywords": "goodbye, closing, thank you, wrap-up, ending"
       }
     }
   },

@@ -168,6 +168,9 @@ Diagrams are drawn with the app's own art: where your allergy goes, the life of 
 6. Review, then send invitations.
 
 ### Timeline builder (P2)
+- Two planners, chosen with a switch at the top of Plan and remembered per device (cookie `to_planner`; the path is the default):
+  - **Path** (built 2026-12-16): the member's Journey view (day pages, path, day tabs), with a plus after each day's last step (an empty day has the plus alone); the day opens on it, and a tap opens the step gallery for that day. A step takes its place by time, so one that starts between two others lands between them, and the path glides to a step once it is saved. The step in focus shows a card with its time, place, the first hint and its menu; a tap on it opens the editor. Days outside the trip's dates that have steps get pages of their own. Questions for the whole trip open in a sheet.
+  - **List**: the days one under the other, each a list of its steps.
 - Drag modules from a palette onto days, and reorder by drag and drop.
 - Inline editing with a live member preview.
 - Duplicate an activity, or copy it to another day.

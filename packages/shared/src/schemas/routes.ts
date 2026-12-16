@@ -33,13 +33,17 @@ export function legModeFor(transportMode: string): LegMode {
     case 'bus':
     case 'coach':
     case 'car':
+    case 'taxi':
       return 'drive';
     case 'ferry':
     case 'boat':
       return 'water';
     case 'train':
+    case 'tram':
+    case 'metro':
       return 'rail';
     case 'flight':
+    case 'cableCar':
       return 'air';
     default:
       return 'walk';

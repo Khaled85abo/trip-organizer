@@ -53,6 +53,22 @@ export const artKinds = [
   'hotel',
   'shopping',
   'care',
+  'tram',
+  'taxi',
+  'bike',
+  'cableCar',
+  'picnic',
+  'wine',
+  'drinks',
+  'theatre',
+  'cinema',
+  'castle',
+  'bowling',
+  'ski',
+  'golf',
+  'fishing',
+  'sports',
+  'plus',
 ] as const;
 export type ArtKind = (typeof artKinds)[number];
 
@@ -67,6 +83,12 @@ const transportArt: Record<TransportMode, ArtKind> = {
   boat: 'sailboat',
   flight: 'plane',
   car: 'car',
+  tram: 'tram',
+  metro: 'train',
+  taxi: 'taxi',
+  bike: 'bike',
+  walk: 'walk',
+  cableCar: 'cableCar',
   other: 'bus',
 };
 
@@ -143,6 +165,22 @@ const tones: Record<ArtKind, BubbleTone> = {
   hotel: 'violet',
   shopping: 'rose',
   care: 'rose',
+  tram: 'sky',
+  taxi: 'sky',
+  bike: 'mint',
+  cableCar: 'sky',
+  picnic: 'mint',
+  wine: 'rose',
+  drinks: 'violet',
+  theatre: 'rose',
+  cinema: 'lavender',
+  castle: 'sky',
+  bowling: 'violet',
+  ski: 'sky',
+  golf: 'mint',
+  fishing: 'sky',
+  sports: 'mint',
+  plus: 'sunset',
 };
 
 /** The bubble colour for any illustration. */

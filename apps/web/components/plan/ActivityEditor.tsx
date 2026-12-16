@@ -206,7 +206,8 @@ export function ActivityEditor({
   organizerActions: React.ComponentProps<typeof ActivityActions>['actions'];
   /** How many members need each facility, to mark them in the facilities section. */
   facilityNeeds?: Partial<Record<FacilityNeed, number>>;
-  onSaved: () => void;
+  /** With the saved step's id, new or not. */
+  onSaved: (activityId: string) => void;
 }) {
   const t = useTranslations('plan');
   const tc = useTranslations('common');
@@ -236,8 +237,8 @@ export function ActivityEditor({
     setBusy(true);
     setError(null);
     try {
-      await cloud('saveActivity', parsed.data, sessionToken);
-      onSaved();
+      const saved = await cloud<{ activityId: string }>('saveActivity', parsed.data, sessionToken);
+      onSaved(saved.activityId);
       onOpenChange(false);
     } catch (err) {
       setError(errorDetail(err) ?? tr(errorKey(err) as 'errors.GENERIC'));

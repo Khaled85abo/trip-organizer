@@ -1,5 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { reveal, settle, type Shot, type ShotContext } from './harness';
+import { reveal, settle, WEB, type Shot, type ShotContext } from './harness';
+
+/** The list planner, which these shots show (the path planner is the default). */
+async function listPlanner(page: Page) {
+  await page.context().addCookies([{ name: 'to_planner', value: 'list', url: WEB }]);
+}
 
 /**
  * The guide's shot list, in story order (docs/plans/guide.md, 3.2 and 4.1).
@@ -549,6 +554,7 @@ export const shots: Shot[] = [
     device: 'desktop',
     at: WEEK_BEFORE,
     open: async (page, c) => {
+      await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await expect(
         page.getByText(pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret')).first(),
@@ -562,6 +568,7 @@ export const shots: Shot[] = [
     device: 'desktop',
     at: WEEK_BEFORE,
     open: async (page, c) => {
+      await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
         .getByText(pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret'))
@@ -580,6 +587,7 @@ export const shots: Shot[] = [
     device: 'desktop',
     at: WEEK_BEFORE,
     open: async (page, c) => {
+      await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
         .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn'))

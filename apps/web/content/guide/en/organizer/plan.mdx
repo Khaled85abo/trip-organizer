@@ -3,12 +3,14 @@ export const meta = {
   tagline: 'Step by step, day by day',
 };
 
-A trip is a row of steps: a meeting point, a boat, lunch, free time. Sara adds them from the step gallery: 36 kinds of step in six groups, each with its own illustration, and the trip's own steps first so she can reuse them.
+A trip is a row of steps: a meeting point, a boat, lunch, free time. Sara adds them from the step gallery: more than 80 kinds of step in eight groups, from a tram or a cable car to a picnic, a castle or a round of golf. Each has its own illustration, the search knows other words for them (“subway” finds the metro), and the trip's own steps come first so she can reuse them.
 
 <Screen
   id="step-gallery"
   alt="Add a step: a search field, groups such as Getting there, Food and drink, Experiences, Outdoors and Wellbeing, the steps already in this trip, and kinds such as Meeting point, Bus, Train and Ferry."
 />
+
+Sara plans in the way she likes, with the switch at the top of <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> is the very path members see, one page per day, with a plus after the day's last step: a tap on it opens the gallery for that day. <Ui k="plan.style.list" /> shows the days one under the other. Either way, a step takes its place by its time, so a step that starts between two others lands between them.
 
 The plan shows each day in the trip's time zone. A tap on a step opens it; the menu beside it can duplicate it, copy it to another day or cancel it. Gentle hints show what members would miss, such as a place without its facilities.
 
@@ -26,7 +28,7 @@ Every kind of step has its own editor. For the boat, Sara switches on the ways m
 
 <YourTurn>
 
-1. In <Ui k="tripNav.plan" />, tap <Ui k="plan.add" /> and pick a kind of step.
+1. In <Ui k="tripNav.plan" />, tap the plus at the end of a day (in the list, <Ui k="plan.add" />) and pick a kind of step.
 2. Fill in the time and the place (search or tap the map), and what members should know.
 3. Use the menu on a step to duplicate it or copy it to another day.
 

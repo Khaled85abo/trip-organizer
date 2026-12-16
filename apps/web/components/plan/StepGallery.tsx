@@ -25,7 +25,9 @@ import type { TimelineActivity } from '@/lib/parse/timeline';
 const categoryArt: Record<StepCategory, StepKind['art']> = {
   travel: 'sailboat',
   food: 'meal',
+  sights: 'castle',
   experiences: 'zoo',
+  active: 'bike',
   outdoors: 'hiking',
   wellbeing: 'spa',
   together: 'party',
@@ -67,6 +69,8 @@ export function StepGallery({
 
   const name = (kind: StepKind) => t(`kinds.${kind.id as 'zoo'}.name`);
   const description = (kind: StepKind) => t(`kinds.${kind.id as 'zoo'}.description`);
+  /** Other words people use for it ("tube", "subway" for the metro), searched but not shown. */
+  const keywords = (kind: StepKind) => t(`kinds.${kind.id as 'zoo'}.keywords`);
 
   const used = useMemo(() => {
     const counts = new Map<string, number>();
@@ -77,19 +81,26 @@ export function StepGallery({
     return counts;
   }, [activities]);
 
+  // Every word must be found, in any order: "night train", "boat island".
   const needle = fold(query.trim());
-  const matches = (stepKinds as readonly StepKind[]).filter((kind) => {
-    if (category !== 'all' && kind.category !== category) return false;
-    if (!needle) return true;
-    return [
-      name(kind),
-      description(kind),
-      t(`categories.${kind.category}`),
-      tm(`${kind.type}.name`),
-    ]
-      .map(fold)
-      .some((text) => text.includes(needle));
+  const words = needle.split(/\s+/).filter(Boolean);
+  const found = (stepKinds as readonly StepKind[]).filter((kind) => {
+    if (!words.length) return true;
+    const haystack = fold(
+      [
+        name(kind),
+        description(kind),
+        keywords(kind),
+        t(`categories.${kind.category}`),
+        tm(`${kind.type}.name`),
+      ].join(' '),
+    );
+    return words.every((word) => haystack.includes(word));
   });
+  const matches = found.filter((kind) => category === 'all' || kind.category === category);
+  /** While searching, each group's chip says how many of its steps match. */
+  const foundIn = (c: StepCategory | 'all') =>
+    c === 'all' ? found.length : found.filter((kind) => kind.category === c).length;
 
   // The trip's own steps, once each look, newest last: a quick way to repeat a lunch or a ferry.
   const reusable = useMemo(() => {
@@ -141,7 +152,7 @@ export function StepGallery({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
-              className="h-12 w-full rounded-pill bg-surface ps-12 pe-12 text-base text-text shadow-card ring-1 ring-inset ring-border/70 placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+              className="h-12 w-full rounded-pill bg-surface ps-12 pe-12 text-base text-text shadow-card ring-1 ring-inset ring-border/70 placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button
@@ -161,6 +172,7 @@ export function StepGallery({
           >
             {(['all', ...stepCategories] as const).map((c) => {
               const selected = category === c;
+              const count = needle ? foundIn(c) : null;
               return (
                 <button
                   key={c}
@@ -168,10 +180,11 @@ export function StepGallery({
                   aria-pressed={selected}
                   onClick={() => setCategory(c)}
                   className={cx(
-                    'flex shrink-0 items-center gap-2 rounded-pill py-1.5 ps-1.5 pe-4 text-sm font-bold transition-colors',
+                    'flex shrink-0 items-center gap-2 rounded-pill py-1.5 ps-1.5 pe-4 text-sm font-bold transition-[color,background-color,opacity]',
                     selected
                       ? 'bg-primary text-on-primary shadow-card'
                       : 'bg-surface text-text ring-1 ring-inset ring-border/70 hover:ring-primary/50',
+                    count === 0 && !selected && 'opacity-55',
                   )}
                 >
                   {c === 'all' ? (
@@ -184,6 +197,17 @@ export function StepGallery({
                     </Bubble>
                   )}
                   {c === 'all' ? t('all') : t(`categories.${c}`)}
+                  {count !== null ? (
+                    <span
+                      className={cx(
+                        'min-w-5 rounded-pill px-1.5 text-center text-xs tabular-nums',
+                        selected ? 'bg-on-primary/20' : 'bg-surface-sunken text-text-muted',
+                      )}
+                    >
+                      <span className="sr-only">{t('matchCount', { count })}</span>
+                      <span aria-hidden>{count}</span>
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
