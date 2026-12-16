@@ -433,6 +433,23 @@ The plan's build order ([plans/weather-scenes.md](docs/plans/weather-scenes.md#6
 - Fictional only: `@kickoff.test` addresses, invented businesses, paintings instead of photos, initials instead of faces.
 - `apps/server/logs/` changed again while running the dev stack (Phase 2 finding: still tracked in git).
 
+### Review of 2026-12-16
+
+Six points from the trip admin, built in the main session (no agents).
+
+| Point | What changed |
+|---|---|
+| Day tabs over the city, out of thumb reach | My Trip's day tabs moved from the top of the path to just above the tab bar: a small frosted pill, "Day 1 Fri 11" on one line, 36 px tall, still gliding with the swipe. "Jump to now" floats beside them in a column of its own. The city at the top is no longer covered. (`JourneyView.tsx`, `DayTabs`) |
+| Ended trips last in the list | The trip list has **Upcoming** and **Ended** tabs (with counts) once a trip has ended; the address keeps the tab (`?view=ended`). The Memories section at the bottom is gone; the guide's *Memories* chapter now says "under the Ended tab". (`TripFinder.tsx`, `ui/ViewTabs.tsx`) |
+| Finding a trip | From four trips on: a search over names (every language) and places, case- and accent-blind, and filter chips for the member's role and, among ended trips, the year. The tabs count matches; an empty tab offers the other tab's matches. `TripSummary` now carries the destination's name. (`lib/trip/findTrips.ts`) |
+| "Yes, please / No alcohol / No preference" | The question had only a hidden label (`aria-label="Alcohol"`), so sighted members saw three pills with no question. It is now *Drinks at meals and events* with a line saying what it is for, and three rows like the diet rows: With alcohol, Without alcohol, Either is fine. The stored values (`yes`, `no`, `no_preference`) are unchanged. |
+| Dark mode darkens the city | Day plates were dimmed to 72% under a navy haze in dark mode, so a sunny morning read as dusk; night plates were already shown as painted in both modes. Now every plate keeps its own light in both modes; dark mode changes cards, sheets and bars only. The weather badge's temperature was light ink on its white day bubble in dark mode (unreadable); it now keeps dark ink. |
+| No light/dark switch | The switch existed, folded inside Settings → "Language and look". Language and Appearance (Auto, Light, Dark, plus a Reduce motion switch) are now open rows in Settings. Dark mode was inspected on Home, My Trip, Map, an activity, the profile and Settings: apart from the two scene problems above it loses no function, and a day now reads as a day, so dark mode stays. |
+
+**Checks (only what changed; the full suites were not run):** unit `lib/trip/findTrips.test.ts` (new, 8), `components/trip/TripFinder.test.tsx` (new, 7), `TripList.test.tsx` (3), `weather/WeatherBadge.test.tsx` (4): 22 passing. End to end `e2e/tests/finding-and-appearance.spec.ts` (new, 3: tabs, search and year with the address kept; day tabs above the tab bar with Jump to now beside them, and a day's haze and badge ink in dark mode; the colour mode visible in Settings and kept after a reload, the drinks question), with axe: 3 passing. Storybook visual for `Trip/TripList` only: 48 passing after updating its darwin baselines (the Empty baselines predated the guide link of 2026-12-15; With Trips now sorts the unsorted sample trips soonest first). Typecheck, ESLint and Prettier on the touched files, i18n (1758 keys), logical CSS, `guide:check`. Looked at by eye at 390 px and 1024 px in light and dark.
+
+**Not done:** the guide's captures still show the old day tabs, dark scenes, trip list and profile. Re-run `npm run guide:seed && npm run guide:capture` (about 8 minutes) when these screens settle.
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -475,3 +492,4 @@ The plan's build order ([plans/weather-scenes.md](docs/plans/weather-scenes.md#6
 | 2026-12-07 | Design system and icon library from the visual direction guide: brand foundations (palette, 24 px cards, 8 px spacing, motion tokens), the Home theme derived from them, 32 live feature icons cut from the guide with five states and one-shot cues, used in Settings and notifications; development sign-in without email (`devSignIn`, development and this machine only). |
 | 2026-12-15 | Weather scene sets: organizers paint the twelve weather scenes of a city in Trip settings, and any trip to the same place can reuse them (`SceneSet`, `scene` uploads under `scenes/`, five Cloud functions, the Weather scenes section). Plan, 04 and 07 updated. |
 | 2026-12-15 | Weather scenes on My Trip, the plan's steps 1–6 and 8: the shared weather model, `tripWeather` with Open-Meteo and `WeatherCache` (ADR-0009), the painted scene with branch, haze, glass tint and crossfade, temporary Stockholm plates and `/dev/weather`, the live layer (rain, snow, leaves, stars, fog, lightning), the badge with the hourly sheet, the weather pill, the bell top-start, and the dressed tab bar. Step 7 waits for organizers' painted sets. |
+| 2026-12-16 | Review: day tabs above the tab bar; Upcoming and Ended tabs, search and filters on the trip list; the drinks question labelled; weather scenes keep their light in dark mode, the badge readable; colour mode in plain view in Settings. |

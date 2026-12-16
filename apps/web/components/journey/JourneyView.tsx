@@ -427,31 +427,47 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
           </div>
         ) : null}
 
-        {/* "Jump to now" floats over the tabs' end (or the path's top), so it never moves them. */}
         <div className="relative flex flex-col gap-3">
-          {days.length > 1 ? (
-            <DayTabs
-              days={days}
-              index={index}
-              position={pagerPosition}
-              weekday={(d) => dayLabel(d, 'weekday')}
-              longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
-              onPick={(i) => goToDay(i)}
-            />
-          ) : null}
-          {awayFromNow ? (
-            <IconButton
-              floating
-              label={t('jumpToNow')}
-              icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
-              className="absolute end-0 top-3.5 z-30 size-10 motion-safe:animate-[fade-in_200ms_ease-out]"
-              onClick={() => goToPoint(autoTarget)}
-            />
+          {/*
+           * The day tabs sit just above the tab bar, where the thumb is and
+           * clear of the city at the top. "Jump to now" floats beside them in
+           * a column of its own, so it never moves them. Both come first in
+           * the DOM, before the days they choose between.
+           */}
+          {days.length > 1 || awayFromNow ? (
+            <div
+              data-testid="journey-day-bar"
+              className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] z-30 mx-auto grid max-w-lg grid-cols-[minmax(3.25rem,1fr)_minmax(0,max-content)_minmax(3.25rem,1fr)] items-center gap-2 px-3"
+            >
+              <span aria-hidden />
+              {days.length > 1 ? (
+                <DayTabs
+                  days={days}
+                  index={index}
+                  position={pagerPosition}
+                  weekday={(d) => dayLabel(d, 'weekday')}
+                  longLabel={(d, n) => t('dayMarker', { day: dayLabel(d, 'long'), n })}
+                  onPick={(i) => goToDay(i)}
+                />
+              ) : (
+                <span aria-hidden />
+              )}
+              {awayFromNow ? (
+                <IconButton
+                  floating
+                  label={t('jumpToNow')}
+                  icon={<LocateFixed className="size-[1.125rem]" strokeWidth={1.75} />}
+                  className="pointer-events-auto justify-self-start shadow-card motion-safe:animate-[fade-in_200ms_ease-out]"
+                  onClick={() => goToPoint(autoTarget)}
+                />
+              ) : null}
+            </div>
           ) : null}
 
+          {/* The path fades out under the day tabs and the tab bar. */}
           <div
             ref={frame}
-            className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_7%,#000_86%,transparent)] sm:mx-0"
+            className="relative -mx-4 h-[calc(100dvh-15rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_2.5rem,#000_calc(100%-9.5rem),transparent_calc(100%-5rem))] sm:mx-0"
           >
             <div
               ref={pager}
@@ -1207,11 +1223,11 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
 }
 
 /**
- * The days as tabs: "Day 1", "Day 2", … with the weekday under each. The
- * highlight and the sizes follow the pager's scroll position, so they glide
- * with the member's finger during a swipe and on the same glide after a tap;
- * the day in view is the large, solid one. Under reduced motion the pager
- * jumps, and so do they.
+ * The days as tabs, in a frosted pill just above the tab bar: "Day 1 Fri 11",
+ * "Day 2 Sat 12", … The highlight and the sizes follow the pager's scroll
+ * position, so they glide with the member's finger during a swipe and on the
+ * same glide after a tap; the day in view is the larger, solid one. Under
+ * reduced motion the pager jumps, and so do they.
  */
 function DayTabs({
   days,
@@ -1274,15 +1290,15 @@ function DayTabs({
   }, [index]);
 
   return (
-    <nav aria-label={t('days')} className="-mx-4 sm:mx-0">
+    <nav aria-label={t('days')} className="pointer-events-auto min-w-0">
       <div
         ref={row}
-        className="relative mx-auto flex w-max max-w-full items-center gap-1.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:px-1"
+        className="glass relative flex max-w-full items-center gap-0.5 overflow-x-auto rounded-pill p-1 shadow-card [scrollbar-width:none]"
       >
         <motion.span
           aria-hidden
           style={{ x, width, left: 0 }}
-          className="absolute top-1.5 h-14 rounded-[1.25rem] bg-primary shadow-raised"
+          className="absolute top-1 h-9 rounded-pill bg-primary shadow-card"
         />
         {days.map((d, i) => (
           <DayTab
@@ -1327,15 +1343,13 @@ function DayTab({
   const t = useTranslations('journey');
   // 1 when this day fills the pager, 0 a whole day away.
   const near = useTransform(position, (p) => Math.max(0, 1 - Math.abs(p - i)));
-  const scale = useTransform(near, [0, 1], [0.8, 1]);
+  const scale = useTransform(near, [0, 1], [0.9, 1]);
   const onHighlight = useTransform(near, [0.35, 0.75], [0, 1]);
   const offHighlight = useTransform(onHighlight, (v) => 1 - v);
-  const lines = (tone: string) => (
+  const line = (strong: string, soft: string) => (
     <>
-      <span className={cx('text-[0.9375rem] font-extrabold leading-tight', tone)}>
-        {t('dayShort', { n })}
-      </span>
-      <span className={cx('text-[0.6875rem] font-semibold leading-tight', tone)}>{weekday}</span>
+      <span className={cx('text-sm font-extrabold', strong)}>{t('dayShort', { n })}</span>
+      <span className={cx('text-xs font-semibold', soft)}>{weekday}</span>
     </>
   );
   return (
@@ -1345,28 +1359,20 @@ function DayTab({
       aria-label={label}
       aria-current={current ? 'date' : undefined}
       onClick={onClick}
-      className="relative grid h-14 w-[4.75rem] shrink-0 place-items-center rounded-[1.25rem] outline-offset-2"
+      className="relative grid h-9 shrink-0 place-items-center rounded-pill px-3 outline-offset-2"
     >
-      <motion.span
-        style={{ scale }}
-        className="col-start-1 row-start-1 grid size-full place-items-center rounded-[1.25rem]"
-      >
-        <motion.span
-          aria-hidden
-          style={{ opacity: offHighlight }}
-          className="glass col-start-1 row-start-1 size-full rounded-[1.25rem]"
-        />
+      <motion.span style={{ scale }} className="col-start-1 row-start-1 grid place-items-center">
         <motion.span
           style={{ opacity: offHighlight }}
-          className="col-start-1 row-start-1 flex flex-col items-center"
+          className="col-start-1 row-start-1 flex items-baseline gap-1 whitespace-nowrap"
         >
-          {lines('text-text-muted')}
+          {line('text-text', 'text-text-muted')}
         </motion.span>
         <motion.span
           style={{ opacity: onHighlight }}
-          className="col-start-1 row-start-1 flex flex-col items-center"
+          className="col-start-1 row-start-1 flex items-baseline gap-1 whitespace-nowrap"
         >
-          {lines('text-on-primary')}
+          {line('text-on-primary', 'text-on-primary')}
         </motion.span>
       </motion.span>
     </button>

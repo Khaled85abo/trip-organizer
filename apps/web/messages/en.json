@@ -67,7 +67,6 @@
     "openCount": "{count, plural, one {# to-do open} other {# to-dos open}}",
     "dietary": "Dietary preferences",
     "notSet": "Not set yet",
-    "languageLook": "Language and look",
     "emailNotifications": "Email notifications",
     "emailNotificationsHint": "Reminders and changes, by email too",
     "travelSupport": "Travel support",
@@ -98,10 +97,41 @@
       "member": "Member"
     },
     "new": "Plan a trip",
-    "memories": "Memories",
     "memoriesHint": "Trips that are over stay here, with their photos and videos.",
     "archived": "Archived",
-    "justEnded": "Just ended"
+    "justEnded": "Just ended",
+    "views": {
+      "label": "Show trips",
+      "upcoming": "Upcoming",
+      "ended": "Ended"
+    },
+    "search": {
+      "label": "Search your trips",
+      "placeholder": "Search by name or place",
+      "clear": "Clear the search"
+    },
+    "filters": {
+      "all": "All",
+      "role": "Your role",
+      "year": "Year",
+      "roles": {
+        "organizer": "Organizer",
+        "helper": "Group guide",
+        "member": "Member"
+      }
+    },
+    "matches": "{count, plural, =0 {No trips match} one {# trip matches} other {# trips match}}",
+    "noMatch": {
+      "title": "No trips match",
+      "body": "Try another name or place, or clear the filters.",
+      "clear": "Clear search and filters",
+      "inEnded": "{count, plural, one {Show # ended trip} other {Show # ended trips}}",
+      "inUpcoming": "{count, plural, one {Show # upcoming trip} other {Show # upcoming trips}}"
+    },
+    "noUpcoming": {
+      "title": "No upcoming trips",
+      "body": "When someone invites you to a trip, it appears here. Trips that are over are under Ended."
+    }
   },
   "trip": {
     "back": "All trips",
@@ -118,11 +148,8 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "motion": {
-      "label": "Motion",
-      "system": "Follow device",
-      "reduce": "Reduce"
-    },
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHint": "Calmer screens, fewer animations. Off follows your device.",
     "previewTheme": "Preview theme (development)"
   },
   "language": {
@@ -797,11 +824,12 @@
       "kosher": "Kosher",
       "other": "Other"
     },
-    "alcohol": "Alcohol",
+    "drinks": "Drinks at meals and events",
+    "drinksBody": "Should your drinks have alcohol? Organizers and restaurants use this to serve you the right ones.",
     "alcoholOptions": {
-      "yes": "Yes, please",
-      "no": "No alcohol",
-      "no_preference": "No preference"
+      "yes": "With alcohol",
+      "no": "Without alcohol",
+      "no_preference": "Either is fine"
     },
     "allergies": "Allergies",
     "allergiesBody": "The 14 allergens EU food law requires restaurants to declare. Mark severe if a trace can be dangerous.",

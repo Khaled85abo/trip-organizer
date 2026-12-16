@@ -67,7 +67,6 @@
     "openCount": "{count, plural, one {# att göra kvar} other {# att göra kvar}}",
     "dietary": "Kost och allergier",
     "notSet": "Inte ifyllt än",
-    "languageLook": "Språk och utseende",
     "emailNotifications": "Aviseringar via e-post",
     "emailNotificationsHint": "Påminnelser och ändringar, även via e-post",
     "travelSupport": "Resehjälp",
@@ -98,10 +97,41 @@
       "member": "Deltagare"
     },
     "new": "Planera en resa",
-    "memories": "Minnen",
     "memoriesHint": "Resor som är över finns kvar här, med sina foton och videor.",
     "archived": "Arkiverad",
-    "justEnded": "Nyss avslutad"
+    "justEnded": "Nyss avslutad",
+    "views": {
+      "label": "Visa resor",
+      "upcoming": "Kommande",
+      "ended": "Avslutade"
+    },
+    "search": {
+      "label": "Sök bland dina resor",
+      "placeholder": "Sök på namn eller plats",
+      "clear": "Rensa sökningen"
+    },
+    "filters": {
+      "all": "Alla",
+      "role": "Din roll",
+      "year": "År",
+      "roles": {
+        "organizer": "Arrangör",
+        "helper": "Gruppguide",
+        "member": "Deltagare"
+      }
+    },
+    "matches": "{count, plural, =0 {Inga resor matchar} one {# resa matchar} other {# resor matchar}}",
+    "noMatch": {
+      "title": "Inga resor matchar",
+      "body": "Prova ett annat namn eller en annan plats, eller rensa filtren.",
+      "clear": "Rensa sökning och filter",
+      "inEnded": "{count, plural, one {Visa # avslutad resa} other {Visa # avslutade resor}}",
+      "inUpcoming": "{count, plural, one {Visa # kommande resa} other {Visa # kommande resor}}"
+    },
+    "noUpcoming": {
+      "title": "Inga kommande resor",
+      "body": "När någon bjuder in dig till en resa visas den här. Resor som är över finns under Avslutade."
+    }
   },
   "trip": {
     "back": "Alla resor",
@@ -118,11 +148,8 @@
       "light": "Ljust",
       "dark": "Mörkt"
     },
-    "motion": {
-      "label": "Rörelse",
-      "system": "Som enheten",
-      "reduce": "Minska"
-    },
+    "reduceMotion": "Minska rörelse",
+    "reduceMotionHint": "Lugnare skärmar, färre animationer. Av följer din enhet.",
     "previewTheme": "Förhandsgranska tema (utveckling)"
   },
   "language": {
@@ -797,10 +824,11 @@
       "kosher": "Kosher",
       "other": "Annat"
     },
-    "alcohol": "Alkohol",
+    "drinks": "Dryck vid måltider och evenemang",
+    "drinksBody": "Ska din dryck innehålla alkohol? Arrangörer och restauranger använder svaret för att servera dig rätt dryck.",
     "alcoholOptions": {
-      "yes": "Ja tack",
-      "no": "Ingen alkohol",
+      "yes": "Med alkohol",
+      "no": "Utan alkohol",
       "no_preference": "Spelar ingen roll"
     },
     "allergies": "Allergier",

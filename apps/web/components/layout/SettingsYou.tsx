@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, LogOut } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
@@ -14,13 +14,19 @@ import { cx } from '@/lib/cx';
 import { loadParse } from '@/lib/parse/client';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchMyProfile } from '@/lib/parse/timeline';
-import { AppearanceControls } from './AppearanceControls';
+import {
+  LanguageControl,
+  ModeControl,
+  MotionSwitch,
+  ThemePreviewControl,
+} from './AppearanceControls';
 
 /**
  * The member's part of the Settings sheet, after design/'s "Settings" (the
  * travel app sheet): a profile card, one list of settings with a live icon
- * from the library, the current value and a chevron each, and an outlined
- * Log out at the end.
+ * from the library each (rows that open a screen show the current value and
+ * a chevron; language and appearance show their controls in place), and an
+ * outlined Log out at the end.
  */
 function Row({
   icon,
@@ -42,6 +48,16 @@ function Row({
       </span>
       {children}
     </>
+  );
+}
+
+/** A row whose setting is changed in place: its icon and name, the control under them. */
+function ControlHeading({ icon, label }: { icon: AppIconName; label: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <AppIcon name={icon} size="sm" />
+      <span className="font-semibold text-text">{label}</span>
+    </span>
   );
 }
 
@@ -114,14 +130,13 @@ export function SettingsYou({
   const tp = useTranslations('profile');
   const ta = useTranslations('allergens');
   const tl = useTranslations('language');
-  const locale = useLocale();
+  const tap = useTranslations('appearance');
   const session = useParseSession();
   const { data: profile } = useQuery({
     queryKey: ['profile', session.userId],
     queryFn: () => fetchMyProfile(session),
   });
   const [email, setEmail] = useEmailNotifications();
-  const [lookOpen, setLookOpen] = useState(false);
 
   // "Peanuts (severe allergy), Milk": the needs that matter most first.
   const needs = profile
@@ -149,28 +164,20 @@ export function SettingsYou({
             </Row>
           </Link>
         </li>
-        <li>
-          <button
-            type="button"
-            aria-expanded={lookOpen}
-            onClick={() => setLookOpen((o) => !o)}
-            className={rowClass}
-          >
-            <Row icon="travel-info" label={t('languageLook')} value={tl(locale as 'en')}>
-              <ChevronRight
-                aria-hidden
-                className={cx(
-                  'size-5 text-text-muted transition-transform rtl:-scale-x-100',
-                  lookOpen && 'rotate-90 rtl:-rotate-90',
-                )}
-              />
-            </Row>
-          </button>
-          {lookOpen ? (
-            <div className="px-3 pb-4 pt-1">
-              <AppearanceControls previewTheme={previewTheme} showThemePreview={showThemePreview} />
-            </div>
-          ) : null}
+        {/* Language and appearance stay open: the colour mode is one tap from any screen. */}
+        <li className="flex flex-col gap-2 px-3 py-3">
+          <ControlHeading icon="travel-info" label={tl('label')} />
+          <div className="ps-11">
+            <LanguageControl />
+          </div>
+        </li>
+        <li className="flex flex-col gap-2 px-3 py-3">
+          <ControlHeading icon="weather" label={tap('title')} />
+          <div className="flex flex-col gap-4 ps-11">
+            <ModeControl />
+            <MotionSwitch />
+            {showThemePreview ? <ThemePreviewControl previewTheme={previewTheme} /> : null}
+          </div>
         </li>
         <li>
           <label className={cx(rowClass, 'cursor-pointer')}>

@@ -21,6 +21,8 @@ export interface TripSummary {
   themeId: string;
   mode: ModePreference;
   emoji?: string;
+  /** Where it goes, as the organizer typed it: searched on the trip list. */
+  destination?: string;
   status: TripStatus;
   role: TripMemberRole;
 }
@@ -40,6 +42,7 @@ export async function fetchMyTrips({ sessionToken, userId }: ParseSession): Prom
       const trip = row.get('trip') as InstanceType<typeof Parse.Object> | undefined;
       if (!trip?.id || !trip.get('title')) return null;
       const theme = (trip.get('theme') ?? {}) as { id?: string; mode?: ModePreference };
+      const destination = (trip.get('destination') as { name?: string } | undefined)?.name;
       return {
         id: trip.id,
         title: trip.get('title') as TranslatableText,
@@ -49,6 +52,7 @@ export async function fetchMyTrips({ sessionToken, userId }: ParseSession): Prom
         themeId: theme.id ?? 'home',
         mode: theme.mode ?? 'auto',
         ...(trip.get('emoji') ? { emoji: trip.get('emoji') as string } : {}),
+        ...(destination ? { destination } : {}),
         status: trip.get('status') as TripStatus,
         role: row.get('role') as TripMemberRole,
       };

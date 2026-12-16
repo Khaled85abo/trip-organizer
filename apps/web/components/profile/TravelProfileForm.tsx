@@ -8,6 +8,7 @@ import {
   Egg,
   Fish,
   Flower2,
+  GlassWater,
   Leaf,
   Milk,
   Moon,
@@ -17,6 +18,7 @@ import {
   Save,
   Shell,
   Shrimp,
+  Smile,
   Sprout,
   Star,
   Trash2,
@@ -40,7 +42,6 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox, Field, Select, Switch, TextInput } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/ui/Notice';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
@@ -54,6 +55,12 @@ type AllergyLevel = 'none' | 'allergy' | 'severe';
 type IconTint = { Icon: LucideIcon; tint: string };
 
 /** Small tinted icons per row, after design/'s "Dietary Preferences". */
+const drinkIcons: Record<TravelProfile['alcohol'], IconTint> = {
+  yes: { Icon: Wine, tint: 'bg-[#FCE7F3] text-[#BE185D]' },
+  no: { Icon: GlassWater, tint: 'bg-[#E0F0FF] text-[#2563EB]' },
+  no_preference: { Icon: Smile, tint: 'bg-[#FFF1DB] text-[#D97706]' },
+};
+
 const dietIcons: Record<TravelProfile['dietType'], IconTint> = {
   none: { Icon: Utensils, tint: 'bg-[#FFF1DB] text-[#D97706]' },
   vegetarian: { Icon: Leaf, tint: 'bg-[#E3F6E5] text-[#16A34A]' },
@@ -305,16 +312,34 @@ function ProfileEditor({ initial, returnTo }: { initial: TravelProfile; returnTo
             />
           </Field>
         ) : null}
-        <div className="card p-4">
-          <SegmentedControl
-            label={t('alcohol')}
-            value={profile.alcohol}
-            onChange={(alcohol) => setProfile({ ...profile, alcohol })}
-            options={alcoholPreferences.map((a) => ({
-              value: a,
-              label: t(`alcoholOptions.${a}`),
-            }))}
-          />
+        {/* Alcohol, asked as a question of its own: what the answer is for is said under it. */}
+        <div className="flex flex-col gap-2 pt-3">
+          <div className="px-1">
+            <h3 id="drinks-heading" className="text-lg font-extrabold text-text">
+              {t('drinks')}
+            </h3>
+            <p id="drinks-hint" className="text-sm text-text-muted">
+              {t('drinksBody')}
+            </p>
+          </div>
+          <fieldset aria-describedby="drinks-hint" className="card flex flex-col gap-1.5 p-2">
+            <legend className="sr-only">{t('drinks')}</legend>
+            {alcoholPreferences.map((a) => {
+              const { Icon, tint } = drinkIcons[a];
+              return (
+                <ChoiceRow
+                  key={a}
+                  type="radio"
+                  name="alcohol"
+                  checked={profile.alcohol === a}
+                  onChange={() => setProfile({ ...profile, alcohol: a })}
+                  icon={<Icon className="size-5" strokeWidth={2.2} />}
+                  tint={tint}
+                  label={t(`alcoholOptions.${a}`)}
+                />
+              );
+            })}
+          </fieldset>
         </div>
       </section>
 
