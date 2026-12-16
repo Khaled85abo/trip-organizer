@@ -278,7 +278,7 @@ export function BottomNav({
 
 /** A tab's icon: active (and live) when it is the current tab. */
 function TabIcon({ name, active }: { name: AppIconName; active: boolean }) {
-  return <AppIcon name={name} size="xs" state={active ? 'active' : 'default'} live={active} />;
+  return <AppIcon name={name} size="md" state={active ? 'active' : 'default'} live={active} />;
 }
 
 /** The To-dos tab: open required to-dos as the icon's badge, live while any are open. */
@@ -295,7 +295,7 @@ function TodoIcon({ tripId, active }: { tripId: string; active: boolean }) {
   if (!count) return <TabIcon name="confirmed" active={active} />;
   return (
     <>
-      <AppIcon name="confirmed" size="xs" state="attention" count={count} />
+      <AppIcon name="confirmed" size="sm" state="attention" count={count} />
       <span className="sr-only">{t('openCount', { count })}</span>
     </>
   );
