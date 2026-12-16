@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { brandColorNames } from '@trip-organizer/shared';
 import sharp from 'sharp';
@@ -10,9 +10,23 @@ const css = readFileSync(resolve(import.meta.dirname, '../../styles/app-icons.cs
 
 /** The visual direction guide's catalogue (design/travel_app_visual_direction_and_icon_design_guide.pdf). */
 describe('icon library catalogue', () => {
+  const fromGuide = appIcons.filter((i) => 'cell' in i);
+  const added = appIcons.filter((i) => 'source' in i);
+
   it("covers the guide's vocabulary: 32 icons in its four groups", () => {
-    const count = (group: string) => appIcons.filter((i) => i.group === group).length;
+    const count = (group: string) => fromGuide.filter((i) => i.group === group).length;
     expect(appIconGroups.map(count)).toEqual([8, 8, 4, 12]);
+  });
+
+  it('adds the app’s own icons from design/icons, each from one file', () => {
+    expect(added.map((i) => i.name)).toEqual(['old-trips']);
+    expect(fromGuide.length + added.length).toBe(appIcons.length);
+    for (const icon of added) {
+      const source = 'source' in icon ? icon.source : '';
+      expect(source).toMatch(/^design\/icons\/[a-z-]+\.png$/);
+      expect(existsSync(resolve(import.meta.dirname, '../../../..', source)), source).toBe(true);
+      expect(appIconGroups).toContain(icon.group);
+    }
   });
 
   it('names every icon in lowercase kebab-case, once', () => {
@@ -24,7 +38,7 @@ describe('icon library catalogue', () => {
   });
 
   it("takes each icon from its own cell of the guide's 8 × 4 sheet", () => {
-    const cells = appIcons.map(({ cell: [row, column] }) => {
+    const cells = fromGuide.map(({ cell: [row, column] }) => {
       expect(row).toBeGreaterThanOrEqual(0);
       expect(row).toBeLessThan(4);
       expect(column).toBeGreaterThanOrEqual(0);

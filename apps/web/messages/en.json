@@ -56,6 +56,7 @@
     "profile": "Your travel profile",
     "home": "Home",
     "myTrip": "My trip",
+    "oldTrips": "Old trips",
     "newTrip": "New trip",
     "settings": "Settings",
     "main": "Main",
@@ -100,11 +101,6 @@
     "memoriesHint": "Trips that are over stay here, with their photos and videos.",
     "archived": "Archived",
     "justEnded": "Just ended",
-    "views": {
-      "label": "Show trips",
-      "upcoming": "Upcoming",
-      "ended": "Ended"
-    },
     "search": {
       "label": "Search your trips",
       "placeholder": "Search by name or place",
@@ -125,12 +121,20 @@
       "title": "No trips match",
       "body": "Try another name or place, or clear the filters.",
       "clear": "Clear search and filters",
-      "inEnded": "{count, plural, one {Show # ended trip} other {Show # ended trips}}",
+      "inOld": "{count, plural, one {Show # old trip} other {Show # old trips}}",
       "inUpcoming": "{count, plural, one {Show # upcoming trip} other {Show # upcoming trips}}"
     },
     "noUpcoming": {
       "title": "No upcoming trips",
-      "body": "When someone invites you to a trip, it appears here. Trips that are over are under Ended."
+      "body": "When someone invites you to a trip, it appears here.",
+      "seeOld": "{count, plural, one {See your old trip} other {See your # old trips}}"
+    },
+    "old": {
+      "title": "Old trips"
+    },
+    "noOld": {
+      "title": "No old trips yet",
+      "body": "A trip moves here the day after it ends, with its photos and videos."
     }
   },
   "trip": {

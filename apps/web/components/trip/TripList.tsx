@@ -12,7 +12,8 @@ import { useMyTrips, type TripSummary } from '@/lib/parse/trips';
 import type { TripView } from '@/lib/trip/findTrips';
 import { TripFinder } from './TripFinder';
 
-export function TripList({ initialView }: { initialView?: TripView }) {
+/** Home's list (upcoming and current trips) or the Old trips tab's, with a search brought along. */
+export function TripList({ view, initialQuery }: { view: TripView; initialQuery?: string }) {
   const { data, error, isPending, refetch } = useMyTrips();
   const router = useRouter();
 
@@ -26,7 +27,8 @@ export function TripList({ initialView }: { initialView?: TripView }) {
       loading={isPending}
       failed={Boolean(error)}
       onRetry={() => void refetch()}
-      requested={initialView}
+      view={view}
+      initialQuery={initialQuery}
     />
   );
 }
@@ -37,15 +39,18 @@ export function TripListView({
   loading,
   failed,
   onRetry,
-  requested,
+  view = 'upcoming',
+  initialQuery,
   now,
 }: {
   trips: TripSummary[] | undefined;
   loading: boolean;
   failed: boolean;
   onRetry?: () => void;
-  /** The view in the address (`?view=ended`), so Back returns to it. */
-  requested?: TripView;
+  /** Which list: Home's upcoming and current trips, or the old ones. */
+  view?: TripView;
+  /** A search from the other list (`?q=`). */
+  initialQuery?: string;
   /** Tests and stories fix the clock. */
   now?: Date;
 }) {
@@ -83,7 +88,8 @@ export function TripListView({
     );
   }
 
-  if (!trips || trips.length === 0) {
+  // A first visit with no trip at all: say how trips arrive (Old trips says it has none yet).
+  if ((!trips || trips.length === 0) && view === 'upcoming') {
     return (
       <EmptyState
         illustration={<Compass className="floaty size-11" strokeWidth={1.5} />}
@@ -104,5 +110,5 @@ export function TripListView({
     );
   }
 
-  return <TripFinder trips={trips} requested={requested} now={now} />;
+  return <TripFinder trips={trips ?? []} view={view} initialQuery={initialQuery} now={now} />;
 }

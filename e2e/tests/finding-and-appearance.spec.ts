@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible, signIn } from './helpers';
 
 /**
- * The review of 2026-12-16: ended trips in a tab of their own, search and
- * filters on the trip list, the day tabs just above the tab bar, the colour
+ * The review of 2026-12-16: Home for upcoming and current trips and Old
+ * trips in the bottom bar, search and filters on both lists, the day tabs just above the tab bar, the colour
  * mode in plain view in Settings, a day that stays a day in dark mode, and
  * the travel profile's drinks question. Each test signs in a new account, so
  * its trip list holds only what it creates.
@@ -50,36 +50,53 @@ async function createTrip(
 
 const newAccount = (what: string) => ({ email: `${what}-${Date.now()}@example.test` });
 
-test('the trip list: ended trips in their own tab, search and the year', async ({ page }) => {
+test('Home lists upcoming trips, Old trips in the bottom bar the rest, with search', async ({
+  page,
+}) => {
   await signIn(page, newAccount('finder'));
   await createTrip(page, 'Kick-off on Sandhamn', '2027-06-11', '2027-06-12', 'Sandhamn');
   await createTrip(page, 'Board retreat', '2027-03-04', '2027-03-05', 'Åre');
+  await createTrip(page, 'Christmas lunch', '2027-12-17', '2027-12-17', 'Stockholm');
+  await createTrip(page, 'Spring fair', '2027-04-02', '2027-04-02', 'Uppsala');
   await createTrip(page, 'Northern lights', '2026-02-01', '2026-02-04', 'Tromsø');
   await createTrip(page, 'Summer party', '2026-08-20', '2026-08-21', 'Vaxholm');
   await createTrip(page, 'Autumn walk', '2025-10-01', '2025-10-02', 'Tyresta');
+  await createTrip(page, 'Kayak weekend', '2026-05-09', '2026-05-10', 'Utö');
   await page.goto('/en/trips');
 
-  await expect(page.getByRole('tab', { name: 'Upcoming 2' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(2);
+  // Home: upcoming and current trips only.
+  const bar = page.getByRole('navigation', { name: 'Main' });
+  await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(4);
   await expect(page.getByRole('link', { name: 'Open Northern lights' })).toBeHidden();
 
-  // A place, typed without its ø, finds the ended trip from the upcoming tab.
+  // A place, typed without its ø, finds the old trip from Home and takes the search along.
   await page.getByRole('searchbox', { name: 'Search your trips' }).fill('tromso');
   await expect(page.getByRole('heading', { name: 'No trips match' })).toBeVisible();
-  await page.getByRole('button', { name: 'Show 1 ended trip' }).click();
+  await page.getByRole('link', { name: 'Show 1 old trip' }).click();
+  await expect(page).toHaveURL(/\/en\/trips\/past\?q=tromso$/);
+  await expect(page.getByRole('searchbox', { name: 'Search your trips' })).toHaveValue('tromso');
+  await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Open Northern lights' })).toBeVisible();
-  await expect(page).toHaveURL(/\?view=ended$/);
-  await expectAccessible(page);
 
-  // The address keeps the tab, so Back from a trip lands on it.
-  await page.reload();
-  await expect(page.getByRole('tab', { name: 'Ended 3' })).toHaveAttribute('aria-selected', 'true');
+  // Old trips from the bottom bar: the trips that are over, narrowed by year.
+  await bar.getByRole('link', { name: 'Old trips' }).click();
+  await expect(page).toHaveURL(/\/en\/trips\/past$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Old trips' })).toBeVisible();
+  await expect(bar.getByRole('link', { name: 'Old trips' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(4);
   await page.getByRole('group', { name: 'Year' }).getByRole('button', { name: '2025' }).click();
   await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Open Autumn walk' })).toBeVisible();
+  await expectAccessible(page);
+
+  // Home leads back to the upcoming trips.
+  await bar.getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL(/\/en\/trips$/);
+  await expect(page.getByRole('link', { name: /^Open / })).toHaveCount(4);
 });
 
 test('My Trip: the day tabs sit above the tab bar, and a day stays bright in dark mode', async ({

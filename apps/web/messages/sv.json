@@ -56,6 +56,7 @@
     "profile": "Din reseprofil",
     "home": "Hem",
     "myTrip": "Min resa",
+    "oldTrips": "Gamla resor",
     "newTrip": "Ny resa",
     "settings": "Inställningar",
     "main": "Huvudmeny",
@@ -100,11 +101,6 @@
     "memoriesHint": "Resor som är över finns kvar här, med sina foton och videor.",
     "archived": "Arkiverad",
     "justEnded": "Nyss avslutad",
-    "views": {
-      "label": "Visa resor",
-      "upcoming": "Kommande",
-      "ended": "Avslutade"
-    },
     "search": {
       "label": "Sök bland dina resor",
       "placeholder": "Sök på namn eller plats",
@@ -125,12 +121,20 @@
       "title": "Inga resor matchar",
       "body": "Prova ett annat namn eller en annan plats, eller rensa filtren.",
       "clear": "Rensa sökning och filter",
-      "inEnded": "{count, plural, one {Visa # avslutad resa} other {Visa # avslutade resor}}",
+      "inOld": "{count, plural, one {Visa # gammal resa} other {Visa # gamla resor}}",
       "inUpcoming": "{count, plural, one {Visa # kommande resa} other {Visa # kommande resor}}"
     },
     "noUpcoming": {
       "title": "Inga kommande resor",
-      "body": "När någon bjuder in dig till en resa visas den här. Resor som är över finns under Avslutade."
+      "body": "När någon bjuder in dig till en resa visas den här.",
+      "seeOld": "{count, plural, one {Se din gamla resa} other {Se dina # gamla resor}}"
+    },
+    "old": {
+      "title": "Gamla resor"
+    },
+    "noOld": {
+      "title": "Inga gamla resor än",
+      "body": "En resa flyttar hit dagen efter att den slutat, med sina foton och videor."
     }
   },
   "trip": {

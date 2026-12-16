@@ -3,20 +3,19 @@
 import { Compass, Search, SearchX, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
+import { AppIcon } from '@/components/icons/AppIcon';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { useViewTabs, ViewTabs } from '@/components/ui/ViewTabs';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import type { TripSummary } from '@/lib/parse/trips';
 import {
   FIND_FROM,
   filterTrips,
   hasFilters,
-  initialView,
   noFilters,
   roleOptions,
   splitTrips,
-  tripViews,
   yearOptions,
   type RoleFilter,
   type TripFilters,
@@ -24,76 +23,60 @@ import {
 } from '@/lib/trip/findTrips';
 import { TripCard } from './TripCard';
 
+/** Where each list lives: Home for upcoming and current trips, the Old trips tab for the rest. */
+export const tripListPaths: Record<TripView, string> = {
+  upcoming: '/trips',
+  ended: '/trips/past',
+};
+
 /**
- * The trip list with ways to find a trip: Upcoming and Ended as tabs once a
- * trip has ended (ended trips keep their photos and their keepsake look), and
- * from four trips on a search over names and places with filters for the
- * member's role and, among ended trips, the year. The tabs count what matches.
+ * One of the two trip lists: Home (upcoming and current trips, soonest
+ * first) or Old trips (newest first, with their keepsake look). From four
+ * trips on, a search over names and places and filters for the member's role
+ * and, among old trips, the year. A search with nothing here but matches in
+ * the other list offers them, taking the search along (`?q=`).
  */
 export function TripFinder({
   trips,
-  requested,
+  view,
+  initialQuery = '',
   now,
 }: {
+  /** All the member's trips: the list shows its own, and counts the other's matches. */
   trips: TripSummary[];
-  requested?: TripView;
+  view: TripView;
+  initialQuery?: string;
   now?: Date;
 }) {
   const t = useTranslations('trips');
-  const tabs = useViewTabs();
   const split = useMemo(() => splitTrips(trips, now), [trips, now]);
-  const showTabs = split.ended.length > 0;
-  const [chosen, setChosen] = useState<TripView>(() => initialView(split, requested));
-  const view: TripView = showTabs ? chosen : 'upcoming';
-  const [filters, setFilters] = useState<TripFilters>(noFilters);
-
-  const canFind = trips.length >= FIND_FROM;
-  const roles = roleOptions(trips);
-  const years = yearOptions(split.ended);
-  const showYears = canFind && view === 'ended' && years.length > 1;
-  // The year narrows ended trips only, and only to a year they have.
-  const year = filters.year && years.includes(filters.year) ? filters.year : null;
-  const applied = (v: TripView): TripFilters =>
-    canFind ? { ...filters, year: v === 'ended' ? year : null } : noFilters;
-  const matches: Record<TripView, TripSummary[]> = {
-    upcoming: filterTrips(split.upcoming, applied('upcoming')),
-    ended: filterTrips(split.ended, applied('ended')),
-  };
-  const filtering = hasFilters(applied(view));
-  const shown = matches[view];
+  const mine = split[view];
   const other: TripView = view === 'upcoming' ? 'ended' : 'upcoming';
+  const [filters, setFilters] = useState<TripFilters>({ ...noFilters, query: initialQuery });
+  // A search brought from the other list keeps its box, however few trips are here.
+  const [broughtQuery] = useState(Boolean(initialQuery));
 
-  /** Keeps the view in the address, so coming Back from a trip returns to it. */
-  const pick = (next: TripView) => {
-    setChosen(next);
-    const url = new URL(window.location.href);
-    if (next === 'ended') url.searchParams.set('view', 'ended');
-    else url.searchParams.delete('view');
-    window.history.replaceState(null, '', url);
-  };
+  const canFind = mine.length >= FIND_FROM || broughtQuery;
+  const roles = roleOptions(mine);
+  const years = view === 'ended' ? yearOptions(mine) : [];
+  const showYears = canFind && years.length > 1;
+  const year = filters.year && years.includes(filters.year) ? filters.year : null;
+  const applied: TripFilters = canFind ? { ...filters, year } : noFilters;
+  const shown = filterTrips(mine, applied);
+  const filtering = hasFilters(applied);
+  // Elsewhere, only the words count: roles and years are this list's own.
+  const elsewhere = filters.query.trim()
+    ? filterTrips(split[other], { ...noFilters, query: filters.query })
+    : [];
+
   const toggle = <K extends 'role' | 'year'>(key: K, value: TripFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: f[key] === value ? null : value }));
 
   return (
     <div className="flex flex-col gap-4">
       <p className="sr-only" aria-live="polite">
-        {filtering ? t('matches', { count: shown.length }) : t('count', { count: trips.length })}
+        {filtering ? t('matches', { count: shown.length }) : t('count', { count: mine.length })}
       </p>
-
-      {showTabs ? (
-        <ViewTabs
-          id={tabs.id}
-          label={t('views.label')}
-          value={view}
-          onChange={pick}
-          tabs={tripViews.map((v) => ({
-            value: v,
-            label: t(`views.${v}`),
-            count: matches[v].length,
-          }))}
-          className="sm:max-w-sm"
-        />
-      ) : null}
 
       {canFind ? (
         <div className="flex flex-col gap-3">
@@ -128,7 +111,7 @@ export function TripFinder({
           {roles.length > 1 || showYears ? (
             <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               <Chip
-                pressed={!filters.role && !(showYears && year)}
+                pressed={!filters.role && !year}
                 onClick={() => setFilters((f) => ({ ...f, role: null, year: null }))}
               >
                 {t('filters.all')}
@@ -161,43 +144,59 @@ export function TripFinder({
         </div>
       ) : null}
 
-      <div {...(showTabs ? tabs.panelProps(view) : {})} className="flex flex-col gap-4">
-        {view === 'ended' ? (
-          <p className="px-1 text-sm text-text-muted">{t('memoriesHint')}</p>
-        ) : null}
-        {shown.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {shown.map((trip) => (
-              <TripCard key={trip.id} trip={trip} memory={view === 'ended'} />
-            ))}
-          </ul>
-        ) : filtering ? (
-          <EmptyState
-            illustration={<SearchX className="size-10" strokeWidth={1.5} />}
-            title={t('noMatch.title')}
-            body={t('noMatch.body')}
-          >
-            <div className="flex flex-wrap justify-center gap-2">
-              {showTabs && matches[other].length ? (
-                <Button onClick={() => pick(other)}>
-                  {t(other === 'ended' ? 'noMatch.inEnded' : 'noMatch.inUpcoming', {
-                    count: matches[other].length,
+      {shown.length ? (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {shown.map((trip) => (
+            <TripCard key={trip.id} trip={trip} memory={view === 'ended'} />
+          ))}
+        </ul>
+      ) : filtering ? (
+        <EmptyState
+          illustration={<SearchX className="size-10" strokeWidth={1.5} />}
+          title={t('noMatch.title')}
+          body={t('noMatch.body')}
+        >
+          <div className="flex flex-wrap justify-center gap-2">
+            {elsewhere.length ? (
+              <Button asChild>
+                <Link
+                  href={{
+                    pathname: tripListPaths[other],
+                    query: { q: filters.query.trim() },
+                  }}
+                >
+                  {t(other === 'ended' ? 'noMatch.inOld' : 'noMatch.inUpcoming', {
+                    count: elsewhere.length,
                   })}
-                </Button>
-              ) : null}
-              <Button variant="secondary" onClick={() => setFilters(noFilters)}>
-                {t('noMatch.clear')}
+                </Link>
               </Button>
-            </div>
-          </EmptyState>
-        ) : (
-          <EmptyState
-            illustration={<Compass className="floaty size-11" strokeWidth={1.5} />}
-            title={t('noUpcoming.title')}
-            body={t('noUpcoming.body')}
-          />
-        )}
-      </div>
+            ) : null}
+            <Button variant="secondary" onClick={() => setFilters(noFilters)}>
+              {t('noMatch.clear')}
+            </Button>
+          </div>
+        </EmptyState>
+      ) : view === 'upcoming' ? (
+        <EmptyState
+          illustration={<Compass className="floaty size-11" strokeWidth={1.5} />}
+          title={t('noUpcoming.title')}
+          body={t('noUpcoming.body')}
+        >
+          {split.ended.length ? (
+            <Button variant="secondary" asChild>
+              <Link href={tripListPaths.ended}>
+                {t('noUpcoming.seeOld', { count: split.ended.length })}
+              </Link>
+            </Button>
+          ) : null}
+        </EmptyState>
+      ) : (
+        <EmptyState
+          illustration={<AppIcon name="old-trips" size="lg" />}
+          title={t('noOld.title')}
+          body={t('noOld.body')}
+        />
+      )}
     </div>
   );
 }

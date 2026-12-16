@@ -7,12 +7,12 @@ import {
 import type { TripSummary } from '@/lib/parse/trips';
 
 /**
- * Finding a trip on the trip list: the two views (upcoming and ended), a
- * search over names and places, and filters by the member's role and the
- * year. Pure, so the list and its tests share it.
+ * Finding a trip: the two lists (Home for upcoming and current trips, Old
+ * trips for the ones that are over), a search over names and places, and
+ * filters by the member's role and the year. Pure, so the lists and their
+ * tests share it.
  */
 export type TripView = 'upcoming' | 'ended';
-export const tripViews = ['upcoming', 'ended'] as const satisfies readonly TripView[];
 
 /** The card's role badges, with owners and co-organizers together. */
 export type RoleFilter = 'organizer' | 'helper' | 'member';
@@ -25,10 +25,6 @@ export interface TripFilters {
   year: string | null;
 }
 export const noFilters: TripFilters = { query: '', role: null, year: null };
-
-export function isTripView(value: unknown): value is TripView {
-  return value === 'upcoming' || value === 'ended';
-}
 
 /** A trip is over once it is wrapped or archived, or its last day is behind it. */
 export function isEnded(trip: TripSummary, now: Date = new Date()): boolean {
@@ -47,15 +43,6 @@ export function splitTrips(
     .filter((t) => isEnded(t, now))
     .sort((a, b) => b.endDate.localeCompare(a.endDate));
   return { upcoming, ended };
-}
-
-/** The view the list opens on: the one asked for, else upcoming unless only ended trips exist. */
-export function initialView(
-  split: Record<TripView, TripSummary[]>,
-  requested: TripView | undefined,
-): TripView {
-  if (requested) return requested;
-  return split.upcoming.length || !split.ended.length ? 'upcoming' : 'ended';
 }
 
 export function roleGroup(role: TripMemberRole): RoleFilter {
@@ -110,9 +97,15 @@ export function filterTrips(trips: TripSummary[], filters: TripFilters): TripSum
   );
 }
 
+/** A search from the address (`?q=`), trimmed and kept short. */
+export function searchQuery(value: string | string[] | undefined): string {
+  const q = Array.isArray(value) ? value[0] : value;
+  return (q ?? '').trim().slice(0, 100);
+}
+
 export function hasFilters(filters: TripFilters): boolean {
   return Boolean(filters.query.trim() || filters.role || filters.year);
 }
 
-/** Search and filters appear from this many trips on; fewer fit on a screen or two. */
+/** A list shows search and filters from this many trips on; fewer fit on a screen or two. */
 export const FIND_FROM = 4;

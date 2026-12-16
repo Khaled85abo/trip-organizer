@@ -27,8 +27,9 @@ export type NavContext =
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
- * Home, My trip, Map, To-dos and Settings (organizers also get Plan; outside a
- * trip, people who may start trips get New trip). Everything
+ * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Outside a
+ * trip it is Home (upcoming and current trips), Old trips, New trip (for people
+ * who may start trips) and Settings. Everything
  * else (organizer tools, the day list, the emergency card, profile,
  * appearance, sign-out) is one tap away in the Settings sheet.
  *
@@ -127,13 +128,21 @@ export function BottomNav({
             ? (active) => <TodoIcon tripId={nav.tripId} active={active} />
             : undefined,
       });
-  } else if (canStartTrips) {
+  } else {
+    // Outside trips, Home lists the upcoming and current trips and Old trips the rest.
     tabs.push({
-      href: '/trips/new',
-      label: t('nav.newTrip'),
-      icon: 'trip-route',
-      active: pathname === '/trips/new',
+      href: '/trips/past',
+      label: t('nav.oldTrips'),
+      icon: 'old-trips',
+      active: pathname === '/trips/past',
     });
+    if (canStartTrips)
+      tabs.push({
+        href: '/trips/new',
+        label: t('nav.newTrip'),
+        icon: 'trip-route',
+        active: pathname === '/trips/new',
+      });
   }
 
   return (

@@ -667,7 +667,8 @@ export const shots: Shot[] = [
     as: 'ahmed',
     at: MONTHS_LATER,
     open: async (page, c) => {
-      await page.goto(c.url('/trips'));
+      // Old trips, the bottom bar's tab for trips that are over.
+      await page.goto(c.url('/trips/past'));
     },
     after: async (c) => {
       await c.api('sara', 'setTripArchived', { tripId: c.state.tripId, archived: false });

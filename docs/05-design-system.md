@@ -104,10 +104,12 @@ Named in lowercase kebab-case, as the guide asks, in its four groups:
 
 | Group | Icons |
 |---|---|
-| Core navigation | `my-trip` · `map` · `restaurant` · `activities` · `transport` · `directions` · `schedule` · `notifications` |
+| Core navigation | `my-trip` · `map` · `restaurant` · `activities` · `transport` · `directions` · `schedule` · `notifications` · `old-trips` (the app's own) |
 | Personal & account | `settings` · `profile` · `favorites` · `rewards` · `safety` · `travel-info` · `support` · `help` |
 | Restaurant & dietary | `dietary-preferences` · `allergies` · `menu` · `table-number` |
 | Travel utilities | `qr-scanner` · `boarding-pass` · `baggage` · `wifi` · `battery` · `weather` · `photos` · `payment` · `trip-route` · `explore` · `achievements` · `confirmed` |
+
+**The app's own additions** follow the same style from a single object on a white page in `design/icons` (a `source` in `catalog.ts` instead of a `cell`): `npm run icons:library -w @trip-organizer/web -- --only <name>` floods the page away from the edges (white parts inside the object stay), brings the object up to the guide's saturated, glossy look (more saturation and contrast, a hue nudge towards its royal blue, a gloss across the top, a contact shadow) and sets it on a drawn medallion: the guide's frosted gradient, a glow in the icon's tint from the bottom, a soft rim light. The first is `old-trips`, a photo album (2026-12-16; chosen over a suitcase with an alarm clock, which read as "coming soon" and blurred at 24 px).
 
 Storybook shows them all under *Design system / Icon library* (Library, States, Sizes, Cues), in every theme and mode.
 
@@ -395,7 +397,7 @@ A small, opinionated component library built on **Radix UI primitives**, which g
 | Overlay | Sheet, Dialog, Popover, ConfirmSheet |
 | Theme | ThemeProvider, AmbientLayer, Celebration, ThemePreview, ThemePicker |
 | Art | AppMark, ModuleArt (one illustration per module and transport mode), Bubble, Scenery (one per theme) |
-| Icons | AppIcon (the feature icon library: 32 live icons, five states) |
+| Icons | AppIcon (the feature icon library: the guide's 32 live icons and the app's own additions, five states) |
 
 Every component has a **Storybook** story with toolbar switches for **theme × light/dark × LTR/RTL × reduced motion**. Visual regression tests run on those combinations (see [06 · Architecture](06-architecture.md#testing)).
 

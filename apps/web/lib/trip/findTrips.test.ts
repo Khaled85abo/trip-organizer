@@ -3,7 +3,6 @@ import type { TripSummary } from '@/lib/parse/trips';
 import {
   filterTrips,
   fold,
-  initialView,
   matchesQuery,
   noFilters,
   roleGroup,
@@ -70,14 +69,6 @@ describe('splitting trips into upcoming and ended', () => {
     const split = splitTrips([sandhamn, tromso, lunch, autumn, pastButPlanning], NOW);
     expect(split.upcoming.map((t) => t.id)).toEqual(['lunch', 'sandhamn']);
     expect(split.ended.map((t) => t.id)).toEqual(['forgotten', 'tromso', 'autumn']);
-  });
-
-  it('opens on upcoming, or on ended when nothing is coming, or on the view asked for', () => {
-    const both = splitTrips([sandhamn, tromso], NOW);
-    expect(initialView(both, undefined)).toBe('upcoming');
-    expect(initialView(both, 'ended')).toBe('ended');
-    expect(initialView(splitTrips([tromso], NOW), undefined)).toBe('ended');
-    expect(initialView(splitTrips([], NOW), undefined)).toBe('upcoming');
   });
 });
 

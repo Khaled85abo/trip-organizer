@@ -3,23 +3,24 @@ import { HomeFrame } from '@/components/layout/HomeFrame';
 import { InstallCard } from '@/components/pwa/InstallApp';
 import { NewTripButton } from '@/components/trip/StartTrip';
 import { TripList } from '@/components/trip/TripList';
-import { isTripView } from '@/lib/trip/findTrips';
+import { searchQuery } from '@/lib/trip/findTrips';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return { title: (await getTranslations({ locale, namespace: 'trips' }))('title') };
 }
 
+/** Home: the member's upcoming and current trips. Old ones have their own tab (`trips/past`). */
 export default async function TripsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  /** `?view=ended` opens on the ended trips (the list keeps it there as the member switches). */
-  searchParams: Promise<{ view?: string }>;
+  /** `?q=`: a search brought from Old trips. */
+  searchParams: Promise<{ q?: string | string[] }>;
 }) {
   const { locale } = await params;
-  const { view } = await searchParams;
+  const { q } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations('trips');
   return (
@@ -30,7 +31,8 @@ export default async function TripsPage({
           <NewTripButton />
         </div>
         <InstallCard />
-        <TripList initialView={isTripView(view) ? view : undefined} />
+        {/* Keyed by the search, so following a link to this page with another one starts afresh. */}
+        <TripList key={searchQuery(q)} view="upcoming" initialQuery={searchQuery(q)} />
       </div>
     </HomeFrame>
   );
