@@ -142,6 +142,14 @@ An emoji rating plus a comment after each activity (optional, one tap), and an e
 ### Light gamification (P4, opt-in per trip)
 A few tasteful badges: *Early bird* (all choices done in the first 24 h), *Explorer* (joined 3 pods), *Shutterbug* (10 photos), *Quiz champion*. No leaderboards for personal info. The organizer can turn it off for formal trips.
 
+### The guide (P3)
+**Built 2026-12-16** ([plan](plans/guide.md)). A guide inside the app at `/guide`, public (no sign-in, no trip data), in English and Swedish, readable offline in the installed app. It starts with *Who are you on this trip?* and has four ways in:
+- **Members:** *Ahmed's weekend on Sandhamn*, a story in 11 short chapters from the invitation to the memories, with a 60-second version. Each chapter has a painted weather scene that moves with the story (a cloudy weekday, sunrise on the trip, fog when Ahmed is lost, snow months later), the real screens in a drawn phone with numbered parts, short clips of real gestures, "Your turn" in at most three steps, and "Good to know".
+- **Organizers:** *Sara's first trip* in 9 steps, from the wizard to the archive, with desktop screens.
+- **Group guides** (*Jonas on the pier*) and **partners** (*Lena's kitchen*): one chapter each.
+
+Diagrams are drawn with the app's own art: where your allergy goes, the life of a choice, who is who, the life of a trip, what a restaurant's link can do. Screens and clips are captured from the running app on a fictional demo trip (`npm run guide:seed && npm run guide:capture`), so a changed screen is one command; button names come from the app's own messages; `npm run guide:check` (part of `npm run lint`) fails when a chapter points to a screen, clip, part or label that no longer exists, or when the two languages differ. Ways in from the app: a **Guide** row in Settings, "New here?" on the invitation page and on an empty trip list, a line after the first consent step, "How this page works" on the partner page, and a "?" beside *When choices close*, the partners intro and *Weather scenes*.
+
 ---
 
 ## For organizers

@@ -222,6 +222,14 @@ export function SettingsYou({
             </Link>
           </li>
         ) : null}
+        {/* The guide (docs/plans/guide.md, 6), where design/'s sheet has "About This App". */}
+        <li>
+          <Link href="/guide" onClick={onNavigate} className={rowClass}>
+            <Row icon="help" label={t('guide')} value={t('guideHint')}>
+              <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
+            </Row>
+          </Link>
+        </li>
       </ul>
 
       <InstallRow />

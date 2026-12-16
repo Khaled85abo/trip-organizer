@@ -72,6 +72,8 @@
     "emailNotificationsHint": "Påminnelser och ändringar, även via e-post",
     "travelSupport": "Resehjälp",
     "travelSupportHint": "Be en guide om hjälp, dela var du är",
+    "guide": "Guiden",
+    "guideHint": "Hur allt fungerar, som en kort berättelse",
     "shareLocation": "Dela min plats",
     "shareLocationHint": "Med dina guider eller andra medlemmar"
   },
@@ -86,7 +88,8 @@
     "empty": {
       "title": "Inga resor än",
       "body": "När någon bjuder in dig till en resa visas den här.",
-      "organizerHint": "Planerar du en resa själv? Välj ”Planera en resa”."
+      "organizerHint": "Planerar du en resa själv? Välj ”Planera en resa”.",
+      "guide": "Ny här? Se hur det fungerar i guiden"
     },
     "role": {
       "owner": "Arrangör",
@@ -747,7 +750,9 @@
     "invalid": "Länken är inte giltig. Be arrangören skicka inbjudan igen.",
     "expired": "Inbjudan har gått ut. Be arrangören skicka den igen.",
     "revoked": "Arrangören har dragit tillbaka inbjudan.",
-    "used": "Inbjudan har redan använts. Om det var du hittar du resan under Dina resor."
+    "used": "Inbjudan har redan använts. Om det var du hittar du resan under Dina resor.",
+    "newHere": "Ny här?",
+    "seeHow": "Se hur det fungerar, i en kort berättelse"
   },
   "consent": {
     "welcomeTitle": "Välkommen ombord{name, select, other {, {name}}}!",
@@ -769,6 +774,8 @@
     "emergencyHint": "Används bara om något händer under resan.",
     "declineNote": "Utan delning ser arrangörerna inte dina behov. Prata direkt med dem om måltider och annat du behöver.",
     "withdrawNote": "Du kan ändra detta när som helst under Att göra på resan.",
+    "guideIntro": "Nyfiken på vad som händer sedan?",
+    "guideLink": "Guiden berättar det som en kort historia",
     "safety": "Appen hjälper dig att berätta om dina behov. Vid svåra allergier, bekräfta alltid också med personalen på plats.",
     "continue": "Fortsätt till resan"
   },
@@ -1233,6 +1240,7 @@
     "language": "Språk",
     "updated": "Uppdaterad {when}",
     "print": "Skriv ut köksblad",
+    "howItWorks": "Så fungerar sidan",
     "contact": "Arrangör",
     "expires": "Länken gäller till {date}",
     "guests": "gäster",
@@ -2026,5 +2034,127 @@
     "settingsLater": "Den arkiveras {days} dagar efter sista dagen.",
     "archiveNow": "Arkivera nu",
     "reopen": "Öppna resan igen"
+  },
+  "guide": {
+    "title": "Guiden",
+    "tagline": "Så fungerar din resa, visat på de riktiga skärmarna.",
+    "metaDescription": "En berättelse för deltagare, en handbok för arrangörer och korta guider för gruppledare och partner.",
+    "who": "Vem är du på den här resan?",
+    "language": "Språk",
+    "toApp": "Öppna appen",
+    "howThisWorks": "Så fungerar det (öppnar guiden)",
+    "play": "Spela klippet",
+    "pause": "Pausa klippet",
+    "onThisScreen": "På den här skärmen",
+    "yourTurn": "Din tur",
+    "goodToKnow": "Bra att veta",
+    "chapterOf": "Kapitel {n} av {total}",
+    "stepOf": "Steg {n} av {total}",
+    "minutes": "{n} min",
+    "next": "Nästa",
+    "previous": "Föregående",
+    "more": "Mer av guiden",
+    "start": "Börja läsa",
+    "search": "Sök i guiden",
+    "searchEmpty": "Inget hittades. Prova ett annat ord.",
+    "books": {
+      "story": {
+        "title": "Jag ska på resa",
+        "subtitle": "Ahmeds helg på Sandhamn",
+        "short": "Berättelsen",
+        "body": "Följ Ahmed från inbjudan till minnena: elva korta kapitel på de riktiga skärmarna.",
+        "meta": "{count} kapitel · {minutes} min",
+        "end": "Tillbaka till berättelsen"
+      },
+      "organizer": {
+        "title": "Jag arrangerar",
+        "subtitle": "Saras första resa",
+        "short": "Handboken",
+        "body": "Planera en resa i nio steg, från första idén till minnena, som Sara gör.",
+        "meta": "{count} steg · {minutes} min",
+        "end": "Tillbaka till handboken"
+      },
+      "group-guide": {
+        "title": "Jag är gruppledare",
+        "subtitle": "Jonas på bryggan",
+        "short": "För gruppledare",
+        "body": "Vad en gruppledare ser utöver en deltagare, och hur du hjälper någon som gått vilse.",
+        "meta": "{minutes} min",
+        "end": "Tillbaka till guiden"
+      },
+      "partner": {
+        "title": "Jag är partner",
+        "subtitle": "Lenas kök",
+        "short": "För partner",
+        "body": "För restauranger och andra: vad din länk visar och vad du kan göra med den.",
+        "meta": "{minutes} min",
+        "end": "Tillbaka till guiden"
+      }
+    },
+    "quick": {
+      "title": "Har du bråttom?",
+      "body": "Hela berättelsen i tre steg.",
+      "join": "Gå med med koden från mejlet",
+      "joinBody": "Öppna inbjudan, tryck Gå med i resan och skriv de sex siffrorna.",
+      "needs": "Berätta om dina behov en gång",
+      "needsBody": "Dina allergier och din kost, delade som du själv väljer.",
+      "day": "På resdagen, öppna Min resa",
+      "dayBody": "Den öppnar på det som händer nu, och det som kommer sedan.",
+      "read": "Läs kapitlet"
+    },
+    "diagrams": {
+      "allergy-flow": {
+        "title": "Vart din allergi tar vägen",
+        "profile": "Din reseprofil",
+        "profileBody": "Gluten: svår allergi. Skrivs in en gång, används på varje resa.",
+        "consent": "Du väljer, resa för resa",
+        "consentBody": "Vad du delar på den här resan, och med vem.",
+        "organizer": "Arrangörerna",
+        "organizerBody": "Ser ditt namn och dina behov, för att planera mat och resor.",
+        "kitchen": "Restaurangen",
+        "kitchenBody": "Ser ”Gäst 2: Gluten, svår allergi”. Inget namn.",
+        "members": "Andra deltagare",
+        "membersBody": "Ser inget av dina behov."
+      },
+      "choice-life": {
+        "title": "Ett vals liv",
+        "open": "Valen öppnar",
+        "openBody": "Välj och ändra dig så ofta du vill.",
+        "reminder": "En påminnelse",
+        "reminderBody": "Dagen innan valet stänger, om du inte har valt.",
+        "close": "Valen stänger",
+        "closeBody": "Ditt val låses, så att köket kan planera.",
+        "default": "Inget svar?",
+        "defaultBody": "Du får det som arrangören valt åt alla som inte väljer."
+      },
+      "roles": {
+        "title": "Vem är vem på en resa",
+        "organizer": "Arrangörer",
+        "organizerBody": "Planerar resan, bjuder in, tar in partner och ser de behov deltagarna delar med dem.",
+        "guide": "Gruppledare",
+        "guideBody": "Är med som deltagare, och hjälper den som ber om det under resan.",
+        "member": "Deltagare",
+        "memberBody": "Följer planen, gör sina val och bestämmer vad de delar.",
+        "partner": "Partner",
+        "partnerBody": "En restaurang eller ett bussbolag: en länk med bara det de behöver, och inga namn."
+      },
+      "trip-life": {
+        "title": "En resas liv",
+        "planning": "Planering",
+        "planningBody": "Planen växer, folk går med och väljer.",
+        "live": "Pågår",
+        "liveBody": "Resan pågår: appen öppnar på nu.",
+        "wrapped": "Nyss slut",
+        "wrappedBody": "Foton och filmer fortsätter att komma in.",
+        "archived": "Ett minne",
+        "archivedBody": "Arkiveras efter två veckor, sparas för alla.",
+        "reopen": "En arrangör kan öppna en arkiverad resa igen i två veckor till."
+      },
+      "partner-scopes": {
+        "title": "Vad en restaurangs länk kan göra",
+        "preset": "Restaurangens förval, som Sara använde det",
+        "namesOff": "Av: gästerna är nummer. På visar den förnamn för gäster som sagt ja, bakom en PIN-kod."
+      }
+    }
   }
 }

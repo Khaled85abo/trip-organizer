@@ -3,6 +3,7 @@
 import { Lock } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { deadlinePresets } from '@trip-organizer/shared';
+import { GuideLink } from '@/components/guide/GuideLink';
 import { Field, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { cx } from '@/lib/cx';
@@ -54,6 +55,7 @@ export function ChoicesClose({
       <h3 className="flex items-center gap-2 font-semibold">
         <Lock aria-hidden className="size-4 text-primary" />
         {t('title')}
+        <GuideLink href="/guide/organizer/choices" className="-my-1" />
       </h3>
       <p className="text-sm text-text-muted">{t('hint')}</p>
       <fieldset className="flex flex-wrap gap-2">

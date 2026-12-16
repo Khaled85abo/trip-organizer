@@ -1,0 +1,52 @@
+export const meta = {
+  title: 'Vilse på Sandhamn',
+  tagline: 'Hjälpen är ett tryck bort, och aldrig i vägen',
+};
+
+Fredag, tio över fyra. Efter kajakturen går Ahmed in i Trollskogen på egen hand. Sedan kommer dimman in från havet, och alla stigar ser likadana ut.
+
+Han öppnar <Ui k="tripNav.map" /> och trycker på den runda knappen <Ui k="help.ask" />. Han väljer <Ui k="help.kinds.lost" />, delar var han är i 30 minuter och skriver _I skogen, nära en röd stuga._
+
+<Screen
+  id="help-sheet"
+  alt="Be en guide om hjälp: går till Sara och Jonas. Jag har gått vilse är valt, Dela var jag är är på i 30 minuter, med en ruta för det som hjälper dem att hitta dig och knappen Dela och skicka."
+>
+  <Spot at="lost">Vad du behöver</Spot>
+  <Spot at="share">Dela var du är, så länge du väljer</Spot>
+</Screen>
+
+En rad högst upp visar att han delar sin plats med sina guider, med en knapp för att sluta.
+
+<Screen
+  id="help-sharing"
+  alt="Kartan med en rad högst upp: Du delar din plats med dina guider, och Sluta."
+>
+  <Spot at="bar">Slutar dela direkt</Spot>
+</Screen>
+
+Jonas, gruppledaren, ser det i sin telefon på en gång: Ahmed har gått vilse, sågs för ett ögonblick sedan, med sitt meddelande. Han kan visa honom på kartan, få vägbeskrivning till honom eller ringa. Tio minuter senare går de tillsammans tillbaka till hamnen, och Ahmed trycker <Ui k="help.fineNow" />.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas karta: 1 person behöver hjälp. Ahmed har gått vilse, sågs för 5 sekunder sedan, I skogen, nära en röd stuga, med Visa på kartan, Vägbeskrivning och Löst."
+/>
+
+För ett verkligt nödläge finns <Ui k="settings.emergency" />, under <Ui k="nav.settings" />: 112, resans kontakter, närmaste vårdcentral och Ahmeds egen viktiga information.
+
+<Screen
+  id="emergency"
+  alt="Nödkortet: Ring 112, resans kontakter Sara Berg och Jonas Ek, närmaste vårdcentral och Ahmeds viktiga information: Gluten, svår allergi."
+/>
+
+<YourTurn>
+
+1. På <Ui k="tripNav.map" />, tryck <Ui k="help.ask" />.
+2. Välj vad du behöver, dela var du är och skicka.
+3. Tillbaka med gruppen? Tryck <Ui k="help.fineNow" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Bara arrangörerna och guiderna ser var du är, bara medan du delar, och håll appen öppen så att
+  platsen hålls aktuell.
+</GoodToKnow>

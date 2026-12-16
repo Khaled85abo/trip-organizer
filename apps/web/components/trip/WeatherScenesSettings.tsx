@@ -11,6 +11,7 @@ import {
   type SceneSetSummary,
 } from '@trip-organizer/shared';
 import { UploadButton } from '@/components/files/UploadButton';
+import { GuideLink } from '@/components/guide/GuideLink';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput } from '@/components/ui/Field';
@@ -82,7 +83,12 @@ export function WeatherScenesSettings({ trip }: { trip: TripInfo }) {
   const current = data?.sets.find((s) => s.id === data.current) ?? null;
 
   return (
-    <SettingsSection id="scenes-heading" title={t('title')} hint={t('body')}>
+    <SettingsSection
+      id="scenes-heading"
+      title={t('title')}
+      hint={t('body')}
+      action={<GuideLink href="/guide/organizer/look" />}
+    >
       {isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : isError || !data ? (

@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Resdagens morgon',
+  tagline: 'Var du ska vara, med en blick',
+};
+
+Fredag 8:42. Ahmed står på Strömkajen med en kaffe och sin väska. Han öppnar appen, och den öppnar på det som händer just nu: _Samling vid Strömkajen_, vid den blå biljettkiosken, leta efter seglarflaggan.
+
+<Screen
+  id="journey-morning"
+  alt="Min resa på fredagsmorgonen: samlingen vid Strömkajen är i fokus med Nu, båten till Sandhamn kl. 9:00 väntar ovanför, ett vädermärke visar 17 grader, och flikarna Dag 1 och Dag 2."
+>
+  <Spot at="badge">Vädret där steget är, vid dess tid</Spot>
+  <Spot at="tabs">En sida per dag: svep till nästa</Spot>
+</Screen>
+
+Dagen är en stig. Det som kommer härnäst ligger ovanför, det som är klart nedanför, och steget i fokus visar _hans_ del: hans val, platsen, tiden. Ett svep åt vänster visar lördagen.
+
+<Clip
+  id="swipe-days"
+  alt="Ett finger sveper Min resa från fredag till lördag, där frukosten kommer i fokus och dagflikarna följer med, och sedan tillbaka till fredag."
+  caption="Svep till nästa dag, och tillbaka."
+/>
+
+Han trycker på vädret. Dagens timmar öppnas, från soluppgången, med timmen för hans steg markerad.
+
+<Screen
+  id="weather-hours"
+  alt="Dagens väder vid Strömkajen, timme för timme, med soluppgången och timmen för samlingen markerade."
+/>
+
+<Ui k="tripNav.map" /> visar samma dag som stopp på en karta, förbundna så som gruppen faktiskt
+reser: gator, och farleden ut i skärgården.
+
+<Screen
+  id="map-morning"
+  alt="Kartan för dag 1: samlingen vid Strömkajen som en blank bubbla med rutten, ett kort med Vägbeskrivning, och runda knappar för att visa var jag är och be en guide om hjälp."
+>
+  <Spot at="directions">Vägbeskrivning i din egen kartapp</Spot>
+  <Spot at="locate">Visar var du är</Spot>
+  <Spot at="help">Be en guide om hjälp, om du behöver</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Öppna <Ui k="nav.myTrip" />: den börjar på det som händer nu.
+2. Skrolla upp för det som kommer härnäst; svep för nästa dag.
+3. Tryck på vädret för timmarna, eller öppna <Ui k="tripNav.map" /> för vägen dit.
+
+</YourTurn>
+
+<GoodToKnow>
+  Tappat bort dig på stigen? <Ui k="journey.jumpToNow" /> tar dig tillbaka till nuet.
+</GoodToKnow>

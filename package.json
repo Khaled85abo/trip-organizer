@@ -15,7 +15,7 @@
     "build": "npm run themes:build && npm run build -w @trip-organizer/server && npm run build -w @trip-organizer/web",
     "themes:build": "npm run themes:build -w @trip-organizer/shared",
     "keycloak:theme": "npm run keycloak-theme:build -w @trip-organizer/web",
-    "lint": "eslint . && node tools/eslint/check-logical-css.mjs && npm run i18n:check",
+    "lint": "eslint . && node tools/eslint/check-logical-css.mjs && npm run i18n:check && npm run guide:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
@@ -30,7 +30,10 @@
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "infra:reset": "docker compose -f infra/docker-compose.yml down -v && npm run infra:up",
     "seed": "tsx scripts/seed.ts",
-    "seed:scenes": "tsx scripts/seed-scenes.ts"
+    "seed:scenes": "tsx scripts/seed-scenes.ts",
+    "guide:seed": "tsx scripts/seed-guide.ts",
+    "guide:capture": "playwright test --config e2e/playwright.guide.config.ts",
+    "guide:check": "node scripts/check-guide.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

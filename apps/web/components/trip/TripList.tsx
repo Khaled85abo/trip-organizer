@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SectionHeading } from '@/components/ui/PageHero';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { isSessionExpired } from '@/lib/parse/client';
 import { useMyTrips, type TripSummary } from '@/lib/parse/trips';
 import { TripCard } from './TripCard';
@@ -86,6 +86,12 @@ export function TripListView({
           <>
             <p>{t('empty.body')}</p>
             <p className="mt-2 text-sm">{t('empty.organizerHint')}</p>
+            {/* New readers pick their own path in the guide (docs/plans/guide.md, 6). */}
+            <p className="mt-2 text-sm">
+              <Link href="/guide" className="font-bold text-primary underline">
+                {t('empty.guide')}
+              </Link>
+            </p>
           </>
         }
       />

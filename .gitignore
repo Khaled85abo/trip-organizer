@@ -19,3 +19,5 @@ apps/web/public/vendor/
 # Visual baselines are per platform. CI (Linux) baselines are committed; local ones are not.
 e2e/visual/__screenshots__/darwin/
 e2e/visual/__screenshots__/win32/
+# The guide seed's ids for the capture (scripts/seed-guide.ts).
+e2e/guide/.state.json

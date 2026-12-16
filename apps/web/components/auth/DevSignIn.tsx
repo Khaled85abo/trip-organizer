@@ -38,6 +38,8 @@ export function DevSignIn({
     <div
       role="group"
       aria-labelledby={titleId}
+      // The guide's screen captures hide development-only parts (e2e/guide).
+      data-dev-only=""
       className="flex flex-col gap-3 rounded-control border border-dashed border-border-strong/60 bg-surface-sunken/60 p-4 text-start"
     >
       <div className="flex flex-col gap-1">

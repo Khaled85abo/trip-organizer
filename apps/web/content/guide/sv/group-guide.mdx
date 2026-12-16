@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Jonas på bryggan',
+  tagline: 'För gruppledare',
+};
+
+Jonas hjälper Sara under resan. Hon bjöd in honom som gruppledare, så hans app är en deltagares app, med egna val och egen stig, plus en uppgift till: när någon behöver hjälp får han veta det.
+
+En deltagare som gått vilse eller kört fast ber en guide om hjälp från sin karta. Jonas ser vem det är, vad de behöver, deras meddelande och var de är om de delar det. Han kan visa dem på kartan, få vägbeskrivning till dem eller ringa.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas karta: 1 person behöver hjälp. Ahmed har gått vilse, sågs för 5 sekunder sedan, I skogen, nära en röd stuga, med Visa på kartan, Vägbeskrivning och Löst."
+>
+  <Spot at="show">Deltagarens position på kartan</Spot>
+  <Spot at="sorted">När alla är samlade igen</Spot>
+</Screen>
+
+Så här ser det ut för deltagaren som ber om hjälp: tre slags hjälp, att dela sin plats en bestämd tid, och ett meddelande.
+
+<Screen
+  id="help-sheet"
+  alt="Be en guide om hjälp: går till Sara och Jonas. Jag har gått vilse, Hjälp med en biljett eller Något annat; Dela var jag är i 15, 30, 60 eller 120 minuter; och ett meddelande."
+/>
+
+<YourTurn>
+
+1. Gå med i resan från din inbjudan, som alla deltagare.
+2. Under resan, ha <Ui k="tripNav.map" /> öppen: förfrågningar syns där och bland dina aviseringar.
+3. Tryck <Ui k="help.sorted" /> när det är löst.
+
+</YourTurn>
+
+<GoodToKnow>
+  Än så länge ser en gruppledare alla hjälpförfrågningar på resan, inte bara en grupps. Deltagare
+  som delar sin plats med guiderna syns på kartan medan de delar.
+</GoodToKnow>

@@ -1,0 +1,241 @@
+/*
+ * The guide (docs/plans/guide.md): captured screens in drawn frames with
+ * numbered parts, the chapters' text, "Your turn" and "Good to know".
+ * Logical properties only, so it mirrors in RTL.
+ */
+
+/* The capture for the reader's colour mode (the light one unless the app is dark). */
+.guide-shot-dark {
+  display: none;
+}
+[data-mode='dark'] .guide-shot-dark {
+  display: block;
+}
+[data-mode='dark'] .guide-shot-light {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  [data-mode='auto'] .guide-shot-dark {
+    display: block;
+  }
+  [data-mode='auto'] .guide-shot-light {
+    display: none;
+  }
+}
+
+/* Frames: a generic phone and a generic browser window, never a brand's hardware. */
+.guide-frame {
+  position: relative;
+  background: color-mix(in srgb, var(--color-surface-raised) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  box-shadow:
+    0 1px 0 #ffffff80 inset,
+    0 24px 48px -28px color-mix(in srgb, var(--color-text) 45%, transparent),
+    0 8px 18px -12px color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+.guide-frame-phone {
+  padding: 0.5rem;
+  border-radius: 2.4rem;
+}
+.guide-frame-phone .guide-frame-screen {
+  border-radius: 1.95rem;
+  overflow: hidden;
+}
+.guide-frame-browser {
+  padding: 0 0.4rem 0.4rem;
+  border-radius: 1.1rem;
+}
+.guide-frame-browser .guide-frame-screen {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.guide-browser-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.7rem 0.6rem;
+}
+.guide-browser-bar span {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 18%, transparent);
+}
+
+/* Numbered parts on a screen: a soft outline with its number at the start corner. */
+.guide-spot {
+  position: absolute;
+  border-radius: 0.7rem;
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 3px;
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  transition:
+    outline-color var(--motion-fast, 150ms) ease,
+    background-color var(--motion-fast, 150ms) ease,
+    opacity var(--motion-fast, 150ms) ease;
+}
+.guide-spot[data-active] {
+  outline-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+.guide-spot[data-dim] {
+  opacity: 0.35;
+}
+.guide-spot-dot {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-on-primary);
+  background: radial-gradient(circle at 35% 30%, #ffffff66, transparent 55%), var(--color-primary);
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised),
+    0 4px 10px -4px color-mix(in srgb, var(--color-primary) 80%, transparent);
+}
+.guide-spot > .guide-spot-dot {
+  position: absolute;
+  inset-inline-start: -0.95rem;
+  inset-block-start: -0.95rem;
+}
+.guide-spot-dot-static {
+  flex-shrink: 0;
+}
+.guide-spot-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 1rem;
+  color: var(--color-text);
+  transition: background-color var(--motion-fast, 150ms) ease;
+}
+.guide-spot-line[data-active] {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface-raised));
+}
+
+/* A chapter's words. */
+.guide-prose {
+  color: var(--color-text);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.guide-prose > p {
+  margin-block: 0.9rem;
+}
+.guide-prose > h2 {
+  margin-block: 2.2rem 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.guide-prose > h3 {
+  margin-block: 1.6rem 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.guide-prose a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Only the text's own lists: a screen's numbered parts and "Your turn" have their own. */
+.guide-prose > ul,
+.guide-prose > ol {
+  margin-block: 0.75rem;
+  padding-inline-start: 1.4rem;
+}
+.guide-prose > ul {
+  list-style: disc;
+}
+.guide-prose > ol {
+  list-style: decimal;
+}
+.guide-prose > ul > li,
+.guide-prose > ol > li {
+  margin-block: 0.3rem;
+}
+.guide-figure figcaption {
+  font-size: 0.975rem;
+  line-height: 1.5;
+}
+.guide-ui {
+  font-weight: 800;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.guide-your-turn {
+  border-radius: var(--radius-card);
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface-raised));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+.guide-your-turn-body ol {
+  counter-reset: guide-step;
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+.guide-your-turn-body li {
+  counter-increment: guide-step;
+  position: relative;
+  margin-block: 0.55rem;
+  padding-inline-start: 2.25rem;
+}
+.guide-your-turn-body li::before {
+  content: counter(guide-step);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.1rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.guide-good-to-know {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  border-radius: var(--radius-card);
+  padding: 1rem 1.15rem;
+  background: color-mix(in srgb, var(--color-success) 11%, var(--color-surface-raised));
+}
+.guide-good-to-know-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  color: var(--color-on-success);
+  background: var(--color-success);
+}
+
+/* The painted band above a chapter's title. */
+.guide-scene {
+  border-radius: var(--radius-card);
+}
+.guide-scene .weather-scene {
+  border-radius: inherit;
+}
+
+@media print {
+  .guide-scene,
+  .guide-no-print {
+    display: none !important;
+  }
+}
+
+/* A short band keeps the plate's skyline (about a fifth down the painting) in view. */
+.guide-scene .weather-plate {
+  object-position: 50% 12%;
+}

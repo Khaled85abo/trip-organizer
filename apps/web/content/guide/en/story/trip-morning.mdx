@@ -1,0 +1,52 @@
+export const meta = {
+  title: 'The morning of the trip',
+  tagline: 'Where to be, at a glance',
+};
+
+Friday, 8:42. Ahmed stands on Strömkajen with a coffee and his bag. He opens the app, and it opens on what is happening right now: _We meet at Strömkajen_, by the blue ticket booth, look for the sailboat flag.
+
+<Screen
+  id="journey-morning"
+  alt="My trip on Friday morning: the meeting point at Strömkajen is in focus with Now, the boat to Sandhamn at 9:00 waits above it, a weather badge shows 17 degrees, and the Day 1 and Day 2 tabs."
+>
+  <Spot at="badge">The weather where the step is, at its time</Spot>
+  <Spot at="tabs">One page per day: swipe to the next</Spot>
+</Screen>
+
+The day is a path. What comes next is above, what is done is below, and the step in focus shows _his_ part: his choices, the place, the time. Swiping left shows Saturday.
+
+<Clip
+  id="swipe-days"
+  alt="A finger swipes My trip from Friday to Saturday, where breakfast comes into focus and the day tabs move along, then back to Friday."
+  caption="Swipe for the next day, and back."
+/>
+
+He taps the weather. The day's hours open, from sunrise on, with his step's hour marked.
+
+<Screen
+  id="weather-hours"
+  alt="The day's weather at Strömkajen, hour by hour, with sunrise and the hour of the meeting point marked."
+/>
+
+The <Ui k="tripNav.map" /> shows the same day as stops on a map, joined by the way the group really travels: streets, and the waterway out to the archipelago.
+
+<Screen
+  id="map-morning"
+  alt="The map of day 1: the meeting point at Strömkajen as a glossy bubble with the route, a card with Get directions, and round buttons to show where I am and to ask a guide."
+>
+  <Spot at="directions">Directions in your own maps app</Spot>
+  <Spot at="locate">Shows where you are</Spot>
+  <Spot at="help">Ask a guide, if you need one</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Open <Ui k="nav.myTrip" />: it starts on what is happening now.
+2. Scroll up for what comes next; swipe for the next day.
+3. Tap the weather for the hours, or open the <Ui k="tripNav.map" /> for the way there.
+
+</YourTurn>
+
+<GoodToKnow>
+  Lost your place on the path? <Ui k="journey.jumpToNow" /> brings you back to the present.
+</GoodToKnow>

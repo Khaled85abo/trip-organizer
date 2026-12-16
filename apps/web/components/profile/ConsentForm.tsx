@@ -142,6 +142,18 @@ function ConsentEditor({
         {busy ? tr('common.saving') : t('continue')}
         <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
       </Button>
+      {firstTime ? (
+        // What comes after joining, told as a story (docs/plans/guide.md, 6).
+        <p className="text-sm text-text-muted">
+          {t('guideIntro')}{' '}
+          <Link
+            href="/guide/story/things-that-need-you"
+            className="font-bold text-primary underline"
+          >
+            {t('guideLink')}
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

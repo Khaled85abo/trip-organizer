@@ -1,6 +1,6 @@
 # Plan · The guide: a story for members, a handbook for organizers
 
-Status: **draft** (2026-12-15). The decisions in 1.2 need confirming before building starts.
+Status: **built** (2026-12-16), except the printables, the "Try it" panels, the reference cards, D6 and links in the emails: see PROGRESS.md, "The guide". Decisions in 1.2 confirmed 2026-12-15 (all as recommended). Changes on the way: desktop captures are 1024 × 768 (the app's column left 1280 mostly empty); clips are recorded in light mode only; until "Try it" exists, clips show those moments.
 
 ## 1. Goal and scope
 
@@ -28,7 +28,7 @@ What makes it state of the art:
 
 **Not in the guide:** platform operators (covered by [deployment.md](../deployment.md) and the [Parse Dashboard handbook](../tools/parse-dashboard-handbook.md)), and anything **not built yet**: chat, polls, feedback, push notifications, offline trip data, the calendar feed, the launch themes (3.3), school trips with guardians and permission slips, groups for guides, followers. The guide never says "coming soon". A chapter is added when its feature ships.
 
-### 1.2 Decisions to confirm
+### 1.2 Decisions (confirmed 2026-12-15, all as recommended)
 
 | # | Question | Recommendation | Alternatives |
 |---|---|---|---|

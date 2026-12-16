@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { loadPartnerView, markSeen, postStatus, publishMenu } from '@/lib/partner/actions';
 import type { ChangeItem, PartnerActivity, PartnerView } from '@/lib/partner/types';
@@ -75,6 +76,15 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
             {view.trip.emoji ? <span aria-hidden>{view.trip.emoji} </span> : null}
             {pickText(view.trip.title, locale)}
           </h1>
+          {/* The guide's partner chapter, in a new tab so this page stays open (docs/plans/guide.md, 6). */}
+          <Link
+            href="/guide/partner"
+            target="_blank"
+            rel="noopener"
+            className="text-sm font-bold text-primary underline"
+          >
+            {t('howItWorks')}
+          </Link>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={refresh} disabled={pending}>

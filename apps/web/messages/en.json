@@ -72,6 +72,8 @@
     "emailNotificationsHint": "Reminders and changes, by email too",
     "travelSupport": "Travel support",
     "travelSupportHint": "Ask a guide for help, share where you are",
+    "guide": "The guide",
+    "guideHint": "How everything works, as a short story",
     "shareLocation": "Share my location",
     "shareLocationHint": "With your guides or other members"
   },
@@ -86,7 +88,8 @@
     "empty": {
       "title": "No trips yet",
       "body": "When someone invites you to a trip, it appears here.",
-      "organizerHint": "Planning a trip yourself? Choose “Plan a trip”."
+      "organizerHint": "Planning a trip yourself? Choose “Plan a trip”.",
+      "guide": "New here? See how it works in the guide"
     },
     "role": {
       "owner": "Organizer",
@@ -747,7 +750,9 @@
     "invalid": "The link is not valid. Ask the organizer to send the invitation again.",
     "expired": "This invitation has expired. Ask the organizer to send it again.",
     "revoked": "This invitation was withdrawn by the organizer.",
-    "used": "This invitation has already been used. If it was you, find the trip under Your trips."
+    "used": "This invitation has already been used. If it was you, find the trip under Your trips.",
+    "newHere": "New here?",
+    "seeHow": "See how it works, in a short story"
   },
   "consent": {
     "welcomeTitle": "Welcome aboard{name, select, other {, {name}}}!",
@@ -769,6 +774,8 @@
     "emergencyHint": "Only used if something happens during the trip.",
     "declineNote": "Without sharing, the organizers do not see your needs. Talk to them directly about meals and anything else you need.",
     "withdrawNote": "You can change this at any time under To-dos on this trip.",
+    "guideIntro": "Curious what comes next?",
+    "guideLink": "The guide tells it as a short story",
     "safety": "The app helps you communicate your needs. For severe allergies, always confirm with the staff on site as well.",
     "continue": "Continue to the trip"
   },
@@ -1233,6 +1240,7 @@
     "language": "Language",
     "updated": "Updated {when}",
     "print": "Print kitchen sheet",
+    "howItWorks": "How this page works",
     "contact": "Organizer",
     "expires": "Link works until {date}",
     "guests": "guests",
@@ -2026,5 +2034,127 @@
     "settingsLater": "It will be archived {days} days after its last day.",
     "archiveNow": "Archive now",
     "reopen": "Reopen the trip"
+  },
+  "guide": {
+    "title": "The guide",
+    "tagline": "How your trip works, shown on the real screens.",
+    "metaDescription": "A story for members, a handbook for organizers, and short guides for group guides and partners.",
+    "who": "Who are you on this trip?",
+    "language": "Language",
+    "toApp": "Open the app",
+    "howThisWorks": "How this works (opens the guide)",
+    "play": "Play the clip",
+    "pause": "Pause the clip",
+    "onThisScreen": "On this screen",
+    "yourTurn": "Your turn",
+    "goodToKnow": "Good to know",
+    "chapterOf": "Chapter {n} of {total}",
+    "stepOf": "Step {n} of {total}",
+    "minutes": "{n} min",
+    "next": "Next",
+    "previous": "Previous",
+    "more": "More of the guide",
+    "start": "Start reading",
+    "search": "Search the guide",
+    "searchEmpty": "Nothing found. Try another word.",
+    "books": {
+      "story": {
+        "title": "I'm going on a trip",
+        "subtitle": "Ahmed's weekend on Sandhamn",
+        "short": "The story",
+        "body": "Follow Ahmed from the invitation to the memories: eleven short chapters on the real screens.",
+        "meta": "{count} chapters · {minutes} min",
+        "end": "Back to the story"
+      },
+      "organizer": {
+        "title": "I'm organizing",
+        "subtitle": "Sara's first trip",
+        "short": "The handbook",
+        "body": "Plan a trip in nine steps, from the first idea to the memories, as Sara does.",
+        "meta": "{count} steps · {minutes} min",
+        "end": "Back to the handbook"
+      },
+      "group-guide": {
+        "title": "I'm a group guide",
+        "subtitle": "Jonas on the pier",
+        "short": "For group guides",
+        "body": "What a group guide sees beyond a member, and how to help someone who is lost.",
+        "meta": "{minutes} min",
+        "end": "Back to the guide"
+      },
+      "partner": {
+        "title": "I'm a partner",
+        "subtitle": "Lena's kitchen",
+        "short": "For partners",
+        "body": "For restaurants and others: what your link shows, and what you can do with it.",
+        "meta": "{minutes} min",
+        "end": "Back to the guide"
+      }
+    },
+    "quick": {
+      "title": "In a hurry?",
+      "body": "The whole story in three steps.",
+      "join": "Join with the code from your email",
+      "joinBody": "Open the invitation, tap Join the trip, type the six digits.",
+      "needs": "Tell us your needs once",
+      "needsBody": "Your allergies and diet, shared the way you choose.",
+      "day": "On the day, open My trip",
+      "dayBody": "It opens on what is happening now, and what comes next.",
+      "read": "Read the chapter"
+    },
+    "diagrams": {
+      "allergy-flow": {
+        "title": "Where your allergy goes",
+        "profile": "Your travel profile",
+        "profileBody": "Gluten: severe allergy. Entered once, reused on every trip.",
+        "consent": "You choose, per trip",
+        "consentBody": "What you share on this trip, and with whom.",
+        "organizer": "The organizers",
+        "organizerBody": "See your name and your needs, to plan meals and transport.",
+        "kitchen": "The restaurant",
+        "kitchenBody": "Sees “Guest 2: Gluten, severe allergy”. No name.",
+        "members": "Other members",
+        "membersBody": "See nothing of your needs."
+      },
+      "choice-life": {
+        "title": "The life of a choice",
+        "open": "Choices open",
+        "openBody": "Choose and change your mind as often as you like.",
+        "reminder": "A reminder",
+        "reminderBody": "The day before it closes, if you have not chosen.",
+        "close": "Choices close",
+        "closeBody": "Your choice is locked, so the kitchen can plan.",
+        "default": "No answer?",
+        "defaultBody": "You get what the organizer chose for everyone who does not choose."
+      },
+      "roles": {
+        "title": "Who is who on a trip",
+        "organizer": "Organizers",
+        "organizerBody": "Plan the trip, invite people, bring in partners, and see the needs members share with them.",
+        "guide": "Group guides",
+        "guideBody": "Take part like members, and help anyone who asks for it on the day.",
+        "member": "Members",
+        "memberBody": "Follow the plan, make their choices, and decide what they share.",
+        "partner": "Partners",
+        "partnerBody": "A restaurant or a bus company: a link with only what they need, and no names."
+      },
+      "trip-life": {
+        "title": "The life of a trip",
+        "planning": "Planning",
+        "planningBody": "The plan grows, people join and choose.",
+        "live": "Live",
+        "liveBody": "The trip is happening: the app opens on now.",
+        "wrapped": "Just ended",
+        "wrappedBody": "Photos and videos keep coming in.",
+        "archived": "A keepsake",
+        "archivedBody": "Archived after two weeks, kept for everyone.",
+        "reopen": "An organizer can reopen an archived trip for another two weeks."
+      },
+      "partner-scopes": {
+        "title": "What a restaurant’s link can do",
+        "preset": "The restaurant preset, as Sara used it",
+        "namesOff": "Off: guests are numbers. On, it shows first names of guests who agreed, behind a PIN."
+      }
+    }
   }
 }

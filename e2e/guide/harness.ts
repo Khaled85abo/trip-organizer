@@ -1,0 +1,313 @@
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import type Sharp from 'sharp';
+import { IntlMessageFormat } from 'intl-messageformat';
+
+/**
+ * The guide's capture (docs/plans/guide.md, 5.1): each shot in each language
+ * and colour mode, in a fresh browser context with the clock set to the
+ * story's moment, saved as WebP for `<Screen>` with the boxes of its anchors
+ * for the hotspots. Clips are recorded from the same contexts (clips.ts).
+ */
+const require = createRequire(import.meta.url);
+const sharp = require('sharp') as typeof Sharp;
+
+export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+export const WEB = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
+const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
+const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
+const SHOTS_DIR = join(ROOT, 'apps/web/public/guide/shots');
+export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
+const AUTH_DIR = join(ROOT, 'e2e/.auth');
+const STATE = join(ROOT, 'e2e/guide/.state.json');
+
+export const locales = ['en', 'sv'] as const;
+export type Locale = (typeof locales)[number];
+export const modes = ['light', 'dark'] as const;
+export type Mode = (typeof modes)[number];
+
+export interface GuideState {
+  createdAt: string;
+  tripId: string;
+  ids: Record<string, string>;
+  partnerUrl: string;
+  pendingInvitations: Record<Locale, { token: string; messageId: string; email: string }>;
+  cast: Record<string, { email: string; name: string }>;
+}
+export type CastKey =
+  'sara' | 'ahmed' | 'jonas' | 'maja' | 'erik' | 'lina' | 'omar' | 'elin' | 'johan';
+
+export function readState(): GuideState {
+  if (!existsSync(STATE)) throw new Error('No guide trip: run npm run guide:seed first.');
+  return JSON.parse(readFileSync(STATE, 'utf8')) as GuideState;
+}
+
+/** The app's own wording for a message key, as `<Ui k>` shows it in the guide. */
+const messageFiles = new Map<Locale, Record<string, unknown>>();
+export function message(locale: Locale, key: string, params: Record<string, string | number> = {}) {
+  if (!messageFiles.has(locale))
+    messageFiles.set(
+      locale,
+      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${locale}.json`), 'utf8')) as Record<
+        string,
+        unknown
+      >,
+    );
+  let value: unknown = messageFiles.get(locale);
+  for (const part of key.split('.')) value = (value as Record<string, unknown> | undefined)?.[part];
+  if (typeof value !== 'string') throw new Error(`No message ${key} in ${locale}`);
+  return String(new IntlMessageFormat(value, locale).format(params));
+}
+
+/** A persona's Parse session, for calls the story needs between shots. */
+const sessions = new Map<string, string>();
+export async function api<T = unknown>(email: string, fn: string, params: unknown): Promise<T> {
+  if (!sessions.has(email)) {
+    const res = await fetch(`${PARSE}/functions/devSignIn`, {
+      method: 'POST',
+      headers: { 'X-Parse-Application-Id': APP_ID, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const json = (await res.json()) as { result?: { sessionToken: string }; error?: string };
+    if (!json.result) throw new Error(`devSignIn ${email}: ${json.error}`);
+    sessions.set(email, json.result.sessionToken);
+  }
+  const res = await fetch(`${PARSE}/functions/${fn}`, {
+    method: 'POST',
+    headers: {
+      'X-Parse-Application-Id': APP_ID,
+      'X-Parse-Session-Token': sessions.get(email)!,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  });
+  const json = (await res.json()) as { result?: T; error?: string };
+  if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
+  return json.result as T;
+}
+
+/** The persona's browser session, made once per seed through the development sign-in. */
+async function storageFor(browser: Browser, email: string, seededAt: string): Promise<string> {
+  const file = join(AUTH_DIR, `guide-${email.split('@')[0]}.json`);
+  if (existsSync(file) && statSync(file).mtime > new Date(seededAt)) return file;
+  mkdirSync(AUTH_DIR, { recursive: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(`${WEB}/en/sign-in`);
+  await page.getByLabel(message('en', 'signIn.email')).fill(email);
+  await page
+    .getByRole('button', { name: message('en', 'signIn.dev.asAddress', { email }) })
+    .click();
+  await page.waitForURL('**/en/trips**', { timeout: 30_000 });
+  await context.storageState({ path: file });
+  await context.close();
+  return file;
+}
+
+export type Device = 'phone' | 'desktop';
+const viewports: Record<Device, { width: number; height: number }> = {
+  phone: { width: 390, height: 844 },
+  desktop: { width: 1024, height: 768 },
+};
+/** Saved widths: phones at 2×, desktops a little under. */
+const savedWidth: Record<Device, number> = { phone: 780, desktop: 1440 };
+
+/** Hidden in every capture: Next.js's development badge and development-only panels. */
+const HIDE = `nextjs-portal, [data-dev-only] { display: none !important; }
+* { caret-color: transparent !important; }`;
+
+export interface Variant {
+  locale: Locale;
+  mode: Mode;
+}
+
+export interface ShotContext extends Variant {
+  state: GuideState;
+  /** A path in the app for this variant's language. */
+  url: (path: string) => string;
+  m: (key: string, params?: Record<string, string | number>) => string;
+  api: <T = unknown>(who: CastKey, fn: string, params: unknown) => Promise<T>;
+}
+
+export interface Shot {
+  id: string;
+  /** Where the guide shows it, for people reading the list. */
+  for: string;
+  /** Signed out when omitted. */
+  as?: CastKey;
+  device?: Device;
+  /**
+   * The browser's clock: the story's moment. `null` keeps the real clock, for
+   * screens the server times (a help request's "sharing until").
+   */
+  at: string | null;
+  /** Where the phone is, for the map and sharing a location. */
+  geo?: { latitude: number; longitude: number };
+  /** Once, before the variants. */
+  once?: (c: ShotContext) => Promise<void>;
+  /** Before each variant, through the API (resets what the steps change). */
+  prepare?: (c: ShotContext) => Promise<void>;
+  /** Navigate and get the screen to the state to show. */
+  open: (page: Page, c: ShotContext) => Promise<void>;
+  /** Named boxes for the guide's hotspots. */
+  anchors?: Record<string, (page: Page, c: ShotContext) => Locator>;
+  /** Once, after the variants. */
+  after?: (c: ShotContext) => Promise<void>;
+}
+
+export function shotContext(state: GuideState, variant: Variant): ShotContext {
+  return {
+    ...variant,
+    state,
+    url: (path) => `${WEB}/${variant.locale}${path}`,
+    m: (key, params) => message(variant.locale, key, params),
+    api: (who, fn, params) => api(state.cast[who]!.email, fn, params),
+  };
+}
+
+export async function newVariantContext(
+  browser: Browser,
+  shot: Shot,
+  variant: Variant,
+  state: GuideState,
+  { motion = false }: { motion?: boolean } = {},
+): Promise<BrowserContext> {
+  const device = shot.device ?? 'phone';
+  const context = await browser.newContext({
+    viewport: viewports[device],
+    deviceScaleFactor: 2,
+    isMobile: device === 'phone',
+    hasTouch: device === 'phone',
+    locale: variant.locale === 'sv' ? 'sv-SE' : 'en-GB',
+    timezoneId: 'Europe/Stockholm',
+    colorScheme: variant.mode,
+    reducedMotion: motion ? 'no-preference' : 'reduce',
+    ...(shot.as
+      ? { storageState: await storageFor(browser, state.cast[shot.as]!.email, state.createdAt) }
+      : {}),
+    ...(shot.geo ? { geolocation: shot.geo, permissions: ['geolocation'] } : {}),
+  });
+  await context.addCookies([
+    { name: 'to_mode', value: variant.mode, url: WEB },
+    ...(motion ? [] : [{ name: 'to_motion', value: 'reduce', url: WEB }]),
+  ]);
+  await context.addInitScript((css) => {
+    const add = () => {
+      const style = document.createElement('style');
+      style.dataset.guideCapture = '';
+      style.textContent = css;
+      document.head.append(style);
+    };
+    if (document.head) add();
+    else document.addEventListener('DOMContentLoaded', add);
+  }, HIDE);
+  return context;
+}
+
+/** Waits until the page has settled: network, fonts, images and a short pause for springs. */
+export async function settle(page: Page, ms = 700) {
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images]
+        .filter((img) => {
+          if (img.complete) return false;
+          // Lazy pictures count once they are on screen (they load then).
+          const box = img.getBoundingClientRect();
+          return img.loading !== 'lazy' || (box.bottom > 0 && box.top < window.innerHeight);
+        })
+        .map(
+          (img) =>
+            new Promise((r) => {
+              img.addEventListener('load', r, { once: true });
+              img.addEventListener('error', r, { once: true });
+              setTimeout(r, 8000);
+            }),
+        ),
+    );
+  });
+  await page.waitForTimeout(ms);
+}
+
+/** Scrolls the page so an element's top sits `top` pixels from the top of the view. */
+export async function reveal(locator: Locator, top = 120) {
+  await locator.first().evaluate((el, offset) => {
+    const box = el.getBoundingClientRect();
+    window.scrollBy({ top: box.top - offset, behavior: 'instant' });
+  }, top);
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface ManifestEntry {
+  device: Device;
+  width: number;
+  height: number;
+  for: string;
+  anchors: Partial<Record<Locale, Record<string, Box>>>;
+}
+type Manifest = Record<string, ManifestEntry>;
+
+function readManifest(): Manifest {
+  return existsSync(MANIFEST) ? (JSON.parse(readFileSync(MANIFEST, 'utf8')) as Manifest) : {};
+}
+
+/** Takes the shot for one variant and records it with its anchors. */
+export async function captureShot(page: Page, shot: Shot, c: ShotContext) {
+  const device = shot.device ?? 'phone';
+  const view = viewports[device];
+  const anchors: Record<string, Box> = {};
+  for (const [name, find] of Object.entries(shot.anchors ?? {})) {
+    const box = await find(page, c)
+      .first()
+      .boundingBox({ timeout: 3000 })
+      .catch(() => null);
+    if (!box || box.y + box.height < 0 || box.y > view.height || box.width === 0) {
+      console.warn(`  ${shot.id} (${c.locale}): anchor "${name}" is not on screen`);
+      continue;
+    }
+    const round = (n: number) => Math.round(n * 10) / 10;
+    anchors[name] = {
+      x: round((box.x / view.width) * 100),
+      y: round((box.y / view.height) * 100),
+      w: round((box.width / view.width) * 100),
+      h: round((box.height / view.height) * 100),
+    };
+  }
+  const png = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+  const dir = join(SHOTS_DIR, c.locale, c.mode);
+  mkdirSync(dir, { recursive: true });
+  const width = savedWidth[device];
+  const info = await sharp(png)
+    .resize({ width })
+    .webp({ quality: 80, effort: 5 })
+    .toFile(join(dir, `${shot.id}.webp`));
+
+  const manifest = readManifest();
+  const entry: ManifestEntry = manifest[shot.id] ?? {
+    device,
+    width,
+    height: info.height,
+    for: shot.for,
+    anchors: {},
+  };
+  entry.device = device;
+  entry.width = width;
+  entry.height = info.height;
+  entry.for = shot.for;
+  if (c.mode === 'light' || !entry.anchors[c.locale]) entry.anchors[c.locale] = anchors;
+  manifest[shot.id] = entry;
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  mkdirSync(dirname(MANIFEST), { recursive: true });
+  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
+}

@@ -26,6 +26,7 @@ import {
   type PartnerType,
 } from '@trip-organizer/shared';
 import { FactDot } from '@/components/activity/ActivityFacts';
+import { GuideLink } from '@/components/guide/GuideLink';
 import { ModuleArt, type ArtKind } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -155,7 +156,7 @@ export function PartnersManager({ tripId }: { tripId: string }) {
           </Button>
         }
       />
-      <Notice>{t('intro')}</Notice>
+      <Notice action={<GuideLink href="/guide/organizer/partners" />}>{t('intro')}</Notice>
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {isPending ? <Skeleton className="h-40 rounded-card" /> : null}
       {partners && partners.length === 0 ? (

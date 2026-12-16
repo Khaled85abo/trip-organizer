@@ -4,6 +4,7 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { isThemeId, pickText, type ThemeId, type TranslatableText } from '@trip-organizer/shared';
 import { auth } from '@/auth';
 import { JoinButton } from '@/components/invite/JoinButton';
+import { Link } from '@/i18n/navigation';
 import { readAppearance } from '@/lib/appearance/server';
 import { parseFunction } from '@/lib/parse/server';
 import { ThemeScope } from '@/lib/theme/ThemeScope';
@@ -122,6 +123,15 @@ export default async function InvitePage({
             )}
           </div>
         </article>
+        {usable ? (
+          // The guide's story, for people who have never used the app (docs/plans/guide.md, 6).
+          <p className="mt-4 text-center text-sm text-text-muted">
+            {t('newHere')}{' '}
+            <Link href="/guide/story" className="font-bold text-primary underline">
+              {t('seeHow')}
+            </Link>
+          </p>
+        ) : null}
       </main>
     </ThemeScope>
   );

@@ -1,0 +1,802 @@
+{
+  "consent": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/tell-them-once",
+    "anchors": {
+      "en": {
+        "organizers": {
+          "x": 9.5,
+          "y": 15.9,
+          "w": 64.6,
+          "h": 2.4
+        },
+        "partners": {
+          "x": 9.5,
+          "y": 30.3,
+          "w": 64.6,
+          "h": 4.7
+        }
+      },
+      "sv": {
+        "organizers": {
+          "x": 9.5,
+          "y": 15.9,
+          "w": 64.6,
+          "h": 2.4
+        },
+        "partners": {
+          "x": 9.5,
+          "y": 30.3,
+          "w": 64.6,
+          "h": 4.7
+        }
+      }
+    }
+  },
+  "dashboard": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/progress",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "dish-conflict": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/choosing-lunch",
+    "anchors": {
+      "en": {
+        "conflict": {
+          "x": 11,
+          "y": 45.1,
+          "w": 77.4,
+          "h": 5.7
+        }
+      },
+      "sv": {
+        "conflict": {
+          "x": 11,
+          "y": 45.7,
+          "w": 77.4,
+          "h": 5.7
+        }
+      }
+    }
+  },
+  "dish-picker": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/choosing-lunch",
+    "anchors": {
+      "en": {
+        "suits": {
+          "x": 29.8,
+          "y": 17.8,
+          "w": 29.2,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "suits": {
+          "x": 31.8,
+          "y": 17.8,
+          "w": 33,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "dish-saved": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/choosing-lunch",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "editor-meal": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/choices",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "editor-transport": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/plan",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "emergency": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/lost",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "facilities": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/progress",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "guide-map-help": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "group-guide",
+    "anchors": {
+      "en": {
+        "show": {
+          "x": 8.5,
+          "y": 85.2,
+          "w": 39.7,
+          "h": 5.2
+        },
+        "sorted": {
+          "x": 8.5,
+          "y": 91.4,
+          "w": 28.3,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "show": {
+          "x": 8.5,
+          "y": 85.2,
+          "w": 40.4,
+          "h": 5.2
+        },
+        "sorted": {
+          "x": 53.4,
+          "y": 91.4,
+          "w": 23.9,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "help-sharing": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/lost",
+    "anchors": {
+      "en": {
+        "bar": {
+          "x": 64.7,
+          "y": 17.3,
+          "w": 17.1,
+          "h": 2.8
+        }
+      },
+      "sv": {
+        "bar": {
+          "x": 64.4,
+          "y": 17.3,
+          "w": 17.4,
+          "h": 2.8
+        }
+      }
+    }
+  },
+  "help-sheet": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/lost",
+    "anchors": {
+      "en": {
+        "lost": {
+          "x": 25.6,
+          "y": 26.1,
+          "w": 14.5,
+          "h": 2.8
+        },
+        "share": {
+          "x": 5.1,
+          "y": 55,
+          "w": 73.3,
+          "h": 2.4
+        }
+      },
+      "sv": {
+        "lost": {
+          "x": 25.6,
+          "y": 26.1,
+          "w": 32.6,
+          "h": 2.8
+        },
+        "share": {
+          "x": 5.1,
+          "y": 55,
+          "w": 73.3,
+          "h": 2.4
+        }
+      }
+    }
+  },
+  "invite-email": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/invitation",
+    "anchors": {
+      "en": {
+        "join": {
+          "x": 10.5,
+          "y": 26.8,
+          "w": 52.4,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "join": {
+          "x": 10.5,
+          "y": 26.8,
+          "w": 43.6,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "invite-page": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/invitation",
+    "anchors": {
+      "en": {
+        "join": {
+          "x": 10.5,
+          "y": 63.2,
+          "w": 79,
+          "h": 6.6
+        },
+        "privacy": {
+          "x": 10.5,
+          "y": 72.2,
+          "w": 79,
+          "h": 4.7
+        }
+      },
+      "sv": {
+        "join": {
+          "x": 10.5,
+          "y": 62,
+          "w": 79,
+          "h": 6.6
+        },
+        "privacy": {
+          "x": 10.5,
+          "y": 71,
+          "w": 79,
+          "h": 7.1
+        }
+      }
+    }
+  },
+  "journey-day-two": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/plan-changes",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "journey-morning": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/trip-morning",
+    "anchors": {
+      "en": {
+        "badge": {
+          "x": 76.4,
+          "y": 1.9,
+          "w": 19.5,
+          "h": 9
+        },
+        "tabs": {
+          "x": 56.4,
+          "y": 23.8,
+          "w": 8.3,
+          "h": 1.8
+        }
+      },
+      "sv": {
+        "badge": {
+          "x": 76.4,
+          "y": 1.9,
+          "w": 19.5,
+          "h": 9
+        },
+        "tabs": {
+          "x": 56.3,
+          "y": 23.8,
+          "w": 8.5,
+          "h": 1.8
+        }
+      }
+    }
+  },
+  "journey-week-before": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/things-that-need-you",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "kitchen": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "partner",
+    "anchors": {
+      "en": {
+        "guests": {
+          "x": 14.6,
+          "y": 60.1,
+          "w": 12.6,
+          "h": 1.9
+        },
+        "dishes": {
+          "x": 9.5,
+          "y": 65.3,
+          "w": 81,
+          "h": 2.8
+        },
+        "print": {
+          "x": 45.9,
+          "y": 20.9,
+          "w": 48.4,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "guests": {
+          "x": 14.6,
+          "y": 57.2,
+          "w": 12.4,
+          "h": 1.9
+        },
+        "dishes": {
+          "x": 9.5,
+          "y": 62.4,
+          "w": 81,
+          "h": 2.8
+        },
+        "print": {
+          "x": 48.4,
+          "y": 20.9,
+          "w": 45.7,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "kitchen-guests": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "partner",
+    "anchors": {
+      "en": {
+        "severe": {
+          "x": 21.8,
+          "y": 23.5,
+          "w": 38.4,
+          "h": 2.4
+        },
+        "pen": {
+          "x": 13.1,
+          "y": 59.2,
+          "w": 73.8,
+          "h": 2.8
+        }
+      },
+      "sv": {
+        "severe": {
+          "x": 21.8,
+          "y": 23.5,
+          "w": 32.7,
+          "h": 2.4
+        },
+        "pen": {
+          "x": 13.1,
+          "y": 59.2,
+          "w": 73.8,
+          "h": 2.8
+        }
+      }
+    }
+  },
+  "map-morning": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/trip-morning",
+    "anchors": {
+      "en": {
+        "directions": {
+          "x": 9.3,
+          "y": 80.5,
+          "w": 70.8,
+          "h": 5.2
+        },
+        "locate": {
+          "x": 85.6,
+          "y": 10.5,
+          "w": 11.3,
+          "h": 5.2
+        },
+        "help": {
+          "x": 85.6,
+          "y": 22.9,
+          "w": 11.3,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "directions": {
+          "x": 9.3,
+          "y": 77.8,
+          "w": 70.8,
+          "h": 5.2
+        },
+        "locate": {
+          "x": 85.6,
+          "y": 10.5,
+          "w": 11.3,
+          "h": 5.2
+        },
+        "help": {
+          "x": 85.6,
+          "y": 22.9,
+          "w": 11.3,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "memories-trip": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/memories",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "notifications": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/plan-changes",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "partners": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/partners",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "people": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/invite",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "photos": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/memories",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "plan": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/plan",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "pods": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/free-afternoon",
+    "anchors": {
+      "en": {
+        "join": {
+          "x": 12.8,
+          "y": 50.7,
+          "w": 23.2,
+          "h": 5.2
+        }
+      },
+      "sv": {
+        "join": {
+          "x": 12.8,
+          "y": 50.7,
+          "w": 30,
+          "h": 5.2
+        }
+      }
+    }
+  },
+  "profile-allergy": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/tell-them-once",
+    "anchors": {
+      "en": {
+        "gluten": {
+          "x": 22.3,
+          "y": 23.6,
+          "w": 13.3,
+          "h": 2.8
+        },
+        "severe": {
+          "x": 44.8,
+          "y": 24,
+          "w": 21.2,
+          "h": 1.9
+        }
+      },
+      "sv": {
+        "gluten": {
+          "x": 22.3,
+          "y": 26,
+          "w": 13.3,
+          "h": 2.8
+        },
+        "severe": {
+          "x": 44.8,
+          "y": 26.4,
+          "w": 16.3,
+          "h": 1.9
+        }
+      }
+    }
+  },
+  "sign-in-code": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/six-digits",
+    "anchors": {
+      "en": {
+        "code": {
+          "x": 10.5,
+          "y": 69.8,
+          "w": 79,
+          "h": 5.7
+        }
+      },
+      "sv": {
+        "code": {
+          "x": 10.5,
+          "y": 69.8,
+          "w": 79,
+          "h": 5.7
+        }
+      }
+    }
+  },
+  "step-gallery": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/plan",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "todo": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/things-that-need-you",
+    "anchors": {
+      "en": {
+        "ring": {
+          "x": 4.1,
+          "y": 2.4,
+          "w": 9.2,
+          "h": 4.3
+        },
+        "shirt": {
+          "x": 9.5,
+          "y": 53.8,
+          "w": 64.5,
+          "h": 3.3
+        }
+      },
+      "sv": {
+        "ring": {
+          "x": 4.1,
+          "y": 2.4,
+          "w": 9.2,
+          "h": 4.3
+        },
+        "shirt": {
+          "x": 9.5,
+          "y": 53.8,
+          "w": 58.9,
+          "h": 3.3
+        }
+      }
+    }
+  },
+  "travel-options": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/getting-there",
+    "anchors": {
+      "en": {
+        "group": {
+          "x": 29,
+          "y": 23.7,
+          "w": 50.3,
+          "h": 2.8
+        },
+        "rideshare": {
+          "x": 29,
+          "y": 35.1,
+          "w": 50.3,
+          "h": 2.8
+        },
+        "own": {
+          "x": 29,
+          "y": 46.4,
+          "w": 50.3,
+          "h": 2.8
+        }
+      },
+      "sv": {
+        "group": {
+          "x": 29,
+          "y": 23.7,
+          "w": 50.3,
+          "h": 2.8
+        },
+        "rideshare": {
+          "x": 29,
+          "y": 35.1,
+          "w": 50.3,
+          "h": 2.8
+        },
+        "own": {
+          "x": 29,
+          "y": 46.4,
+          "w": 50.3,
+          "h": 2.8
+        }
+      }
+    }
+  },
+  "trip-list": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/six-digits",
+    "anchors": {
+      "en": {
+        "trip": {
+          "x": 25.9,
+          "y": 35.7,
+          "w": 57.4,
+          "h": 3.3
+        }
+      },
+      "sv": {
+        "trip": {
+          "x": 25.9,
+          "y": 35.7,
+          "w": 57.4,
+          "h": 3.3
+        }
+      }
+    }
+  },
+  "trip-list-memories": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/memories",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "trip-settings": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/look",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "weather-hours": {
+    "device": "phone",
+    "width": 780,
+    "height": 1688,
+    "for": "story/trip-morning",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "wizard-basics": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/start",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  },
+  "wizard-theme": {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1080,
+    "for": "organizer/start",
+    "anchors": {
+      "en": {},
+      "sv": {}
+    }
+  }
+}

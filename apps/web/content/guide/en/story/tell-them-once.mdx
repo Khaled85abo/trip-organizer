@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'Tell them once',
+  tagline: 'Your needs, shared the way you choose',
+};
+
+Ahmed has coeliac disease. For years he has explained it to waiters, conference caterers and a hotel kitchen that served him a sandwich anyway. A trace of gluten is enough to spoil his week.
+
+This evening, on the sofa, he explains it once.
+
+First the app asks what he wants to share on this trip, in plain words. His needs can go to the organizers. The restaurant can see them too, but without his name.
+
+<Screen
+  id="consent"
+  alt="What you share on this trip: switches to share my needs with the organizers, to let partners see my needs without my name, to show my first name to partners (off), and to share my emergency contact."
+>
+  <Spot at="organizers">Sara sees his needs, so meals and transport fit him</Spot>
+  <Spot at="partners">The restaurant sees them too, without his name</Spot>
+</Screen>
+
+Then his travel profile. He ticks gluten, and the app asks how serious it is. He chooses **Severe allergy**: a trace can be dangerous. He adds that he does not drink alcohol, and that he needs a toilet close by.
+
+<Screen
+  id="profile-allergy"
+  alt="The allergies in the travel profile: Gluten is ticked and marked Severe allergy, with the question How serious is your Gluten allergy? and a switch for an adrenaline pen."
+>
+  <Spot at="gluten">The 14 allergens restaurants must declare by law</Spot>
+  <Spot at="severe">How serious: an allergy, or a severe one where a trace is dangerous</Spot>
+</Screen>
+
+The profile is his, not the trip's. The next trip uses it again, and each trip only sees it if he says so.
+
+<Diagram id="allergy-flow" />
+
+<YourTurn>
+
+1. Read <Ui k="consent.title" /> and switch on what you are happy to share.
+2. Open your travel profile, tick what you cannot eat, and choose how serious it is.
+3. Add the rest that matters: alcohol, getting around, an emergency contact.
+
+</YourTurn>
+
+<GoodToKnow>
+  The restaurant sees a guest number and the need, never your name, unless you switch on first
+  names. Health details are kept only until shortly after the trip, then removed.
+</GoodToKnow>

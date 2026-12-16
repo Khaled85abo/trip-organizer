@@ -3,6 +3,7 @@
 @import './live-art.css';
 @import './app-icons.css';
 @import './weather.css';
+@import './guide.css';
 
 /*
  * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).

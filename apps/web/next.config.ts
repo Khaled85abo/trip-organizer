@@ -1,12 +1,15 @@
 import { resolve } from 'node:path';
 import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
+import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // One `.env` at the repository root serves every app in development.
 loadEnvConfig(resolve(import.meta.dirname, '../..'));
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
+// The guide's chapters are MDX (content/guide, docs/plans/guide.md 7).
+const withMDX = createMDX({ extension: /\.mdx$/ });
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -29,4 +32,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withNextIntl(withMDX(nextConfig));
