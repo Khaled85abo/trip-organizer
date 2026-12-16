@@ -295,7 +295,7 @@ function TodoIcon({ tripId, active }: { tripId: string; active: boolean }) {
   if (!count) return <TabIcon name="confirmed" active={active} />;
   return (
     <>
-      <AppIcon name="confirmed" size="sm" state="attention" count={count} />
+      <AppIcon name="confirmed" size="md" state="attention" count={count} />
       <span className="sr-only">{t('openCount', { count })}</span>
     </>
   );
