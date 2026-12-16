@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:permissions": "npm run test -w @trip-organizer/server",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "audit:prod": "node scripts/audit.mjs",
     "storybook": "npm run storybook -w @trip-organizer/web",
     "storybook:build": "npm run storybook:build -w @trip-organizer/web",
     "test:visual": "playwright test --config e2e/playwright.visual.config.ts",
@@ -58,7 +59,10 @@
     "router": "2.2.0",
     "ws": "^8.23.1",
     "follow-redirects": "^1.16.3",
-    "@fastify/busboy": "^3.2.7"
+    "@fastify/busboy": "^3.2.7",
+    "parse-server": {
+      "mongodb": "^7.10.0"
+    }
   },
-  "//overrides": "router: 2.3.0 changed Layer.match() and breaks Parse Server 9.11 internal routing (remove once Parse supports it). ws, follow-redirects, @fastify/busboy: patched versions within the same major for advisories in Parse Server dependencies."
+  "//overrides": "router: 2.3.0 changed Layer.match() and breaks Parse Server 9.11 internal routing (remove once Parse supports it). ws, follow-redirects, @fastify/busboy: patched versions within the same major for advisories in Parse Server dependencies. parse-server > mongodb: Parse 9.11 pins 7.1.0, inside the advisories for 7.x before 7.10 (a timeout can hand one client another's replies); same major, so Parse's queries are unchanged (docs/plans/security-review.md, S10)."
 }

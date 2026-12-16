@@ -75,7 +75,12 @@
     "guide": "Guiden",
     "guideHint": "Hur allt fungerar, som en kort berättelse",
     "shareLocation": "Dela min plats",
-    "shareLocationHint": "Med dina guider eller andra medlemmar"
+    "shareLocationHint": "Med dina guider eller andra medlemmar",
+    "leaveTrip": "Lämna resan",
+    "leaveTripHint": "Dina svar, foton och dokument här raderas",
+    "leaveTripConfirm": "Lämna resan? Dina svar, val, foton och dokument på den raderas, och du behöver en ny inbjudan för att komma tillbaka.",
+    "organizers": "Arrangörer",
+    "organizersHint": "Vem som kan starta resor"
   },
   "trips": {
     "title": "Dina resor",
@@ -783,7 +788,8 @@
     "revoked": "Arrangören har dragit tillbaka inbjudan.",
     "used": "Inbjudan har redan använts. Om det var du hittar du resan under Dina resor.",
     "newHere": "Ny här?",
-    "seeHow": "Se hur det fungerar, i en kort berättelse"
+    "seeHow": "Se hur det fungerar, i en kort berättelse",
+    "useInvitedAddress": "Logga in med adressen inbjudan skickades till ({email})."
   },
   "consent": {
     "welcomeTitle": "Välkommen ombord{name, select, other {, {name}}}!",
@@ -913,7 +919,12 @@
     "heroTitle": "Deltagare",
     "heroTagline": "Bjud in gruppen och se vilka som har gått med.",
     "moreFor": "Mer för {email}",
-    "guideHint": "En gruppguide är med som deltagare, och får också hjälpförfrågningar och ser var en deltagare som ber om hjälp befinner sig."
+    "guideHint": "En gruppguide är med som deltagare, och får också hjälpförfrågningar och ser var en deltagare som ber om hjälp befinner sig.",
+    "makeRole": "Gör till {role}",
+    "handOver": "Lämna över resan",
+    "handOverConfirm": "Lämna över resan till {name}? Hen blir ägare och du fortsätter som medarrangör.",
+    "remove": "Ta bort från resan",
+    "removeConfirm": "Ta bort {name} från resan? Deras svar, val, foton och dokument på resan raderas. Det går inte att ångra."
   },
   "journey": {
     "label": "Dagen, från första till sista punkten",
@@ -1241,7 +1252,7 @@
     "whatTheySee": "Vad de ser och gör",
     "presetHint": "Förval för {type}. Justera vid behov.",
     "pin": "PIN-kod",
-    "pinHint": "4 till 8 siffror. Lämna den per telefon, inte i samma meddelande som länken.",
+    "pinHint": "6 till 8 siffror. Lämna den per telefon, inte i samma meddelande som länken.",
     "yourPhone": "Din telefon, för partnern",
     "yourPhoneHint": "Visas på deras sida så att de kan nå dig.",
     "sendEmail": "Mejla länken till {email}",
@@ -1258,7 +1269,7 @@
     "notViewed": "Inte öppnad än",
     "expires": "gäller till {date}",
     "regenerate": "Byt ut länken",
-    "newPinPrompt": "Länken visar namn. Välj en ny PIN-kod (4–8 siffror):",
+    "newPinPrompt": "Länken visar namn. Välj en ny PIN-kod (6–8 siffror):",
     "revoke": "Stäng av",
     "confirmRevoke": "Stäng av länken? Partnern kommer inte längre att kunna öppna den.",
     "heroTitle": "Partner",
@@ -2188,5 +2199,24 @@
         "namesOff": "Av: gästerna är nummer. På visar den förnamn för gäster som sagt ja, bakom en PIN-kod."
       }
     }
+  },
+  "admin": {
+    "title": "Arrangörer",
+    "intro": "Bara de som står här, och administratörer, kan starta resor. Alla andra är med på de resor de bjuds in till.",
+    "adminsOnly": "Bara administratörer kan se och ändra vem som startar resor.",
+    "addTitle": "Låt någon starta resor",
+    "emails": "E-postadresser",
+    "emailsHint": "Adressen de loggar in med. Skilj med kommatecken, mellanslag eller nya rader.",
+    "invalid": "Inte e-postadresser: {list}",
+    "add": "{count, plural, =0 {Lägg till} one {Lägg till # arrangör} other {Lägg till # arrangörer}}",
+    "added": "{added, plural, =0 {Ingen ny tillagd.} one {# arrangör tillagd.} other {# arrangörer tillagda.}} {already, plural, =0 {} one {# fanns redan på listan.} other {# fanns redan på listan.}}",
+    "listTitle": "{count, plural, =0 {Arrangörer} one {# arrangör} other {# arrangörer}}",
+    "none": "Ingen står på listan än: bara administratörer kan starta resor.",
+    "addedOn": "Tillagd {date}",
+    "remove": "Ta bort",
+    "removeFor": "Ta bort {email}",
+    "removeConfirm": "Hindra {email} från att starta nya resor? De resor hen redan har startat förblir hens.",
+    "removed": "{email} kan inte längre starta nya resor.",
+    "admins": "Administratörer (anges på servern): {list}"
   }
 }

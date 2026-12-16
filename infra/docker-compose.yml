@@ -2,6 +2,9 @@
 #   docker compose -f infra/docker-compose.yml up -d --wait
 # Parse Server and Next.js run on the host with `npm run dev`.
 # Every secret here is a development default; none is used in production.
+# Ports answer on this machine only (127.0.0.1): MongoDB without a password, the
+# dashboard's master key and Mailpit's sign-in codes stay off the office or café
+# network (docs/plans/security-review.md, S13).
 
 name: trip-organizer
 
@@ -10,7 +13,7 @@ services:
     # Parse Server 9 supports MongoDB 7 and 8; 8 stays supported through Parse 10.
     image: mongo:8.0
     command: ['--replSet', 'rs0', '--bind_ip_all']
-    ports: ['27017:27017']
+    ports: ['127.0.0.1:27017:27017']
     volumes: ['mongo-data:/data/db']
     healthcheck:
       # Initiates the single-node replica set on first start (transactions and change streams need one).
@@ -51,7 +54,7 @@ services:
       # Browser, Next.js and Parse all reach Keycloak at localhost:8080, so tokens carry one issuer.
       KC_HOSTNAME: http://localhost:8080
       KC_HEALTH_ENABLED: 'true'
-    ports: ['8080:8080']
+    ports: ['127.0.0.1:8080:8080']
     volumes:
       - './keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro'
       # The login pages in the app's look (realm `loginTheme`). start-dev does not cache themes, so edits show on reload.
@@ -78,7 +81,7 @@ services:
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
-    ports: ['9000:9000', '9001:9001']
+    ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
     volumes: ['minio-data:/data']
     # Buckets are private by default; the Parse S3 adapter creates its bucket on first upload.
     healthcheck:
@@ -89,11 +92,11 @@ services:
 
   mailpit:
     image: axllent/mailpit:v1.34
-    ports: ['8025:8025', '1025:1025']
+    ports: ['127.0.0.1:8025:8025', '127.0.0.1:1025:1025']
 
   parse-dashboard:
     image: parseplatform/parse-dashboard:10.0.0
-    ports: ['4040:4040']
+    ports: ['127.0.0.1:4040:4040']
     environment:
       # The dashboard runs in your browser and calls Parse on the host directly.
       PARSE_DASHBOARD_SERVER_URL: http://localhost:1337/parse

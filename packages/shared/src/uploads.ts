@@ -132,9 +132,10 @@ export function mediaPurposeOf(file: { type?: string; name?: string }): 'photo' 
 
 /**
  * A stored file, as kept on the object it belongs to (`Photo.file`,
- * `Trip.coverImage`, …). Keys locate the bytes but grant nothing: reading a
- * file needs a signed URL from the `fileUrls` Cloud function, which checks the
- * caller can read the object.
+ * `Trip.coverImage`, …). Only the server reads these fields: they are
+ * protected from clients, who read the `FileInfo` copy beside them
+ * (`Photo.fileInfo`, `Trip.coverInfo`, …) and get the bytes through a signed
+ * URL from the `fileUrls` Cloud function, which checks they can read the object.
  */
 export interface StoredFile {
   key: string;
@@ -166,6 +167,18 @@ export interface StoredFile {
   needsTranscode?: boolean;
   /** Which named place the file fills on an object with several (a scene set's plate). */
   slot?: string;
+}
+
+/** The parts of a stored file that say where its bytes are: never sent to clients. */
+export const storageOnlyFields = ['key', 'thumbKey', 'originalKey', 'playKey', 'sha256'] as const;
+
+/** What clients read of a stored file: what it is, not where it is stored. */
+export type FileInfo = Omit<StoredFile, (typeof storageOnlyFields)[number]>;
+
+export function fileInfoOf(file: StoredFile): FileInfo {
+  const info: Record<string, unknown> = { ...file };
+  for (const field of storageOnlyFields) delete info[field];
+  return info as FileInfo;
 }
 
 /** Reasons an upload is refused, as the server reports them (`files.errors.*` in the web app). */

@@ -47,12 +47,7 @@ spec:
               args:
                 - mongodump --uri="$DATABASE_URI" --archive=/backup/trip-organizer-$(date -u +%Y-%m-%dT%H%M).archive.gz --gzip
               env:
-                {{- if .Values.mongodb.enabled }}
-                - name: DATABASE_URI
-                  value: {{ include "trip.mongoUri" . | quote }}
-                {{- else }}
-                {{- include "trip.secretEnv" (dict "root" . "name" "DATABASE_URI" "key" "databaseUri") | nindent 16 }}
-                {{- end }}
+                {{- include "trip.mongoEnv" . | nindent 16 }}
                 - name: HOME
                   value: /tmp
               securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}

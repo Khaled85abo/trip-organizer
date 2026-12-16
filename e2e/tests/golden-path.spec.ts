@@ -26,6 +26,9 @@ async function signInFromInvitation(page: Page, link: string) {
   await page.goto(link);
   const mark = await mailboxMark(page, member.email);
   await page.getByRole('button', { name: 'Join the trip', exact: true }).click();
+  // The page knows the invited address only masked: the member types it.
+  await page.getByLabel('Your email').fill(member.email);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await enterSignInCode(page, member.email, mark, member.name);
 }

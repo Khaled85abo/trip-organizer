@@ -2,13 +2,13 @@
 
 import { useQuery } from '@tanstack/react-query';
 import {
-  canStartTrips,
   type ModePreference,
   type TranslatableText,
   type TripMemberRole,
   type TripStatus,
 } from '@trip-organizer/shared';
 import { loadParse } from './client';
+import { cloud } from './cloud';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession, type ParseSession } from './ParseSessionProvider';
 
@@ -74,20 +74,30 @@ export function useMyTrips() {
   return useQuery({ queryKey: myTripsKey, queryFn: () => fetchMyTrips(session) });
 }
 
+export interface MyAccess {
+  canStartTrips: boolean;
+  isAdmin: boolean;
+}
+
 /**
- * Whether the signed-in user may start a trip (organizers, and new accounts
- * with no trips yet): `undefined` while their trips load. The server refuses
- * everyone else; this only decides whether to offer it.
- *
- * It shares `useMyTrips`' cached list without a live subscription of its own;
- * pass `enabled: false` where the answer is not needed (inside a trip).
+ * What the signed-in user may do beyond their trips, as the server decides
+ * (docs/plans/security-review.md, S11): start a trip (the organizers an
+ * administrator lists), manage that list (administrators). `undefined` while
+ * it loads. The server refuses everyone else; this only decides what to offer.
+ * Pass `enabled: false` where the answer is not needed (inside a trip).
  */
-export function useCanStartTrips(enabled = true): boolean | undefined {
+export function useMyAccess(enabled = true): MyAccess | undefined {
   const session = useParseSession();
   const { data } = useQuery({
-    queryKey: myTripsKey,
-    queryFn: () => fetchMyTrips(session),
+    queryKey: ['access', session.userId],
+    queryFn: () => cloud<MyAccess>('myAccess', {}, session.sessionToken),
     enabled,
+    staleTime: 5 * 60_000,
   });
-  return data ? canStartTrips(data.map((trip) => trip.role)) : undefined;
+  return data;
+}
+
+/** Whether the signed-in user may start a trip; `undefined` while that loads. */
+export function useCanStartTrips(enabled = true): boolean | undefined {
+  return useMyAccess(enabled)?.canStartTrips;
 }

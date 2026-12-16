@@ -62,7 +62,7 @@ export default async function TripLayout({
         trip ? (
           <TripBackdropSwitch
             backdrop={
-              trip.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
+              trip.coverInfo ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
             }
           />
         ) : undefined

@@ -21,7 +21,10 @@ export function registerDevSignIn(Parse: ParseSdk, { config, logger }: CloudDeps
   logger.warn('Development sign-in is on: any address signs in without a code from this machine');
 
   Parse.Cloud.define('devSignIn', async (request) => {
-    if (!isLoopback(request.ip))
+    // A tunnel (ngrok, cloudflared) or a local HTTPS proxy for phones reaches the
+    // server over loopback too, for anyone on the internet: it says so in a
+    // forwarding header (docs/plans/security-review.md, S12).
+    if (!isLoopback(request.ip) || viaProxy(request.headers))
       throw new Parse.Error(Parse.Error.SCRIPT_FAILED, 'Invalid function: "devSignIn"');
     const { email, locale } = parseInput(devSignInInputSchema, request.params);
     const user = (await findUser(Parse, email)) ?? (await createUser(Parse, email, locale));
@@ -33,6 +36,20 @@ export function registerDevSignIn(Parse: ParseSdk, { config, logger }: CloudDeps
       displayName: (user.get('displayName') as string | undefined) || null,
     };
   });
+}
+
+const FORWARDING_HEADERS = [
+  'x-forwarded-for',
+  'forwarded',
+  'x-real-ip',
+  'x-forwarded-host',
+  'cf-connecting-ip',
+  'true-client-ip',
+];
+
+/** Whether a request was passed on by a proxy, whatever address it came from. */
+export function viaProxy(headers: Record<string, unknown> | undefined): boolean {
+  return FORWARDING_HEADERS.some((name) => headers?.[name] !== undefined);
 }
 
 /** 127.0.0.0/8, ::1, and IPv4 loopback written as IPv6 (::ffff:127.x.x.x). */

@@ -54,6 +54,12 @@ export const scopePresets: Record<PartnerType, AvailablePartnerScope[]> = {
 export const DEFAULT_LINK_GRACE_DAYS = 7;
 export const MAX_PIN_ATTEMPTS = 5;
 
+/**
+ * A new PIN: 6 to 8 digits. With 5 tries per link, guessing one is a 1-in-200 000
+ * chance (docs/plans/security-review.md, S5). Links made with 4 digits still open.
+ */
+export const partnerPinSchema = z.string().regex(/^[0-9]{6,8}$/, 'Use 6–8 digits');
+
 /** Q8: the PIN is off by default and required once a link may show names. */
 export function pinRequired(scopes: readonly string[]): boolean {
   return scopes.includes('names:read');
@@ -88,10 +94,7 @@ export const createPartnerLinkInputSchema = z
       .array(z.enum(availablePartnerScopes))
       .min(1)
       .refine((s) => new Set(s).size === s.length, 'Each scope once'),
-    pin: z
-      .string()
-      .regex(/^[0-9]{4,8}$/, 'Use 4–8 digits')
-      .optional(),
+    pin: partnerPinSchema.optional(),
     expiresAt: z.iso.datetime({ offset: true }).optional(),
     organizerContact: contactSchema.default({}),
   })

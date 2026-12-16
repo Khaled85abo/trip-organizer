@@ -64,7 +64,6 @@ erDiagram
 | `authData.keycloak` | object | `id` = Keycloak `sub`. Set by the custom auth adapter. |
 | `email` | string | From Keycloak. Lower-cased and unique. |
 | `displayName` | string | |
-| `avatar` | File | |
 | `locale` | string | `en`, `sv`, or `ar` |
 | `digits` | string | `latn` or `arab` (for Arabic UI) |
 | `timeZone` | string | IANA zone |
@@ -114,7 +113,8 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `timeZone` | string | |
 | `destination` | object | `{ name, geo: GeoPoint, kind: 'coast' \| 'mountain' \| 'city' \| … }` |
 | `theme` | object | `{ id, accent?, mode: 'auto' \| 'light' \| 'dark' }` |
-| `cover`, `logo` | File | |
+| `coverImage` | object | The uploaded cover (`StoredFile`). **Protected field**: it holds storage keys, so only the server reads it. |
+| `coverInfo` | object | The cover without its storage keys (`FileInfo`): what clients read. Kept in step by the `beforeSave`. |
 | `emoji` | string | |
 | `status` | string | `draft`, `planning`, `live`, `wrapped`, `archived` |
 | `owner` | Pointer `_User` | |
@@ -122,7 +122,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `settings` | object | `{ gamification, memberPods, followerLink, retentionDays (default 30), currency }` |
 | `fromTemplate` | Pointer `Template` | |
 | `sceneSet` | Pointer `SceneSet` | The painted weather scenes My Trip shows ([plan](plans/weather-scenes.md#5-art-the-organizers-part)). Set only by `setTripSceneSet` (or `saveSceneSet` when starting one). |
-**ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers`.
+**ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers` (fields guarded in `beforeSave`; none while the trip is archived).
 
 ### `TripMember`: what other members may see
 | Field | Type | Notes |
@@ -132,7 +132,8 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `dependent` | Pointer `Dependent` | |
 | `role` | string | `owner`, `co_organizer`, `helper`, `member` |
 | `group` | Pointer `TripGroup` | Optional: the helper group this participant belongs to |
-| `displayName`, `avatar` | string, File | Copied for fast roster reads. |
+| `displayName` | string | Copied for fast roster reads. |
+| `avatarImage`, `avatarInfo` | object | The profile photo: the `StoredFile` (protected, server only) and its key-free `FileInfo` (what clients read). |
 | `rsvp` | string | `pending`, `yes`, `no`, `maybe` |
 | `funFacts` | object | Only the answers the member chose to share |
 | `buddy` | Pointer `TripMember` | |
@@ -148,7 +149,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `profileSnapshot` | object | Copy of `TravelProfile` fields, kept **only while consent is active** |
 | `emergencyContact` | object | Copy, under the same consent rule |
 | `contactShared` | boolean | Whether phone and email are visible to other members |
-**ACL:** read for the member (or guardians), `trip_<id>_organizers`, and the participant's group helpers role (`trip_<id>_group_<gid>_helpers`). Writes go through Cloud functions only.
+**CLP: master only** (2026-12-16, [security review](plans/security-review.md) S9): organizers see snapshots and contacts only through Cloud functions that audit every read (`getCompletion`, `getActivityReport`, `exportActivityCsv`), and a member reads their own consent through `myTripConsent`. The ACL still names the member (or guardians), `trip_<id>_organizers`, and the participant's group helpers role, as a second line. Writes go through Cloud functions only.
 
 ### `Guardianship`
 Links a guardian to a participant on a trip.
@@ -297,8 +298,9 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 
 ## Content, money & memories
 
-- `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `qrPayload`, `offline` (boolean).
-- `Photo`: `trip`, `activity?`, `uploader`, `file`, `thumb`, `width`, `height`, `caption`, `shareWithFollowers`, `hidden`.
+- `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `fileInfo`, `qrPayload`, `offline` (boolean).
+- `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers`, `hidden`.
+- **Stored files** (`Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage`) are `StoredFile`s with the storage keys. They are **protected fields**: REST, includes and LiveQuery leave them out, and clients read the key-free copy beside each (`fileInfo`, `coverInfo`, `avatarInfo`), which a `beforeSave` keeps in step. The bytes come only through `fileUrls`' short-lived signed URLs; Parse's own file route is closed ([security review](plans/security-review.md) S1).
 - `Expense`: `trip`, `activity?`, `title`, `amountPerPerson` or `total`, `currency`, `payTo` `{ swishNumber?, bankDetails? }`, `dueAt`.
 - `Payment`: `expense`, `tripMember`, `status` (`owed`, `paid`, `waived`), `paidAt`, `markedBy`.
 - `Feedback`: `trip`, `activity?`, `tripMember`, `rating` (1–5), `comment`.
@@ -308,7 +310,8 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 ## System
 
 - `ChangeLog`: `trip`, `activity?`, `actor`, `kind` (`created`, `updated`, `deleted`, `shifted`, `plan_b`, `revealed`), `diff` `{ field: [old, new] }`, `affects` (`all`, or lists of TripMember and PartnerLink ids), `at`.
-- `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, …), `target`, `ipHash`, `at`.
+- `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, `member.removed`, `member.left`, `member.role.*`, `trip.owner_changed`, `organizer.added`, `organizer.removed`, …), `target`, `ipHash`, `at`.
+- `Organizer` (master only, 2026-12-16): `email` (lower case, unique), `addedBy`. Who may start trips, besides the administrators named in `ADMIN_EMAILS`; changed only through `addOrganizers` and `removeOrganizer` ([02 · Roles](02-roles-and-permissions.md)).
 - `WeatherCache` (master only, built 2026-12-15): `key` (`forecast:<zone>:<place>`, `recorded:<zone>:<place>:<date>`, `typical:<zone>:<place>`, places rounded to two decimals), `kind`, `data` (the provider's hours, or a typical summary), `fetchedAt`, `purgeAt` (TTL: 6 h for forecasts, a year otherwise).
 - `ScheduledReminder` (master only): `trip`, `activity?`, `kind`, `sendAt`, `audience`, `status`, `leaseUntil`, `attempts`.
 

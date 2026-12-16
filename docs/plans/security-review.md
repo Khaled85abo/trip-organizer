@@ -1,6 +1,6 @@
 # Plan · Security review and hardening
 
-Status: **review in progress** (2026-12-16). Nothing is fixed yet. Sections 2–5 hold what was found so far, section 6 is the order of work, and [section 7](#7-still-to-review-resume-here) lists what is still to review: resume there.
+Status: **fixes implemented** (2026-12-16), S1–S21, from the most severe down; S18 and S19 accepted with reasons. Not yet committed or deployed. [Section 9](#9-what-was-done) says what changed for each finding and what is left for you; sections 2–5 are the review as written before the fixes (S1 was confirmed live against MinIO first: an anonymous request for a photo's key answered 200). [Section 7](#7-still-to-review-resume-here) lists what the review has not covered yet.
 
 ## 1. Scope and method
 
@@ -185,7 +185,7 @@ The Auth.js cookie is httpOnly, but [auth.ts](../../apps/web/auth.ts) hands the 
 
 ## 4. What doc 08 promises, and what the code does today
 
-To correct in [08 · Privacy & security](../08-privacy-and-security.md) as the fixes land, or sooner where a feature will not be built.
+Corrected in [08 · Privacy & security](../08-privacy-and-security.md) with the fixes (2026-12-16): it now says what the code does, and marks "Download my data", "Delete my account" and ingress log redaction as not built yet.
 
 | Doc 08 says | Today |
 |---|---|
@@ -234,12 +234,50 @@ Each step runs only the tests for what it changes.
 - **Web:** data flows in the map, PlacePicker and PhotoWall; how notifications are rendered; the guide's MDX (static content).
 - Run the permission suite (`npm run test:permissions`) once, as a baseline.
 
-## 8. Decisions needed
+## 8. Decisions
 
-| # | Question |
-|---|---|
-| Q1 | Does any installation already hold real data on S3 storage? If so, step 1 is urgent and the ingress logs should be searched (S1). |
-| Q2 | Make `TripMemberPrivate` master-only (Cloud functions with auditing), or accept direct reads and change doc 08 (S9)? |
-| Q3 | Who may create trips: anyone with an inbox, or an allow-list of organizers or domains (S11)? |
-| Q4 | Keep prefilling the invited address on the invitation page (S17)? |
-| Q5 | When a member is removed, delete their rows or anonymize them as "Former member" (S7)? |
+| # | Question | Decided 2026-12-16 |
+|---|---|---|
+| Q1 | Does any installation already hold real data on S3 storage? If so, the ingress logs should be searched for `/parse/files/` (S1). | Open: yours to check. |
+| Q2 | Make `TripMemberPrivate` master-only (Cloud functions with auditing), or accept direct reads and change doc 08 (S9)? | Master-only, read through audited functions. |
+| Q3 | Who may create trips (S11)? | Only organizers, whom an administrator adds and removes. |
+| Q4 | Keep prefilling the invited address on the invitation page (S17)? | No: the page gets the masked address only. |
+| Q5 | When a member is removed, delete their rows or anonymize them (S7)? | Delete everything that is theirs on the trip. |
+
+## 9. What was done
+
+Each fix has tests next to it (`apps/server/test/`); only the tests for what changed were run, all passing. Shared, web and chart checks: typecheck, ESLint, Prettier, `check-i18n`, `check-guide`, `make helm-lint`.
+
+| ID | Outcome | Where | Tests |
+|---|---|---|---|
+| S1 | **Fixed.** Parse's S3 files adapter removed (and the `@parse/s3-files-adapter` dependency), Parse's `fileDownload` off for everyone, `/parse/files` refused in Express before Parse. Storage keys never reach clients: `Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage` are protected fields; clients read the key-free `fileInfo`, `coverInfo`, `avatarInfo`, kept in step by `beforeSave` and backfilled for old rows after migration. `fileUrls` reads files with the master key after the caller's own query decided which objects they may see. | `parseOptions.ts`, `server.ts`, `schema/`, `cloud/files/files.ts`, web `lib/parse/media.ts`, `timeline.ts`, `server.ts` | `fileAccess.test.ts` (incl. live MinIO when it runs), `media`, `memories` |
+| S2 | **Fixed.** Parse's `logLevels` for call inputs, results and trigger lines are `silent`; `logFailedCalls` logs failures with function, user and error code only. `apps/server/logs/` untracked and ignored. | `parseOptions.ts`, `cloud/index.ts`, `.gitignore` | `logging.test.ts` |
+| S3 | **Fixed.** `TRUST_PROXY` (Express `trust proxy` and Parse `trustProxy`; the chart sets `loopback,uniquelocal`); the web server's calls forward the visitor's address; signed-in functions are limited per account; limits in Redis with several replicas. | `config.ts`, `server.ts`, `parseOptions.ts`, web `lib/parse/server.ts`, chart | `proxy.test.ts` |
+| S4 | **Fixed in the chart.** The bundled MongoDB runs with authentication (root user, an application user with `readWrite` and `dbAdmin` on the app's database, replica-set key file); NetworkPolicy on by default, SeaweedFS reachable on its S3 port only and talking to itself on loopback. Checked in a throwaway `mongo:8.0` container: the probe initiates the replica set, the app user writes and indexes but cannot read `admin`, an anonymous client is refused. **Not deployed to a cluster.** | `templates/mongodb.yaml`, `networkpolicy.yaml`, `seaweedfs.yaml`, `secret.yaml`, `_helpers.tpl`, `values*.yaml`, `docs/deployment.md` | `make helm-lint` |
+| S5 | **Fixed.** Each PIN try is counted atomically before it is checked; a correct PIN takes its try back and never wipes failures (the partner page's polling did, which gave a guesser 5 fresh tries a minute); new PINs need 6–8 digits; the per-token budget no longer empties itself. | `cloud/partners/partners.ts`, shared `partners.ts`, messages | `partners.test.ts` (20 parallel guesses), shared `domain.test.ts` |
+| S6 | **Fixed.** With S3, `masterKeyIps` sees visitors' own addresses; the server refuses the master key on anything that came through a proxy. | `server.ts` | `proxy.test.ts` |
+| S7 | **Fixed.** `removeMember`, `leaveTrip`, `setMemberRole`, `transferOwnership`; removal deletes everything that is the member's on the trip, takes them out of the trip's role and every ACL of it (including locations others shared with them, and help requests they saw as a guide), and keeps group documents they filed (handed to the owner). Web: a menu on each person in People, "Leave this trip" in Settings. | `cloud/trips/members.ts`, web `People.tsx`, `SettingsYou.tsx` | `members.test.ts` |
+| S8 | **Fixed.** A video is read only as the container its first bytes announce (`-f mov` / `-f matroska`), from local files only (`-protocol_whitelist file`), and every ffprobe/ffmpeg run is killed after a time limit. Testing showed ffmpeg 8 already refuses network URLs in a playlist read from a local file, so the SSRF part was milder than rated; the image's Alpine ffmpeg should stay current (Trivy now checks). | `files/video.ts` | `video.test.ts`, `memories` |
+| S9 | **Fixed.** `TripMemberPrivate` is master-only and off the REST allow-list; organizers' reads go through the audited functions; the member's own consent comes from `myTripConsent`. | `schema/index.ts`, `cloud/profile/profile.ts`, web `timeline.ts` | `permissions`, `people`, `operations` |
+| S10 | **Fixed.** Parse's MongoDB driver overridden to 7.10 (the server's own pinned to `^7.10.0`): no critical left. The remaining highs (nodemailer, Parse's graphql-tools) cannot reach the app, as `scripts/audit-allowlist.json` records; nodemailer's fix needs v10, which next-auth's peer range does not allow yet. | `package.json`, `apps/server/package.json`, `scripts/audit*` | `npm run audit:prod` |
+| S11 | **Fixed (as decided).** Only administrators (`ADMIN_EMAILS`, required in production) and the organizers they list (`Organizer` class, master-only) start trips; *Settings → Organizers* for administrators; the app asks the server (`myAccess`) whether to offer *New trip*. Development without administrators stays open. | `cloud/admin/organizers.ts`, `createTrip.ts`, `schema/admin.ts`, web `admin/organizers`, `lib/parse/trips.ts`, chart | `admin.test.ts`, `permissions` |
+| S12 | **Fixed.** `devSignIn` also refuses any request with a forwarding header. | `cloud/users/devSignIn.ts` | `devSignIn.test.ts` |
+| S13 | **Fixed.** Every docker-compose port answers on 127.0.0.1 only. Recreate the running containers to apply (`docker compose -f infra/docker-compose.yml up -d`). | `infra/docker-compose.yml` | `docker compose config` |
+| S14 | **Fixed** with S1: `fileUrls` checks the key it signs, whatever the variant. | `cloud/files/files.ts` | `fileAccess`, `media` |
+| S15 | **Fixed** with S1: the unused `File` fields are gone from the schema and from the editable lists. | `schema/index.ts`, guards | `permissions` |
+| S16 | **Fixed.** The server takes Keycloak tokens only with `AUTH_KEYCLOAK=on` (on by default in development, for the seed); off, an adapter refuses every token (leaving the provider out would fall back to Parse's built-in one). The chart sets it from `config.keycloak.enabled`. | `config.ts`, `auth/keycloakAdapter.ts`, `parseOptions.ts`, chart | `keycloakOff.test.ts` |
+| S17 | **Fixed (as decided).** The preview returns the masked address only; the invitee types their address on joining (another address still waits for an organizer). Guide story and its screenshot script updated. | `cloud/invitations/invitations.ts`, web `invite/[token]`, `JoinButton.tsx`, guide | `people.test.ts`; e2e `golden-path` updated, not run |
+| S18 | **Accepted.** Using up an address's codes is inherent to email codes; it now takes requests from real visitor addresses (S3). | – | – |
+| S19 | **Accepted.** PDFs on `/media` (GridFS mode only) come from the API origin, which holds no credentials, with their exact type and `nosniff`; the browsers' PDF viewers run sandboxed. | – | – |
+| S20 | **Fixed.** Non-master writes to an archived trip are refused. | `cloud/trips/guards.ts` | `archive.test.ts` |
+| S21 | **Fixed.** CI: `npm run audit:prod`, gitleaks over the whole history (`.gitleaks.toml` allows only the old logs, test data), Trivy on both images; the chart's image tag defaults to its `appVersion`, never `latest`. | `.github/workflows/ci.yml`, `.gitleaks.toml`, chart | gitleaks run locally: no leaks |
+| S22 | **Note kept.** The browser needs the Parse session token; the CSP is the control. | – | – |
+
+### Left for you
+
+- **Q1:** if any installation has run on S3 storage, search its ingress logs for `/parse/files/` since the first deploy.
+- **Deploying:** set `config.adminEmails` (and `ADMIN_EMAILS` outside the chart), keep `config.trustProxy`, add the three MongoDB secrets for the bundled database, and create its users by hand first if its volume predates authentication ([deployment](../deployment.md#self-hosted-on-kubernetes)). The chart changes were rendered and linted, not run on a cluster.
+- **Ingress access logs:** keep `/invite/` and `/p/` paths out of them (they hold link tokens).
+- **Local stack:** recreate the compose containers so their ports bind to 127.0.0.1.
+- **Git history:** the old log files stay in history (test data only). Rewriting history is optional.
+- **Not run:** the full test suites, the e2e and guide-capture specs (both changed for S17), and the CI jobs themselves.

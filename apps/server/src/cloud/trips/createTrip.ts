@@ -1,10 +1,5 @@
-import {
-  canStartTrips,
-  createTripInputSchema,
-  defaultTripSettings,
-  zonedDateToUtc,
-  type TripMemberRole,
-} from '@trip-organizer/shared';
+import { createTripInputSchema, defaultTripSettings, zonedDateToUtc } from '@trip-organizer/shared';
+import { mayStartTrips } from '../admin/organizers';
 import { forbidden, parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
 import { addTripMember, createTripRoles } from './membership';
@@ -16,20 +11,15 @@ const master = { useMasterKey: true } as const;
  * never created directly through the REST API (the CLP refuses it), so every
  * trip has its roles and ACL from the start.
  *
- * Only organizers start trips (`canStartTrips`): someone who takes part in
- * trips only as a member or guide is refused; a new account with no trips is not.
+ * Only the organizers an administrator lists start trips, and the
+ * administrators themselves (`mayStartTrips`, docs/plans/security-review.md S11).
  */
-export function registerCreateTrip(Parse: ParseSdk, { logger }: CloudDeps) {
+export function registerCreateTrip(Parse: ParseSdk, { logger, config }: CloudDeps) {
   Parse.Cloud.define('createTrip', async (request) => {
     const user = request.user;
     if (!user) throw new Parse.Error(Parse.Error.INVALID_SESSION_TOKEN, 'Sign in first.');
     const input = parseInput(createTripInputSchema, request.params);
-    const memberships = await new Parse.Query('TripMember')
-      .equalTo('user', user)
-      .select('role')
-      .limit(1000)
-      .find(master);
-    if (!canStartTrips(memberships.map((m) => m.get('role') as TripMemberRole)))
+    if (!(await mayStartTrips(Parse, config, user)))
       throw forbidden('Only organizers can start a trip.');
 
     const trip = new Parse.Object('Trip');

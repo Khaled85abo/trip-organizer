@@ -75,7 +75,12 @@
     "guide": "The guide",
     "guideHint": "How everything works, as a short story",
     "shareLocation": "Share my location",
-    "shareLocationHint": "With your guides or other members"
+    "shareLocationHint": "With your guides or other members",
+    "leaveTrip": "Leave this trip",
+    "leaveTripHint": "Your answers, photos and documents here are deleted",
+    "leaveTripConfirm": "Leave this trip? Your answers, choices, photos and documents on it are deleted, and you need a new invitation to come back.",
+    "organizers": "Organizers",
+    "organizersHint": "Who can start trips"
   },
   "trips": {
     "title": "Your trips",
@@ -783,7 +788,8 @@
     "revoked": "This invitation was withdrawn by the organizer.",
     "used": "This invitation has already been used. If it was you, find the trip under Your trips.",
     "newHere": "New here?",
-    "seeHow": "See how it works, in a short story"
+    "seeHow": "See how it works, in a short story",
+    "useInvitedAddress": "Sign in with the address the invitation was sent to ({email})."
   },
   "consent": {
     "welcomeTitle": "Welcome aboard{name, select, other {, {name}}}!",
@@ -913,7 +919,12 @@
     "heroTitle": "People",
     "heroTagline": "Invite your group and see who has joined.",
     "moreFor": "More for {email}",
-    "guideHint": "A group guide takes part like a member, and also gets help requests and sees where a member who asks for help is."
+    "guideHint": "A group guide takes part like a member, and also gets help requests and sees where a member who asks for help is.",
+    "makeRole": "Make {role}",
+    "handOver": "Hand the trip over",
+    "handOverConfirm": "Hand the trip over to {name}? They become its owner, and you stay on as a co-organizer.",
+    "remove": "Remove from the trip",
+    "removeConfirm": "Remove {name} from the trip? Their answers, choices, photos and documents on this trip are deleted. This cannot be undone."
   },
   "journey": {
     "label": "The day, from first to last",
@@ -1241,7 +1252,7 @@
     "whatTheySee": "What they see and do",
     "presetHint": "Preset for {type}. Adjust as needed.",
     "pin": "PIN",
-    "pinHint": "4 to 8 digits. Give it by phone, not in the same message as the link.",
+    "pinHint": "6 to 8 digits. Give it by phone, not in the same message as the link.",
     "yourPhone": "Your phone, for the partner",
     "yourPhoneHint": "Shown on their page so they can reach you.",
     "sendEmail": "Email the link to {email}",
@@ -1258,7 +1269,7 @@
     "notViewed": "Not opened yet",
     "expires": "expires {date}",
     "regenerate": "Replace the link",
-    "newPinPrompt": "This link shows names. Choose a new PIN (4–8 digits):",
+    "newPinPrompt": "This link shows names. Choose a new PIN (6–8 digits):",
     "revoke": "Turn off",
     "confirmRevoke": "Turn off this link? The partner will no longer be able to open it.",
     "heroTitle": "Partners",
@@ -2188,5 +2199,24 @@
         "namesOff": "Off: guests are numbers. On, it shows first names of guests who agreed, behind a PIN."
       }
     }
+  },
+  "admin": {
+    "title": "Organizers",
+    "intro": "Only the people listed here, and administrators, can start trips. Everyone else joins the trips they are invited to.",
+    "adminsOnly": "Only administrators can see and change who starts trips.",
+    "addTitle": "Let someone start trips",
+    "emails": "Email addresses",
+    "emailsHint": "The address they sign in with. Separate with commas, spaces or new lines.",
+    "invalid": "Not email addresses: {list}",
+    "add": "{count, plural, =0 {Add} one {Add # organizer} other {Add # organizers}}",
+    "added": "{added, plural, =0 {Nobody new added.} one {# organizer added.} other {# organizers added.}} {already, plural, =0 {} one {# was already on the list.} other {# were already on the list.}}",
+    "listTitle": "{count, plural, =0 {Organizers} one {# organizer} other {# organizers}}",
+    "none": "Nobody is on the list yet: only administrators can start trips.",
+    "addedOn": "Added {date}",
+    "remove": "Remove",
+    "removeFor": "Remove {email}",
+    "removeConfirm": "Stop {email} from starting new trips? The trips they already started stay theirs.",
+    "removed": "{email} can no longer start new trips.",
+    "admins": "Administrators (set on the server): {list}"
   }
 }

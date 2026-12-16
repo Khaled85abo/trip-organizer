@@ -1,4 +1,5 @@
 import {
+  fileInfoOf,
   fileVariants,
   objectIdSchema,
   type FileVariant,
@@ -7,6 +8,7 @@ import {
 } from '@trip-organizer/shared';
 import { z } from 'zod';
 import { urlExpiry } from '../../files/store';
+import { fileInfoFields } from '../../schema/files';
 import { master, requireUser, type ParseObject, type ParseUser } from '../context';
 import { forbidden, parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -23,6 +25,10 @@ import type { CloudDeps, ParseSdk } from '../types';
  * 3. To show a file, the browser calls `fileUrls` with object ids. The query
  *    runs with the caller's own session, so ACLs decide which objects come
  *    back; only their files get signed URLs, valid for a few minutes.
+ *
+ * Fields holding a `StoredFile` are protected from clients: they read the
+ * key-free `FileInfo` copy beside each one (`fileInfoFields`), which the
+ * classes' beforeSave triggers keep in step through `syncFileInfo`.
  */
 
 /** Which field holds the files of each class. A field holds one `StoredFile` or an array of them. */
@@ -45,6 +51,16 @@ export function registerFileClass(
 ) {
   fileFields.set(className, field);
   if (options.sharedPrefix) sharedPrefixes.set(className, options.sharedPrefix);
+}
+
+/** Keeps an object's key-free copies in step with its stored files. Call from its beforeSave. */
+export function syncFileInfo(object: ParseObject, className: string) {
+  for (const { className: owner, field, info } of fileInfoFields) {
+    if (owner !== className || !object.dirty(field)) continue;
+    const file = object.get(field) as StoredFile | undefined;
+    if (file?.key) object.set(info, fileInfoOf(file));
+    else object.unset(info);
+  }
 }
 
 export function storedFilesOf(object: ParseObject, field: string): StoredFile[] {
@@ -154,18 +170,35 @@ const fileUrlsInput = z.strictObject({
 });
 
 export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
+  // Trip and TripMember keep theirs in step in their own beforeSave (trips/guards.ts).
+  for (const className of ['Photo', 'Document']) {
+    Parse.Cloud.beforeSave(className, (request) => syncFileInfo(request.object, className));
+  }
+
   Parse.Cloud.define('fileUrls', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(fileUrlsInput, request.params);
     const field = fileFields.get(input.className);
     if (!field) throw forbidden('No files there.');
     const shared = sharedPrefixes.get(input.className);
+    const tripField = input.className === 'Trip' || shared ? [] : ['trip'];
     // The caller's own session: Parse returns only the objects their ACLs allow.
-    const objects = await new Parse.Query(input.className)
+    const visible = await new Parse.Query(input.className)
       .containedIn('objectId', [...new Set(input.ids)])
-      .select(field, ...(input.className === 'Trip' || shared ? [] : ['trip']))
+      .select('objectId', ...tripField)
       .limit(100)
       .find({ sessionToken: user.getSessionToken() ?? '' });
+    // Their files, which only the server reads (the field is protected from clients).
+    const objects = visible.length
+      ? await new Parse.Query(input.className)
+          .containedIn(
+            'objectId',
+            visible.map((o) => o.id!),
+          )
+          .select(field, ...tripField)
+          .limit(100)
+          .find(master)
+      : [];
 
     const expiresAt = urlExpiry();
     const files: Record<string, FileUrl[]> = {};
@@ -179,9 +212,10 @@ export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
       const prefix = shared ?? (tripId ? `trips/${tripId}/` : null);
       files[object.id!] = await Promise.all(
         storedFilesOf(object, field)
-          .filter((file) => prefix && file.key.startsWith(prefix))
-          .map(async (file) => {
-            const { key, type } = variantKey(file, input.variant);
+          .map((file) => ({ file, ...variantKey(file, input.variant) }))
+          // The key that is signed, whichever variant it is.
+          .filter(({ key }) => prefix && key.startsWith(prefix))
+          .map(async ({ file, key, type }) => {
             return {
               url: await deps.files.signedUrl(key, {
                 expiresAt,

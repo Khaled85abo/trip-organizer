@@ -64,7 +64,7 @@ async function addToPod(Parse: ParseSdk, pod: ParseObject, member: ParseObject) 
 }
 
 /** Removes a member's row; if they were in, the first on the waitlist moves up. */
-async function removeFromPod(Parse: ParseSdk, deps: CloudDeps, row: ParseObject) {
+export async function removeFromPod(Parse: ParseSdk, deps: CloudDeps, row: ParseObject) {
   const pod = await (row.get('pod') as ParseObject).fetch(master);
   const wasIn = row.get('status') === 'in';
   await row.destroy(master);

@@ -1,0 +1,7 @@
+# Secret scanning in CI (docs/plans/security-review.md, S21): gitleaks' default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Parse Server's development logs were committed by mistake until 2026-12-16 and are untracked since (S2). They hold test data only (example.test users, tokens signed by the tests' throwaway key) and remain in history."
+paths = ['''^apps/server/logs/''']

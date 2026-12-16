@@ -1,12 +1,14 @@
-import { MongoClient } from 'mongodb';
-import type { ServerConfig } from './config';
+import { storageOnlyFields } from '@trip-organizer/shared';
+import { MongoClient, type Db } from 'mongodb';
+import { keycloakEnabled, type ServerConfig } from './config';
 import type { Mailer } from './email/mailer';
 import type { FileStore } from './files/store';
-import { keycloakAuthAdapter } from './auth/keycloakAdapter';
+import { disabledKeycloakAdapter, keycloakAuthAdapter } from './auth/keycloakAdapter';
 import type { KeycloakVerifier } from './auth/keycloakVerifier';
 import { registerCloud } from './cloud';
 import type { ParseSdk } from './cloud/types';
 import type { Logger } from './logger';
+import { fileInfoFields } from './schema/files';
 import {
   liveQueryClasses,
   readableClasses,
@@ -35,14 +37,93 @@ export const clientRoutes = [
   'functions/[A-Za-z][A-Za-z0-9_]*',
 ];
 
-/** One rate limit per Cloud function path (Parse matches paths with path-to-regexp, which has no alternation). */
-function perFunction(names: string[], requestCount: number, errorResponseMessage: string) {
+/**
+ * One rate limit per Cloud function path (Parse matches paths with
+ * path-to-regexp, which has no alternation). `ip` counts per visitor address,
+ * which behind an ingress needs `TRUST_PROXY`; `user` counts per signed-in
+ * account, so colleagues behind one office address keep their own budget.
+ */
+function perFunction(
+  names: string[],
+  requestCount: number,
+  errorResponseMessage: string,
+  zone: 'ip' | 'user' = 'ip',
+) {
   return names.map((name) => ({
     requestPath: `/functions/${name}`,
     requestTimeWindow: 60_000,
     requestCount,
     errorResponseMessage,
+    zone,
   }));
+}
+
+function rateLimits() {
+  return [
+    {
+      requestPath: '/users',
+      requestMethods: ['POST'],
+      requestTimeWindow: 60_000,
+      requestCount: 30,
+      errorResponseMessage: 'Too many sign-in attempts. Try again in a minute.',
+    },
+    // Per address, the functions themselves bound guessing (docs/08-privacy-and-security.md);
+    // these bound one network. Generous: a whole office may sign in behind one address.
+    ...perFunction(['requestSignInCode'], 20, 'Too many codes requested. Try again in a minute.'),
+    ...perFunction(['signInWithCode'], 60, 'Too many attempts. Try again in a minute.'),
+    ...perFunction(['getInvitationPreview'], 60, 'Too many attempts. Try again in a minute.'),
+    // Partner pages poll once a minute; this bounds guessing and scraping per address.
+    ...perFunction(
+      ['partnerView', 'partnerAction'],
+      120,
+      'Too many requests. Try again in a minute.',
+    ),
+    // Signed in: per account.
+    ...perFunction(
+      ['createTrip'],
+      20,
+      'Too many new trips at once. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['inviteMembers', 'resendInvitation'],
+      20,
+      'Too many invitations at once. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['acceptInvitation'], 60, 'Too many attempts. Try again in a minute.', 'user'),
+    // A shared location updates at most every 15 s (the function skips faster ones).
+    ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.', 'user'),
+    ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.', 'user'),
+    ...perFunction(
+      ['tripRoutes', 'tripWeather'],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['nudge', 'createPartnerLink', 'regeneratePartnerLink'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+  ];
+}
+
+/**
+ * Gives rows saved before file fields were protected their key-free copy
+ * (`fileInfoFields`); new saves get it from the classes' beforeSave triggers.
+ */
+async function backfillFileInfo(db: Db) {
+  for (const { className, field, info } of fileInfoFields) {
+    await db
+      .collection(className)
+      .updateMany({ [field]: { $exists: true }, [info]: { $exists: false } }, [
+        { $set: { [info]: `$${field}` } },
+        { $unset: storageOnlyFields.map((k) => `${info}.${k}`) },
+      ]);
+  }
 }
 
 async function ensureIndexes(databaseURI: string, logger: Logger) {
@@ -50,6 +131,7 @@ async function ensureIndexes(databaseURI: string, logger: Logger) {
   try {
     await client.connect();
     const db = client.db();
+    await backfillFileInfo(db);
     for (const index of uniqueIndexes) {
       await db.collection(index.collection).createIndex(index.keys, {
         name: index.name,
@@ -96,27 +178,6 @@ export async function buildParseOptions({
   silent,
   onCloud,
 }: ParseOptionsInput) {
-  let filesAdapter: unknown;
-  if (config.S3_ENDPOINT) {
-    const { default: S3Adapter } = await import('@parse/s3-files-adapter');
-    filesAdapter = new S3Adapter({
-      bucket: config.S3_BUCKET,
-      region: config.S3_REGION,
-      directAccess: false,
-      presignedUrl: true,
-      presignedUrlExpires: 900,
-      s3overrides: {
-        endpoint: config.S3_ENDPOINT,
-        forcePathStyle: true,
-        region: config.S3_REGION,
-        credentials: {
-          accessKeyId: config.S3_ACCESS_KEY ?? '',
-          secretAccessKey: config.S3_SECRET_KEY ?? '',
-        },
-      },
-    });
-  }
-
   return {
     appId: config.PARSE_APP_ID,
     masterKey: config.PARSE_MASTER_KEY,
@@ -127,7 +188,11 @@ export async function buildParseOptions({
       onCloud?.(Parse);
       registerCloud(Parse, { verify, logger, mailer, config, files, fetch });
     },
-    auth: { keycloak: { module: keycloakAuthAdapter(verify) } },
+    auth: {
+      keycloak: {
+        module: keycloakEnabled(config) ? keycloakAuthAdapter(verify) : disabledKeycloakAdapter(),
+      },
+    },
     enableAnonymousUsers: false,
     allowClientClassCreation: false,
     enforcePrivateUsers: true,
@@ -136,55 +201,13 @@ export async function buildParseOptions({
     expireInactiveSessions: true,
     allowOrigin: config.CORS_ORIGINS,
     routeAllowList: clientRoutes,
-    rateLimit: [
-      {
-        requestPath: '/users',
-        requestMethods: ['POST'],
-        requestTimeWindow: 60_000,
-        requestCount: 30,
-        errorResponseMessage: 'Too many sign-in attempts. Try again in a minute.',
-      },
-      // Per address, the functions themselves bound guessing (docs/08-privacy-and-security.md);
-      // these bound one network. Generous: a whole office may sign in behind one address.
-      ...perFunction(['requestSignInCode'], 20, 'Too many codes requested. Try again in a minute.'),
-      ...perFunction(['signInWithCode'], 60, 'Too many attempts. Try again in a minute.'),
-      {
-        requestPath: '/functions/createTrip',
-        requestTimeWindow: 60_000,
-        requestCount: 20,
-        errorResponseMessage: 'Too many new trips at once. Try again in a minute.',
-      },
-      ...perFunction(
-        ['inviteMembers', 'resendInvitation'],
-        20,
-        'Too many invitations at once. Try again in a minute.',
-      ),
-      ...perFunction(
-        ['getInvitationPreview', 'acceptInvitation'],
-        60,
-        'Too many attempts. Try again in a minute.',
-      ),
-      // Partner pages poll once a minute; this bounds guessing and scraping per address.
-      ...perFunction(
-        ['partnerView', 'partnerAction'],
-        120,
-        'Too many requests. Try again in a minute.',
-      ),
-      // A shared location updates at most every 15 s (the function skips faster ones).
-      ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.'),
-      ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.'),
-      ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.'),
-      ...perFunction(
-        ['tripRoutes', 'tripWeather'],
-        60,
-        'Too many requests. Try again in a minute.',
-      ),
-      ...perFunction(
-        ['nudge', 'createPartnerLink', 'regeneratePartnerLink'],
-        30,
-        'Too many requests. Try again in a minute.',
-      ),
-    ],
+    // The visitor's address behind the ingress, for the limits below, audit IP
+    // hashes and `masterKeyIps` (docs/plans/security-review.md, S3).
+    trustProxy: config.TRUST_PROXY,
+    // With several server replicas the counts live in Redis, so they add up.
+    rateLimit: rateLimits().map((limit) =>
+      config.LIVEQUERY_REDIS_URL ? { ...limit, redisUrl: config.LIVEQUERY_REDIS_URL } : limit,
+    ),
     schema: {
       definitions: schemaDefinitions,
       lockSchemas: true,
@@ -198,13 +221,22 @@ export async function buildParseOptions({
       classNames: liveQueryClasses,
       ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
     },
-    ...(filesAdapter ? { filesAdapter } : {}),
-    // Uploads open with their own type and size rules in Phase 2 (cover photos).
+    // Parse Files are not used: uploads go to POST /uploads and live in the
+    // app's own store (src/files/store.ts), read through `fileUrls`. Parse keeps
+    // its default adapter, on a bucket the app never writes to, and serves
+    // nothing: its file route hands any stored object to anyone who knows the
+    // name (docs/plans/security-review.md, S1). server.ts also refuses
+    // /parse/files before Parse sees the request.
     fileUpload: {
       enableForPublic: false,
       enableForAnonymousUser: false,
       enableForAuthenticatedUser: false,
       allowedFileUrlDomains: [],
+    },
+    fileDownload: {
+      enableForPublic: false,
+      enableForAnonymousUser: false,
+      enableForAuthenticatedUser: false,
     },
     maxLimit: 1000,
     // Defaults Parse 9 announces it will change, set explicitly. Each takes the
@@ -232,6 +264,16 @@ export async function buildParseOptions({
     },
     silent: silent ?? config.NODE_ENV === 'test',
     logLevel: config.NODE_ENV === 'test' ? 'error' : 'warn',
+    // These lines print a call's inputs and results in clear: sign-in codes,
+    // link tokens, PINs, session tokens, health data. Failed calls are logged
+    // without them by `logFailedCalls` (docs/plans/security-review.md, S2).
+    logLevels: {
+      cloudFunctionError: 'silent',
+      cloudFunctionSuccess: 'silent',
+      triggerBeforeError: 'silent',
+      triggerBeforeSuccess: 'silent',
+      triggerAfter: 'silent',
+    },
     ...(config.MASTER_KEY_IPS?.length ? { masterKeyIps: config.MASTER_KEY_IPS } : {}),
     // In production, no log files: they would hold request inputs (PROGRESS.md, Phase 2
     // findings) and need a writable folder. pino writes structured logs to stdout instead.

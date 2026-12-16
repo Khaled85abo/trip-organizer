@@ -109,8 +109,12 @@ export const shots: Shot[] = [
     for: 'story/six-digits',
     at: WEEK_BEFORE,
     open: async (page, c) => {
-      await page.goto(c.url(`/invite/${c.state.pendingInvitations[c.locale].token}`));
+      const invitation = c.state.pendingInvitations[c.locale];
+      await page.goto(c.url(`/invite/${invitation.token}`));
       await page.getByRole('button', { name: c.m('invite.join') }).click();
+      // The page knows the invited address only masked: the invitee types it.
+      await page.getByLabel(c.m('signIn.email')).fill(invitation.email);
+      await page.getByRole('button', { name: c.m('signIn.sendCode') }).click();
       await expect(page.getByLabel(c.m('signIn.code'))).toBeVisible({ timeout: 15_000 });
       await page.getByLabel(c.m('signIn.code')).fill('482');
     },

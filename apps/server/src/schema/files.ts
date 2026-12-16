@@ -3,6 +3,19 @@ import { pointer } from './fields';
 import type { SchemaModule } from './modules';
 
 /**
+ * Fields that hold stored files (`StoredFile`, with storage keys) and the
+ * key-free copy (`FileInfo`) clients read instead. The file fields are
+ * protected in each class's CLP, so REST, includes and LiveQuery leave them
+ * out; a beforeSave keeps the copy in step (docs/plans/security-review.md, S1).
+ */
+export const fileInfoFields = [
+  { className: 'Photo', field: 'file', info: 'fileInfo' },
+  { className: 'Document', field: 'file', info: 'fileInfo' },
+  { className: 'Trip', field: 'coverImage', info: 'coverInfo' },
+  { className: 'TripMember', field: 'avatarImage', info: 'avatarInfo' },
+] as const;
+
+/**
  * Uploaded files (docs/06-architecture.md#files). An `Upload` records a file
  * the server has checked, re-encoded and stored, until a Cloud function claims
  * it for a photo, a document, a cover or an avatar. Master only: clients never

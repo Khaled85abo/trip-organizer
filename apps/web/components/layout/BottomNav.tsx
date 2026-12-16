@@ -264,6 +264,7 @@ export function BottomNav({
             </SheetSection>
           ) : null}
           <SettingsYou
+            tripId={nav.kind === 'trip' ? nav.tripId : null}
             tripBase={base}
             previewTheme={previewTheme}
             showThemePreview={showThemePreview}

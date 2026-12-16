@@ -37,6 +37,7 @@ mediaWorker:
 
 config:
   mailFrom: '"Trip Organizer (local cluster)" <no-reply@trip-organizer.test>'
+  adminEmails: organizer@example.test
 
 secrets:
   parseMasterKey: local-cluster-master-key-not-for-production
@@ -44,6 +45,9 @@ secrets:
   filesSigningSecret: local-cluster-files-signing-secret-0123456789abcdef
   s3AccessKey: trip-local
   s3SecretKey: trip-local-secret-not-for-production
+  mongodbRootPassword: local-cluster-mongodb-root-not-for-production
+  mongodbPassword: local-cluster-mongodb-app-not-for-production
+  mongodbReplicaSetKey: localClusterReplicaSetKeyNotForProduction
 
 mongodb:
   storage: 2Gi

@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -9,11 +9,13 @@ import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { InstallRow } from '@/components/pwa/InstallApp';
 import { Avatar } from '@/components/ui/Avatar';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { loadParse } from '@/lib/parse/client';
+import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
-import { fetchMyProfile } from '@/lib/parse/timeline';
+import { fetchMyProfile, useTimeline } from '@/lib/parse/timeline';
+import { useMyAccess } from '@/lib/parse/trips';
 import {
   LanguageControl,
   ModeControl,
@@ -112,13 +114,53 @@ export function ProfileCard({
   );
 }
 
+/**
+ * Leaving the trip: everything the member has on it is deleted
+ * (docs/plans/security-review.md, S7). The owner hands the trip over first.
+ */
+function LeaveTrip({ tripId, onNavigate }: { tripId: string; onNavigate: () => void }) {
+  const t = useTranslations('nav');
+  const tr = useTranslations();
+  const { sessionToken } = useParseSession();
+  const { data } = useTimeline(tripId);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  if (!data || data.me.role === 'owner') return null;
+  const leave = async () => {
+    if (!window.confirm(t('leaveTripConfirm'))) return;
+    try {
+      await cloud('leaveTrip', { tripId }, sessionToken);
+      onNavigate();
+      queryClient.removeQueries({ queryKey: ['trip', tripId] });
+      router.replace('/trips');
+    } catch (err) {
+      setError(tr(errorKey(err) as 'errors.GENERIC'));
+    }
+  };
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => void leave()}
+        className={cx(rowClass, 'w-full text-start')}
+      >
+        <Row icon="my-trip" label={t('leaveTrip')} value={error ?? t('leaveTripHint')} />
+      </button>
+    </li>
+  );
+}
+
 export function SettingsYou({
+  tripId,
   tripBase,
   previewTheme,
   showThemePreview,
   signOut,
   onNavigate,
 }: {
+  /** Inside a trip: its id, for "Leave this trip". */
+  tripId: string | null;
   /** Inside a trip: its path, for "Travel support". */
   tripBase: string | null;
   previewTheme: ThemeId | null;
@@ -137,6 +179,7 @@ export function SettingsYou({
     queryFn: () => fetchMyProfile(session),
   });
   const [email, setEmail] = useEmailNotifications();
+  const access = useMyAccess();
 
   // "Peanuts (severe allergy), Milk": the needs that matter most first.
   const needs = profile
@@ -224,6 +267,16 @@ export function SettingsYou({
           <li>
             <Link href={`${tripBase}/map?ask=1`} onClick={onNavigate} className={rowClass}>
               <Row icon="support" label={t('travelSupport')} value={t('travelSupportHint')}>
+                <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
+              </Row>
+            </Link>
+          </li>
+        ) : null}
+        {tripId ? <LeaveTrip tripId={tripId} onNavigate={onNavigate} /> : null}
+        {access?.isAdmin ? (
+          <li>
+            <Link href="/admin/organizers" onClick={onNavigate} className={rowClass}>
+              <Row icon="profile" label={t('organizers')} value={t('organizersHint')}>
                 <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
               </Row>
             </Link>

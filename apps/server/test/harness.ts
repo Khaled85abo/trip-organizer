@@ -55,6 +55,8 @@ export async function startTestServer(
     PARSE_MASTER_KEY: MASTER_KEY,
     PARSE_APP_ID: APP_ID,
     LOG_LEVEL: 'silent',
+    // The tests sign their users in with Keycloak tokens from a local key pair.
+    AUTH_KEYCLOAK: 'on',
     ...options.env,
   });
   const mailer = memoryMailer();
@@ -108,8 +110,20 @@ export async function startTestServer(
       .sign(options.key ?? privateKey);
   }
 
-  /** Signs in like the web app does: Parse login with authData, then syncProfile. */
-  async function signIn(name: string): Promise<TestUser> {
+  /**
+   * Puts an address on the list of organizers who may start trips (an
+   * administrator's job in the app, docs/plans/security-review.md S11).
+   */
+  async function allowOrganizer(email: string) {
+    await api('POST', '/classes/Organizer', { master: true, body: { email } });
+  }
+
+  /**
+   * Signs in like the web app does: Parse login with authData, then
+   * syncProfile. Test users may start trips unless `organizer: false`.
+   */
+  async function signIn(name: string, { organizer = true } = {}): Promise<TestUser> {
+    if (organizer) await allowOrganizer(`${name}@example.test`);
     const sub = `kc-${name}`;
     const email = `${name}@example.test`;
     const token = await sign({
@@ -248,6 +262,7 @@ export async function startTestServer(
   return {
     server,
     deps,
+    allowOrganizer,
     upload,
     uploaded,
     config,

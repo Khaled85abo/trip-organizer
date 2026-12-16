@@ -37,6 +37,22 @@ jobs:
       - name: Build
         run: npm run build
 
+  security:
+    name: Dependency advisories and secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Production dependencies (high and critical, scripts/audit-allowlist.json)
+        run: npm run audit:prod
+      - name: Secrets in the code and its history (.gitleaks.toml)
+        run: docker run --rm -v "$PWD":/repo:ro zricethezav/gitleaks:v8.18.4 detect --source /repo --config /repo/.gitleaks.toml --redact --no-banner
+
   permissions:
     name: Cloud Code permission tests
     runs-on: ubuntu-latest
@@ -70,6 +86,22 @@ jobs:
         run: make server-image TAG=ci
       - name: Build the web image
         run: make web-image TAG=ci
+      # Fixable high and critical vulnerabilities in the images' OS packages
+      # (ffmpeg, Alpine) and Node modules fail the build.
+      - name: Scan the server image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: trip-organizer-server:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Scan the web image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: trip-organizer-web:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
   visual:
     name: Storybook visual regression and accessibility

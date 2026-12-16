@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { actionProgress, deadlineUrgency, openActionsFor, type ActionState } from './actions';
 import { conflictRank, dishConflicts, sortBySafety, worstSeverity } from './conflicts';
 import { createPartnerLinkInputSchema, pinRequired } from './partners';
-import { canStartTrips } from './roles';
 import { maskEmail, parseEmailList } from './schemas/invitation';
 import { hasNeeds, normalizeConsent, toSnapshot, travelProfileSchema } from './schemas/profile';
 import { calendarDays, utcToZonedTime, zonedDateTimeToUtc } from './time';
@@ -174,9 +173,19 @@ describe('partner links', () => {
       createPartnerLinkInputSchema.safeParse({ ...base, scopes: ['names:read'] }).success,
     ).toBe(false);
     expect(
-      createPartnerLinkInputSchema.safeParse({ ...base, scopes: ['names:read'], pin: '4821' })
+      createPartnerLinkInputSchema.safeParse({ ...base, scopes: ['names:read'], pin: '482193' })
         .success,
     ).toBe(true);
+  });
+
+  it('takes 6 to 8 digits for a new PIN', () => {
+    const withPin = (pin: string) =>
+      createPartnerLinkInputSchema.safeParse({ ...base, scopes: ['names:read'], pin }).success;
+    expect(withPin('4821')).toBe(false);
+    expect(withPin('48219')).toBe(false);
+    expect(withPin('482193')).toBe(true);
+    expect(withPin('48219371')).toBe(true);
+    expect(withPin('482193710')).toBe(false);
   });
 
   it('refuses scopes that Phase 2 does not implement', () => {
@@ -205,15 +214,5 @@ describe('zoned times', () => {
       '2027-06-30',
       '2027-07-01',
     ]);
-  });
-});
-
-describe('who may start a trip', () => {
-  it('lets organizers and new accounts start one, but not people who only take part', () => {
-    expect(canStartTrips([])).toBe(true);
-    expect(canStartTrips(['member', 'owner'])).toBe(true);
-    expect(canStartTrips(['co_organizer'])).toBe(true);
-    expect(canStartTrips(['member'])).toBe(false);
-    expect(canStartTrips(['member', 'helper'])).toBe(false);
   });
 });

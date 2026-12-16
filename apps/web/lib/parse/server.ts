@@ -1,4 +1,5 @@
 import 'server-only';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 import { publicEnv } from '@/lib/env';
 import { happeningTrip } from '@/lib/trip/happening';
@@ -35,8 +36,8 @@ export interface TripRecord {
   endDate: { iso: string };
   timeZone: string;
   theme: { id: string; mode?: 'auto' | 'light' | 'dark'; accent?: string };
-  /** The cover photo; its bytes come through `fileUrls`. */
-  coverImage?: { width?: number; height?: number; dominant?: string };
+  /** The cover photo (without its storage keys); its bytes come through `fileUrls`. */
+  coverInfo?: { width?: number; height?: number; dominant?: string };
   emoji?: string;
   status: string;
   destination?: { name?: string };
@@ -117,9 +118,28 @@ export interface FunctionResult<T> {
 }
 
 /**
+ * The address of the visitor this request is for, as the nearest proxy (the
+ * ingress) recorded it: the last `X-Forwarded-For` entry. Undefined outside a
+ * request or without a proxy.
+ */
+export async function visitorAddress(): Promise<string | undefined> {
+  try {
+    const h = await headers();
+    const forwarded = h.get('x-forwarded-for')?.split(',').pop()?.trim();
+    const address = forwarded || h.get('x-real-ip')?.trim();
+    return address && /^[0-9a-fA-F:.]{2,45}$/.test(address) ? address : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Calls a Cloud function from the Next.js server: with the member's session,
  * or without one for the public invitation and partner pages. The server holds
- * no master key; the function checks everything itself.
+ * no master key; the function checks everything itself. The visitor's address
+ * goes along, so Parse's per-address limits and audit entries see the visitor
+ * rather than this server (docs/plans/security-review.md, S3); Parse believes
+ * it only from proxies its `TRUST_PROXY` names.
  */
 export async function parseFunction<T>(
   name: string,
@@ -127,6 +147,7 @@ export async function parseFunction<T>(
   sessionToken?: string,
 ): Promise<FunctionResult<T>> {
   const base = process.env.PARSE_SERVER_URL ?? publicEnv.parseServerUrl;
+  const visitor = await visitorAddress();
   try {
     const res = await fetch(`${base}/functions/${name}`, {
       method: 'POST',
@@ -134,6 +155,7 @@ export async function parseFunction<T>(
         'X-Parse-Application-Id': publicEnv.parseAppId,
         'Content-Type': 'application/json',
         ...(sessionToken ? { 'X-Parse-Session-Token': sessionToken } : {}),
+        ...(visitor ? { 'X-Forwarded-For': visitor } : {}),
       },
       body: JSON.stringify(params),
       cache: 'no-store',

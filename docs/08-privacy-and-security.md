@@ -69,9 +69,9 @@ The worker's **retention purge** job runs daily and records each purge in the au
 
 ## Data subject rights
 
-- **Access and export:** "Download my data" in the profile settings produces a JSON and PDF export of everything linked to the user across trips.
+- **Access and export** (planned, not built yet): "Download my data" in the profile settings produces a JSON and PDF export of everything linked to the user across trips.
 - **Rectification:** members edit their profile and choices directly.
-- **Erasure:** "Delete my account" removes the profile and anonymizes the user's membership records. Organizers see "Former member". The Keycloak account is deleted through its admin API.
+- **Erasure:** per trip today: a member leaves a trip, or an organizer removes them, and everything that is theirs on it is deleted (membership, needs and contacts, answers, choices, pod places, photos, personal documents, help requests, shared locations). "Delete my account" (planned, not built yet) removes the profile and the account across trips; the Keycloak account, if any, is deleted through its admin API.
 - **Withdrawal of consent:** per trip, at any time (see above).
 
 ## Safety disclaimer
@@ -93,27 +93,28 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 
 ### Tokens in links (invitations, partners)
 - 256-bit random tokens. Only **SHA-256 hashes** are stored. A plain token is shown or sent once.
-- Partner PINs are hashed with argon2. Attempts are throttled and lock after 5 failures. The organizer is notified.
+- Partner PINs are hashed with argon2; new ones have 6 to 8 digits. Each try is counted atomically before it is checked, so a link locks after 5 wrong PINs even when guesses arrive at once, and the partner page's own polling never wipes earlier failures; regenerating the link starts the count again. The organizer is notified.
 - `Referrer-Policy: no-referrer` on token pages, so tokens never leak to third-party origins.
-- Tokens are never logged. Log redaction covers URL paths like `/invite/*` and `/p/*`.
+- Tokens, codes, PINs and health data are never logged: Parse's own logging of call inputs and results is off, and failed calls are logged with the function, the user and the error code only. The ingress's access logs still record paths, which for `/invite/*` and `/p/*` contain tokens: configure the ingress not to log those paths (open item).
 
 ### Authorization
 - Enforced on the **server only**: CLPs, ACLs, per-trip roles, `beforeSave` guards, and Cloud functions for cross-object operations.
+- Only the organizers an administrator lists (`ADMIN_EMAILS` names the administrators) start trips. Organizers remove members and change roles; removal deletes the member's data on the trip and takes them out of every role and ACL of it.
 - **Permission tests** in CI for every role and every sensitive class (see [06 · Architecture](06-architecture.md#testing)). A failing permission test blocks merging.
-- The master key is used only inside Parse Server and the worker, never in Next.js or the browser.
+- The master key is used only inside Parse Server and the worker, never in Next.js or the browser. The server refuses it on any request that came through a proxy, and `masterKeyIps` sees each visitor's own address (`TRUST_PROXY`).
 
 ### Web hardening
 - A nonce-based **Content Security Policy** with an explicit `connect-src` (Parse, LiveQuery wss, Keycloak, tiles), tested in CI as in Huge's `hardening.test.js`.
 - HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'`, and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
 - All input is validated with zod on the client **and** the server. Rich text is sanitized on the server.
-- Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Files are private with presigned URLs.
-- **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads.
+- Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Videos are read only as the container their first bytes announce, from local files only, with time limits. Files are private: the bytes come only through short-lived signed URLs from `fileUrls`, Parse's own file route is closed, and storage keys never reach clients (protected fields).
+- **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads: per visitor address behind the ingress (`TRUST_PROXY`) and per account for signed-in calls; in Redis when several server replicas run.
 
 ### Infrastructure
 - Data is hosted in the **EU**, self-hosted.
-- TLS everywhere, encryption at rest (disk and backups), and MongoDB auth with least-privilege users.
-- Secrets live in Kubernetes Secrets or a vault, never in the repository. Dependency scanning and container image scanning run in CI.
-- Structured logs (pino) with a redaction list: `authorization`, `cookie`, `token`, `pin`, `profileSnapshot`, `allergies`, `emergencyContact`, `phone`.
+- TLS everywhere, encryption at rest (disk and backups), and MongoDB auth with least-privilege users (the bundled replica set: an application user with `readWrite` and `dbAdmin` on the app's database only). NetworkPolicies let only the app's pods reach MongoDB, SeaweedFS (its S3 port only) and Redis.
+- Secrets live in Kubernetes Secrets or a vault, never in the repository. CI fails on high or critical advisories in production dependencies (`npm run audit:prod`, with accepted ones and why in `scripts/audit-allowlist.json`), on fixable high or critical vulnerabilities in either image (Trivy), and on secrets in the code or its history (gitleaks).
+- Structured logs (pino) with a redaction list: `authorization`, `cookie`, `token`, `pin`, `profileSnapshot`, `allergies`, `emergencyContact`, `phone`. Parse Server's own log lines carry no call inputs (see above).
 - A security review or penetration test before the first external launch (Phase 5).
 
 ### Incident response

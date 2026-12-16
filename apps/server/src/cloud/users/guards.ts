@@ -4,14 +4,7 @@ import { assertOnlyKeys, forbidden, parseInput } from '../errors';
 import type { ParseSdk } from '../types';
 
 /** Profile fields a user may change on their own `_User` record. */
-export const userEditableFields = [
-  'displayName',
-  'avatar',
-  'locale',
-  'digits',
-  'timeZone',
-  'prefs',
-] as const;
+export const userEditableFields = ['displayName', 'locale', 'digits', 'timeZone', 'prefs'] as const;
 
 const userFieldsSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
@@ -44,7 +37,7 @@ export function registerUserGuards(Parse: ParseSdk) {
     }
 
     const changed = Object.fromEntries(
-      dirty.filter((k) => k !== 'authData' && k !== 'avatar').map((k) => [k, user.get(k)]),
+      dirty.filter((k) => k !== 'authData').map((k) => [k, user.get(k)]),
     );
     parseInput(userFieldsSchema, changed);
   });
