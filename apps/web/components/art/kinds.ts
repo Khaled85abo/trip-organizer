@@ -69,6 +69,7 @@ export const artKinds = [
   'fishing',
   'sports',
   'plus',
+  'chat',
 ] as const;
 export type ArtKind = (typeof artKinds)[number];
 
@@ -181,6 +182,7 @@ const tones: Record<ArtKind, BubbleTone> = {
   fishing: 'sky',
   sports: 'mint',
   plus: 'sunset',
+  chat: 'sky',
 };
 
 /** The bubble colour for any illustration. */

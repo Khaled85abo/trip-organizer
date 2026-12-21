@@ -20,7 +20,7 @@ import { useOnScreen } from './useOnScreen';
 import { Coffee, Dinner, Grill } from './live/food';
 import { Aquarium, Concert, Ferris, Museum, Sauna, Spa, Zoo } from './live/experiences';
 import { Aurora, Beach, Birdwatching, Campfire, Hiking, Kayak, Walk } from './live/outdoors';
-import { Care, Hotel, Megaphone, Party, Shopping, Workshop } from './live/together';
+import { Care, Chat, Hotel, Megaphone, Party, Shopping, Workshop } from './live/together';
 import { Bike, CableCar, Taxi, Tram } from './live/travel';
 import { Castle, Cinema, Drinks, Picnic, Theatre, Wine } from './live/leisure';
 import { Bowling, Fishing, Golf, PlusArt, Ski, Sports } from './live/active';
@@ -1664,4 +1664,5 @@ const artComponents: Record<ArtKind, () => React.JSX.Element> = {
   fishing: Fishing,
   sports: Sports,
   plus: PlusArt,
+  chat: Chat,
 };

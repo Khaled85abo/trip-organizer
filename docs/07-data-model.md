@@ -289,8 +289,9 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 
 ## Communication
 
-- `Thread`: `trip`, `kind` (`trip`, `announcements`, `activity`, `pod`, `partner`), `ref` (Activity, Pod, or PartnerLink), `readOnly`. Its ACL matches its audience (members, pod members, or organizers for partner threads).
-- `Message`: `thread`, `authorMember` or `authorPartnerLink`, `text`, `attachments`, `replyTo`, `reactions` `{ emoji: [tripMemberId] }`, `pinned`, `editedAt`, `deletedAt`.
+- `Thread` (master only; built 2026-12-21 for `trip` and `organizers`): `trip`, `kind` (`trip` = the group chat, `organizers` = one member's private line to the organizers; later `announcements`, `activity`, `pod`, `partner`), `key` (`trip` or `organizers:<TripMember id>`, unique per trip), `member` (for a line), `lastMessageAt`, `lastMessage` `{ id, authorId, text (140 chars) | deleted, at }` for the inbox. Its ACL is its audience: the members role for the group chat; the organizers role and the member for a line. Made on its first message; the app learns about threads from `chatInbox`. Later kinds add `ref` (Activity, Pod, or PartnerLink) and `readOnly`.
+- `Message` (readable, LiveQuery): `trip`, `thread`, `authorMember` (later `authorPartnerLink`), `text` (≤ 2000 characters; unset when deleted), `replyTo`, `reactions` `{ like | love | laugh | wow | party | thanks: [tripMemberId] }` (updated atomically per reaction), `pinned`, `pinnedAt`, `pinnedBy`, `editedAt`, `history` (the earlier versions of an edited message, `[{ text, at }]`, readable by everyone in the thread, cleared on delete), `deletedAt`, `moderated` (removed by an organizer), `clientId` (the app's id, unique per thread and author, so a retry never posts twice). Same ACL as its thread. Written only through `sendChatMessage`, `editChatMessage`, `deleteChatMessage`, `reactToChatMessage`, `pinChatMessage`. Later: `attachments`.
+- `ChatRead` (master only): `trip`, `thread`, `tripMember`, `lastReadAt`; unique per thread and member. Set by `markChatRead`, read by `chatInbox` for unread counts.
 - `Poll`: `trip`, `activity?`, `question` (translatable), `options` `[{ id, text }]`, `multi`, `anonymous`, `closesAt`, `createdBy`.
 - `PollVote`: `poll`, `tripMember`, `optionIds`. For anonymous polls, the ACL is master-only and results come from a Cloud function.
 - `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email?, push? }`.
@@ -334,6 +335,9 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 | `Trip` | `(sceneSet)` |
 | `WeatherCache` | unique `key`, TTL on `purgeAt` |
 | `SceneSet` | `(createdBy)` |
+| `Thread` | unique `(trip, key)`, `(member)` |
+| `Message` | unique `(thread, authorMember, clientId)`, `(trip)`, `(authorMember)` |
+| `ChatRead` | unique `(thread, tripMember)`, `(trip)`, `(tripMember)` |
 
 ---
 

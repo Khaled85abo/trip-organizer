@@ -95,6 +95,20 @@ const strings = {
       button: 'See where they are',
       note: 'Shared locations are visible only to the trip organizers and guides, and only while the member shares them.',
     },
+    chatToOrganizers: {
+      subject: '{trip}: {name} wrote to the organizers',
+      heading: '{name} wrote to the organizers',
+      body: '{name} sent the organizers a message in the trip chat. Only the organizers and {name} can read it.',
+      button: 'Read and answer',
+      note: 'The message itself is never in the email. Open the chat to read it.',
+    },
+    chatFromOrganizers: {
+      subject: '{trip}: a message from {name}',
+      heading: 'A message from the organizers',
+      body: '{name} wrote to you in the trip chat. Only you and the organizers can read it.',
+      button: 'Read and answer',
+      note: 'The message itself is never in the email. Open the chat to read it.',
+    },
     needsApproval: {
       subject: '{trip}: {name} wants to join',
       heading: 'Someone wants to join',
@@ -192,6 +206,20 @@ const strings = {
       body: '{name} bad guiderna om hjälp: {reason}. {message}',
       button: 'Se var de är',
       note: 'Delade platser syns bara för resans arrangörer och guider, och bara medan deltagaren delar dem.',
+    },
+    chatToOrganizers: {
+      subject: '{trip}: {name} skrev till arrangörerna',
+      heading: '{name} skrev till arrangörerna',
+      body: '{name} skickade ett meddelande till arrangörerna i resans chatt. Bara arrangörerna och {name} kan läsa det.',
+      button: 'Läs och svara',
+      note: 'Själva meddelandet står aldrig i mejlet. Öppna chatten för att läsa det.',
+    },
+    chatFromOrganizers: {
+      subject: '{trip}: ett meddelande från {name}',
+      heading: 'Ett meddelande från arrangörerna',
+      body: '{name} skrev till dig i resans chatt. Bara du och arrangörerna kan läsa det.',
+      button: 'Läs och svara',
+      note: 'Själva meddelandet står aldrig i mejlet. Öppna chatten för att läsa det.',
     },
     needsApproval: {
       subject: '{trip}: {name} vill vara med',

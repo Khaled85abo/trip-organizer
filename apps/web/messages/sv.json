@@ -245,7 +245,8 @@
     "CODE_EXPIRED": "Koden gäller inte längre. Skicka en ny till dig själv.",
     "TOO_MANY_CODES": "Vi har redan skickat flera koder. Använd den senaste, eller försök igen om en timme.",
     "TRIP_ARCHIVED": "Resan är arkiverad: minnena finns kvar, men den tar inte emot nya planer eller svar.",
-    "SCENE_SET_IN_USE": "En resa visar fortfarande de här scenerna, så serien kan inte raderas än."
+    "SCENE_SET_IN_USE": "En resa visar fortfarande de här scenerna, så serien kan inte raderas än.",
+    "TOO_MANY_EDITS": "Meddelandet har redigerats många gånger. Skriv ett nytt i stället."
   },
   "tripNav": {
     "label": "Resa",
@@ -296,7 +297,9 @@
       "pod_promoted": "En plats blev ledig: du är med i {pod}.",
       "ride_changed": "{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.",
       "help_requested": "{name} behöver hjälp: {helpKind, select, lost {har gått vilse} ticket {med en biljett} other {med något annat}}. Tryck för att se.",
-      "location_shared": "{name} delar sin plats med dig. Tryck för att se på kartan."
+      "location_shared": "{name} delar sin plats med dig. Tryck för att se på kartan.",
+      "chat_private": "{side, select, organizers {{name} skrev till arrangörerna.} other {{name} skrev till dig.}}",
+      "chat_reply": "{name} svarade på ditt meddelande i gruppchatten."
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -313,7 +316,9 @@
       "pod_promoted": "Du fick en plats",
       "ride_changed": "Reseuppdatering",
       "help_requested": "Någon behöver hjälp",
-      "location_shared": "Plats delad"
+      "location_shared": "Plats delad",
+      "chat_private": "Nytt meddelande",
+      "chat_reply": "Nytt svar"
     }
   },
   "wizard": {
@@ -1477,7 +1482,111 @@
       "dreamDestination": "Drömresmål"
     }
   },
-  "chat": {},
+  "chat": {
+    "title": "Chatt",
+    "tagline": "Prata med hela gruppen, eller skriv till arrangörerna.",
+    "taglineOrganizer": "Prata med hela gruppen, och svara deltagare som skriver till er.",
+    "archived": "Resan är arkiverad. Du kan läsa chatten, men inte skriva i den längre.",
+    "menuUnread": "{count, plural, one {# oläst meddelande} other {# olästa meddelanden}}",
+    "unread": "{count, plural, one {# ny} other {# nya}}",
+    "preview": "{name}: {text}",
+    "previewMine": "Du: {text}",
+    "previewDeleted": "Ett meddelande togs bort",
+    "group": {
+      "title": "Alla på resan",
+      "hint": "{count, plural, one {# person} other {# personer}}: arrangörer, guider och deltagare",
+      "empty": "Säg hej till gruppen"
+    },
+    "organizers": {
+      "title": "Bara arrangörerna",
+      "hint": "En privat linje: bara du och arrangörerna läser den.",
+      "empty": "Fråga det du hellre inte frågar hela gruppen."
+    },
+    "lines": {
+      "title": "Deltagarnas meddelanden",
+      "hint": "Varje deltagares privata linje till arrangörerna. Bara arrangörerna och deltagaren läser den.",
+      "empty": "Ingen deltagare har skrivit till arrangörerna än.",
+      "write": "Skriv till en deltagare",
+      "pick": "Vem vill du skriva till?",
+      "pickHint": "Bara arrangörerna och deltagaren läser det.",
+      "search": "Sök på namn",
+      "noMatch": "Ingen med det namnet.",
+      "noMembers": "Det finns ingen att skriva till än."
+    },
+    "conversation": {
+      "back": "Alla chattar",
+      "groupHint": "{count, plural, one {# person} other {# personer}} läser det här",
+      "organizersTitle": "Arrangörerna",
+      "organizersHint": "Bara du och arrangörerna läser det här.",
+      "memberHint": "Privat linje: bara arrangörerna och {name} läser det här.",
+      "groupEmptyTitle": "Säg hej",
+      "groupEmptyBody": "Alla på resan läser det du skriver här.",
+      "organizersEmptyTitle": "Skriv till arrangörerna",
+      "organizersEmptyBody": "En fråga, en oro, något du hellre inte säger till alla: bara arrangörerna läser det.",
+      "memberEmptyTitle": "Skriv till {name}",
+      "memberEmptyBody": "Bara {name} och arrangörerna läser det."
+    },
+    "earlier": "Visa tidigare meddelanden",
+    "newDivider": "Nya meddelanden",
+    "newPill": "{count, plural, one {# nytt meddelande} other {# nya meddelanden}}",
+    "today": "I dag",
+    "yesterday": "I går",
+    "you": "Du",
+    "someone": "En deltagare",
+    "edited": "redigerat",
+    "deleted": "Meddelandet togs bort.",
+    "removed": "Borttaget av en arrangör.",
+    "replyDeleted": "Meddelandet det svarade på finns inte längre.",
+    "pinned": "Fäst",
+    "pinnedMore": "{count, plural, one {# till fäst} other {# till fästa}}",
+    "pinnedLess": "Visa färre",
+    "sending": "Skickar…",
+    "failed": "Inte skickat.",
+    "retry": "Försök igen",
+    "discard": "Släng",
+    "composer": {
+      "label": "Meddelande",
+      "placeholderGroup": "Skriv till alla",
+      "placeholderOrganizers": "Skriv till arrangörerna",
+      "placeholderMember": "Skriv till {name}",
+      "send": "Skicka",
+      "save": "Spara",
+      "replyingTo": "Svarar {name}",
+      "editing": "Redigerar ditt meddelande",
+      "cancel": "Avbryt",
+      "tooLong": "{count, plural, one {# tecken för mycket} other {# tecken för mycket}}",
+      "enterHint": "Enter skickar, Skift+Enter ger en ny rad."
+    },
+    "actions": {
+      "label": "Åtgärder för meddelandet",
+      "reply": "Svara",
+      "copy": "Kopiera text",
+      "edit": "Redigera",
+      "delete": "Ta bort",
+      "remove": "Ta bort för alla",
+      "pin": "Fäst för alla",
+      "unpin": "Lossa"
+    },
+    "deleteTitle": "Ta bort meddelandet?",
+    "deleteBody": "Det försvinner för alla. Det går inte att ångra.",
+    "removeTitle": "Ta bort meddelandet?",
+    "removeBody": "Det försvinner för alla och märks som borttaget av en arrangör. Borttagningen loggas.",
+    "reactions": {
+      "like": "Gilla",
+      "love": "Älska",
+      "laugh": "Kul",
+      "wow": "Wow",
+      "party": "Fira",
+      "thanks": "Tack"
+    },
+    "reactionLabel": "{reaction}: {count, plural, one {# person} other {# personer}}{mine, select, yes {, du också} other {}}",
+    "history": {
+      "show": "redigerat · visa tidigare versioner",
+      "hide": "redigerat · dölj tidigare versioner",
+      "title": "Tidigare versioner",
+      "version": "Skrivet {time}"
+    }
+  },
   "polls": {},
   "feedback": {},
   "map": {

@@ -18,6 +18,7 @@ import {
   type ParseUser,
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
+import { purgeMemberChat } from '../chat';
 import { deleteStoredFiles, storedFilesOf } from '../files/files';
 import { removeFromPod } from '../pods/pods';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -28,7 +29,8 @@ import type { CloudDeps, ParseSdk } from '../types';
  * and anyone but the owner can leave. Removing someone deletes everything
  * that is theirs on the trip: membership, private row (needs, contacts),
  * answers, choices, pod places and the pods they started, their photos and
- * personal documents, help requests and shared locations; and takes them out
+ * personal documents, help requests and shared locations, their chat messages
+ * and their line to the organizers; and takes them out
  * of every ACL of the trip (docs/plans/security-review.md, S7).
  */
 
@@ -49,6 +51,7 @@ const TRIP_CLASSES = [
   'Document',
   'HelpRequest',
   'LocationShare',
+  'ChatRead',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -213,6 +216,9 @@ export async function purgeMember(
     });
   }
   if (sharedWith.length) await Parse.Object.saveAll(sharedWith, master);
+
+  // Chat: what they wrote, their line to the organizers, their reactions.
+  await purgeMemberChat(Parse, trip, member);
 
   for (const other of await by('TripMember', 'buddy')) {
     other.unset('buddy');

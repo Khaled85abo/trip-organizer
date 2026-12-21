@@ -95,10 +95,16 @@ Outside trips the bottom bar has **Home**, **Old trips**, New trip (for people w
 **Smart reminders:** "Lunch choices close in 24 h", "Leave in 15 min to reach the gathering point", "Your spa slot starts in 30 min". Members control quiet hours and channels per category.
 
 ### Chat (P3)
-- A trip-wide chat, plus a thread per activity and per pod.
-- Reactions, replies, images, and pinned messages (organizers).
-- A separate **organizer ↔ partner** channel per partner link. Members never see it.
-- Organizers can make an announcement channel read-only.
+Built 2026-12-21: **Chat** is the first row of the Settings menu's *This trip* section, with the number of unread messages (also shown on the Settings tab). Inside, a member chooses between two conversations:
+
+- **Everyone on the trip**: the group chat. Organizers, group guides and members all read and write in it.
+- **Organizers only**: the member's private line to the organizers (the owner and co-organizers). Only that member and the organizers read it: for questions or worries one would rather not raise in front of everyone. Organizers see every member's line under *Members' messages*, newest first, and can start one with any member (*Write to a member*).
+
+In a conversation: replies (quoting the message, tap to jump to it), six reactions (👍 ❤️ 😂 😮 🎉 🙏), web addresses as links, day separators and a "New messages" line where the member stopped reading, and messages arriving live. Members **edit** and **delete** their own messages. **An edited message keeps its earlier versions**: "edited · see earlier versions" under it shows each one with when it was written, to everyone in the conversation (at most 20 edits per message). Deleting removes the text and its earlier versions; a "This message was deleted" marker keeps its place. Organizers **pin** messages in the group chat (shown at the top) and **remove** anyone's message ("Removed by an organizer", recorded in the audit log). Archived trips keep their chat to read, but take no new messages; deleting stays possible.
+
+**Notifications:** ordinary group messages notify nobody; the unread counts are enough. A reply tells the person replied to, in the app. A private line tells the other side (the organizers, or the member) in the app when the conversation turns to them or picks up after 15 quiet minutes, and by email only after such a pause, so a live exchange sends no mail. Emails never contain the message, only who wrote and a link.
+
+Still to come: threads per activity and per pod, images, a read-only announcements channel, and the **organizer ↔ partner** channel per partner link (members never see it).
 
 ### Polls (P3)
 Quick polls by organizers, and optionally by members: date options, activity votes, "where should we eat on Saturday?" Results use animated bars, and options can be anonymous.

@@ -14,6 +14,7 @@ The app handles information people care about: allergies, health-related needs, 
 | **Personal** | Name, email, phone, photo, emergency contact, fun facts, RSVP, choices, check-ins | Shared within the trip as described in [02 · Roles](02-roles-and-permissions.md), deleted or anonymized when the trip is archived |
 | **Location** | Map pins of activities. Optional "running late" ETA. | No continuous location tracking. A member's position is never stored, only an ETA they choose. |
 | **Trip content** | Timeline, menus, documents, photos | Visible to trip members. Followers see only what is explicitly marked. |
+| **Messages** | The group chat; a member's private line to the organizers | The group chat is visible to everyone on the trip; a private line only to that member and the organizers. Members may write about their health there, so emails about a message never carry its text. Edits keep the earlier versions visible to the same people. |
 | **Operational** | Logs, audit trail | Tokens and health data are redacted from logs. Audit logs are kept for a fixed period. |
 
 ## Roles under GDPR
@@ -39,7 +40,7 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 - **Guardians act for minors.** They fill in the profile, give consent, sign permission slips, and set photo consent. Sweden sets **13** as the age for a child's own consent to online services (GDPR Art. 8). Whether older students manage parts of their own profile is configurable per trip and decided by the school ([Q14](10-open-questions.md#q14--student-accounts-on-school-trips)).
 - **Least access for adults.** Helpers see only their own group. Guardians see only their own child, never other students' data, check-ins, or photos without photo consent.
 - **Photos:** visible inside the trip only, never to followers, and students without photo consent are excluded from shared photos and Trip Wrapped.
-- **Chat:** off or teacher-moderated by default. There is no direct messaging between adults and individual students outside visible group channels.
+- **Chat:** off or teacher-moderated by default. There is no direct messaging between adults and individual students outside visible group channels. *Open (2026-12-21):* the trip chat's private line from a member to the organizers is such a channel; before the school trip pack, decide whether school trips turn it off, or let the student's guardians read it.
 - **Medication and care notes** are the most sensitive data in the app. They are shown only to the teacher and the student's helpers, every view is audit-logged, and they are purged with the other health snapshots after the trip.
 - **Signed permission slips** (`sign` responses) are kept as long as the school's own rules require, and are exportable as PDF for the school's records.
 
@@ -60,6 +61,7 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Partner links | Expire as configured (7 days after the last linked activity by default); archived trips take no new links |
 | The trip itself: plan, who took part, choices, pods | **Kept as long as the trip exists, for its members to look back on** (decided 2026-12-05: trips are archived 14 days after they end, never deleted automatically). Health snapshots are purged separately (above). |
 | Photos and videos | **Kept as long as the trip exists**, with full-quality originals for download. Members can delete their own at any time; organizers can hide any. |
+| Chat messages | **Kept as long as the trip exists**, like the plan. Authors delete their own at any time (the text and its earlier versions go; a "deleted" marker stays); organizers remove anyone's, which is logged. A removed or departing member's messages and private line are deleted. |
 | Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |
 | Audit logs | 24 months |
@@ -71,7 +73,7 @@ The worker's **retention purge** job runs daily and records each purge in the au
 
 - **Access and export** (planned, not built yet): "Download my data" in the profile settings produces a JSON and PDF export of everything linked to the user across trips.
 - **Rectification:** members edit their profile and choices directly.
-- **Erasure:** per trip today: a member leaves a trip, or an organizer removes them, and everything that is theirs on it is deleted (membership, needs and contacts, answers, choices, pod places, photos, personal documents, help requests, shared locations). "Delete my account" (planned, not built yet) removes the profile and the account across trips; the Keycloak account, if any, is deleted through its admin API.
+- **Erasure:** per trip today: a member leaves a trip, or an organizer removes them, and everything that is theirs on it is deleted (membership, needs and contacts, answers, choices, pod places, photos, personal documents, help requests, shared locations, chat messages, reactions and their private line to the organizers). "Delete my account" (planned, not built yet) removes the profile and the account across trips; the Keycloak account, if any, is deleted through its admin API.
 - **Withdrawal of consent:** per trip, at any time (see above).
 
 ## Safety disclaimer

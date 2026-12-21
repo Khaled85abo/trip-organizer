@@ -29,6 +29,8 @@ const kinds = [
   'ride_changed',
   'help_requested',
   'location_shared',
+  'chat_private',
+  'chat_reply',
 ] as const;
 type Kind = (typeof kinds)[number];
 
@@ -52,6 +54,8 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   ride_changed: { icon: 'transport', state: 'attention' },
   help_requested: { icon: 'support', state: 'attention' },
   location_shared: { icon: 'map' },
+  chat_private: { icon: 'support', state: 'attention' },
+  chat_reply: { icon: 'support' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
@@ -72,6 +76,12 @@ function hrefFor(n: NotificationItem): string | null {
       return `/trips/${trip}/map${n.payload.shareId ? `?person=${n.payload.shareId}` : ''}`;
     case 'help_requested':
       return `/trips/${trip}/map${n.payload.requestId ? `?help=${n.payload.requestId}` : ''}`;
+    case 'chat_private':
+      return n.payload.side === 'organizers' && n.payload.memberId
+        ? `/trips/${trip}/chat/organizers/${n.payload.memberId}`
+        : `/trips/${trip}/chat/organizers`;
+    case 'chat_reply':
+      return `/trips/${trip}/chat/group${n.payload.messageId ? `?m=${n.payload.messageId}` : ''}`;
     default:
       return activity ? `/trips/${trip}?focus=${activity}` : `/trips/${trip}`;
   }
@@ -120,6 +130,7 @@ export function NotificationBell({
       pod: p.pod ?? '',
       driver: p.driver ?? '',
       helpKind: p.helpKind ?? 'other',
+      side: p.side ?? 'member',
     });
   };
 

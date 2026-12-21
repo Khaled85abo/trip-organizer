@@ -26,6 +26,8 @@ export const businessErrors = [
   'TRIP_ARCHIVED',
   // A weather scene set still shown on a trip cannot be deleted.
   'SCENE_SET_IN_USE',
+  // A chat message keeps every earlier version, so the number of edits is limited.
+  'TOO_MANY_EDITS',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

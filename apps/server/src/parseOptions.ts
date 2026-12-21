@@ -102,6 +102,21 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // Chat: generous for a lively group, tight enough to stop a flood.
+    ...perFunction(['sendChatMessage'], 30, 'Too many messages. Wait a moment.', 'user'),
+    ...perFunction(
+      ['editChatMessage', 'deleteChatMessage', 'pinChatMessage'],
+      30,
+      'Too many changes. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['reactToChatMessage', 'markChatRead'],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['chatInbox'], 120, 'Too many requests. Try again in a minute.', 'user'),
     ...perFunction(
       ['nudge', 'createPartnerLink', 'regeneratePartnerLink'],
       30,

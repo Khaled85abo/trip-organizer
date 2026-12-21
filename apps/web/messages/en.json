@@ -245,7 +245,8 @@
     "CODE_EXPIRED": "This code no longer works. Send yourself a new one.",
     "TOO_MANY_CODES": "We have sent several codes already. Use the latest one, or try again in an hour.",
     "TRIP_ARCHIVED": "This trip is archived: it keeps its memories, but takes no new plans or answers.",
-    "SCENE_SET_IN_USE": "A trip still shows these scenes, so the set cannot be deleted yet."
+    "SCENE_SET_IN_USE": "A trip still shows these scenes, so the set cannot be deleted yet.",
+    "TOO_MANY_EDITS": "This message has been edited many times. Write a new one instead."
   },
   "tripNav": {
     "label": "Trip",
@@ -296,7 +297,9 @@
       "pod_promoted": "A place opened up: you are in {pod}.",
       "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
       "help_requested": "{name} needs help: {helpKind, select, lost {they are lost} ticket {a ticket} other {something else}}. Tap to see.",
-      "location_shared": "{name} is sharing their location with you. Tap to see them on the map."
+      "location_shared": "{name} is sharing their location with you. Tap to see them on the map.",
+      "chat_private": "{side, select, organizers {{name} wrote to the organizers.} other {{name} wrote to you.}}",
+      "chat_reply": "{name} replied to your message in the group chat."
     },
     "markAllRead": "Mark all as read",
     "titles": {
@@ -313,7 +316,9 @@
       "pod_promoted": "You got a place",
       "ride_changed": "Travel update",
       "help_requested": "Someone needs help",
-      "location_shared": "Location shared"
+      "location_shared": "Location shared",
+      "chat_private": "New message",
+      "chat_reply": "New reply"
     }
   },
   "wizard": {
@@ -1477,7 +1482,111 @@
       "dreamDestination": "Dream destination"
     }
   },
-  "chat": {},
+  "chat": {
+    "title": "Chat",
+    "tagline": "Talk with the whole group, or write to the organizers.",
+    "taglineOrganizer": "Talk with the whole group, and answer members who write to you.",
+    "archived": "This trip is archived. You can read the chat, but no longer write in it.",
+    "menuUnread": "{count, plural, one {# unread message} other {# unread messages}}",
+    "unread": "{count, plural, one {# new} other {# new}}",
+    "preview": "{name}: {text}",
+    "previewMine": "You: {text}",
+    "previewDeleted": "A message was deleted",
+    "group": {
+      "title": "Everyone on the trip",
+      "hint": "{count, plural, one {# person} other {# people}}: organizers, guides and members",
+      "empty": "Say hello to the group"
+    },
+    "organizers": {
+      "title": "Organizers only",
+      "hint": "A private line: only you and the organizers read it.",
+      "empty": "Ask what you would rather not ask the whole group."
+    },
+    "lines": {
+      "title": "Members' messages",
+      "hint": "Each member's private line to the organizers. Only the organizers and that member read it.",
+      "empty": "No member has written to the organizers yet.",
+      "write": "Write to a member",
+      "pick": "Who do you want to write to?",
+      "pickHint": "Only the organizers and that member will read it.",
+      "search": "Search by name",
+      "noMatch": "Nobody by that name.",
+      "noMembers": "There is nobody to write to yet."
+    },
+    "conversation": {
+      "back": "All chats",
+      "groupHint": "{count, plural, one {# person} other {# people}} read this",
+      "organizersTitle": "Organizers",
+      "organizersHint": "Only you and the organizers read this.",
+      "memberHint": "Private line: only the organizers and {name} read this.",
+      "groupEmptyTitle": "Say hello",
+      "groupEmptyBody": "Everyone on the trip reads what you write here.",
+      "organizersEmptyTitle": "Write to the organizers",
+      "organizersEmptyBody": "A question, a worry, something you would rather not say to everyone: only the organizers read it.",
+      "memberEmptyTitle": "Write to {name}",
+      "memberEmptyBody": "Only {name} and the organizers will read it."
+    },
+    "earlier": "Show earlier messages",
+    "newDivider": "New messages",
+    "newPill": "{count, plural, one {# new message} other {# new messages}}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "someone": "A member",
+    "edited": "edited",
+    "deleted": "This message was deleted.",
+    "removed": "Removed by an organizer.",
+    "replyDeleted": "The message it answered is no longer here.",
+    "pinned": "Pinned",
+    "pinnedMore": "{count, plural, one {# more pinned} other {# more pinned}}",
+    "pinnedLess": "Show less",
+    "sending": "Sending…",
+    "failed": "Not sent.",
+    "retry": "Try again",
+    "discard": "Discard",
+    "composer": {
+      "label": "Message",
+      "placeholderGroup": "Message everyone",
+      "placeholderOrganizers": "Message the organizers",
+      "placeholderMember": "Message {name}",
+      "send": "Send",
+      "save": "Save",
+      "replyingTo": "Replying to {name}",
+      "editing": "Editing your message",
+      "cancel": "Cancel",
+      "tooLong": "{count, plural, one {# character too many} other {# characters too many}}",
+      "enterHint": "Enter sends, Shift+Enter starts a new line."
+    },
+    "actions": {
+      "label": "Message actions",
+      "reply": "Reply",
+      "copy": "Copy text",
+      "edit": "Edit",
+      "delete": "Delete",
+      "remove": "Remove for everyone",
+      "pin": "Pin for everyone",
+      "unpin": "Unpin"
+    },
+    "deleteTitle": "Delete this message?",
+    "deleteBody": "It disappears for everyone. This cannot be undone.",
+    "removeTitle": "Remove this message?",
+    "removeBody": "It disappears for everyone, marked as removed by an organizer. The removal is logged.",
+    "reactions": {
+      "like": "Like",
+      "love": "Love",
+      "laugh": "Funny",
+      "wow": "Wow",
+      "party": "Celebrate",
+      "thanks": "Thanks"
+    },
+    "reactionLabel": "{reaction}: {count, plural, one {# person} other {# people}}{mine, select, yes {, you included} other {}}",
+    "history": {
+      "show": "edited · see earlier versions",
+      "hide": "edited · hide earlier versions",
+      "title": "Earlier versions",
+      "version": "Written {time}"
+    }
+  },
   "polls": {},
   "feedback": {},
   "map": {

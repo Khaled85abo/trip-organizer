@@ -11,10 +11,11 @@ Roles are **per trip**. The same person can organize one trip and be a member of
 ### Organizer (owner)
 The person who created the trip. Exactly one per trip; ownership can be transferred.
 - Creates and edits the trip, its theme, and its timeline.
-- Invites and removes members, and changes their roles (member, helper, co-organizer). Removing a member deletes everything that is theirs on the trip: membership, needs and contacts, answers, choices, pod places and the pods they started, photos and personal documents, help requests and shared locations. Their reusable travel profile is theirs and stays.
+- Invites and removes members, and changes their roles (member, helper, co-organizer). Removing a member deletes everything that is theirs on the trip: membership, needs and contacts, answers, choices, pod places and the pods they started, photos and personal documents, help requests and shared locations, chat messages and reactions, and their private line to the organizers. Their reusable travel profile is theirs and stays.
 - Sees member travel-profile data **for members who consented** on this trip (see [08 · Privacy](08-privacy-and-security.md)).
 - Creates, scopes, and revokes partner links.
 - Sends broadcasts, nudges people with open choices, and runs day-of mode.
+- Reads and answers every member's private line in the chat, and moderates the group chat: pins messages and removes anyone's (logged).
 - Archives or deletes the trip.
 
 ### Co-organizer
@@ -36,7 +37,8 @@ A trip participant.
 - Maintains a reusable **travel profile** and gives per-trip consent to share it.
 - Makes choices (dishes, seats, time slots, pods, roommates), RSVPs, and answers polls.
 - Creates and joins **pods** in free time.
-- Chats, posts photos, and rates activities.
+- Chats with the whole group, or privately with the organizers (the *Organizers only* line, which only they and the organizers read). Edits and deletes their own messages; an edited message keeps its earlier versions for everyone in the conversation to see.
+- Posts photos and rates activities.
 - Can manage **dependents** (see below).
 
 ### Dependent
@@ -110,7 +112,9 @@ The *Dependent / guardian* column shows what a guardian can do **for their own c
 | Partner links: create / revoke | ✅ | ✅ | — | — | — | — | — |
 | Broadcasts, nudges, schedule shift | ✅ | ✅ | 👥 message own group | — | — | ⚙️ `status:write` (own activity) | — |
 | Guardian channel | ✅ post | ✅ post | 👁 | — | 👁 | — | — |
-| Trip chat | ✅ | ✅ | ✅ | ✅ (school default: off or moderated) | — | — | — |
+| Trip chat (group) | ✅ + pin, remove any | ✅ + pin, remove any | ✅ | ✅ (school default: off or moderated) | — | — | — |
+| Chat: private line to the organizers | ✅ every line | ✅ every line | 🔒 own | 🔒 own | — | — | — |
+| Chat: edit / delete a message | 🔒 own (+ remove any) | 🔒 own (+ remove any) | 🔒 own | 🔒 own | — | — | — |
 | Organizer ↔ partner chat | ✅ | ✅ | — | — | — | ⚙️ `chat` | — |
 | Photos | ✅ moderate | ✅ moderate | ✅ add / delete own | ✅ add / delete own | 👁 if photo consent | — | 👁 shared only |
 | Expenses (cost, paid status) | ✅ | ✅ | 🔒 own | 🔒 own | 🔒 for child | — | — |
