@@ -2,7 +2,8 @@
  * Gives the demo trip the temporary Stockholm scene set
  * (docs/plans/weather-scenes.md#55-until-organizers-paint-them): the twelve
  * plates from `npm run weather:plates -w @trip-organizer/web`, uploaded as an
- * organizer would in Trip settings → Weather scenes. Run on its own:
+ * organizer would in Trip settings → Weather scenes. `npm run seed:trips`
+ * uses it for the Aleppo and Damascus sets. Run on its own:
  *
  *   npm run seed:scenes             # the organizer's newest demo trip
  *   npm run seed:scenes -- <tripId> # a trip of the organizer's
@@ -17,11 +18,21 @@ import { scenePlates } from '@trip-organizer/shared';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
-const PLATES = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../apps/web/public/weather/temporary',
-);
-export const TEMPORARY_SET_NAME = 'Stockholm (temporary)';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** A scene set the seeds put on trips: its name, and the folder of its twelve plates. */
+export interface SceneSource {
+  name: string;
+  dir: string;
+}
+export const sceneSources = {
+  stockholm: {
+    name: 'Stockholm (temporary)',
+    dir: join(ROOT, 'apps/web/public/weather/temporary'),
+  },
+  aleppo: { name: 'Aleppo (temporary)', dir: join(ROOT, 'scripts/scene-plates/aleppo') },
+  damascus: { name: 'Damascus (temporary)', dir: join(ROOT, 'scripts/scene-plates/damascus') },
+} satisfies Record<string, SceneSource>;
 
 async function call<T>(fn: string, params: unknown, session?: string): Promise<T> {
   const res = await fetch(`${PARSE}/functions/${fn}`, {
@@ -55,26 +66,29 @@ async function upload(session: string, tripId: string, file: string): Promise<st
   return json.uploadId;
 }
 
-/** Uses the temporary set on the trip, making it (with its twelve plates) the first time. */
-export async function seedScenes(session: string, tripId: string): Promise<string> {
+/** Uses a temporary set on the trip, making it (with its twelve plates) the first time. */
+export async function seedScenes(
+  session: string,
+  tripId: string,
+  source: SceneSource = sceneSources.stockholm,
+): Promise<string> {
   const { sets } = await call<{ sets: { id: string; name: string; plates: string[] }[] }>(
     'sceneSets',
     { tripId },
     session,
   );
-  const existing = sets.find((s) => s.name === TEMPORARY_SET_NAME);
+  const existing = sets.find((s) => s.name === source.name);
   if (existing && existing.plates.length === scenePlates.length) {
     await call('setTripSceneSet', { tripId, setId: existing.id }, session);
     return existing.id;
   }
   const setId =
     existing?.id ??
-    (await call<{ setId: string }>('saveSceneSet', { tripId, name: TEMPORARY_SET_NAME }, session))
-      .setId;
+    (await call<{ setId: string }>('saveSceneSet', { tripId, name: source.name }, session)).setId;
   if (existing) await call('setTripSceneSet', { tripId, setId }, session);
   for (const plate of scenePlates) {
     if (existing?.plates.includes(plate)) continue;
-    const uploadId = await upload(session, tripId, join(PLATES, `${plate}.webp`));
+    const uploadId = await upload(session, tripId, join(source.dir, `${plate}.webp`));
     await call('setScenePlate', { tripId, setId, plate, uploadId }, session);
   }
   return setId;
@@ -96,7 +110,7 @@ async function main() {
     if (!tripId) throw new Error('No demo trip: run npm run seed first, or pass a trip id.');
   }
   const setId = await seedScenes(sessionToken, tripId);
-  console.log(`"${TEMPORARY_SET_NAME}" (${setId}) is on trip ${tripId}.`);
+  console.log(`"${sceneSources.stockholm.name}" (${setId}) is on trip ${tripId}.`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

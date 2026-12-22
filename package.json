@@ -32,6 +32,7 @@
     "infra:reset": "docker compose -f infra/docker-compose.yml down -v && npm run infra:up",
     "seed": "tsx scripts/seed.ts",
     "seed:scenes": "tsx scripts/seed-scenes.ts",
+    "seed:trips": "tsx scripts/seed-trips.ts",
     "guide:seed": "tsx scripts/seed-guide.ts",
     "guide:capture": "playwright test --config e2e/playwright.guide.config.ts",
     "guide:check": "node scripts/check-guide.mjs"
