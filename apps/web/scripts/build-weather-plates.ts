@@ -557,7 +557,7 @@ async function panelImage(city: City, mood: Mood, calmSky: boolean): Promise<Sha
   const { rect, badge } = city.panels[mood]!;
   const source = sharp(join(SHEETS, city.sheet)).extract(rect);
   if (!badge && !calmSky) return source;
-  let png = await source.removeAlpha().png().toBuffer();
+  let png: Buffer = await source.removeAlpha().png().toBuffer();
   if (badge) png = await withoutBadge(png, badge);
   if (calmSky) png = await calm(png, city.layout);
   const inset = city.inset ?? 0;

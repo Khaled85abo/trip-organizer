@@ -25,6 +25,10 @@ export interface TripSummary {
   destination?: string;
   status: TripStatus;
   role: TripMemberRole;
+  /** An organizer gave it a cover photo: its card shows it. */
+  cover?: boolean;
+  /** Its weather scene set: without a cover photo, its card shows the city as painted there. */
+  sceneSetId?: string;
 }
 
 export const myTripsKey = ['trips', 'mine'] as const;
@@ -43,6 +47,7 @@ export async function fetchMyTrips({ sessionToken, userId }: ParseSession): Prom
       if (!trip?.id || !trip.get('title')) return null;
       const theme = (trip.get('theme') ?? {}) as { id?: string; mode?: ModePreference };
       const destination = (trip.get('destination') as { name?: string } | undefined)?.name;
+      const sceneSetId = (trip.get('sceneSet') as { id?: string } | undefined)?.id;
       return {
         id: trip.id,
         title: trip.get('title') as TranslatableText,
@@ -55,6 +60,8 @@ export async function fetchMyTrips({ sessionToken, userId }: ParseSession): Prom
         ...(destination ? { destination } : {}),
         status: trip.get('status') as TripStatus,
         role: row.get('role') as TripMemberRole,
+        ...(trip.get('coverInfo') ? { cover: true } : {}),
+        ...(sceneSetId ? { sceneSetId } : {}),
       };
     })
     .filter((t): t is TripSummary => t !== null)
