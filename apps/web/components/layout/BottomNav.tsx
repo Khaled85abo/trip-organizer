@@ -10,7 +10,6 @@ import { Dialog } from '@/components/ui/Dialog';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
-import { chatUnreadTotal, useChatInbox } from '@/lib/parse/chat';
 import { useTimeline } from '@/lib/parse/timeline';
 import { useCanStartTrips } from '@/lib/parse/trips';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
@@ -28,9 +27,9 @@ export type NavContext =
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
- * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Inside a
- * trip, the Settings sheet starts its trip section with Chat, and unread chat
- * messages show as the Settings tab's badge. Outside a
+ * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Chat is
+ * not here: it sits beside the bell at the top of every trip screen
+ * (components/chat/ChatButton). Outside a
  * trip it is Home (upcoming and current trips), Old trips, New trip (for people
  * who may start trips) and Settings. Everything
  * else (organizer tools, the day list, the emergency card, profile,
@@ -75,7 +74,6 @@ export function BottomNav({
         'documents',
         'directory',
         'facilities',
-        'chat',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -193,11 +191,7 @@ export function BottomNav({
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >
-              {nav.kind === 'trip' ? (
-                <SettingsIcon tripId={nav.tripId} active={inSheet} />
-              ) : (
-                <TabIcon name="settings" active={inSheet} />
-              )}
+              <TabIcon name="settings" active={inSheet} />
               {t('nav.settings')}
               {inSheet ? (
                 <span
@@ -247,7 +241,6 @@ export function BottomNav({
           ) : null}
           {base && nav.kind === 'trip' ? (
             <SheetSection title={t('nav.thisTrip')}>
-              <ChatLink tripId={nav.tripId} onNavigate={() => setOpen(false)} />
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {(
                   [
@@ -308,48 +301,6 @@ function TodoIcon({ tripId, active }: { tripId: string; active: boolean }) {
       <AppIcon name="confirmed" size="md" state="attention" count={count} />
       <span className="sr-only">{t('openCount', { count })}</span>
     </>
-  );
-}
-
-/** The Settings tab inside a trip: unread chat messages show as its badge. */
-function SettingsIcon({ tripId, active }: { tripId: string; active: boolean }) {
-  const t = useTranslations('chat');
-  const { data } = useChatInbox(tripId);
-  const count = chatUnreadTotal(data);
-  if (!count) return <TabIcon name="settings" active={active} />;
-  return (
-    <>
-      <AppIcon name="settings" size="md" state="attention" count={count} live={active} />
-      <span className="sr-only">{t('menuUnread', { count })}</span>
-    </>
-  );
-}
-
-/** The menu's Chat row (docs/04-features.md#chat-p3): the group, or the organizers only. */
-function ChatLink({ tripId, onNavigate }: { tripId: string; onNavigate: () => void }) {
-  const t = useTranslations('chat');
-  const { data } = useChatInbox(tripId);
-  const count = chatUnreadTotal(data);
-  return (
-    <Link
-      href={`/trips/${tripId}/chat`}
-      onClick={onNavigate}
-      className="card flex min-h-16 items-center gap-3 px-3 py-2 transition-transform active:scale-[0.99]"
-    >
-      <AppIcon
-        name="support"
-        size="lg"
-        state={count ? 'attention' : 'default'}
-        count={count || undefined}
-      />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-bold">{t('title')}</span>
-        <span className="text-sm text-text-muted">
-          {count ? t('menuUnread', { count }) : t('tagline')}
-        </span>
-      </span>
-      <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
-    </Link>
   );
 }
 

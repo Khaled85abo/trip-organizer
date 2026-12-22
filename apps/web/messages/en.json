@@ -1487,7 +1487,7 @@
     "tagline": "Talk with the whole group, or write to the organizers.",
     "taglineOrganizer": "Talk with the whole group, and answer members who write to you.",
     "archived": "This trip is archived. You can read the chat, but no longer write in it.",
-    "menuUnread": "{count, plural, one {# unread message} other {# unread messages}}",
+    "unreadLabel": "Chat, {count, plural, one {# unread message} other {# unread messages}}",
     "unread": "{count, plural, one {# new} other {# new}}",
     "preview": "{name}: {text}",
     "previewMine": "You: {text}",

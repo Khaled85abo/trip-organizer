@@ -19,6 +19,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
+import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
@@ -103,17 +104,26 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   const firstDay = utcToZonedDate(new Date(timeline.trip.startDate), tz);
   const days = useMemo(() => groupDays(points, firstDay), [points, firstDay]);
   const dayOf = (id: string | undefined) => points.find((p) => p.activity.id === id)?.day;
+  // The day last looked at here or on the map, shared through the trip's layout.
+  const shared = useTripFocus();
+  const remembered = focusAmong(
+    shared,
+    days.map((d) => d.day),
+  );
 
+  // Opens on a step asked for (a notification, a link), else where the member was, else now.
   const [currentDay, setCurrentDay] = useState(
-    () => dayOf(requested) ?? dayOf(autoTarget) ?? days[0]!.day,
+    () => dayOf(requested) ?? remembered?.day ?? dayOf(autoTarget) ?? days[0]!.day,
   );
   // The point in focus on each day, so a day keeps its place while the member looks at another.
   const [chosen, setChosen] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      days.map((d) => [
-        d.day,
-        d.items.some((p) => p.activity.id === requested) ? requested! : naturalFocus(d, autoTarget),
-      ]),
+      days.map((d) => {
+        const has = (id: string | null | undefined) => d.items.some((p) => p.activity.id === id);
+        if (has(requested)) return [d.day, requested!];
+        if (d.day === remembered?.day && has(remembered.stop)) return [d.day, remembered.stop!];
+        return [d.day, naturalFocus(d, autoTarget)];
+      }),
     ),
   );
   const focusOn = (d: Day) => {
@@ -173,6 +183,11 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
   useEffect(() => {
     publishWeather?.(focusedStep);
   }, [publishWeather, focusedStep]);
+  // The day and step in view are where the map opens.
+  const shareFocus = shared?.setFocus;
+  useEffect(() => {
+    shareFocus?.({ day: today.day, stop: focusedStep });
+  }, [shareFocus, today.day, focusedStep]);
   useEffect(() => () => publishWeather?.(null), [publishWeather]);
 
   const renderPoint = (point: Point, { focused, near }: { focused: boolean; near: boolean }) => {

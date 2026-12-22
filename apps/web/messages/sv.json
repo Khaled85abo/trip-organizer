@@ -1487,7 +1487,7 @@
     "tagline": "Prata med hela gruppen, eller skriv till arrangörerna.",
     "taglineOrganizer": "Prata med hela gruppen, och svara deltagare som skriver till er.",
     "archived": "Resan är arkiverad. Du kan läsa chatten, men inte skriva i den längre.",
-    "menuUnread": "{count, plural, one {# oläst meddelande} other {# olästa meddelanden}}",
+    "unreadLabel": "Chatt, {count, plural, one {# oläst meddelande} other {# olästa meddelanden}}",
     "unread": "{count, plural, one {# ny} other {# nya}}",
     "preview": "{name}: {text}",
     "previewMine": "Du: {text}",

@@ -95,7 +95,7 @@ Outside trips the bottom bar has **Home**, **Old trips**, New trip (for people w
 **Smart reminders:** "Lunch choices close in 24 h", "Leave in 15 min to reach the gathering point", "Your spa slot starts in 30 min". Members control quiet hours and channels per category.
 
 ### Chat (P3)
-Built 2026-12-21: **Chat** is the first row of the Settings menu's *This trip* section, with the number of unread messages (also shown on the Settings tab). Inside, a member chooses between two conversations:
+Built 2026-12-21: **Chat** has its own button, a speech bubble beside the bell at the top of every trip screen (on My Trip, next to the bell in the top-start corner), carrying the number of unread messages and moving while there are any (moved there from the Settings menu on 2026-12-22, to be easy to find). Inside, a member chooses between two conversations:
 
 - **Everyone on the trip**: the group chat. Organizers, group guides and members all read and write in it.
 - **Organizers only**: the member's private line to the organizers (the owner and co-organizers). Only that member and the organizers read it: for questions or worries one would rather not raise in front of everyone. Organizers see every member's line under *Members' messages*, newest first, and can start one with any member (*Write to a member*).

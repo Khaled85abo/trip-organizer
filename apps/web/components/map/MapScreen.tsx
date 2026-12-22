@@ -14,7 +14,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   curveBetween,
   distanceMeters,
@@ -47,6 +47,7 @@ import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
+import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
 import {
   TripMap,
@@ -132,7 +133,8 @@ const PADDING: MapPadding = { top: 84, bottom: 300, left: 56, right: 64 };
 /**
  * The Map tab, after design/'s Map screen ("Pastel Stockholm Travel App
  * Mockup"): the trip's stops as glossy activity bubbles on a pastel map,
- * joined by the day's route, opening on the next step with its card. The
+ * joined by the day's route, opening on the day and step in view on My Trip
+ * (lib/trip/focus), or else on the next step, with its card. The
  * cards along the bottom are the day's stops in order: swipe them and the map
  * follows, tap a bubble and its card comes in. Members ask a guide for help
  * from here; organizers and group guides see who asked, and where they are.
@@ -156,6 +158,9 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const endShare = useEndShare(tripId);
   const frame = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLUListElement>(null);
+  const dayTabs = useRef<HTMLDivElement>(null);
+  /** Whether the row of days has been placed once: the first time it jumps, then it glides. */
+  const dayTabsPlaced = useRef(false);
   const railTarget = useRef<number | null>(null);
   const railTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Counts camera moves, so each new view has a key of its own. */
@@ -189,16 +194,23 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const days = useMemo(() => [...new Set(points.map((p) => p.day))], [points]);
   // The member's next step: what runs now, or comes next (the Journey's rule).
   const next = points[initialFocus(points, today)];
-  const day = picked.day ?? next?.day ?? days[0] ?? null;
+  // The day (and step) in view on My Trip, or last picked here: the map opens on it.
+  const shared = useTripFocus();
+  const remembered = focusAmong(shared, days);
+  const day = picked.day ?? remembered?.day ?? next?.day ?? days[0] ?? null;
   const dayPoints = useMemo(
     () => points.filter((p) => p.day === day && p.activity.status !== 'cancelled'),
     [points, day],
   );
   const located = useMemo(() => dayPoints.filter((p) => geoOf(p.activity)), [dayPoints]);
+  const rememberedStop =
+    remembered?.day === day ? dayPoints.find((p) => p.activity.id === remembered.stop) : undefined;
   const naturalStop =
-    (next && dayPoints.includes(next)
-      ? next
-      : (dayPoints.find((p) => p.phase !== 'past') ?? dayPoints[0])
+    (
+      rememberedStop ??
+      (next && dayPoints.includes(next)
+        ? next
+        : (dayPoints.find((p) => p.phase !== 'past') ?? dayPoints[0]))
     )?.activity.id ?? null;
   const selected = picked.stop === undefined ? naturalStop : picked.stop;
   const selectedPoint = dayPoints.find((p) => p.activity.id === selected) ?? null;
@@ -230,6 +242,19 @@ export function MapScreen({ tripId }: { tripId: string }) {
         : { key: `day:${day}`, fit: located.map((p) => geoOf(p.activity)!) };
   const view = picked.view ?? firstView;
 
+  // The day on show stays in sight in the row of days, centred: the map may open on Day 9 of 14.
+  useEffect(() => {
+    const list = dayTabs.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !tab) return;
+    const offset = tab.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollTo({
+      left: list.scrollLeft + offset - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: dayTabsPlaced.current && !reduced ? 'smooth' : 'instant',
+    });
+    dayTabsPlaced.current = true;
+  }, [day, days.length, reduced]);
+
   /** Brings a stop into focus: the map flies there, and its card slides in. */
   const selectStop = (id: string, from: 'map' | 'rail') => {
     const point = dayPoints.find((p) => p.activity.id === id);
@@ -239,6 +264,8 @@ export function MapScreen({ tripId }: { tripId: string }) {
       stop: id,
       ...(geo ? { view: { key: `stop:${id}:${++moves.current}`, center: geo } } : {}),
     }));
+    // My Trip opens where the map was left.
+    if (day) shared?.setFocus({ day, stop: id });
     if (from === 'map') {
       const i = dayPoints.findIndex((p) => p.activity.id === id);
       const el = rail.current;
@@ -364,6 +391,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
       (d === next?.day ? next : (pts.find((p) => p.phase !== 'past') ?? pts[0]))?.activity.id ??
       null;
     setPicked({ day: d, stop: first, view: { key: `day:${d}:${++moves.current}`, fit: geos } });
+    shared?.setFocus({ day: d, stop: first });
     rail.current?.scrollTo({ left: 0, behavior: 'instant' });
   };
 
@@ -448,6 +476,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
             <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
               {days.length > 1 ? (
                 <div
+                  ref={dayTabs}
                   role="tablist"
                   aria-label={t('days')}
                   className="pointer-events-auto flex max-w-full gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none]"
