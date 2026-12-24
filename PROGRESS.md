@@ -483,6 +483,17 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 - Swedish strings need a native speaker's read-through; the guide has no chat chapter or captures yet.
 - This changed the local demo trip `Cay2cjNvfZ`: a short group conversation (a reply, reactions, a pin, an edited message), a private message from member1 and a few test messages.
 
+### Time lens (from 2026-12-24)
+
+[Plan](docs/plans/time-lens.md): at a monument (first the Citadel of Aleppo and the Great Mosque of Aleppo) the member opens the camera from the step. The monument is recognized on the phone, and today's view turns back through the centuries and forward to today. The history follows the phone as it turns, because each era is a 360° panorama from the viewpoint, aligned to the real monument. The same content plays in VR headsets later; walking around and MR come with 3D scenes after that. The library of monuments grows by adding content, not code. The user confirmed every decision as recommended (2026-12-24).
+
+| Step | Status | What exists |
+|---|---|---|
+| 0 Decisions | ✅ | Plan section 14. |
+| 0 Spike (go / no-go) | ⬜ | Orientation tracking on iPhone and Android, recognition accuracy, 4K cube maps at 60 fps, the hand-off on a test viewpoint in Stockholm. |
+| 1–9 | ⬜ | Not started (plan section 15). |
+| Content | ⬜ | Needs someone on site in Aleppo (360° capture, reference photos) and a historian. |
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -531,3 +542,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-22 | Test trips for chat with the new scenes: `npm run seed:trips` makes "Old Damascus days" (14 days, under way: its sixth day is today; Olivia owns it, Erik co-organizes) and "Old Aleppo days" (14 days, from in 2½ weeks), each with real places of the city and day trips (Maaloula and Saidnaya, Bosra, Bloudan; Saint Simeon, Hama, the Dead Cities), the city's scene set, members, to-dos, and chat: a pinned message, replies, reactions, an edit, a deletion, and private lines both ways, some unanswered. A run replaces the previous run's trips. `seed.ts` exports its Keycloak sign-in; `seedScenes` takes a city's set. Checks: eslint, prettier and tsc on the three scripts; the seed run against the local stack; the trips, scene sets and chat inboxes checked through the API, and the Journey, map, chat and trip list in screenshots (phone, as member1). `member9@example.test` cannot sign in through Keycloak (a Parse account with that email made 2026-12-05 is not linked), so Erik (member8) co-organizes. |
 | 2026-12-22 | Trip cards on Home and Old trips show the trip's own picture: the organizer's cover photo, else the city as its weather scene set paints it (a fine-day plate, framed on the skyline), else the theme's drawn scenery as before, which also stays while loading or on a failed image. Also fixed a type error in the plate builder from 58d3568 that failed the web typecheck. Checks: new `TripCard.test.tsx` with the list and finder tests (18 passing), eslint, the web typecheck, and Home screenshots (phone and desktop) with the seeded trips; the visual (Storybook) suite was not run (its fixtures have no picture, so they keep the scenery). |
 | 2026-12-22 | The map follows the day in view: My Trip and the map share the day and step the member is looking at (`lib/trip/focus.tsx`, held by the trip's layout), so the map opens on the day picked on My Trip and My Trip comes back to the day picked on the map; the map's row of days keeps the chosen day centred. Chat moved out of the Settings sheet to its own button beside the bell on every trip screen (`components/chat/ChatButton.tsx`), carrying the unread count, which the Settings tab no longer shows. Checks: new `focus.test.tsx` and `ChatButton.test.tsx` and the messages test (9 passing), eslint, the i18n check, the web typecheck, and a round trip in the browser as member1 on "Old Damascus days" (Day 9 on My Trip → map on Day 9; Day 11 on the map → My Trip on Day 11; chat button opens the chat; the Settings sheet no longer lists it). |
+| 2026-12-24 | Planned the Time lens ([plan](docs/plans/time-lens.md)): monuments through time from the camera, the history placed around the viewer as one 360° panorama per era so it follows the phone, recognition on the phone only, VR at home next and 3D for walking and MR later; content made by AI image editing on our own 360° capture with a historian approving each era. Every decision confirmed as recommended. Docs only; no code. |
