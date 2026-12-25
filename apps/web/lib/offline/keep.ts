@@ -129,6 +129,21 @@ export function keepDocument(
   return start - TICKET_HOURS_BEFORE * HOUR <= t && t <= end + TICKET_HOURS_AFTER * HOUR;
 }
 
+/**
+ * A document needed soon: the member's or the group's, with its step from 48
+ * hours before until 24 hours after. Under the storage budget (step 7) only
+ * these keep their files; pinned and step-less documents give way first.
+ */
+export function isDocumentSoon(
+  doc: KeptDocument,
+  timeline: KeptDocumentTimeline,
+  now: Date,
+): boolean {
+  return doc.activityId !== null && timeline.activities.some((a) => a.id === doc.activityId)
+    ? keepDocument(doc, timeline, now)
+    : false;
+}
+
 interface KeptWeather {
   timeZone?: string;
   places?: { days: { date: string }[] }[];

@@ -5,6 +5,7 @@ import type { FileUrl } from '@/lib/files/urls';
 import { stepWeather, type TripWeatherAnswer } from '@/lib/weather/stepWeather';
 import {
   addDays,
+  isDocumentSoon,
   keepDocument,
   WEATHER_DAYS_AHEAD,
   type KeptDocument,
@@ -78,6 +79,8 @@ export function filesToKeep(
   weather: TripWeatherAnswer | undefined,
   pinned: ReadonlySet<string>,
   now: Date = new Date(),
+  /** Over the storage budget (step 7): only documents needed in the next 48 hours. */
+  tight = false,
 ): KeptFileRef[] {
   const refs: KeptFileRef[] = [];
   const { trip } = timeline;
@@ -110,7 +113,10 @@ export function filesToKeep(
     }
   }
   for (const doc of documents) {
-    if (doc.file && keepDocument(doc, timeline, now, pinned)) {
+    const keep = tight
+      ? isDocumentSoon(doc, timeline, now)
+      : keepDocument(doc, timeline, now, pinned);
+    if (doc.file && keep) {
       refs.push({ className: 'Document', id: doc.id, variant: 'full' });
     }
   }

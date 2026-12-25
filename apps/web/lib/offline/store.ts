@@ -73,6 +73,15 @@ export function keptPersister(userId: string): Persister {
   });
 }
 
+/**
+ * Whether the phone may keep anything now: not after sign-out wiped the copy,
+ * until the next sign-in. A keep pass still running at sign-out checks it, so
+ * it cannot bring back a list, files or streets after the wipe.
+ */
+export function keepingAllowed(): boolean {
+  return writable;
+}
+
 /** Forgets everything kept on this phone, for every account: data, screens, files, streets and pins. Never fails. */
 export async function forgetKeptData(): Promise<void> {
   writable = false;

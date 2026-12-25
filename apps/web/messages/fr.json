@@ -2953,5 +2953,16 @@
     "waiting": "En attente d’envoi. Part dès que vous êtes de nouveau en ligne.",
     "dismiss": "OK",
     "refused": "Cela n’a finalement pas pu être enregistré : {reason}"
+  },
+  "storage": {
+    "title": "Sur ce téléphone",
+    "forTrips": "{size} pour {trips}",
+    "forTripsUnknown": "Conservé pour {trips}",
+    "nothing": "Aucun voyage n’est conservé pour l’instant",
+    "appOnly": "{size}, l’appli elle-même",
+    "clear": "Effacer",
+    "clearing": "Effacement…",
+    "cleared": "Effacé. Ce dont vos voyages ont besoin maintenant revient quand vous êtes en ligne.",
+    "hint": "Un voyage est conservé de deux jours avant jusqu’au lendemain, dans la limite de {budget} Mo."
   }
 }

@@ -2953,5 +2953,16 @@
     "waiting": "Odottaa lähetystä. Lähtee, kun olet taas verkossa.",
     "dismiss": "OK",
     "refused": "Tätä ei sittenkään voitu tallentaa: {reason}"
+  },
+  "storage": {
+    "title": "Tässä puhelimessa",
+    "forTrips": "{size}: {trips}",
+    "forTripsUnknown": "Tallennettu: {trips}",
+    "nothing": "Yhtään matkaa ei ole nyt tallennettu",
+    "appOnly": "{size}, itse sovellus",
+    "clear": "Tyhjennä",
+    "clearing": "Tyhjennetään…",
+    "cleared": "Tyhjennetty. Mitä matkasi nyt tarvitsevat, tulee takaisin, kun olet verkossa.",
+    "hint": "Matka tallennetaan kaksi päivää ennen alkua ja päivän sen jälkeen, enintään {budget} Mt."
   }
 }

@@ -52,7 +52,7 @@ export function useLocal(key: string | null): string | null {
  * can tell a health need (an adrenaline pen), so all of it is wiped at
  * sign-out with the rest of the kept data (lib/offline/store.ts).
  */
-export const LOCAL_PREFIXES = ['to_daycard:', 'to_lockshot:', 'to_packing:'] as const;
+export const LOCAL_PREFIXES = ['to_daycard:', 'to_lockshot:', 'to_packing:', 'to_budget:'] as const;
 
 export function forgetLocal(): void {
   try {

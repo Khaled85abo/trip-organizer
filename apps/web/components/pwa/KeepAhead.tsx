@@ -6,8 +6,16 @@ import { useEffect, useState } from 'react';
 import { fetchTripWeather, tripWeatherKey } from '@/components/weather/WeatherSceneProvider';
 import { fetchFileUrls } from '@/lib/files/urls';
 import { filesToKeep, keepFiles, type KeptFileRef } from '@/lib/offline/files';
-import { inKeepWindow, KEPT_GC_TIME } from '@/lib/offline/keep';
+import {
+  enforceBudget,
+  isTight,
+  KEEP_AGAIN_EVENT,
+  lastSweep,
+  markSwept,
+} from '@/lib/offline/budget';
+import { inKeepWindow, isDocumentSoon, KEPT_GC_TIME } from '@/lib/offline/keep';
 import { usePins } from '@/lib/offline/pins';
+import { keepingAllowed } from '@/lib/offline/store';
 import { screensToKeep, tellWorker, type ScreensActivity } from '@/lib/offline/screens';
 import { documentsKey, fetchDocuments } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
@@ -18,6 +26,8 @@ import { useConnection } from '@/lib/pwa/connection';
 /** What a trip keeps follows its timeline, documents and weather: a change keeps again, after this pause. */
 const RECHECK_MS = 2_000;
 const FOLLOWED = new Set(['timeline', 'documents', 'weather']);
+/** The daily sweep (step 7): windows closed, the budget kept, even when nothing changed. */
+const SWEEP_MS = 24 * 3_600_000;
 
 /** Fetched ahead again once older than this; screens open on the trip refresh it sooner. */
 const AHEAD_STALE_MS = 10 * 60_000;
@@ -32,7 +42,9 @@ const ahead = { staleTime: AHEAD_STALE_MS, gcTime: KEPT_GC_TIME } as const;
  * trip's own and its steps near in time; and keeps the files they show
  * (step 4): the cover, the plates of the next days' weather, the documents
  * kept (pinned ones for the whole trip). Trips outside their window cost
- * nothing. Renders nothing.
+ * nothing. Then it keeps the whole under the storage budget (step 7): the
+ * map's streets go first, then documents not needed in the next 48 hours.
+ * It runs again once a day, and after *Clear* in Settings. Renders nothing.
  */
 export function KeepAhead() {
   const { sessionToken, userId } = useParseSession();
@@ -41,6 +53,7 @@ export function KeepAhead() {
   const { online } = useConnection();
   const pins = usePins(userId);
   const revision = useFollowedChanges(queryClient);
+  const sweep = useDailySweep();
   const { data: trips } = useQuery({
     queryKey: myTripsKey,
     queryFn: () => fetchMyTrips({ sessionToken, userId }),
@@ -50,6 +63,8 @@ export function KeepAhead() {
   useEffect(() => {
     if (!online || !trips) return;
     const now = new Date();
+    // Over the budget lately: documents not needed soon stay out instead of coming back.
+    const tight = isTight(now.getTime());
     const keepTrip = async (trip: TripSummary) => {
       const timeline = await queryClient.fetchQuery({
         queryKey: timelineKey(trip.id),
@@ -75,14 +90,17 @@ export function KeepAhead() {
             })
             .catch(() => undefined)
         : undefined;
+      const docs = await documents;
       return {
         steps: timeline.activities,
-        files: filesToKeep(timeline, await documents, await weather, pins, now),
+        files: filesToKeep(timeline, docs, await weather, pins, now, tight),
+        soon: docs.filter((d) => isDocumentSoon(d, timeline, now)).map((d) => d.id),
       };
     };
     void (async () => {
       const activities = new Map<string, ScreensActivity[]>();
       const files: KeptFileRef[] = [];
+      const soon = new Set<string>();
       let complete = true;
       await Promise.all(
         trips
@@ -92,6 +110,7 @@ export function KeepAhead() {
               (kept) => {
                 activities.set(trip.id, kept.steps);
                 files.push(...kept.files);
+                for (const id of kept.soon) soon.add(id);
               },
               () => {
                 complete = false;
@@ -99,18 +118,47 @@ export function KeepAhead() {
             ),
           ),
       );
+      // Signed out meanwhile: the copy was wiped, and nothing comes back.
+      if (!keepingAllowed()) return;
       // Sent even with no trip in its window: the worker then drops what it held.
       await tellWorker(screensToKeep(locale, trips, activities, now));
       // Files are dropped only when every trip answered: a failed timeline must not cost its files.
-      if (complete) {
+      if (complete && keepingAllowed()) {
         await keepFiles(files, (className, ids, variant) =>
           fetchFileUrls(className, ids, variant, sessionToken),
         );
       }
+      // Under the budget: the map's streets first, then documents not needed soon.
+      if (!keepingAllowed()) return;
+      await enforceBudget(soon, pins).catch(() => null);
+      markSwept();
     })();
-  }, [online, trips, queryClient, sessionToken, userId, locale, pins, revision]);
+  }, [online, trips, queryClient, sessionToken, userId, locale, pins, revision, sweep]);
 
   return null;
+}
+
+/**
+ * A count that grows once a day (the daily sweep: windows closed, the budget
+ * kept), when the app comes back after a day away, and after *Clear*.
+ */
+function useDailySweep(): number {
+  const [sweep, setSweep] = useState(0);
+  useEffect(() => {
+    const again = () => setSweep((n) => n + 1);
+    const due = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSweep() >= SWEEP_MS) again();
+    };
+    const timer = setInterval(again, SWEEP_MS);
+    document.addEventListener('visibilitychange', due);
+    window.addEventListener(KEEP_AGAIN_EVENT, again);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', due);
+      window.removeEventListener(KEEP_AGAIN_EVENT, again);
+    };
+  }, []);
+  return sweep;
 }
 
 /**

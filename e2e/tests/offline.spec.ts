@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 
 /**
- * The trip without a connection (docs/plans/offline.md, steps 1–6): the
+ * The trip without a connection (docs/plans/offline.md, steps 1–7): the
  * installed app opens on the trip happening now without signal, a kept tab
  * opens, a kept ticket's file opens in the app, everything else says it needs
  * a connection, the map keeps the streets looked at, and sign-out leaves nothing behind. The service worker runs only in production builds, so this
@@ -335,4 +335,57 @@ test('an answer given without signal waits, survives a reload, and goes out once
   await expect(rsvp.getByRole('button', { name: 'Yes' })).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await expect(rsvp.getByRole('button', { name: 'Yes' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Settings says what the phone keeps, and Clear gives it up until it is needed again', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signIn(page, { email: `offline-storage-${Date.now()}@example.test` });
+  const { tripId } = await call<{ tripId: string }>(page, 'createTrip', {
+    title: { default: 'A weekend by the sea' },
+    startDate: stockholmDay(0),
+    endDate: stockholmDay(1),
+    timeZone: 'Europe/Stockholm',
+    theme: { id: 'archipelago', mode: 'auto' },
+    destination: { name: 'Gothenburg', geo: { lat: 57.7089, lng: 11.9746 } },
+  });
+  await call(page, 'inviteMembers', {
+    tripId,
+    emails: [`offline-storage-guest-${Date.now()}@example.test`],
+    role: 'member',
+    locale: 'en',
+  });
+  const trip = `/en/trips/${tripId}`;
+  await expect
+    .poll(
+      async () => {
+        await page.goto('/en/trips');
+        await page.waitForTimeout(3_000);
+        return (await kept(page)).screens;
+      },
+      { timeout: 60_000, intervals: [1_000] },
+    )
+    .toEqual(expect.arrayContaining([`${trip}/map`]));
+  await page.goto(`${trip}/map`);
+  await expect
+    .poll(async () => (await keptTiles(page)).length, { timeout: 60_000 })
+    .toBeGreaterThan(0);
+
+  // The Settings sheet: how much, for which trip, within the budget.
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByText(/MB for A weekend by the sea/)).toBeVisible();
+  await expect(sheet.getByText(/within 50 MB/)).toBeVisible();
+
+  // Clear: the streets go, and what the trip needs now comes back while online.
+  await sheet.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(sheet.getByText(/^Cleared\./)).toBeVisible();
+  await expect.poll(async () => keptTiles(page)).toEqual([]);
+  await expect
+    .poll(async () => (await kept(page)).screens, { timeout: 60_000 })
+    .toEqual(expect.arrayContaining([trip, `${trip}/map`]));
 });

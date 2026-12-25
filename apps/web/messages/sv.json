@@ -2960,5 +2960,16 @@
     "waiting": "Väntar på att skickas. Det går iväg när du är online igen.",
     "dismiss": "OK",
     "refused": "Det kunde inte sparas trots allt: {reason}"
+  },
+  "storage": {
+    "title": "I den här telefonen",
+    "forTrips": "{size} för {trips}",
+    "forTripsUnknown": "Sparat för {trips}",
+    "nothing": "Ingen resa är sparad just nu",
+    "appOnly": "{size}, själva appen",
+    "clear": "Rensa",
+    "clearing": "Rensar…",
+    "cleared": "Rensat. Det dina resor behöver nu kommer tillbaka när du är online.",
+    "hint": "En resa sparas från två dagar innan till dagen efter, inom {budget} MB."
   }
 }

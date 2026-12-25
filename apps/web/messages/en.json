@@ -2960,5 +2960,16 @@
     "waiting": "Waiting to send. It goes out once you’re back online.",
     "dismiss": "OK",
     "refused": "This could not be saved after all: {reason}"
+  },
+  "storage": {
+    "title": "On this phone",
+    "forTrips": "{size} for {trips}",
+    "forTripsUnknown": "Kept for {trips}",
+    "nothing": "No trip is kept right now",
+    "appOnly": "{size}, the app itself",
+    "clear": "Clear",
+    "clearing": "Clearing…",
+    "cleared": "Cleared. What your trips need now comes back while you’re online.",
+    "hint": "A trip is kept from two days before until the day after, within {budget} MB."
   }
 }

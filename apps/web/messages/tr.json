@@ -2953,5 +2953,16 @@
     "waiting": "Gönderilmeyi bekliyor. Yeniden çevrimiçi olduğunuzda gönderilir.",
     "dismiss": "Tamam",
     "refused": "Sonuçta kaydedilemedi: {reason}"
+  },
+  "storage": {
+    "title": "Bu telefonda",
+    "forTrips": "{trips} için {size}",
+    "forTripsUnknown": "{trips} için saklandı",
+    "nothing": "Şu anda saklanan gezi yok",
+    "appOnly": "{size}, uygulamanın kendisi",
+    "clear": "Temizle",
+    "clearing": "Temizleniyor…",
+    "cleared": "Temizlendi. Gezilerinizin şimdi ihtiyaç duyduğu şeyler çevrimiçi olduğunuzda geri gelir.",
+    "hint": "Bir gezi iki gün öncesinden bir gün sonrasına kadar, en fazla {budget} MB olarak saklanır."
   }
 }

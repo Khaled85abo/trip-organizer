@@ -2953,5 +2953,16 @@
     "waiting": "Wartet aufs Senden. Geht raus, sobald du wieder online bist.",
     "dismiss": "OK",
     "refused": "Das ließ sich doch nicht speichern: {reason}"
+  },
+  "storage": {
+    "title": "Auf diesem Handy",
+    "forTrips": "{size} für {trips}",
+    "forTripsUnknown": "Gespeichert für {trips}",
+    "nothing": "Gerade ist keine Reise gespeichert",
+    "appOnly": "{size}, die App selbst",
+    "clear": "Leeren",
+    "clearing": "Wird geleert…",
+    "cleared": "Geleert. Was deine Reisen jetzt brauchen, kommt zurück, wenn du online bist.",
+    "hint": "Eine Reise wird von zwei Tagen vorher bis zum Tag danach gespeichert, höchstens {budget} MB."
   }
 }

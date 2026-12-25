@@ -31,6 +31,9 @@ vi.mock('@/lib/offline/files', async (original) => ({
   keepFiles,
 }));
 vi.mock('@/lib/files/urls', () => ({ fetchFileUrls: vi.fn() }));
+// Sign-out wipes the copy; until the next sign-in nothing may be kept.
+let keeping = true;
+vi.mock('@/lib/offline/store', () => ({ keepingAllowed: () => keeping }));
 vi.mock('next-intl', () => ({ useLocale: () => 'sv' }));
 vi.mock('@/lib/offline/screens', async (original) => ({
   ...(await original<typeof ScreensModule>()),
@@ -71,6 +74,7 @@ describe('KeepAhead', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     online = true;
+    keeping = true;
     for (const fn of [
       fetchMyTrips,
       fetchTimeline,
@@ -135,6 +139,17 @@ describe('KeepAhead', () => {
     await waitFor(() => expect(fetchMyTrips).toHaveBeenCalled());
     await new Promise((done) => setTimeout(done, 20));
     expect(fetchTimeline).not.toHaveBeenCalled();
+    expect(tellWorker).not.toHaveBeenCalled();
+    expect(keepFiles).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing once sign-out wiped the copy, even mid-pass', async () => {
+    keeping = false;
+    show();
+    await waitFor(() => expect(fetchTimeline).toHaveBeenCalled());
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(tellWorker).not.toHaveBeenCalled();
     expect(keepFiles).not.toHaveBeenCalled();
   });

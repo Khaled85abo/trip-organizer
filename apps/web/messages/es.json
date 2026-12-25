@@ -2953,5 +2953,16 @@
     "waiting": "Pendiente de enviar. Se envía en cuanto vuelvas a tener conexión.",
     "dismiss": "Vale",
     "refused": "Al final no se ha podido guardar: {reason}"
+  },
+  "storage": {
+    "title": "En este móvil",
+    "forTrips": "{size} para {trips}",
+    "forTripsUnknown": "Guardado para {trips}",
+    "nothing": "Ahora no hay ningún viaje guardado",
+    "appOnly": "{size}, la propia app",
+    "clear": "Borrar",
+    "clearing": "Borrando…",
+    "cleared": "Borrado. Lo que tus viajes necesitan ahora vuelve cuando tengas conexión.",
+    "hint": "Un viaje se guarda desde dos días antes hasta el día siguiente, hasta {budget} MB."
   }
 }

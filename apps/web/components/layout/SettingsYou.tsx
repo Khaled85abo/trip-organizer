@@ -8,6 +8,7 @@ import type { ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { InstallRow } from '@/components/pwa/InstallApp';
+import { OnThisPhone } from '@/components/pwa/OnThisPhone';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
@@ -294,6 +295,7 @@ export function SettingsYou({
       </ul>
 
       <InstallRow />
+      <OnThisPhone />
 
       <form action={signOut} onSubmit={() => void forgetKeptData()}>
         <button
