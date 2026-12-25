@@ -85,7 +85,8 @@ test.describe('Phase 1 foundations', () => {
       .getByRole('navigation', { name: 'Main' })
       .getByRole('button', { name: 'Settings' })
       .click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
+    // Exactly: "Sign out on all devices" sits below it.
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.waitForURL('**/en');
     await page.goto('/en/trips');
     await expect(page).toHaveURL(/\/en\/sign-in/);

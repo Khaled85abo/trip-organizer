@@ -98,6 +98,8 @@ jobs:
         with:
           image-ref: trip-organizer-server:ci
           version: v0.70.0
+          # The advisories audit:prod accepts too, with reasons (.trivyignore).
+          trivyignores: .trivyignore
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
@@ -106,6 +108,8 @@ jobs:
         with:
           image-ref: trip-organizer-web:ci
           version: v0.70.0
+          # The advisories audit:prod accepts too, with reasons (.trivyignore).
+          trivyignores: .trivyignore
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'

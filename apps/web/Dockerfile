@@ -39,7 +39,13 @@ RUN for v in NEXT_PUBLIC_KEYCLOAK_ISSUER NEXT_PUBLIC_FILES_ORIGIN NEXT_PUBLIC_MA
  && npm run build -w @trip-organizer/web
 
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
-RUN apk add --no-cache tini
+# Alpine's fixes since the base image was built, and no npm or corepack: the
+# image only runs node (docs/plans/security-review-2.md, S55).
+RUN apk upgrade --no-cache \
+ && apk add --no-cache tini \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

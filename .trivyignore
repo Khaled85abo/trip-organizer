@@ -1,0 +1,19 @@
+# Advisories accepted for the images, the same as scripts/audit-allowlist.json
+# (npm audit), with the same reasons; keep the two in step and remove an entry
+# once its fix is in (docs/plans/security-review.md S10, security-review-2.md S55).
+
+# @graphql-tools/utils (via parse-server): prototype pollution reached through
+# Parse's GraphQL API, which is not mounted (no mountGraphQL in parseOptions.ts).
+CVE-2026-104852
+# GHSA-7mx3-vvmw-hjmv
+CVE-2026-114604
+# GHSA-c4qx-w738-7hr3
+
+# nodemailer: needs the message-level `raw` option, which src/email/mailer.ts
+# never passes. The fix is in nodemailer 10, outside next-auth's peer range.
+CVE-2026-82659
+# GHSA-p6gq-j5cr-w38f
+# nodemailer addressparser: every address we send to passed emailSchema or is
+# MAIL_FROM from config, so never free text or a crafted list.
+GHSA-2x7j-588g-ccc2
+GHSA-v53p-9fqp-m79j
