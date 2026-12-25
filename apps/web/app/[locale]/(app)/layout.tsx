@@ -1,6 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { auth } from '@/auth';
+import { KeepAhead } from '@/components/pwa/KeepAhead';
+import { OfflineNavigation } from '@/components/pwa/OfflineNavigation';
 import { redirect } from '@/i18n/navigation';
 import { ParseSessionProvider } from '@/lib/parse/ParseSessionProvider';
 import { QueryProvider } from '@/lib/parse/QueryProvider';
@@ -23,7 +25,12 @@ export default async function SignedInLayout({
     <ParseSessionProvider
       session={{ sessionToken: session.parseSessionToken, userId: session.user.id }}
     >
-      <QueryProvider>{children}</QueryProvider>
+      <QueryProvider>
+        {/* What the phone keeps for trips in their window (docs/plans/offline.md). */}
+        <KeepAhead />
+        <OfflineNavigation />
+        {children}
+      </QueryProvider>
     </ParseSessionProvider>
   );
 }

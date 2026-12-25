@@ -1744,6 +1744,17 @@
     "iosSteps": "Tap <share>Share</share> in Safari, then <add>Add to Home Screen</add>.",
     "dismiss": "Not now"
   },
+  "connection": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "What's on screen stays here. Chat, other screens and changes wait until you're back online.",
+    "offlineShort": "Offline",
+    "unfold": "Show details",
+    "fold": "Make smaller",
+    "updated": "Updated {when}",
+    "retry": "Try again",
+    "checking": "Checking…",
+    "back": "You're back online"
+  },
   "notificationSettings": {},
   "help": {
     "askShort": "Get help",

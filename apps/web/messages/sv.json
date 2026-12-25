@@ -1744,6 +1744,17 @@
     "iosSteps": "Tryck på <share>Dela</share> i Safari och sedan <add>Lägg till på hemskärmen</add>.",
     "dismiss": "Inte nu"
   },
+  "connection": {
+    "offlineTitle": "Du är offline",
+    "offlineBody": "Det som visas stannar kvar. Chatt, andra skärmar och ändringar väntar tills du är online igen.",
+    "offlineShort": "Offline",
+    "unfold": "Visa mer",
+    "fold": "Gör mindre",
+    "updated": "Uppdaterad {when}",
+    "retry": "Försök igen",
+    "checking": "Kontrollerar…",
+    "back": "Du är online igen"
+  },
   "notificationSettings": {},
   "help": {
     "askShort": "Få hjälp",

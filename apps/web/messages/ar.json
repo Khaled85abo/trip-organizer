@@ -1744,6 +1744,17 @@
     "iosSteps": "اضغط <share>مشاركة</share> في Safari، ثم <add>إضافة إلى الشاشة الرئيسية</add>.",
     "dismiss": "ليس الآن"
   },
+  "connection": {
+    "offlineTitle": "أنت غير متصل بالإنترنت",
+    "offlineBody": "ما يظهر على الشاشة يبقى هنا. الدردشة والشاشات الأخرى والتغييرات تنتظر حتى يعود الاتصال.",
+    "offlineShort": "غير متصل",
+    "unfold": "عرض التفاصيل",
+    "fold": "تصغير",
+    "updated": "آخر تحديث {when}",
+    "retry": "حاول مرة أخرى",
+    "checking": "جارٍ التحقق…",
+    "back": "عاد الاتصال"
+  },
   "notificationSettings": {},
   "help": {
     "askShort": "اطلب المساعدة",

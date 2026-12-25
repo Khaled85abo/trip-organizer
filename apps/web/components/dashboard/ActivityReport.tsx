@@ -54,7 +54,8 @@ export function ActivityReport({ tripId, activityId }: { tripId: string; activit
     queryFn: () => cloud<Report>('getActivityReport', { activityId }, sessionToken),
   });
   if (isPending) return <Skeleton className="h-96" />;
-  if (error || !data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
   const attending = data.rows.filter((r) => r.attending);
 
   return (

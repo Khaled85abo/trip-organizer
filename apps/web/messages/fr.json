@@ -1738,6 +1738,17 @@
     "iosSteps": "Touchez <share>Partager</share> dans Safari, puis <add>Sur l’écran d’accueil</add>.",
     "dismiss": "Pas maintenant"
   },
+  "connection": {
+    "offlineTitle": "Vous êtes hors ligne",
+    "offlineBody": "Ce qui est à l’écran reste là. Le chat, les autres écrans et les modifications attendent votre retour en ligne.",
+    "offlineShort": "Hors ligne",
+    "unfold": "Afficher les détails",
+    "fold": "Réduire",
+    "updated": "Mis à jour {when}",
+    "retry": "Réessayer",
+    "checking": "Vérification…",
+    "back": "Vous êtes de nouveau en ligne"
+  },
   "help": {
     "askShort": "Obtenir de l’aide",
     "ask": "Demander à un guide",

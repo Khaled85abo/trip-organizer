@@ -1738,6 +1738,17 @@
     "iosSteps": "Tippe in Safari auf <share>Teilen</share> und dann auf <add>Zum Home-Bildschirm</add>.",
     "dismiss": "Nicht jetzt"
   },
+  "connection": {
+    "offlineTitle": "Du bist offline",
+    "offlineBody": "Was auf dem Bildschirm ist, bleibt. Chat, andere Ansichten und Änderungen warten, bis du wieder online bist.",
+    "offlineShort": "Offline",
+    "unfold": "Details anzeigen",
+    "fold": "Verkleinern",
+    "updated": "Aktualisiert {when}",
+    "retry": "Erneut versuchen",
+    "checking": "Wird geprüft…",
+    "back": "Du bist wieder online"
+  },
   "help": {
     "askShort": "Hilfe holen",
     "ask": "Gruppenleitung fragen",

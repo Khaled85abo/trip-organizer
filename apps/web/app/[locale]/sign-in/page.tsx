@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 import { AppMark } from '@/components/art/AppMark';
 import { Scenery } from '@/components/art/Scenery';
 import { SignInForm } from '@/components/auth/SignInForm';
+import { ForgetKeptData } from '@/components/pwa/ForgetKeptData';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { redirect } from '@/i18n/navigation';
@@ -44,6 +45,7 @@ export default async function SignInPage({
 
   return (
     <main id="main" className="relative grid min-h-dvh place-items-center px-4 py-10">
+      <ForgetKeptData />
       <div aria-hidden className="app-backdrop" />
       <div
         aria-hidden

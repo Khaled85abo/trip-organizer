@@ -20,6 +20,8 @@ export const publicEnv = {
     process.env.NEXT_PUBLIC_MAP_TILES_URL === 'off'
       ? null
       : (process.env.NEXT_PUBLIC_MAP_TILES_URL ?? 'https://tiles.openfreemap.org/planet'),
+  /** The build, from next.config.ts: what the phone keeps offline belongs to one build. */
+  buildStamp: process.env.BUILD_STAMP ?? 'dev',
   /** Fonts for the map's labels (MapLibre glyphs). */
   mapGlyphsUrl:
     process.env.NEXT_PUBLIC_MAP_GLYPHS_URL ??

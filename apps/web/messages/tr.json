@@ -1738,6 +1738,17 @@
     "iosSteps": "Safari’de <share>Paylaş</share>’a, ardından <add>Ana Ekrana Ekle</add>’ye dokunun.",
     "dismiss": "Şimdi değil"
   },
+  "connection": {
+    "offlineTitle": "Çevrimdışısınız",
+    "offlineBody": "Ekrandakiler burada kalır. Sohbet, diğer ekranlar ve değişiklikler yeniden çevrimiçi olana kadar bekler.",
+    "offlineShort": "Çevrimdışı",
+    "unfold": "Ayrıntıları göster",
+    "fold": "Küçült",
+    "updated": "{when} güncellendi",
+    "retry": "Tekrar dene",
+    "checking": "Kontrol ediliyor…",
+    "back": "Yeniden çevrimiçisiniz"
+  },
   "help": {
     "askShort": "Yardım al",
     "ask": "Rehbere sor",

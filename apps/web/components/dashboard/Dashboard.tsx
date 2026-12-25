@@ -103,7 +103,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
   if (isPending) return <Skeleton className="h-96" />;
-  if (error || !data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
   const names = new Map(data.members.map((m) => [m.id, m.displayName || '—']));
 
   const nudge = async (actionId: string) => {

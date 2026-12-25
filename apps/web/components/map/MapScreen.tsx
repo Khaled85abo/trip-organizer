@@ -42,6 +42,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
@@ -347,6 +348,8 @@ export function MapScreen({ tripId }: { tripId: string }) {
     queryKey: ['trip', tripId, 'routes', legKey],
     enabled: legs.length > 0,
     staleTime: Infinity,
+    // The route lines stay on the map offline (lib/offline/keep.ts).
+    gcTime: KEPT_GC_TIME,
     retry: 1,
     queryFn: () =>
       cloud<{ legs: RoutedLeg[] }>(

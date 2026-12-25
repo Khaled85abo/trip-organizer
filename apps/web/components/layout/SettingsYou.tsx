@@ -11,6 +11,7 @@ import { InstallRow } from '@/components/pwa/InstallApp';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { forgetKeptData } from '@/lib/offline/store';
 import { loadParse } from '@/lib/parse/client';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
@@ -294,7 +295,7 @@ export function SettingsYou({
 
       <InstallRow />
 
-      <form action={signOut}>
+      <form action={signOut} onSubmit={() => void forgetKeptData()}>
         <button
           type="submit"
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-surface-raised/80 font-bold text-danger ring-1 ring-inset ring-danger/45 transition-colors hover:bg-danger/8"
@@ -304,7 +305,7 @@ export function SettingsYou({
         </button>
       </form>
       {/* Ends every session of the account: a lost phone, a shared computer (S38). */}
-      <form action={signOut}>
+      <form action={signOut} onSubmit={() => void forgetKeptData()}>
         <input type="hidden" name="everywhere" value="1" />
         <button
           type="submit"

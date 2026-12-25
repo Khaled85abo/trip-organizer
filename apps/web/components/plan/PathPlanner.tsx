@@ -55,9 +55,10 @@ type PlanDay = PathDay<PlanItem>;
 
 export function PathPlanner({ tripId, switcher }: { tripId: string; switcher: ReactNode }) {
   const t = useTranslations('plan');
-  const { data, isPending, error } = useTimeline(tripId);
+  const { data, isPending } = useTimeline(tripId);
   if (isPending) return <Skeleton className="h-[60dvh] rounded-card" />;
-  if (error || !data) return <EmptyState title={t('loadError')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={t('loadError')} />;
   if (!data.me.isOrganizer) return <EmptyState title={t('organizersOnly')} />;
   return <PathPlannerView timeline={data} switcher={switcher} />;
 }

@@ -22,6 +22,7 @@ import {
 } from '@trip-organizer/shared';
 import { isDev } from '@/lib/env';
 import { useFileUrls } from '@/lib/files/urls';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity, type TripInfo } from '@/lib/parse/timeline';
@@ -37,13 +38,17 @@ import { stepWeather, type StepWeather, type TripWeatherAnswer } from '@/lib/wea
  */
 export const tripWeatherKey = (tripId: string) => ['trip', tripId, 'weather'] as const;
 
+export const fetchTripWeather = (tripId: string, sessionToken: string) =>
+  cloud<TripWeatherAnswer>('tripWeather', { tripId }, sessionToken);
+
 /** The trip's weather, refreshed every half hour while open; the last answer stays on poor signal. */
 export function useTripWeather(tripId: string, enabled = true) {
   const { sessionToken } = useParseSession();
   return useQuery({
     queryKey: tripWeatherKey(tripId),
-    queryFn: () => cloud<TripWeatherAnswer>('tripWeather', { tripId }, sessionToken),
+    queryFn: () => fetchTripWeather(tripId, sessionToken),
     enabled,
+    gcTime: KEPT_GC_TIME,
     staleTime: 15 * 60_000,
     refetchInterval: 30 * 60_000,
     placeholderData: keepPreviousData,

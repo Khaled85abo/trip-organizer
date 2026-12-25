@@ -3,6 +3,7 @@
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { publicEnv } from '@/lib/env';
+import { connection } from '@/lib/pwa/connection';
 import { loadParse, type Parse } from './client';
 
 type LiveQueryClient = InstanceType<Parse['LiveQueryClient']>;
@@ -22,6 +23,9 @@ export function getLiveQueryClient(): Promise<LiveQueryClient> {
       applicationId: publicEnv.parseAppId,
       serverURL: publicEnv.parseLiveQueryUrl,
     });
+    // The socket is the first to notice a lost connection when nothing is loading.
+    live.on('open', () => connection().reached());
+    live.on('close', () => connection().suspect());
     live.open();
     return live;
   });

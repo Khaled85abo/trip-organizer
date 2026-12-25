@@ -37,7 +37,7 @@ export function FacilitiesOverview({ tripId }: { tripId: string }) {
   const t = useTranslations('facilities');
   const locale = useLocale();
   const format = useFormatter();
-  const { data, isPending, error } = useTimeline(tripId);
+  const { data, isPending } = useTimeline(tripId);
   const [chosen, setChosen] = useState<FacilityKind[] | null>(null);
 
   const steps = useMemo(
@@ -55,7 +55,8 @@ export function FacilitiesOverview({ tripId }: { tripId: string }) {
   );
 
   if (isPending) return <Skeleton className="h-64" />;
-  if (error || !data) return <EmptyState title={t('loadError')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={t('loadError')} />;
 
   const shown = chosen ?? (mine.length ? mine : fallbackKinds.filter((k) => offered.includes(k)));
   const chips = offered.length ? offered : fallbackKinds;

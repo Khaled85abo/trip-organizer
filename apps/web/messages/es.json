@@ -1738,6 +1738,17 @@
     "iosSteps": "Toca <share>Compartir</share> en Safari y luego <add>Añadir a pantalla de inicio</add>.",
     "dismiss": "Ahora no"
   },
+  "connection": {
+    "offlineTitle": "No tienes conexión",
+    "offlineBody": "Lo que ves en pantalla se queda aquí. El chat, las demás pantallas y los cambios esperan a que vuelva la conexión.",
+    "offlineShort": "Sin conexión",
+    "unfold": "Ver detalles",
+    "fold": "Reducir",
+    "updated": "Actualizado {when}",
+    "retry": "Reintentar",
+    "checking": "Comprobando…",
+    "back": "Conexión recuperada"
+  },
   "help": {
     "askShort": "Pedir ayuda",
     "ask": "Preguntar a un guía",

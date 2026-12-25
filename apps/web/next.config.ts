@@ -16,6 +16,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: 'standalone',
   transpilePackages: ['@trip-organizer/shared'],
+  env: {
+    // Ties what the phone keeps for offline use to the build that wrote it
+    // (lib/offline/store.ts): a new build drops the old copy instead of reading
+    // data shaped for other code. New code only arrives online, so it refetches at once.
+    BUILD_STAMP: process.env.BUILD_STAMP ?? new Date().toISOString(),
+  },
+  experimental: {
+    // A tab tapped without a connection waits on the screen that is open and
+    // opens once the connection is back, instead of falling back to a full
+    // page load that ends on the offline page and drops what was shown.
+    useOffline: true,
+  },
   // Security headers, including the nonce-based CSP, are set per request in proxy.ts,
   // which skips files. The service worker gets its own: never cached, and only same-origin code.
   async headers() {

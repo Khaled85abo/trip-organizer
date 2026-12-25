@@ -41,7 +41,7 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
   const pathname = usePathname();
   const format = useFormatter();
   const queryClient = useQueryClient();
-  const { data, isPending, error } = useTimeline(tripId);
+  const { data, isPending } = useTimeline(tripId);
   const { data: needsSummary } = useFacilityNeeds(tripId, Boolean(data?.me.isOrganizer));
   const tf = useTranslations('facilities');
   const needed = useMemo(() => membersNeeding(needsSummary?.needs), [needsSummary]);
@@ -83,7 +83,8 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
   });
 
   if (isPending) return <Skeleton className="h-64" />;
-  if (error || !data) return <EmptyState title={t('loadError')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={t('loadError')} />;
   if (!data.me.isOrganizer) return <EmptyState title={t('organizersOnly')} />;
   const { trip } = data;
 

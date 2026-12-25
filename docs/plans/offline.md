@@ -1,0 +1,121 @@
+# Plan · The trip without a connection
+
+Status: **steps 1–3 built** (2026-12-25): the connection notice, screens that keep what they show, the trip's data kept on the phone, and the member's screens kept so the installed app opens without signal. The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 4 ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
+
+## 1. Goal
+
+On a trip the connection comes and goes: a ferry, a mountain road, a basement restaurant, roaming switched off. Until now the app then became useless. A tab tapped without signal ended on the offline page, and a phone that reopened the app from the home screen got nothing but that page.
+
+What the user asked (2026-12-25):
+
+| Asked | Where |
+|---|---|
+| The events are there all the time, even without a connection | Sections 3 and 5 |
+| A clear message when the connection is lost | Section 2 (built) |
+| As many features offline as possible | Section 3 |
+| Without loading the phone with data the member needs only for a while | Section 4 |
+
+Some things cannot work offline: chat, the photo wall, live positions, and anything other people change while the member has no signal. The app says so plainly and never pretends otherwise.
+
+## 2. Built so far
+
+### Step 1 · The connection notice
+
+- **Knowing the connection** (`lib/pwa/connection.ts`). The browser's offline event counts at once. The browser says "online" whenever the phone has a network, though, even a café Wi-Fi that leads nowhere. So a request that fails for want of a connection, the live socket closing, or a screen that Next.js cannot fetch, leads to a check: a GET of Parse's `/health`, where any answer at all means the connection works. While offline, the check repeats after 5, 10, 20 and then every 30 seconds. It also runs at once when the browser reports a network or the app returns to the screen. Parse SDK 8 reports a lost connection as a `ParseError` **without a code** ("Failed to fetch"), never as code 100. `isConnectionError` handles both, and `errorKey` now shows *We could not reach the server* for it instead of a generic failure.
+- **The notice** (`components/pwa/ConnectionNotice.tsx`, in `AppShell`, so on every signed-in screen). It is a near-solid card at the top, because the tab bar and the chat's composer hold the bottom. It says *You're offline · What's on screen stays here. Chat, other screens and changes wait until you're back online*. Once the data is a minute old it also says how old: *Updated 12 minutes ago*. It has *Try again*, and folds into a small *Offline* pill that stays until the connection is back. Then *You're back online* shows for 4 seconds. It is a live region, in all ten languages.
+- **Nothing on screen is lost.** TanStack Query follows the monitor, not only the browser: it pauses loading and retrying while offline and refreshes once the connection is back. A failed refresh keeps the loaded data, where six screens used to replace it with *Could not load* (Journey, plan, path planner, facilities, dashboard, report).
+- **Tabs wait instead of breaking.** `experimental.useOffline` (Next.js 16.5): a tab tapped offline leaves the open screen in place and opens once the connection is back. Before, Next.js fell back to a full page load, which ended on the offline page and dropped everything shown.
+
+### Step 2 · The trip's data kept on the phone
+
+- **The rules** (`lib/offline/keep.ts`, pure and tested). They keep the trip list, timeline, documents, who's who, weather and map route lines, and only for trips in their window (D2), counted in the trip's own days. The trip list keeps only those trips. Documents are kept only if they are the member's or the group's, by time (D3). Never another member's, even when an organizer's query returns them, and none at all without the timeline that says whose they are. The weather keeps today and the next 2 days at each place. Writes are never kept: that is the outbox's job (step 6).
+- **The copy** (`lib/offline/store.ts`). It lives in an IndexedDB database of the app's own (`trip-organizer-offline`), with one entry per account, through TanStack's persister. The rules run on every save (at most every 2 s) and again on restore, so a trip whose window closed while the phone was put away never comes back. A copy older than 30 days is dropped whole, and so is a copy from another build (`BUILD_STAMP`, set in `next.config.ts`). New code only arrives online, so it refetches at once. Kept queries stay in memory for as long as the app runs (`gcTime: Infinity` in their hooks, on restore and when fetched ahead). Otherwise TanStack would drop them after 5 minutes unseen, and the next save would drop them from the phone too.
+- **Fetched ahead** (`components/pwa/KeepAhead.tsx`, in the signed-in layout). While online, it loads the timeline, documents and weather of every trip in its window (no weather for a trip without places), so they are kept even if the member never opened those screens.
+- **Forgotten.** The copy is wiped by both sign-out buttons, and by the landing and sign-in pages, which only signed-out visitors and expired sessions see. A save the signed-in screens had already scheduled cannot bring it back: after a wipe, nothing is written until a new sign-in.
+- **The age.** When the app opens without a connection, the notice gives the age of the restored copy.
+- **Shown at once, then refreshed.** The restored copy counts as old as soon as it is restored, so everything on screen refreshes straight away online. Otherwise a reload within the data's fresh time would have shown the copy instead of what changed; offline, the refresh waits.
+
+**Measured** (2026-12-25, "Old Damascus days", 14 days, 9 members, under way): **198 KB** in all. Timeline 39 KB, weather 157 KB (3 days × the trip's places; the whole month was 727 KB, 95 % of the first copy), who's who 1 KB, a day's route lines 0.4 KB, the trip list 0.3 KB. With Parse unreachable, the reloaded trip showed today's step, "Now", its weather and the day tabs from the copy. The cover photo did not show: it is a file, which steps 3 and 4 handle.
+
+### Step 3 · Screens offline
+
+- **Which screens** (`lib/offline/screens.ts`). For each trip in its window: My trip, the list, the map, to-dos, emergency, documents and who's who, plus the pages of its steps near in time (48 h before to 24 h after, like tickets), and the trip list. Never organizer tools (plan, dashboard, reports, settings, partners), chat or photos. `KeepAhead` sends the list to the worker after fetching the data ahead, including each trip's first and last day and when its window closes, as instants in the trip's time zone. It also sends an empty list when no trip is in its window, so the worker drops what it held. On a first visit the message waits for the worker to finish installing.
+- **The worker** (`public/sw.js`, v6). It checks the page's list (ids, paths, instants, at most 10 trips and 60 screens each), stores it in its own cache (`kept-screens`, not versioned, so a copy keeps the files it was rendered with), and fetches missing or hour-old screens ahead, one by one. It stops if the session has ended (a redirect to sign-in). With each screen it keeps the files it loads: code, styles, fonts, the icons, and the code chunks load on demand. Turbopack names those in the chunks that load them, so following the names reaches the map's library and the weather's live layer: at most 22 chunks, 1.6 MB, for the whole app. A visit to a kept screen is answered from the network and refreshes the copy. The copy is used when the network fails, answers with a server error, or keeps the member waiting more than 6 s. Screens whose trip window closed, and files no kept screen needs, are dropped each time the page sends its list. Icons and the map's worker (`/app-icons/`, `/vendor/`) are also kept as they load, network first.
+- **Opening without signal.** The installed app starts at `/`. Without a connection the worker sends it to the trip happening now, or otherwise the trip list, if it holds a copy, and to the offline page if not. The screen comes from the copy and the data from the kept data, with the notice.
+- **Moving between screens offline** (`components/pwa/OfflineNavigation.tsx`). A tap on a link to a kept screen loads that page, which the worker answers from its copy. Other links still wait for the connection (`experimental.useOffline`). Once the connection is back, the server-rendered parts refresh (`router.refresh()`), since a copy's header may be older than the data.
+- **Forgotten.** Sign-out deletes the worker's cache from the page, and tells the worker to stop any work it started (`forget`).
+
+**Measured** in a production build (2026-12-25, the same two-week trip under way, its ninth day). The worker kept 19 screens, **2.4 MB**: about 130 KB each, since the page carries what React needs to take it over, and 11 of them are the steps of yesterday, today and the next two days. With them come 74 files, **4.2 MB**: the code and styles, the icons, and the map's library (1.1 MB) and its worker. With the data (0.2 MB), that makes **about 6.8 MB** for this trip, inside the plan's 5–30 MB. Without signal, the app opened at `/` on the trip, with today's step and the notice, and the map tab opened with its stops drawn on the map's plain land. The plan and chat pages showed the offline page. After sign-out, nothing remained, and the app opened offline on the offline page. A first run found the on-demand chunks missing on the first visit (the page loads before the worker controls it), which made the map blank and the snow layer fail. Following chunk names fixed it.
+
+What steps 1–3 do not do yet: the cover photo, the weather plates and the tickets' own files (step 4); streets on the map (step 5); changes made offline (step 6); a budget over everything (step 7).
+
+## 3. What can work offline
+
+| Feature | Offline | How | Size per trip (measured 2026-12-25 for data; files estimated) |
+|---|---|---|---|
+| **Journey: the events, times, places, my choices, "now/next"** | Read | Kept copy of the member's timeline query (built) | 39 KB (14 days) |
+| **Plan list, activity detail** | Read | Same data | — |
+| **Emergency: organizers' and local numbers** | Read; calling works (`tel:` needs no data) | Kept copy | < 10 KB |
+| **To-dos** | Read, tick off (queued) | Kept copy, outbox | < 10 KB |
+| **Tickets, vouchers, QR codes** | Read, full brightness | QR codes from the kept document list (built); files (step 4) | QR: < 1 KB; files 0.1–2 MB each |
+| **Map** | Stops and route lines always; streets only where already seen | Stops from the timeline and route lines kept (built); tiles kept as viewed, capped (step 5) | 0.4 KB a day of lines; tiles ≤ 15 MB |
+| **Weather** | Today and the next 2 days, with their age | Kept copy (built) | 157 KB |
+| **Who's who** | Names, roles, what members share; no photos | Kept copy once opened (built) | 1 KB |
+| **Check-in, choices, "running late"** | Queued, sent when back | Outbox (section 6) | tiny |
+| Chat | Only what is on screen; no sending | — | — |
+| Photo wall, live positions, help requests | No: they say they need a connection. The emergency screen keeps its phone numbers | — | — |
+| Organizer tools (dashboard, reports, exports, planning) | No copies. Organizers plan online | — | — |
+| The guide | Already offline | Service worker (built) | — |
+
+## 4. The storage rule: only what the member needs now, only while they need it
+
+1. **Only trips in their window.** A trip is kept from **2 days before it starts until 1 day after it ends**. Outside its window, nothing of it stays on the phone. A member with four trips this year carries one at a time.
+2. **Only the member's own view.** The timeline as the member sees it, their tickets and documents, and the trip's emergency numbers. Never organizer views, other people's documents or other members' health details. The member's own allergies stay, since the Journey shows them.
+3. **Documents by time, not all at once.** A ticket is kept from 48 hours before its activity until 24 hours after. A member can pin a document to keep it for the whole window.
+4. **Map tiles only where the member looked**, least recently used first out, capped at 15 MB.
+5. **A budget.** At most **50 MB** for the whole app, read with `navigator.storage.estimate()`. Above it, tiles go first, then documents not needed in the next 48 hours. The app does **not** ask for persistent storage, so the phone may still clear it under pressure. The app copes with a missing copy (it simply loads again online).
+6. **Cleared automatically.** Copies outside their window are dropped each time the app opens and with every save. Everything is wiped at sign-out, at *Sign out on all devices*, and when an expired session sends the member to sign in.
+
+The data itself is small, about 0.2 MB for a two-week trip, and with its screens and their files it comes to about 6.8 MB (measured, section 2). A member on a one-week trip carries about 5–30 MB while it lasts (pages, data, a few tickets, the tiles they looked at) and nothing a day after it ends. The app’s own code is cached once, for all trips, as it is today.
+
+## 5. Opening the app without signal (the central decision)
+
+Decided and built: **A** (D1, step 3; section 2).
+
+Trip screens are rendered on the Next.js server, which checks the session first. Without a connection that server is unreachable, so offline the phone needs **its own copy of each screen**, as well as of the data.
+
+| Option | What the phone keeps | For | Against |
+|---|---|---|---|
+| **A · Copies of the member's screens** (recommended) | The service worker keeps the last copy of My trip, Plan, Map, To-dos, Emergency, each activity opened, and the trip list, for trips in their window. It also keeps the code files each copy needs. Offline it serves the copy, and the app fills it from the kept data | The member gets the same screens they know, the design intact, no second app to maintain | The copies contain the session token the page hands to the browser. That adds little risk: the same phone already holds the signed-in cookie, sign-out revokes the token on the server, sessions end after 30 days at most, and the copies are wiped at sign-out and at the window's end |
+| **B · As A, without the token in the pages** | The same, but the browser fetches the token from a small no-store route at start | No token in any copy | Changes how sessions reach the browser, and every query must wait for the token: more work in the sign-in path |
+| **C · One offline trip page** | A single precached page that draws a simpler read-only agenda, tickets and numbers from the kept data | Smallest change to the server side | A second, plainer interface for the most important moment of the trip. It drifts from the real screens |
+
+## 6. Offline writes
+
+Check-in, a meal or travel choice, "running late" and ticking a to-do are queued in an outbox (IndexedDB) and shown as *Waiting to send*. They go out in order once the connection is back. The server stays authoritative. A change after its deadline, or to a choice that is full, comes back with the existing friendly explanation (`errors.DEADLINE_PASSED`…), shown on the row it concerns. Today, while the app stays open, writes already wait for the connection (TanStack pauses mutations offline), but they are lost if the app is closed. The outbox keeps them.
+
+## 7. Decisions
+
+| # | Decision | Recommended | Alternatives | Status |
+|---|---|---|---|---|
+| D1 | How the app opens without signal | **A**: copies of the member's screens, token included, wiped at sign-out and window end | B (token kept out of pages), C (one offline page) | **confirmed** |
+| D2 | A trip's window on the phone | **2 days before to 1 day after** | Only during the trip; from 7 days before | **confirmed** |
+| D3 | Tickets and documents | **48 h before their activity, plus pinned** | Only pinned; all of the member's for the window | **confirmed** |
+| D4 | Map streets offline | **Only where the member looked, ≤ 15 MB** | Download the trip's area ahead (30–80 MB); none | **confirmed** |
+| D5 | The budget | **50 MB** | 25 MB; 100 MB | recommended, not yet asked |
+
+## 8. Build order
+
+1. ✅ **Connection notice**, paused and resumed loading, screens that keep their data, tabs that wait (section 2).
+2. ✅ **Kept data** (section 2): the rules, the copy per account, fetched ahead, forgotten at sign-out, sizes measured.
+3. ✅ **Screens offline** (D1, section 2): the worker keeps the member's screens and their files for trips in their window; the app opens on the trip without signal; kept tabs open offline.
+4. **Tickets and documents** (D3), with QR codes at full brightness and a *Keep offline* pin.
+5. **Map tiles** (D4) as viewed, capped.
+6. **Outbox** for check-in, choices, "running late", to-dos.
+7. **Budget and cleanup** (D5): estimate, eviction order, daily sweep. A row in Settings: *On this phone: 12 MB for Aleppo & Damascus · Clear*.
+
+## 9. Checks
+
+- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 14), the copy (built, 5), fetching ahead (built, 3), the screens to keep (built, 4), moving between screens offline (built, 5); still to come: eviction under the budget, the outbox's order and rejections.
+- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window, kept; opened at `/` offline on it; a kept tab opens and chat shows the offline page; nothing left after sign-out. Still to come: a queued choice sent once back (step 6).
+- In a production build (the service worker runs only there), on a real iPhone and Android phone in airplane mode.

@@ -29,9 +29,10 @@ const IDLE_MS = 5_000;
 
 export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: string }) {
   const t = useTranslations('journey');
-  const { data, isPending, error } = useTimeline(tripId);
+  const { data, isPending } = useTimeline(tripId);
   if (isPending) return <Skeleton className="h-[60dvh] rounded-card" />;
-  if (error || !data) return <EmptyState title={t('loadError')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={t('loadError')} />;
   if (!data.activities.length) {
     return (
       <EmptyState

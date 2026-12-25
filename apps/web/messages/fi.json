@@ -1738,6 +1738,17 @@
     "iosSteps": "Napauta Safarissa <share>Jaa</share> ja sitten <add>Lisää Koti-valikkoon</add>.",
     "dismiss": "Ei nyt"
   },
+  "connection": {
+    "offlineTitle": "Olet offline-tilassa",
+    "offlineBody": "Näytöllä oleva pysyy tässä. Chat, muut näkymät ja muutokset odottavat, kunnes olet taas verkossa.",
+    "offlineShort": "Offline",
+    "unfold": "Näytä tiedot",
+    "fold": "Pienennä",
+    "updated": "Päivitetty {when}",
+    "retry": "Yritä uudelleen",
+    "checking": "Tarkistetaan…",
+    "back": "Olet taas verkossa"
+  },
   "help": {
     "askShort": "Pyydä apua",
     "ask": "Kysy oppaalta",

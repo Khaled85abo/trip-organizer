@@ -23,6 +23,7 @@ import {
   type TripStatus,
 } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession, type ParseSession } from './ParseSessionProvider';
 
@@ -401,7 +402,11 @@ export function useTimeline(tripId: string) {
     key,
     [tripId, 'Trip'],
   );
-  return useQuery({ queryKey: key, queryFn: () => fetchTimeline(tripId, session) });
+  return useQuery({
+    queryKey: key,
+    queryFn: () => fetchTimeline(tripId, session),
+    gcTime: KEPT_GC_TIME,
+  });
 }
 
 /** Records that the member has seen the trip as it is now ("what's new since you last looked"). */
