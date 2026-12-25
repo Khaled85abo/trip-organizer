@@ -17,10 +17,15 @@
  *   cache itself).
  * - The files those trips show (step 4): the page keeps them
  *   (lib/offline/files.ts) and the worker answers their stable paths
- *   (`/__kept-file/…`), so a picture or a ticket opens without signal. Nothing
- *   else of the app is stored.
+ *   (`/__kept-file/…`), so a picture or a ticket opens without signal.
+ * - The map's streets where the member looked (step 5, D4): the tiles, label
+ *   fonts and tile index the trip map loads, network first, kept while a trip
+ *   is in its window, least recently used out above 15 MB, all dropped when no
+ *   trip is in its window and at sign-out. The page names the map's addresses
+ *   in this worker's own URL (`/sw.js?tiles=…&glyphs=…`), so a worker woken by
+ *   a tile request knows at once that it is one. Nothing else of the app is stored.
  */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -35,6 +40,12 @@ const FILES = 'kept-files';
 const KEPT_FILE_PATH =
   /^\/__kept-file\/(?:Trip|SceneSet|Document)\/[A-Za-z0-9]{1,32}\/[a-z]+\/\d{1,3}$/;
 const KEEP_LIST = '/__kept/list.json';
+/** The map's streets where the member looked; the same name in lib/offline/mapSources.ts. Not versioned. */
+const TILES = 'kept-tiles';
+const MAX_TILE_BYTES = 15 * 1024 * 1024;
+/** With a copy at hand, the network gets this long before the copy is shown. */
+const TILE_WAIT_MS = 3_000;
+const TILE_PATH = /\/\d{1,2}\/\d{1,7}\/\d{1,7}\.(?:pbf|mvt|png|webp|jpg)$/;
 const OFFLINE = '/offline.html';
 const MAX_STATIC = 300;
 const MAX_GUIDE = 400;
@@ -62,6 +73,47 @@ const LANDING = /^\/(?:[a-z]{2,3}(?:-[A-Z]{2})?)?$/;
 const KEPT_FILE = /^\/(?:_next\/static|app-icons|vendor)\//;
 const FILE_REFS =
   /(?:\/_next\/)?static\/(?:chunks|css|media)\/[A-Za-z0-9_\-.~%/]+?\.(?:js|css|woff2?)|\/(?:app-icons|vendor)\/[A-Za-z0-9_\-.]+\.(?:webp|png|svg|mjs|js)/g;
+/**
+ * The map's addresses, from this worker's URL: the tile index (TileJSON) and
+ * the label fonts' template. Only https (and http on this machine, for tests).
+ */
+function mapConfig(params) {
+  const safe = (value) => {
+    try {
+      const url = new URL(value);
+      const local = url.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname);
+      return url.protocol === 'https:' || local ? url : null;
+    } catch {
+      return null;
+    }
+  };
+  const tiles = safe(params.get('tiles'));
+  const template = params.get('glyphs');
+  const fonts = template
+    ? safe(template.replace('{fontstack}', 'FONTSTACK').replace('{range}', 'RANGE'))
+    : null;
+  if (!tiles && !fonts) return null;
+  const escaped = fonts?.pathname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return {
+    tilejson: tiles ? tiles.origin + tiles.pathname : null,
+    tilesOrigin: tiles?.origin ?? null,
+    glyphsOrigin: fonts?.origin ?? null,
+    glyphsPath: escaped
+      ? new RegExp(`^${escaped.replace('FONTSTACK', '[^/]+').replace('RANGE', '\\d+-\\d+')}$`)
+      : null,
+  };
+}
+const MAP = mapConfig(new URL(self.location.href).searchParams);
+
+/** Which part of the map a request is, if any. */
+function mapKind(url) {
+  if (!MAP) return null;
+  if (MAP.tilejson && url.origin + url.pathname === MAP.tilejson) return 'tilejson';
+  if (url.origin === MAP.tilesOrigin && TILE_PATH.test(url.pathname)) return 'tile';
+  if (url.origin === MAP.glyphsOrigin && MAP.glyphsPath?.test(url.pathname)) return 'glyph';
+  return null;
+}
+
 const STORY = [
   '',
   '/invitation',
@@ -95,7 +147,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const current = [SHELL, STATIC, GUIDE, ASSETS, SCREENS, FILES];
+  const current = [SHELL, STATIC, GUIDE, ASSETS, SCREENS, FILES, TILES];
   event.waitUntil(
     caches
       .keys()
@@ -342,6 +394,9 @@ async function keepScreens(message) {
   list = kept;
   await prune(kept);
   const trips = liveTrips(kept);
+  // No trip in its window: no streets either. Otherwise, back under the cap.
+  if (!trips.length) await caches.delete(TILES);
+  else await trimTiles();
   const paths = trips.length ? [`/${kept.locale}/trips`] : [];
   for (const trip of trips) {
     for (const screen of trip.screens) paths.push(`/${kept.locale}/trips/${trip.id}${screen}`);
@@ -367,7 +422,93 @@ async function keepScreens(message) {
 async function forget() {
   generation += 1;
   list = null;
-  await caches.delete(SCREENS);
+  await Promise.all([caches.delete(SCREENS), caches.delete(TILES)]);
+}
+
+// ——— The map's streets where the member looked ——————————————————————
+
+let storedSinceTrim = 0;
+
+/** A copy with its size and when it was last used, for trimming. */
+function tileCopy(body, from) {
+  const headers = new Headers(from.headers);
+  // The body is stored decoded: it must not claim an encoding or another length.
+  headers.delete('content-encoding');
+  headers.delete('content-length');
+  headers.set('x-kept-at', String(Date.now()));
+  headers.set('x-kept-size', String(body.byteLength));
+  return new Response(body, { status: 200, statusText: 'OK', headers });
+}
+
+async function storeTile(key, response, gen) {
+  const body = await response.arrayBuffer();
+  if (gen !== generation) return;
+  await (await caches.open(TILES)).put(key, tileCopy(body, response));
+  storedSinceTrim += 1;
+  if (storedSinceTrim >= 25) {
+    storedSinceTrim = 0;
+    await trimTiles();
+  }
+}
+
+/** Least recently used first out, until the copies fit under the cap. Returns what is left. */
+async function trimTiles(max = MAX_TILE_BYTES) {
+  const cache = await caches.open(TILES);
+  const entries = [];
+  for (const request of await cache.keys()) {
+    const copy = await cache.match(request);
+    entries.push({
+      request,
+      at: Number(copy?.headers.get('x-kept-at')) || 0,
+      size: Number(copy?.headers.get('x-kept-size')) || 0,
+    });
+  }
+  let total = entries.reduce((sum, e) => sum + e.size, 0);
+  entries.sort((a, b) => a.at - b.at);
+  for (const entry of entries) {
+    if (total <= max) break;
+    await cache.delete(entry.request);
+    total -= entry.size;
+  }
+  return total;
+}
+
+/** Work that may outlive the answer; once the event is over there is nothing to extend. */
+function later(event, promise) {
+  const quiet = promise.catch(() => undefined);
+  try {
+    event.waitUntil(quiet);
+  } catch {
+    // The answer is sent: the work still runs while the worker is awake.
+  }
+}
+
+/**
+ * A tile, a label font or the tile index: the network first, and kept while
+ * a trip is in its window; the copy when the network fails, errs or keeps
+ * the member waiting. Used copies move to the back of the queue.
+ */
+async function mapResource(event, url) {
+  const key = url.href;
+  const keep = liveTrips(await keepList()).length > 0;
+  const gen = generation;
+  const cache = await caches.open(TILES);
+  const copy = keep ? await cache.match(key) : undefined;
+  const network = fetch(event.request).then((response) => {
+    if (keep && response.ok && (response.type === 'cors' || response.type === 'basic'))
+      later(event, storeTile(key, response.clone(), gen));
+    return response;
+  });
+  if (!copy) return network;
+  const waited = new Promise((resolve) => setTimeout(() => resolve(null), TILE_WAIT_MS));
+  const first = await Promise.race([network.catch(() => null), waited]);
+  if (first?.ok) return first;
+  const answer = copy.clone();
+  later(
+    event,
+    copy.arrayBuffer().then((body) => gen === generation && cache.put(key, tileCopy(body, copy))),
+  );
+  return answer;
 }
 
 /** A kept screen: the network first, the copy when it fails, errs or keeps the member waiting. */
@@ -422,7 +563,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (mapKind(url)) event.respondWith(mapResource(event, url));
+    return;
+  }
   if (KEPT_FILE_PATH.test(url.pathname)) {
     // Before pages: a PDF in the app's viewer frame is a navigation. Stored with its own
     // type and a locked-down policy (lib/offline/files.ts).

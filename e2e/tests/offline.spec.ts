@@ -3,10 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 
 /**
- * The trip without a connection (docs/plans/offline.md, steps 1–4): the
+ * The trip without a connection (docs/plans/offline.md, steps 1–5): the
  * installed app opens on the trip happening now without signal, a kept tab
  * opens, a kept ticket's file opens in the app, everything else says it needs
- * a connection, and sign-out leaves nothing behind. The service worker runs only in production builds, so this
+ * a connection, the map keeps the streets looked at, and sign-out leaves nothing behind. The service worker runs only in production builds, so this
  * needs one: `npm run build -w @trip-organizer/web`, then
  * `AUTH_SECRET=… npm run start -w @trip-organizer/web`, then
  * `E2E_PRODUCTION=1 npx playwright test -c e2e/playwright.config.ts offline`.
@@ -163,4 +163,104 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   await context.setOffline(true);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
+});
+
+/** The map's streets the worker keeps (offline plan, step 5): tiles, label fonts and the tile index. */
+const keptTiles = (page: Page) =>
+  page.evaluate(async () => (await (await caches.open('kept-tiles')).keys()).map((r) => r.url));
+
+test('the map keeps the streets the member looked at, and forgets them at sign-out', async ({
+  page,
+  context,
+}) => {
+  // Real tiles from the map's host: this needs the internet while online.
+  test.setTimeout(120_000);
+  await signIn(page, { email: `offline-map-${Date.now()}@example.test` });
+  const { tripId } = await call<{ tripId: string }>(page, 'createTrip', {
+    title: { default: 'A day in Gothenburg' },
+    startDate: stockholmDay(0),
+    endDate: stockholmDay(1),
+    timeZone: 'Europe/Stockholm',
+    theme: { id: 'archipelago', mode: 'auto' },
+    destination: { name: 'Gothenburg', geo: { lat: 57.7089, lng: 11.9746 } },
+  });
+  await call(page, 'inviteMembers', {
+    tripId,
+    emails: [`offline-map-guest-${Date.now()}@example.test`],
+    role: 'member',
+    locale: 'en',
+  });
+  await call(page, 'saveActivity', {
+    tripId,
+    type: 'gathering',
+    title: { default: 'We meet at Lilla Bommen' },
+    startAt: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+    location: { name: 'Lilla Bommen', geo: { lat: 57.7127, lng: 11.9665 } },
+    config: {},
+  });
+
+  // The trip list tells the worker the trip is in its window; then the member looks at the map.
+  // A brand-new account's trip can be missing from its list for a few seconds (Parse caches
+  // the user's roles), so the list is loaded again until the worker keeps the trip's map.
+  const trip = `/en/trips/${tripId}`;
+  await expect
+    .poll(
+      async () => {
+        await page.goto('/en/trips');
+        await page.waitForTimeout(3_000);
+        return (await kept(page)).screens;
+      },
+      { timeout: 60_000, intervals: [1_000] },
+    )
+    .toEqual(expect.arrayContaining([`${trip}/map`]));
+  await page.goto(`${trip}/map`);
+  const isTile = (url: string) => /\/\d{1,2}\/\d+\/\d+\.pbf$/.test(new URL(url).pathname);
+  // Vector tiles are large: a phone's screen at street level needs only two or so. The tile
+  // index and the label fonts come along, so the map draws without signal.
+  await expect
+    .poll(
+      async () => {
+        const urls = await keptTiles(page);
+        return {
+          tiles: urls.some(isTile),
+          index: urls.some((url) => new URL(url).pathname === '/planet'),
+          fonts: urls.some((url) => url.includes('/fonts/')),
+        };
+      },
+      { timeout: 60_000 },
+    )
+    .toEqual({ tiles: true, index: true, fonts: true });
+  const all = await keptTiles(page);
+  const tiles = all.filter(isTile);
+  // The trip's data is on the phone too (saves run at most every 2 s), so the map has its stops.
+  await expect
+    .poll(async () => (await kept(page)).data)
+    .toEqual(expect.arrayContaining([`trip/${tripId}/timeline`]));
+
+  // Without signal: the same streets come from the phone.
+  await context.setOffline(true);
+  await page.reload();
+  const served = await page.evaluate(
+    async (urls) =>
+      Promise.all(
+        urls.map(async (url) => {
+          const res = await fetch(url).catch(() => null);
+          return res?.ok ? (await res.arrayBuffer()).byteLength : 0;
+        }),
+      ),
+    tiles.slice(0, 4),
+  );
+  expect(served.every((size) => size > 0)).toBe(true);
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+
+  // Signed out: no street stays on the phone.
+  await context.setOffline(false);
+  await page.goto(trip);
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.waitForURL('**/en');
+  await expect.poll(async () => keptTiles(page)).toEqual([]);
 });

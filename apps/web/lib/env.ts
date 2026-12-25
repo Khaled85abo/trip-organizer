@@ -1,3 +1,5 @@
+import { resolveMapSources } from './offline/mapSources';
+
 /**
  * Public configuration, inlined into the browser bundle. Defaults match the
  * local stack in infra/docker-compose.yml.
@@ -16,16 +18,11 @@ export const publicEnv = {
    * Unset: OpenFreeMap (OpenStreetMap data, no key), a provisional answer to
    * Q7; `off` draws the stops on plain land colour.
    */
-  mapTilesUrl:
-    process.env.NEXT_PUBLIC_MAP_TILES_URL === 'off'
-      ? null
-      : (process.env.NEXT_PUBLIC_MAP_TILES_URL ?? 'https://tiles.openfreemap.org/planet'),
+  mapTilesUrl: resolveMapSources({ tiles: process.env.NEXT_PUBLIC_MAP_TILES_URL }).tiles,
   /** The build, from next.config.ts: what the phone keeps offline belongs to one build. */
   buildStamp: process.env.BUILD_STAMP ?? 'dev',
   /** Fonts for the map's labels (MapLibre glyphs). */
-  mapGlyphsUrl:
-    process.env.NEXT_PUBLIC_MAP_GLYPHS_URL ??
-    'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  mapGlyphsUrl: resolveMapSources({ glyphs: process.env.NEXT_PUBLIC_MAP_GLYPHS_URL }).glyphs,
 };
 
 /**

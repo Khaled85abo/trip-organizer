@@ -1,6 +1,6 @@
 # Plan · The trip without a connection
 
-Status: **steps 1–4 built** (2026-12-25): the connection notice, screens that keep what they show, the trip's data kept on the phone, the member's screens kept so the installed app opens without signal, and the files they show (tickets, the cover, the weather plates). The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 5 ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
+Status: **steps 1–5 built** (2026-12-25/26): the connection notice, screens that keep what they show, the trip's data kept on the phone, the member's screens kept so the installed app opens without signal, the files they show (tickets, the cover, the weather plates), and the map's streets where the member looked. The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 6, the outbox ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
 
 ## 1. Goal
 
@@ -60,7 +60,16 @@ Some things cannot work offline: chat, the photo wall, live positions, and anyth
 
 **Measured** in a production build (2026-12-25, the same trip): 3 plates, 245 KB, and a ticket uploaded for the check, 7 KB as the server's WebP. The trip has no cover photo. Without signal, My Trip showed its plate from the phone, the documents screen showed the ticket *Available offline*, and it opened in the app's viewer. After sign-out, no file remained.
 
-What steps 1–4 do not do yet: streets on the map (step 5); changes made offline (step 6); a budget over everything (step 7).
+### Step 5 · The map's streets where the member looked
+
+- **Kept as seen** (`public/sw.js`, v9, D4). The trip map's tiles, its label fonts and its tile index (TileJSON) are kept by the service worker as the map loads them: network first, a copy stored beside each answer, only while a trip is in its window. Offline, or when the tile server errs or keeps the member waiting 3 s, the copy is shown; a used copy moves to the back of the queue. A place never looked at stays plain land, as before.
+- **Capped at 15 MB**, least recently used out (each copy carries its size and when it was last used; trimmed every 25 new copies and with every list from the page). **Dropped** when no trip is in its window (the page's list says so) and at sign-out (the worker's `forget`, and the page deletes the cache itself, `forgetKeptTiles`).
+- **Knowing a map request at once.** The browser stops an idle worker and wakes it for the next request, so the worker cannot wait for the page's list to know whether a request is the map's. The page registers it as `/sw.js?tiles=…&glyphs=…` (`lib/offline/mapSources.ts`, `workerUrl`), and the worker reads the map's addresses from its own URL (https only, http only on this machine). Every other request from another origin is left alone.
+- **The worker's own policy** allowed only its own origin, which would have blocked the tiles: it now allows `connect-src` to the map's hosts and nothing else (next.config.ts, from the same `mapSources`).
+
+**Measured** in a production build (2026-12-26, a new trip in Gothenburg, a phone-sized screen at street level): the first view kept **358 KB** (the index, two tiles, one font); panning around the old town, 1.2 MB; zooming out to the whole city, 1.6 MB. The 15 MB cap holds about ten such looks.
+
+What steps 1–5 do not do yet: changes made offline (step 6); a budget over everything (step 7).
 
 ## 3. What can work offline
 
@@ -72,7 +81,7 @@ What steps 1–4 do not do yet: streets on the map (step 5); changes made offlin
 | **To-dos** | Read, tick off (queued) | Kept copy, outbox | < 10 KB |
 | **Tickets, vouchers, QR codes** | Read; the screen stays on while a code shows | QR codes from the kept document list; files kept by the D3 rule, opened in the app (built) | QR: < 1 KB; files 0.1–2 MB each |
 | **The trip's cover and weather plates** | Shown | Kept files: the cover, the plates of the next days (built) | cover ~0.3 MB; 3 plates 245 KB |
-| **Map** | Stops and route lines always; streets only where already seen | Stops from the timeline and route lines kept (built); tiles kept as viewed, capped (step 5) | 0.4 KB a day of lines; tiles ≤ 15 MB |
+| **Map** | Stops and route lines always; streets only where already seen | Stops from the timeline and route lines kept (built); tiles, fonts and the tile index kept as viewed, capped (built) | 0.4 KB a day of lines; tiles ≤ 15 MB (a look: 0.4–1.6 MB) |
 | **Weather** | Today and the next 2 days, with their age | Kept copy (built) | 157 KB |
 | **Who's who** | Names, roles, what members share; no photos | Kept copy once opened (built) | 1 KB |
 | **Check-in, choices, "running late"** | Queued, sent when back | Outbox (section 6) | tiny |
@@ -124,12 +133,12 @@ Check-in, a meal or travel choice, "running late" and ticking a to-do are queued
 2. ✅ **Kept data** (section 2): the rules, the copy per account, fetched ahead, forgotten at sign-out, sizes measured.
 3. ✅ **Screens offline** (D1, section 2): the worker keeps the member's screens and their files for trips in their window; the app opens on the trip without signal; kept tabs open offline.
 4. ✅ **Tickets and documents** (D3, section 2): their files kept and opened in the app, a *Keep offline* pin, the screen kept on for a code; the cover and the next days' plates too.
-5. **Map tiles** (D4) as viewed, capped.
+5. ✅ **Map tiles** (D4, section 2): kept as viewed while a trip is in its window, 15 MB, least recently used out, dropped with the window and at sign-out.
 6. **Outbox** for check-in, choices, "running late", to-dos.
 7. **Budget and cleanup** (D5): estimate, eviction order, daily sweep. A row in Settings: *On this phone: 12 MB for Aleppo & Damascus · Clear*.
 
 ## 9. Checks
 
-- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 15), the copy (built, 5), fetching ahead (built, 5), the screens to keep (built, 4), moving between screens offline (built, 5), the files (built, 9), pins (built, 4), the file fallback (built, 3), the document row and the code's wake lock (built, 6); still to come: eviction under the budget, the outbox's order and rejections.
-- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window with a ticket file, kept; opened at `/` offline on it; a kept tab opens; the ticket *Available offline* opens in the app's viewer; chat shows the offline page; nothing left after sign-out, files included. Still to come: a queued choice sent once back (step 6).
+- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 15), the copy (built, 5), fetching ahead (built, 5), the screens to keep (built, 4), moving between screens offline (built, 5), the files (built, 9), pins (built, 4), the file fallback (built, 3), the document row and the code's wake lock (built, 6), the map's streets in the worker (built, 7, run in a sandbox with a fake cache and network) and the map's sources (built, 2); still to come: eviction under the budget, the outbox's order and rejections.
+- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window with a ticket file, kept; opened at `/` offline on it; a kept tab opens; the ticket *Available offline* opens in the app's viewer; chat shows the offline page; nothing left after sign-out, files included; and a second test (built): the map looked at online keeps its tiles, fonts and index, they answer offline, and none stays after sign-out (needs the internet for the real tiles). Still to come: a queued choice sent once back (step 6).
 - In a production build (the service worker runs only there), on a real iPhone and Android phone in airplane mode.

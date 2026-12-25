@@ -6,6 +6,7 @@ import { clear, createStore, del, get, set, type UseStore } from 'idb-keyval';
 import { forgetKeptFiles } from './files';
 import { newestKept, trimForKeeping } from './keep';
 import { forgetPins, readPins } from './pins';
+import { forgetKeptTiles } from './mapSources';
 import { forgetKeptScreens } from './screens';
 import { forgetLocal } from '@/lib/storage/local';
 
@@ -72,7 +73,7 @@ export function keptPersister(userId: string): Persister {
   });
 }
 
-/** Forgets everything kept on this phone, for every account: data, screens, files and pins. Never fails. */
+/** Forgets everything kept on this phone, for every account: data, screens, files, streets and pins. Never fails. */
 export async function forgetKeptData(): Promise<void> {
   writable = false;
   lastSize = 0;
@@ -81,6 +82,7 @@ export async function forgetKeptData(): Promise<void> {
     typeof indexedDB === 'undefined' ? undefined : clear(kept()).catch(() => undefined),
     forgetKeptScreens().catch(() => undefined),
     forgetKeptFiles().catch(() => undefined),
+    forgetKeptTiles().catch(() => undefined),
   ]);
   forgetPins();
   forgetLocal();

@@ -3,6 +3,7 @@ import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { mapOrigins, resolveMapSources } from './lib/offline/mapSources';
 
 // One `.env` at the repository root serves every app in development.
 loadEnvConfig(resolve(import.meta.dirname, '../..'));
@@ -29,8 +30,17 @@ const nextConfig: NextConfig = {
     useOffline: true,
   },
   // Security headers, including the nonce-based CSP, are set per request in proxy.ts,
-  // which skips files. The service worker gets its own: never cached, and only same-origin code.
+  // which skips files. The service worker gets its own: never cached, only same-origin code,
+  // and connections to the app and the map's hosts.
   async headers() {
+    // The worker keeps the map's streets (docs/plans/offline.md, step 5): it may fetch from
+    // the map's hosts, and nothing else beyond the app's own origin.
+    const map = mapOrigins(
+      resolveMapSources({
+        tiles: process.env.NEXT_PUBLIC_MAP_TILES_URL,
+        glyphs: process.env.NEXT_PUBLIC_MAP_GLYPHS_URL,
+      }),
+    );
     return [
       // The map's worker fetches tiles and fonts from their host: it sends no
       // Referer either (docs/plans/security-review-2.md, S60). The proxy, which
@@ -47,7 +57,10 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
-          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+          {
+            key: 'Content-Security-Policy',
+            value: `default-src 'self'; script-src 'self'; connect-src ${["'self'", ...map].join(' ')}`,
+          },
         ],
       },
     ];
