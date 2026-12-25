@@ -109,6 +109,20 @@
       "button": "Öppna gruppvyn",
       "note": "Länken är bara till för dig. Den fungerar till och med {expires}.",
       "pin": "Du behöver också en PIN-kod, som arrangören ger dig per telefon."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: är du i säkerhet?",
+      "heading": "Är du i säkerhet?",
+      "body": "{name} har startat en säkerhetskoll för resan. {message} Öppna appen och svara: Jag är i säkerhet, eller Jag behöver hjälp.",
+      "button": "Svara nu",
+      "note": "Bara resans arrangörer och guider ser ditt svar."
+    },
+    "postcard": {
+      "subject": "{name} har skickat ett vykort från {city}",
+      "heading": "Ett vykort från {city}",
+      "body": "{name} skriver: ”{message}”",
+      "button": "Öppna vykortet",
+      "note": "Den som har länken kan öppna vykortet, och inget annat från resan. Den fungerar i 30 dagar."
     }
   },
   "changes": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, FileText, Pencil } from 'lucide-react';
+import { ArrowLeft, Compass, FileText, Pencil } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
@@ -16,6 +16,9 @@ import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
 import { EventTickets } from '@/components/documents/EventTickets';
+import { MealCheck } from '@/components/companions/MealCheck';
+import { StampButton } from '@/components/passport/StampButton';
+import { SendPostcard } from '@/components/postcards/PostcardComposer';
 import { FactTable, useActivityFacts } from './ActivityFacts';
 import { Countdown, Directions, LiveStatusChip, ModuleContent, YourPart } from './ActivityParts';
 import { PodBoard } from './PodBoard';
@@ -108,6 +111,17 @@ function ActivityView({
       </header>
 
       <LiveStatusChip status={activity.liveStatus} />
+      <MealCheck tripId={tripId} activity={activity} timeline={timeline} joined={point.joined} />
+      {point.joined ? (
+        <div className="flex flex-wrap items-start gap-2 empty:hidden">
+          <StampButton
+            tripId={tripId}
+            activity={activity}
+            passportOn={timeline.trip.settings.passport}
+          />
+          <SendPostcard timeline={timeline} activity={activity} />
+        </div>
+      ) : null}
       <FactTable facts={facts} />
 
       {point.actions.length && activity.status !== 'cancelled' ? (
@@ -144,6 +158,14 @@ function ActivityView({
             ) : null}
             <ModuleContent activity={activity} />
             <Directions location={activity.location} />
+            {activity.location?.geo && activity.status !== 'cancelled' && point.phase !== 'past' ? (
+              <Button asChild variant="secondary" className="w-fit">
+                <Link href={`/trips/${tripId}/find?step=${activity.id}`}>
+                  <Compass aria-hidden className="size-4" />
+                  {t('findIt')}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </section>
       ) : null}

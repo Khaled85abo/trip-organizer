@@ -324,6 +324,18 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
           checked={settings.memberPods}
           onChange={(memberPods) => setSettings((s) => ({ ...s, memberPods }))}
         />
+        <Switch
+          label={t('passport')}
+          description={t('passportHint')}
+          checked={settings.passport}
+          onChange={(passport) => setSettings((s) => ({ ...s, passport }))}
+        />
+        <Switch
+          label={t('postcards')}
+          description={t('postcardsHint')}
+          checked={settings.postcards}
+          onChange={(postcards) => setSettings((s) => ({ ...s, postcards }))}
+        />
       </SettingsSection>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}

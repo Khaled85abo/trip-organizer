@@ -257,7 +257,8 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
-    for (const className of ['Choice', 'PodMember', 'Pod']) {
+    // Meal checks go with their meal; passport stamps and postcards keep what the step was.
+    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck']) {
       const rows = await new Parse.Query(className)
         .equalTo('activity', activity)
         .limit(10_000)

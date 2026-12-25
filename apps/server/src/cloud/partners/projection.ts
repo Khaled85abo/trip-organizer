@@ -52,6 +52,8 @@ export interface ActivityProjection {
   guests?: GuestNeeds[];
   /** Attending guests whose needs the organizer handles directly (no partner consent). */
   needsNotShared?: number;
+  /** Guests who said their meal was not right (the meal check): a count, never who or why. */
+  mealIssues?: number;
 }
 
 const firstName = (name: unknown) =>
@@ -208,6 +210,12 @@ export async function projectActivity(
       view.guests = guests;
       view.alcoholFree = alcoholFree;
     }
+  }
+  if (meal && has('dietary:read')) {
+    view.mealIssues = await new Parse.Query('MealCheck')
+      .equalTo('activity', activity)
+      .equalTo('ok', false)
+      .count(master);
   }
   return view;
 }

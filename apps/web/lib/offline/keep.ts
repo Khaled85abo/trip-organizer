@@ -36,7 +36,18 @@ export const WEATHER_DAYS_AHEAD = 2;
 export const KEPT_GC_TIME = Infinity;
 
 /** The kinds of a trip's queries (`['trip', id, kind, …]`) that are kept. */
-const TRIP_KINDS = new Set(['timeline', 'documents', 'directory', 'weather', 'routes']);
+const TRIP_KINDS = new Set([
+  'timeline',
+  'documents',
+  'directory',
+  'weather',
+  'routes',
+  // The group's shared packing items (docs/plans/day-companions.md, section 5).
+  'packingItems',
+]);
+
+/** The member's passport stamps (`['passport']`): kept for the trips in their window only. */
+const isPassport = (key: QueryKey) => key.length === 1 && key[0] === 'passport';
 
 export interface TripWindowDates {
   startDate: string;
@@ -73,7 +84,7 @@ const tripOf = (key: QueryKey): string | null =>
 
 /** Whether a query is one the phone may keep (before the window and the trimming). */
 export function isKeptKey(key: QueryKey): boolean {
-  return isTripList(key) || tripOf(key) !== null;
+  return isTripList(key) || isPassport(key) || tripOf(key) !== null;
 }
 
 interface KeptTimeline {
@@ -163,6 +174,14 @@ export function trimForKeeping(
 
   const kept: DehydratedState['queries'] = [];
   for (const q of queries) {
+    if (isPassport(q.queryKey)) {
+      const stamps = (q.state.data as { tripId: string }[]).filter((s) => {
+        const trip = dates.get(s.tripId);
+        return trip !== undefined && inKeepWindow(trip, now);
+      });
+      kept.push({ ...q, state: { ...q.state, data: stamps } });
+      continue;
+    }
     if (isTripList(q.queryKey)) {
       const trips = (q.state.data as TripWindowDates[]).filter((t) => inKeepWindow(t, now));
       kept.push({ ...q, state: { ...q.state, data: trips } });

@@ -21,6 +21,8 @@ export type NavContext =
       kind: 'trip';
       tripId: string;
       organizer: boolean;
+      /** Organizers and group guides (helpers): they can run a safety check. */
+      guide?: boolean;
       /** The trip is over: the to-dos tab gives way to its photos and videos. */
       memories?: boolean;
     };
@@ -74,6 +76,13 @@ export function BottomNav({
         'documents',
         'directory',
         'facilities',
+        'allergy-card',
+        'today',
+        'find',
+        'packing',
+        'safety',
+        'passport',
+        'postcards',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -237,6 +246,9 @@ export function BottomNav({
               >
                 {t('nav.tripSettings')}
               </SheetLink>
+              <SheetLink href={`${base}/safety`} icon="safety" onNavigate={() => setOpen(false)}>
+                {t('safety.title')}
+              </SheetLink>
             </SheetSection>
           ) : null}
           {base && nav.kind === 'trip' ? (
@@ -250,6 +262,16 @@ export function BottomNav({
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
                     ['emergency', 'safety', t('trip.emergency')],
+                    ['allergy-card', 'allergies', t('allergyCard.title')],
+                    ['today', 'battery', t('todayPicture.tile')],
+                    ['find', 'directions', t('find.title')],
+                    ['packing', 'baggage', t('packing.title')],
+                    ['passport', 'achievements', t('passport.title')],
+                    ['postcards', 'photos', t('postcards.mine')],
+                    // Group guides who are not organizers reach the safety check here.
+                    ...(nav.guide && !nav.organizer
+                      ? ([['safety', 'safety', t('safety.title')]] as const)
+                      : []),
                   ] as const
                 ).map(([path, icon, label]) => (
                   <Link

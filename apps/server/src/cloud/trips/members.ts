@@ -31,7 +31,8 @@ import type { CloudDeps, ParseSdk } from '../types';
  * that is theirs on the trip: membership, private row (needs, contacts),
  * answers, choices, pod places and the pods they started, their photos and
  * personal documents, help requests and shared locations, their chat messages
- * and their line to the organizers; and takes them out
+ * and their line to the organizers, their meal checks, safety answers,
+ * postcards and passport stamps (what they claimed to bring is freed); and takes them out
  * of every ACL of the trip (docs/plans/security-review.md, S7).
  */
 
@@ -53,6 +54,8 @@ const TRIP_CLASSES = [
   'HelpRequest',
   'LocationShare',
   'ChatRead',
+  'MealCheck',
+  'SafetyAnswer',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -124,7 +127,8 @@ async function revokeGuideAccess(
   user: ParseUser,
 ) {
   await scrubAcls(Parse, trip, user, (className, row) => {
-    if (className === 'HelpRequest') return (row.get('tripMember') as ParseObject).id !== member.id;
+    if (className === 'HelpRequest' || className === 'SafetyAnswer')
+      return (row.get('tripMember') as ParseObject).id !== member.id;
     if (className === 'LocationShare') {
       const audience = (row.get('audience') ?? {}) as { members?: string[] };
       return (
@@ -218,6 +222,24 @@ export async function purgeMember(
     });
   }
   if (sharedWith.length) await Parse.Object.saveAll(sharedWith, master);
+
+  // The day's companions (docs/plans/day-companions.md): their meal checks and
+  // safety answers; what they claimed to bring goes back to the group; and, as
+  // theirs, their postcards (whose links stop) and their passport stamps.
+  await destroy(await by('MealCheck', 'tripMember'));
+  await destroy(await by('SafetyAnswer', 'tripMember'));
+  const claimed = await by('PackingItem', 'claimedBy');
+  for (const item of claimed) {
+    item.unset('claimedBy');
+    item.unset('claimedName');
+  }
+  if (claimed.length) await Parse.Object.saveAll(claimed, master);
+  if (user) {
+    for (const className of ['Postcard', 'PassportStamp'])
+      await destroy(
+        await findAll(new Parse.Query(className).equalTo('trip', trip).equalTo('user', user)),
+      );
+  }
 
   // Chat: what they wrote, their line to the organizers, their reactions.
   await purgeMemberChat(Parse, trip, member);

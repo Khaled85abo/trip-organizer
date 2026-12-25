@@ -2,6 +2,7 @@ import { registerActions } from './actions/actions';
 import { registerOrganizers } from './admin/organizers';
 import { registerActivities } from './activities/activities';
 import { registerChat } from './chat';
+import { registerCompanions } from './companions';
 import { registerDashboard } from './dashboard/dashboard';
 import { registerDayOf } from './dayOf';
 import { registerDirectory } from './directory';
@@ -109,4 +110,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerFacilities(Parse, deps);
   registerPush(Parse, deps);
   registerScenes(Parse, deps);
+  registerCompanions(Parse, deps);
 }

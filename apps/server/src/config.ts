@@ -179,6 +179,12 @@ const envSchema = z.object({
   /** Open-Meteo's commercial hosts take an API key; the free ones are for non-commercial use. */
   WEATHER_API_KEY: z.string().optional(),
   /**
+   * Public holidays for the plan checker (docs/plans/day-companions.md, section 7):
+   * Nager.Date's API (`…/api/v3`). Unset: no holiday checks, except in
+   * development, which uses the public one. Only a country and a year are sent.
+   */
+  HOLIDAYS_URL: z.url().optional(),
+  /**
    * Web Push (VAPID). Without keys, development generates a pair once and keeps
    * it in MongoDB; production without keys sends no push.
    */
@@ -251,6 +257,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     config.MAP_TILES_URL ??= 'https://tiles.openfreemap.org/planet';
     config.WEATHER_URL ??= 'https://api.open-meteo.com/v1/forecast';
     config.WEATHER_ARCHIVE_URL ??= 'https://archive-api.open-meteo.com/v1/archive';
+    config.HOLIDAYS_URL ??= 'https://date.nager.at/api/v3';
   }
   return config;
 }

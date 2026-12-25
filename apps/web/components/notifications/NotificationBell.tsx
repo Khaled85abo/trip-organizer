@@ -31,6 +31,8 @@ const kinds = [
   'location_shared',
   'chat_private',
   'chat_reply',
+  'meal_issue',
+  'safety_check',
 ] as const;
 type Kind = (typeof kinds)[number];
 
@@ -56,6 +58,8 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   location_shared: { icon: 'map' },
   chat_private: { icon: 'support', state: 'attention' },
   chat_reply: { icon: 'support' },
+  meal_issue: { icon: 'allergies', state: 'attention' },
+  safety_check: { icon: 'safety', state: 'attention' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
@@ -67,6 +71,7 @@ function hrefFor(n: NotificationItem): string | null {
     case 'invite_needs_approval':
       return `/trips/${trip}/people`;
     case 'consent_withdrawn':
+    case 'meal_issue':
       return `/trips/${trip}/dashboard`;
     case 'invite_approved':
       return `/trips/${trip}/welcome`;

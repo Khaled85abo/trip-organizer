@@ -20,7 +20,7 @@
  *   (`/__kept-file/…`), so a picture or a ticket opens without signal. Nothing
  *   else of the app is stored.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -53,9 +53,9 @@ const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const TRIP_ID = /^[A-Za-z0-9]{1,32}$/;
 const TRIPS_PAGE = /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips$/;
 const TRIP_SCREEN =
-  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|activity\/[A-Za-z0-9]{1,32}))?)$/;
+  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|activity\/[A-Za-z0-9]{1,32}))?)$/;
 const SCREEN_SUFFIX =
-  /^(?:\/(?:list|map|todo|emergency|documents|directory|activity\/[A-Za-z0-9]{1,32}))?$/;
+  /^(?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|activity\/[A-Za-z0-9]{1,32}))?$/;
 /** The start address and a language's root: the server sends a signed-in member on to their trip. */
 const LANDING = /^\/(?:[a-z]{2,3}(?:-[A-Z]{2})?)?$/;
 /** Files a kept screen loads: code, styles and fonts, the icons, the map's worker. */

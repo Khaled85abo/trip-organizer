@@ -55,6 +55,8 @@ export interface TripInfo {
   settings: TripSettings;
   /** The painted weather scenes My Trip shows (docs/plans/weather-scenes.md), if any. */
   sceneSetId: string | null;
+  /** Plan checker findings organizers marked "That's fine" (docs/plans/day-companions.md, 7). */
+  planChecksDismissed?: string[];
 }
 
 export interface Me {
@@ -198,6 +200,7 @@ export function mapTrip(trip: PObject): TripInfo {
     destinationGeo: (trip.get('destination') as { geo?: GeoPoint } | undefined)?.geo ?? null,
     settings: { ...defaultTripSettings, ...(trip.get('settings') ?? {}) },
     sceneSetId: id(trip.get('sceneSet')),
+    planChecksDismissed: (trip.get('planChecksDismissed') as string[] | undefined) ?? [],
   };
 }
 

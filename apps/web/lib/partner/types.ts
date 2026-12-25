@@ -37,6 +37,8 @@ export interface PartnerActivity {
   alcoholFree?: number;
   guests?: GuestNeeds[];
   needsNotShared?: number;
+  /** Guests who said their meal was not right: a count only. */
+  mealIssues?: number;
 }
 
 export type ChangeItem =

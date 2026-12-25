@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { isOrganizerRole, isThemeId, type ThemeId } from '@trip-organizer/shared';
+import { isGuideRole, isOrganizerRole, isThemeId, type ThemeId } from '@trip-organizer/shared';
 import { auth } from '@/auth';
 import { SharingKeeper } from '@/components/help/Help';
 import { LocationShareKeeper } from '@/components/location/LocationSharing';
+import { SafetyPrompt } from '@/components/safety/SafetyPrompt';
 import { AppShell } from '@/components/layout/AppShell';
 import { TripCover } from '@/components/trip/TripCover';
 import { TripHeader } from '@/components/trip/TripHeader';
@@ -56,6 +57,7 @@ export default async function TripLayout({
               kind: 'trip',
               tripId,
               organizer: Boolean(membership && isOrganizerRole(membership.role)),
+              guide: Boolean(membership && isGuideRole(membership.role)),
               memories: trip.status === 'wrapped' || trip.status === 'archived',
             }
           : { kind: 'home' }
@@ -75,6 +77,7 @@ export default async function TripLayout({
       {children}
       {trip ? <SharingKeeper tripId={tripId} /> : null}
       {trip ? <LocationShareKeeper tripId={tripId} /> : null}
+      {trip ? <SafetyPrompt tripId={tripId} /> : null}
     </AppShell>
   );
 

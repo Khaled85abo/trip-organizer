@@ -124,6 +124,23 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The day's companions (docs/plans/day-companions.md). A postcard can send
+    // an email to any address; a safety check emails every member.
+    ...perFunction(['createPostcard'], 5, 'Too many postcards at once. Wait a moment.', 'user'),
+    ...perFunction(
+      ['startSafetyCheck', 'closeSafetyCheck'],
+      6,
+      'Too many safety checks at once. Wait a moment.',
+      'user',
+    ),
+    ...perFunction(
+      ['stampPassport', 'checkMeal', 'claimPackingItem', 'savePackingItem'],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The recipient's page, without an account: per address, like partner pages.
+    ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];
 }
 

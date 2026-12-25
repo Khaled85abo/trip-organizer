@@ -109,6 +109,20 @@
       "button": "Open the group view",
       "note": "This link is meant for you only. It works until {expires}.",
       "pin": "You also need a PIN, which the organizer gives you by phone."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: are you safe?",
+      "heading": "Are you safe?",
+      "body": "{name} started a safety check for the trip. {message} Open the app and answer: I’m safe, or I need help.",
+      "button": "Answer now",
+      "note": "Only the trip’s organizers and guides see your answer."
+    },
+    "postcard": {
+      "subject": "{name} sent you a postcard from {city}",
+      "heading": "A postcard from {city}",
+      "body": "{name} wrote: “{message}”",
+      "button": "Open the postcard",
+      "note": "Anyone with this link can open the postcard, and nothing else of the trip. It works for 30 days."
     }
   },
   "changes": {

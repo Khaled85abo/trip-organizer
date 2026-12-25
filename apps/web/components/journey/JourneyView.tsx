@@ -23,6 +23,7 @@ import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
+import { DayCard } from '@/components/day/DayCard';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
 const IDLE_MS = 5_000;
@@ -48,7 +49,14 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
       </EmptyState>
     );
   }
-  return <JourneyView timeline={data} requested={focus} />;
+  return (
+    <>
+      <div className="mb-3 flex flex-col gap-3 empty:hidden">
+        <DayCard timeline={data} />
+      </div>
+      <JourneyView timeline={data} requested={focus} />
+    </>
+  );
 }
 
 function stateLabel(point: Point, t: ReturnType<typeof useTranslations<'journey'>>) {

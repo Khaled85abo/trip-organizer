@@ -109,6 +109,20 @@
       "button": "Gruppenansicht öffnen",
       "note": "Dieser Link ist nur für Sie bestimmt. Er gilt bis {expires}.",
       "pin": "Sie brauchen außerdem eine PIN, die Ihnen der Organisator telefonisch gibt."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: Bist du in Sicherheit?",
+      "heading": "Bist du in Sicherheit?",
+      "body": "{name} hat einen Sicherheitscheck für die Reise gestartet. {message} Öffne die App und antworte: Ich bin in Sicherheit, oder Ich brauche Hilfe.",
+      "button": "Jetzt antworten",
+      "note": "Nur das Orgateam und die Reiseleitung sehen deine Antwort."
+    },
+    "postcard": {
+      "subject": "{name} hat dir eine Postkarte aus {city} geschickt",
+      "heading": "Eine Postkarte aus {city}",
+      "body": "{name} schreibt: „{message}“",
+      "button": "Postkarte öffnen",
+      "note": "Wer diesen Link hat, kann die Postkarte öffnen, aber sonst nichts von der Reise. Er funktioniert 30 Tage lang."
     }
   },
   "changes": {

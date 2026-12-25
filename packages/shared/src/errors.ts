@@ -28,6 +28,19 @@ export const businessErrors = [
   'SCENE_SET_IN_USE',
   // A chat message keeps every earlier version, so the number of edits is limited.
   'TOO_MANY_EDITS',
+  // The meal check opens when the meal starts and closes three days after it.
+  'MEAL_CHECK_CLOSED',
+  // A shared packing item someone else already brings, or one list that is full.
+  'ALREADY_CLAIMED',
+  'TOO_MANY_ITEMS',
+  // One safety check is open per trip at a time; answers only while it is open.
+  'SAFETY_CHECK_OPEN',
+  'SAFETY_CHECK_CLOSED',
+  // A passport stamp only during its step; the passport and postcards can be off for a trip.
+  'STAMP_NOT_NOW',
+  'PASSPORT_OFF',
+  'POSTCARDS_OFF',
+  'TOO_MANY_POSTCARDS',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

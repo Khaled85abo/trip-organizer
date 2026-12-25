@@ -452,6 +452,11 @@ function ActivitySheet({
               {t('notShared', { count: activity.needsNotShared })}
             </p>
           ) : null}
+          {activity.mealIssues ? (
+            <p className="rounded-control bg-surface-sunken px-3 py-2 text-sm font-semibold">
+              {t('mealIssues', { count: activity.mealIssues })}
+            </p>
+          ) : null}
         </section>
       ) : null}
 

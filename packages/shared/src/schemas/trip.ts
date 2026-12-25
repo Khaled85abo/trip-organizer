@@ -93,6 +93,10 @@ export type TripContact = z.infer<typeof tripContactSchema>;
 export const tripSettingsSchema = z.strictObject({
   gamification: z.boolean().default(false),
   memberPods: z.boolean().default(true),
+  /** The trip passport (docs/plans/day-companions.md, D12): on unless a formal trip turns it off. */
+  passport: z.boolean().default(true),
+  /** Painted postcards to people at home: on unless the organizer (a teacher) turns them off. */
+  postcards: z.boolean().default(true),
   /** Days after the trip ends before health snapshots are purged (Q9: default 30, 0–90). */
   retentionDays: z.number().int().min(0).max(90).default(30),
   currency: z

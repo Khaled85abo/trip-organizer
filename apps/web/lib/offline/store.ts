@@ -7,6 +7,7 @@ import { forgetKeptFiles } from './files';
 import { newestKept, trimForKeeping } from './keep';
 import { forgetPins, readPins } from './pins';
 import { forgetKeptScreens } from './screens';
+import { forgetLocal } from '@/lib/storage/local';
 
 /**
  * Where the phone keeps a trip for use without a connection
@@ -82,4 +83,5 @@ export async function forgetKeptData(): Promise<void> {
     forgetKeptFiles().catch(() => undefined),
   ]);
   forgetPins();
+  forgetLocal();
 }

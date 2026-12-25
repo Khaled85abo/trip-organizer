@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeFrame } from '@/components/layout/HomeFrame';
+import { LifetimePassport } from '@/components/passport/LifetimePassport';
 import { TravelProfileForm } from '@/components/profile/TravelProfileForm';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -30,6 +31,7 @@ export default async function ProfilePage({
           <p className="mt-2 text-text-muted">{t('intro')}</p>
         </div>
         <TravelProfileForm returnTo={safeReturn(returnTo)} />
+        <LifetimePassport />
       </div>
     </HomeFrame>
   );

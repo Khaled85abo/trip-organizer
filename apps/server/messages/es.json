@@ -109,6 +109,20 @@
       "button": "Abrir la vista del grupo",
       "note": "Este enlace es solo para usted. Funciona hasta el {expires}.",
       "pin": "También necesita un PIN, que el organizador le dará por teléfono."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: ¿estás a salvo?",
+      "heading": "¿Estás a salvo?",
+      "body": "{name} ha iniciado un control de seguridad del viaje. {message} Abre la app y responde: Estoy a salvo, o Necesito ayuda.",
+      "button": "Responder ahora",
+      "note": "Solo la organización y los guías del viaje ven tu respuesta."
+    },
+    "postcard": {
+      "subject": "{name} te ha enviado una postal desde {city}",
+      "heading": "Una postal desde {city}",
+      "body": "{name} escribe: «{message}»",
+      "button": "Abrir la postal",
+      "note": "Cualquiera con este enlace puede abrir la postal, y nada más del viaje. Funciona durante 30 días."
     }
   },
   "changes": {

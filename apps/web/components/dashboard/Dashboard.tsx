@@ -39,6 +39,8 @@ import { Link } from '@/i18n/navigation';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+import { MealChecksSection } from '@/components/companions/MealChecksSection';
+import { ReadinessMeter } from '@/components/plan/ReadinessMeter';
 import { ltr } from '@/lib/text/bidi';
 
 interface Completion {
@@ -199,6 +201,21 @@ export function Dashboard({ tripId }: { tripId: string }) {
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
 
+      {timeline ? (
+        <ReadinessMeter
+          timeline={timeline}
+          actions={data.actions.map((a) => ({
+            id: a.id,
+            activityId: a.activityId,
+            kind: a.kind,
+            deadline: a.deadline,
+            closedAt: a.closedAt,
+            audience: a.audience,
+            done: a.done,
+          }))}
+        />
+      ) : null}
+
       <section aria-labelledby="answers" className="flex flex-col gap-3">
         <SectionHeading id="answers" as="h2" title={t('actionsTitle')} hint={t('actionsHint')} />
         {groups.length === 0 ? <Notice>{t('noActions')}</Notice> : null}
@@ -358,6 +375,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
           </dl>
         </div>
       </section>
+
+      {timeline ? <MealChecksSection tripId={tripId} timeline={timeline} /> : null}
 
       <section aria-labelledby="members" className="flex flex-col gap-3">
         <SectionHeading id="members" as="h2" title={t('membersTitle')} />

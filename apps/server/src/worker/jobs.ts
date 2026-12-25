@@ -21,6 +21,7 @@ import {
 import { formatDateTime } from '../email/templates';
 import {
   audit,
+  findAll,
   master,
   memberPrivateAcl,
   travellingMembers,
@@ -358,7 +359,7 @@ export async function advanceTripStatuses({ Parse }: JobContext, now = new Date(
 
 /**
  * The retention purge (docs/08-privacy-and-security.md#retention): health
- * snapshots and emergency contacts are cleared N days after the trip ends
+ * snapshots, emergency contacts and meal checks are cleared N days after the trip ends
  * (default 30, organizers choose 0–90). The member's own profile is untouched.
  */
 export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
@@ -387,6 +388,9 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
       row.unset('emergencyContact');
     }
     await Parse.Object.saveAll(rows, master);
+    // Meal checks' lines are health data too (docs/plans/day-companions.md, section 2).
+    const checks = await findAll(new Parse.Query('MealCheck').equalTo('trip', trip));
+    if (checks.length) await Parse.Object.destroyAll(checks, master);
     trip.set('purgedAt', now);
     await trip.save(null, master);
     await audit(Parse, {

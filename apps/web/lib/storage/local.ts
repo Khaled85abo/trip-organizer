@@ -1,0 +1,65 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+
+/**
+ * Small values kept on this phone only (a folded card, a saved picture's
+ * fingerprint, packing ticks), read by React without an effect: writes here
+ * tell every reader at once, and other tabs through the storage event.
+ * Where storage is unavailable (private mode), reads are null and writes are
+ * dropped: the feature then lasts for the visit only.
+ */
+const EVENT = 'to-local-storage';
+
+export function readLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocal(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Full or unavailable: nothing to keep.
+  }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: key }));
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+/** A stored string, live. Null on the server and when nothing is stored. */
+export function useLocal(key: string | null): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => (key ? readLocal(key) : null),
+    () => null,
+  );
+}
+
+/**
+ * What the day's companions keep on the phone, by key prefix. Packing ticks
+ * can tell a health need (an adrenaline pen), so all of it is wiped at
+ * sign-out with the rest of the kept data (lib/offline/store.ts).
+ */
+export const LOCAL_PREFIXES = ['to_daycard:', 'to_lockshot:', 'to_packing:'] as const;
+
+export function forgetLocal(): void {
+  try {
+    for (const key of Object.keys(localStorage))
+      if (LOCAL_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: null }));
+}

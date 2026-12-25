@@ -72,6 +72,8 @@ const coreDefinitions: ClassDefinition[] = [
       reopenedAt: { type: 'Date' },
       /** The painted weather scenes My Trip shows (`SceneSet`); set only by `setTripSceneSet`. */
       sceneSet: pointer('SceneSet'),
+      /** Plan checker findings an organizer marked "That's fine" (`dismissPlanCheck`). */
+      planChecksDismissed: { type: 'Array' },
     },
     indexes: {
       owner_1: { _p_owner: 1 },

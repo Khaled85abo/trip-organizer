@@ -109,6 +109,20 @@
       "button": "Avaa ryhmänäkymä",
       "note": "Tämä linkki on tarkoitettu vain sinulle. Se toimii {expires} asti.",
       "pin": "Tarvitset myös PIN-koodin, jonka järjestäjä antaa sinulle puhelimessa."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: oletko turvassa?",
+      "heading": "Oletko turvassa?",
+      "body": "{name} aloitti matkan turvatarkistuksen. {message} Avaa sovellus ja vastaa: Olen turvassa, tai Tarvitsen apua.",
+      "button": "Vastaa nyt",
+      "note": "Vain matkan järjestäjät ja oppaat näkevät vastauksesi."
+    },
+    "postcard": {
+      "subject": "{name} lähetti sinulle postikortin: {city}",
+      "heading": "Postikortti: {city}",
+      "body": "{name} kirjoittaa: ”{message}”",
+      "button": "Avaa postikortti",
+      "note": "Kuka tahansa, jolla on tämä linkki, voi avata postikortin mutta ei mitään muuta matkasta. Linkki toimii 30 päivää."
     }
   },
   "changes": {

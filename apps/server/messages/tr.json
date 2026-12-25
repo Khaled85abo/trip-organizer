@@ -109,6 +109,20 @@
       "button": "Grup görünümünü aç",
       "note": "Bu bağlantı yalnızca size özeldir. Şu tarihe kadar geçerli: {expires}.",
       "pin": "Ayrıca organizatörün size telefonla vereceği bir PIN gerekir."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: güvende misiniz?",
+      "heading": "Güvende misiniz?",
+      "body": "{name} gezi için bir güvenlik kontrolü başlattı. {message} Uygulamayı açın ve yanıtlayın: Güvendeyim ya da Yardıma ihtiyacım var.",
+      "button": "Şimdi yanıtla",
+      "note": "Yanıtınızı yalnızca gezinin organizatörleri ve rehberleri görür."
+    },
+    "postcard": {
+      "subject": "{name} size {city} kartpostalı gönderdi",
+      "heading": "{city} kartpostalı",
+      "body": "{name} yazdı: “{message}”",
+      "button": "Kartpostalı aç",
+      "note": "Bu bağlantıya sahip olan herkes kartpostalı açabilir, geziden başka hiçbir şeyi göremez. Bağlantı 30 gün geçerlidir."
     }
   },
   "changes": {
