@@ -32,7 +32,10 @@ export default async function PartnerPage({
   return (
     <ThemeScope themeId={themeId} mode={mode} ambient={false} className="min-h-dvh">
       <main id="main" className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
-        <nav aria-label={t('language')} className="no-print flex justify-end gap-1 text-sm">
+        <nav
+          aria-label={t('language')}
+          className="no-print flex flex-wrap justify-end gap-1 text-sm"
+        >
           <Languages aria-hidden className="size-4 self-center text-text-muted" />
           {productionLocales.map((l) => (
             <Link

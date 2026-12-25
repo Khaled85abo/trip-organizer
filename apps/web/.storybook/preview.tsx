@@ -11,13 +11,19 @@ import {
   type ThemeId,
 } from '@trip-organizer/shared';
 import { AppearanceProvider } from '../lib/appearance/AppearanceProvider';
+import { installIntlDefaults } from '../lib/i18n/intlDefaults';
 import { MotionProvider } from '../lib/motion/MotionProvider';
 import { fontVariables } from '../lib/theme/fonts';
 import { ThemeProvider } from '../lib/theme/ThemeContext';
 import ar from '../messages/ar.json';
 import en from '../messages/en.json';
+import fa from '../messages/fa.json';
+import fi from '../messages/fi.json';
 import sv from '../messages/sv.json';
 import '../styles/globals.css';
+
+// Persian formats with Gregorian dates and Western digits, as in the app.
+installIntlDefaults();
 
 /**
  * Every story renders in any theme × light/dark × LTR/RTL × motion, from the
@@ -50,11 +56,11 @@ function DocumentGlobals({ globals, locale }: { globals: Globals; locale: string
 const withTheme: Decorator = (Story, context) => {
   const globals = context.globals as Globals;
   const { theme, mode, direction, motion, locale } = globals;
-  // Arabic is right to left on its own; RTL with a left-to-right language
+  // Arabic and Persian are right to left on their own; RTL with a left-to-right language
   // renders the pseudo-RTL locale: English text, right-to-left layout.
   const effectiveLocale =
     localeDirection(locale) === 'rtl' ? locale : direction === 'rtl' ? 'en-XB' : locale;
-  const messages = { en, sv, ar }[messagesLocale(effectiveLocale)];
+  const messages = { en, sv, ar, fi, fa }[messagesLocale(effectiveLocale)];
 
   return (
     <NextIntlClientProvider

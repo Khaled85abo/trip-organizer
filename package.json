@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:permissions": "npm run test -w @trip-organizer/server",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "i18n:translate": "tsx scripts/translate.ts",
     "audit:prod": "node scripts/audit.mjs",
     "storybook": "npm run storybook -w @trip-organizer/web",
     "storybook:build": "npm run storybook:build -w @trip-organizer/web",
@@ -38,6 +39,7 @@
     "guide:check": "node scripts/check-guide.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@formatjs/icu-messageformat-parser": "^3.5.23",

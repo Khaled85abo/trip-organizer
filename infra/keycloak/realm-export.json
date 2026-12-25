@@ -16,7 +16,9 @@
   "supportedLocales": [
     "en",
     "sv",
-    "ar"
+    "ar",
+    "fi",
+    "fa"
   ],
   "defaultLocale": "en",
   "accessTokenLifespan": 300,

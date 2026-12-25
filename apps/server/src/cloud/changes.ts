@@ -2,6 +2,7 @@ import { pickText, type Language, type TranslatableText } from '@trip-organizer/
 import { formatDateTime } from '../email/templates';
 import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
 import { notify } from './notify';
+import { serverMessages } from '../i18n/messages';
 import type { CloudDeps, ParseSdk } from './types';
 
 /**
@@ -115,19 +116,13 @@ function serializeDiff(diff: Record<string, [unknown, unknown]>) {
   );
 }
 
-const labels: Record<Language, Record<'startAt' | 'endAt' | 'location' | 'title', string>> = {
-  en: { startAt: 'new time', endAt: 'new end time', location: 'new place', title: 'new name' },
-  sv: { startAt: 'ny tid', endAt: 'ny sluttid', location: 'ny plats', title: 'nytt namn' },
-  ar: { startAt: 'موعد جديد', endAt: 'وقت انتهاء جديد', location: 'مكان جديد', title: 'اسم جديد' },
-};
-
 function describeDiff(
   diff: Record<string, [unknown, unknown]>,
   locale: Language,
   timeZone: string,
 ): string {
   const parts: string[] = [];
-  const l = labels[locale];
+  const l = serverMessages[locale].changes;
   if (diff.startAt && diff.startAt[1] instanceof Date)
     parts.push(`${l.startAt} ${formatDateTime(diff.startAt[1], locale, timeZone)}`);
   if (diff.location) {

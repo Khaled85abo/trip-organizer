@@ -66,7 +66,36 @@ describe('emails in Arabic', () => {
       owner.session,
     );
     expect(res.code).toBe(142);
-    expect(res.error).toContain('"en"|"sv"|"ar"');
+    expect(res.error).toContain('"en"|"sv"|"ar"|"fi"|"fa"');
+  });
+});
+
+describe('emails in Persian and Finnish', () => {
+  it('write Persian right to left, with Gregorian dates and Western digits', async () => {
+    await t.ok(
+      'inviteMembers',
+      { tripId, emails: ['shirin@example.test'], locale: 'fa' },
+      owner.session,
+    );
+    const mail = t.mailer.outbox.at(-1)!;
+    expect(mail.subject).toBe('Samira شما را به Archipelago kick-off دعوت کرد');
+    expect(mail.html).toContain('<html lang="fa" dir="rtl">');
+    // June 2027 in the Gregorian calendar (ژوئن), never the solar one (خرداد ۱۴۰۶).
+    expect(mail.text).toContain('ژوئن 2027');
+    expect(mail.text).not.toMatch(/[۰-۹]|خرداد/);
+    expect(mail.text).toMatch(/http:\/\/localhost:3000\/fa\/invite\/[A-Za-z0-9_-]{43}/);
+  });
+
+  it('write Finnish left to right, with Finnish dates', async () => {
+    await t.ok(
+      'inviteMembers',
+      { tripId, emails: ['aino@example.test'], locale: 'fi' },
+      owner.session,
+    );
+    const mail = t.mailer.outbox.at(-1)!;
+    expect(mail.subject).toBe('Samira kutsui sinut matkalle: Archipelago kick-off');
+    expect(mail.html).toContain('<html lang="fi" dir="ltr">');
+    expect(mail.text).toContain('kesäkuuta 2027');
   });
 });
 
@@ -85,6 +114,30 @@ describe('the language on the account', () => {
       body: { locale: 'en-XB' },
     });
     expect(bad.status).toBe(400);
+  });
+});
+
+describe('exports in every language', () => {
+  it('name the CSV columns in Finnish and Persian', async () => {
+    const { activityId } = await t.ok(
+      'saveActivity',
+      {
+        tripId,
+        type: 'custom',
+        title: { default: 'Dinner' },
+        startAt: new Date(Date.now() + 30 * 24 * 3600_000).toISOString(),
+        config: {},
+      },
+      owner.session,
+    );
+    const header = async (locale: string) =>
+      (await t.ok<{ csv: string }>('exportActivityCsv', { activityId, locale }, owner.session)).csv
+        .replace(/^\uFEFF/, '')
+        .split('\r\n')[0];
+    expect(await header('fi')).toBe(
+      'Vieras,Nimi,Osallistuu,Valinta,Alkoholi,Aika,Huomio,Ruokavalio,Allergiat,Intoleranssit,Esteettömyys',
+    );
+    expect(await header('fa')).toContain('مهمان,نام,حاضر');
   });
 });
 

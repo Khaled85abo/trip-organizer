@@ -21,7 +21,7 @@ export function GuideChrome() {
         {t('title')}
       </Link>
       <div className="flex items-center gap-1">
-        <nav aria-label={t('language')} className="flex items-center gap-1">
+        <nav aria-label={t('language')} className="flex flex-wrap items-center gap-1">
           {productionLocales.map((l) => (
             <Link
               key={l}

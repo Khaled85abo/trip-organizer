@@ -9,7 +9,7 @@
  * of time), and its pictures once seen, so the installed app can open the
  * story without signal.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -17,7 +17,8 @@ const OFFLINE = '/offline.html';
 const MAX_STATIC = 300;
 const MAX_GUIDE = 400;
 
-const GUIDE_PAGE = /^\/(en|sv)\/guide(\/|$)/;
+// Any language's guide, as it is read (the story ahead of time comes in English and Swedish).
+const GUIDE_PAGE = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide(\/|$)/;
 const GUIDE_PICTURE = /^\/(guide\/shots|weather\/temporary)\//;
 const STORY = [
   '',

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arabicScriptLanguages,
+  formattingLocale,
   intlLocale,
+  isReviewed,
   localeDirection,
   messagesLocale,
   productionLocales,
@@ -53,10 +56,12 @@ describe('locales', () => {
     expect(messagesLocale('en-XB')).toBe('en');
     expect(localeDirection('ar')).toBe('rtl');
     expect(localeDirection('sv')).toBe('ltr');
+    expect(localeDirection('fa')).toBe('rtl');
+    expect(localeDirection('fi')).toBe('ltr');
   });
 
-  it('ships Arabic, and narrows any locale to a language it ships', () => {
-    expect(productionLocales).toEqual(['en', 'sv', 'ar']);
+  it('ships Arabic, Finnish and Persian, and narrows any locale to a language it ships', () => {
+    expect(productionLocales).toEqual(['en', 'sv', 'ar', 'fi', 'fa']);
     expect(messagesLocale('ar')).toBe('ar');
     expect(toLanguage('sv-SE')).toBe('sv');
     expect(toLanguage('ar-SY')).toBe('ar');
@@ -65,6 +70,22 @@ describe('locales', () => {
     expect(intlLocale('ar')).toBe('ar');
     expect(languageSchema.safeParse('ar').success).toBe(true);
     expect(languageSchema.safeParse('en-XB').success).toBe(false);
+  });
+
+  it('formats Persian with Gregorian dates and Western digits, and leaves the rest alone', () => {
+    expect(intlLocale('fa')).toBe('fa-u-ca-gregory-nu-latn');
+    expect(formattingLocale('fa')).toBe('fa-u-ca-gregory-nu-latn');
+    expect(formattingLocale('en')).toBe('en');
+    expect(formattingLocale('fi')).toBe('fi');
+    expect(formattingLocale('en-XB')).toBe('en-XB');
+  });
+
+  it('knows which languages a native speaker has reviewed', () => {
+    expect(isReviewed('sv')).toBe(true);
+    expect(isReviewed('en-XB')).toBe(true);
+    expect(isReviewed('ar')).toBe(false);
+    expect(isReviewed('fa')).toBe(false);
+    expect(arabicScriptLanguages).toEqual(['ar', 'fa']);
   });
 
   it('picks organizer text in Arabic when it has a version, else the default', () => {

@@ -57,7 +57,8 @@
     background-image: var(--texture-image), var(--gradient-ambient);
   }
 
-  :lang(ar) {
+  /* Arabic script (Arabic, Persian): taller lines for the marks above and below. */
+  :is(:lang(ar), :lang(fa)) {
     line-height: 1.75;
   }
 
@@ -102,8 +103,8 @@ input[inputmode='numeric'] {
   text-align: end;
 }
 
-/* Arabic letters join: spacing between them pulls a word apart. */
-:lang(ar) :is(h1, h2, h3, [class*='tracking-']) {
+/* Arabic-script letters join: spacing between them pulls a word apart. */
+:is(:lang(ar), :lang(fa)) :is(h1, h2, h3, [class*='tracking-']) {
   letter-spacing: normal;
 }
 

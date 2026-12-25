@@ -1,0 +1,211 @@
+{
+  "_about": "One word per idea, everywhere: the app, emails and guide say the same thing (docs/plans/languages.md, 4). `note` says what the word means here. npm run i18n:translate adds a language's column when it has none, for a person to check.",
+  "trip": {
+    "note": "the group trip as a whole",
+    "sv": "resa",
+    "ar": "رحلة",
+    "fi": "matka",
+    "fa": "سفر"
+  },
+  "member": {
+    "note": "role: a person taking part in the trip",
+    "sv": "deltagare",
+    "ar": "مشارك",
+    "fi": "osallistuja",
+    "fa": "شرکت‌کننده"
+  },
+  "organizer": {
+    "note": "role: the person who plans the trip",
+    "sv": "arrangör",
+    "ar": "منظم",
+    "fi": "järjestäjä",
+    "fa": "برگزارکننده"
+  },
+  "co-organizer": {
+    "note": "role: plans the trip together with the organizer",
+    "sv": "medarrangör",
+    "ar": "منظم مشارك",
+    "fi": "kanssajärjestäjä",
+    "fa": "برگزارکنندهٔ همکار"
+  },
+  "group guide": {
+    "note": "role: leads a group on the day (a teacher, a colleague)",
+    "sv": "gruppguide",
+    "ar": "مرشد المجموعة",
+    "fi": "ryhmäopas",
+    "fa": "راهنمای گروه"
+  },
+  "partner": {
+    "note": "role: a restaurant, bus company or venue that serves the trip",
+    "sv": "partner",
+    "ar": "شريك",
+    "fi": "kumppani",
+    "fa": "شریک"
+  },
+  "step": {
+    "note": "one point on the trip's path: a boat, a lunch, free time",
+    "sv": "steg",
+    "ar": "محطة",
+    "fi": "vaihe",
+    "fa": "مرحله"
+  },
+  "activity": {
+    "note": "what happens at a step",
+    "sv": "aktivitet",
+    "ar": "نشاط",
+    "fi": "aktiviteetti",
+    "fa": "فعالیت"
+  },
+  "My trip": {
+    "note": "the member's home screen",
+    "sv": "Min resa",
+    "ar": "رحلتي",
+    "fi": "Matkani",
+    "fa": "سفر من"
+  },
+  "Journey": {
+    "note": "the view of the trip as a path of steps",
+    "sv": "Resan",
+    "ar": "المسار",
+    "fi": "Reitti",
+    "fa": "مسیر"
+  },
+  "pod": {
+    "note": "a small group inside the trip, chosen by members",
+    "sv": "podd",
+    "ar": "مجموعة صغيرة",
+    "fi": "pienryhmä",
+    "fa": "گروه کوچک"
+  },
+  "choice": {
+    "note": "what a member picks: a dish, a way to travel",
+    "sv": "val",
+    "ar": "اختيار",
+    "fi": "valinta",
+    "fa": "انتخاب"
+  },
+  "choices close": {
+    "note": "the moment members can no longer change their choice",
+    "sv": "valen stänger",
+    "ar": "تُغلق الاختيارات",
+    "fi": "valinnat sulkeutuvat",
+    "fa": "مهلت انتخاب تمام می‌شود"
+  },
+  "deadline": {
+    "note": "when something must be answered",
+    "ar": "الموعد النهائي",
+    "fi": "määräaika",
+    "fa": "مهلت"
+  },
+  "to-dos": {
+    "note": "what a member still has to answer",
+    "sv": "att göra",
+    "ar": "المهام",
+    "fi": "tehtävät",
+    "fa": "کارها"
+  },
+  "dashboard": {
+    "note": "the organizer's overview of answers and needs",
+    "sv": "översikt",
+    "ar": "لوحة المتابعة",
+    "fi": "yleiskatsaus",
+    "fa": "نمای کلی"
+  },
+  "travel profile": {
+    "note": "a member's needs, kept between trips",
+    "sv": "reseprofil",
+    "ar": "ملفك للسفر",
+    "fi": "matkaprofiili",
+    "fa": "پروفایل سفر"
+  },
+  "severe allergy": {
+    "note": "safety: a reaction that can be life-threatening",
+    "sv": "svår allergi",
+    "ar": "حساسية شديدة",
+    "fi": "vakava allergia",
+    "fa": "حساسیت شدید"
+  },
+  "allergy": {
+    "note": "safety",
+    "sv": "allergi",
+    "ar": "حساسية",
+    "fi": "allergia",
+    "fa": "حساسیت"
+  },
+  "intolerance": {
+    "note": "safety: makes the person unwell, not an allergy",
+    "sv": "intolerans",
+    "ar": "عدم تحمّل",
+    "fi": "intoleranssi",
+    "fa": "عدم تحمل"
+  },
+  "adrenaline pen": {
+    "note": "safety: an auto-injector for severe allergies",
+    "sv": "adrenalinpenna",
+    "ar": "قلم أدرينالين",
+    "fi": "adrenaliinikynä",
+    "fa": "قلم آدرنالین"
+  },
+  "accessibility": {
+    "note": "physical access: steps, wheelchairs, hearing",
+    "sv": "tillgänglighet",
+    "ar": "إمكانية الوصول",
+    "fi": "esteettömyys",
+    "fa": "دسترسی‌پذیری"
+  },
+  "facilities": {
+    "note": "toilets, parking, wifi at a place",
+    "ar": "المرافق",
+    "fi": "palvelut",
+    "fa": "امکانات"
+  },
+  "consent": {
+    "note": "privacy: a member agrees to share their needs",
+    "sv": "samtycke",
+    "ar": "الموافقة",
+    "fi": "suostumus",
+    "fa": "رضایت"
+  },
+  "guest": {
+    "note": "a person as a partner sees them, without a name",
+    "sv": "gäst",
+    "ar": "الضيف",
+    "fi": "vieras",
+    "fa": "مهمان"
+  },
+  "meal": {
+    "note": "a step where food is served",
+    "sv": "måltid",
+    "ar": "وجبة",
+    "fi": "ateria",
+    "fa": "وعدهٔ غذایی"
+  },
+  "menu": {
+    "note": "the dishes a meal offers",
+    "sv": "meny",
+    "ar": "قائمة الطعام",
+    "fi": "ruokalista",
+    "fa": "منو"
+  },
+  "invitation": {
+    "note": "how a person is asked to join a trip",
+    "sv": "inbjudan",
+    "ar": "دعوة",
+    "fi": "kutsu",
+    "fa": "دعوت‌نامه"
+  },
+  "weather scenes": {
+    "note": "pictures that follow the weather",
+    "sv": "väderscener",
+    "ar": "مشاهد الطقس",
+    "fi": "säänäkymät",
+    "fa": "صحنه‌های آب‌وهوا"
+  },
+  "archived": {
+    "note": "a trip put away after it ended",
+    "sv": "arkiverad",
+    "ar": "مؤرشفة",
+    "fi": "arkistoitu",
+    "fa": "بایگانی‌شده"
+  }
+}

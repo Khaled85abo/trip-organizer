@@ -95,6 +95,13 @@ export interface FontFace {
 export interface Typography {
   latin: { display: FontFace; body: FontFace };
   arabic: { display: FontFace; body: FontFace };
+  /**
+   * For the other languages written in Arabic script (Persian, later Urdu or
+   * Kurdish), whose letters (پ چ ژ گ ک ی) some Arabic fonts lack. A letter
+   * from a fallback font does not join its neighbours, so the whole pair must
+   * cover them. Defaults to `arabic`.
+   */
+  arabicExtended?: { display: FontFace; body: FontFace };
 }
 
 export type CardStyle = 'flat' | 'glass' | 'paper' | 'raised';

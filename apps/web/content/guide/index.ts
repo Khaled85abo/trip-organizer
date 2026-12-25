@@ -93,7 +93,57 @@ const ar: Record<string, Loader> = {
   'partner/partner': () => import('./ar/partner.mdx'),
 };
 
-const byLocale: Record<string, Record<string, Loader>> = { en, sv, ar };
+const fi: Record<string, Loader> = {
+  'story/invitation': () => import('./fi/story/invitation.mdx'),
+  'story/six-digits': () => import('./fi/story/six-digits.mdx'),
+  'story/tell-them-once': () => import('./fi/story/tell-them-once.mdx'),
+  'story/things-that-need-you': () => import('./fi/story/things-that-need-you.mdx'),
+  'story/choosing-lunch': () => import('./fi/story/choosing-lunch.mdx'),
+  'story/getting-there': () => import('./fi/story/getting-there.mdx'),
+  'story/trip-morning': () => import('./fi/story/trip-morning.mdx'),
+  'story/free-afternoon': () => import('./fi/story/free-afternoon.mdx'),
+  'story/plan-changes': () => import('./fi/story/plan-changes.mdx'),
+  'story/lost': () => import('./fi/story/lost.mdx'),
+  'story/memories': () => import('./fi/story/memories.mdx'),
+  'organizer/start': () => import('./fi/organizer/start.mdx'),
+  'organizer/look': () => import('./fi/organizer/look.mdx'),
+  'organizer/plan': () => import('./fi/organizer/plan.mdx'),
+  'organizer/choices': () => import('./fi/organizer/choices.mdx'),
+  'organizer/invite': () => import('./fi/organizer/invite.mdx'),
+  'organizer/partners': () => import('./fi/organizer/partners.mdx'),
+  'organizer/progress': () => import('./fi/organizer/progress.mdx'),
+  'organizer/on-the-day': () => import('./fi/organizer/on-the-day.mdx'),
+  'organizer/after': () => import('./fi/organizer/after.mdx'),
+  'group-guide/group-guide': () => import('./fi/group-guide.mdx'),
+  'partner/partner': () => import('./fi/partner.mdx'),
+};
+
+const fa: Record<string, Loader> = {
+  'story/invitation': () => import('./fa/story/invitation.mdx'),
+  'story/six-digits': () => import('./fa/story/six-digits.mdx'),
+  'story/tell-them-once': () => import('./fa/story/tell-them-once.mdx'),
+  'story/things-that-need-you': () => import('./fa/story/things-that-need-you.mdx'),
+  'story/choosing-lunch': () => import('./fa/story/choosing-lunch.mdx'),
+  'story/getting-there': () => import('./fa/story/getting-there.mdx'),
+  'story/trip-morning': () => import('./fa/story/trip-morning.mdx'),
+  'story/free-afternoon': () => import('./fa/story/free-afternoon.mdx'),
+  'story/plan-changes': () => import('./fa/story/plan-changes.mdx'),
+  'story/lost': () => import('./fa/story/lost.mdx'),
+  'story/memories': () => import('./fa/story/memories.mdx'),
+  'organizer/start': () => import('./fa/organizer/start.mdx'),
+  'organizer/look': () => import('./fa/organizer/look.mdx'),
+  'organizer/plan': () => import('./fa/organizer/plan.mdx'),
+  'organizer/choices': () => import('./fa/organizer/choices.mdx'),
+  'organizer/invite': () => import('./fa/organizer/invite.mdx'),
+  'organizer/partners': () => import('./fa/organizer/partners.mdx'),
+  'organizer/progress': () => import('./fa/organizer/progress.mdx'),
+  'organizer/on-the-day': () => import('./fa/organizer/on-the-day.mdx'),
+  'organizer/after': () => import('./fa/organizer/after.mdx'),
+  'group-guide/group-guide': () => import('./fa/group-guide.mdx'),
+  'partner/partner': () => import('./fa/partner.mdx'),
+};
+
+const byLocale: Record<string, Record<string, Loader>> = { en, sv, ar, fi, fa };
 
 /** A chapter's words in a language, falling back to English (pseudo-RTL, and a language without a guide yet). */
 export function loadChapter(locale: string, book: string, slug: string): Promise<GuideModule> {

@@ -145,3 +145,8 @@
   --font-body: var(--ff-ibm-plex-sans-arabic), system-ui, sans-serif;
 }
 
+[data-theme='home']:lang(fa) {
+  --font-display: var(--ff-ibm-plex-sans-arabic), system-ui, sans-serif;
+  --font-body: var(--ff-ibm-plex-sans-arabic), system-ui, sans-serif;
+}
+

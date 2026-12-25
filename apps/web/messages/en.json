@@ -166,7 +166,10 @@
     "en": "English",
     "sv": "Svenska",
     "ar": "العربية",
-    "en-XB": "Pseudo-RTL"
+    "fi": "Suomi",
+    "fa": "فارسی",
+    "en-XB": "Pseudo-RTL",
+    "machineTranslated": "Machine translated. A native speaker has not checked it yet."
   },
   "themes": {
     "home": "Home",

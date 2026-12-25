@@ -16,7 +16,15 @@ import { join, relative } from 'node:path';
 
 const WEB = new URL('../apps/web/', import.meta.url).pathname;
 const CONTENT = join(WEB, 'content/guide');
-const LOCALES = ['en', 'sv', 'ar'];
+// Every language with a folder of chapters; English first. A language without
+// one shows the English guide (content/guide/index.ts) and is not checked here.
+const LOCALES = [
+  'en',
+  ...readdirSync(CONTENT, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== 'en')
+    .map((d) => d.name)
+    .sort(),
+];
 const MODES = ['light', 'dark'];
 const DIAGRAMS = new Set(['allergy-flow', 'choice-life', 'roles', 'trip-life', 'partner-scopes']);
 

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { IntlMessageFormat } from 'intl-messageformat';
+import { withEnglishSafetyTerms } from '../../apps/web/lib/i18n/safetyTerms';
+import { formattingLocale, languages } from '../../packages/shared/src/i18n/locales';
 
 /**
  * The guide's capture (docs/plans/guide.md, 5.1): each shot in each language
@@ -24,7 +26,7 @@ export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
 
-export const locales = ['en', 'sv', 'ar'] as const;
+export const locales = ['en', 'sv', 'ar', 'fi', 'fa'] as const;
 export type Locale = (typeof locales)[number];
 export const modes = ['light', 'dark'] as const;
 export type Mode = (typeof modes)[number];
@@ -48,18 +50,22 @@ export function readState(): GuideState {
 /** The app's own wording for a message key, as `<Ui k>` shows it in the guide. */
 const messageFiles = new Map<Locale, Record<string, unknown>>();
 export function message(locale: Locale, key: string, params: Record<string, string | number> = {}) {
-  if (!messageFiles.has(locale))
-    messageFiles.set(
-      locale,
-      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${locale}.json`), 'utf8')) as Record<
+  if (!messageFiles.has(locale)) {
+    const read = (l: string) =>
+      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${l}.json`), 'utf8')) as Record<
         string,
         unknown
-      >,
+      >;
+    // As the app serves them: allergens and diets with the English beside them until reviewed.
+    messageFiles.set(
+      locale,
+      withEnglishSafetyTerms(read(locale), read('en'), languages[locale].reviewed),
     );
+  }
   let value: unknown = messageFiles.get(locale);
   for (const part of key.split('.')) value = (value as Record<string, unknown> | undefined)?.[part];
   if (typeof value !== 'string') throw new Error(`No message ${key} in ${locale}`);
-  return String(new IntlMessageFormat(value, locale).format(params));
+  return String(new IntlMessageFormat(value, formattingLocale(locale)).format(params));
 }
 
 /** A persona's Parse session, for calls the story needs between shots. */
@@ -204,7 +210,7 @@ export async function newVariantContext(
     deviceScaleFactor: 2,
     isMobile: device === 'phone',
     hasTouch: device === 'phone',
-    locale: { en: 'en-GB', sv: 'sv-SE', ar: 'ar' }[variant.locale],
+    locale: { en: 'en-GB', sv: 'sv-SE', ar: 'ar', fi: 'fi-FI', fa: 'fa-IR' }[variant.locale],
     timezoneId: 'Europe/Stockholm',
     colorScheme: variant.mode,
     reducedMotion: motion ? 'no-preference' : 'reduce',

@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Lenan keittiö',
+  tagline: 'Ravintoloille ja muille kumppaneille',
+};
+
+Lena johtaa Krog Ankaretin keittiötä. Kaksi päivää ennen kick-offia hän saa Saralta sähköpostin, jossa on linkki. Tiliä ei tarvitse luoda eikä sovellusta asentaa: linkki avaa hänen keittiölleen tehdyn sivun sillä kielellä, jota hän lukee parhaiten.
+
+Ylhäällä: montako vierasta tulee, annokset ja kutakin kuinka monta, montako haluaa juomat ilman alkoholia ja montako ei ole vielä valinnut. Sivu pysyy ajan tasalla itsestään.
+
+<Screen
+  id="kitchen"
+  alt="Krog Ankaretin sivu: Kick-off Sandhamnissa, päivitetty nyt, Tulosta keittiölista, järjestäjä Sara Berg ja linkin voimassaolo; Lounas Krog Ankaretissa, 9 vierasta ja annokset määrineen."
+>
+  <Spot at="guests">Montako tulee</Spot>
+  <Spot at="dishes">Jokainen annos ja kuinka monta</Spot>
+  <Spot at="print">Lista keittiön seinälle</Spot>
+</Screen>
+
+Alla ovat vieraat, joilla on tarpeita, numeroittain, ei koskaan nimeltä. Vakava allergia erottuu punaisella, samoin adrenaliinikynä.
+
+<Screen
+  id="kitchen-guests"
+  alt="Vieraat, joilla on tarpeita: Vieras 2, grillattu lohi ja puolukkasorbetti, Gluteeni: vakava allergia, ei alkoholia, tarvitsee WC:n lähelle; Vieras 4, pähkinät: vakava allergia, kantaa mukanaan adrenaliinikynää; ja muita vieraita annoksineen ja ruokavalioineen."
+>
+  <Spot at="severe">Vakava allergia: pienikin määrä voi olla vaarallinen</Spot>
+  <Spot at="pen">Tällä vieraalla on mukana adrenaliinikynä</Spot>
+</Screen>
+
+Kun jokin muuttuu, kuten aika tai vieras vaihtaa annostaan, sivu kertoo, mikä on muuttunut edellisen käynnin jälkeen. Jos Sara on sallinut sen, Lena voi myös julkaista ruokalistansa allergeeneineen ja lähettää päivityksen, kuten _Pöytä valmis_ tai _Myöhässä_.
+
+<YourTurn>
+
+1. Avaa linkki järjestäjän sähköpostista. Säilytä se: se on sivusi tälle ryhmälle.
+2. Tarkista määrät ja tarpeita omaavat vieraat; tulosta keittiölista halutessasi.
+3. Katso uudelleen ennen tarjoilua: muutokset näkyvät ylhäällä.
+
+</YourTurn>
+
+<GoodToKnow>
+  Varmista vakava allergia aina myös vieraalta paikan päällä. Linkki lakkaa toimimasta viikko ryhmän
+  viimeisen teillä nautitun aterian jälkeen.
+</GoodToKnow>

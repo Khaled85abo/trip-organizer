@@ -1,6 +1,6 @@
 # Plan · Arabic, and more languages
 
-Status: **Arabic built** (2026-12-25): the whole app, the guide, emails, exports and the sign-in pages. The open points are in section 6. Roadmap item: Phase 5, "Arabic translations and full RTL QA" ([09 · Roadmap](../09-roadmap.md)). RTL was built in from day one ([ADR-0005](../decisions/0005-rtl-from-day-one.md)), so Arabic was a translation task, not a redesign.
+Status: **Arabic, Finnish and Persian built** (2026-12-25): the whole app, the guide, emails, exports and the sign-in pages, each machine-drafted and not yet reviewed by a native speaker. New languages are drafted by `npm run i18n:translate` (section 5). The open points are in section 6. Roadmap item: Phase 5, "Arabic translations and full RTL QA" ([09 · Roadmap](../09-roadmap.md)). RTL was built in from day one ([ADR-0005](../decisions/0005-rtl-from-day-one.md)), so Arabic was a translation task, not a redesign.
 
 ## 1. Goal and scope
 
@@ -23,6 +23,14 @@ A member, organizer, group guide or partner can use the app from start to finish
 | Search | One `fold` (`apps/web/lib/text/fold.ts`) for the trip search and the step gallery. It treats Arabic spelling variants as equal (أ إ آ ٱ → ا, ة → ه, ى → ي, marks and tatweel dropped), so "اوبر" finds "أوبر". Persian kaf and yaa are included for later. |
 | Guide | 22 Arabic chapters (`content/guide/ar/`). The demo trip (`npm run guide:seed`) carries Arabic titles and menus, and a third invitee gets her invitation in Arabic. Its screens and clips are captured in Arabic (`GUIDE_LOCALES=ar npm run guide:capture`). `npm run guide:check` compares every language with English. |
 | Sign-in pages | `infra/keycloak/.../messages_ar.properties` for the theme's own lines. Keycloak ships the rest in Arabic. |
+| Finnish and Persian | The same reach as Arabic: `messages/fi.json` and `fa.json` (2,103 messages), `apps/server/messages/fi.json` and `fa.json`, the sign-in pages, the offline page, the guide's 22 chapters, and a demo trip and invitee per language (Aino, Shirin) for the captured screens. |
+| Server catalogues | The emails, change notices, help reasons and CSV column names moved from TypeScript objects to `apps/server/messages/<code>.json`, so the same check and script handle them. |
+| Translate script | `npm run i18n:translate` (section 5). The brief, the glossary and each language's notes live in `scripts/i18n/`; `scripts/i18n/sources/<code>.json` records the English each translation was made from. |
+| Stricter check | `npm run i18n:check` now covers the server and sign-in catalogues too, and flags a message with other placeholders or tags than English (a translation that renames `{name}` would otherwise fail at runtime). |
+| Persian dates | CLDR formats `fa` in the Persian solar calendar with Persian digits ("۲۱ خرداد ۱۴۰۶" for 11 June 2027). The table's `intl` is `fa-u-ca-gregory-nu-latn`, used by the server, and `apps/web/lib/i18n/intlDefaults.ts` maps `fa` to it in the `Intl` formatters next-intl uses (installed in `i18n/request.ts` and `instrumentation-client.ts`), because next-intl formats with the route's locale and has no setting for default options. The result: "11 ژوئن 2027". |
+| Fonts | Persian takes the Arabic-script font pair (`:lang(fa)`). Readex Pro, Archipelago's Arabic font, lacks پ چ ژ گ ک ی, so themes have an optional `arabicExtended` pair; Archipelago's is IBM Plex Sans Arabic, which has them (checked in the font files). |
+| Not reviewed yet | `reviewed` in the language table (false for ar, fi, fa). Settings says the language is machine translated, and allergens, their severity and diets show the English beside them, "بادام‌زمینی (Peanuts)" (`lib/i18n/safetyTerms.ts`, applied when the catalogue is loaded). |
+| Language picker | A list instead of segments in Settings, with room for any number of languages; the guide's and the partner page's language links wrap. |
 
 ## 3. Decisions (confirmed 2026-12-25)
 
@@ -38,47 +46,36 @@ The user confirmed every default below as proposed.
 | Arrows in text | "{from} ← {to}" in Arabic. | In right-to-left text the arrow must point from the old value to the new one. |
 | Partner page order | English, Swedish, Arabic (was Swedish, English). | Follows the language table. |
 
+**Finnish and Persian: defaults to confirm.** Chosen as for Arabic; written down in `scripts/i18n/notes/fi.md` and `fa.md`, which the script also reads.
+
+| Question | Default | Why |
+|---|---|---|
+| Finnish address | The informal singular (sinä) and its imperative: Tallenna, Valitse. | How Finnish apps speak. |
+| Finnish and placeholders | Placeholders stand in the nominative ("Matka: {trip}"), never with a case ending glued on. | A name or date in `{trip}` cannot be inflected. |
+| Persian register | Standard written Persian, polite plural (شما): انتخاب کنید. | The usual register for Persian interfaces. |
+| Persian calendar and digits | **Gregorian dates with Persian month names, Western digits.** | Tickets, timetables and signs in Sweden use them, as for Arabic. The solar calendar would show dates nobody can match. |
+| Persian letters | ی and ک (never Arabic ي and ك), the zero-width non-joiner (می‌شود), «» quotes. | Correct Persian spelling. |
+| Names in the guide | People's names in the reader's script (احمد، سارا برگ), place names as the app shows them, the destination in Persian letters (ساندهامن), as Arabic does. | Matches the Arabic guide. |
+| Safety words | English beside allergens, severity and diets until reviewed, in Arabic too. | A reader of both can check what they choose; a guide can point at the English. |
+
 ## 4. Glossary
 
-Use these words everywhere, so the app, emails and guide say the same thing.
-
-| English | Arabic |
-|---|---|
-| trip | رحلة |
-| member (role) | مشارك |
-| organizer / co-organizer | منظم / منظم مشارك |
-| group guide | مرشد المجموعة |
-| partner | شريك |
-| step (on the path) | محطة |
-| activity | نشاط |
-| My trip / Journey | رحلتي / المسار |
-| pod | مجموعة صغيرة |
-| choice / choices close | اختيار / تُغلق الاختيارات |
-| deadline | الموعد النهائي |
-| to-dos | المهام |
-| dashboard | لوحة المتابعة |
-| travel profile | ملفك للسفر |
-| severe allergy / intolerance | حساسية شديدة / عدم تحمّل |
-| adrenaline pen | قلم أدرينالين |
-| accessibility / facilities | إمكانية الوصول / المرافق |
-| consent | الموافقة |
-| guest (partner view) | الضيف |
-| weather scenes | مشاهد الطقس |
-| archived | مؤرشفة |
+`scripts/i18n/glossary.json` holds one word per idea in every language (trip, member, organizer, group guide, partner, step, pod, choice, deadline, severe allergy, adrenaline pen, consent and more), with a note on what each means here. The app, emails and guide use it, and `npm run i18n:translate` gives it to Claude and drafts a new language's column first, for a person to check.
 
 ## 5. Adding another language
 
-The table, checks and pickers are in place, so a new language is a checklist:
+1. **Table:** a row in `packages/shared/src/i18n/locales.ts`: `name`, `dir`, `intl`, `script`, `reviewed: false`. For a right-to-left language, add it to `rtlLanguages` if it is not there. If CLDR's defaults do not suit (another calendar or digits), give `intl` the Unicode extensions, as Persian does.
+2. **Notes (optional):** `scripts/i18n/notes/<code>.md`: how the language addresses the reader, and anything a translator should know.
+3. **Draft:** `npm run i18n:translate -- <code>`. It drafts the glossary column, then the app's messages, the server's emails and notices, the sign-in pages and the guide, checks every answer like `npm run i18n:check`, and sends a message that fails back once with its problems. `--dry-run` shows the work first; `--only web,server,keycloak,guide` narrows it.
+4. **Wire:** the guide's loaders in `content/guide/index.ts`, `capturedLocales` in `lib/guide/shots.ts`, the language in `e2e/guide/harness.ts` and the demo trip's `t()`/`pick()` texts, the code in `ownWords` in the Keycloak `template.ftl` and the realm's `supportedLocales`, the language's block in `public/offline.html`, and the catalogue imports in `apps/server/src/i18n/messages.ts`, Storybook's preview and `messages.test.ts` (TypeScript and the tests name what is missing). Then `npm run guide:seed && GUIDE_LOCALES=<code> npm run guide:capture`.
+5. **Fonts:** Latin, Cyrillic and Arabic-script languages are covered; check that each theme's font has the letters (section 2, Fonts). Other scripts, such as Ge'ez, need a font per theme.
+6. **Review:** a native speaker reads the allergy, consent and safety wording (section 6.1); then `reviewed: true`.
 
-1. **Table:** one row in `packages/shared/src/i18n/locales.ts` (`name`, `dir`, `intl`). For a right-to-left language, add it to `rtlLanguages` too if it is not there.
-2. **Messages:** `apps/web/messages/<code>.json`. `npm run i18n:check` lists every missing key and plural form.
-3. **Fonts:** Latin, Cyrillic and Arabic-script languages are covered by the themes' fonts. Persian, Kurdish (Sorani) and Urdu use the Arabic pair, so check that its font has their letters (پ چ ژ گ ڤ ێ ۆ ڕ ڵ). Other scripts, such as Tigrinya's Ge'ez, need a font per theme.
-4. **Server:** a block in `apps/server/src/email/templates.ts`, and rows for change notices (`cloud/changes.ts`), help reasons (`cloud/dayOf/help.ts`) and CSV columns (`cloud/dashboard/dashboard.ts`). TypeScript lists what is missing.
-5. **Guide:** `content/guide/<code>/` (22 chapters), the loaders in `content/guide/index.ts`, `LOCALES` in `scripts/check-guide.mjs`, the language in `e2e/guide/harness.ts`, a third value in `t()`/`pick()` for the demo trip, then `npm run guide:seed && GUIDE_LOCALES=<code> npm run guide:capture`.
-6. **Sign-in pages:** `messages_<code>.properties` in the Keycloak theme, the code in `ownWords` in `template.ftl`, and in the realm's `supportedLocales`.
-7. **Review:** a native speaker reads the allergy, consent and safety wording before release (section 6.1).
+**Keeping languages current:** when English changes, `npm run i18n:check` notes the translations made from the old English, and `npm run i18n:translate -- --all` updates them, with the old translation as a reference. After a person writes or fixes a translation, `npm run i18n:translate -- <code> --mark` records it as current.
 
-**Effort per language:** about 10,000 words of app text, 6,000 of guide, 1,000 of emails and smaller text. That is a few days for a translator, plus the review and one capture run. Machine translation as a first draft is reasonable for everything except section 6.1's wording, which a person must own.
+**What the script sends:** only the app's own words, the brief, the glossary and the notes: no trip, member or health data. It uses Claude Opus 5.5 through the Anthropic SDK (credentials: `ant auth login`, or `ANTHROPIC_API_KEY`), with structured output, and prints the tokens used. A whole language is roughly 30–40 thousand tokens of English in and as many out, plus thinking.
+
+**Effort per language:** a few minutes of the script and one capture run, then a native speaker's review. Finnish and Persian were drafted in the session without the API (no credentials on the machine), then checked by the same validators the script uses.
 
 ### 5.1 Which languages next
 
@@ -92,12 +89,13 @@ Choose by who travels with the app. For group trips from Sweden these are the li
 | **Polish, Ukrainian** | Common first languages in Swedish workplaces. | Four plural forms; the check enforces them. |
 | **Norwegian, Danish, German, Spanish** | International groups and partners abroad. | None beyond translation; useful for partner pages first. |
 
-**Recommendation:** Persian and Finnish next. Persian reuses all the RTL work and reaches a large group. Finnish is a minority language and costs nothing beyond translation. Partner pages could offer more languages before the whole app does, because a partner sees one page.
+**Done:** Persian and Finnish (2026-12-25). **Next:** Somali, Tigrinya or Kurdish for family and school trips, Polish or Ukrainian for workplaces; the script drafts any of them, and Tigrinya needs a Ge'ez font first. Partner pages could offer more languages before the whole app does, because a partner sees one page.
 
 ## 6. Open points
 
-1. **Native review.** The roadmap requires a native speaker to review the allergy, consent and safety wording, and a full trip tested in Arabic by native speakers. The words to review are in `allergens`, `profile` (allergies, levels), `consent`, `meal.safety`, `emergency`, `help`, `partnerView` (needs) and the emails. Until then, mark Arabic as reviewed by no one.
-2. **Arabic-Indic digits.** The profile already has `digits: latn | arab`. Applying it needs the formatting locale (`ar-u-nu-arab`) to differ from the route locale (`ar`). next-intl uses one locale for both, and an explicit `locale` on every `Link` would turn off prefetching. Options: a small wrapper that passes Intl formatters with `numberingSystem` (next-intl's internal `_formatters`, on the client and in `getRequestConfig`), or ask next-intl for a numbering-system option. Not started.
+1. **Native review.** The roadmap requires a native speaker to review the allergy, consent and safety wording, and a full trip tested in each language by native speakers: Arabic, Finnish and Persian. The words to review are in `allergens`, `profile` (allergies, levels), `consent`, `meal.safety`, `emergency`, `help`, `partnerView` (needs) and the emails. Until then `reviewed` stays false: the app says the language is machine translated and shows the English beside allergens, severity and diets.
+2. **Arabic-Indic digits.** The profile already has `digits: latn | arab`. Applying it needs the formatting locale (`ar-u-nu-arab`) to differ from the route locale (`ar`). `lib/i18n/intlDefaults.ts` now does this per language (Persian); a per-member choice would need the mapping to follow the member's profile. next-intl uses one locale for both, and an explicit `locale` on every `Link` would turn off prefetching. Options: a small wrapper that passes Intl formatters with `numberingSystem` (next-intl's internal `_formatters`, on the client and in `getRequestConfig`), or ask next-intl for a numbering-system option. Not started.
 3. **Organizer text in several languages.** `TranslatableText` has room for `i18n.ar`, but no screen lets an organizer add it yet. A "Translations" field under titles, descriptions and menus would let a mixed group read the plan in their language. An assisted draft fits the AI ideas in open question Q12 ([10 · Open questions](../10-open-questions.md)).
 4. **Sign-in pages' Arabic font.** The Keycloak theme ships only Plus Jakarta Sans, so Arabic letters there come from the system font. Bundle IBM Plex Sans Arabic if Keycloak sign-in is turned on for members (it is off by default: members sign in with a code).
 5. **The activity CSV's values** (diet, allergen and accessibility codes) stay codes in every language, as they were in Swedish. Kitchens may prefer words.
+6. **Lists in Arabic script.** About 20 places join names, dishes and places with a Latin ", " (`join(', ')`), so Arabic and Persian show "سالمون, سوربه" where "سالمون، سوربه" is correct. A small helper with each language's separator ("، " for Arabic script, from the language table) and a pass over those call sites would fix it; `Intl.ListFormat` does not help here (its narrow unit style joins Persian with bare spaces).

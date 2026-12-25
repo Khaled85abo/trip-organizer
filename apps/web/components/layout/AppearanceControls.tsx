@@ -5,12 +5,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import {
   isLanguage,
+  isReviewed,
   messagesLocale,
   type Locale,
   type ModePreference,
   type ThemeId,
 } from '@trip-organizer/shared';
-import { Switch } from '@/components/ui/Field';
+import { Select, Switch } from '@/components/ui/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
@@ -44,17 +45,24 @@ export function LanguageControl() {
       })().catch(() => undefined);
     }
   };
+  // A list, not segments: it has room for as many languages as the app speaks.
   return (
-    <SegmentedControl
-      label={t('label')}
-      value={locale}
-      onChange={change}
-      options={routing.locales.map((l) => ({
-        value: l,
-        label: t(l),
-        lang: messagesLocale(l as Locale),
-      }))}
-    />
+    <div className="flex flex-col gap-1.5">
+      <Select
+        aria-label={t('label')}
+        value={locale}
+        onChange={(event) => change(event.target.value)}
+      >
+        {routing.locales.map((l) => (
+          <option key={l} value={l} lang={messagesLocale(l as Locale)}>
+            {t(l)}
+          </option>
+        ))}
+      </Select>
+      {isReviewed(locale) ? null : (
+        <p className="text-xs text-text-muted">{t('machineTranslated')}</p>
+      )}
+    </div>
   );
 }
 

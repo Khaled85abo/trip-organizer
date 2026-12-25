@@ -9,7 +9,7 @@ One living place for a group trip: company events, school trips, and private get
 | Web | React + Next.js (PWA), Tailwind v4, Motion |
 | Backend | Parse Server (Cloud Code, LiveQuery) on MongoDB |
 | Identity | Keycloak |
-| Languages | English, Swedish, then Arabic (RTL) |
+| Languages | English, Swedish, Arabic and Persian (RTL), Finnish; more from one table ([plan](docs/plans/languages.md)) |
 
 ## Getting started
 
@@ -40,7 +40,7 @@ No `.env` is needed for local development; [.env.example](.env.example) lists ev
 | Mailpit | http://localhost:8025 |
 | Storybook (`npm run storybook`; the icon library is under *Design system / Icon library*) | http://localhost:6006 |
 
-The preferences menu (palette icon) switches language (English, Swedish, pseudo-RTL), colour mode and motion, and in development previews the app in each trip theme.
+The preferences menu (palette icon) switches language (every shipped language, plus pseudo-RTL in development), colour mode and motion, and in development previews the app in each trip theme.
 
 ## Deployment
 

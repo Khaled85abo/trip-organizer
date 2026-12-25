@@ -57,13 +57,51 @@
   <body>
     <main>
       <img src="/icons/icon-192.png" alt="" />
-      <h1>You are offline</h1>
-      <p>The trip needs a connection right now. It comes back as soon as you are online.</p>
-      <p lang="sv">Du är offline. Resan kommer tillbaka så snart du har uppkoppling.</p>
-      <p lang="ar" dir="rtl">أنت غير متصل بالإنترنت. تعود الرحلة فور عودة الاتصال.</p>
-      <button type="button" onclick="location.reload()">
-        Try again · Försök igen · <span lang="ar">حاول مرة أخرى</span>
-      </button>
+      <!-- One block per language; the script shows the one of the address this page stands in for. -->
+      <section data-lang="en">
+        <h1>You are offline</h1>
+        <p>The trip needs a connection right now. It comes back as soon as you are online.</p>
+        <button type="button">Try again</button>
+      </section>
+      <section data-lang="sv" lang="sv" hidden>
+        <h1>Du är offline</h1>
+        <p>Resan behöver uppkoppling just nu. Den kommer tillbaka så snart du är online.</p>
+        <button type="button">Försök igen</button>
+      </section>
+      <section data-lang="ar" lang="ar" dir="rtl" hidden>
+        <h1>أنت غير متصل بالإنترنت</h1>
+        <p>تحتاج الرحلة إلى اتصال الآن. تعود فور عودة الاتصال.</p>
+        <button type="button">حاول مرة أخرى</button>
+      </section>
+      <section data-lang="fi" lang="fi" hidden>
+        <h1>Olet offline-tilassa</h1>
+        <p>Matka tarvitsee nyt verkkoyhteyden. Se palaa heti, kun olet taas verkossa.</p>
+        <button type="button">Yritä uudelleen</button>
+      </section>
+      <section data-lang="fa" lang="fa" dir="rtl" hidden>
+        <h1>شما آفلاین هستید</h1>
+        <p>سفر الان به اینترنت نیاز دارد. به محض وصل شدن دوباره برمی‌گردد.</p>
+        <button type="button">دوباره تلاش کنید</button>
+      </section>
     </main>
+    <script>
+      // The language of the address this page stands in for (/fa/…), else English.
+      (function () {
+        var lang = location.pathname.split('/')[1];
+        var shown =
+          document.querySelector('[data-lang="' + lang + '"]') ||
+          document.querySelector('[data-lang="en"]');
+        document.querySelectorAll('[data-lang]').forEach(function (section) {
+          section.hidden = section !== shown;
+        });
+        document.documentElement.lang = shown.getAttribute('data-lang');
+        document.documentElement.dir = shown.getAttribute('dir') || 'ltr';
+        document.querySelectorAll('button').forEach(function (button) {
+          button.addEventListener('click', function () {
+            location.reload();
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

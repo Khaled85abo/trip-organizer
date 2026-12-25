@@ -515,6 +515,24 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | Native-speaker review | ⬜ | Plan 6.1: allergy, consent, safety and emails, and a full trip tested in Arabic by native speakers. |
 | Organizer text per language | ⬜ | Plan 6.3: stored (`i18n.ar`), no screen to enter it. |
 
+### Finnish, Persian and machine-drafted languages (2026-12-25)
+
+[Plan](docs/plans/languages.md), sections 2, 3 and 5. The user asked how hard a new language is and for live translation; the answer was a script that drafts a language once, checked like a person's work, rather than translating on each request. Built in the main session. The Finnish and Persian defaults (plan section 3) are to confirm.
+
+| Area | Status | What exists |
+|---|---|---|
+| Translate script | ✅ | `npm run i18n:translate -- <code>` / `--all` / `--dry-run` / `--only` / `--mark` (`scripts/translate.ts`): Claude Opus 5.5 with structured output, the brief, glossary and language notes in `scripts/i18n/`, every answer validated, failures sent back once; fingerprints of the English in `scripts/i18n/sources/`. Not yet run against the API: there were no credentials on the machine, so Finnish and Persian were drafted in the session and validated by the same code. |
+| Server catalogues | ✅ | `apps/server/messages/<code>.json` (emails, change notices, help reasons, CSV columns) instead of TypeScript objects; `src/i18n/messages.ts` types every language against English. |
+| Check | ✅ | `check-i18n.mjs` covers the app, the server and the sign-in pages, and flags other placeholders or tags than English; it notes translations of changed English. |
+| Finnish | ✅ | 2,103 messages, server, sign-in pages, offline page, 22 guide chapters, demo trip, an invitee (Aino). |
+| Persian | ✅ | The same, right to left, with an invitee (Shirin). Gregorian dates and Western digits through the table's `intl` and `lib/i18n/intlDefaults.ts` (CLDR would show the solar calendar). Persian letters checked: no Arabic ي or ك. |
+| Fonts | ✅ | `:lang(fa)` takes the Arabic-script pair; themes may set `arabicExtended`, and Archipelago does (IBM Plex Sans Arabic), because Readex Pro lacks پ چ ژ گ ک ی. |
+| Not reviewed | ✅ | `reviewed` in the table; Settings says "machine translated"; allergens, severity and diets carry the English beside them in ar, fi and fa. |
+| Language picker | ✅ | A list in Settings; language links wrap in the guide and on the partner page. The guide's partner chapter now says "in the language she reads best". |
+| Offline | ✅ | `offline.html` shows the language of the address it stands in for; the service worker (v4) keeps any language's guide pages as read (it only matched en and sv). |
+| Guide capture | ✅ | Every Finnish and Persian screen and clip captured from the running app; Arabic again (36 screens changed: its allergen and diet labels now carry the English). `guide:check` passes in all five languages. Six help requests in a minute hit the server's rate limit, so `guide-map-help` for Persian was captured on its own (`GUIDE_SHOTS`). Finnish says "Matkani" for My trip: "Oma matka" wrapped in the bottom bar. |
+| Native-speaker review | ⬜ | Arabic, Finnish, Persian (plan 6.1). |
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |

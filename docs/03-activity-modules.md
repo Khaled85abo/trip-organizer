@@ -230,7 +230,7 @@ Rules:
 - **One schema, two places.** The same zod schema validates on the client (forms) and in Cloud Code (`beforeSave`), so invalid config can never be stored.
 - **Partner projections run on the server only** and return plain objects. They never return Parse objects.
 - **Versioned config.** Each module ships migrations from `version n` to `n+1`.
-- **Adding a module** means adding one folder per app, registering it, adding i18n keys for en, sv, and ar, and adding one Playwright smoke test. No core changes.
+- **Adding a module** means adding one folder per app, registering it, adding its i18n keys in English (`npm run i18n:translate -- --all` drafts the other languages), and adding one Playwright smoke test. No core changes.
 
 ---
 

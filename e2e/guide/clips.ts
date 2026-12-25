@@ -211,7 +211,8 @@ export function recordManifest(
   writeFileSync(CLIP_MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-const pick = (c: ShotContext, en: string, sv: string, ar: string) => ({ en, sv, ar })[c.locale];
+const pick = (c: ShotContext, en: string, sv: string, ar: string, fi: string, fa: string) =>
+  ({ en, sv, ar, fi, fa })[c.locale];
 
 export const clips: Clip[] = [
   {
@@ -270,11 +271,22 @@ export const clips: Clip[] = [
             'Grilled salmon, dill potatoes',
             'Grillad lax, dillpotatis',
             'سلمون مشوي مع بطاطا بالشبت',
+            'Grillattua lohta, tilliperunoita',
+            'سالمون کبابی با سیب‌زمینی و شوید',
           ),
         ),
       );
       await page.waitForTimeout(500);
-      const sorbet = dish(pick(c, 'Lingonberry sorbet', 'Lingonsorbet', 'سوربيه التوت البري'));
+      const sorbet = dish(
+        pick(
+          c,
+          'Lingonberry sorbet',
+          'Lingonsorbet',
+          'سوربيه التوت البري',
+          'Puolukkasorbetti',
+          'سوربه توت جنگلی',
+        ),
+      );
       await sorbet.scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       await touch.tap(sorbet);

@@ -166,7 +166,10 @@
     "en": "English",
     "sv": "Svenska",
     "ar": "العربية",
-    "en-XB": "Pseudo-RTL"
+    "fi": "Suomi",
+    "fa": "فارسی",
+    "en-XB": "Pseudo-RTL",
+    "machineTranslated": "Maskinöversatt. Ingen med svenska som modersmål har granskat texten än."
   },
   "themes": {
     "home": "Hem",

@@ -102,6 +102,11 @@ export const archipelago: ThemeDefinition = {
       display: { family: 'Readex Pro', fallback: 'system-ui, sans-serif' },
       body: { family: 'Readex Pro', fallback: 'system-ui, sans-serif' },
     },
+    // Readex Pro has no Persian letters (پ چ ژ گ ک ی).
+    arabicExtended: {
+      display: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+      body: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+    },
   },
   shape: {
     radius: brandRadius,

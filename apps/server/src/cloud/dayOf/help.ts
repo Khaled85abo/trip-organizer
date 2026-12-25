@@ -7,8 +7,6 @@ import {
   pickText,
   tripRoleName,
   updateHelpLocationInputSchema,
-  type HelpKind,
-  type Language,
   type SharedLocation,
   type TranslatableText,
   type TripMemberRole,
@@ -25,6 +23,7 @@ import {
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
 import { notify } from '../notify';
+import { serverMessages } from '../../i18n/messages';
 import type { CloudDeps, ParseSdk } from '../types';
 import { activityOfTrip } from '../media/photos';
 
@@ -35,12 +34,6 @@ import { activityOfTrip } from '../media/photos';
  * they share it. Only the member, the organizers and the guides can read it.
  */
 const PURGE_AFTER_MS = 2 * 24 * 3600_000;
-
-const reasons: Record<Language, Record<HelpKind, string>> = {
-  en: { lost: 'they are lost', ticket: 'help with a ticket', other: 'something else' },
-  sv: { lost: 'de har gått vilse', ticket: 'hjälp med en biljett', other: 'något annat' },
-  ar: { lost: 'ضلّ الطريق', ticket: 'مساعدة في تذكرة', other: 'أمر آخر' },
-};
 
 /** The trip's organizers and group guides, with their users. */
 export async function guideMembers(Parse: ParseSdk, trip: ParseObject) {
@@ -126,7 +119,7 @@ export function registerHelp(Parse: ParseSdk, deps: CloudDeps) {
           params: (locale) => ({
             trip: pickText(title, locale),
             name: firstName(access.member),
-            reason: reasons[locale][input.kind],
+            reason: serverMessages[locale].help[input.kind],
             message: input.message ?? '',
           }),
         },

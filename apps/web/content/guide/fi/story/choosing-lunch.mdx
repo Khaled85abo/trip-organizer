@@ -1,0 +1,48 @@
+export const meta = {
+  title: 'Lounaan valinta',
+  tagline: 'Vain se, mikä on sinulle turvallista, ja yksi napautus',
+};
+
+Ensimmäisen päivän lounas on Krog Ankaretissa sataman vieressä. Ahmed avaa sen ja napauttaa <Ui k="meal.filterSuits" />. Ruokalista näyttää nyt vain annokset, jotka sopivat hänen profiiliinsa: kalakeitto ja leipä ovat poissa, koska ne sisältävät gluteenia.
+
+<Screen
+  id="dish-picker"
+  alt="Valitse ateriasi Krog Ankaretissa, sulkeutuu torstaina 10. kesäkuuta: Sopii minulle -suodatin on päällä, ja näkyvissä ovat grillattu lohi, paahdetut juurekset ja kana saksanpähkinäpeston kanssa ruokavaliomerkintöineen."
+>
+  <Spot at="suits">Näyttää vain profiiliisi sopivat annokset</Spot>
+</Screen>
+
+Kohdassa <Ui k="meal.filterAll" /> kaikki annokset ovat yhä näkyvissä, ja keitto kertoo suoraan, miksi se ei sovi hänelle.
+
+<Screen
+  id="dish-conflict"
+  alt="Kalakeitto ja leipä punaisella rivillä: Sisältää: Gluteeni. Ilmoitit: Vakava allergia."
+>
+  <Spot at="conflict">Profiilisi kanssa ristiriidassa oleva annos kertoo syyn punaisella</Spot>
+</Screen>
+
+Hän valitsee grillatun lohen, puolukkasorbetin eikä viiniä, ja napauttaa <Ui k="meal.confirm" />. Vihreä rasti: valinta on tallennettu, ja sovellus kertoo, mihin asti hän voi vielä muuttaa mieltään.
+
+<Clip
+  id="choose-lunch"
+  alt="Sormi napauttaa Sopii minulle, valitsee grillatun lohen ja puolukkasorbetin, sitten Vahvista valinta, ja vihreä rasti ilmestyy: Valintasi on tallennettu!"
+  caption="Koko valinta muutamalla napautuksella."
+/>
+
+<Screen
+  id="dish-saved"
+  alt="Valintasi on tallennettu! Hyvää lounasta: grillattua lohta, tilliperunoita ja puolukkasorbettia, ilman alkoholia, Krog Ankaretissa klo 12.30–14.00. Voit muuttaa valintaasi torstaihin 10. kesäkuuta klo 18.00 asti."
+/>
+
+<YourTurn>
+
+1. Avaa ateria ja napauta <Ui k="meal.filterSuits" />.
+2. Valitse annos jokaiseen ruokalajiin ja juomasi.
+3. Napauta <Ui k="meal.confirm" />. Muutitko mielesi? <Ui k="meal.change" />, kunnes valinta sulkeutuu.
+
+</YourTurn>
+
+<GoodToKnow>
+  Keittiö näkee valintasi ja tarpeesi yhdessä. Vakavasta allergiasta kannattaa sanoa sana myös
+  henkilökunnalle paikan päällä: sovelluskin muistuttaa siitä.
+</GoodToKnow>

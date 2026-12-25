@@ -1,3 +1,4 @@
+import { arabicScriptLanguages } from '../i18n/locales';
 import { brandDeclarations, motionEasings } from './brand';
 import { deriveSafetyTokens } from './safety';
 import type { CardStyle, FontFace, Mode, ThemeDefinition } from './types';
@@ -25,7 +26,8 @@ export function fontVariableName(family: string): string {
 export function allFontFamilies(themes: ThemeDefinition[]): string[] {
   const set = new Set<string>();
   for (const t of themes) {
-    for (const script of [t.typography.latin, t.typography.arabic]) {
+    const { latin, arabic, arabicExtended } = t.typography;
+    for (const script of [latin, arabic, ...(arabicExtended ? [arabicExtended] : [])]) {
       set.add(script.display.family);
       set.add(script.body.family);
     }
@@ -95,6 +97,7 @@ function block(selector: string, decl: Record<string, string>, indent = ''): str
 /** One theme's rules (light, dark, auto, Arabic), e.g. for the Keycloak login theme. */
 export function themeRules(theme: ThemeDefinition): string {
   const sel = `[data-theme='${theme.id}']`;
+  const extended = theme.typography.arabicExtended ?? theme.typography.arabic;
   const other: Mode = theme.defaultMode === 'light' ? 'dark' : 'light';
   return [
     `/* ${theme.emoji} ${theme.id} */`,
@@ -109,6 +112,17 @@ export function themeRules(theme: ThemeDefinition): string {
       '--font-display': fontStack(theme.typography.arabic.display),
       '--font-body': fontStack(theme.typography.arabic.body),
     }),
+    // The other languages in Arabic script (Persian) need a pair that has their letters.
+    block(
+      arabicScriptLanguages
+        .filter((l) => l !== 'ar')
+        .map((l) => `${sel}:lang(${l})`)
+        .join(',\n'),
+      {
+        '--font-display': fontStack(extended.display),
+        '--font-body': fontStack(extended.body),
+      },
+    ),
   ].join('\n\n');
 }
 

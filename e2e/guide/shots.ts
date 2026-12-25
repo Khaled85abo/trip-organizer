@@ -19,7 +19,8 @@ export const DAY_TWO = '2027-06-12T13:30:00+02:00';
 export const MONTHS_LATER = '2027-12-08T19:00:00+01:00';
 
 /** The guide trip's own words in the variant's language. */
-const pick = (c: ShotContext, en: string, sv: string, ar: string) => ({ en, sv, ar })[c.locale];
+const pick = (c: ShotContext, en: string, sv: string, ar: string, fi: string, fa: string) =>
+  ({ en, sv, ar, fi, fa })[c.locale];
 
 /** My Trip as members see it, with the weather the app finds for the step in focus. */
 const myTrip = (c: ShotContext) => c.url(`/trips/${c.state.tripId}`);
@@ -46,6 +47,8 @@ async function freshHelpRequest(c: ShotContext) {
       'In the forest, near a red cottage',
       'I skogen, nära en röd stuga',
       'في الغابة، قرب كوخ أحمر',
+      'Metsässä, punaisen mökin lähellä',
+      'در جنگل، نزدیک یک کلبهٔ قرمز',
     ),
     location: { lat: AHMED_LOST.latitude, lng: AHMED_LOST.longitude, accuracy: 12 },
     shareMinutes: 30,
@@ -60,7 +63,10 @@ async function moveBoatHome(c: ShotContext, start: string, end: string) {
     tripId: c.state.tripId,
     activityId: c.state.ids.boatHome,
     type: 'transport',
-    title: { default: 'Boat home', i18n: { sv: 'Båt hem', ar: 'قارب العودة' } },
+    title: {
+      default: 'Boat home',
+      i18n: { sv: 'Båt hem', ar: 'قارب العودة', fi: 'Vene kotiin', fa: 'قایق برگشت' },
+    },
     startAt: at(start),
     endAt: at(end),
     location: { name: 'Sandhamn harbour', geo: { lat: 59.2879, lng: 18.9106 } },
@@ -142,7 +148,14 @@ export const shots: Shot[] = [
       await expect(
         page
           .getByText(
-            pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'),
+            pick(
+              c,
+              'Kick-off on Sandhamn',
+              'Kickoff på Sandhamn',
+              'انطلاقة الفريق في ساندهامن',
+              'Kick-off Sandhamnissa',
+              'گردهمایی تیم در ساندهامن',
+            ),
           )
           .first(),
       ).toBeVisible();
@@ -151,7 +164,14 @@ export const shots: Shot[] = [
       trip: (page, c) =>
         page
           .getByText(
-            pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'),
+            pick(
+              c,
+              'Kick-off on Sandhamn',
+              'Kickoff på Sandhamn',
+              'انطلاقة الفريق في ساندهامن',
+              'Kick-off Sandhamnissa',
+              'گردهمایی تیم در ساندهامن',
+            ),
           )
           .first(),
     },
@@ -208,6 +228,8 @@ export const shots: Shot[] = [
             'T-shirt size for the team shirt',
             'T-shirtstorlek till lagtröjan',
             'مقاس قميص الفريق',
+            'Joukkuepaidan T-paitakoko',
+            'سایز تی‌شرت تیم',
           ),
         ),
     },
@@ -221,7 +243,16 @@ export const shots: Shot[] = [
       await page.goto(myTrip(c));
       await expect(
         page
-          .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn', 'القارب إلى ساندهامن'))
+          .getByText(
+            pick(
+              c,
+              'Boat to Sandhamn',
+              'Båt till Sandhamn',
+              'القارب إلى ساندهامن',
+              'Vene Sandhamniin',
+              'قایق به ساندهامن',
+            ),
+          )
           .first(),
       ).toBeVisible();
     },
@@ -265,6 +296,8 @@ export const shots: Shot[] = [
             'Grilled salmon, dill potatoes',
             'Grillad lax, dillpotatis',
             'سلمون مشوي مع بطاطا بالشبت',
+            'Grillattua lohta, tilliperunoita',
+            'سالمون کبابی با سیب‌زمینی و شوید',
           ),
         })
         .check({ force: true });
@@ -305,6 +338,8 @@ export const shots: Shot[] = [
           'Archipelago fish soup with bread',
           'Skärgårdens fisksoppa med bröd',
           'شوربة سمك الأرخبيل مع الخبز',
+          'Saariston kalakeitto ja leipää',
+          'سوپ ماهی مجمع‌الجزایر با نان',
         ),
       );
       await reveal(soup, 260);
@@ -345,7 +380,14 @@ export const shots: Shot[] = [
       await expect(
         page
           .getByText(
-            pick(c, 'We meet at Strömkajen', 'Samling vid Strömkajen', 'نلتقي عند Strömkajen'),
+            pick(
+              c,
+              'We meet at Strömkajen',
+              'Samling vid Strömkajen',
+              'نلتقي عند Strömkajen',
+              'Kokoontuminen Strömkajenilla',
+              'دیدار در Strömkajen',
+            ),
           )
           .first(),
       ).toBeVisible();
@@ -441,7 +483,9 @@ export const shots: Shot[] = [
     open: async (page, c) => {
       await page.goto(myTrip(c));
       await expect(
-        page.getByText(pick(c, 'Boat home', 'Båt hem', 'قارب العودة')).first(),
+        page
+          .getByText(pick(c, 'Boat home', 'Båt hem', 'قارب العودة', 'Vene kotiin', 'قایق برگشت'))
+          .first(),
       ).toBeVisible();
     },
   },
@@ -553,7 +597,16 @@ export const shots: Shot[] = [
       await page.goto(c.url('/trips/new'));
       await page
         .getByLabel(c.m('wizard.fields.title'))
-        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'));
+        .fill(
+          pick(
+            c,
+            'Kick-off on Sandhamn',
+            'Kickoff på Sandhamn',
+            'انطلاقة الفريق في ساندهامن',
+            'Kick-off Sandhamnissa',
+            'گردهمایی تیم در ساندهامن',
+          ),
+        );
       await page.getByLabel(c.m('wizard.fields.destination')).fill('Sandhamn');
     },
   },
@@ -567,7 +620,16 @@ export const shots: Shot[] = [
       await page.goto(c.url('/trips/new'));
       await page
         .getByLabel(c.m('wizard.fields.title'))
-        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'));
+        .fill(
+          pick(
+            c,
+            'Kick-off on Sandhamn',
+            'Kickoff på Sandhamn',
+            'انطلاقة الفريق في ساندهامن',
+            'Kick-off Sandhamnissa',
+            'گردهمایی تیم در ساندهامن',
+          ),
+        );
       await page.getByLabel(c.m('wizard.fields.startDate')).fill('2027-06-11');
       await page.getByLabel(c.m('wizard.fields.endDate')).fill('2027-06-12');
       await page.getByLabel(c.m('wizard.fields.destination')).fill('Sandhamn');
@@ -599,7 +661,14 @@ export const shots: Shot[] = [
       await expect(
         page
           .getByText(
-            pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret', 'غداء في Krog Ankaret'),
+            pick(
+              c,
+              'Lunch at Krog Ankaret',
+              'Lunch på Krog Ankaret',
+              'غداء في Krog Ankaret',
+              'Lounas Krog Ankaretissa',
+              'ناهار در Krog Ankaret',
+            ),
           )
           .first(),
       ).toBeVisible();
@@ -616,7 +685,14 @@ export const shots: Shot[] = [
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
         .getByText(
-          pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret', 'غداء في Krog Ankaret'),
+          pick(
+            c,
+            'Lunch at Krog Ankaret',
+            'Lunch på Krog Ankaret',
+            'غداء في Krog Ankaret',
+            'Lounas Krog Ankaretissa',
+            'ناهار در Krog Ankaret',
+          ),
         )
         .first()
         .click();
@@ -636,7 +712,16 @@ export const shots: Shot[] = [
       await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
-        .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn', 'القارب إلى ساندهامن'))
+        .getByText(
+          pick(
+            c,
+            'Boat to Sandhamn',
+            'Båt till Sandhamn',
+            'القارب إلى ساندهامن',
+            'Vene Sandhamniin',
+            'قایق به ساندهامن',
+          ),
+        )
         .first()
         .click();
       await expect(page.getByRole('dialog')).toBeVisible();

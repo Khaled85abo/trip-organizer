@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Matka-aamu',
+  tagline: 'Missä pitää olla, yhdellä silmäyksellä',
+};
+
+Perjantai, klo 8.42. Ahmed seisoo Strömkajenilla kahvi ja laukku mukanaan. Hän avaa sovelluksen, ja se avautuu siihen, mitä tapahtuu juuri nyt: _Kokoontuminen Strömkajenilla_, sinisen lippukioskin luona, etsi purjevenelippua.
+
+<Screen
+  id="journey-morning"
+  alt="Matkani perjantaiaamuna: kokoontumispaikka Strömkajenilla on keskiössä merkinnällä Nyt, vene Sandhamniin klo 9.00 odottaa sen yläpuolella, säämerkki näyttää 17 astetta, ja näkyvissä ovat välilehdet Päivä 1 ja Päivä 2."
+>
+  <Spot at="badge">Sää vaiheen paikassa sen aikaan</Spot>
+  <Spot at="tabs">Yksi sivu päivää kohden: pyyhkäise seuraavaan</Spot>
+</Screen>
+
+Päivä on polku. Tuleva on ylempänä, mennyt alempana, ja keskiössä oleva vaihe näyttää _hänen_ osuutensa: valinnat, paikan, ajan. Pyyhkäisy vasemmalle näyttää lauantain.
+
+<Clip
+  id="swipe-days"
+  alt="Sormi pyyhkäisee Matkani-näkymän perjantaista lauantaihin, jolloin aamiainen tulee keskiöön ja päivien välilehdet siirtyvät, ja sitten takaisin perjantaihin."
+  caption="Pyyhkäise seuraavaan päivään ja takaisin."
+/>
+
+Hän napauttaa säätä. Päivän tunnit avautuvat auringonnoususta alkaen, ja hänen vaiheensa tunti on merkitty.
+
+<Screen
+  id="weather-hours"
+  alt="Päivän sää Strömkajenilla tunneittain, auringonnousu ja kokoontumisen tunti merkittyinä."
+/>
+
+<Ui k="tripNav.map" /> näyttää saman päivän pysähdyksinä kartalla, yhdistettyinä niin kuin ryhmä
+todella kulkee: katuja pitkin ja vesireittiä saaristoon.
+
+<Screen
+  id="map-morning"
+  alt="Päivän 1 kartta: kokoontumispaikka Strömkajenilla kiiltävänä kuplana reitteineen, kortti Reittiohjeet-painikkeella ja pyöreät painikkeet oman sijainnin näyttämiseen ja oppaalta kysymiseen."
+>
+  <Spot at="directions">Reittiohjeet omassa karttasovelluksessasi</Spot>
+  <Spot at="locate">Näyttää, missä olet</Spot>
+  <Spot at="help">Kysy oppaalta, jos tarvitset</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Avaa <Ui k="nav.myTrip" />: se alkaa siitä, mitä tapahtuu nyt.
+2. Vieritä ylös nähdäksesi tulevan; pyyhkäise seuraavaan päivään.
+3. Napauta säätä nähdäksesi tunnit, tai avaa <Ui k="tripNav.map" /> nähdäksesi reitin.
+
+</YourTurn>
+
+<GoodToKnow>
+  Hukkasitko kohtasi polulla? <Ui k="journey.jumpToNow" /> tuo sinut takaisin nykyhetkeen.
+</GoodToKnow>
