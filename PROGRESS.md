@@ -55,7 +55,7 @@ Built because the foundations needed them, or because they were nearly free:
 
 ### The first eight ideas: companions for the day (2026-12-25)
 
-The user picked the eight recommended ideas (I17, I14+I15, I16, I2, I21, I6, I24, I28) and said "start with these" ([plan](docs/plans/day-companions.md); decisions D1–D13 built as recommended until the user says otherwise). Built in the main session; at the end, with the user's go-ahead ("up to 3 agents"), two read-only reviewers checked the server and web code.
+The user picked the eight recommended ideas (I17, I14+I15, I16, I2, I21, I6, I24, I28) and said "start with these" ([plan](docs/plans/day-companions.md); decisions D1–D13 built as recommended and confirmed by the user the same day). Built in the main session; at the end, with the user's go-ahead ("up to 3 agents"), two read-only reviewers checked the server and web code.
 
 | Step | Status | What exists |
 |---|---|---|

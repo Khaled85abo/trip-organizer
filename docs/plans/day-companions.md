@@ -1,6 +1,6 @@
 # Plan · The first eight ideas: companions for the day
 
-Status: **built** (2026-12-25), pushed to dev as 5bdd85b. The user picked the eight ideas the [feature ideas](../11-feature-ideas.md#recommended-first) recommend first and said "start with these". Each decision below is built as recommended until the user says otherwise ([section 10](#10-decisions)). Built in the main session, one idea at a time, in the order of [section 11](#11-build-order); two read-only reviewers checked the result at the end (the user allowed up to three agents). What is left is in [section 13](#13-not-done-yet).
+Status: **built** (2026-12-25), pushed to dev as 5bdd85b. The user picked the eight ideas the [feature ideas](../11-feature-ideas.md#recommended-first) recommend first and said "start with these". The user confirmed every decision as recommended (2026-12-25, [section 10](#10-decisions)). Built in the main session, one idea at a time, in the order of [section 11](#11-build-order); two read-only reviewers checked the result at the end (the user allowed up to three agents). What is left is in [section 14](#14-not-done-yet).
 
 | Order | Idea | Where |
 |---|---|---|
@@ -87,9 +87,9 @@ Status: **built** (2026-12-25), pushed to dev as 5bdd85b. The user picked the ei
 
 ## 10. Decisions
 
-Built as recommended (2026-12-25), unless the user says otherwise.
+Confirmed by the user as recommended (2026-12-25), as built.
 
-| ID | Question | Recommended (built) | Alternative |
+| ID | Question | Confirmed (as recommended) | Alternative |
 |---|---|---|---|
 | D1 | The allergy card's language | From the trip's time zone's country, English where none of the ten is spoken; the member can switch | An organizer setting per trip |
 | D2 | The camera allergen spotter | **Later**: Tesseract.js is 2–4 MB of code and 1–2 MB per language, which needs a place in the offline budget first | Build it now, online only |
