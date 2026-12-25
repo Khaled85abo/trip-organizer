@@ -19,6 +19,7 @@ A mobile-first app that keeps a group trip in **one living place**: the plan, ev
 | 08 | [Privacy & security](08-privacy-and-security.md) | GDPR (allergies are health data), consent, retention, hardening |
 | 09 | [Roadmap](09-roadmap.md) | Phases and their definition of done |
 | 10 | [Open questions](10-open-questions.md) | Decisions we still need |
+| 11 | [Feature ideas](11-feature-ideas.md) | What could come next: 35 ideas to choose from by number, none decided yet |
 | – | [Deployment](deployment.md) | Images, the Helm chart and Makefile, free services for now, keeping media for decades |
 
 ### Decision records (ADRs)

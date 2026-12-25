@@ -102,4 +102,4 @@ The architecture names **MinIO** for files. In 2025 MinIO stopped publishing com
 
 ---
 
-[← Index](README.md)
+[← Index](README.md) · Next → [11 · Feature ideas](11-feature-ideas.md)
