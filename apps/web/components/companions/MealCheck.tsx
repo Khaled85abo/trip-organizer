@@ -1,12 +1,15 @@
 'use client';
 
 import { Check, MessageCircleWarning } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { hasNeeds, mealCheckOpen } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
-import { errorKey, useCloud } from '@/lib/parse/cloud';
+import { OutboxNote } from '@/components/pwa/OutboxNote';
+import { useOutbox, useSendOrQueue } from '@/lib/offline/outbox';
+import { errorKey } from '@/lib/parse/cloud';
 import { mealChecksKey, useMealChecks } from '@/lib/parse/companions';
 import type { Timeline, TimelineActivity } from '@/lib/parse/timeline';
 
@@ -46,10 +49,24 @@ function MealCheckCard({
   const te = useTranslations();
   const { data } = useMealChecks(tripId);
   const mine = data?.find((c) => c.activityId === activity.id && c.memberId === memberId);
-  const send = useCloud('checkMeal', [mealChecksKey(tripId)]);
+  const queryClient = useQueryClient();
+  const sendOrQueue = useSendOrQueue();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   const [wrong, setWrong] = useState(false);
   const [note, setNote] = useState('');
   const [editing, setEditing] = useState(false);
+  const waiting = useOutbox(tripId).some(
+    (e) => e.write.fn === 'checkMeal' && e.write.target === activity.id && e.status === 'pending',
+  );
+
+  // Answered without signal: it waits in the outbox (docs/plans/offline.md, step 6).
+  if (waiting)
+    return (
+      <section className="card flex flex-col gap-2 p-4 sm:p-5">
+        <OutboxNote tripId={tripId} target={activity.id} fn="checkMeal" />
+      </section>
+    );
 
   if (mine && !editing) {
     return (
@@ -64,11 +81,30 @@ function MealCheckCard({
     );
   }
 
-  const submit = (ok: boolean) =>
-    send.mutate(
-      { tripId, activityId: activity.id, ok, ...(!ok && note.trim() ? { note: note.trim() } : {}) },
-      { onSuccess: () => (setEditing(false), setWrong(false)) },
-    );
+  const submit = async (ok: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const outcome = await sendOrQueue(
+        'checkMeal',
+        {
+          tripId,
+          activityId: activity.id,
+          ok,
+          ...(!ok && note.trim() ? { note: note.trim() } : {}),
+        },
+        tripId,
+      );
+      if (outcome === 'sent')
+        await queryClient.invalidateQueries({ queryKey: mealChecksKey(tripId) });
+      setEditing(false);
+      setWrong(false);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <section aria-labelledby="meal-check" className="card flex flex-col gap-3 p-4 sm:p-5">
@@ -90,7 +126,7 @@ function MealCheckCard({
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => submit(false)} disabled={send.isPending}>
+            <Button onClick={() => void submit(false)} disabled={busy}>
               {t('send')}
             </Button>
             <Button variant="ghost" onClick={() => setWrong(false)}>
@@ -100,19 +136,18 @@ function MealCheckCard({
         </>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => submit(true)} disabled={send.isPending}>
+          <Button onClick={() => void submit(true)} disabled={busy}>
             <Check aria-hidden className="size-4" />
             {t('ok')}
           </Button>
-          <Button variant="secondary" onClick={() => setWrong(true)} disabled={send.isPending}>
+          <Button variant="secondary" onClick={() => setWrong(true)} disabled={busy}>
             <MessageCircleWarning aria-hidden className="size-4" />
             {t('wrong')}
           </Button>
         </div>
       )}
-      {send.error ? (
-        <Notice tone="danger">{te(errorKey(send.error) as 'errors.GENERIC')}</Notice>
-      ) : null}
+      <OutboxNote tripId={tripId} target={activity.id} fn="checkMeal" />
+      {error ? <Notice tone="danger">{te(errorKey(error) as 'errors.GENERIC')}</Notice> : null}
     </section>
   );
 }

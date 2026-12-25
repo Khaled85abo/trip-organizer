@@ -318,6 +318,58 @@ describe('trip passport', () => {
     );
   });
 
+  it('takes a stamp asked for without signal at the moment it was tapped', async () => {
+    // A step that ended five hours ago: too late now, but tapped during it and queued.
+    const earlier = (
+      await t.ok(
+        'saveActivity',
+        {
+          tripId,
+          type: 'custom',
+          title: { default: 'Souq walk' },
+          startAt: at(-7),
+          endAt: at(-5),
+          config: {},
+        },
+        owner.session,
+      )
+    ).activityId;
+    expectReason(
+      await t.call('stampPassport', { tripId, activityId: earlier, source: 'here' }, ben.session),
+      'STAMP_NOT_NOW',
+    );
+    const tapped = at(-6);
+    const res = await t.ok(
+      'stampPassport',
+      { tripId, activityId: earlier, source: 'here', at: tapped },
+      ben.session,
+    );
+    expect(res.at).toBe(tapped);
+    // A moment older than 48 hours is not believed.
+    const old = (
+      await t.ok(
+        'saveActivity',
+        {
+          tripId,
+          type: 'custom',
+          title: { default: 'Old walk' },
+          startAt: at(-60),
+          endAt: at(-59),
+          config: {},
+        },
+        owner.session,
+      )
+    ).activityId;
+    expectReason(
+      await t.call(
+        'stampPassport',
+        { tripId, activityId: old, source: 'here', at: at(-59.5) },
+        ben.session,
+      ),
+      'STAMP_NOT_NOW',
+    );
+  });
+
   it('is off when the organizer turns it off', async () => {
     const trip = await t.api('GET', `/classes/Trip/${tripId}`, { session: owner.session });
     await t.ok(

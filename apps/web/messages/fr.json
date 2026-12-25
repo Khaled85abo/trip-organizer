@@ -1769,7 +1769,9 @@
     "updated": "Mis à jour {when}",
     "retry": "Réessayer",
     "checking": "Vérification…",
-    "back": "Vous êtes de nouveau en ligne"
+    "back": "Vous êtes de nouveau en ligne",
+    "waiting": "{count, plural, one {# modification attend d’être envoyée.} many {# modifications attendent d’être envoyées.} other {# modifications attendent d’être envoyées.}}",
+    "waitingShort": "{count, plural, one {# en attente} many {# en attente} other {# en attente}}"
   },
   "help": {
     "askShort": "Obtenir de l’aide",
@@ -2946,5 +2948,10 @@
     "recipientNote": "Seules les personnes ayant ce lien peuvent voir cette carte postale.",
     "goneTitle": "Cette carte postale n’est plus disponible",
     "goneBody": "Son lien a expiré, ou l’expéditeur l’a supprimée."
+  },
+  "outbox": {
+    "waiting": "En attente d’envoi. Part dès que vous êtes de nouveau en ligne.",
+    "dismiss": "OK",
+    "refused": "Cela n’a finalement pas pu être enregistré : {reason}"
   }
 }

@@ -1,6 +1,6 @@
 # Plan · The trip without a connection
 
-Status: **steps 1–5 built** (2026-12-25/26): the connection notice, screens that keep what they show, the trip's data kept on the phone, the member's screens kept so the installed app opens without signal, the files they show (tickets, the cover, the weather plates), and the map's streets where the member looked. The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 6, the outbox ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
+Status: **steps 1–6 built** (2026-12-25/26): the connection notice, screens that keep what they show, the trip's data kept on the phone, the member's screens kept so the installed app opens without signal, the files they show (tickets, the cover, the weather plates), the map's streets where the member looked, and an outbox for answers given without signal. Step 7, the budget, is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 7, the budget ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
 
 ## 1. Goal
 
@@ -69,7 +69,15 @@ Some things cannot work offline: chat, the photo wall, live positions, and anyth
 
 **Measured** in a production build (2026-12-26, a new trip in Gothenburg, a phone-sized screen at street level): the first view kept **358 KB** (the index, two tiles, one font); panning around the old town, 1.2 MB; zooming out to the whole city, 1.6 MB. The 15 MB cap holds about ten such looks.
 
-What steps 1–5 do not do yet: changes made offline (step 6); a budget over everything (step 7).
+### Step 6 · The outbox
+
+- **What waits** (`lib/offline/outboxRules.ts`): answering a to-do (`completeAction`), a meal, travel or slot choice (`saveChoice`), the passport's *I was here* (`stampPassport`) and the meal check (`checkMeal`). Check-in and *running late* do not exist yet; they join when they are built. Everything else still needs a connection and says so.
+- **How** (`lib/offline/outbox.ts`): each write is a TanStack mutation under the key `['outbox', …]`, all in one scope, so they go out one at a time in the order made. TanStack already follows the app's connection monitor: offline a write pauses at once, and goes out once the server answers. A lost connection keeps trying (with growing pauses); a refusal does not.
+- **Kept on the phone.** Paused outbox writes are saved with the account's copy (`shouldDehydrateMutation`, and `trimForKeeping` keeps only them) and resumed when the copy is restored (`resumePausedMutations`), so closing the app loses nothing. They go out with the session of the moment they are sent, and are wiped at sign-out with the rest.
+- **Shown on the row** (`components/pwa/OutboxNote.tsx`): *Waiting to send. It goes out once you're back online.* on the to-do, choice, stamp or meal check it concerns; once sent, the row shows the server's answer. A refusal (a passed deadline, a full slot) stays on its row with the usual explanation and an *OK* that puts it away (kept for a day). The connection notice counts what waits: *2 changes wait to be sent* (and *2 waiting* on the folded pill).
+- **The server stays authoritative.** A to-do or choice whose deadline passed while it waited is refused as before. The one exception is the passport: a stamp asked for during a step without signal carries the moment of the tap (`at`), which the server believes within the last 48 hours and not ahead of its own clock (`stampMoment`).
+
+What steps 1–6 do not do yet: a budget over everything (step 7).
 
 ## 3. What can work offline
 
@@ -115,7 +123,7 @@ Trip screens are rendered on the Next.js server, which checks the session first.
 
 ## 6. Offline writes
 
-Check-in, a meal or travel choice, "running late" and ticking a to-do are queued in an outbox (IndexedDB) and shown as *Waiting to send*. They go out in order once the connection is back. The server stays authoritative. A change after its deadline, or to a choice that is full, comes back with the existing friendly explanation (`errors.DEADLINE_PASSED`…), shown on the row it concerns. Today, while the app stays open, writes already wait for the connection (TanStack pauses mutations offline), but they are lost if the app is closed. The outbox keeps them.
+Built (step 6, section 2). A to-do answered, a meal, travel or slot choice, a passport stamp and a meal check are queued in an outbox kept with the account's copy (IndexedDB) and shown as *Waiting to send*. They go out in order once the connection is back. The server stays authoritative: a change after its deadline, or to a choice that is full, comes back with the existing friendly explanation (`errors.DEADLINE_PASSED`…), shown on the row it concerns. Check-in and "running late" join the outbox when those features are built.
 
 ## 7. Decisions
 
@@ -134,11 +142,11 @@ Check-in, a meal or travel choice, "running late" and ticking a to-do are queued
 3. ✅ **Screens offline** (D1, section 2): the worker keeps the member's screens and their files for trips in their window; the app opens on the trip without signal; kept tabs open offline.
 4. ✅ **Tickets and documents** (D3, section 2): their files kept and opened in the app, a *Keep offline* pin, the screen kept on for a code; the cover and the next days' plates too.
 5. ✅ **Map tiles** (D4, section 2): kept as viewed while a trip is in its window, 15 MB, least recently used out, dropped with the window and at sign-out.
-6. **Outbox** for check-in, choices, "running late", to-dos.
+6. ✅ **Outbox** (section 2): to-dos, choices, passport stamps and meal checks wait, survive a restart, go out in order; check-in and "running late" when they exist.
 7. **Budget and cleanup** (D5): estimate, eviction order, daily sweep. A row in Settings: *On this phone: 12 MB for Aleppo & Damascus · Clear*.
 
 ## 9. Checks
 
-- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 15), the copy (built, 5), fetching ahead (built, 5), the screens to keep (built, 4), moving between screens offline (built, 5), the files (built, 9), pins (built, 4), the file fallback (built, 3), the document row and the code's wake lock (built, 6), the map's streets in the worker (built, 7, run in a sandbox with a fake cache and network) and the map's sources (built, 2); still to come: eviction under the budget, the outbox's order and rejections.
-- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window with a ticket file, kept; opened at `/` offline on it; a kept tab opens; the ticket *Available offline* opens in the app's viewer; chat shows the offline page; nothing left after sign-out, files included; and a second test (built): the map looked at online keeps its tiles, fonts and index, they answer offline, and none stays after sign-out (needs the internet for the real tiles). Still to come: a queued choice sent once back (step 6).
+- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 15), the copy (built, 5), fetching ahead (built, 5), the screens to keep (built, 4), moving between screens offline (built, 5), the files (built, 9), pins (built, 4), the file fallback (built, 3), the document row and the code's wake lock (built, 6), the map's streets in the worker (built, 7, run in a sandbox with a fake cache and network) and the map's sources (built, 2); the outbox's rules (built, 3) and the outbox itself with a real query client (built, 4: sent online; queued offline, waiting, sent in order; a refusal kept, a lost connection retried; kept through a restart), the notice's count (built, 1), the queued stamp's moment (built, shared 1 and server 1); still to come: eviction under the budget.
+- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window with a ticket file, kept; opened at `/` offline on it; a kept tab opens; the ticket *Available offline* opens in the app's viewer; chat shows the offline page; nothing left after sign-out, files included; and a second test (built): the map looked at online keeps its tiles, fonts and index, they answer offline, and none stays after sign-out (needs the internet for the real tiles); and a third (built): an answer given without signal shows *Waiting to send*, survives a reload offline, and goes out once back.
 - In a production build (the service worker runs only there), on a real iPhone and Android phone in airplane mode.

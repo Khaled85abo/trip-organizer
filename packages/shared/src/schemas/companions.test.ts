@@ -38,3 +38,15 @@ describe('companions’ time windows', () => {
     expect(moduleArtKindOf('custom')).toBe('sparkles');
   });
 });
+
+describe('a queued stamp’s moment', () => {
+  it('is the tap’s when believable, else the server’s', async () => {
+    const { stampMoment } = await import('./companions');
+    const now = new Date('2027-06-18T12:00:00Z');
+    expect(stampMoment(undefined, now)).toEqual(now);
+    expect(stampMoment('2027-06-18T09:00:00Z', now).toISOString()).toBe('2027-06-18T09:00:00.000Z');
+    expect(stampMoment('2027-06-15T09:00:00Z', now)).toEqual(now);
+    expect(stampMoment('2027-06-18T13:00:00Z', now)).toEqual(now);
+    expect(stampMoment('2027-06-18T12:03:00Z', now)).toEqual(now);
+  });
+});

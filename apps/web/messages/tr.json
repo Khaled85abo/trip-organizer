@@ -1769,7 +1769,9 @@
     "updated": "{when} güncellendi",
     "retry": "Tekrar dene",
     "checking": "Kontrol ediliyor…",
-    "back": "Yeniden çevrimiçisiniz"
+    "back": "Yeniden çevrimiçisiniz",
+    "waiting": "{count, plural, one {# değişiklik gönderilmeyi bekliyor.} other {# değişiklik gönderilmeyi bekliyor.}}",
+    "waitingShort": "{count, plural, one {# bekliyor} other {# bekliyor}}"
   },
   "help": {
     "askShort": "Yardım al",
@@ -2946,5 +2948,10 @@
     "recipientNote": "Bu kartpostalı yalnızca bağlantıya sahip olanlar görebilir.",
     "goneTitle": "Bu kartpostal artık yok",
     "goneBody": "Bağlantısının süresi doldu ya da gönderen sildi."
+  },
+  "outbox": {
+    "waiting": "Gönderilmeyi bekliyor. Yeniden çevrimiçi olduğunuzda gönderilir.",
+    "dismiss": "Tamam",
+    "refused": "Sonuçta kaydedilemedi: {reason}"
   }
 }

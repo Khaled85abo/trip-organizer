@@ -11,6 +11,8 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useEffect, useState, type ReactNode } from 'react';
 import { publicEnv } from '@/lib/env';
 import { isKeptKey, KEPT_GC_TIME } from '@/lib/offline/keep';
+import { setOutboxDefaults, setOutboxSession } from '@/lib/offline/outbox';
+import { isOutboxKey } from '@/lib/offline/outboxRules';
 import { KEEP_MAX_AGE_MS, keptPersister, restoredAt } from '@/lib/offline/store';
 import { connection, isConnectionError } from '@/lib/pwa/connection';
 import { isSessionExpired } from './client';
@@ -26,31 +28,37 @@ function noteAnswer() {
 }
 
 export function QueryProvider({ children }: { children: ReactNode }) {
-  const { userId } = useParseSession();
-  const [client] = useState(
-    () =>
-      new QueryClient({
-        queryCache: new QueryCache({ onError: noteFailure, onSuccess: noteAnswer }),
-        mutationCache: new MutationCache({ onError: noteFailure, onSuccess: noteAnswer }),
-        defaultOptions: {
-          queries: {
-            staleTime: 30_000,
-            // Polling is the fallback when LiveQuery cannot connect.
-            refetchOnWindowFocus: true,
-            retry: (count, error) => {
-              if (isSessionExpired(error)) return false;
-              // Lost connections keep trying: TanStack pauses the retries while
-              // offline, so what is on screen stays instead of turning into an error.
-              if (isConnectionError(error)) {
-                noteFailure(error);
-                return count < 6;
-              }
-              return count < 2;
-            },
+  const { userId, sessionToken } = useParseSession();
+  // Queued writes go out with the session of the moment they are sent.
+  useEffect(() => setOutboxSession(sessionToken), [sessionToken]);
+  const [client] = useState(() => {
+    setOutboxSession(sessionToken);
+    const queryClient = new QueryClient({
+      queryCache: new QueryCache({ onError: noteFailure, onSuccess: noteAnswer }),
+      mutationCache: new MutationCache({ onError: noteFailure, onSuccess: noteAnswer }),
+      defaultOptions: {
+        queries: {
+          staleTime: 30_000,
+          // Polling is the fallback when LiveQuery cannot connect.
+          refetchOnWindowFocus: true,
+          retry: (count, error) => {
+            if (isSessionExpired(error)) return false;
+            // Lost connections keep trying: TanStack pauses the retries while
+            // offline, so what is on screen stays instead of turning into an error.
+            if (isConnectionError(error)) {
+              noteFailure(error);
+              return count < 6;
+            }
+            return count < 2;
           },
         },
-      }),
-  );
+      },
+    });
+    // The outbox (docs/plans/offline.md, step 6): before the kept copy is restored, so
+    // writes queued in an earlier visit know how to go out.
+    setOutboxDefaults(queryClient);
+    return queryClient;
+  });
   // The account's kept copy (docs/plans/offline.md, step 2): what lib/offline/keep.ts allows.
   const [persister] = useState(() => keptPersister(userId));
 
@@ -74,15 +82,17 @@ export function QueryProvider({ children }: { children: ReactNode }) {
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
             defaultShouldDehydrateQuery(query) && isKeptKey(query.queryKey),
-          shouldDehydrateMutation: () => false,
+          // Only writes waiting in the outbox: everything else is sent or failed already.
+          shouldDehydrateMutation: (mutation) =>
+            mutation.state.isPaused && isOutboxKey(mutation.options.mutationKey),
         },
         hydrateOptions: { defaultOptions: { queries: { gcTime: KEPT_GC_TIME } } },
       }}
       onSuccess={() => {
         connection().knownAt(restoredAt());
-        // The kept copy shows at once but counts as old: what is on screen refreshes
-        // straight away online (a reload shows what changed), and waits offline.
-        void client.invalidateQueries();
+        // Writes queued before the app was closed go out (they wait while offline), then
+        // the kept copy, which shows at once but counts as old, refreshes.
+        void client.resumePausedMutations().then(() => client.invalidateQueries());
       }}
     >
       {children}

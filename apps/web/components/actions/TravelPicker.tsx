@@ -21,6 +21,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/ui/Notice';
 import { RowArt } from '@/components/ui/RowCard';
 import { cx } from '@/lib/cx';
+import { useSendOrQueue } from '@/lib/offline/outbox';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { MyChoice, TimelineActivity } from '@/lib/parse/timeline';
@@ -91,7 +92,7 @@ export function TravelPicker({
   const tm = useTranslations('transportModes');
   const locale = useLocale();
   const format = useFormatter();
-  const { sessionToken } = useParseSession();
+  const sendOrQueue = useSendOrQueue();
   const queryClient = useQueryClient();
   const config = transportConfigSchema.parse(activity.config);
   const ways = enabledTravelWays(config);
@@ -108,12 +109,14 @@ export function TravelPicker({
     setBusy(true);
     setError(null);
     try {
-      await cloud('saveChoice', { activityId: activity.id, value }, sessionToken);
+      // Without signal the choice waits in the outbox (docs/plans/offline.md, step 6).
+      const outcome = await sendOrQueue('saveChoice', { activityId: activity.id, value }, tripId);
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(20);
-      await Promise.all([
-        onSaved(),
-        queryClient.invalidateQueries({ queryKey: ridesKey(activity.id) }),
-      ]);
+      if (outcome === 'sent')
+        await Promise.all([
+          onSaved(),
+          queryClient.invalidateQueries({ queryKey: ridesKey(activity.id) }),
+        ]);
     } catch (err) {
       setError(tr(errorKey(err) as 'errors.GENERIC'));
     } finally {

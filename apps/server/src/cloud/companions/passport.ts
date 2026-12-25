@@ -3,6 +3,7 @@ import {
   defaultTripSettings,
   isStepArt,
   moduleArtKindOf,
+  stampMoment,
   stampOpen,
   stampPassportInputSchema,
   type TripSettings,
@@ -59,7 +60,8 @@ export function registerPassport(Parse: ParseSdk, _deps: CloudDeps) {
             .first(master)
         : undefined;
       if (!begun || !done) throw invalid('STAMP_NOT_NOW');
-    } else if (!stampOpen(timing, now)) {
+    } else if (!stampOpen(timing, stampMoment(input.at, now))) {
+      // Asked for without signal, sent later: the moment of the tap counts.
       throw invalid('STAMP_NOT_NOW');
     }
 
@@ -86,7 +88,12 @@ export function registerPassport(Parse: ParseSdk, _deps: CloudDeps) {
       tripTitle: access.trip.get('title'),
       source: input.source,
       // Earned by a to-do: the step's own moment (it has begun), not the day the passport was opened.
-      at: input.source === 'todo' && timing.startAt < now ? timing.startAt : now,
+      at:
+        input.source === 'todo'
+          ? timing.startAt < now
+            ? timing.startAt
+            : now
+          : stampMoment(input.at, now),
     });
     const place = (step.get('location') as { name?: string } | undefined)?.name;
     if (place) stamp.set('place', place);

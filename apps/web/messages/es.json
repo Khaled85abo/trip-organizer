@@ -1769,7 +1769,9 @@
     "updated": "Actualizado {when}",
     "retry": "Reintentar",
     "checking": "Comprobando…",
-    "back": "Conexión recuperada"
+    "back": "Conexión recuperada",
+    "waiting": "{count, plural, one {# cambio pendiente de enviar.} many {# cambios pendientes de enviar.} other {# cambios pendientes de enviar.}}",
+    "waitingShort": "{count, plural, one {# pendiente} many {# pendientes} other {# pendientes}}"
   },
   "help": {
     "askShort": "Pedir ayuda",
@@ -2946,5 +2948,10 @@
     "recipientNote": "Solo quien tenga este enlace puede ver esta postal.",
     "goneTitle": "Esta postal ya no está disponible",
     "goneBody": "Su enlace ha caducado o quien la envió la ha borrado."
+  },
+  "outbox": {
+    "waiting": "Pendiente de enviar. Se envía en cuanto vuelvas a tener conexión.",
+    "dismiss": "Vale",
+    "refused": "Al final no se ha podido guardar: {reason}"
   }
 }

@@ -1775,7 +1775,9 @@
     "updated": "Uppdaterad {when}",
     "retry": "Försök igen",
     "checking": "Kontrollerar…",
-    "back": "Du är online igen"
+    "back": "Du är online igen",
+    "waiting": "{count, plural, one {# ändring väntar på att skickas.} other {# ändringar väntar på att skickas.}}",
+    "waitingShort": "{count, plural, one {# väntar} other {# väntar}}"
   },
   "notificationSettings": {},
   "help": {
@@ -2953,5 +2955,10 @@
     "recipientNote": "Bara den som har länken kan se vykortet.",
     "goneTitle": "Vykortet finns inte längre",
     "goneBody": "Länken har gått ut, eller så har avsändaren tagit bort det."
+  },
+  "outbox": {
+    "waiting": "Väntar på att skickas. Det går iväg när du är online igen.",
+    "dismiss": "OK",
+    "refused": "Det kunde inte sparas trots allt: {reason}"
   }
 }

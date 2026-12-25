@@ -1,5 +1,6 @@
 import type { DehydratedState, QueryKey } from '@tanstack/react-query';
 import { utcToZonedDate } from '@trip-organizer/shared';
+import { isOutboxKey } from './outboxRules';
 
 /**
  * What the phone keeps for a trip without a connection, and for how long
@@ -207,8 +208,9 @@ export function trimForKeeping(
     }
     kept.push(q);
   }
-  // Writes are not kept here: queued writes are the outbox's (plan step 6).
-  return { mutations: [], queries: kept };
+  // Of writes, only those waiting in the outbox (plan step 6): they go out once back online.
+  const mutations = state.mutations.filter((m) => m.state.isPaused && isOutboxKey(m.mutationKey));
+  return { mutations, queries: kept };
 }
 
 /** When the newest kept answer arrived, to say how old what is shown is. */

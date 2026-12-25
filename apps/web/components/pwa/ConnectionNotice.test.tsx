@@ -26,6 +26,9 @@ vi.mock('@/lib/pwa/connection', async () => {
 });
 
 vi.mock('next/offline', () => ({ useOffline: () => false }));
+// Changes made offline that wait (the outbox, docs/plans/offline.md step 6).
+let waiting = 0;
+vi.mock('@/lib/offline/outbox', () => ({ useOutboxCount: () => waiting }));
 
 const { ConnectionNotice } = await import('./ConnectionNotice');
 
@@ -117,5 +120,16 @@ describe('ConnectionNotice', () => {
     act(() => setConnection({ online: false }));
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     expect(screen.getByRole('button', { name: 'Make smaller' })).toBeTruthy();
+  });
+
+  it('says how many changes wait to be sent', async () => {
+    waiting = 2;
+    setConnection({ online: false });
+    show();
+    expect(screen.getByText('2 changes wait to be sent.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Make smaller' }));
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByText('2 waiting')).toBeTruthy();
+    waiting = 0;
   });
 });

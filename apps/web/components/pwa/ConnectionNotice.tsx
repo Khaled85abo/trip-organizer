@@ -7,6 +7,7 @@ import { useOffline } from 'next/offline';
 import { useEffect, useState } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
 import { cx } from '@/lib/cx';
+import { useOutboxCount } from '@/lib/offline/outbox';
 import { connection, useConnection } from '@/lib/pwa/connection';
 
 /** How long "You're back online" stays before it fades. */
@@ -58,6 +59,7 @@ export function ConnectionNoticeView({
   onFold,
   onUnfold,
   onRetry,
+  waiting = 0,
 }: {
   phase: ConnectionNoticePhase;
   folded: boolean;
@@ -68,6 +70,8 @@ export function ConnectionNoticeView({
   onFold: () => void;
   onUnfold: () => void;
   onRetry: () => void;
+  /** Changes made offline that wait to be sent (the outbox). */
+  waiting?: number;
 }) {
   const t = useTranslations('connection');
   const format = useFormatter();
@@ -92,6 +96,9 @@ export function ConnectionNoticeView({
               <div className="min-w-0 flex-1 self-center">
                 <p className="font-bold">{t('offlineTitle')}</p>
                 <p className="leading-snug text-text-muted">{t('offlineBody')}</p>
+                {waiting ? (
+                  <p className="mt-1 font-semibold">{t('waiting', { count: waiting })}</p>
+                ) : null}
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                   {/* The age once it matters: what loaded a moment ago needs none. */}
                   {updatedAt !== null && now.getTime() - updatedAt >= MIN_AGE_MS ? (
@@ -133,6 +140,11 @@ export function ConnectionNoticeView({
             >
               <Bubble tone="warning" />
               {t('offlineShort')}
+              {waiting ? (
+                <span className="rounded-pill bg-surface-sunken px-2 text-xs tabular-nums">
+                  {t('waitingShort', { count: waiting })}
+                </span>
+              ) : null}
               <span className="sr-only">{t('unfold')}</span>
             </motion.button>
           ) : view === 'back' ? (
@@ -162,6 +174,7 @@ export function ConnectionNoticeView({
  */
 export function ConnectionNotice() {
   const { online, checking, updatedAt } = useConnection();
+  const waiting = useOutboxCount();
   // Next.js's own signal (experimental.useOffline): a screen that could not be
   // fetched. The monitor checks whether the connection is really lost.
   const pageOffline = useOffline();
@@ -196,6 +209,7 @@ export function ConnectionNotice() {
       onFold={() => setFolded(true)}
       onUnfold={() => setFolded(false)}
       onRetry={() => void connection().check()}
+      waiting={waiting}
     />
   );
 }

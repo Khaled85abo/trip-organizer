@@ -1775,7 +1775,9 @@
     "updated": "Updated {when}",
     "retry": "Try again",
     "checking": "Checking…",
-    "back": "You're back online"
+    "back": "You're back online",
+    "waiting": "{count, plural, one {# change waits to be sent.} other {# changes wait to be sent.}}",
+    "waitingShort": "{count, plural, one {# waiting} other {# waiting}}"
   },
   "notificationSettings": {},
   "help": {
@@ -2953,5 +2955,10 @@
     "recipientNote": "Only people with this link can see this postcard.",
     "goneTitle": "This postcard is no longer here",
     "goneBody": "Its link has expired, or the sender deleted it."
+  },
+  "outbox": {
+    "waiting": "Waiting to send. It goes out once you’re back online.",
+    "dismiss": "OK",
+    "refused": "This could not be saved after all: {reason}"
   }
 }

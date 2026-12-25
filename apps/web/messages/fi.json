@@ -1769,7 +1769,9 @@
     "updated": "Päivitetty {when}",
     "retry": "Yritä uudelleen",
     "checking": "Tarkistetaan…",
-    "back": "Olet taas verkossa"
+    "back": "Olet taas verkossa",
+    "waiting": "{count, plural, one {# muutos odottaa lähetystä.} other {# muutosta odottaa lähetystä.}}",
+    "waitingShort": "{count, plural, one {# odottaa} other {# odottaa}}"
   },
   "help": {
     "askShort": "Pyydä apua",
@@ -2946,5 +2948,10 @@
     "recipientNote": "Vain linkin saaneet näkevät tämän postikortin.",
     "goneTitle": "Tätä postikorttia ei enää ole",
     "goneBody": "Sen linkki on vanhentunut tai lähettäjä on poistanut sen."
+  },
+  "outbox": {
+    "waiting": "Odottaa lähetystä. Lähtee, kun olet taas verkossa.",
+    "dismiss": "OK",
+    "refused": "Tätä ei sittenkään voitu tallentaa: {reason}"
   }
 }

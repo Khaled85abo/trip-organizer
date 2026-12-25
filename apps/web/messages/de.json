@@ -1769,7 +1769,9 @@
     "updated": "Aktualisiert {when}",
     "retry": "Erneut versuchen",
     "checking": "Wird geprüft…",
-    "back": "Du bist wieder online"
+    "back": "Du bist wieder online",
+    "waiting": "{count, plural, one {# Änderung wartet aufs Senden.} other {# Änderungen warten aufs Senden.}}",
+    "waitingShort": "{count, plural, one {# wartet} other {# warten}}"
   },
   "help": {
     "askShort": "Hilfe holen",
@@ -2946,5 +2948,10 @@
     "recipientNote": "Nur wer diesen Link hat, kann diese Postkarte sehen.",
     "goneTitle": "Diese Postkarte gibt es nicht mehr",
     "goneBody": "Ihr Link ist abgelaufen, oder der Absender hat sie gelöscht."
+  },
+  "outbox": {
+    "waiting": "Wartet aufs Senden. Geht raus, sobald du wieder online bist.",
+    "dismiss": "OK",
+    "refused": "Das ließ sich doch nicht speichern: {reason}"
   }
 }

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 
 /**
- * The trip without a connection (docs/plans/offline.md, steps 1–5): the
+ * The trip without a connection (docs/plans/offline.md, steps 1–6): the
  * installed app opens on the trip happening now without signal, a kept tab
  * opens, a kept ticket's file opens in the app, everything else says it needs
  * a connection, the map keeps the streets looked at, and sign-out leaves nothing behind. The service worker runs only in production builds, so this
@@ -263,4 +263,76 @@ test('the map keeps the streets the member looked at, and forgets them at sign-o
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.waitForURL('**/en');
   await expect.poll(async () => keptTiles(page)).toEqual([]);
+});
+
+test('an answer given without signal waits, survives a reload, and goes out once back', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await signIn(page, { email: `offline-outbox-${Date.now()}@example.test` });
+  const { tripId } = await call<{ tripId: string }>(page, 'createTrip', {
+    title: { default: 'An afternoon at sea' },
+    startDate: stockholmDay(0),
+    endDate: stockholmDay(1),
+    timeZone: 'Europe/Stockholm',
+    theme: { id: 'archipelago', mode: 'auto' },
+  });
+  await call(page, 'inviteMembers', {
+    tripId,
+    emails: [`offline-outbox-guest-${Date.now()}@example.test`],
+    role: 'member',
+    locale: 'en',
+  });
+  const { activityId } = await call<{ activityId: string }>(page, 'saveActivity', {
+    tripId,
+    type: 'custom',
+    title: { default: 'Boat to Vinga' },
+    startAt: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+    config: {},
+  });
+  await call(page, 'saveAction', {
+    tripId,
+    activityId,
+    kind: 'rsvp',
+    title: { default: 'Coming on the boat?' },
+  });
+
+  // The step's page and the trip's data are kept (a brand-new account's list can lag: reload).
+  const trip = `/en/trips/${tripId}`;
+  const step = `${trip}/activity/${activityId}`;
+  await expect
+    .poll(
+      async () => {
+        await page.goto('/en/trips');
+        await page.waitForTimeout(3_000);
+        return (await kept(page)).screens;
+      },
+      { timeout: 60_000, intervals: [1_000] },
+    )
+    .toEqual(expect.arrayContaining([step]));
+  await page.goto(step);
+  await expect
+    .poll(async () => (await kept(page)).data)
+    .toEqual(expect.arrayContaining([`trip/${tripId}/timeline`]));
+  const rsvp = page.getByRole('region', { name: 'Coming on the boat?' });
+
+  // Without signal: the answer waits, and the notice counts it.
+  await context.setOffline(true);
+  await expect(page.getByRole('status').filter({ hasText: "You're offline" })).toBeVisible();
+  await rsvp.getByRole('button', { name: 'Yes' }).click();
+  await expect(rsvp.getByText('Waiting to send')).toBeVisible();
+  await expect(page.getByText('1 change waits to be sent.')).toBeVisible();
+
+  // Closed and opened again without signal (the copy is saved at most every 2 s): still waiting.
+  await page.waitForTimeout(3_000);
+  await page.reload();
+  await expect(rsvp.getByText('Waiting to send')).toBeVisible();
+
+  // Back online: it goes out, and the answer is the server's.
+  await context.setOffline(false);
+  await expect(rsvp.getByText('Waiting to send')).toBeHidden({ timeout: 30_000 });
+  await expect(rsvp.getByRole('button', { name: 'Yes' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(rsvp.getByRole('button', { name: 'Yes' })).toHaveAttribute('aria-pressed', 'true');
 });

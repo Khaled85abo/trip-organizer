@@ -1,12 +1,16 @@
 'use client';
 
 import { Stamp } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { stampOpen, type StampSource } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { Link } from '@/i18n/navigation';
-import { errorKey, useCloud } from '@/lib/parse/cloud';
+import { OutboxNote } from '@/components/pwa/OutboxNote';
+import { useSendOrQueue } from '@/lib/offline/outbox';
+import { errorKey } from '@/lib/parse/cloud';
 import { passportKey, usePassportStamps } from '@/lib/parse/companions';
 import type { TimelineActivity } from '@/lib/parse/timeline';
 
@@ -31,7 +35,28 @@ export function StampButton({
   const t = useTranslations('passport');
   const tr = useTranslations();
   const { data: stamps } = usePassportStamps(passportOn);
-  const stamp = useCloud('stampPassport', [passportKey]);
+  const queryClient = useQueryClient();
+  const sendOrQueue = useSendOrQueue();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  // Often without signal (a souq, a mountain): the stamp waits in the outbox with the moment
+  // it was asked for (docs/plans/offline.md, step 6), and the server checks that moment.
+  const press = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const outcome = await sendOrQueue(
+        'stampPassport',
+        { tripId, activityId: activity.id, source, at: new Date().toISOString() },
+        tripId,
+      );
+      if (outcome === 'sent') await queryClient.invalidateQueries({ queryKey: passportKey });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
   if (!passportOn || activity.status === 'cancelled') return null;
   const stamped = stamps?.some((s) => s.activityId === activity.id);
   if (stamped)
@@ -44,21 +69,21 @@ export function StampButton({
         {t('stamped')}
       </Link>
     );
-  if (!stampOpen(activity, now)) return null;
+  const note = <OutboxNote tripId={tripId} target={activity.id} fn="stampPassport" />;
+  if (!stampOpen(activity, now)) return note;
   return (
     <div className="flex flex-col gap-2">
       <Button
         variant="secondary"
         className="w-fit"
-        disabled={stamp.isPending || !stamps}
-        onClick={() => stamp.mutate({ tripId, activityId: activity.id, source })}
+        disabled={busy || !stamps}
+        onClick={() => void press()}
       >
         <Stamp aria-hidden className="size-4" />
         {source === 'compass' ? t('imHere') : t('wasHere')}
       </Button>
-      {stamp.error ? (
-        <Notice tone="danger">{tr(errorKey(stamp.error) as 'errors.GENERIC')}</Notice>
-      ) : null}
+      {note}
+      {error ? <Notice tone="danger">{tr(errorKey(error) as 'errors.GENERIC')}</Notice> : null}
     </div>
   );
 }

@@ -119,11 +119,28 @@ export const STAMP_BEFORE_MS = 30 * 60_000;
 /** …until this long after it ends. */
 export const STAMP_AFTER_MS = 2 * 3_600_000;
 
+/** A stamp asked for without signal waits in the outbox; the moment it was asked counts for this long. */
+export const STAMP_QUEUE_MS = 48 * 3_600_000;
+
 export const stampPassportInputSchema = z.strictObject({
   tripId: objectIdSchema,
   activityId: objectIdSchema,
   source: z.enum(stampSources),
+  /**
+   * When the member tapped, on their phone: a stamp asked for without signal
+   * goes out later (docs/plans/offline.md, step 6). Taken only within the last
+   * 48 hours and not ahead of the server's clock.
+   */
+  at: z.iso.datetime({ offset: true }).optional(),
 });
+
+/** The moment a stamp counts at: the member's, when believable, else the server's. */
+export function stampMoment(at: string | undefined, now: Date): Date {
+  if (!at) return now;
+  const t = Date.parse(at);
+  const ok = t <= now.getTime() + 5 * 60_000 && t >= now.getTime() - STAMP_QUEUE_MS;
+  return ok ? new Date(Math.min(t, now.getTime())) : now;
+}
 
 /** Whether "I was here" can stamp a step now: from 30 minutes before it until 2 hours after it ends. */
 export function stampOpen(
