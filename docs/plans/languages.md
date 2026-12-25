@@ -24,7 +24,9 @@ A member, organizer, group guide or partner can use the app from start to finish
 | Guide | 22 Arabic chapters (`content/guide/ar/`). The demo trip (`npm run guide:seed`) carries Arabic titles and menus, and a third invitee gets her invitation in Arabic. Its screens and clips are captured in Arabic (`GUIDE_LOCALES=ar npm run guide:capture`). `npm run guide:check` compares every language with English. |
 | Sign-in pages | `infra/keycloak/.../messages_ar.properties` for the theme's own lines. Keycloak ships the rest in Arabic. |
 
-## 3. Decisions taken with defaults (to confirm)
+## 3. Decisions (confirmed 2026-12-25)
+
+The user confirmed every default below as proposed.
 
 | Question | Decision | Why |
 |---|---|---|

@@ -496,7 +496,7 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 
 ### Arabic (2026-12-25)
 
-[Plan](docs/plans/languages.md): the whole app in Arabic, right to left, and a plan for further languages. Built in the main session, area by area. Roadmap Phase 5, first item, apart from the digits option and the native-speaker review.
+[Plan](docs/plans/languages.md): the whole app in Arabic, right to left, and a plan for further languages. Built in the main session, area by area. The user confirmed the defaults (Modern Standard Arabic, Western digits for now, Swedish place names in Latin letters; plan section 3) on 2026-12-25. Roadmap Phase 5, first item, apart from the digits option and the native-speaker review.
 
 | Area | Status | What exists |
 |---|---|---|
