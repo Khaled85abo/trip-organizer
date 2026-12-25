@@ -1,6 +1,6 @@
 # Plan · The first eight ideas: companions for the day
 
-Status: **built** (2026-12-25), not yet committed. The user picked the eight ideas the [feature ideas](../11-feature-ideas.md#recommended-first) recommend first and said "start with these". Each decision below is built as recommended until the user says otherwise ([section 10](#10-decisions)). Built in the main session, one idea at a time, in the order of [section 11](#11-build-order); two read-only reviewers checked the result at the end (the user allowed up to three agents). What is left is in [section 13](#13-not-done-yet).
+Status: **built** (2026-12-25), pushed to dev as 5bdd85b. The user picked the eight ideas the [feature ideas](../11-feature-ideas.md#recommended-first) recommend first and said "start with these". Each decision below is built as recommended until the user says otherwise ([section 10](#10-decisions)). Built in the main session, one idea at a time, in the order of [section 11](#11-build-order); two read-only reviewers checked the result at the end (the user allowed up to three agents). What is left is in [section 13](#13-not-done-yet).
 
 | Order | Idea | Where |
 |---|---|---|
