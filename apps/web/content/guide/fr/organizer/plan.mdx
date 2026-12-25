@@ -1,0 +1,40 @@
+export const meta = {
+  title: 'Construire le programme',
+  tagline: 'Étape par étape, jour après jour',
+};
+
+Un voyage est une suite d’étapes : un point de rendez-vous, un bateau, un déjeuner, du temps libre. Sara les ajoute depuis la galerie d’étapes : plus de 80 types d’étapes en huit groupes, du tramway ou du téléphérique au pique-nique, au château ou à une partie de golf. Chacune a sa propre illustration, la recherche connaît d’autres mots pour elles (« souterrain » trouve le métro), et les étapes du voyage passent en premier pour qu’elle puisse les réutiliser.
+
+<Screen
+  id="step-gallery"
+  alt="Ajouter une étape : un champ de recherche, des groupes comme Se déplacer, Manger et boire, Expériences, Plein air et Bien-être, les étapes déjà dans ce voyage, et des types comme Point de rendez-vous, Bus, Train et Ferry."
+/>
+
+Sara planifie comme elle l’aime, avec l’interrupteur en haut de <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> est le parcours même que voient les participants, une page par jour, avec un plus après la dernière étape du jour : un geste dessus ouvre la galerie pour ce jour. <Ui k="plan.style.list" /> montre les jours les uns sous les autres. Dans les deux cas, une étape prend sa place selon son heure : une étape qui commence entre deux autres se place entre elles.
+
+Le programme montre chaque jour dans le fuseau horaire du voyage. Un geste sur une étape l’ouvre ; le menu à côté permet de la dupliquer, de la copier vers un autre jour ou de l’annuler. Des indications discrètes montrent ce qui manquerait aux participants, comme un lieu sans ses équipements.
+
+<Screen
+  id="plan"
+  alt="Planifier le voyage, vendredi 11 juin : Rendez-vous à Strömkajen à 8:30, Bateau pour Sandhamn à 9:00 et La sécurité sur l’eau à 11:15, chacune avec une indication pour décrire l’accès aux participants, et un bouton Ajouter une étape."
+/>
+
+Chaque type d’étape a son propre éditeur. Pour le bateau, Sara active les façons de voyager des participants : avec le groupe, en covoiturage ou avec leur propre billet, chacune avec une note.
+
+<Screen
+  id="editor-transport"
+  alt="Modification du bateau : Façons de voyager, avec des interrupteurs pour Transport de groupe, Covoiturage et Billet individuel, et une note pour les conducteurs et les passagers."
+/>
+
+<YourTurn>
+
+1. Dans <Ui k="tripNav.plan" />, touchez le plus à la fin d’une journée (en liste, <Ui k="plan.add" />) et choisissez un type d’étape.
+2. Indiquez l’heure et le lieu (recherche ou geste sur la carte), et ce que les participants doivent savoir.
+3. Utilisez le menu d’une étape pour la dupliquer ou la copier vers un autre jour.
+
+</YourTurn>
+
+<GoodToKnow>
+  Les participants voient les changements tout de suite, et ceux qu’un changement concerne reçoivent
+  un message. Un nouvel horaire, un nouveau lieu ou une annulation ne passent jamais inaperçus.
+</GoodToKnow>

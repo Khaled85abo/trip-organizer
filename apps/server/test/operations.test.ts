@@ -300,9 +300,7 @@ describe('worker', () => {
       t.api(
         'GET',
         `/classes/TripMemberPrivate${where({ tripMember: ptr('TripMember', annaRow) })}`,
-        {
-          session: owner.session,
-        },
+        { master: true },
       );
     expect((await row()).body.results[0].profileSnapshot).toBeDefined();
     await purgeHealthData(jobs, new Date('2027-07-10T00:00:00Z'));

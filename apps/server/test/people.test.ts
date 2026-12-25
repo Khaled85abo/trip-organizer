@@ -32,9 +32,10 @@ const profile = {
   phone: '+46 70 000 00 00',
 };
 
-const privateRow = (session: string) =>
+/** What is stored (master): no client reads the private row over REST. */
+const privateRow = (_who?: string) =>
   t.api('GET', `/classes/TripMemberPrivate${where({ tripMember: ptr('TripMember', memberRow) })}`, {
-    session,
+    master: true,
   });
 
 beforeAll(async () => {
@@ -92,6 +93,8 @@ describe('invitations', () => {
       trip: { title: { default: 'Archipelago kick-off' }, theme: { id: 'archipelago' } },
     });
     expect(Object.keys(preview.trip)).not.toContain('owner');
+    // A forwarded link shows the address only masked (docs/plans/security-review.md, S17).
+    expect(JSON.stringify(preview)).not.toContain(member.email);
     expect((await t.ok('getInvitationPreview', { token: 'x'.repeat(43) })).status).toBe('invalid');
   });
 
@@ -233,8 +236,15 @@ describe('travel profile and consent', () => {
     expect(notes.body.results.map((n: { kind: string }) => n.kind)).toContain('consent_withdrawn');
   });
 
-  it('is never readable by other members', async () => {
-    expect((await privateRow(stranger.session)).body.results).toEqual([]);
+  it('is never readable over REST, by other members or anyone else', async () => {
+    for (const who of [stranger, owner, member])
+      expectForbidden(
+        await t.api(
+          'GET',
+          `/classes/TripMemberPrivate${where({ tripMember: ptr('TripMember', memberRow) })}`,
+          { session: who.session },
+        ),
+      );
   });
 });
 

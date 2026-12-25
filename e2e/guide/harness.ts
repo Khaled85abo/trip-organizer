@@ -5,6 +5,13 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { IntlMessageFormat } from 'intl-messageformat';
+import { withEnglishSafetyTerms } from '../../apps/web/lib/i18n/safetyTerms';
+import {
+  formattingLocale,
+  languages,
+  productionLocales,
+  type Language,
+} from '../../packages/shared/src/i18n/locales';
 
 /**
  * The guide's capture (docs/plans/guide.md, 5.1): each shot in each language
@@ -24,8 +31,21 @@ export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
 
-export const locales = ['en', 'sv'] as const;
-export type Locale = (typeof locales)[number];
+export const locales = productionLocales;
+export type Locale = Language;
+/** The browser's own language and region for each captured language. */
+const browserLocale: Record<Locale, string> = {
+  en: 'en-GB',
+  sv: 'sv-SE',
+  ar: 'ar',
+  fi: 'fi-FI',
+  fa: 'fa-IR',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  tr: 'tr-TR',
+  es: 'es-ES',
+  ru: 'ru-RU',
+};
 export const modes = ['light', 'dark'] as const;
 export type Mode = (typeof modes)[number];
 
@@ -48,23 +68,27 @@ export function readState(): GuideState {
 /** The app's own wording for a message key, as `<Ui k>` shows it in the guide. */
 const messageFiles = new Map<Locale, Record<string, unknown>>();
 export function message(locale: Locale, key: string, params: Record<string, string | number> = {}) {
-  if (!messageFiles.has(locale))
-    messageFiles.set(
-      locale,
-      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${locale}.json`), 'utf8')) as Record<
+  if (!messageFiles.has(locale)) {
+    const read = (l: string) =>
+      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${l}.json`), 'utf8')) as Record<
         string,
         unknown
-      >,
+      >;
+    // As the app serves them: allergens and diets with the English beside them until reviewed.
+    messageFiles.set(
+      locale,
+      withEnglishSafetyTerms(read(locale), read('en'), languages[locale].reviewed),
     );
+  }
   let value: unknown = messageFiles.get(locale);
   for (const part of key.split('.')) value = (value as Record<string, unknown> | undefined)?.[part];
   if (typeof value !== 'string') throw new Error(`No message ${key} in ${locale}`);
-  return String(new IntlMessageFormat(value, locale).format(params));
+  return String(new IntlMessageFormat(value, formattingLocale(locale)).format(params));
 }
 
 /** A persona's Parse session, for calls the story needs between shots. */
 const sessions = new Map<string, string>();
-export async function api<T = unknown>(email: string, fn: string, params: unknown): Promise<T> {
+async function sessionFor(email: string): Promise<string> {
   if (!sessions.has(email)) {
     const res = await fetch(`${PARSE}/functions/devSignIn`, {
       method: 'POST',
@@ -75,11 +99,15 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
     if (!json.result) throw new Error(`devSignIn ${email}: ${json.error}`);
     sessions.set(email, json.result.sessionToken);
   }
+  return sessions.get(email)!;
+}
+
+export async function api<T = unknown>(email: string, fn: string, params: unknown): Promise<T> {
   const res = await fetch(`${PARSE}/functions/${fn}`, {
     method: 'POST',
     headers: {
       'X-Parse-Application-Id': APP_ID,
-      'X-Parse-Session-Token': sessions.get(email)!,
+      'X-Parse-Session-Token': await sessionFor(email),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(params),
@@ -87,6 +115,66 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
   const json = (await res.json()) as { result?: T; error?: string };
   if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
   return json.result as T;
+}
+
+/** Development only: the guide's data is local, like the seed's (scripts/seed-guide.ts). */
+const MASTER_KEY = process.env.PARSE_MASTER_KEY ?? 'dev-master-key-not-for-production';
+
+/**
+ * A persona's notifications (the server writes each in the language the
+ * persona had when it was sent), read and removed with the master key.
+ */
+async function notificationsOf(email: string) {
+  const session = await sessionFor(email);
+  const me = (await (
+    await fetch(`${PARSE}/users/me`, {
+      headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': session },
+    })
+  ).json()) as { objectId: string };
+  const headers = { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Master-Key': MASTER_KEY };
+  const where = encodeURIComponent(
+    JSON.stringify({ user: { __type: 'Pointer', className: '_User', objectId: me.objectId } }),
+  );
+  const res = await fetch(`${PARSE}/classes/Notification?where=${where}&limit=1000`, { headers });
+  if (!res.ok) throw new Error(`notifications of ${email}: ${res.status}`);
+  const { results } = (await res.json()) as { results: { objectId: string }[] };
+  return { headers, ids: results.map((n) => n.objectId) };
+}
+
+/** Waits until a persona has at least `count` notifications (they are written after the change). */
+export async function waitForNotifications(email: string, count: number) {
+  for (let i = 0; i < 50; i++) {
+    if ((await notificationsOf(email)).ids.length >= count) return;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`${email} did not get ${count} notification(s)`);
+}
+
+/** Removes a persona's notifications, so a shot shows only the one it sends. */
+export async function clearNotifications(email: string) {
+  const { headers, ids } = await notificationsOf(email);
+  await Promise.all(
+    ids.map((id) => fetch(`${PARSE}/classes/Notification/${id}`, { method: 'DELETE', headers })),
+  );
+}
+
+/**
+ * The persona's saved language, as Settings saves it: notifications and
+ * emails sent to them afterwards are written in it.
+ */
+export async function setLanguage(email: string, locale: Locale) {
+  const headers = {
+    'X-Parse-Application-Id': APP_ID,
+    'X-Parse-Session-Token': await sessionFor(email),
+    'Content-Type': 'application/json',
+  };
+  const me = (await (await fetch(`${PARSE}/users/me`, { headers })).json()) as { objectId: string };
+  const res = await fetch(`${PARSE}/users/${me.objectId}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ locale }),
+  });
+  if (!res.ok) throw new Error(`setLanguage ${email}: ${res.status}`);
 }
 
 /** The persona's browser session, made once per seed through the development sign-in. */
@@ -181,7 +269,7 @@ export async function newVariantContext(
     deviceScaleFactor: 2,
     isMobile: device === 'phone',
     hasTouch: device === 'phone',
-    locale: variant.locale === 'sv' ? 'sv-SE' : 'en-GB',
+    locale: browserLocale[variant.locale],
     timezoneId: 'Europe/Stockholm',
     colorScheme: variant.mode,
     reducedMotion: motion ? 'no-preference' : 'reduce',

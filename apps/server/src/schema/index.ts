@@ -22,7 +22,6 @@ const coreDefinitions: ClassDefinition[] = [
     className: '_User',
     fields: {
       displayName: { type: 'String' },
-      avatar: { type: 'File' },
       locale: { type: 'String' },
       digits: { type: 'String' },
       timeZone: { type: 'String' },
@@ -54,10 +53,10 @@ const coreDefinitions: ClassDefinition[] = [
       timeZone: { type: 'String', required: true },
       destination: { type: 'Object' },
       theme: { type: 'Object', required: true },
-      cover: { type: 'File' },
-      /** Phase 3: an uploaded cover image (`StoredFile`, see cloud/files). Replaces the unused `cover`. */
+      /** The uploaded cover image (`StoredFile`, see cloud/files). Protected: it holds storage keys. */
       coverImage: { type: 'Object' },
-      logo: { type: 'File' },
+      /** The cover without its storage keys: what clients read. */
+      coverInfo: { type: 'Object' },
       emoji: { type: 'String' },
       status: { type: 'String', required: true, defaultValue: 'draft' },
       owner: pointer('_User', true),
@@ -86,6 +85,7 @@ const coreDefinitions: ClassDefinition[] = [
       count: authenticated,
       get: authenticated,
       update: authenticated,
+      protectedFields: { '*': ['coverImage'] },
     }),
   },
   {
@@ -95,9 +95,10 @@ const coreDefinitions: ClassDefinition[] = [
       user: pointer('_User'),
       role: { type: 'String', required: true },
       displayName: { type: 'String' },
-      avatar: { type: 'File' },
-      /** Phase 3: an uploaded profile photo (`StoredFile`). Replaces the unused `avatar`. */
+      /** An uploaded profile photo (`StoredFile`). Protected: it holds storage keys. */
       avatarImage: { type: 'Object' },
+      /** The photo without its storage keys: what clients read. */
+      avatarInfo: { type: 'Object' },
       /** Phase 3 who's who: a short "about me". */
       about: { type: 'String' },
       /** Phase 3 who's who: phone and email, present only while the member shares them. */
@@ -115,6 +116,7 @@ const coreDefinitions: ClassDefinition[] = [
       count: authenticated,
       get: authenticated,
       update: authenticated,
+      protectedFields: { '*': ['avatarImage'] },
     }),
   },
   {
@@ -128,9 +130,12 @@ const coreDefinitions: ClassDefinition[] = [
       contactShared: { type: 'Boolean', defaultValue: false },
     },
     indexes: { trip_1: { _p_trip: 1 } },
-    // Readable by the member and the trip's organizers (ACL). Writes only
-    // through Cloud functions.
-    classLevelPermissions: clp({ find: authenticated, get: authenticated }),
+    // Master only: health data and contacts are read through Cloud functions,
+    // which audit every organizer read (getCompletion, getActivityReport,
+    // exportActivityCsv); a member reads their own consent with myTripConsent
+    // (docs/plans/security-review.md, S9). The ACL still names the member and
+    // the organizers, as a second line.
+    classLevelPermissions: clp({}),
   },
   {
     // A member's reusable profile. ACL: the owner only. Organizers never read
@@ -428,7 +433,6 @@ export const ttlIndexes: TtlIndex[] = schemaModules.flatMap((m) => m.ttl ?? []);
 export const readableClasses = [
   'Trip',
   'TripMember',
-  'TripMemberPrivate',
   'TravelProfile',
   'Activity',
   'Action',

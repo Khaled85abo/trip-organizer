@@ -9,6 +9,18 @@ import type { KeycloakVerifier } from './keycloakVerifier';
  * Only `{ id }` is stored: the access token is checked and then dropped, so
  * no bearer token ever lands in the database.
  */
+/**
+ * Keycloak off (AUTH_KEYCLOAK): every token is refused. Leaving the provider
+ * out would not do: Parse would fall back to its own built-in Keycloak adapter.
+ */
+export function disabledKeycloakAdapter() {
+  return {
+    validateAppId: () => Promise.resolve(),
+    validateAuthData: () =>
+      Promise.reject(new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Keycloak sign-in is off.')),
+  };
+}
+
 export function keycloakAuthAdapter(verify: KeycloakVerifier) {
   const invalid = () =>
     new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Keycloak auth is invalid for this user.');

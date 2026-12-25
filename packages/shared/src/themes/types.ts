@@ -95,6 +95,20 @@ export interface FontFace {
 export interface Typography {
   latin: { display: FontFace; body: FontFace };
   arabic: { display: FontFace; body: FontFace };
+  /**
+   * For the other languages written in Arabic script (Persian, later Urdu or
+   * Kurdish), whose letters (پ چ ژ گ ک ی) some Arabic fonts lack. A letter
+   * from a fallback font does not join its neighbours, so the whole pair must
+   * cover them. Defaults to `arabic`.
+   */
+  arabicExtended?: { display: FontFace; body: FontFace };
+  /**
+   * For languages written in Cyrillic (Russian, later Ukrainian), when the
+   * Latin pair lacks their letters: Plus Jakarta Sans and Space Grotesk have
+   * none. A letter from a fallback font would sit in another face beside the
+   * Latin place names, so the whole pair is swapped. Defaults to `latin`.
+   */
+  cyrillic?: { display: FontFace; body: FontFace };
 }
 
 export type CardStyle = 'flat' | 'glass' | 'paper' | 'raised';

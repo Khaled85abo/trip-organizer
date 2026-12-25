@@ -9,6 +9,7 @@ import {
   tripThemeSchema,
 } from '@trip-organizer/shared';
 import { assertOnlyKeys, forbidden, invalid, parseInput } from '../errors';
+import { syncFileInfo } from '../files/files';
 import type { ParseSdk } from '../types';
 
 /** What organizers may change on a trip directly. Ownership, roles and status go through Cloud functions. */
@@ -20,8 +21,6 @@ export const organizerEditableTripFields = [
   'timeZone',
   'destination',
   'theme',
-  'cover',
-  'logo',
   'emoji',
   'settings',
 ] as const;
@@ -48,8 +47,12 @@ const tripMemberFieldsSchema = z.object({
  */
 export function registerTripGuards(Parse: ParseSdk) {
   Parse.Cloud.beforeSave('Trip', (request) => {
+    syncFileInfo(request.object, 'Trip');
     if (request.master) return;
     if (!request.original) throw forbidden('Create trips through createTrip.');
+    // An archived trip is a keepsake: its plan changes only once an organizer
+    // reopens it (setTripArchived), as everywhere else (docs/plans/security-review.md, S20).
+    if (request.original.get('status') === 'archived') throw invalid('TRIP_ARCHIVED');
     const trip = request.object;
     const dirty = trip.dirtyKeys();
     assertOnlyKeys(dirty, organizerEditableTripFields, 'Trip');
@@ -65,6 +68,7 @@ export function registerTripGuards(Parse: ParseSdk) {
   });
 
   Parse.Cloud.beforeSave('TripMember', (request) => {
+    syncFileInfo(request.object, 'TripMember');
     if (request.master) return;
     if (!request.original) throw forbidden('Join trips through an invitation.');
     const member = request.object;

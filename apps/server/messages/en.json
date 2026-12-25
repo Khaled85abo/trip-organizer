@@ -1,0 +1,138 @@
+{
+  "email": {
+    "footer": "You receive this because you take part in a trip on {product}.",
+    "signInCode": {
+      "subject": "{code} is your {product} code",
+      "heading": "Your sign-in code",
+      "body": "Enter this code in {product} to sign in. It works for {minutes} minutes.",
+      "note": "Did not ask for it? You can ignore this email: nobody can sign in without the code.",
+      "footer": "You receive this because someone asked to sign in to {product} with this address."
+    },
+    "invitation": {
+      "subject": "{organizer} invited you to {trip}",
+      "heading": "You are invited",
+      "body": "{organizer} invited you to {trip}, {dates}.",
+      "button": "Open your invitation",
+      "note": "This link is personal. It works until {expires}."
+    },
+    "reminder": {
+      "subject": "Reminder: {action}",
+      "heading": "A quick reminder",
+      "body": "{action} for {trip} closes {deadline}.",
+      "button": "Answer now"
+    },
+    "nudge": {
+      "subject": "{trip}: your answer is needed",
+      "heading": "Your answer is needed",
+      "body": "{organizer} is waiting for your answer: {action}.",
+      "button": "Answer now"
+    },
+    "activityChanged": {
+      "subject": "{trip}: {activity} has changed",
+      "heading": "The plan changed",
+      "body": "{activity} has changed: {changes}.",
+      "button": "See what is new"
+    },
+    "activityCancelled": {
+      "subject": "{trip}: {activity} is cancelled",
+      "heading": "Cancelled",
+      "body": "{activity} on {trip} is cancelled.",
+      "button": "Open the trip"
+    },
+    "chooseAgain": {
+      "subject": "{trip}: please choose again",
+      "heading": "The menu changed",
+      "body": "The menu for {activity} changed and your choice is no longer on it. Please choose again.",
+      "button": "Choose again"
+    },
+    "travelChanged": {
+      "subject": "{trip}: choose how you travel again",
+      "heading": "The travel plan changed",
+      "body": "The ways to travel for {activity} changed and your choice is no longer offered. Please choose again.",
+      "button": "Choose again"
+    },
+    "rideChanged": {
+      "subject": "{trip}: choose how you travel again",
+      "heading": "Your ride changed",
+      "body": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
+      "button": "Choose again"
+    },
+    "helpRequested": {
+      "subject": "{trip}: {name} needs help",
+      "heading": "{name} needs help",
+      "body": "{name} asked the guides for help: {reason}. {message}",
+      "button": "See where they are",
+      "note": "Shared locations are visible only to the trip organizers and guides, and only while the member shares them."
+    },
+    "chatToOrganizers": {
+      "subject": "{trip}: {name} wrote to the organizers",
+      "heading": "{name} wrote to the organizers",
+      "body": "{name} sent the organizers a message in the trip chat. Only the organizers and {name} can read it.",
+      "button": "Read and answer",
+      "note": "The message itself is never in the email. Open the chat to read it."
+    },
+    "chatFromOrganizers": {
+      "subject": "{trip}: a message from {name}",
+      "heading": "A message from the organizers",
+      "body": "{name} wrote to you in the trip chat. Only you and the organizers can read it.",
+      "button": "Read and answer",
+      "note": "The message itself is never in the email. Open the chat to read it."
+    },
+    "needsApproval": {
+      "subject": "{trip}: {name} wants to join",
+      "heading": "Someone wants to join",
+      "body": "{name} opened an invitation sent to another address. Approve or decline on the People page.",
+      "button": "Review"
+    },
+    "approved": {
+      "subject": "You are in: {trip}",
+      "heading": "Welcome aboard",
+      "body": "An organizer approved you for {trip}.",
+      "button": "Open the trip"
+    },
+    "consentWithdrawn": {
+      "subject": "{trip}: {name} withdrew consent",
+      "heading": "Consent withdrawn",
+      "body": "{name} no longer shares their needs on {trip}. Please handle their dietary and accessibility needs with them directly.",
+      "button": "Open the dashboard"
+    },
+    "menuPublished": {
+      "subject": "{trip}: {partner} published the menu",
+      "heading": "Menu published",
+      "body": "{partner} published the menu for {activity}.",
+      "button": "Open the trip"
+    },
+    "partnerLink": {
+      "subject": "{trip}: your link for {activity}",
+      "heading": "Your group information",
+      "body": "{organizer} shares the details for {activity} with you. Open the link to see the numbers and needs, always up to date.",
+      "button": "Open the group view",
+      "note": "This link is meant for you only. It works until {expires}.",
+      "pin": "You also need a PIN, which the organizer gives you by phone."
+    }
+  },
+  "changes": {
+    "startAt": "new time",
+    "endAt": "new end time",
+    "location": "new place",
+    "title": "new name"
+  },
+  "help": {
+    "lost": "they are lost",
+    "ticket": "help with a ticket",
+    "other": "something else"
+  },
+  "csv": {
+    "guest": "Guest",
+    "name": "Name",
+    "attending": "Attending",
+    "choice": "Choice",
+    "alcohol": "Alcohol",
+    "slot": "Slot",
+    "note": "Note",
+    "diet": "Diet",
+    "allergies": "Allergies",
+    "intolerances": "Intolerances",
+    "accessibility": "Accessibility"
+  }
+}

@@ -1,6 +1,7 @@
 import {
   IBM_Plex_Sans_Arabic,
   Inter,
+  Manrope,
   Plus_Jakarta_Sans,
   Readex_Pro,
   Space_Grotesk,
@@ -18,7 +19,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
   variable: '--ff-inter',
   display: 'swap',
   preload: false,
@@ -26,6 +27,13 @@ const inter = Inter({
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin', 'latin-ext'],
   variable: '--ff-space-grotesk',
+  display: 'swap',
+  preload: false,
+});
+// The Cyrillic pair of the themes whose Latin font lacks those letters (Russian).
+const manrope = Manrope({
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  variable: '--ff-manrope',
   display: 'swap',
   preload: false,
 });
@@ -43,6 +51,13 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   preload: false,
 });
 
-export const fontVariables = [plusJakartaSans, inter, spaceGrotesk, readexPro, ibmPlexSansArabic]
+export const fontVariables = [
+  plusJakartaSans,
+  inter,
+  spaceGrotesk,
+  manrope,
+  readexPro,
+  ibmPlexSansArabic,
+]
   .map((f) => f.variable)
   .join(' ');

@@ -55,10 +55,16 @@ export const transportModes = [
   'bus',
   'coach',
   'train',
+  'tram',
+  'metro',
   'ferry',
   'boat',
   'flight',
   'car',
+  'taxi',
+  'bike',
+  'walk',
+  'cableCar',
   'other',
 ] as const;
 export type TransportMode = (typeof transportModes)[number];

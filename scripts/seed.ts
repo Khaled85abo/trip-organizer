@@ -27,14 +27,14 @@ const TZ = 'Europe/Stockholm';
 
 if (process.env.NODE_ENV === 'production') throw new Error('The seed is for development only.');
 
-interface Session {
+export interface Session {
   email: string;
   session: string;
   userId: string;
 }
 
 /** Signs in through the Keycloak login page and exchanges the code, then logs in to Parse. */
-async function signIn(email: string, password: string): Promise<Session> {
+export async function signIn(email: string, password: string): Promise<Session> {
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
   const jar = new Map<string, string>();
@@ -99,7 +99,7 @@ async function signIn(email: string, password: string): Promise<Session> {
   return { email, session: parse.sessionToken, userId: parse.objectId };
 }
 
-async function rest<T = unknown>(path: string, body: unknown, session?: string): Promise<T> {
+export async function rest<T = unknown>(path: string, body: unknown, session?: string): Promise<T> {
   const res = await fetch(`${PARSE}${path}`, {
     method: 'POST',
     headers: {
@@ -114,7 +114,7 @@ async function rest<T = unknown>(path: string, body: unknown, session?: string):
   return (json.result ?? json) as T;
 }
 
-const call = <T = unknown>(fn: string, params: unknown, who: Session) =>
+export const call = <T = unknown>(fn: string, params: unknown, who: Session) =>
   rest<T>(`/functions/${fn}`, params, who.session);
 
 /** The invitation link from the latest email to an address, through Mailpit's API. */
@@ -595,7 +595,10 @@ Demo trip ready.
 `);
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
-});
+// Run directly (npm run seed), not when another seed borrows the sign-in above.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}

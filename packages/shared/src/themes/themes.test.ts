@@ -85,12 +85,31 @@ describe('theme CSS', () => {
       expect(css).toContain(`[data-theme='${theme.id}'][data-mode='${other}'] {`);
       expect(css).toContain(`@media (prefers-color-scheme: ${other})`);
       expect(css).toContain(`[data-theme='${theme.id}']:lang(ar) {`);
+      expect(css).toContain(`[data-theme='${theme.id}']:lang(fa) {`);
     }
   });
 
   it('switches to the Arabic font pair under :lang(ar)', () => {
     const block = css.split("[data-theme='archipelago']:lang(ar) {")[1]!.split('}')[0]!;
     expect(block).toContain(fontVariableName('Readex Pro'));
+  });
+
+  it('gives Persian a pair that has its letters', () => {
+    // Readex Pro lacks پ چ ژ گ ک ی, so Archipelago sets IBM Plex Sans Arabic for Persian.
+    const archipelago = css.split("[data-theme='archipelago']:lang(fa) {")[1]!.split('}')[0]!;
+    expect(archipelago).toContain(fontVariableName('IBM Plex Sans Arabic'));
+    const home = css.split("[data-theme='home']:lang(fa) {")[1]!.split('}')[0]!;
+    expect(home).toContain(fontVariableName('IBM Plex Sans Arabic'));
+  });
+
+  it('gives Russian a pair that has its letters', () => {
+    // Plus Jakarta Sans and Space Grotesk have no Cyrillic letters.
+    for (const id of ['archipelago', 'home', 'winter-aurora']) {
+      const rule = css.split(`[data-theme='${id}']:lang(ru) {`)[1]!.split('}')[0]!;
+      expect(rule, id).toContain(fontVariableName('Manrope'));
+      expect(rule, id).not.toContain(fontVariableName('Plus Jakarta Sans'));
+      expect(rule, id).not.toContain(fontVariableName('Space Grotesk'));
+    }
   });
 
   it('names font variables predictably for the font loader', () => {

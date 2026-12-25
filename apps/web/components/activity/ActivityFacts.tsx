@@ -33,6 +33,7 @@ import { cx } from '@/lib/cx';
 import type { Timeline } from '@/lib/parse/timeline';
 import type { Point } from '@/lib/trip/points';
 import { ActivityTime } from './ActivityParts';
+import { route } from '@/lib/text/bidi';
 
 /**
  * The icon colours of design/'s fact rows: a blue menu, a red allergy
@@ -178,7 +179,7 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
           Icon: Route,
           hue: 'orange',
           label: tf('route'),
-          value: [config.data.from?.name, config.data.to?.name].filter(Boolean).join(' → '),
+          value: route([config.data.from?.name, config.data.to?.name], locale),
         });
       if (config.data.bookingRef)
         facts.push({

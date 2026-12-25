@@ -58,19 +58,22 @@ Needs an ingress controller (the chart's annotations are for ingress-nginx), TLS
    | `authSecret` | `openssl rand -base64 48` |
    | `filesSigningSecret` | `openssl rand -base64 48` (signs media and export links) |
    | `smtpUrl` | `smtps://user:password@smtp.example.org:465` |
-   | `databaseUri` | with an external MongoDB |
+   | `databaseUri` | with an external MongoDB: a user with `readWrite` and `dbAdmin` on the app's database only, never a root user |
+   | `mongodbRootPassword`, `mongodbPassword`, `mongodbReplicaSetKey` | with the bundled MongoDB, which runs with authentication: `openssl rand -hex 24` for each password (the application's goes into the connection string, so it must be URL-safe), `openssl rand -base64 756 \| tr -d '\n'` for the key |
    | `s3AccessKey`, `s3SecretKey` | the bucket's keys |
    | `seaweedfsS3Config` | with `storage.mode: seaweedfs`: SeaweedFS's identities JSON for the same keys (the chart writes it when it creates the Secret) |
 
-3. **Values:** start from `values-production.example.yaml`: `urls`, `image`, the database, `storage`, `ingress`, `backup`.
+3. **Values:** start from `values-production.example.yaml`: `urls`, `image`, the database, `storage`, `ingress`, `backup`, and `config.adminEmails`: the administrators who decide which organizers may start trips (required; Parse Server refuses to start without one).
 4. **Install:** `make k8s-up VALUES=prod-values.yaml NAMESPACE=trip-organizer TAG=0.1.0 REGISTRY=… CONFIRM=<context>`.
 
 Rules of thumb:
 - **HTTPS everywhere.** Browsers give the Parse SDK `crypto.randomUUID` only in secure contexts (https or loopback): over plain http on any other address, nothing works.
 - **Uploads:** the ingress must accept bodies as large as `config.videoMaxMb` and keep websockets open (the chart's default annotations do both).
-- **Master key:** `config.masterKeyIps` lets the worker use the master key from its own pod. The default allows the private address ranges; narrow it to the cluster's pod range.
+- **Visitors' addresses:** `config.trustProxy` (default `loopback,uniquelocal`) tells Parse Server to believe the `X-Forwarded-For` of the ingress controller and the web pods. Without it every visitor has the ingress's address: per-address rate limits are shared by everyone and audit entries cannot tell visitors apart. Keep the ingress controller's `use-forwarded-headers` off (its default), so it replaces an address a visitor sends rather than passing it on. Configure the ingress's access log not to record `/invite/` and `/p/` paths: they hold link tokens.
+- **Master key:** `config.masterKeyIps` lets the worker use the master key from its own pod. The default allows the private address ranges; narrow it to the cluster's pod range. The server also refuses the master key on anything that came through a proxy.
 - **Scaling:** web scales freely (HPA available). More than one server replica needs `redis.enabled`. Workers can run twice safely (jobs claim work atomically) but one is enough.
-- **`networkPolicy.enabled`:** MongoDB, SeaweedFS and Redis then accept only the app's pods (and the backup job, and the ingress controller for media links).
+- **`networkPolicy.enabled`** (on by default): MongoDB, SeaweedFS and Redis accept only the app's pods (and the backup jobs, and the ingress controller for media links, matched by `networkPolicy.ingressController`), and SeaweedFS only on its S3 port. It needs a CNI that enforces NetworkPolicy.
+- **Upgrading a bundled MongoDB that ran without authentication** (before 2026-12-16): its volume has no users, and the image creates them only on an empty volume. Before upgrading, create them by hand: in the MongoDB pod, `mongosh` (no password needed yet) → `use admin` → `db.createUser({ user: 'root', pwd: '<mongodbRootPassword>', roles: ['root'] })` and `db.createUser({ user: 'trip-organizer', pwd: '<mongodbPassword>', roles: [{ role: 'readWrite', db: 'trip-organizer' }, { role: 'dbAdmin', db: 'trip-organizer' }] })`, then upgrade with the three new secrets.
 
 ## Media storage
 

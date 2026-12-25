@@ -32,6 +32,20 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
   const logger = createLogger(config.LOG_LEVEL);
   const app = express();
   app.disable('x-powered-by');
+  // The visitor's address behind the ingress (and `req.secure` for HSTS). Parse's
+  // own app gets the same setting through `trustProxy` (parseOptions.ts).
+  app.set('trust proxy', config.TRUST_PROXY);
+  // The master key is for the worker, which calls the server directly. Anything
+  // that came through a proxy (the ingress, the web app) never carries it: refuse
+  // it even if it would pass `masterKeyIps` (docs/plans/security-review.md, S6).
+  app.use((req, res, next) => {
+    const viaProxy = req.get('x-forwarded-for') !== undefined || req.get('forwarded') !== undefined;
+    if (viaProxy && (req.get('x-parse-master-key') || req.get('x-parse-maintenance-key'))) {
+      res.status(403).json({ code: 119, error: 'Permission denied' });
+      return;
+    }
+    next();
+  });
   app.use(securityHeaders);
 
   let ready = false;
@@ -74,6 +88,12 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
   await parseServer.start();
   const parseApp = parseServer.app;
   parseApp.disable('x-powered-by');
+  // Parse Files are not used, and Parse mounts its file route ahead of its own
+  // route allow-list: refuse it here, whatever Parse's defaults become
+  // (docs/plans/security-review.md, S1).
+  app.use('/parse/files', (_req, res) => {
+    res.status(404).json({ error: 'NOT_FOUND' });
+  });
   app.use('/parse', parseApp);
   registerHttpRoutes(app, {
     Parse: () => {

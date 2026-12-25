@@ -21,10 +21,10 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 app.kubernetes.io/component: {{ .component }}
 {{- end -}}
 
-{{/* An image reference: registry/repository:tag, the tag defaulting to image.tag. */}}
+{{/* An image reference: registry/repository:tag, the tag defaulting to image.tag, then the chart's appVersion. */}}
 {{- define "trip.image" -}}
 {{- $registry := .root.Values.image.registry -}}
-{{- $tag := .image.tag | default .root.Values.image.tag -}}
+{{- $tag := .image.tag | default .root.Values.image.tag | default .root.Chart.AppVersion -}}
 {{- if $registry -}}{{ printf "%s/%s:%s" $registry .image.repository $tag }}{{- else -}}{{ printf "%s:%s" .image.repository $tag }}{{- end -}}
 {{- end -}}
 
@@ -32,9 +32,24 @@ app.kubernetes.io/component: {{ .component }}
 {{- .Values.secrets.existingSecret | default (printf "%s-secrets" (include "trip.fullname" .)) -}}
 {{- end -}}
 
-{{/* Where Parse Server finds MongoDB: the bundled replica set, or the URI in the Secret. */}}
+{{/*
+The bundled replica set, as the application user. Kubernetes fills in
+$(MONGODB_PASSWORD) from the variable "trip.mongoEnv" defines just before it,
+so the password must be URL-safe (hex, for example).
+*/}}
 {{- define "trip.mongoUri" -}}
-{{- printf "mongodb://%s-mongodb:27017/trip-organizer?replicaSet=rs0&directConnection=true" (include "trip.fullname" .) -}}
+{{- printf "mongodb://trip-organizer:$(MONGODB_PASSWORD)@%s-mongodb:27017/trip-organizer?replicaSet=rs0&directConnection=true&authSource=admin" (include "trip.fullname" .) -}}
+{{- end -}}
+
+{{/* DATABASE_URI: the bundled replica set, or the URI in the Secret. */}}
+{{- define "trip.mongoEnv" -}}
+{{- if .Values.mongodb.enabled }}
+{{ include "trip.secretEnv" (dict "root" . "name" "MONGODB_PASSWORD" "key" "mongodbPassword") }}
+- name: DATABASE_URI
+  value: {{ include "trip.mongoUri" . | quote }}
+{{- else }}
+{{ include "trip.secretEnv" (dict "root" . "name" "DATABASE_URI" "key" "databaseUri") }}
+{{- end }}
 {{- end -}}
 
 {{- define "trip.s3Endpoint" -}}
@@ -74,6 +89,10 @@ app.kubernetes.io/component: {{ .component }}
   value: {{ .Values.config.mailFrom | quote }}
 - name: MASTER_KEY_IPS
   value: {{ .Values.config.masterKeyIps | quote }}
+- name: TRUST_PROXY
+  value: {{ .Values.config.trustProxy | quote }}
+- name: ADMIN_EMAILS
+  value: {{ required "config.adminEmails is required: who decides which organizers may start trips" .Values.config.adminEmails | quote }}
 - name: VIDEO_MAX_MB
   value: {{ .Values.config.videoMaxMb | quote }}
 - name: VIDEO_MAX_MINUTES
@@ -92,18 +111,15 @@ app.kubernetes.io/component: {{ .component }}
 - name: MAP_TILES_URL
   value: {{ . | quote }}
 {{- end }}
+- name: AUTH_KEYCLOAK
+  value: {{ ternary "on" "off" (.Values.config.keycloak.enabled | default false) | quote }}
 {{- if .Values.config.keycloak.enabled }}
 - name: KEYCLOAK_ISSUER
   value: {{ .Values.config.keycloak.issuer | quote }}
 - name: KEYCLOAK_CLIENT_ID
   value: {{ .Values.config.keycloak.clientId | quote }}
 {{- end }}
-{{- if .Values.mongodb.enabled }}
-- name: DATABASE_URI
-  value: {{ include "trip.mongoUri" . | quote }}
-{{- else }}
-{{ include "trip.secretEnv" (dict "root" . "name" "DATABASE_URI" "key" "databaseUri") }}
-{{- end }}
+{{ include "trip.mongoEnv" . }}
 {{ include "trip.secretEnv" (dict "root" . "name" "PARSE_MASTER_KEY" "key" "parseMasterKey") }}
 {{ include "trip.secretEnv" (dict "root" . "name" "FILES_SIGNING_SECRET" "key" "filesSigningSecret") }}
 {{- if .Values.mailpit.enabled }}

@@ -1,0 +1,138 @@
+{
+  "email": {
+    "footer": "Vous recevez ce message parce que vous participez à un voyage sur {product}.",
+    "signInCode": {
+      "subject": "{code} est votre code {product}",
+      "heading": "Votre code de connexion",
+      "body": "Saisissez ce code dans {product} pour vous connecter. Il est valable {minutes} minutes.",
+      "note": "Vous ne l’avez pas demandé ? Vous pouvez ignorer cet e-mail : personne ne peut se connecter sans le code.",
+      "footer": "Vous recevez ce message parce que quelqu’un a demandé à se connecter à {product} avec cette adresse."
+    },
+    "invitation": {
+      "subject": "Invitation de {organizer} : {trip}",
+      "heading": "Une invitation pour vous",
+      "body": "{organizer} vous invite : {trip}, {dates}.",
+      "button": "Ouvrir votre invitation",
+      "note": "Ce lien est personnel. Il est valable jusqu’au {expires}."
+    },
+    "reminder": {
+      "subject": "Rappel : {action}",
+      "heading": "Un petit rappel",
+      "body": "{action} ({trip}) se termine {deadline}.",
+      "button": "Répondre maintenant"
+    },
+    "nudge": {
+      "subject": "{trip} : votre réponse est attendue",
+      "heading": "Votre réponse est attendue",
+      "body": "{organizer} attend votre réponse : {action}.",
+      "button": "Répondre maintenant"
+    },
+    "activityChanged": {
+      "subject": "{trip} : changement pour {activity}",
+      "heading": "Le programme a changé",
+      "body": "{activity} a changé : {changes}.",
+      "button": "Voir les nouveautés"
+    },
+    "activityCancelled": {
+      "subject": "{trip} : annulation de {activity}",
+      "heading": "Annulation",
+      "body": "Annulation dans {trip} : {activity}.",
+      "button": "Ouvrir le voyage"
+    },
+    "chooseAgain": {
+      "subject": "{trip} : veuillez choisir à nouveau",
+      "heading": "Le menu a changé",
+      "body": "Le menu pour {activity} a changé et votre choix n’y figure plus. Veuillez choisir à nouveau.",
+      "button": "Choisir à nouveau"
+    },
+    "travelChanged": {
+      "subject": "{trip} : choisissez à nouveau comment vous voyagez",
+      "heading": "Le plan de trajet a changé",
+      "body": "Les façons de voyager pour {activity} ont changé et votre choix n’est plus proposé. Veuillez choisir à nouveau.",
+      "button": "Choisir à nouveau"
+    },
+    "rideChanged": {
+      "subject": "{trip} : choisissez à nouveau comment vous voyagez",
+      "heading": "Votre trajet a changé",
+      "body": "{driver} n’a plus de place pour vous pour {activity}. Choisissez à nouveau comment vous voyagez.",
+      "button": "Choisir à nouveau"
+    },
+    "helpRequested": {
+      "subject": "{trip} : {name} a besoin d’aide",
+      "heading": "{name} a besoin d’aide",
+      "body": "{name} a demandé de l’aide aux guides : {reason}. {message}",
+      "button": "Voir où se trouve la personne",
+      "note": "Les positions partagées ne sont visibles que par les organisateurs et les guides du voyage, et seulement pendant que le participant les partage."
+    },
+    "chatToOrganizers": {
+      "subject": "{trip} : {name} a écrit aux organisateurs",
+      "heading": "{name} a écrit aux organisateurs",
+      "body": "{name} a envoyé un message aux organisateurs dans la discussion du voyage. Seuls les organisateurs et {name} peuvent le lire.",
+      "button": "Lire et répondre",
+      "note": "Le message lui-même n’est jamais dans l’e-mail. Ouvrez la discussion pour le lire."
+    },
+    "chatFromOrganizers": {
+      "subject": "{trip} : un message de {name}",
+      "heading": "Un message des organisateurs",
+      "body": "{name} vous a écrit dans la discussion du voyage. Seuls vous et les organisateurs pouvez le lire.",
+      "button": "Lire et répondre",
+      "note": "Le message lui-même n’est jamais dans l’e-mail. Ouvrez la discussion pour le lire."
+    },
+    "needsApproval": {
+      "subject": "{trip} : {name} souhaite participer",
+      "heading": "Quelqu’un souhaite participer",
+      "body": "{name} a ouvert une invitation envoyée à une autre adresse. Acceptez ou refusez sur la page Personnes.",
+      "button": "Examiner"
+    },
+    "approved": {
+      "subject": "Vous participez : {trip}",
+      "heading": "Bienvenue à bord",
+      "body": "Un organisateur a accepté votre participation : {trip}.",
+      "button": "Ouvrir le voyage"
+    },
+    "consentWithdrawn": {
+      "subject": "{trip} : {name} a retiré son consentement",
+      "heading": "Consentement retiré",
+      "body": "{name} ne partage plus ses besoins pour {trip}. Veuillez gérer directement avec cette personne ses besoins alimentaires et d’accessibilité.",
+      "button": "Ouvrir la vue d’ensemble"
+    },
+    "menuPublished": {
+      "subject": "{trip} : {partner} a publié le menu",
+      "heading": "Menu publié",
+      "body": "{partner} a publié le menu pour {activity}.",
+      "button": "Ouvrir le voyage"
+    },
+    "partnerLink": {
+      "subject": "{trip} : votre lien pour {activity}",
+      "heading": "Les informations de votre groupe",
+      "body": "{organizer} partage avec vous les détails pour {activity}. Ouvrez le lien pour voir les effectifs et les besoins, toujours à jour.",
+      "button": "Ouvrir la vue du groupe",
+      "note": "Ce lien vous est destiné uniquement. Il est valable jusqu’au {expires}.",
+      "pin": "Il vous faut aussi un code PIN, que l’organisateur vous donne par téléphone."
+    }
+  },
+  "changes": {
+    "startAt": "nouvel horaire",
+    "endAt": "nouvelle heure de fin",
+    "location": "nouveau lieu",
+    "title": "nouveau nom"
+  },
+  "help": {
+    "lost": "ne trouve plus le groupe",
+    "ticket": "aide pour un billet",
+    "other": "autre chose"
+  },
+  "csv": {
+    "guest": "Invité",
+    "name": "Nom",
+    "attending": "Présent",
+    "choice": "Choix",
+    "alcohol": "Alcool",
+    "slot": "Créneau",
+    "note": "Note",
+    "diet": "Régime",
+    "allergies": "Allergies",
+    "intolerances": "Intolérances",
+    "accessibility": "Accessibilité"
+  }
+}

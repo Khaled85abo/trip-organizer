@@ -43,6 +43,23 @@ describe('devSignIn', () => {
     expect(second.result.sessionToken).not.toBe(first.result.sessionToken);
   });
 
+  it('refuses a request a tunnel or proxy passed on, though it arrives over loopback', async () => {
+    for (const header of ['X-Forwarded-For', 'Forwarded', 'CF-Connecting-IP']) {
+      const res = await fetch(`${on.server.serverURL}/functions/devSignIn`, {
+        method: 'POST',
+        headers: {
+          'X-Parse-Application-Id': on.appId,
+          'Content-Type': 'application/json',
+          [header]: header === 'Forwarded' ? 'for=203.0.113.7' : '203.0.113.7',
+        },
+        body: JSON.stringify({ email: 'tunnel@example.test' }),
+      });
+      const body = (await res.json()) as { code?: number; result?: unknown };
+      expect(body.result, header).toBeUndefined();
+      expect(body.code, header).toBe(141);
+    }
+  });
+
   it('refuses what is not an address', async () => {
     expect((await devSignIn(on, 'not an address')).status).toBe(400);
     expect((await on.call('devSignIn', { email: 'a@example.test', extra: 1 })).status).toBe(400);
@@ -68,6 +85,7 @@ describe('when development sign-in is on', () => {
     loadConfig({
       PARSE_MASTER_KEY: 'a-production-master-key-0123456789',
       WEB_URL: 'https://trips.example',
+      ADMIN_EMAILS: 'admin@trips.example',
       ...over,
     });
 

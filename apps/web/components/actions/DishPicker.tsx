@@ -113,7 +113,7 @@ const allergenIcons: Partial<Record<AllergenCode, LucideIcon>> = {
 
 /** Words that mark something sweet, in the languages menus are written in. */
 const SWEET =
-  /dessert|efterr[äa]tt|sweet|cake|kaka|t[åa]rta|sorbet|glass|ice cream|pudding|paj|pie|bulle|bun|cookie|fika/i;
+  /dessert|efterr[äa]tt|sweet|cake|kaka|t[åa]rta|sorbet|glass|ice cream|pudding|paj|pie|bulle|bun|cookie|fika|j[äa]lkiruoka|kakku|leivos|j[äa][äa]tel[öo]|piirakka|pulla|keksi|vanukas|دسر|کیک|شیرینی|بستنی|حلويات|كيك|بوظة|مثلجات/i;
 
 /** Dishes have no photos: an illustration that fits what is on the plate. Decorative only. */
 function dishArt(dish: Dish, context: { course: string; mealKind: MealKind }): ArtKind {
@@ -304,7 +304,7 @@ export function DishPicker({
                       {pickText(dish.name, locale)}
                     </p>
                     {dish.description ? (
-                      <p className="text-sm text-text-muted">
+                      <p dir="auto" className="text-sm text-text-muted">
                         {pickText(dish.description, locale)}
                       </p>
                     ) : null}
@@ -521,7 +521,7 @@ export function DishPicker({
                           </span>
                           <span id={`${idBase}-about`} className="flex flex-col gap-1">
                             {dish.description ? (
-                              <span className="text-sm text-text-muted">
+                              <span dir="auto" className="text-sm text-text-muted">
                                 {pickText(dish.description, locale)}
                               </span>
                             ) : null}

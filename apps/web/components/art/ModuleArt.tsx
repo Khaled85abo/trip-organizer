@@ -20,7 +20,10 @@ import { useOnScreen } from './useOnScreen';
 import { Coffee, Dinner, Grill } from './live/food';
 import { Aquarium, Concert, Ferris, Museum, Sauna, Spa, Zoo } from './live/experiences';
 import { Aurora, Beach, Birdwatching, Campfire, Hiking, Kayak, Walk } from './live/outdoors';
-import { Care, Hotel, Megaphone, Party, Shopping, Workshop } from './live/together';
+import { Care, Chat, Hotel, Megaphone, Party, Shopping, Workshop } from './live/together';
+import { Bike, CableCar, Taxi, Tram } from './live/travel';
+import { Castle, Cinema, Drinks, Picnic, Theatre, Wine } from './live/leisure';
+import { Bowling, Fishing, Golf, PlusArt, Ski, Sports } from './live/active';
 
 /**
  * Illustrated module icons: soft, glossy objects in the style of design/
@@ -1645,4 +1648,21 @@ const artComponents: Record<ArtKind, () => React.JSX.Element> = {
   hotel: Hotel,
   shopping: Shopping,
   care: Care,
+  tram: Tram,
+  taxi: Taxi,
+  bike: Bike,
+  cableCar: CableCar,
+  picnic: Picnic,
+  wine: Wine,
+  drinks: Drinks,
+  theatre: Theatre,
+  cinema: Cinema,
+  castle: Castle,
+  bowling: Bowling,
+  ski: Ski,
+  golf: Golf,
+  fishing: Fishing,
+  sports: Sports,
+  plus: PlusArt,
+  chat: Chat,
 };

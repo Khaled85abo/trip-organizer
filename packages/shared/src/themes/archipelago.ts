@@ -102,6 +102,16 @@ export const archipelago: ThemeDefinition = {
       display: { family: 'Readex Pro', fallback: 'system-ui, sans-serif' },
       body: { family: 'Readex Pro', fallback: 'system-ui, sans-serif' },
     },
+    // Readex Pro has no Persian letters (پ چ ژ گ ک ی).
+    arabicExtended: {
+      display: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+      body: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
+    },
+    // Plus Jakarta Sans has no Cyrillic letters; Manrope is close in shape and has them.
+    cyrillic: {
+      display: { family: 'Manrope', fallback: 'system-ui, sans-serif' },
+      body: { family: 'Manrope', fallback: 'system-ui, sans-serif' },
+    },
   },
   shape: {
     radius: brandRadius,

@@ -11,7 +11,6 @@ import { ThemeScope } from '@/lib/theme/ThemeScope';
 
 interface Preview {
   status: 'sent' | 'accepted' | 'needs_approval' | 'revoked' | 'expired' | 'invalid';
-  email?: string;
   emailHint?: string;
   organizerName?: string | null;
   trip?: {
@@ -103,7 +102,7 @@ export default async function InvitePage({
                 <JoinButton
                   token={token}
                   locale={locale}
-                  email={preview.email ?? ''}
+                  emailHint={preview.emailHint ?? ''}
                   signedIn={Boolean(session?.parseSessionToken)}
                 />
                 <p className="text-sm text-text-muted">{t('privacy')}</p>

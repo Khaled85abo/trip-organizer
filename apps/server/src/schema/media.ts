@@ -1,6 +1,9 @@
 import { pointer, readOnly } from './fields';
 import type { SchemaModule } from './modules';
 
+/** Readable through the ACL, written by Cloud Code; storage keys stay on the server. */
+const withFile = { ...readOnly, protectedFields: { '*': ['file'] } };
+
 /**
  * Photos and the documents vault (docs/07-data-model.md#content-money--memories).
  * Both hold a `StoredFile` in `file`; members read them through queries (the
@@ -16,6 +19,8 @@ export const mediaSchema: SchemaModule = {
         activity: pointer('Activity'),
         uploader: pointer('TripMember', true),
         file: { type: 'Object', required: true },
+        /** The file without its storage keys: what clients read (`file` is protected). */
+        fileInfo: { type: 'Object' },
         caption: { type: 'String' },
         /** Hidden by an organizer: only organizers and the uploader still see it. */
         hidden: { type: 'Boolean', defaultValue: false },
@@ -32,7 +37,7 @@ export const mediaSchema: SchemaModule = {
         shareWithFollowers: { type: 'Boolean', defaultValue: false },
       },
       indexes: { trip_1: { _p_trip: 1 }, processing_1: { processing: 1 } },
-      classLevelPermissions: readOnly,
+      classLevelPermissions: withFile,
     },
     {
       className: 'Document',
@@ -45,11 +50,13 @@ export const mediaSchema: SchemaModule = {
         title: { type: 'String', required: true },
         note: { type: 'String' },
         file: { type: 'Object' },
+        /** The file without its storage keys: what clients read (`file` is protected). */
+        fileInfo: { type: 'Object' },
         qrPayload: { type: 'String' },
         createdBy: pointer('TripMember', true),
       },
       indexes: { trip_1: { _p_trip: 1 } },
-      classLevelPermissions: readOnly,
+      classLevelPermissions: withFile,
     },
   ],
   readable: ['Photo', 'Document'],

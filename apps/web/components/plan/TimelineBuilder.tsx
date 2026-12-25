@@ -1,25 +1,15 @@
 'use client';
 
-import { CalendarPlus, Copy, HeartHandshake, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
+import { HeartHandshake, Lightbulb, Plus } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  calendarDays,
-  facilityAt,
-  mealConfigSchema,
-  transportConfigSchema,
-  travelNeedsChoice,
-  mealNeedsChoice,
-  pickText,
-  utcToZonedDate,
-} from '@trip-organizer/shared';
+import { calendarDays, facilityAt, pickText, utcToZonedDate } from '@trip-organizer/shared';
 import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { RowArt, RowCard } from '@/components/ui/RowCard';
@@ -27,59 +17,22 @@ import { RowMenu } from '@/components/ui/RowMenu';
 import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
-import { cloud } from '@/lib/parse/cloud';
-import { useParseSession } from '@/lib/parse/ParseSessionProvider';
-import {
-  timelineKey,
-  useTimeline,
-  type Timeline,
-  type TimelineActivity,
-} from '@/lib/parse/timeline';
+import { timelineKey, useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { ActivityActions } from './ActivityActions';
-import {
-  ActivityEditor,
-  draftFrom,
-  inputFrom,
-  newDraftFromKind,
-  type Draft,
-} from './ActivityEditor';
+import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
+import { hintsFor } from './hints';
 import { StepGallery } from './StepGallery';
+import { useStepTools } from './stepTools';
 import { membersNeeding } from '@/components/facilities/FacilitiesEditor';
 import { useFacilityNeeds } from '@/lib/parse/facilities';
 
-/** Validation hints (docs/04-features.md#timeline-builder-p2): gentle, never blocking. */
-function hintsFor(activity: TimelineActivity, trip: Timeline['trip']): string[] {
-  const hints: string[] = [];
-  if (activity.type === 'meal') {
-    const config = mealConfigSchema.safeParse(activity.config);
-    if (config.success) {
-      if (config.data.menuMode === 'choose' && !config.data.courses.some((c) => c.dishes.length))
-        hints.push('emptyMenu');
-      if (mealNeedsChoice(config.data) && !activity.choiceDeadline) hints.push('noDeadline');
-    }
-  }
-  if (activity.participation === 'opt_in' && !activity.choiceDeadline) hints.push('noDeadline');
-  if (activity.type === 'transport') {
-    const config = transportConfigSchema.safeParse(activity.config);
-    if (config.success && travelNeedsChoice(config.data) && !activity.choiceDeadline)
-      hints.push('noDeadline');
-  }
-  if (
-    activity.type === 'transport' &&
-    !(activity.config as { from?: unknown }).from &&
-    !activity.location
-  )
-    hints.push('noDeparture');
-  const day = utcToZonedDate(new Date(activity.startAt), trip.timeZone);
-  const first = utcToZonedDate(new Date(trip.startDate), trip.timeZone);
-  const last = utcToZonedDate(new Date(trip.endDate), trip.timeZone);
-  if (day < first || day > last) hints.push('outsideTrip');
-  return [...new Set(hints)];
-}
-
-export function TimelineBuilder({ tripId }: { tripId: string }) {
+/**
+ * The list planner: the trip's days one under the other, each a list of its
+ * steps in time order. Organizers can switch to the path planner
+ * (PathPlanner) and back with `switcher`.
+ */
+export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher?: ReactNode }) {
   const t = useTranslations('plan');
-  const tc = useTranslations('common');
   const tm = useTranslations('modules');
   const ts = useTranslations('steps');
   const locale = useLocale();
@@ -88,7 +41,6 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
   const pathname = usePathname();
   const format = useFormatter();
   const queryClient = useQueryClient();
-  const { sessionToken } = useParseSession();
   const { data, isPending, error } = useTimeline(tripId);
   const { data: needsSummary } = useFacilityNeeds(tripId, Boolean(data?.me.isOrganizer));
   const tf = useTranslations('facilities');
@@ -102,7 +54,6 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
     if (searchParams.get('add')) router.replace(pathname);
   }, [searchParams, router, pathname]);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [deleting, setDeleting] = useState<TimelineActivity | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: timelineKey(tripId) });
 
@@ -124,29 +75,17 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
       ...(outside.length ? [{ date: 'outside', items: outside }] : []),
     ];
   }, [data]);
+  const { menuItems, deleteDialog } = useStepTools({
+    tripId,
+    timeZone: data?.trip.timeZone ?? 'UTC',
+    tripDays: days.filter((d) => d.date !== 'outside').map((d) => d.date),
+    onChanged: refresh,
+  });
 
   if (isPending) return <Skeleton className="h-64" />;
   if (error || !data) return <EmptyState title={t('loadError')} />;
   if (!data.me.isOrganizer) return <EmptyState title={t('organizersOnly')} />;
   const { trip } = data;
-
-  const duplicate = async (activity: TimelineActivity, date?: string) => {
-    const draft = draftFrom(activity, trip.timeZone);
-    const input = inputFrom(
-      { ...draft, activityId: undefined, date: date ?? draft.date },
-      trip.id,
-      trip.timeZone,
-    );
-    await cloud('saveActivity', input, sessionToken);
-    await refresh();
-  };
-
-  const remove = async () => {
-    if (!deleting) return;
-    await cloud('deleteActivity', { activityId: deleting.id }, sessionToken);
-    setDeleting(null);
-    await refresh();
-  };
 
   const time = (a: TimelineActivity) =>
     a.allDay
@@ -171,6 +110,7 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      {switcher ? <div className="-mb-4 flex justify-end">{switcher}</div> : null}
       <PageHero
         art="calendar"
         title={t('heroTitle')}
@@ -277,35 +217,9 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
                           ) : null}
                           <RowMenu
                             label={t('moreFor', { title })}
-                            items={[
-                              {
-                                key: 'edit',
-                                label: tc('edit'),
-                                icon: <Pencil className="size-4" />,
-                                onSelect: () => setEditing(draftFrom(activity, trip.timeZone)),
-                              },
-                              {
-                                key: 'duplicate',
-                                label: t('duplicate'),
-                                icon: <Copy className="size-4" />,
-                                onSelect: () => void duplicate(activity),
-                              },
-                              ...(tripDays.length > 1
-                                ? tripDays.map((d, i) => ({
-                                    key: `copy-${d.date}`,
-                                    label: t('copyToDay', { n: i + 1 }),
-                                    icon: <CalendarPlus className="size-4" />,
-                                    onSelect: () => void duplicate(activity, d.date),
-                                  }))
-                                : []),
-                              {
-                                key: 'delete',
-                                label: tc('delete'),
-                                icon: <Trash2 className="size-4" />,
-                                tone: 'danger' as const,
-                                onSelect: () => setDeleting(activity),
-                              },
-                            ]}
+                            items={menuItems(activity, () =>
+                              setEditing(draftFrom(activity, trip.timeZone)),
+                            )}
                           />
                         </>
                       }
@@ -403,28 +317,7 @@ export function TimelineBuilder({ tripId }: { tripId: string }) {
         />
       ) : null}
 
-      <Dialog
-        open={Boolean(deleting)}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        title={t('deleteTitle')}
-        description={
-          deleting ? t('deleteBody', { title: pickText(deleting.title, locale) }) : undefined
-        }
-        closeLabel={tc('close')}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleting(null)}>
-              {tc('cancel')}
-            </Button>
-            <Button variant="danger" onClick={() => void remove()}>
-              <Trash2 aria-hidden className="size-4" />
-              {tc('delete')}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-text-muted">{t('deleteHint')}</p>
-      </Dialog>
+      {deleteDialog}
     </div>
   );
 }

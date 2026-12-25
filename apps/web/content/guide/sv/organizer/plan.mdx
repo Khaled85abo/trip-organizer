@@ -3,12 +3,14 @@ export const meta = {
   tagline: 'Steg för steg, dag för dag',
 };
 
-En resa är en rad av steg: en samlingsplats, en båt, lunch, fri tid. Sara lägger till dem från stegsamlingen: 36 slags steg i sex grupper, vart och ett med sin egen bild, och resans egna steg först så att hon kan återanvända dem.
+En resa är en rad av steg: en samlingsplats, en båt, lunch, fri tid. Sara lägger till dem från stegsamlingen: över 80 slags steg i åtta grupper, från spårvagn och linbana till picknick, slott och en runda golf. Vart och ett har sin egen bild, sökningen känner till andra ord för dem (”t-bana” hittar tunnelbanan), och resans egna steg kommer först så att hon kan återanvända dem.
 
 <Screen
   id="step-gallery"
   alt="Lägg till ett steg: ett sökfält, grupper som Ta sig dit, Mat och dryck, Upplevelser, Utomhus och Välbefinnande, stegen som redan finns i resan, och slag som Samlingsplats, Buss, Tåg och Färja."
 />
+
+Sara planerar på det sätt hon vill, med reglaget högst upp i <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> är samma stig som deltagarna ser, en sida per dag, med ett plustecken efter dagens sista steg: ett tryck på det öppnar stegsamlingen för den dagen. <Ui k="plan.style.list" /> visar dagarna under varandra. Hur hon än gör hamnar ett steg efter sin tid, så ett steg som börjar mellan två andra hamnar mellan dem.
 
 Planen visar varje dag i resans tidszon. Ett tryck på ett steg öppnar det; menyn bredvid kan kopiera det, kopiera det till en annan dag eller ställa in det. Diskreta tips visar vad deltagarna skulle gå miste om, som en plats utan sina faciliteter.
 
@@ -26,7 +28,7 @@ Varje slags steg har sin egen redigerare. För båten slår Sara på de sätt de
 
 <YourTurn>
 
-1. I <Ui k="tripNav.plan" />, tryck <Ui k="plan.add" /> och välj ett slags steg.
+1. I <Ui k="tripNav.plan" />, tryck på plustecknet i slutet av en dag (i listan, <Ui k="plan.add" />) och välj ett slags steg.
 2. Fyll i tiden och platsen (sök eller tryck på kartan), och det deltagarna bör veta.
 3. Använd menyn på ett steg för att kopiera det eller kopiera det till en annan dag.
 

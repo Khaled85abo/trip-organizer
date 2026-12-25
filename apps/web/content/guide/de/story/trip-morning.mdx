@@ -1,0 +1,52 @@
+export const meta = {
+  title: 'Der Morgen der Reise',
+  tagline: 'Wo du sein musst, auf einen Blick',
+};
+
+Freitag, 8:42. Ahmed steht mit Kaffee und Tasche an der Strömkajen. Er öffnet die App, und sie öffnet bei dem, was gerade passiert: _Treffpunkt Strömkajen_, am blauen Ticketschalter, Ausschau nach der Segelbootflagge halten.
+
+<Screen
+  id="journey-morning"
+  alt="Meine Reise am Freitagmorgen: Der Treffpunkt an der Strömkajen steht im Fokus mit Läuft gerade, darüber wartet das Boot nach Sandhamn um 9:00, ein Wetter-Abzeichen zeigt 17 Grad, und die Reiter Tag 1 und Tag 2."
+>
+  <Spot at="badge">Das Wetter am Ort der Station, zu ihrer Zeit</Spot>
+  <Spot at="tabs">Eine Seite pro Tag: zum nächsten wischen</Spot>
+</Screen>
+
+Der Tag ist ein Weg. Was als Nächstes kommt, steht oben, was erledigt ist, unten, und die Station im Fokus zeigt _seinen_ Teil: seine Auswahl, den Ort, die Zeit. Nach links wischen zeigt den Samstag.
+
+<Clip
+  id="swipe-days"
+  alt="Ein Finger wischt Meine Reise von Freitag zu Samstag, wo das Frühstück in den Fokus rückt und die Tagesreiter mitlaufen, und dann zurück zum Freitag."
+  caption="Zum nächsten Tag wischen, und zurück."
+/>
+
+Er tippt auf das Wetter. Die Stunden des Tages öffnen sich, ab Sonnenaufgang, mit der Stunde seiner Station markiert.
+
+<Screen
+  id="weather-hours"
+  alt="Das Wetter des Tages an der Strömkajen, Stunde für Stunde, mit Sonnenaufgang und der Stunde des Treffpunkts markiert."
+/>
+
+Die <Ui k="tripNav.map" /> zeigt denselben Tag als Stationen auf einer Karte, verbunden auf dem Weg, den die Gruppe wirklich nimmt: Straßen und der Wasserweg hinaus in die Schären.
+
+<Screen
+  id="map-morning"
+  alt="Die Karte von Tag 1: der Treffpunkt an der Strömkajen als glänzende Blase mit der Route, eine Karte mit Route anzeigen und runde Knöpfe, um meinen Standort zu zeigen und die Gruppenleitung zu fragen."
+>
+  <Spot at="directions">Die Route in deiner eigenen Karten-App</Spot>
+  <Spot at="locate">Zeigt, wo du bist</Spot>
+  <Spot at="help">Die Gruppenleitung fragen, wenn du sie brauchst</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Öffne <Ui k="nav.myTrip" />: Sie beginnt bei dem, was gerade passiert.
+2. Scroll nach oben für das, was kommt; wisch zum nächsten Tag.
+3. Tippe auf das Wetter für die Stunden oder öffne die <Ui k="tripNav.map" /> für den Weg.
+
+</YourTurn>
+
+<GoodToKnow>
+  Den Faden verloren? <Ui k="journey.jumpToNow" /> bringt dich zurück in die Gegenwart.
+</GoodToKnow>

@@ -73,6 +73,12 @@ describe('archiving', () => {
       ),
       'TRIP_ARCHIVED',
     );
+    // Not through REST either.
+    const edit = await t.api('PUT', `/classes/Trip/${tripId}`, {
+      session: owner.session,
+      body: { title: { default: 'Renamed later' } },
+    });
+    expect(edit.body.error).toBe('TRIP_ARCHIVED');
   });
 
   it('keeps taking photos, for the memories', async () => {

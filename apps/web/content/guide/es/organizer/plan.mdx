@@ -1,0 +1,40 @@
+export const meta = {
+  title: 'Construir el plan',
+  tagline: 'Etapa a etapa, día a día',
+};
+
+Un viaje es una fila de etapas: un punto de encuentro, un barco, el almuerzo, tiempo libre. Sara las añade desde la galería de etapas: más de 80 tipos de etapa en ocho grupos, del tranvía o el teleférico al pícnic, un castillo o una vuelta de golf. Cada una tiene su propia ilustración, la búsqueda conoce otras palabras para ellas («subterráneo» encuentra el metro), y las etapas del propio viaje salen primero para que pueda reutilizarlas.
+
+<Screen
+  id="step-gallery"
+  alt="Añadir una etapa: un campo de búsqueda, grupos como Cómo llegar, Comer y beber, Experiencias, Al aire libre y Bienestar, las etapas que ya están en este viaje y tipos como Punto de encuentro, Autobús, Tren y Ferri."
+/>
+
+Sara planea como le gusta, con el interruptor de arriba en <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> es el mismo recorrido que ven los participantes, una página por día, con un más después de la última etapa del día: un toque abre la galería para ese día. <Ui k="plan.style.list" /> muestra los días uno debajo de otro. De cualquier forma, una etapa ocupa su lugar según su hora, así que una que empieza entre otras dos queda entre ellas.
+
+El plan muestra cada día en la zona horaria del viaje. Un toque en una etapa la abre; el menú de al lado permite duplicarla, copiarla a otro día o cancelarla. Unas indicaciones discretas muestran lo que echarían en falta los participantes, como un lugar sin sus servicios.
+
+<Screen
+  id="plan"
+  alt="Planear el viaje, viernes 11 de junio: Nos vemos en Strömkajen a las 8:30, Barco a Sandhamn a las 9:00 y Seguridad en el agua a las 11:15, cada una con una indicación para describir el acceso a los participantes, y un botón Añadir una etapa."
+/>
+
+Cada tipo de etapa tiene su propio editor. Para el barco, Sara activa las formas de viajar de los participantes: con el grupo, compartiendo coche o con billete propio, cada una con una nota.
+
+<Screen
+  id="editor-transport"
+  alt="Editando el barco: Formas de viajar, con interruptores para Transporte del grupo, Coche compartido y Billete propio, y una nota para conductores y pasajeros."
+/>
+
+<YourTurn>
+
+1. En <Ui k="tripNav.plan" />, toca el más al final de un día (en la lista, <Ui k="plan.add" />) y elige un tipo de etapa.
+2. Indica la hora y el lugar (busca o toca el mapa), y lo que deben saber los participantes.
+3. Usa el menú de una etapa para duplicarla o copiarla a otro día.
+
+</YourTurn>
+
+<GoodToKnow>
+  Los participantes ven los cambios al momento, y a quienes les afecta un cambio reciben un mensaje.
+  Una hora nueva, un lugar nuevo o una cancelación nunca pasan en silencio.
+</GoodToKnow>

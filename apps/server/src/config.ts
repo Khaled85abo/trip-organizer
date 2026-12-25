@@ -26,6 +26,12 @@ const envSchema = z.object({
     .default('mongodb://localhost:27017/trip-organizer?replicaSet=rs0&directConnection=true'),
   KEYCLOAK_ISSUER: z.url().default('http://localhost:8080/realms/trip-organizer'),
   KEYCLOAK_CLIENT_ID: z.string().default('trip-organizer-web'),
+  /**
+   * Sign-in with Keycloak tokens (`authData.keycloak`), as the web app's
+   * `AUTH_KEYCLOAK` (docs/plans/security-review.md, S16). Unset: on in
+   * development (the seed signs its users in through Keycloak), off otherwise.
+   */
+  AUTH_KEYCLOAK: z.enum(['on', 'off']).optional(),
   /** Origins allowed to call the API from a browser: the web app, and the dashboard in development. */
   CORS_ORIGINS: list.default(['http://localhost:3000', 'http://localhost:4040']),
   SESSION_LENGTH_SECONDS: z.coerce
@@ -64,8 +70,31 @@ const envSchema = z.object({
    * from another pod: the chart sets the cluster's private ranges.
    */
   MASTER_KEY_IPS: list.optional(),
-  /** Redis for LiveQuery when more than one server replica runs (Kubernetes). Unset: in process. */
+  /**
+   * Redis for LiveQuery and the rate limits when more than one server replica
+   * runs (Kubernetes). Unset: in process.
+   */
   LIVEQUERY_REDIS_URL: z.string().optional(),
+  /**
+   * The proxies in front of the server whose `X-Forwarded-For` is believed:
+   * Express's `trust proxy` (a hop count, or addresses, CIDR ranges and
+   * `loopback` / `uniquelocal`, comma-separated). Rate limits, audit IP hashes
+   * and the master key's address check all need the visitor's address, not
+   * the ingress's (docs/plans/security-review.md, S3). Unset: none, as when
+   * the server is reached directly. The chart trusts the cluster's private ranges.
+   */
+  TRUST_PROXY: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const value = v?.trim();
+      if (!value || value === 'false') return false as const;
+      if (/^\d+$/.test(value)) return Number(value);
+      return value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }),
   /**
    * Sign-in codes one address can receive per hour and per day. Unset: 5 and
    * 10, except in development, where end-to-end runs and the seed sign the
@@ -116,6 +145,21 @@ const envSchema = z.object({
   /** A folder of PMTiles map extracts the server serves at /tiles (development; production uses object storage or a CDN). */
   MAP_TILES_DIR: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /**
+   * Administrators, by email address. They decide who may start trips: only
+   * the organizers they list, and they themselves (docs/plans/security-review.md,
+   * S11). Production refuses to start without one. Unset in development: anyone
+   * may start a trip, as before.
+   */
+  ADMIN_EMAILS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   /** The web app's public address, for links in emails. */
   WEB_URL: z.url().default('http://localhost:3000'),
   /** Outgoing mail. Mailpit catches everything in development. */
@@ -124,6 +168,18 @@ const envSchema = z.object({
 });
 
 export type ServerConfig = z.infer<typeof envSchema>;
+
+/** Whether Keycloak tokens sign anyone in: asked for, or development with nothing said. */
+export function keycloakEnabled(config: Pick<ServerConfig, 'NODE_ENV' | 'AUTH_KEYCLOAK'>): boolean {
+  return (
+    config.AUTH_KEYCLOAK === 'on' || (!config.AUTH_KEYCLOAK && config.NODE_ENV === 'development')
+  );
+}
+
+/** Whether anyone may start a trip: development without administrators only. */
+export function tripStartsOpen(config: Pick<ServerConfig, 'NODE_ENV' | 'ADMIN_EMAILS'>): boolean {
+  return config.NODE_ENV === 'development' && !config.ADMIN_EMAILS.length;
+}
 
 /** Whether `devSignIn` exists: asked for, or development with nothing said. */
 export function devSignInEnabled(config: Pick<ServerConfig, 'NODE_ENV' | 'DEV_SIGN_IN'>): boolean {
@@ -141,6 +197,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
   if (config.NODE_ENV === 'production' && config.DEV_SIGN_IN === 'on') {
     throw new Error('DEV_SIGN_IN signs anyone in without a code: never in production.');
+  }
+  if (config.NODE_ENV === 'production' && !config.ADMIN_EMAILS.length) {
+    throw new Error('ADMIN_EMAILS must name at least one administrator in production.');
   }
   if (config.NODE_ENV === 'development') {
     config.GEOCODER_URL ??= 'https://photon.komoot.io/api';

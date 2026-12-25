@@ -1,0 +1,138 @@
+{
+  "email": {
+    "footer": "Bu e-postayı {product} üzerindeki bir geziye katıldığınız için alıyorsunuz.",
+    "signInCode": {
+      "subject": "{product} kodunuz: {code}",
+      "heading": "Giriş kodunuz",
+      "body": "Giriş yapmak için bu kodu {product} uygulamasına girin. Kod {minutes} dakika geçerli.",
+      "note": "Siz mi istemediniz? Bu e-postayı yok sayabilirsiniz: kod olmadan kimse giriş yapamaz.",
+      "footer": "Bu e-postayı, biri bu adresle {product} uygulamasına giriş yapmak istediği için alıyorsunuz."
+    },
+    "invitation": {
+      "subject": "{organizer} sizi davet etti: {trip}",
+      "heading": "Davetlisiniz",
+      "body": "{organizer} sizi davet etti: {trip}, {dates}.",
+      "button": "Davetinizi açın",
+      "note": "Bu bağlantı kişiseldir. Şu tarihe kadar geçerli: {expires}."
+    },
+    "reminder": {
+      "subject": "Hatırlatma: {action}",
+      "heading": "Kısa bir hatırlatma",
+      "body": "{action} ({trip}) kapanıyor: {deadline}.",
+      "button": "Şimdi yanıtla"
+    },
+    "nudge": {
+      "subject": "{trip}: yanıtınız bekleniyor",
+      "heading": "Yanıtınız bekleniyor",
+      "body": "{organizer} yanıtınızı bekliyor: {action}.",
+      "button": "Şimdi yanıtla"
+    },
+    "activityChanged": {
+      "subject": "{trip}: değişiklik var: {activity}",
+      "heading": "Plan değişti",
+      "body": "Değişen: {activity}: {changes}.",
+      "button": "Yenilikleri gör"
+    },
+    "activityCancelled": {
+      "subject": "{trip}: iptal edildi: {activity}",
+      "heading": "İptal edildi",
+      "body": "İptal edildi: {activity} ({trip}).",
+      "button": "Geziyi aç"
+    },
+    "chooseAgain": {
+      "subject": "{trip}: lütfen yeniden seçin",
+      "heading": "Menü değişti",
+      "body": "{activity} menüsü değişti ve seçiminiz artık menüde yok. Lütfen yeniden seçin.",
+      "button": "Yeniden seç"
+    },
+    "travelChanged": {
+      "subject": "{trip}: nasıl gideceğinizi yeniden seçin",
+      "heading": "Ulaşım planı değişti",
+      "body": "{activity} için gidiş yolları değişti ve seçiminiz artık sunulmuyor. Lütfen yeniden seçin.",
+      "button": "Yeniden seç"
+    },
+    "rideChanged": {
+      "subject": "{trip}: nasıl gideceğinizi yeniden seçin",
+      "heading": "Yolculuğunuz değişti",
+      "body": "{driver} artık sizin için yer ayıramıyor: {activity}. Lütfen nasıl gideceğinizi yeniden seçin.",
+      "button": "Yeniden seç"
+    },
+    "helpRequested": {
+      "subject": "{trip}: {name} yardım istiyor",
+      "heading": "{name} yardım istiyor",
+      "body": "{name} rehberlerden yardım istedi: {reason}. {message}",
+      "button": "Nerede olduğunu gör",
+      "note": "Paylaşılan konumları yalnızca gezinin organizatörleri ve rehberleri görür, o da yalnızca katılımcı paylaştığı sürece."
+    },
+    "chatToOrganizers": {
+      "subject": "{trip}: {name} organizatörlere yazdı",
+      "heading": "{name} organizatörlere yazdı",
+      "body": "{name} gezi sohbetinde organizatörlere bir mesaj gönderdi. Mesajı yalnızca organizatörler ve {name} okuyabilir.",
+      "button": "Oku ve yanıtla",
+      "note": "Mesajın kendisi asla e-postada yer almaz. Okumak için sohbeti açın."
+    },
+    "chatFromOrganizers": {
+      "subject": "{trip}: {name} size yazdı",
+      "heading": "Organizatörlerden bir mesaj",
+      "body": "{name} gezi sohbetinde size yazdı. Mesajı yalnızca siz ve organizatörler okuyabilirsiniz.",
+      "button": "Oku ve yanıtla",
+      "note": "Mesajın kendisi asla e-postada yer almaz. Okumak için sohbeti açın."
+    },
+    "needsApproval": {
+      "subject": "{trip}: {name} katılmak istiyor",
+      "heading": "Biri katılmak istiyor",
+      "body": "{name} başka bir adrese gönderilmiş bir daveti açtı. Kişiler sayfasından onaylayın veya reddedin.",
+      "button": "İncele"
+    },
+    "approved": {
+      "subject": "Katıldınız: {trip}",
+      "heading": "Aramıza hoş geldiniz",
+      "body": "Bir organizatör katılımınızı onayladı: {trip}.",
+      "button": "Geziyi aç"
+    },
+    "consentWithdrawn": {
+      "subject": "{trip}: {name} rızasını geri çekti",
+      "heading": "Rıza geri çekildi",
+      "body": "{name} artık ihtiyaçlarını paylaşmıyor: {trip}. Lütfen beslenme ve erişilebilirlik ihtiyaçlarını doğrudan kendisiyle konuşun.",
+      "button": "Genel bakışı aç"
+    },
+    "menuPublished": {
+      "subject": "{trip}: {partner} menüyü yayımladı",
+      "heading": "Menü yayımlandı",
+      "body": "{partner} menüyü yayımladı: {activity}.",
+      "button": "Geziyi aç"
+    },
+    "partnerLink": {
+      "subject": "{trip}: {activity} için bağlantınız",
+      "heading": "Grubunuzun bilgileri",
+      "body": "{organizer} sizinle şu etkinliğin ayrıntılarını paylaşıyor: {activity}. Sayıları ve ihtiyaçları her zaman güncel görmek için bağlantıyı açın.",
+      "button": "Grup görünümünü aç",
+      "note": "Bu bağlantı yalnızca size özeldir. Şu tarihe kadar geçerli: {expires}.",
+      "pin": "Ayrıca organizatörün size telefonla vereceği bir PIN gerekir."
+    }
+  },
+  "changes": {
+    "startAt": "yeni saat",
+    "endAt": "yeni bitiş saati",
+    "location": "yeni yer",
+    "title": "yeni ad"
+  },
+  "help": {
+    "lost": "kayboldu",
+    "ticket": "biletle ilgili yardım",
+    "other": "başka bir konu"
+  },
+  "csv": {
+    "guest": "Misafir",
+    "name": "Ad",
+    "attending": "Katılıyor",
+    "choice": "Seçim",
+    "alcohol": "Alkol",
+    "slot": "Seans",
+    "note": "Not",
+    "diet": "Beslenme",
+    "allergies": "Alerjiler",
+    "intolerances": "İntoleranslar",
+    "accessibility": "Erişilebilirlik"
+  }
+}

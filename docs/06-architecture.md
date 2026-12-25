@@ -60,7 +60,7 @@ flowchart LR
 | Motion | Motion, the View Transitions API, Lottie | Ambient effects use an in-house Canvas 2D engine. |
 | Data access | Parse JS SDK + **TanStack Query** | LiveQuery events update the query cache. |
 | Forms & validation | Controlled React forms + **zod** | The same zod schemas run in Cloud Code. (React Hook Form was planned; the nested module editors fit plain state better.) |
-| i18n | **next-intl** (ICU messages) | en, sv, ar, plus a pseudo-RTL locale. |
+| i18n | **next-intl** (ICU messages) | en, sv, ar, fi, fa, fr, de, tr, es, ru from one language table, plus a pseudo-RTL locale. |
 | Auth (web) | **Auth.js** | Holds the session cookie. `parse-session` provider for email codes; the Keycloak provider with `AUTH_KEYCLOAK=on`. |
 | PWA | **Serwist** | Service worker, offline caches, Web Push. |
 | Maps | **MapLibre GL JS** | Themed styles. Tiles and geocoding are an [open question](10-open-questions.md). |
@@ -289,7 +289,8 @@ Photos and videos are memories members may come back to in twenty years, so they
 
 - Routes are `/{locale}/…` through next-intl. The locale is negotiated from the member's setting, then `Accept-Language`.
 - `<html lang dir>` is set per locale (see the [RTL rules](05-design-system.md#internationalization--rtl)).
-- CI fails on missing keys in `en` and `sv`. `ar` is checked from Phase 5, but its plural forms are validated whenever keys exist.
+- The languages come from one table (`packages/shared/src/i18n/locales.ts`). `npm run i18n:check` fails on a missing or empty message, other placeholders or tags than English, or a plural without the language's own forms, in the app's messages, the server's emails and notices (`apps/server/messages`) and the sign-in pages. `npm run i18n:translate` drafts what is missing or stale with Claude ([languages plan](plans/languages.md), 5).
+- A language whose CLDR defaults do not suit the app formats with its table locale (Persian: `fa-u-ca-gregory-nu-latn`, so Gregorian dates and Western digits), on the server and in the browser (`apps/web/lib/i18n/intlDefaults.ts`).
 
 ## Security headers
 
@@ -331,7 +332,7 @@ The seed prints login links for test users (`organizer@example.test`, `member1�
 | End-to-end | Playwright against the docker-compose stack | **Golden path:** organizer creates a trip → invites → member accepts, fills profile, picks a lunch dish → partner opens the link and sees the correct count and allergy flag |
 | Accessibility | axe-core in Storybook and E2E | No serious or critical violations |
 | Performance | Lighthouse CI | Budgets from [05 · Design system](05-design-system.md#performance-budgets) |
-| i18n | Custom check | Missing keys, unused keys, Arabic plural coverage |
+| i18n | Custom check | Missing keys in every language, ICU syntax, every plural form of languages with more than one/other (Arabic's six) |
 
 ## Deployment
 

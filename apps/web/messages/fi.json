@@ -1,0 +1,2650 @@
+{
+  "app": {
+    "name": "Trip Organizer",
+    "tagline": "Yksi elävä paikka ryhmämatkallesi."
+  },
+  "landing": {
+    "title": "Jokainen matka, yksi elävä paikka.",
+    "body": "Suunnitelma, kaikkien valinnat ja tarpeet sekä ryhmää palvelevat ihmiset yhdessä paikassa, jota on ilo avata.",
+    "signIn": "Kirjaudu sisään",
+    "pillars": {
+      "plan": "Aina ajantasainen suunnitelma",
+      "needs": "Tarpeet kerätään kerran",
+      "partners": "Kumppanit näkevät, mitä tarvitsevat"
+    }
+  },
+  "signIn": {
+    "title": "Tervetuloa",
+    "body": "Kirjaudu sähköpostillasi. Lähetämme sinulle koodin: ei salasanaa muistettavaksi.",
+    "email": "Sähköpostisi",
+    "sendCode": "Lähetä minulle koodi",
+    "sending": "Lähetetään…",
+    "codeTitle": "Tarkista sähköpostisi",
+    "codeBody": "Lähetimme 6-numeroisen koodin osoitteeseen {email}. Se toimii {minutes} minuuttia.",
+    "code": "Koodi sähköpostista",
+    "verify": "Kirjaudu sisään",
+    "verifying": "Kirjaudutaan…",
+    "resend": "Lähetä uusi koodi",
+    "resendIn": "Lähetä uusi koodi {seconds} s kuluttua",
+    "resent": "Uusi koodi on tulossa.",
+    "otherEmail": "Käytä toista sähköpostia",
+    "nameTitle": "Hauska tutustua",
+    "nameBody": "Millä nimellä sinua kutsutaan? Järjestäjät ja matkasi muut osallistujat näkevät tämän nimen.",
+    "name": "Nimesi",
+    "continue": "Jatka",
+    "saving": "Tallennetaan…",
+    "keycloak": "Kirjaudu organisaation tilillä",
+    "error": "Kirjautuminen ei onnistunut. Yritä uudelleen.",
+    "expired": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään.",
+    "dev": {
+      "title": "Kehityskirjautuminen",
+      "body": "Sähköpostipalvelua ei vielä ole: kirjaudu ilman koodia. Vain kehityksessä, vain tällä tietokoneella.",
+      "organizer": "Järjestäjä",
+      "member": "Osallistuja {n}",
+      "asAddress": "Kirjaudu osoitteella {email}",
+      "typeAddress": "Kirjoita osoite, jolla kirjaudut",
+      "skipCode": "Ohita koodi",
+      "off": "Kehityskirjautuminen on pois päältä palvelimella. Käynnistä se kehitystilassa tai aseta DEV_SIGN_IN=on."
+    }
+  },
+  "nav": {
+    "skipToContent": "Siirry sisältöön",
+    "trips": "Matkat",
+    "account": "Tilivalikko",
+    "signOut": "Kirjaudu ulos",
+    "signedInAs": "Kirjautuneena: {name}",
+    "profile": "Matkaprofiilisi",
+    "home": "Koti",
+    "myTrip": "Matkani",
+    "oldTrips": "Menneet matkat",
+    "newTrip": "Uusi matka",
+    "settings": "Asetukset",
+    "main": "Päävalikko",
+    "close": "Sulje",
+    "organize": "Järjestä",
+    "thisTrip": "Tämä matka",
+    "you": "Sinä",
+    "tripSettings": "Matkan asetukset",
+    "openCount": "{count, plural, one {# tehtävä avoinna} other {# tehtävää avoinna}}",
+    "dietary": "Ruokavalio",
+    "notSet": "Ei vielä asetettu",
+    "emailNotifications": "Sähköposti-ilmoitukset",
+    "emailNotificationsHint": "Muistutukset ja muutokset myös sähköpostiin",
+    "travelSupport": "Matka-apu",
+    "travelSupportHint": "Pyydä oppaalta apua, jaa sijaintisi",
+    "guide": "Käyttöopas",
+    "guideHint": "Miten kaikki toimii, lyhyenä tarinana",
+    "shareLocation": "Jaa sijaintini",
+    "shareLocationHint": "Oppaillesi tai muille osallistujille",
+    "leaveTrip": "Poistu tältä matkalta",
+    "leaveTripHint": "Vastauksesi, kuvasi ja asiakirjasi täällä poistetaan",
+    "leaveTripConfirm": "Poistutaanko matkalta? Vastauksesi, valintasi, kuvasi ja asiakirjasi poistetaan, ja tarvitset uuden kutsun palataksesi.",
+    "organizers": "Järjestäjät",
+    "organizersHint": "Kuka voi aloittaa matkoja"
+  },
+  "trips": {
+    "title": "Matkasi",
+    "count": "{count, plural, =0 {Ei matkoja} one {# matka} other {# matkaa}}",
+    "dates": "{start} – {end}",
+    "open": "Avaa {title}",
+    "loading": "Ladataan matkojasi",
+    "loadError": "Matkojasi ei voitu ladata.",
+    "retry": "Yritä uudelleen",
+    "empty": {
+      "title": "Ei vielä matkoja",
+      "body": "Kun joku kutsuu sinut matkalle, se näkyy täällä.",
+      "organizerHint": "Suunnitteletko itse matkaa? Valitse ”Suunnittele matka”.",
+      "guide": "Uusi täällä? Katso käyttöoppaasta, miten kaikki toimii"
+    },
+    "role": {
+      "owner": "Järjestäjä",
+      "co_organizer": "Kanssajärjestäjä",
+      "helper": "Ryhmäopas",
+      "member": "Osallistuja"
+    },
+    "new": "Suunnittele matka",
+    "memoriesHint": "Päättyneet matkat jäävät tänne kuvineen ja videoineen.",
+    "archived": "Arkistoitu",
+    "justEnded": "Juuri päättynyt",
+    "search": {
+      "label": "Hae matkoistasi",
+      "placeholder": "Hae nimellä tai paikalla",
+      "clear": "Tyhjennä haku"
+    },
+    "filters": {
+      "all": "Kaikki",
+      "role": "Roolisi",
+      "year": "Vuosi",
+      "roles": {
+        "organizer": "Järjestäjä",
+        "helper": "Ryhmäopas",
+        "member": "Osallistuja"
+      }
+    },
+    "matches": "{count, plural, =0 {Ei osuvia matkoja} one {# matka osuu} other {# matkaa osuu}}",
+    "noMatch": {
+      "title": "Ei osuvia matkoja",
+      "body": "Kokeile toista nimeä tai paikkaa, tai tyhjennä suodattimet.",
+      "clear": "Tyhjennä haku ja suodattimet",
+      "inOld": "{count, plural, one {Näytä # mennyt matka} other {Näytä # mennyttä matkaa}}",
+      "inUpcoming": "{count, plural, one {Näytä # tuleva matka} other {Näytä # tulevaa matkaa}}"
+    },
+    "noUpcoming": {
+      "title": "Ei tulevia matkoja",
+      "body": "Kun joku kutsuu sinut matkalle, se näkyy täällä.",
+      "seeOld": "{count, plural, one {Katso mennyt matkasi} other {Katso # mennyttä matkaasi}}"
+    },
+    "old": {
+      "title": "Menneet matkat"
+    },
+    "noOld": {
+      "title": "Ei vielä menneitä matkoja",
+      "body": "Matka siirtyy tänne päättymistään seuraavana päivänä kuvineen ja videoineen."
+    }
+  },
+  "trip": {
+    "back": "Kaikki matkat",
+    "comingSoon": "Matkan aikajana tulee seuraavassa versiossa.",
+    "notFound": "Tätä matkaa ei ole, tai et ole mukana siinä.",
+    "emergency": "Hätätilanne",
+    "coverAlt": "Matkan kansikuva"
+  },
+  "appearance": {
+    "title": "Ulkoasu",
+    "mode": {
+      "label": "Väritila",
+      "auto": "Automaattinen",
+      "light": "Vaalea",
+      "dark": "Tumma"
+    },
+    "reduceMotion": "Vähennä liikettä",
+    "reduceMotionHint": "Rauhallisempi näkymä, vähemmän animaatioita. Pois päältä noudattaa laitettasi.",
+    "previewTheme": "Teeman esikatselu (kehitys)"
+  },
+  "language": {
+    "label": "Kieli",
+    "en": "English",
+    "sv": "Svenska",
+    "ar": "العربية",
+    "fi": "Suomi",
+    "fa": "فارسی",
+    "fr": "Français",
+    "de": "Deutsch",
+    "tr": "Türkçe",
+    "es": "Español",
+    "ru": "Русский",
+    "en-XB": "Pseudo-RTL",
+    "machineTranslated": "Konekäännös. Äidinkielinen puhuja ei ole vielä tarkistanut sitä."
+  },
+  "themes": {
+    "home": "Koti",
+    "archipelago": "Saaristo",
+    "winter-aurora": "Talven revontulet"
+  },
+  "allergens": {
+    "label": "{allergen}: {severity}",
+    "severity": {
+      "severe": "Vakava allergia",
+      "allergy": "Allergia",
+      "intolerance": "Intoleranssi",
+      "preference": "Mieltymys"
+    },
+    "codes": {
+      "cereals_gluten": "Gluteeni",
+      "crustaceans": "Äyriäiset",
+      "eggs": "Kananmuna",
+      "fish": "Kala",
+      "peanuts": "Maapähkinä",
+      "soybeans": "Soija",
+      "milk": "Maito",
+      "tree_nuts": "Pähkinät",
+      "celery": "Selleri",
+      "mustard": "Sinappi",
+      "sesame": "Seesami",
+      "sulphites": "Sulfiitit",
+      "lupin": "Lupiini",
+      "molluscs": "Nilviäiset"
+    }
+  },
+  "devThemes": {
+    "title": "Teemagalleria",
+    "body": "Jokainen matkan teema vaaleana ja tummana, tähän mennessä rakennetuilla komponenteilla. Vain kehityksessä."
+  },
+  "common": {
+    "optional": "valinnainen",
+    "back": "Takaisin",
+    "next": "Seuraava",
+    "done": "valmis",
+    "save": "Tallenna",
+    "saving": "Tallennetaan…",
+    "saved": "Tallennettu",
+    "cancel": "Peruuta",
+    "close": "Sulje",
+    "edit": "Muokkaa",
+    "remove": "Poista",
+    "delete": "Poista",
+    "retry": "Yritä uudelleen",
+    "loading": "Ladataan",
+    "yes": "Kyllä",
+    "no": "Ei",
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "print": "Tulosta",
+    "open": "Avaa"
+  },
+  "errors": {
+    "GENERIC": "Jokin meni vikaan. Yritä uudelleen.",
+    "NETWORK": "Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja yritä uudelleen.",
+    "FORBIDDEN": "Sinulla ei ole oikeutta tehdä tätä.",
+    "INVALID": "Jotkin tiedot eivät kelpaa. Tarkista ne ja yritä uudelleen.",
+    "SESSION_EXPIRED": "Istuntosi on päättynyt. Kirjaudu uudelleen sisään.",
+    "DEADLINE_PASSED": "Määräaika on mennyt. Kysy järjestäjältä, jos jotain pitää muuttaa.",
+    "FULL": "Valitettavasti täynnä. Joku ehti hieman ennen.",
+    "NOT_PARTICIPANT": "Vastaa ensin kyllä tähän aktiviteettiin.",
+    "CANCELLED": "Tämä aktiviteetti on peruttu.",
+    "INVITATION_INVALID": "Tämä kutsulinkki ei toimi. Pyydä järjestäjältä uusi.",
+    "INVITATION_EXPIRED": "Tämä kutsu on vanhentunut. Pyydä järjestäjää lähettämään se uudelleen.",
+    "INVITATION_USED": "Tämä kutsu on jo käytetty.",
+    "PIN_REQUIRED": "Anna järjestäjältä saamasi PIN-koodi.",
+    "PIN_INVALID": "PIN-koodi ei ole oikein. Yritä uudelleen.",
+    "LINK_LOCKED": "Linkki on lukittu liian monen väärän PIN-koodin jälkeen. Ota yhteyttä järjestäjään.",
+    "LINK_INVALID": "Tämä linkki ei enää toimi. Pyydä järjestäjältä uusi.",
+    "NUDGED_RECENTLY": "Lähetit tästä muistutuksen alle tunti sitten.",
+    "CODE_INVALID": "Koodi ei ole oikein. Tarkista sähköposti ja yritä uudelleen.",
+    "CODE_EXPIRED": "Tämä koodi ei enää toimi. Lähetä itsellesi uusi.",
+    "TOO_MANY_CODES": "Olemme jo lähettäneet useita koodeja. Käytä uusinta tai yritä uudelleen tunnin kuluttua.",
+    "TRIP_ARCHIVED": "Tämä matka on arkistoitu: sen muistot säilyvät, mutta uusia suunnitelmia tai vastauksia ei voi enää lisätä.",
+    "SCENE_SET_IN_USE": "Jokin matka näyttää vielä näitä näkymiä, joten sarjaa ei voi vielä poistaa.",
+    "TOO_MANY_EDITS": "Tätä viestiä on muokattu monta kertaa. Kirjoita sen sijaan uusi."
+  },
+  "tripNav": {
+    "label": "Matka",
+    "journey": "Reitti",
+    "list": "Päivä kerrallaan",
+    "todo": "Tehtävät",
+    "plan": "Suunnittele",
+    "people": "Ihmiset",
+    "dashboard": "Yleiskatsaus",
+    "partners": "Kumppanit",
+    "settings": "Asetukset",
+    "map": "Kartta",
+    "chat": "Keskustelu",
+    "photos": "Kuvat ja videot",
+    "documents": "Asiakirjat",
+    "directory": "Kuka on kuka",
+    "polls": "Kyselyt",
+    "more": "Lisää",
+    "facilities": "Esteettömyys ja terveys",
+    "memories": "Muistot"
+  },
+  "notifications": {
+    "label": "Ilmoitukset",
+    "labelUnread": "{count, plural, one {Ilmoitukset, # lukematon} other {Ilmoitukset, # lukematonta}}",
+    "title": "Ilmoitukset",
+    "empty": "Ei mitään uutta. Matkojesi päivitykset näkyvät täällä.",
+    "generic": "Matkallasi on päivitys.",
+    "partnerLocked": "Kumppanin {partner} linkki on lukittu liian monen väärän PIN-koodin jälkeen.",
+    "partner_status": "{partner} · {activity}: {text}",
+    "statusKinds": {
+      "ready": "Valmiina sinulle",
+      "on_time": "Aikataulussa",
+      "delayed": "Myöhässä",
+      "arrived": "Saapunut",
+      "info": "Uusi päivitys"
+    },
+    "kinds": {
+      "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
+      "invite_approved": "Olet mukana: {trip}.",
+      "action_reminder": "Muistutus: {action} sulkeutuu pian.",
+      "nudge": "{organizer} odottaa vastaustasi: {action}.",
+      "activity_changed": "{activity} on muuttunut.",
+      "activity_cancelled": "{activity} on peruttu.",
+      "choose_again": "Valintaasi ei enää tarjota: {activity}. Valitse uudelleen.",
+      "consent_withdrawn": "{name} ei enää jaa tarpeitaan matkalla {trip}.",
+      "menu_published": "{partner} julkaisi ruokalistan: {activity}.",
+      "partner_status": "{partner}: {activity}",
+      "pod_promoted": "Paikka vapautui: olet mukana pienryhmässä {pod}.",
+      "ride_changed": "{driver} ei enää voi ottaa sinua kyytiin: {activity}. Valitse uudelleen, miten matkustat.",
+      "help_requested": "{name} tarvitsee apua: {helpKind, select, lost {eksynyt} ticket {lippuasia} other {jokin muu}}. Napauta nähdäksesi.",
+      "location_shared": "{name} jakaa sijaintinsa kanssasi. Napauta nähdäksesi hänet kartalla.",
+      "chat_private": "{side, select, organizers {{name} kirjoitti järjestäjille.} other {{name} kirjoitti sinulle.}}",
+      "chat_reply": "{name} vastasi viestiisi ryhmäkeskustelussa."
+    },
+    "markAllRead": "Merkitse kaikki luetuiksi",
+    "titles": {
+      "invite_needs_approval": "Joku haluaa liittyä",
+      "invite_approved": "Olet mukana",
+      "action_reminder": "Muistutus",
+      "nudge": "Vastaustasi tarvitaan",
+      "activity_changed": "Suunnitelma päivittyi",
+      "activity_cancelled": "Peruttu",
+      "choose_again": "Valitse uudelleen",
+      "consent_withdrawn": "Suostumus peruttu",
+      "menu_published": "Ruokalista julkaistu",
+      "partner_status": "Reaaliaikainen päivitys",
+      "pod_promoted": "Sait paikan",
+      "ride_changed": "Matkustuspäivitys",
+      "help_requested": "Joku tarvitsee apua",
+      "location_shared": "Sijainti jaettu",
+      "chat_private": "Uusi viesti",
+      "chat_reply": "Uusi vastaus"
+    }
+  },
+  "wizard": {
+    "title": "Suunnittele matka",
+    "progress": "Vaiheet",
+    "create": "Luo matka",
+    "creating": "Luodaan…",
+    "organizersOnly": {
+      "title": "Vain järjestäjät voivat aloittaa matkan",
+      "body": "Matkat, joille sinut on kutsuttu, näkyvät kohdassa Matkasi."
+    },
+    "steps": {
+      "basics": "Nimi ja päivät",
+      "theme": "Valitse teema",
+      "people": "Kuka tulee mukaan?",
+      "review": "Valmista?"
+    },
+    "fields": {
+      "title": "Matkan nimi",
+      "titlePlaceholder": "Kevään kick-off saaristossa",
+      "startDate": "Ensimmäinen päivä",
+      "endDate": "Viimeinen päivä",
+      "destination": "Kohde",
+      "destinationPlaceholder": "Sandhamn",
+      "emoji": "Emoji",
+      "emojiHint": "Yksi emoji, joka kuvaa matkaa, kuten ⛵.",
+      "timeZone": "Aikavyöhyke",
+      "timeZoneHint": "Kaikki suunnitelman ajat ovat tällä vyöhykkeellä."
+    },
+    "errors": {
+      "required": "Täytä tämä.",
+      "endBeforeStart": "Viimeinen päivä ei voi olla ennen ensimmäistä."
+    },
+    "theme": {
+      "label": "Matkan teema",
+      "body": "Teema pukee koko matkan: värit, fontit, liikkeen ja taustan. Voit vaihtaa sen myöhemmin.",
+      "suggested": "Ehdotettu",
+      "sampleTitle": "Lounas satamassa",
+      "sampleBody": "12.30 · Valitsit uunissa paistetun turskan",
+      "sampleButton": "Valitse annos"
+    },
+    "people": {
+      "body": "Liitä sähköpostiosoitteita tai tuo CSV-tiedosto. Jokainen saa henkilökohtaisen kutsun matkan teemassa. Voit kutsua ihmisiä myös myöhemmin.",
+      "emails": "Sähköpostiosoitteet",
+      "emailsHint": "Erota pilkuilla, välilyönneillä tai rivinvaihdoilla.",
+      "csv": "Tuo CSV-tiedosto",
+      "count": "{count, plural, =0 {Ei vielä kutsuja} one {# kutsu} other {# kutsua}}",
+      "invalid": "Ei kelpaa: {list}",
+      "skip": "Ohita toistaiseksi"
+    },
+    "review": {
+      "dates": "Päivät",
+      "theme": "Teema",
+      "invites": "Kutsut"
+    },
+    "stepOf": "Vaihe {n}/{total}",
+    "basicsBody": "Nimi ja päivät. Voit muuttaa kaiken myöhemmin.",
+    "reviewBody": "Tarkista tiedot ja luo sitten matka."
+  },
+  "settings": {
+    "details": "Tiedot",
+    "theme": "Teema",
+    "emergency": "Hätäkortti",
+    "emergencyBody": "Osallistujat näkevät tämän hätäkortillaan, aina yhden napautuksen päässä.",
+    "emergencyNumber": "Hätänumero",
+    "hospitalName": "Lähin sairaala tai päivystys",
+    "hospitalAddress": "Sairaalan osoite",
+    "hospitalPhone": "Sairaalan puhelin",
+    "contacts": "Matkan yhteyshenkilöt",
+    "contactsBody": "Ihmiset, joille osallistujat voivat soittaa matkan aikana, kuten järjestäjät.",
+    "contactName": "Nimi",
+    "contactPhone": "Puhelin",
+    "contactRole": "Rooli",
+    "addContact": "Lisää yhteyshenkilö",
+    "privacy": "Yksityisyys ja pienryhmät",
+    "retention": "Säilytä terveystiedot matkan jälkeen (päivää)",
+    "retentionHint": "Ruokavaliotarpeet ja hätäyhteystiedot poistetaan näin monen päivän kuluttua viimeisestä päivästä. 0–90; oletus on 30.",
+    "memberPods": "Osallistujat voivat luoda pienryhmiä",
+    "memberPodsHint": "Osallistujat voivat ehdottaa omia pienryhmiään vapaa-ajalle.",
+    "saved": "Tallennettu. Kaikki näkevät muutokset heti.",
+    "cover": {
+      "title": "Kansikuva",
+      "body": "Kuva matkan yläosassa. Osallistujat näkevät sen jokaisella sivulla ja kutsussaan.",
+      "current": "Nykyinen kansikuva",
+      "add": "Lisää kansikuva",
+      "replace": "Vaihda kuva",
+      "remove": "Poista kuva",
+      "useAccent": "Käytä kuvan väriä",
+      "useAccentHint": "Matkan korostusväri seuraa kuvaa, säädettynä niin, että teksti pysyy helppolukuisena vaaleassa ja tummassa tilassa."
+    },
+    "scenes": {
+      "title": "Säänäkymät",
+      "body": "Kaksitoista maalausta kohteesta, yksi kullekin säätyypille päivällä ja yöllä. Matkani näyttää sen, joka vastaa kunkin vaiheen säätä.",
+      "none": "Tällä matkalla ei vielä ole näkymiä, joten Matkani näyttää kansikuvan ja sään sen päällä. Käytä läheiselle paikalle maalattua sarjaa tai maalaa uusi.",
+      "nearTitle": "Maalattu lähellä: {place}",
+      "nearNoPlace": "Maalattu muille matkoille",
+      "others": "{count, plural, one {Sarjat toiselle paikalle (#)} other {Sarjat muille paikoille (#)}}",
+      "count": "{count}/12 näkymää",
+      "distance": "{km} km päässä",
+      "here": "Maalattu tänne",
+      "paintedFor": "Maalattu paikalle {place}",
+      "usedOn": "{count, plural, =0 {ei vielä millään matkalla} one {# matkalla} other {# matkalla}}",
+      "byYou": "sinun aloittamasi",
+      "shared": "toisen järjestäjän jakama",
+      "inUse": "Käytössä",
+      "use": "Käytä",
+      "useNamed": "Käytä näkymiä {name}",
+      "start": "Maalaa uusi sarja",
+      "name": "Sarjan nimi",
+      "nameHint": "Järjestäjät näkevät sen valitessaan näkymiä matkalle. Paikan nimi sopii hyvin.",
+      "create": "Aloita maalaaminen",
+      "saveName": "Tallenna nimi",
+      "keep": "Pidä {name}",
+      "more": "Lisää: {name}",
+      "rename": "Nimeä uudelleen",
+      "change": "Valitse toinen sarja",
+      "stopUsing": "Lopeta näiden näkymien käyttö",
+      "delete": "Poista sarja",
+      "confirmDelete": "Poistetaanko näkymät {name} maalauksineen? Tätä ei voi perua.",
+      "missing": "{count, plural, one {Yksi näkymä on vielä maalaamatta. Siihen asti Matkani näyttää siinä säässä kansikuvan ja sään sen päällä.} other {# näkymää on vielä maalaamatta. Siihen asti Matkani näyttää niissä säissä kansikuvan ja sään sen päällä.}}",
+      "complete": "Kaikki kaksitoista näkymää on maalattu.",
+      "notYours": "Vain sarjan aloittanut järjestäjä voi muuttaa sen maalauksia.",
+      "plates": "Kaksitoista näkymää",
+      "painted": "maalattu",
+      "notPainted": "ei vielä maalattu",
+      "preview": "Maalaus: {title}",
+      "shownOn": "Näytetään: {when}.",
+      "add": "Lisää maalaus",
+      "replace": "Vaihda maalaus",
+      "remove": "Poista",
+      "soft": "Tämä maalaus on {width} px leveä, joten se voi näyttää puhelimissa pehmeältä. 1 290 px on paras.",
+      "wide": "Tämä maalaus on puhelimen näyttöä leveämpi, joten puhelimet näyttävät vain sen keskiosan. Korkeat maalaukset sopivat parhaiten.",
+      "tips": "Maalaa se pystymuotoon, {width} × {height} px: horisontti yläkolmanneksen poikki, rauhallinen taivas molemmissa yläkulmissa, joissa säämerkki ja painikkeet ovat (ne vaihtavat puolta oikealta vasemmalle kirjoitettavissa kielissä), eikä tekstiä, satavaa vettä tai lunta, lehtiä tai salamoita (sovellus piirtää ne itse)."
+    },
+    "heroTitle": "Matkan asetukset",
+    "heroTagline": "Tiedot, ulkoasu ja se, mikä pitää kaikki turvassa."
+  },
+  "modules": {
+    "gathering": {
+      "name": "Kokoontumispaikka",
+      "description": "Missä ja milloin kaikki tapaavat.",
+      "defaultTitle": "Tapaamme"
+    },
+    "transport": {
+      "name": "Kuljetus",
+      "description": "Bussi, juna, lautta, lento tai kimppakyyti.",
+      "defaultTitle": "Bussi"
+    },
+    "meal": {
+      "name": "Ateria",
+      "description": "Ruokalista, ruokavalinnat, allergiat ja keittiö.",
+      "defaultTitle": "Lounas"
+    },
+    "ticketed": {
+      "name": "Liput ja ajat",
+      "description": "Kylpylä, museo tai mikä tahansa, jossa on lippuja tai aikoja.",
+      "defaultTitle": "Kylpylä"
+    },
+    "free_time": {
+      "name": "Vapaa-aika",
+      "description": "Ehdotuksia sekä pienryhmiä, joita ihmiset muodostavat itse.",
+      "defaultTitle": "Vapaa-aika"
+    },
+    "briefing": {
+      "name": "Tiedote",
+      "description": "Tärkeää tietoa, joka kaikkien on luettava ja vahvistettava.",
+      "defaultTitle": "Turvallisuusohjeet"
+    },
+    "custom": {
+      "name": "Oma",
+      "description": "Mitä tahansa muuta: otsikko, aika, paikka, teksti ja tarkistuslista.",
+      "defaultTitle": "Aktiviteetti"
+    }
+  },
+  "transportModes": {
+    "bus": "Bussi",
+    "coach": "Turistibussi",
+    "train": "Juna",
+    "ferry": "Lautta",
+    "boat": "Vene",
+    "flight": "Lento",
+    "car": "Auto",
+    "tram": "Raitiovaunu",
+    "metro": "Metro",
+    "taxi": "Taksi",
+    "bike": "Pyörä",
+    "walk": "Kävellen",
+    "cableCar": "Köysirata",
+    "other": "Muu"
+  },
+  "mealKinds": {
+    "breakfast": "Aamiainen",
+    "lunch": "Lounas",
+    "dinner": "Päivällinen",
+    "fika": "Kahvihetki",
+    "other": "Muu ateria"
+  },
+  "diets": {
+    "vegetarian": "Kasvis",
+    "vegan": "Vegaaninen",
+    "halal": "Halal",
+    "kosher": "Kosher",
+    "gluten_free": "Gluteeniton",
+    "lactose_free": "Laktoositon"
+  },
+  "difficulties": {
+    "easy": "Helppo",
+    "moderate": "Kohtalainen",
+    "hard": "Vaativa"
+  },
+  "plan": {
+    "intro": "Rakenna matka päivä kerrallaan. Osallistujat näkevät muutokset heti, ja ne, joita muutos koskee, saavat ilmoituksen.",
+    "add": "Lisää vaihe",
+    "addToDay": "Lisää tähän päivään",
+    "day": "Päivä {n}",
+    "outside": "Ennen matkaa tai sen jälkeen",
+    "emptyDay": "Ei vielä mitään suunniteltuna: lisää ensimmäinen aktiviteetti",
+    "allDay": "Koko päivän",
+    "cancelled": "Peruttu",
+    "duplicate": "Monista",
+    "copyTo": "Kopioi",
+    "editActivity": "Muokkaa: {title}",
+    "loadError": "Suunnitelmaa ei voitu ladata.",
+    "organizersOnly": "Vain järjestäjät voivat suunnitella tätä matkaa.",
+    "pickModule": "Millainen aktiviteetti?",
+    "pickModuleBody": "Jokainen laji tietää, mitä osallistujilta kysytään ja mitä kumppanit tarvitsevat.",
+    "newTitle": "Uusi: {module}",
+    "editTitle": "Muokkaa: {module}",
+    "timeZoneNote": "Ajat ovat matkan aikavyöhykkeellä ({zone}).",
+    "placeName": "Paikka",
+    "address": "Osoite",
+    "addressHint": "Käytetään reittiohjeisiin Apple Mapsissa ja Google Mapsissa.",
+    "deadlineHint": "Valinnat ja vastaukset sulkeutuvat tähän aikaan. Muistutus lähtee päivää aiemmin.",
+    "deleteTitle": "Poistetaanko tämä aktiviteetti?",
+    "deleteBody": "{title} ja kaikkien valinnat ja vastaukset siihen poistetaan.",
+    "deleteHint": "Osallistujille kerrotaan, että se on peruttu. Kumppanilinkeistä poistuu tämä aktiviteetti.",
+    "fields": {
+      "title": "Otsikko",
+      "date": "Päivämäärä",
+      "allDay": "Koko päivän",
+      "startTime": "Alkaa",
+      "endTime": "Päättyy",
+      "description": "Kuvaus",
+      "place": "Paikka",
+      "directionsNote": "Miten sen löytää",
+      "participation": "Kuka osallistuu",
+      "capacity": "Enimmäismäärä ihmisiä",
+      "deadlineDate": "Vastaa viimeistään (päivä)",
+      "deadlineTime": "Vastaa viimeistään (aika)",
+      "cancelled": "Peruttu",
+      "cancelledHint": "Pitää aktiviteetin näkyvissä perutuksi merkittynä ja kertoo osallistujille."
+    },
+    "participation": {
+      "everyone": "Kaikki",
+      "opt_in": "Ilmoittautuneet",
+      "everyoneHint": "Kaikki matkalla olevat osallistuvat.",
+      "opt_inHint": "Osallistujilta kysytään, haluavatko he mukaan. Vain kyllä vastanneet lasketaan."
+    },
+    "errors": {
+      "title": "Anna aktiviteetille otsikko.",
+      "start": "Valitse päivä ja alkamisaika.",
+      "end": "Se ei voi päättyä ennen kuin alkaa.",
+      "deadline": "Vastausten on sulkeuduttava ennen aktiviteetin alkua."
+    },
+    "hints": {
+      "emptyMenu": "Ruokalista on tyhjä",
+      "noDeadline": "Vastauksilla ei ole määräaikaa",
+      "noDeparture": "Lisää lähtöpaikka",
+      "outsideTrip": "Matkan päivien ulkopuolella",
+      "facilities": "{more, plural, =0 {Kuvaile osallistujille: {list}} other {Kuvaile osallistujille: {list} ja # muuta}}"
+    },
+    "gathering": {
+      "instructions": "Tapaamisohjeet",
+      "instructionsHint": "Esimerkiksi: punaisen kellon luona pääsisäänkäynnillä.",
+      "organizerPhone": "Järjestäjän puhelin matkapäivänä"
+    },
+    "transport": {
+      "mode": "Kulkuneuvo",
+      "vehicle": "Ajoneuvo tai linja",
+      "vehicleHint": "Näytetään isolla, kuten ”Bussi 742”.",
+      "operator": "Liikennöitsijä",
+      "bookingRef": "Varausnumero",
+      "from": "Lähtee",
+      "to": "Saapuu",
+      "ways": {
+        "title": "Matkustustavat",
+        "hint": "Tarjoa yksi tai useampi. Jos tapoja on useampi tai mukana on kimppakyytejä, osallistujat valitsevat, miten matkustavat.",
+        "group": "Ryhmäkuljetus",
+        "groupHint": "Alla kuvattu bussi, juna tai vene, varattu ryhmälle.",
+        "rideshare": "Kimppakyydit",
+        "rideshareHint": "Autolla ajavat osallistujat tarjoavat paikkoja, muut liittyvät kyytiin.",
+        "own": "Oma lippu",
+        "ownHint": "Osallistujat varaavat oman lippunsa. He voivat pyytää sovelluksessa apua oppaalta.",
+        "rideshareNote": "Kuljettajille ja matkustajille",
+        "rideshareNoteHint": "Missä autot kohtaavat, pysäköinti, polttoainekulujen jakaminen.",
+        "ownNote": "Omat lippunsa varaaville",
+        "ownNoteHint": "Mihin junaan mennään, mistä lippu ostetaan, mitä kuitin vuoksi säilytetään.",
+        "default": "Jos joku ei ole valinnut",
+        "defaultHint": "Kun valinnat sulkeutuvat, valitsematta jättäneet saavat tämän.",
+        "noDefault": "Ei mitään: he jäävät ilman valintaa"
+      }
+    },
+    "meal": {
+      "kind": "Ateria",
+      "restaurant": "Ravintola",
+      "restaurantPhone": "Ravintolan puhelin",
+      "restaurantEmail": "Ravintolan sähköposti",
+      "menuMode": "Ruokalista",
+      "menuModes": {
+        "set": "Kiinteä menu",
+        "choose": "Valitse annos",
+        "buffet": "Noutopöytä"
+      },
+      "menuModeHints": {
+        "set": "Kaikki saavat saman. Osallistujat näkevät silti allergeenivaroitukset.",
+        "choose": "Osallistujat valitsevat yhden annoksen ruokalajia kohden. Ristiriidat heidän tarpeidensa kanssa merkitään.",
+        "buffet": "Ei ruokalistaa, josta valita. Keittiö saa silti tarpeet ja määrät."
+      },
+      "askDrinks": "Kysy alkoholista",
+      "askDrinksHint": "Osallistujat kertovat, haluavatko juomat alkoholilla vai ilman.",
+      "kitchenNotes": "Salli viesti keittiölle",
+      "menu": "Ruokalista",
+      "menuHint": "Merkitse jokaiseen annokseen sen allergeenit. Ravintola voi myös julkaista ruokalistan oman linkkinsä kautta.",
+      "course": "Ruokalaji {n}",
+      "courseTitle": "Ruokalaji",
+      "coursePlaceholder": "Pääruoka",
+      "removeCourse": "Poista ruokalaji",
+      "dishName": "Annos",
+      "dishDescription": "Kuvaus",
+      "removeDish": "Poista annos",
+      "allergens": "Sisältää",
+      "diets": "Sopii",
+      "addDish": "Lisää annos",
+      "addCourse": "Lisää ruokalaji",
+      "default": "Valitse niille, jotka eivät valitse",
+      "defaultHint": "Osallistujat näkevät, mitä he saavat, jos eivät valitse. Kun valinnat sulkeutuvat, keittiö laskee sen heille.",
+      "defaultDrinks": "Juomat",
+      "drinksNo": "Alkoholiton",
+      "drinksYes": "Alkoholillinen"
+    },
+    "ticketed": {
+      "venue": "Paikka",
+      "groupTicketCode": "Ryhmälipun koodi",
+      "groupTicketCodeHint": "Näytetään jokaiselle osallistujalle hänen lippunaan.",
+      "ticketInfo": "Lipuista",
+      "whatToBring": "Mitä ottaa mukaan",
+      "addItem": "Lisää kohta",
+      "slots": "Ajat",
+      "slotsHint": "Jokainen osallistuja varaa yhden ajan, nopeimmat ensin.",
+      "slotDate": "Päivä",
+      "slotTime": "Aika",
+      "slotCapacity": "Paikkoja",
+      "slotLabel": "Nimi",
+      "addSlot": "Lisää aika"
+    },
+    "freeTime": {
+      "memberPods": "Osallistujat voivat perustaa pienryhmiä",
+      "memberPodsHint": "Pieniä ryhmiä, joita kuka tahansa voi ehdottaa ja joihin voi liittyä, kuten ”Melonta klo 14.00, 6 paikkaa”.",
+      "suggestions": "Ehdotukset",
+      "suggestionTitle": "Ehdotus",
+      "place": "Paikka",
+      "description": "Kuvaus",
+      "duration": "Kesto (minuuttia)",
+      "difficulty": "Vaativuus",
+      "url": "Linkki",
+      "addSuggestion": "Lisää ehdotus"
+    },
+    "briefing": {
+      "body": "Mitä kaikkien on tiedettävä",
+      "bodyHint": "Pidä se lyhyenä ja selkeänä.",
+      "requireAck": "Kaikki vahvistavat lukeneensa sen",
+      "requireAckHint": "Lisää jokaiselle osallistujalle pakollisen liu’uta vahvistaaksesi -kohdan.",
+      "ackLabel": "Vahvistusteksti",
+      "ackLabelHint": "Esimerkiksi: Olen lukenut turvallisuusohjeet."
+    },
+    "custom": {
+      "body": "Teksti",
+      "checklist": "Tarkistuslista",
+      "addItem": "Lisää kohta"
+    },
+    "actions": {
+      "title": "Kysymykset ja vahvistukset",
+      "tripTitle": "Koko matkalle",
+      "body": "Kysy osallistujilta jotain sen lisäksi, mitä aktiviteetti jo kysyy.",
+      "add": "Lisää kysymys tai vahvistus",
+      "save": "Tallenna kysymys",
+      "kind": "Laji",
+      "required": "Pakollinen",
+      "questions": "Kysymykset",
+      "addQuestion": "Lisää kysymys",
+      "confirmDelete": "Poistetaanko tämä kysymys ja kaikkien vastaukset?",
+      "kinds": {
+        "acknowledge": "Vahvistus",
+        "rsvp": "Kyllä vai ei",
+        "answer": "Lyhyt lomake"
+      },
+      "kindHints": {
+        "acknowledge": "Osallistujat liu’uttavat vahvistaakseen, esimerkiksi että ottavat uimapuvun mukaan.",
+        "rsvp": "Osallistujat vastaavat kyllä tai ei.",
+        "answer": "Osallistujat vastaavat muutamaan lyhyeen kysymykseen, kuten kengänkokoon."
+      },
+      "placeholders": {
+        "acknowledge": "Otan uimapuvun mukaan",
+        "rsvp": "Tuletko veneretkelle?",
+        "answer": "Suksien vuokraus"
+      },
+      "fields": {
+        "title": "Kysymys tai toteamus",
+        "body": "Lisätietoa",
+        "question": "Kysymys",
+        "type": "Vastauksen tyyppi",
+        "options": "Vaihtoehdot",
+        "optionsHint": "Erota pilkuilla.",
+        "required": "Pakollinen",
+        "requiredHint": "Pakolliset kohdat lasketaan jokaisen osallistujan tehtäviin.",
+        "deadlineDate": "Vastaa viimeistään (päivä)",
+        "deadlineTime": "Vastaa viimeistään (aika)",
+        "fallback": "Jos joku ei ole vastannut siihen mennessä",
+        "fallbackHint": "Tehdään automaattisesti määräaikana.",
+        "audience": "Keneltä kysytään"
+      },
+      "types": {
+        "text": "Teksti",
+        "number": "Numero",
+        "single": "Yksi vaihtoehto",
+        "multi": "Useita vaihtoehtoja"
+      },
+      "fallbacks": {
+        "keep_open": "Pidä avoinna, seuraan itse",
+        "decline": "Laske kieltäytymiseksi",
+        "default_yes": "Laske kyllä-vastaukseksi",
+        "default_no": "Laske ei-vastaukseksi"
+      },
+      "audiences": {
+        "everyone": "Kaikki matkalla olevat",
+        "participants": "Vain ilmoittautuneet"
+      },
+      "errors": {
+        "title": "Kirjoita kysymys tai toteamus."
+      }
+    },
+    "heroTitle": "Suunnittele matka",
+    "heroTagline": "Rakenna se päivä kerrallaan. Osallistujat näkevät jokaisen muutoksen heti.",
+    "moreFor": "Lisää: {title}",
+    "copyToDay": "Kopioi päivään {n}",
+    "choicesClose": {
+      "title": "Milloin valinnat sulkeutuvat",
+      "hint": "Siihen asti osallistujat voivat valita ja muuttaa mieltään. Sen jälkeen valinta lukitaan, joten mikään ei muutu minuutteja ennen tarjoilua.",
+      "options": {
+        "30m": "30 min ennen",
+        "1h": "1 tunti ennen",
+        "3h": "3 tuntia ennen",
+        "eve": "Edellisenä iltana klo 18.00",
+        "custom": "Valitse aika",
+        "none": "Ei määräaikaa"
+      },
+      "date": "Sulkeutuu",
+      "time": "Klo",
+      "result": "Osallistujat voivat valita ja muuttaa valintaansa {when} asti.",
+      "thenDefault": "Kaikki, jotka eivät ole valinneet siihen mennessä, saavat oletuksen.",
+      "thenNoDefault": "Oletusta ei ole asetettu: valitsematta jättäneet jäävät ilman valintaa.",
+      "noneWarning": "Ilman määräaikaa osallistujat voivat muuttaa valintaansa aivan alkuun asti."
+    },
+    "archived": "Tämä matka on arkistoitu: sen suunnitelma jää muisteltavaksi.",
+    "archivedReopen": "Avaa se uudelleen suunnitellaksesi",
+    "style": {
+      "label": "Miten suunnitellaan",
+      "path": "Reitti",
+      "list": "Lista"
+    },
+    "path": {
+      "label": "Päivän vaiheet ensimmäisestä viimeiseen",
+      "addTo": "Lisää vaihe: {day}",
+      "planned": "{count, plural, =0 {Ei vielä mitään suunniteltuna} one {# vaihe suunniteltu} other {# vaihetta suunniteltu}}",
+      "hintsWaiting": "Jotain tarkistettavaa",
+      "tripQuestions": "Matkan kysymykset",
+      "nothing": "Tälle matkalle ei suunniteltu mitään."
+    }
+  },
+  "invite": {
+    "label": "Kutsu",
+    "from": "Kutsu lähettäjältä {name}",
+    "body": "Tämä kutsu lähetettiin osoitteeseen {email}. Liity nähdäksesi suunnitelman, kertoaksesi järjestäjille tarpeistasi ja tehdäksesi valintasi.",
+    "join": "Liity matkalle",
+    "joining": "Liitytään…",
+    "privacy": "Kirjautuminen vain todistaa, kuka olet. Päätät myöhemmin, mitä jaat järjestäjille.",
+    "waitingApproval": "Olet kirjautunut eri osoitteella kuin kutsuttu, joten järjestäjä vahvistaa, että se olet sinä. Saat sähköpostin, kun olet mukana.",
+    "invalidTitle": "Tämä kutsu ei toimi",
+    "invalid": "Linkki ei kelpaa. Pyydä järjestäjää lähettämään kutsu uudelleen.",
+    "expired": "Tämä kutsu on vanhentunut. Pyydä järjestäjää lähettämään se uudelleen.",
+    "revoked": "Järjestäjä on perunut tämän kutsun.",
+    "used": "Tämä kutsu on jo käytetty. Jos se olit sinä, löydät matkan kohdasta Matkasi.",
+    "newHere": "Uusi täällä?",
+    "seeHow": "Katso lyhyenä tarinana, miten kaikki toimii",
+    "useInvitedAddress": "Kirjaudu osoitteella, johon kutsu lähetettiin ({email})."
+  },
+  "consent": {
+    "welcomeTitle": "Tervetuloa mukaan{name, select, other {, {name}}}!",
+    "title": "Mitä jaat tällä matkalla",
+    "intro": "Kerro järjestäjille tarpeistasi kerran, niin he voivat ottaa ne huomioon. Sinä päätät, mitä jaetaan, ja voit muuttaa sitä milloin tahansa.",
+    "profileTitle": "Matkaprofiilisi",
+    "profileFilled": "Profiilisi on täytetty. Sitä käytetään jokaisella matkalla, ja se jaetaan vain niin kuin alla valitset.",
+    "profileEmpty": "Lisää ruokavaliosi, allergiasi, esteettömyystarpeesi ja hätäyhteyshenkilö. Se vie minuutin.",
+    "fillProfile": "Täytä profiilisi",
+    "editProfile": "Tarkista profiilisi",
+    "shareTitle": "Jakaminen tällä matkalla",
+    "organizers": "Jaa tarpeeni järjestäjille",
+    "organizersHint": "Ruokavalio, allergiat, alkoholi ja esteettömyys, jotta ateriat ja kuljetukset sopivat sinulle. Säilytetään vain vähän aikaa matkan jälkeen.",
+    "partners": "Anna kumppanien nähdä tarpeeni ilman nimeäni",
+    "partnersHint": "Esimerkiksi ravintola näkee ”Vieras 12: pähkinäallergia, vakava”, ei koskaan sitä, kuka olet.",
+    "partnerNames": "Näytä etunimeni kumppaneille",
+    "partnerNamesHint": "Vain jos järjestäjä on ottanut nimet käyttöön, esimerkiksi nimikorttiillallisella.",
+    "emergency": "Jaa hätäyhteyshenkilöni järjestäjille",
+    "emergencyHint": "Käytetään vain, jos matkan aikana tapahtuu jotain.",
+    "declineNote": "Jos et jaa, järjestäjät eivät näe tarpeitasi. Puhu heidän kanssaan suoraan aterioista ja kaikesta muusta, mitä tarvitset.",
+    "withdrawNote": "Voit muuttaa tätä milloin tahansa tämän matkan kohdassa Tehtävät.",
+    "guideIntro": "Mitä seuraavaksi?",
+    "guideLink": "Käyttöopas kertoo sen lyhyenä tarinana",
+    "safety": "Sovellus auttaa sinua kertomaan tarpeistasi. Vakavissa allergioissa varmista asia aina myös paikan henkilökunnalta.",
+    "continue": "Jatka matkalle"
+  },
+  "profile": {
+    "title": "Matkaprofiilisi",
+    "intro": "Täytä se kerran ja käytä sitä jokaisella matkalla. Kukin matka näkee sen vain, jos annat luvan.",
+    "privacyNote": "Vain sinä näet tämän sivun. Järjestäjät näkevät kopion omaa matkaansa varten ja vain niin kauan kuin sallit.",
+    "saved": "Tallennettu. Matkat, joille jaat, päivittyvät.",
+    "saveAndContinue": "Tallenna ja jatka",
+    "diet": "Ruoka ja juoma",
+    "dietType": "Ruokavalio",
+    "dietNote": "Muuta ruokaan liittyvää",
+    "dietTypes": {
+      "none": "Ei erityisruokavaliota",
+      "vegetarian": "Kasvissyöjä",
+      "vegan": "Vegaani",
+      "pescetarian": "Pesketaristi",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "other": "Muu"
+    },
+    "drinks": "Juomat aterioilla ja tapahtumissa",
+    "drinksBody": "Haluatko juomasi alkoholilla? Järjestäjät ja ravintolat käyttävät tätä tarjotakseen sinulle oikeat juomat.",
+    "alcoholOptions": {
+      "yes": "Alkoholilla",
+      "no": "Ilman alkoholia",
+      "no_preference": "Kumpi tahansa käy"
+    },
+    "allergies": "Allergiat",
+    "allergiesBody": "Ne 14 allergeenia, jotka EU:n elintarvikelainsäädäntö velvoittaa ravintolat ilmoittamaan. Merkitse vakavaksi, jos pienikin määrä voi olla vaarallinen.",
+    "levels": {
+      "none": "Ei"
+    },
+    "adrenalinePen": "Minulla on mukana adrenaliinikynä",
+    "intolerances": "Intoleranssit ja mieltymykset",
+    "intolerancesBody": "Asiat, joista tulet huonovointiseksi tai joita haluat välttää.",
+    "intoleranceCode": "Mikä",
+    "intoleranceOther": "Jokin muu (kirjoita se)",
+    "intoleranceLabel": "Nimeä se",
+    "intoleranceSeverity": "Kuinka paljon",
+    "addIntolerance": "Lisää",
+    "accessibility": "Esteettömyys",
+    "accessibilityOptions": {
+      "wheelchair": "Käytän pyörätuolia",
+      "reducedMobility": "Kävelen hitaasti tai vain lyhyitä matkoja",
+      "hearing": "Minulla on kuulovamma",
+      "vision": "Minulla on näkövamma",
+      "motionSickness": "Tulen matkapahoinvoivaksi (etupenkit auttavat)",
+      "restrooms": "Tarvitsen usein lähellä olevan WC:n",
+      "restBreaks": "Minun täytyy istua ja levätä säännöllisesti",
+      "coldMedication": "Lääkkeeni on säilytettävä kylmässä",
+      "medicalDevice": "Käytän lääkinnällistä laitetta, joka tarvitsee virtaa"
+    },
+    "accessibilityNote": "Muuta, mikä auttaa",
+    "emergency": "Hätäyhteyshenkilö",
+    "emergencyBody": "Joku, jolle soitetaan, jos sinulle tapahtuu jotain matkan aikana.",
+    "contactName": "Nimi",
+    "contactPhone": "Puhelin",
+    "contactRelation": "Suhde",
+    "phone": "Puhelimesi",
+    "phoneHint": "Ei koskaan näytetä muille osallistujille, ellet itse valitse niin.",
+    "notifications": "Ilmoitukset",
+    "emailNotifications": "Lähetä minulle sähköpostia matkoistani",
+    "emailNotificationsHint": "Muistutukset määräajoista, muutokset suunnitelmaan ja järjestäjien viestit. Näet silti kaiken sovelluksessa.",
+    "errors": {
+      "emergency": "Anna hätäyhteyshenkilölle sekä nimi että puhelinnumero.",
+      "phone": "Käytä puhelinnumerossa numeroita, välilyöntejä ja merkkejä + ( ) -."
+    },
+    "dietBody": "Valitse se, joka sopii sinulle parhaiten.",
+    "howSerious": "Kuinka vakava allergiasi on: {allergen}?",
+    "levelHints": {
+      "allergy": "Saan oireita, mutta se ei ole vaarallista",
+      "severe": "Pienikin määrä voi olla vaarallinen"
+    }
+  },
+  "people": {
+    "inviteTitle": "Kutsu ihmisiä",
+    "emails": "Sähköpostiosoitteet",
+    "emailsHint": "Liitä lista, erotettuna pilkuilla, välilyönneillä tai rivinvaihdoilla.",
+    "csv": "Tuo CSV-tiedosto",
+    "role": "Kutsu roolissa",
+    "send": "{count, plural, =0 {Lähetä kutsut} one {Lähetä # kutsu} other {Lähetä # kutsua}}",
+    "invalid": "Ei kelpaa: {list}",
+    "result": "{sent, plural, =0 {Kutsuja ei lähetetty} one {# kutsu lähetetty} other {# kutsua lähetetty}}{skipped, plural, =0 {} other {, # on jo matkalla}}{failed, plural, =0 {} other {, # ei voitu lähettää}}.",
+    "approvalsTitle": "Odottaa hyväksyntääsi",
+    "approvalsBody": "Nämä ihmiset avasivat kutsun eri osoitteella kirjautuneina. Hyväksy vain, jos tiedät, että se on he.",
+    "approvalLine": "{name} ({account}) avasi kutsun, joka lähetettiin osoitteeseen {invited}",
+    "approve": "Hyväksy",
+    "decline": "Hylkää",
+    "invitationsTitle": "Kutsut",
+    "noInvitations": "Ei vielä kutsuja.",
+    "statuses": {
+      "sent": "Lähetetty",
+      "accepted": "Liittynyt",
+      "needs_approval": "Odottaa hyväksyntää",
+      "revoked": "Peruttu",
+      "expired": "Vanhentunut"
+    },
+    "sentAt": "Lähetetty {date}",
+    "resend": "Lähetä uudelleen",
+    "revoke": "Peru",
+    "rosterTitle": "{count, plural, one {# henkilö matkalla} other {# henkilöä matkalla}}",
+    "notComing": "Ei tule",
+    "heroTitle": "Ihmiset",
+    "heroTagline": "Kutsu ryhmäsi ja katso, kuka on liittynyt.",
+    "moreFor": "Lisää: {email}",
+    "guideHint": "Ryhmäopas osallistuu kuten muutkin, ja lisäksi hän saa avunpyynnöt ja näkee, missä apua pyytävä osallistuja on.",
+    "makeRole": "Tee rooliksi: {role}",
+    "handOver": "Luovuta matka",
+    "handOverConfirm": "Luovutetaanko matka henkilölle {name}? Hänestä tulee sen omistaja, ja sinä jatkat kanssajärjestäjänä.",
+    "remove": "Poista matkalta",
+    "removeConfirm": "Poistetaanko {name} matkalta? Hänen vastauksensa, valintansa, kuvansa ja asiakirjansa tällä matkalla poistetaan. Tätä ei voi perua."
+  },
+  "journey": {
+    "label": "Päivä ensimmäisestä viimeiseen",
+    "loadError": "Matkaa ei voitu ladata.",
+    "emptyTitle": "Ei vielä mitään suunniteltuna",
+    "emptyMember": "Järjestäjät suunnittelevat vielä. Uudet kohdat näkyvät täällä heti, kun ne lisätään.",
+    "emptyOrganizer": "Lisää ensimmäinen aktiviteetti, niin se näkyy täällä kaikille.",
+    "startPlanning": "Aloita suunnittelu",
+    "allDay": "Koko päivän",
+    "allDayShort": "Koko päivä",
+    "yourTime": "{time} sinun aikaasi",
+    "now": "Käynnissä nyt",
+    "ended": "Päättynyt",
+    "cancelled": "Peruttu",
+    "new": "Uusi",
+    "delay": "{minutes} min myöhässä",
+    "needsYou": "{count, plural, one {# asia odottaa sinua} other {# asiaa odottaa sinua}}",
+    "whatsNew": "{count, plural, one {# päivitys edellisen käyntisi jälkeen} other {# päivitystä edellisen käyntisi jälkeen}}",
+    "whatsNewTitle": "Mitä uutta",
+    "gotIt": "Selvä",
+    "anActivity": "Aktiviteetti",
+    "jumpToNow": "Siirry nykyhetkeen",
+    "dayMarker": "Päivä {n} · {day}",
+    "allDetails": "Kaikki tiedot",
+    "backToJourney": "Takaisin reitille",
+    "editInPlan": "Muokkaa suunnitelmassa",
+    "report": "Päivän lista",
+    "activityMissing": "Tämä aktiviteetti ei ole enää suunnitelmassa.",
+    "appleMaps": "Apple Maps",
+    "googleMaps": "Google Maps",
+    "callOrganizer": "Soita järjestäjälle: {phone}",
+    "vehicle": "Ajoneuvo",
+    "operator": "Liikennöitsijä",
+    "from": "Mistä",
+    "to": "Minne",
+    "bookingRef": "Varaus",
+    "ticket": "Lippusi",
+    "whatToBring": "Mitä ottaa mukaan",
+    "suggestions": "Ideoita vapaa-aikaasi",
+    "minutes": "{count} min",
+    "moreInfo": "Lisätietoa",
+    "state": {
+      "action": "{count, plural, one {vaatii toimia} other {# toimea tarvitaan}}",
+      "done": "valmis",
+      "cancelled": "peruttu"
+    },
+    "changes": {
+      "created": "Uusi: {activity}",
+      "updated": "{activity} muuttui",
+      "deleted": "Aktiviteetti poistettiin",
+      "cancelled": "{activity} on peruttu",
+      "partner_status": "Päivitys: {activity}"
+    },
+    "fields": {
+      "startAt": "uusi aika",
+      "endAt": "uusi päättymisaika",
+      "location": "uusi paikka",
+      "title": "uusi nimi",
+      "config": "uudet tiedot"
+    },
+    "yourPart": {
+      "title": "Sinun osuutesi",
+      "notJoined": "Et ole ilmoittautunut tähän.",
+      "youChose": "Valitsit: {dishes}",
+      "noAlcohol": "Ei alkoholia",
+      "kitchenNote": "Viestisi on keittiöllä.",
+      "needsNoted": "Allergiasi on merkitty keittiölle.",
+      "yourSlot": "Aikasi: {time}",
+      "ticketReady": "Lippusi on valmis.",
+      "inPod": "Olet pienryhmässä {pod}",
+      "meet": "Tapaaminen: {place}",
+      "noPod": "Et ole vielä pienryhmässä. Liity johonkin tai perusta oma."
+    },
+    "whatsNewShort": "{count} uutta",
+    "nowShort": "Nyt",
+    "close": "Sulje",
+    "facts": {
+      "menu": "Ruokalista",
+      "notChosen": "Ei vielä valittu",
+      "allergies": "Allergiat",
+      "none": "Ei merkittyjä",
+      "restaurant": "Ravintola",
+      "route": "Reitti",
+      "group": "Ryhmäsi",
+      "noGroup": "Et ole vielä ryhmässä",
+      "meet": "Tapaaminen",
+      "ticketReady": "Valmiina sovelluksessa",
+      "venue": "Paikka",
+      "note": "Huomio",
+      "time": "Aika",
+      "place": "Paikka",
+      "access": "Esteettömyys"
+    },
+    "taglines": {
+      "meal": "Hyvää ruokahalua!",
+      "transport": "Istu alas ja nauti matkasta",
+      "free_time": "Sinun aikasi tutkia",
+      "gathering": "Nähdään siellä",
+      "ticketed": "Pidä hauskaa",
+      "briefing": "Hyvä tietää ennen lähtöä",
+      "custom": "Tätä on tiedossa"
+    },
+    "yourChoices": "Valintasi",
+    "yourChoicesHint": "Kerro järjestäjille, tai muuta mieltäsi ennen kuin valinta sulkeutuu.",
+    "details": "Tiedot",
+    "back": "Takaisin",
+    "days": "Matkan päivät",
+    "dayShort": "Päivä {n}",
+    "choicesWaiting": "Valinnat odottavat sinua",
+    "choiceBy": "{activity} · viimeistään {when}",
+    "moreNeedsYou": "{count, plural, one {# asia lisää} other {# asiaa lisää}}",
+    "greatTrip": "Hyvää matkaa!",
+    "nextUp": "Seuraavaksi: {title}",
+    "allDone": "Se oli viimeinen vaihe. Kiitos, että olit mukana!",
+    "dayOutside": "{day}, matkan päivien ulkopuolella"
+  },
+  "actions": {
+    "closes": "Sulkeutuu {when}",
+    "closed": "Suljettu",
+    "done": "Valmis",
+    "acknowledged": "Vahvistettu",
+    "slideHint": "Liu’uta vahvistaaksesi",
+    "send": "Lähetä",
+    "update": "Päivitä",
+    "yourSlot": "Aikasi",
+    "full": "Täynnä",
+    "placesLeft": "{count, plural, one {# paikka jäljellä} other {# paikkaa jäljellä}}",
+    "module": {
+      "menu": "Valitse ateriasi",
+      "slot": "Varaa aika",
+      "ack": "Olen lukenut tämän",
+      "rsvp": "Osallistutko: {activity}?",
+      "travel": "Miten matkustat?"
+    }
+  },
+  "meal": {
+    "yourTicket": "Valintasi",
+    "noted": "Merkitty",
+    "change": "Muuta valintaani",
+    "keep": "Pidä valintani",
+    "menuComing": "Ruokalista tulee pian. Voit valita täällä.",
+    "drinks": "Juomat",
+    "noAlcohol": "Ilman alkoholia",
+    "withAlcohol": "Alkoholilla",
+    "kitchenNote": "Viesti keittiölle",
+    "optional": "valinnainen",
+    "noteToKitchen": "Viesti keittiölle: {note}",
+    "save": "Tallenna valintani",
+    "saving": "Tallennetaan…",
+    "safety": "Keittiö näkee tarpeesi. Vakavissa allergioissa varmista asia aina myös paikan henkilökunnalta.",
+    "allergenConflict": "Sisältää: {allergen}. Ilmoitit: {severity}.",
+    "dietConflict": "Ei merkitty sopivaksi ruokavaliollesi ({diet}).",
+    "contains": "Sisältää: {list}",
+    "closed": "Valinnat on suljettu. Kysy järjestäjältä, jos jokin on muuttunut.",
+    "changeUntil": "Voit muuttaa valintaasi {when} asti.",
+    "changeAnytime": "Voit muuttaa valintaasi milloin tahansa ennen ateriaa.",
+    "restaurant": "Ravintola",
+    "time": "Aika",
+    "backToTrip": "Takaisin matkalleni",
+    "filterAll": "Kaikki",
+    "filterSuits": "Sopii minulle",
+    "filterLabel": "Näytä annokset",
+    "noMatch": "Mikään tämän ruokalajin annos ei sovi. Valitse Kaikki nähdäksesi kaikki annokset.",
+    "confirm": "Vahvista valinta",
+    "savedTitle": "Valintasi on tallennettu!",
+    "enjoy": "{kind, select, breakfast {Hyvää aamiaista!} lunch {Hyvää lounasta!} dinner {Hyvää päivällistä!} fika {Nauti kahvihetkestä!} other {Hyvää ruokahalua!}}",
+    "closedAt": "Valinnat sulkeutuivat {when}. Kysy oppaalta, jos jokin on muuttunut.",
+    "closedDefaulted": "Valinnat sulkeutuivat ennen kuin ehdit valita, joten sait järjestäjän valinnan.",
+    "defaultBy": "Jos et valitse {when} mennessä, saat: {dishes}.",
+    "defaultAnyway": "Jos et valitse, saat: {dishes}."
+  },
+  "pods": {
+    "title": "Pienryhmät",
+    "start": "Perusta pienryhmä",
+    "fromSuggestion": "Aloita ehdotuksesta",
+    "ownIdea": "Oma idea",
+    "name": "Mitä teette?",
+    "namePlaceholder": "Melonta majakalle",
+    "emoji": "Emoji",
+    "meetingPoint": "Tapaamispaikka",
+    "time": "Aika",
+    "capacity": "Paikkoja",
+    "create": "Perusta pienryhmä",
+    "empty": "Ei vielä pienryhmiä. Perusta yksi, niin muut voivat liittyä yhdellä napautuksella.",
+    "count": "{count}/{capacity}",
+    "countOpen": "{count, plural, one {# henkilö} other {# henkilöä}}",
+    "whoIsIn": "Ketkä ovat mukana",
+    "waiting": "{count, plural, one {# jonossa} other {# jonossa}}",
+    "youreIn": "Olet mukana",
+    "youreWaiting": "Jonossa",
+    "join": "Liity",
+    "joinWaitlist": "Liity jonoon",
+    "leave": "Poistu",
+    "full": "Täynnä",
+    "confirmDelete": "Poistetaanko tämä pienryhmä kaikilta?",
+    "notInPod": "Ei missään pienryhmässä: {names}"
+  },
+  "todo": {
+    "title": "Tehtäväsi",
+    "body": "{count, plural, one {Yksi asia jäljellä ennen matkaa.} other {# asiaa jäljellä ennen matkaa.}}",
+    "progress": "{done}/{total} valmiina",
+    "allDone": "Kaikki valmista!",
+    "allDoneBody": "Kaikkeen on vastattu. Nähdään matkalla.",
+    "consentTitle": "Mitä jaat tällä matkalla",
+    "consentMissing": "Ei vielä päätetty. Kerro järjestäjille, mitä tarvitset.",
+    "consentShared": "Jaat tarpeesi järjestäjille.",
+    "consentNotShared": "Et jaa tarpeitasi. Puhu järjestäjien kanssa suoraan.",
+    "review": "Tarkista",
+    "start": "Aloita",
+    "forTheTrip": "Koko matkalle",
+    "openTitle": "Avoinna",
+    "nothingOpen": "Ei mitään avoinna. Hienoa.",
+    "overdue": "Myöhässä",
+    "by": "Viimeistään {when}"
+  },
+  "dashboard": {
+    "travelling": "Matkustaa",
+    "consented": "Jakaa tarpeensa",
+    "withNeeds": "Ruokavalio- tai muita tarpeita",
+    "actionsTitle": "Vastaukset",
+    "noActions": "Ei vielä vastattavaa. Ateriat valintoineen, ilmoittautumiset ja kysymykset näkyvät täällä.",
+    "wholeTrip": "Koko matkalle",
+    "csv": "CSV",
+    "print": "Tulosta",
+    "progress": "{done}/{total} vastannut",
+    "missing": "Ei vielä: {names}",
+    "nudge": "{count, plural, one {Muistuta # henkilöä} other {Muistuta # henkilöä}}",
+    "nudged": "{count, plural, =0 {Ei ketään muistutettavaa.} one {Muistutus lähetetty # henkilölle.} other {Muistutus lähetetty # henkilölle.}}",
+    "nudgedRecently": "Muistutettu tunnin sisällä",
+    "allAnswered": "Kaikki ovat vastanneet",
+    "closed": "Suljettu",
+    "deadline": "Määräaika {when}",
+    "dietaryTitle": "Ruokavalioyhteenveto",
+    "dietaryBody": "Osallistujilta, jotka jakavat tarpeensa sinulle. {count, plural, =0 {Kaikki jakavat.} one {# osallistuja ei jaa: hoida hänen tarpeensa suoraan.} other {# osallistujaa ei jaa: hoida heidän tarpeensa suoraan.}}",
+    "membersTitle": "Osallistujat",
+    "guest": "Vieras {n}",
+    "notComing": "Ei tule",
+    "shares": "Jakaa tarpeet",
+    "declined": "Ei jaa",
+    "noConsent": "Ei vastannut",
+    "pen": "Adrenaliinikynä",
+    "emergencyContact": "Hätäyhteyshenkilö: {name}, {phone}",
+    "heroTitle": "Vastaukset ja tarpeet",
+    "heroTagline": "Kuka on vastannut, kuka tarvitsee muistutuksen ja mitä keittiön pitää tietää.",
+    "statsLabel": "Yhdellä silmäyksellä",
+    "actionsHint": "Muistuta vastaamatta jättäneitä yhdellä napautuksella."
+  },
+  "report": {
+    "back": "Takaisin yleiskatsaukseen",
+    "print": "Tulosta tai tallenna PDF:ksi",
+    "attending": "{count, plural, one {# osallistuja} other {# osallistujaa}}",
+    "privacy": "Tämä lista sisältää terveystietoja. Tulosta vain tarvitsemasi, äläkä jätä kopioita lojumaan.",
+    "name": "Nimi",
+    "choice": "Valinta",
+    "needs": "Tarpeet",
+    "note": "Huomio",
+    "notAttending": "Ei osallistu",
+    "noAlcohol": "Ei alkoholia",
+    "withAlcohol": "Alkoholilla",
+    "pen": "Adrenaliinikynä",
+    "notShared": "Ei jaettu"
+  },
+  "emergency": {
+    "call": "Soita {number}",
+    "callHint": "Poliisi, ambulanssi ja palokunta kaikkialla EU:ssa.",
+    "contacts": "Matkan yhteyshenkilöt",
+    "hospital": "Lähin sairaala",
+    "myNeeds": "Tärkeät tietosi",
+    "severeSummary": "Vakava allergia",
+    "pen": "Kantaa mukanaan adrenaliinikynää",
+    "noNeeds": "Matkaprofiilissasi ei ole merkintöjä.",
+    "myContact": "Hätäyhteyshenkilösi",
+    "editProfile": "Muokkaa profiiliasi",
+    "organizerHint": "Osallistujien hätäyhteyshenkilöt (jaettu suostumuksella) ovat näkymässä",
+    "organizerLink": "yleiskatsaus"
+  },
+  "partners": {
+    "intro": "Ravintolat, kuljetukset ja muut saavat linkin, jossa on vain se, mitä he tarvitsevat. Ei tiliä, ei nimiä, ellet niin valitse, ja jokainen katselu kirjataan.",
+    "add": "Lisää kumppani",
+    "empty": "Ei vielä kumppaneita.",
+    "addTitle": "Uusi kumppani",
+    "editTitle": "Muokkaa kumppania",
+    "name": "Nimi",
+    "type": "Laji",
+    "language": "Heidän sivunsa ja sähköpostiensa kieli",
+    "contactName": "Yhteyshenkilö",
+    "contactEmail": "Sähköposti",
+    "contactPhone": "Puhelin",
+    "confirmDelete": "Poistetaanko {name} ja suljetaanko kaikki sen linkit?",
+    "types": {
+      "restaurant": "Ravintola",
+      "transport": "Kuljetus",
+      "spa": "Kylpylä tai aktiviteetti",
+      "hotel": "Hotelli",
+      "guide": "Opas",
+      "other": "Muu"
+    },
+    "scopes": {
+      "activity:read": "Aika ja paikka",
+      "headcount:read": "Vieraiden määrä",
+      "dietary:read": "Tarpeet ja allergiat",
+      "choices:read": "Valinnat ja määrät",
+      "names:read": "Etunimet",
+      "menu:write": "Julkaise ruokalista",
+      "status:write": "Lähetä päivityksiä",
+      "documents:write": "Lataa asiakirjoja",
+      "slots:write": "Muokkaa aikoja",
+      "chat": "Keskustelu"
+    },
+    "scopeHints": {
+      "activity:read": "Aina mukana, yhteystietojesi kanssa.",
+      "headcount:read": "Montako tulee, ja muutokset.",
+      "dietary:read": "Vieraskohtaisesti ilman nimiä: allergiat vakavuuksineen, ruokavalio, esteettömyys.",
+      "choices:read": "Määrät annoksittain tai ajoittain, ja kuka valitsi mitäkin vierasnumeron mukaan.",
+      "names:read": "Vain suostumuksen antaneille vieraille. Vaatii PIN-koodin.",
+      "menu:write": "Ravintola julkaisee tai muokkaa ruokalistaa ja allergeenimerkintöjä.",
+      "status:write": "”Pöytä valmis”, ”10 minuuttia myöhässä”: osallistujat näkevät sen heti.",
+      "documents:write": "Tulossa myöhemmin.",
+      "slots:write": "Tulossa myöhemmin.",
+      "chat": "Tulossa myöhemmin."
+    },
+    "newLink": "Uusi linkki",
+    "linkTitle": "Linkki: {name}",
+    "linkBody": "Valitse, mitä tämä linkki avaa ja mitä se näyttää. Se vanhenee 7 päivää viimeisen aktiviteetin jälkeen.",
+    "activities": "Aktiviteetit",
+    "whatTheySee": "Mitä he näkevät ja tekevät",
+    "presetHint": "Esiasetus lajille {type}. Säädä tarpeen mukaan.",
+    "pin": "PIN-koodi",
+    "pinHint": "6–8 numeroa. Kerro se puhelimessa, ei samassa viestissä kuin linkki.",
+    "yourPhone": "Puhelimesi kumppania varten",
+    "yourPhoneHint": "Näytetään heidän sivullaan, jotta he tavoittavat sinut.",
+    "sendEmail": "Lähetä linkki osoitteeseen {email}",
+    "createLink": "Luo linkki",
+    "createdTitle": "Linkki on valmis",
+    "createdBody": "Kopioi se nyt: turvallisuussyistä se näytetään vain kerran. Voit aina tehdä uuden.",
+    "link": "Kumppanilinkki",
+    "emailed": "Linkki lähetettiin kumppanille sähköpostilla.",
+    "pinReminder": "Muista kertoa PIN-koodi {pin} puhelimessa.",
+    "revoked": "Suljettu",
+    "expired": "Vanhentunut",
+    "locked": "Lukittu",
+    "lastViewed": "Avattu viimeksi {when} ({count, plural, one {# katselu} other {# katselua}})",
+    "notViewed": "Ei vielä avattu",
+    "expires": "vanhenee {date}",
+    "regenerate": "Korvaa linkki",
+    "newPinPrompt": "Tämä linkki näyttää nimiä. Valitse uusi PIN-koodi (6–8 numeroa):",
+    "revoke": "Sulje",
+    "confirmRevoke": "Suljetaanko tämä linkki? Kumppani ei voi enää avata sitä.",
+    "heroTitle": "Kumppanit",
+    "heroTagline": "Ravintola, kuljettaja ja kylpylä näkevät juuri sen, mitä tarvitsevat.",
+    "emptyBody": "Lisää ravintola tai bussiyhtiö ja lähetä heille linkki.",
+    "moreFor": "Lisää: {name}",
+    "linkMenu": "Lisää tälle linkille"
+  },
+  "partnerView": {
+    "for": "Kenelle: {partner}",
+    "language": "Kieli",
+    "updated": "Päivitetty {when}",
+    "print": "Tulosta keittiölista",
+    "howItWorks": "Miten tämä sivu toimii",
+    "contact": "Järjestäjä",
+    "expires": "Linkki toimii {date} asti",
+    "guests": "vierasta",
+    "cancelled": "Peruttu",
+    "lastStatus": "Viimeisin päivitys: {status}",
+    "dishCounts": "Annokset",
+    "removedDish": "Annos, joka ei ole enää ruokalistalla",
+    "notChosen": "{count, plural, one {# vieras ei ole vielä valinnut} other {# vierasta ei ole vielä valinnut}}",
+    "alcoholFree": "{count, plural, one {# ilman alkoholia} other {# ilman alkoholia}}",
+    "slots": "Varatut ajat",
+    "needsTitle": "Vieraat, joilla on tarpeita",
+    "noNeeds": "Erityistarpeita ei ole jaettu.",
+    "guest": "Vieras {n}",
+    "noAlcohol": "Ei alkoholia",
+    "pen": "Kantaa mukanaan adrenaliinikynää",
+    "notShared": "{count, plural, one {# vieras hoitaa tarpeensa suoraan järjestäjän kanssa.} other {# vierasta hoitaa tarpeensa suoraan järjestäjän kanssa.}}",
+    "safety": "Tarpeet jaetaan, jotta voit valmistautua. Vakavissa allergioissa varmista asia aina vieraalta paikan päällä.",
+    "changesTitle": "{count, plural, one {# muutos edellisen käyntisi jälkeen} other {# muutosta edellisen käyntisi jälkeen}}",
+    "seen": "Selvä",
+    "change": {
+      "time": "{activity}: uusi aika",
+      "place": "{activity}: uusi paikka",
+      "status": "{activity}: tila muuttui",
+      "menu": "{activity}: ruokalista muuttui",
+      "added": "{activity}: lisätty linkkiisi",
+      "headcount": "{activity}: vieraita {from} → {to}",
+      "dish": "{activity}: {dish} {from} → {to}",
+      "guest_added": "{activity}: vieras {guest} lisätty",
+      "guest_changed": "{activity}: vieras {guest} muuttunut",
+      "guest_removed": "{activity}: vieras {guest} poistettu"
+    },
+    "editMenu": "Muokkaa ruokalistaa",
+    "publishMenu": "Julkaise ruokalistasi",
+    "menuTitle": "Ruokalistasi",
+    "menuBody": "Merkitse jokaiseen annokseen sen allergeenit. Vieraat näkevät varoitukset tarpeidensa perusteella ja valitsevat määräaikaan asti.",
+    "publish": "Julkaise",
+    "menuPublished": "Ruokalista julkaistu. Järjestäjälle on kerrottu.",
+    "close": "Sulje",
+    "statusTitle": "Lähetä päivitys ryhmälle",
+    "late": "Minuuttia myöhässä",
+    "delayMinutes": "Minuuttia myöhässä",
+    "message": "Viesti",
+    "messagePlaceholder": "Vene lähtee laiturilta 2",
+    "send": "Lähetä",
+    "statusSent": "Lähetetty. Ryhmä näkee sen heti.",
+    "unavailable": "Tämä sivu ei ole saatavilla",
+    "pinTitle": "Anna PIN-koodisi",
+    "pinBody": "Järjestäjä antoi sinulle PIN-koodin puhelimessa.",
+    "pin": "PIN-koodi",
+    "open": "Avaa",
+    "problems": {
+      "GENERIC": "Jokin meni vikaan. Yritä uudelleen.",
+      "LINK_INVALID": "Tämä linkki ei enää toimi. Ota yhteyttä järjestäjään.",
+      "RATE_LIMITED": "Liian monta pyyntöä. Sivu päivittyy minuutin kuluttua."
+    }
+  },
+  "files": {
+    "choose": "Valitse tiedosto",
+    "uploading": "Ladataan… {percent} %",
+    "uploaded": "Ladattu",
+    "remove": "Poista",
+    "retry": "Yritä uudelleen",
+    "errors": {
+      "UNSUPPORTED_TYPE": "Tätä tiedostotyyppiä ei tueta. Käytä kuvaa (JPEG, PNG tai WebP), videota (MP4, MOV tai WebM) tai PDF:ää, jos se on sallittu.",
+      "TOO_LARGE": "Tiedosto on liian suuri (raja on {limit} Mt).",
+      "RATE_LIMITED": "Liian monta latausta kerralla. Yritä uudelleen muutaman minuutin kuluttua.",
+      "FORBIDDEN": "Et voi ladata sitä tänne.",
+      "NETWORK": "Lataus ei päässyt palvelimelle. Tarkista yhteytesi ja yritä uudelleen.",
+      "GENERIC": "Lataus epäonnistui. Yritä uudelleen.",
+      "TOO_LONG": "Video on liian pitkä seinälle. Lyhennä sitä ja yritä uudelleen.",
+      "VIDEO_UNAVAILABLE": "Videoita ei voi lisätä juuri nyt. Yritä myöhemmin uudelleen."
+    },
+    "preparing": "Valmistellaan…"
+  },
+  "photos": {
+    "title": "Kuvat ja videot",
+    "count": "{count, plural, =0 {Ei vielä mitään} one {# kuva tai video} other {# kuvaa ja videota}}",
+    "add": "Lisää kuvia ja videoita",
+    "filter": "Näytä keneltä",
+    "all": "Kaikki",
+    "emptyTitle": "Ei vielä kuvia tai videoita",
+    "emptyBody": "Jaa matkan hetket. Sijaintitiedot poistetaan latauksen yhteydessä, ja alkuperäiset säilytetään kaikkien ladattaviksi vuosien ajan.",
+    "photoBy": "Kuva: {name}",
+    "hidden": "Piilotettu",
+    "hide": "Piilota osallistujilta",
+    "show": "Näytä osallistujille",
+    "hiddenHint": "Piilotetut kuvat näkevät vain järjestäjät ja kuvan lisääjä.",
+    "caption": "Kuvateksti",
+    "confirmDelete": "Poista lopullisesti",
+    "videoBy": "Video: {name}",
+    "converting": "Videota muunnetaan, jotta jokainen puhelin voi toistaa sen. Sillä välin se toistuu täällä, jos tämä selain pystyy siihen.",
+    "download": "Lataa",
+    "downloadOriginal": "Lataa alkuperäinen ({size} Mt)",
+    "downloadAll": "Lataa kaikki"
+  },
+  "documents": {
+    "title": "Asiakirjat",
+    "body": "Matkan liput, kortit ja paperit yhdessä paikassa.",
+    "add": "Lisää asiakirja",
+    "emptyTitle": "Ei vielä asiakirjoja",
+    "emptyMember": "Säilytä lippusi ja korttisi täällä. Järjestäjät lisäävät koko ryhmän asiakirjat.",
+    "emptyOrganizer": "Lisää ryhmälle tai jollekulle siinä liput, lahjakortit, pakkauslista tai vakuutustiedot.",
+    "yours": "Omasi",
+    "group": "Kaikille",
+    "members": "Osallistujien asiakirjat",
+    "noneYours": "Ei vielä omia asiakirjoja.",
+    "noneGroup": "Ei vielä mitään koko ryhmälle.",
+    "close": "Sulje",
+    "qrLabel": "QR-koodi: {title}",
+    "qrHint": "Lisää näytön kirkkautta, jos lukijalla on vaikeuksia.",
+    "showCode": "Näytä koodi: {title}",
+    "openFile": "Avaa {title}",
+    "edit": "Muuta: {title}",
+    "addTitle": "Lisää asiakirja",
+    "editTitle": "Muuta asiakirjaa",
+    "kind": "Laji",
+    "name": "Nimi",
+    "for": "Kenelle",
+    "forMe": "Minulle",
+    "forGroup": "Koko ryhmälle",
+    "activity": "Aktiviteetti",
+    "noActivity": "Koko matka",
+    "file": "Tiedosto (kuva tai PDF)",
+    "chooseFile": "Valitse tiedosto",
+    "replaceFile": "Vaihda tiedosto",
+    "fileReady": "{name} on valmis tallennettavaksi",
+    "code": "QR-koodina näytettävä koodi",
+    "codeHint": "Lippu- tai varauskoodi, jos sellainen on.",
+    "note": "Huomio",
+    "needTitle": "Anna asiakirjalle nimi.",
+    "needFileOrCode": "Lisää tiedosto tai koodi.",
+    "confirmDelete": "Poista lopullisesti",
+    "kinds": {
+      "ticket": "Lippu",
+      "boarding_pass": "Tarkastuskortti",
+      "voucher": "Lahjakortti",
+      "insurance": "Vakuutus",
+      "menu": "Ruokalista",
+      "packing": "Pakkauslista",
+      "other": "Muu"
+    }
+  },
+  "directory": {
+    "title": "Kuka on kuka",
+    "body": "{count, plural, one {# henkilö} other {# henkilöä}} tällä matkalla. Yhdistä nimet kasvoihin ennen saapumista.",
+    "yourCard": "Korttisi",
+    "yourCardEmpty": "Lisää kuva ja rivi itsestäsi, jotta muut tietävät, ketä etsiä.",
+    "yourCardDone": "Tämän muut näkevät sinusta tällä matkalla.",
+    "editCard": "Muokkaa korttiasi",
+    "editCardHint": "Vain tämän matkan osallistujat näkevät korttisi.",
+    "emptyTitle": "Täällä ei vielä ole muita",
+    "emptyBody": "Kortit ilmestyvät, kun ihmiset liittyvät matkalle.",
+    "addPhoto": "Lisää kuva",
+    "replacePhoto": "Vaihda kuva",
+    "removePhoto": "Poista kuva",
+    "about": "Sinusta",
+    "aboutHint": "Rivi tai pari: mitä teet, mitä odotat innolla.",
+    "funFacts": "Muutama hauska fakta",
+    "shareContact": "Jaa puhelinnumeroni ja sähköpostini",
+    "shareContactHint": "Tämän matkan osallistujat voivat soittaa tai lähettää sinulle sähköpostia. Voit poistaa sen käytöstä milloin tahansa.",
+    "email": "Sähköposti",
+    "emailTo": "Lähetä sähköpostia: {name}",
+    "prompts": {
+      "hometown": "Kotikaupunki",
+      "askMeAbout": "Kysy minulta",
+      "favouriteSnack": "Lempimatkaeväs",
+      "hiddenTalent": "Piilevä lahja",
+      "dreamDestination": "Unelmakohde"
+    }
+  },
+  "chat": {
+    "title": "Keskustelu",
+    "tagline": "Juttele koko ryhmän kanssa tai kirjoita järjestäjille.",
+    "taglineOrganizer": "Juttele koko ryhmän kanssa ja vastaa osallistujille, jotka kirjoittavat sinulle.",
+    "archived": "Tämä matka on arkistoitu. Voit lukea keskustelua, mutta et enää kirjoittaa siihen.",
+    "unreadLabel": "Keskustelu, {count, plural, one {# lukematon viesti} other {# lukematonta viestiä}}",
+    "unread": "{count, plural, one {# uusi} other {# uutta}}",
+    "preview": "{name}: {text}",
+    "previewMine": "Sinä: {text}",
+    "previewDeleted": "Viesti poistettiin",
+    "group": {
+      "title": "Kaikki matkalla olevat",
+      "hint": "{count, plural, one {# henkilö} other {# henkilöä}}: järjestäjät, oppaat ja osallistujat",
+      "empty": "Tervehdi ryhmää"
+    },
+    "organizers": {
+      "title": "Vain järjestäjät",
+      "hint": "Yksityinen linja: vain sinä ja järjestäjät luette sen.",
+      "empty": "Kysy, mitä et mieluummin kysyisi koko ryhmältä."
+    },
+    "lines": {
+      "title": "Osallistujien viestit",
+      "hint": "Kunkin osallistujan yksityinen linja järjestäjille. Vain järjestäjät ja kyseinen osallistuja lukevat sen.",
+      "empty": "Kukaan osallistuja ei ole vielä kirjoittanut järjestäjille.",
+      "write": "Kirjoita osallistujalle",
+      "pick": "Kenelle haluat kirjoittaa?",
+      "pickHint": "Vain järjestäjät ja kyseinen osallistuja lukevat sen.",
+      "search": "Hae nimellä",
+      "noMatch": "Ei ketään sen nimistä.",
+      "noMembers": "Ei vielä ketään, kenelle kirjoittaa."
+    },
+    "conversation": {
+      "back": "Kaikki keskustelut",
+      "groupHint": "{count, plural, one {# henkilö} other {# henkilöä}} lukee tämän",
+      "organizersTitle": "Järjestäjät",
+      "organizersHint": "Vain sinä ja järjestäjät luette tämän.",
+      "memberHint": "Yksityinen linja: vain järjestäjät ja {name} lukevat tämän.",
+      "groupEmptyTitle": "Sano hei",
+      "groupEmptyBody": "Kaikki matkalla olevat lukevat, mitä kirjoitat tänne.",
+      "organizersEmptyTitle": "Kirjoita järjestäjille",
+      "organizersEmptyBody": "Kysymys, huoli tai jotain, mitä et sanoisi kaikille: vain järjestäjät lukevat sen.",
+      "memberEmptyTitle": "Kirjoita: {name}",
+      "memberEmptyBody": "Vain {name} ja järjestäjät lukevat sen."
+    },
+    "earlier": "Näytä aiemmat viestit",
+    "newDivider": "Uudet viestit",
+    "newPill": "{count, plural, one {# uusi viesti} other {# uutta viestiä}}",
+    "today": "Tänään",
+    "yesterday": "Eilen",
+    "you": "Sinä",
+    "someone": "Osallistuja",
+    "edited": "muokattu",
+    "deleted": "Tämä viesti poistettiin.",
+    "removed": "Järjestäjän poistama.",
+    "replyDeleted": "Viesti, johon vastattiin, ei ole enää täällä.",
+    "pinned": "Kiinnitetty",
+    "pinnedMore": "{count, plural, one {# kiinnitetty lisää} other {# kiinnitettyä lisää}}",
+    "pinnedLess": "Näytä vähemmän",
+    "sending": "Lähetetään…",
+    "failed": "Ei lähetetty.",
+    "retry": "Yritä uudelleen",
+    "discard": "Hylkää",
+    "composer": {
+      "label": "Viesti",
+      "placeholderGroup": "Viesti kaikille",
+      "placeholderOrganizers": "Viesti järjestäjille",
+      "placeholderMember": "Viesti: {name}",
+      "send": "Lähetä",
+      "save": "Tallenna",
+      "replyingTo": "Vastaat: {name}",
+      "editing": "Muokkaat viestiäsi",
+      "cancel": "Peruuta",
+      "tooLong": "{count, plural, one {# merkki liikaa} other {# merkkiä liikaa}}",
+      "enterHint": "Enter lähettää, Shift+Enter aloittaa uuden rivin."
+    },
+    "actions": {
+      "label": "Viestin toiminnot",
+      "reply": "Vastaa",
+      "copy": "Kopioi teksti",
+      "edit": "Muokkaa",
+      "delete": "Poista",
+      "remove": "Poista kaikilta",
+      "pin": "Kiinnitä kaikille",
+      "unpin": "Irrota"
+    },
+    "deleteTitle": "Poistetaanko tämä viesti?",
+    "deleteBody": "Se katoaa kaikilta. Tätä ei voi perua.",
+    "removeTitle": "Poistetaanko tämä viesti?",
+    "removeBody": "Se katoaa kaikilta, merkittynä järjestäjän poistamaksi. Poisto kirjataan.",
+    "reactions": {
+      "like": "Tykkää",
+      "love": "Ihana",
+      "laugh": "Hauska",
+      "wow": "Vau",
+      "party": "Juhli",
+      "thanks": "Kiitos"
+    },
+    "reactionLabel": "{reaction}: {count, plural, one {# henkilö} other {# henkilöä}}{mine, select, yes {, sinä mukaan lukien} other {}}",
+    "history": {
+      "show": "muokattu · näytä aiemmat versiot",
+      "hide": "muokattu · piilota aiemmat versiot",
+      "title": "Aiemmat versiot",
+      "version": "Kirjoitettu {time}"
+    }
+  },
+  "map": {
+    "title": "Kartta",
+    "loading": "Ladataan karttaa",
+    "days": "Päivät",
+    "day": "Päivä {n}",
+    "today": "tänään",
+    "mapLabel": "Kartta päivän pysähdyksistä: {day}",
+    "stops": "Päivän pysähdykset",
+    "notOnMap": "Ei vielä kartalla",
+    "allDay": "Koko päivän",
+    "empty": "Tälle päivälle ei ole suunniteltu mitään.",
+    "directions": "Reittiohjeet",
+    "stopLabel": "Vaihe {n}: {title}",
+    "step": "Vaihe {n}",
+    "you": "Olet tässä",
+    "locate": "Näytä, missä olen",
+    "close": "Sulje",
+    "walk": "{minutes} min kävellen · {distance}",
+    "showOnMap": "Näytä kartalla: {title}",
+    "openStop": "Avaa {title}",
+    "notOnMapOrganizer": "Ei vielä kartalla: lisää nasta suunnitelmassa",
+    "away": "{distance} päässä"
+  },
+  "weather": {
+    "condition": {
+      "clear": "Aurinkoista",
+      "clearNight": "Selkeää",
+      "partly-cloudy": "Puolipilvistä",
+      "cloudy": "Pilvistä",
+      "fog": "Sumuista",
+      "rain": "Sateista",
+      "rainLight": "Heikkoa sadetta",
+      "rainHeavy": "Rankkasadetta",
+      "sleet": "Räntää",
+      "snow": "Lumisadetta",
+      "snowLight": "Heikkoa lumisadetta",
+      "snowHeavy": "Runsasta lumisadetta",
+      "thunderstorm": "Ukkosta",
+      "windy": "Tuulista"
+    },
+    "badge": "Sää paikassa {place} klo {time}: {condition}, {temperature}. Näytä päivän ennuste",
+    "badgeTypical": "Tavallinen sää paikassa {place} klo {time}: {condition}, noin {temperature}. Näytä päivä",
+    "badgeNow": "Sää paikassa {place}: {condition}, {temperature}",
+    "badgeLoading": "Ladataan säätä",
+    "sheetTitle": "{place}, {date}",
+    "recorded": "Mitattu: sää sellaisena kuin se oli.",
+    "typical": "Tavallinen sää täällä {date}, kymmenen vuoden havainnoista. Ennuste tulee noin 16 päivää etukäteen.",
+    "close": "Sulje",
+    "attribution": "Säätiedot: Open-Meteo.com",
+    "time": "Aika",
+    "conditionColumn": "Sää",
+    "temperature": "Lämpötila",
+    "rainChance": "Sateen todennäköisyys",
+    "wind": "Tuuli",
+    "sunrise": "Aurinko nousee {time}",
+    "sunset": "Aurinko laskee {time}",
+    "noHours": "Tälle päivälle ei vielä ole tuntikohtaista säätä.",
+    "hours": "Tunneittain",
+    "plates": {
+      "bright-day-spring": {
+        "title": "Kevätpäivä",
+        "scene": "Sininen taivas, pörröisiä pilviä, kukkivia puita.",
+        "when": "aurinkoiset, puolipilviset ja tuuliset kevätpäivät"
+      },
+      "clear-day-summer": {
+        "title": "Kesäpäivä",
+        "scene": "Sininen taivas, persikanvärisiä pilviä, matala kultainen aurinko, vihreitä puita.",
+        "when": "aurinkoiset, puolipilviset ja tuuliset kesäpäivät"
+      },
+      "bright-day-autumn": {
+        "title": "Syyspäivä",
+        "scene": "Pehmeän sininen taivas, juovaisia pilviä, oransseja ja keltaisia puita.",
+        "when": "aurinkoiset, puolipilviset ja tuuliset syyspäivät"
+      },
+      "clear-day-winter": {
+        "title": "Talvipäivä",
+        "scene": "Kirkkaan sininen taivas, lunta katoilla, huurteisia puita.",
+        "when": "aurinkoiset, puolipilviset ja tuuliset talvipäivät"
+      },
+      "overcast-day-green": {
+        "title": "Harmaa päivä",
+        "scene": "Tasaisen harmaanvalkoinen taivas, kuiva kaupunki, pehmeä valo.",
+        "when": "harmaat päivät keväällä ja kesällä"
+      },
+      "rain-day-green": {
+        "title": "Sade",
+        "scene": "Tummia liuskekivenharmaita pilviä, hämärä kaupunki valaistuine ikkunoineen, märkiä heijastuksia.",
+        "when": "sateiset ja räntäiset päivät sekä harmaat syyspäivät"
+      },
+      "snow-day-winter": {
+        "title": "Lumi",
+        "scene": "Vaalean sinivalkoinen taivas, lunta katoilla, huurteisia puita.",
+        "when": "lumiset päivät sekä harmaat talvipäivät"
+      },
+      "fog-day": {
+        "title": "Sumu",
+        "scene": "Usvaa veden yllä, kaupunki haalistunut, lyhdyt hehkuvat.",
+        "when": "sumuiset päivät"
+      },
+      "storm-day": {
+        "title": "Myrsky",
+        "scene": "Tummia, dramaattisia myrskypilviä, kaupunki yhä valaistuna.",
+        "when": "ukkospäivät"
+      },
+      "clear-night-green": {
+        "title": "Kirkas yö",
+        "scene": "Syvän tummansininen taivas tähtineen ja kuineen, valaistu kaupunki, kultaisia heijastuksia.",
+        "when": "kirkkaat, puolipilviset ja tuuliset yöt keväästä syksyyn"
+      },
+      "cloudy-night": {
+        "title": "Pilvinen yö",
+        "scene": "Pilvinen yö, valaistuja ikkunoita, märkiä heijastuksia, ei tähtiä.",
+        "when": "pilviset, sumuiset, sateiset ja myrskyiset yöt keväästä syksyyn"
+      },
+      "snow-night-winter": {
+        "title": "Talviyö",
+        "scene": "Luminen yö, lunta katoilla, valaistuja ikkunoita.",
+        "when": "lumiset yöt ja jokainen talviyö"
+      }
+    }
+  },
+  "places": {
+    "putOnMap": "Merkitse kartalle",
+    "onMap": "Kartalla",
+    "change": "Siirrä nastaa",
+    "remove": "Poista kartalta",
+    "title": "Missä se on?",
+    "body": "Hae paikkaa tai napauta karttaa siinä kohdassa, jossa se on. Osallistujat näkevät sen matkan kartalla.",
+    "search": "Hae",
+    "searchPlaceholder": "Ravintola, asema, osoite…",
+    "searchOff": "Paikkahakua ei ole otettu käyttöön täällä. Napauta karttaa sen sijaan.",
+    "results": "Löydetyt paikat",
+    "noResults": "Mitään ei löytynyt. Kokeile toista nimeä tai napauta karttaa.",
+    "tapHint": "Napauta karttaa asettaaksesi nastan juuri oikeaan kohtaan.",
+    "mapLabel": "Kartta nastan asettamiseen",
+    "use": "Käytä tätä paikkaa"
+  },
+  "pwa": {
+    "title": "Pidä matkasi yhden napautuksen päässä",
+    "body": "Lisää {app} aloitusnäytöllesi. Se avautuu koko näytölle kuin sovellus.",
+    "install": "Lisää aloitusnäyttöön",
+    "iosSteps": "Napauta Safarissa <share>Jaa</share> ja sitten <add>Lisää Koti-valikkoon</add>.",
+    "dismiss": "Ei nyt"
+  },
+  "help": {
+    "askShort": "Pyydä apua",
+    "ask": "Kysy oppaalta",
+    "cardTitle": "Eksyksissä tai jumissa?",
+    "cardBody": "Oppaasi näkevät, missä olet, ja auttavat sinut takaisin ryhmään.",
+    "title": "Pyydä oppaalta apua",
+    "goesTo": "Menee: {names}.",
+    "noGuides": "Tällä matkalla ei vielä ole opasta. Pyydä järjestäjää lisäämään sellainen.",
+    "what": "Mitä tarvitset?",
+    "kinds": {
+      "lost": "Olen eksynyt",
+      "ticket": "Apua lipun kanssa",
+      "other": "Jotain muuta"
+    },
+    "shareLocation": "Jaa sijaintini",
+    "shareLocationHint": "Vain järjestäjäsi ja oppaasi näkevät sen, ja vain niin kauan kuin jaat. Pidä sovellus auki, jotta sijainti pysyy ajan tasalla.",
+    "shareFor": "Jaa ajaksi",
+    "minutes": "{n} min",
+    "whereLabel": "Kaikki, mikä auttaa löytämään sinut",
+    "messageLabel": "Viestisi",
+    "placeholders": {
+      "lost": "Punaisen kioskin vieressä sataman lähellä",
+      "ticket": "Mihin junaan minun pitäisi varata lippu?",
+      "other": "Missä tarvitset apua?"
+    },
+    "phone": "Puhelin",
+    "phoneHint": "Jotta opas voi soittaa sinulle takaisin.",
+    "locating": "Etsitään sinua…",
+    "send": "Lähetä",
+    "sendShare": "Jaa ja lähetä",
+    "sent": "Oppaillesi on kerrottu.",
+    "sentBody": "He ottavat sinuun yhteyttä täällä tai puhelimitse.",
+    "sentSharing": "He näkevät, missä olet. Pysy paikallasi, jos voit.",
+    "noLocation": "Sijaintiasi ei saatu. Tarkista, että sijainti on sallittu tälle sivustolle, tai kirjoita, missä luulet olevasi.",
+    "sharingUntil": "Jaat sijaintisi oppaillesi {when} asti",
+    "stop": "Lopeta",
+    "asked": {
+      "lost": "Pyysit apua ryhmän löytämiseen",
+      "ticket": "Pyysit apua lipun kanssa",
+      "other": "Pyysit oppaalta apua"
+    },
+    "locationShared": "sijainti jaettu",
+    "fineNow": "Olen nyt kunnossa",
+    "requests": "{count, plural, one {# henkilö tarvitsee apua} other {# henkilöä tarvitsee apua}}",
+    "needs": {
+      "lost": "{name} on eksynyt",
+      "ticket": "{name} tarvitsee apua lipun kanssa",
+      "other": "{name} tarvitsee apua"
+    },
+    "liveSeen": "nähty",
+    "lastSeen": "nähty viimeksi",
+    "showOnMap": "Näytä kartalla",
+    "directions": "Reittiohjeet",
+    "call": "Soita {phone}",
+    "sorted": "Hoidettu",
+    "guidesKnow": "Oppaasi tietävät, että tarvitset apua"
+  },
+  "travel": {
+    "legend": "Miten matkustat",
+    "yourChoice": "Valintasi",
+    "ways": {
+      "group": "Ryhmäkuljetus",
+      "groupHint": "Matkusta yhdessä ryhmän kanssa.",
+      "rideshare": "Kimppakyyti",
+      "rideshareHint": "Tarjoa paikkoja autossasi tai mene jonkun kyytiin.",
+      "own": "Oma lippu",
+      "ownHint": "Mene paikalle itse; opas voi auttaa varaamisessa."
+    },
+    "rideRole": "Ajatko vai kuljetko kyydissä",
+    "iDrive": "Ajan itse",
+    "iNeedSeat": "Tarvitsen kyydin",
+    "seats": "Vapaat paikat",
+    "fewerSeats": "Yksi paikka vähemmän",
+    "moreSeats": "Yksi paikka enemmän",
+    "leavingFrom": "Lähtöpaikka",
+    "optional": "valinnainen",
+    "offerSeats": "{n, plural, one {Tarjoa # paikka} other {Tarjoa # paikkaa}}",
+    "updateCar": "Päivitä autoni",
+    "fewerThanRiders": "{n, plural, one {# henkilö on jo kyydissäsi. Jos paikkoja on vähemmän, viimeksi liittynyttä pyydetään valitsemaan uudelleen.} other {# henkilöä on jo kyydissäsi. Jos paikkoja on vähemmän, viimeksi liittyneitä pyydetään valitsemaan uudelleen.}}",
+    "yourRiders": "Kyydissäsi: {names}. {left, plural, =0 {Auto täynnä.} one {# paikka jäljellä.} other {# paikkaa jäljellä.}}",
+    "noRidersYet": "Kukaan ei ole vielä liittynyt autoosi.",
+    "stillLooking": "Etsii vielä kyytiä: {names}",
+    "ridingWith": "Kuljet kyydissä: {name}",
+    "from": "lähtö: {place}",
+    "cars": "Autot, joissa on tilaa",
+    "carOf": "Auto: {name}",
+    "seatsLeft": "{n, plural, =0 {täynnä} one {# paikka jäljellä} other {# paikkaa jäljellä}}",
+    "joined": "Autosi",
+    "join": "Liity",
+    "noCars": "Kukaan ei ole vielä tarjonnut paikkoja. Kerro, että etsit kyytiä, niin kuljettajat näkevät sinut.",
+    "lookingForSeat": "Etsin kyytiä",
+    "youAreLooking": "Kuljettajat näkevät, että etsit kyytiä.",
+    "ownTicketHint": "Lisää lippusi tähän tapahtumaan alla, niin se on käsillä matkapäivänä.",
+    "askGuide": "Pyydä oppaalta apua",
+    "ownOnly": "Varaat oman lippusi",
+    "changeUntil": "Voit muuttaa matkustustapaasi {when} asti.",
+    "changeAnytime": "Voit muuttaa matkustustapaasi milloin tahansa ennen lähtöä.",
+    "closed": "Valinnat on suljettu. Kysy oppaalta, jos jokin on muuttunut.",
+    "closedAt": "Valinnat sulkeutuivat {when}. Kysy oppaalta, jos jokin on muuttunut.",
+    "defaulted": "Valinnat sulkeutuivat ennen kuin ehdit valita, joten matkustat näin: {way}.",
+    "defaultBy": "Jos et valitse {when} mennessä, matkustat näin: {way}.",
+    "defaultAnyway": "Jos et valitse, matkustat näin: {way}.",
+    "confirm": "Vahvista valinta",
+    "saved": "Tallennettu"
+  },
+  "tickets": {
+    "title": "Liput",
+    "manage": "Liput · {have}/{total}",
+    "noneYet": "Täällä ei vielä ole lippua. Järjestäjä voi lisätä sen, tai voit lisätä omasi.",
+    "none": "Tähän tapahtumaan ei ole lippuja.",
+    "addMine": "Lisää lippuni",
+    "manageTitle": "Liput: {title}",
+    "manageBody": "Lisää jokaisen osallistujan lippu tiedostona tai koodina, tai yksi lippu kaikille. Osallistujat löytävät omansa suoraan tästä tapahtumasta.",
+    "groupHas": "Kaikkien yhteinen lippu on lisätty.",
+    "groupNone": "Yhteistä lippua ei vielä ole.",
+    "addGroup": "Lisää yksi kaikille",
+    "members": "Osallistujat",
+    "has": "lippu on",
+    "hasNone": "ei vielä lippua",
+    "add": "Lisää",
+    "addFor": "Lisää lippu: {name}",
+    "ticketFor": "Lippu · {title}"
+  },
+  "steps": {
+    "title": "Lisää vaihe",
+    "subtitle": "Valitse, mitä tapahtuu: {day}. Voit muuttaa kaiken jälkeenpäin.",
+    "subtitleNoDay": "Valitse, mitä tapahtuu seuraavaksi. Voit muuttaa kaiken jälkeenpäin.",
+    "searchLabel": "Hae vaiheita",
+    "searchPlaceholder": "Vene, taksi, piknik, golf…",
+    "clearSearch": "Tyhjennä haku",
+    "categoriesLabel": "Vaiheiden lajit",
+    "all": "Kaikki",
+    "categories": {
+      "travel": "Perille pääsy",
+      "food": "Ruoka ja juoma",
+      "sights": "Nähtävyydet ja kulttuuri",
+      "experiences": "Elämykset",
+      "active": "Urheilu ja liikunta",
+      "outdoors": "Ulkoilu",
+      "wellbeing": "Hyvinvointi",
+      "together": "Yhdessä ja tiedotus"
+    },
+    "inTrip": "Jo tällä matkalla",
+    "inTripHint": "Napauta käyttääksesi uudelleen.",
+    "reuse": "Käytä uudelleen: ”{title}”",
+    "usedCount": "{count, plural, one {# matkalla} other {# matkalla}}",
+    "matchCount": "{count, plural, one {# osuma} other {# osumaa}}",
+    "noMatch": "Mikään vaihe ei vastaa hakua ”{query}”.",
+    "noMatchHint": "Aloita omasta vaiheesta ja muokkaa se omaksesi.",
+    "customStep": "Oma vaihe",
+    "lookLabel": "Ulkoasu",
+    "lookHint": "Kuva, jonka osallistujat näkevät reitillä ja kartalla.",
+    "looks": {
+      "pin": "Tapaamispaikka",
+      "bus": "Bussi",
+      "train": "Juna",
+      "ferry": "Lautta",
+      "sailboat": "Purjevene",
+      "plane": "Lentokone",
+      "car": "Auto",
+      "meal": "Lautasannos",
+      "coffee": "Kahvi ja pulla",
+      "dinner": "Kynttiläillallinen",
+      "grill": "Grilli",
+      "ticket": "Lippu",
+      "museum": "Museo",
+      "concert": "Konsertti",
+      "zoo": "Eläintarha",
+      "aquarium": "Akvaario",
+      "ferris": "Maailmanpyörä",
+      "binoculars": "Kiikarit",
+      "birdwatching": "Linnut",
+      "hiking": "Vuoret",
+      "beach": "Ranta",
+      "kayak": "Kajakki",
+      "walk": "Polku",
+      "campfire": "Nuotio",
+      "aurora": "Revontulet",
+      "spa": "Kylpylä",
+      "sauna": "Sauna",
+      "shield": "Turvallisuus",
+      "megaphone": "Megafoni",
+      "workshop": "Hehkulamppu",
+      "party": "Ilmapallot",
+      "hotel": "Sänky",
+      "camera": "Kamera",
+      "shopping": "Ostoskassit",
+      "sparkles": "Kimallus",
+      "tram": "Raitiovaunu",
+      "taxi": "Taksi",
+      "bike": "Polkupyörä",
+      "cableCar": "Köysirata",
+      "picnic": "Piknikkori",
+      "salad": "Salaattikulho",
+      "dessert": "Kakku",
+      "cloche": "Kupu",
+      "wine": "Viini ja viinirypäleet",
+      "drinks": "Cocktail",
+      "store": "Kauppa",
+      "castle": "Linna",
+      "theatre": "Teatterinaamiot",
+      "cinema": "Popcorn",
+      "bowling": "Keilailu",
+      "ski": "Sukset",
+      "golf": "Golflippu",
+      "fishing": "Onkivapa",
+      "sports": "Pallo",
+      "chart": "Kaavio",
+      "people": "Ryhmä",
+      "check": "Rasti",
+      "care": "Sydän"
+    },
+    "kinds": {
+      "meetingPoint": {
+        "name": "Kokoontumispaikka",
+        "description": "Missä ja milloin kaikki kokoontuvat.",
+        "keywords": "tapaaminen, kokoontuminen, lähtö, kohtaamispaikka"
+      },
+      "bus": {
+        "name": "Bussi",
+        "description": "Linja-auto tai bussi paikasta toiseen, istumapaikka kaikille.",
+        "keywords": "bussi, linja-auto, turistibussi, kuljetus"
+      },
+      "train": {
+        "name": "Juna",
+        "description": "Matkustetaan yhdessä junalla.",
+        "keywords": "juna, rautatie, asema"
+      },
+      "ferry": {
+        "name": "Lautta",
+        "description": "Veden yli aikataulun mukaisella lautalla.",
+        "keywords": "vene, lautta, ylitys, saari, satama"
+      },
+      "boatTrip": {
+        "name": "Veneretki",
+        "description": "Purjehdi saarille tai risteile rannikkoa pitkin.",
+        "keywords": "vene, purjehdus, saaristo, saaret, risteily, RIB"
+      },
+      "flight": {
+        "name": "Lento",
+        "description": "Meno- ja paluulennot varausnumeroineen.",
+        "keywords": "lentokone, lentokenttä, lentoyhtiö, lentää"
+      },
+      "carpool": {
+        "name": "Kimppakyyti",
+        "description": "Osallistujat ajavat ja jakavat paikkansa.",
+        "keywords": "auto, ajaa, kimppakyyti, kyyti"
+      },
+      "breakfast": {
+        "name": "Aamiainen",
+        "description": "Aloitetaan päivä yhdessä.",
+        "keywords": "aamu, buffet, noutopöytä, kahvi"
+      },
+      "lunch": {
+        "name": "Lounas",
+        "description": "Ruokalista, josta osallistujat valitsevat, laskettuna keittiölle.",
+        "keywords": "ravintola, ruokalista, keskipäivä, ateria"
+      },
+      "fika": {
+        "name": "Kahvihetki",
+        "description": "Kahvia ja korvapuusti.",
+        "keywords": "kahvitauko, kakku, pulla, tee, välipala, fika"
+      },
+      "dinner": {
+        "name": "Päivällinen",
+        "description": "Iltaruoka, juomat valittavissa.",
+        "keywords": "illallinen, ravintola, iltaruoka"
+      },
+      "barbecue": {
+        "name": "Grillaus",
+        "description": "Grillataan ulkona, noutopöytätyyliin.",
+        "keywords": "grilli, bbq, grillijuhla, ulkoillallinen"
+      },
+      "museum": {
+        "name": "Museo",
+        "description": "Galleriat, näyttelyt ja opastetut kierrokset.",
+        "keywords": "näyttely, historia, tiede, opastettu kierros"
+      },
+      "concert": {
+        "name": "Konsertti tai esitys",
+        "description": "Musiikkia, teatteria tai esitys, lipuilla.",
+        "keywords": "musiikki, keikka, esitys, live, bändi"
+      },
+      "zoo": {
+        "name": "Eläintarhakäynti",
+        "description": "Kirahveja, norsuja ja kaikkea siltä väliltä.",
+        "keywords": "eläimet, eläinpuisto, safaripuisto"
+      },
+      "aquarium": {
+        "name": "Akvaario",
+        "description": "Kaloja, hylkeitä ja elämää veden alla.",
+        "keywords": "kalat, merielämä, hait"
+      },
+      "amusementPark": {
+        "name": "Huvipuisto",
+        "description": "Laitteita ja hauskaa koko ryhmälle.",
+        "keywords": "teemapuisto, laitteet, vuoristorata, tivoli"
+      },
+      "tickets": {
+        "name": "Lipullinen aktiviteetti",
+        "description": "Mikä tahansa, jossa on lippuja tai aikoja.",
+        "keywords": "varaus, aika, sisäänpääsy, pääsylippu"
+      },
+      "birdwatching": {
+        "name": "Lintujen tarkkailu",
+        "description": "Varhainen aamu kiikarien ja oppaan kanssa.",
+        "keywords": "linnut, kiikarit, luonto, opas, lintuharrastus"
+      },
+      "hiking": {
+        "name": "Vaellus",
+        "description": "Polku näköalapaikalle ryhmän tahtiin.",
+        "keywords": "polku, retki, vuori, luontopolku, patikointi"
+      },
+      "beach": {
+        "name": "Ranta",
+        "description": "Aurinkoa, uintia ja aikaa veden äärellä.",
+        "keywords": "meri, uinti, aurinko, hiekka, uimaranta"
+      },
+      "kayaking": {
+        "name": "Melonta",
+        "description": "Meloen yhdessä; osallistujat ilmoittautuvat.",
+        "keywords": "kanootti, kajakki, melonta, SUP, soutu"
+      },
+      "walkingTour": {
+        "name": "Kävelykierros",
+        "description": "Tutustutaan jalan, pysähdyksiä matkan varrella.",
+        "keywords": "kaupunkikävely, kävely, vanhakaupunki, opastettu kävely"
+      },
+      "campfire": {
+        "name": "Nuotio",
+        "description": "Ilta nuotion äärellä.",
+        "keywords": "tuli, nuotio, makkara, ilta, ulkona"
+      },
+      "northernLights": {
+        "name": "Revontulet",
+        "description": "Ulos yötaivaan alle, jos taivas sallii.",
+        "keywords": "revontulet, aurora, yötaivas, tähdet, tähtien katselu"
+      },
+      "freeTime": {
+        "name": "Vapaa-aika",
+        "description": "Omaa aikaa, ehdotuksia ja ryhmiä.",
+        "keywords": "vapaa, oma aika, tutkiminen, tauko"
+      },
+      "spa": {
+        "name": "Kylpylä",
+        "description": "Hoitoja ja altaita varattavina aikoina.",
+        "keywords": "hyvinvointi, allas, rentoutuminen, hoito, spa"
+      },
+      "sauna": {
+        "name": "Sauna",
+        "description": "Lämmittele ja pulahda sitten järveen.",
+        "keywords": "löyly, palju, avanto, uinti"
+      },
+      "welcome": {
+        "name": "Tervetuloa",
+        "description": "Muutama sana matkan aluksi.",
+        "keywords": "avaus, aloitus, kick-off, esittely, puhe"
+      },
+      "safety": {
+        "name": "Turvallisuusohjeet",
+        "description": "Mitä kaikkien on tiedettävä, jokaisen osallistujan vahvistamana.",
+        "keywords": "säännöt, hätätilanne, ohjeistus, ohjeet"
+      },
+      "workshop": {
+        "name": "Työpaja",
+        "description": "Ideoita, puheita ja yhdessä tekemistä.",
+        "keywords": "sessio, ideointi, puhe, oppiminen, työpaja"
+      },
+      "party": {
+        "name": "Juhlat",
+        "description": "Juhlitaan yhdessä.",
+        "keywords": "juhla, tanssi, disko, ilta"
+      },
+      "hotel": {
+        "name": "Hotelliin kirjautuminen",
+        "description": "Huoneet, avaimet ja hyvät yöunet.",
+        "keywords": "sisäänkirjautuminen, majoitus, huoneet, mökki, hostelli"
+      },
+      "groupPhoto": {
+        "name": "Ryhmäkuva",
+        "description": "Kaikki yhdessä samassa kuvassa.",
+        "keywords": "kuva, valokuva, valokuvaaja, muisto"
+      },
+      "shopping": {
+        "name": "Ostokset",
+        "description": "Aikaa kaupoille ja toreille.",
+        "keywords": "kaupat, tori, matkamuistot, ostoskeskus"
+      },
+      "custom": {
+        "name": "Oma vaihe",
+        "description": "Mitä tahansa muuta, omalla tavallasi.",
+        "keywords": "muu, mikä tahansa, oma"
+      },
+      "airportTransfer": {
+        "name": "Lentokenttäkuljetus",
+        "description": "Bussi lentokentän ja hotellin välillä.",
+        "keywords": "kuljetus, bussi, saapuminen, lähtö, transfer"
+      },
+      "nightTrain": {
+        "name": "Yöjuna",
+        "description": "Makuuhytit: mene nukkumaan, herää perillä.",
+        "keywords": "makuuvaunu, yön yli, hytti, juna"
+      },
+      "tram": {
+        "name": "Raitiovaunu",
+        "description": "Kaupungin halki raitiovaunulla.",
+        "keywords": "ratikka, pikaraitiotie, joukkoliikenne"
+      },
+      "metro": {
+        "name": "Metro",
+        "description": "Muutama pysäkki maan alla.",
+        "keywords": "metro, maanalainen, joukkoliikenne"
+      },
+      "cruise": {
+        "name": "Risteily",
+        "description": "Yö merellä, hytit ja illallinen laivalla.",
+        "keywords": "laiva, yön yli, hytti, lautta, meri"
+      },
+      "rentalCar": {
+        "name": "Vuokra-auto",
+        "description": "Autot, jotka ryhmä vuokraa ja ajaa yhdessä.",
+        "keywords": "vuokra-auto, ajaa, automatka, ajoneuvo"
+      },
+      "taxi": {
+        "name": "Taksi",
+        "description": "Taksi tai pikkubussi, varattu ryhmälle.",
+        "keywords": "taksi, pikkubussi, kyyti, uber"
+      },
+      "bikeRide": {
+        "name": "Pyörällä",
+        "description": "Pyöräillään perille yhdessä tai kaupunkipyörillä.",
+        "keywords": "polkupyörä, pyöräily, kaupunkipyörät, sähköpyörä"
+      },
+      "onFoot": {
+        "name": "Kävellen",
+        "description": "Kävellään seuraavaan paikkaan yhdessä.",
+        "keywords": "kävely, kävellä, käyskentely"
+      },
+      "cableCar": {
+        "name": "Köysirata",
+        "description": "Ylös vuorelle gondolilla tai hissillä.",
+        "keywords": "gondoli, hiihtohissi, tuolihissi, köysirata, kiskohissi"
+      },
+      "brunch": {
+        "name": "Brunssi",
+        "description": "Myöhäinen, rauhallinen aamiainen, joka jatkuu lounaaksi.",
+        "keywords": "aamiainen, buffet, myöhäinen aamu, brunssi"
+      },
+      "packedLunch": {
+        "name": "Eväslounas",
+        "description": "Mukaan otettavat eväät; osallistujat valitsevat omansa.",
+        "keywords": "eväslaatikko, mukaan, voileivät, tien päällä"
+      },
+      "picnic": {
+        "name": "Piknik",
+        "description": "Viltti nurmella ja jaettavaa ruokaa.",
+        "keywords": "puisto, ulkolounas, viltti, kori"
+      },
+      "iceCream": {
+        "name": "Jotain makeaa",
+        "description": "Jäätelöä, kakkua tai leivonnaisia matkan varrella.",
+        "keywords": "jäätelö, jälkiruoka, kakku, leivonnainen, gelato, makeiset"
+      },
+      "galaDinner": {
+        "name": "Gaalaillallinen",
+        "description": "Juhlava illallinen, ruokalistasta valitaan.",
+        "keywords": "juhlaillallinen, palkintojenjako, hieno ruoka, kolme ruokalajia"
+      },
+      "foodMarket": {
+        "name": "Ruokatori",
+        "description": "Katuruokaa ja kojuja: jokainen valitsee omansa.",
+        "keywords": "katuruoka, ruokahalli, tori, kojut, food court"
+      },
+      "wineTasting": {
+        "name": "Viininmaistelu",
+        "description": "Maistellaan ja opitaan, pientä purtavaa; osallistujat ilmoittautuvat.",
+        "keywords": "viinitila, viini, oluen maistelu, viski, sommelier"
+      },
+      "afterWork": {
+        "name": "Drinkit",
+        "description": "Afterwork, baari tai kattoterassi; osallistujat ilmoittautuvat.",
+        "keywords": "baari, afterwork, cocktailit, pubi, olut, kattoterassi"
+      },
+      "gallery": {
+        "name": "Taidegalleria",
+        "description": "Maalauksia, valokuvia ja modernia taidetta.",
+        "keywords": "taide, näyttely, maalaus, valokuvaus, design"
+      },
+      "castle": {
+        "name": "Linna tai palatsi",
+        "description": "Kuninkaalliset huoneet, puutarhat ja vanhat muurit.",
+        "keywords": "palatsi, linnoitus, kuninkaallinen, historia, kartano, kulttuuriperintö"
+      },
+      "sightseeing": {
+        "name": "Kiertoajelu",
+        "description": "Kaupungin kohokohdat oppaan kanssa.",
+        "keywords": "kaupunkikierros, opastettu kierros, nähtävyydet, hop-on hop-off, vanhakaupunki"
+      },
+      "theatre": {
+        "name": "Teatteri tai ooppera",
+        "description": "Ilta teatterissa, oopperassa tai baletissa, lipuilla.",
+        "keywords": "ooppera, baletti, musikaali, näytelmä, esitys, komedia, näyttämö"
+      },
+      "festival": {
+        "name": "Festivaali",
+        "description": "Musiikkia, ruokaa ja väkeä päivän ajan.",
+        "keywords": "musiikkifestivaali, messut, tapahtuma, ulkokonsertti"
+      },
+      "cinema": {
+        "name": "Elokuvat",
+        "description": "Elokuva yhdessä, popcornit mukaan lukien.",
+        "keywords": "elokuva, leffa, näytös, popcorn"
+      },
+      "bowling": {
+        "name": "Keilailu",
+        "description": "Radat, joukkueet ja tulostaulu.",
+        "keywords": "keilaus, keilahalli, radat, pelit"
+      },
+      "escapeRoom": {
+        "name": "Pakohuone",
+        "description": "Ratkaiskaa arvoitukset joukkueina ennen kuin aika loppuu.",
+        "keywords": "arvoitus, mysteeri, joukkuehaaste, pulmat"
+      },
+      "cookingClass": {
+        "name": "Kokkikurssi",
+        "description": "Kokataan yhdessä kokin kanssa ja syödään se sitten.",
+        "keywords": "kokki, ruoanlaitto, leivonta, ruokakurssi, työpaja"
+      },
+      "sportsMatch": {
+        "name": "Katso ottelu",
+        "description": "Jalkapalloa, jääkiekkoa tai kilpailu katsomosta.",
+        "keywords": "ottelu, jalkapallo, jääkiekko, stadion, areena, urheilu"
+      },
+      "karaoke": {
+        "name": "Karaoke",
+        "description": "Laula sydämesi kyllyydestä; osallistujat ilmoittautuvat.",
+        "keywords": "laulu, laulut, mikrofoni, ilta ulkona"
+      },
+      "quizNight": {
+        "name": "Visa- tai peli-ilta",
+        "description": "Joukkueet, kysymykset ja voittaja.",
+        "keywords": "tietovisa, pubivisa, lautapelit, pelit, kilpailu"
+      },
+      "skiing": {
+        "name": "Hiihto",
+        "description": "Rinteet, hissit ja hissiliput; vuokravälineet tarvittaessa.",
+        "keywords": "laskettelu, lumilauta, rinteet, hissilippu, latu, murtomaahiihto"
+      },
+      "cyclingTour": {
+        "name": "Pyöräretki",
+        "description": "Opastettu pyöräily, vuokrapyörät saatavilla.",
+        "keywords": "pyöräretki, polkupyörä, pyöräily, sähköpyörä"
+      },
+      "golf": {
+        "name": "Golf",
+        "description": "Kierros kentällä tai rangella; osallistujat ilmoittautuvat.",
+        "keywords": "golfkenttä, range, minigolf, puttaus"
+      },
+      "fishing": {
+        "name": "Kalastus",
+        "description": "Vavat, opas ja ehkä saalis; osallistujat ilmoittautuvat.",
+        "keywords": "onkiminen, kalaretki, järvi, merikalastus, pilkkiminen"
+      },
+      "climbing": {
+        "name": "Kiipeily",
+        "description": "Seinä tai oikea kallio, ohjaajien kanssa; osallistujat ilmoittautuvat.",
+        "keywords": "boulderointi, kalliokiipeily, kiipeilyseinä, köysirata, seikkailupuisto"
+      },
+      "swimming": {
+        "name": "Uinti",
+        "description": "Allas, järvi tai meri.",
+        "keywords": "uinti, allas, uiminen, järvi, vesipuisto"
+      },
+      "teamGames": {
+        "name": "Joukkuepelit",
+        "description": "Jalkapalloa, mölkkyä tai viestikisoja nurmella.",
+        "keywords": "urheilu, mölkky, kubb, jalkapallo, viesti, ulkopelit"
+      },
+      "morningRun": {
+        "name": "Aamulenkki",
+        "description": "Rauhallinen lenkki ennen aamiaista; osallistujat ilmoittautuvat.",
+        "keywords": "hölkkä, juoksu, lenkki, liikunta"
+      },
+      "wildlifeSafari": {
+        "name": "Eläinsafari",
+        "description": "Etsitään hirviä, peuroja tai hylkeitä oppaan kanssa.",
+        "keywords": "hirvi, safari, eläimet, luonto, majava, hylkeet"
+      },
+      "massage": {
+        "name": "Hieronta",
+        "description": "Hoitoja varattavina aikoina; osallistujat ilmoittautuvat.",
+        "keywords": "hoito, hyvinvointi, terapia, rentoutuminen"
+      },
+      "yoga": {
+        "name": "Jooga",
+        "description": "Venytellään ja hengitetään yhdessä; osallistujat ilmoittautuvat.",
+        "keywords": "venyttely, meditaatio, mindfulness, pilates"
+      },
+      "rest": {
+        "name": "Lepo",
+        "description": "Hiljainen tunti latautumiseen.",
+        "keywords": "päiväunet, siesta, tauko, lepo, rentoutuminen, vapaa"
+      },
+      "registration": {
+        "name": "Ilmoittautuminen",
+        "description": "Nimikyltit, avaimet ja tervetuliaiskassit.",
+        "keywords": "sisäänkirjautuminen, nimikyltit, saapuminen, vastaanotto, infopiste"
+      },
+      "meeting": {
+        "name": "Kokous",
+        "description": "Esityslista, huone ja esiintyjät.",
+        "keywords": "konferenssi, sessio, esitys, offsite, esityslista, pääpuhe"
+      },
+      "teamBuilding": {
+        "name": "Tiimiytyminen",
+        "description": "Haasteita, jotka tuovat ryhmän yhteen.",
+        "keywords": "tiimiaktiviteetti, jäänmurtaja, haaste, ryhmäpelit"
+      },
+      "checkOut": {
+        "name": "Hotellista uloskirjautuminen",
+        "description": "Huoneet tyhjiksi, avaimet takaisin, matkatavarat valmiina.",
+        "keywords": "uloskirjautuminen, lähtö, matkatavarat, avaimet"
+      },
+      "farewell": {
+        "name": "Hyvästit",
+        "description": "Kiitokset ja hyvästit ennen kuin kaikki lähtevät kotiin.",
+        "keywords": "näkemiin, lopetus, kiitos, päätös, loppu"
+      }
+    }
+  },
+  "facilities": {
+    "kinds": {
+      "stepFree": "Esteetön kulku",
+      "elevator": "Hissi",
+      "seating": "Istumapaikkoja ja levähdyspaikkoja",
+      "shortWalk": "Lyhyt kävelymatka",
+      "parking": "Jättöpaikka ja pysäköinti lähellä",
+      "wheelchairLoan": "Lainattava pyörätuoli",
+      "toilet": "WC",
+      "accessibleToilet": "Esteetön WC",
+      "shelter": "Suoja auringolta ja sateelta",
+      "water": "Juomavettä",
+      "quietRoom": "Hiljainen tila",
+      "firstAid": "Ensiapulaukku",
+      "defibrillator": "Sydäniskuri (defibrillaattori)",
+      "medicalCare": "Hoitohenkilökuntaa lähellä",
+      "pharmacy": "Apteekki",
+      "fridge": "Jääkaappi lääkkeille",
+      "power": "Virtaa lääkinnällisille laitteille",
+      "hearingLoop": "Induktiosilmukka",
+      "assistance": "Joku auttamassa"
+    },
+    "status": {
+      "yes": "Saatavilla",
+      "limited": "Rajoitetusti",
+      "no": "Ei saatavilla",
+      "unknown": "Ei kuvattu"
+    },
+    "choice": {
+      "unset": "–",
+      "yes": "Kyllä",
+      "limited": "Osittain",
+      "no": "Ei"
+    },
+    "groups": {
+      "moving": "Liikkuminen",
+      "comfort": "Mukavuus",
+      "health": "Terveys",
+      "help": "Apu"
+    },
+    "terrains": {
+      "flat": "Tasaiset polut",
+      "gentle": "Loivia rinteitä",
+      "steep": "Paikoin jyrkkää",
+      "stairs": "Portaita",
+      "uneven": "Epätasainen maasto"
+    },
+    "walk": "Noin {meters} m kävellen",
+    "distance": "{meters} m päässä",
+    "sectionTitle": "Esteettömyys ja terveys",
+    "sectionHint": "Mitä tämä vaihe tarjoaa liikkumiseen, mukavuuteen ja terveyteen.",
+    "mattersToYou": "Tärkeää sinulle",
+    "alsoHere": "Myös täällä",
+    "noneDescribed": "Järjestäjä ei ole vielä kuvannut tämän paikan palveluita. Opas osaa kertoa.",
+    "seeTrip": "Koko matkan esteettömyys ja terveys",
+    "loadError": "Palveluita ei voitu ladata.",
+    "settingsHint": "Osallistujille, joilla on sairauksia, ja iäkkäille osallistujille: mitä ryhmä kuljettaa mukanaan kaikkialle.",
+    "settingsEditorTitle": "Mitä ryhmällä on mukana",
+    "settingsEditorHint": "Osallistujat luottavat näihin jokaisessa vaiheessa. Lisää, missä ne säilytetään tai keneltä kysyä.",
+    "editor": {
+      "title": "Esteettömyys- ja terveyspalvelut",
+      "hint": "Iäkkäille osallistujille ja osallistujille, joilla on sairauksia: mitä tämä vaihe tarjoaa. Jätä tyhjäksi kaikki, mitä et tiedä.",
+      "summary": "{count, plural, =0 {Ei vielä mitään kuvattuna} one {# palvelu kuvattu} other {# palvelua kuvattu}}",
+      "neededSummary": "{count, plural, one {# osallistujien tarvitsema} other {# osallistujien tarvitsemaa}}",
+      "needed": "{count, plural, one {# osallistuja tarvitsee tämän} other {# osallistujaa tarvitsee tämän}}",
+      "noteFor": "Missä tai mitä on hyvä tietää: {facility}",
+      "notePlaceholder": "Missä, tai mitä on hyvä tietää",
+      "distanceFor": "Etäisyys metreinä: {facility}",
+      "distancePlaceholder": "m päässä",
+      "terrain": "Maasto",
+      "terrainUnset": "Ei kerrottu",
+      "walk": "Kävelyä tässä vaiheessa (metriä)",
+      "note": "Muuta esteettömyydestä",
+      "optional": "valinnainen"
+    },
+    "overview": {
+      "title": "Esteettömyys ja terveys",
+      "tagline": "Mitä kukin vaihe tarjoaa ja mitä ryhmällä on aina mukana.",
+      "groupTitle": "Aina ryhmän mukana",
+      "groupHint": "Minne matka meneekin, nämä tulevat mukaan.",
+      "groupEmpty": "Ei vielä mitään listattuna. Kysy oppaalta.",
+      "groupEmptyOrganizer": "Ei vielä mitään listattuna.",
+      "groupEdit": "Lisää matkan asetuksissa",
+      "stepsTitle": "Vaihe vaiheelta",
+      "stepsHint": "Valitse palvelut, joita haluat seurata matkan läpi.",
+      "stepsHintMine": "Näytetään, mitä tarpeesi vaativat. Valitse muitakin seurattavaksi.",
+      "chipsLabel": "Näytettävät palvelut",
+      "coverage": "{total, plural, =0 {Ei vielä vaiheita} other {{yes}/# vaiheessa}}",
+      "day": "Päivä {n}",
+      "allDay": "Koko päivän",
+      "noSteps": "Ei vielä suunniteltuja vaiheita.",
+      "notDescribed": "{count, plural, one {# lisää kuvaamatta} other {# lisää kuvaamatta}}",
+      "nothingDescribed": "Ei vielä kuvattu"
+    }
+  },
+  "location": {
+    "title": "Jaa sijaintini",
+    "body": "Valitse, kuka näkee, missä olet, ja kuinka kauan. Vain viimeisin sijaintisi säilytetään; se poistetaan, kun lopetat.",
+    "whoTitle": "Kuka sen näkee",
+    "guides": "Oppaani",
+    "guidesHint": "Järjestäjät ja ryhmäoppaat.",
+    "everyone": "Kaikki matkalla olevat",
+    "everyoneHint": "Kaikki osallistujat löytävät sinut kartalta.",
+    "chooseTitle": "Tai valitse ihmisiä",
+    "search": "Etsi osallistuja",
+    "guideLabel": "Opas",
+    "howLong": "Kuinka kauan",
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# tunti} other {# tuntia}}",
+    "privacy": "Sijaintisi päivittyy tästä puhelimesta, kun sovellus on auki, enintään 20 sekunnin välein. Kukaan ei näe, missä olet ollut, vain missä olet nyt.",
+    "nobody": "Valitse ainakin yksi: oppaasi, kaikki tai joku listalta.",
+    "noLocation": "Puhelimesi ei antanut sijaintia. Salli sijainti tälle sovellukselle ja yritä uudelleen.",
+    "start": "Aloita jakaminen",
+    "starting": "Etsitään sinua…",
+    "update": "Päivitä",
+    "stop": "Lopeta",
+    "sharingNow": "Jaat sijaintisi kohteelle {who} {until} asti.",
+    "sharingBar": "Jaat sijaintisi kohteelle {who} {until} asti",
+    "sharingWithYou": "{count, plural, one {# henkilö jakaa sijaintinsa kanssasi} other {# henkilöä jakaa sijaintinsa kanssasi}}",
+    "seen": "nähty {ago}",
+    "until": "{until} asti",
+    "show": "Näytä",
+    "directionsTo": "Reittiohjeet: {name}",
+    "audience": {
+      "guides": "oppaasi",
+      "everyone": "kaikki matkalla olevat"
+    }
+  },
+  "memories": {
+    "archivedTitle": "Nyt muisto",
+    "archivedBody": "Tämä matka on arkistoitu ja jää tänne kaikille, jotka olivat mukana. Lisää kuvia ja videoita milloin tahansa.",
+    "settingsTitle": "Arkisto",
+    "settingsHint": "Kun matka on ohi, se arkistoidaan, ei koskaan poisteta: osallistujat voivat muistella sitä sekä lisätä ja ladata kuvia ja videoita niin kauan kuin haluavat.",
+    "settingsArchived": "Tämä matka on arkistoitu. Suunnitelmat, vastaukset ja kutsut on suljettu; kuvat ja videot pysyvät avoimina. Avaa se uudelleen muuttaaksesi suunnitelmaa.",
+    "settingsSoon": "Tämä matka arkistoidaan {date}.",
+    "settingsLater": "Se arkistoidaan {days} päivää viimeisen päivän jälkeen.",
+    "archiveNow": "Arkistoi nyt",
+    "reopen": "Avaa matka uudelleen"
+  },
+  "guide": {
+    "title": "Käyttöopas",
+    "tagline": "Miten matkasi toimii, näytettynä oikeilla näkymillä.",
+    "metaDescription": "Tarina osallistujille, käsikirja järjestäjille sekä lyhyet oppaat ryhmäoppaille ja kumppaneille.",
+    "who": "Kuka olet tällä matkalla?",
+    "language": "Kieli",
+    "toApp": "Avaa sovellus",
+    "howThisWorks": "Miten tämä toimii (avaa käyttöoppaan)",
+    "play": "Toista leike",
+    "pause": "Keskeytä leike",
+    "onThisScreen": "Tässä näkymässä",
+    "yourTurn": "Sinun vuorosi",
+    "goodToKnow": "Hyvä tietää",
+    "chapterOf": "Luku {n}/{total}",
+    "stepOf": "Vaihe {n}/{total}",
+    "minutes": "{n} min",
+    "next": "Seuraava",
+    "previous": "Edellinen",
+    "more": "Lisää käyttöoppaasta",
+    "start": "Aloita lukeminen",
+    "search": "Hae käyttöoppaasta",
+    "searchEmpty": "Mitään ei löytynyt. Kokeile toista sanaa.",
+    "books": {
+      "story": {
+        "title": "Olen lähdössä matkalle",
+        "subtitle": "Ahmedin viikonloppu Sandhamnissa",
+        "short": "Tarina",
+        "body": "Seuraa Ahmedia kutsusta muistoihin: yksitoista lyhyttä lukua oikeilla näkymillä.",
+        "meta": "{count} lukua · {minutes} min",
+        "end": "Takaisin tarinaan"
+      },
+      "organizer": {
+        "title": "Järjestän matkaa",
+        "subtitle": "Saran ensimmäinen matka",
+        "short": "Käsikirja",
+        "body": "Suunnittele matka yhdeksässä vaiheessa ensimmäisestä ideasta muistoihin, kuten Sara tekee.",
+        "meta": "{count} vaihetta · {minutes} min",
+        "end": "Takaisin käsikirjaan"
+      },
+      "group-guide": {
+        "title": "Olen ryhmäopas",
+        "subtitle": "Jonas laiturilla",
+        "short": "Ryhmäoppaille",
+        "body": "Mitä ryhmäopas näkee osallistujan lisäksi ja miten autat eksynyttä.",
+        "meta": "{minutes} min",
+        "end": "Takaisin käyttöoppaaseen"
+      },
+      "partner": {
+        "title": "Olen kumppani",
+        "subtitle": "Lenan keittiö",
+        "short": "Kumppaneille",
+        "body": "Ravintoloille ja muille: mitä linkkisi näyttää ja mitä voit tehdä sillä.",
+        "meta": "{minutes} min",
+        "end": "Takaisin käyttöoppaaseen"
+      }
+    },
+    "quick": {
+      "title": "Kiire?",
+      "body": "Koko tarina kolmessa vaiheessa.",
+      "join": "Liity sähköpostisi koodilla",
+      "joinBody": "Avaa kutsu, napauta Liity matkalle ja kirjoita kuusi numeroa.",
+      "needs": "Kerro tarpeesi kerran",
+      "needsBody": "Allergiasi ja ruokavaliosi, jaettuina niin kuin itse valitset.",
+      "day": "Matkapäivänä avaa Matkani",
+      "dayBody": "Se avautuu siihen, mitä tapahtuu nyt ja mitä seuraavaksi.",
+      "read": "Lue luku"
+    },
+    "diagrams": {
+      "allergy-flow": {
+        "title": "Mihin allergiasi tieto menee",
+        "profile": "Matkaprofiilisi",
+        "profileBody": "Gluteeni: vakava allergia. Syötetään kerran, käytetään jokaisella matkalla.",
+        "consent": "Valitset matkakohtaisesti",
+        "consentBody": "Mitä jaat tällä matkalla ja kenelle.",
+        "organizer": "Järjestäjät",
+        "organizerBody": "Näkevät nimesi ja tarpeesi suunnitellakseen ateriat ja kuljetukset.",
+        "kitchen": "Ravintola",
+        "kitchenBody": "Näkee ”Vieras 2: Gluteeni, vakava allergia”. Ei nimeä.",
+        "members": "Muut osallistujat",
+        "membersBody": "Eivät näe tarpeistasi mitään."
+      },
+      "choice-life": {
+        "title": "Valinnan elinkaari",
+        "open": "Valinnat avautuvat",
+        "openBody": "Valitse ja muuta mieltäsi niin usein kuin haluat.",
+        "reminder": "Muistutus",
+        "reminderBody": "Sulkeutumista edeltävänä päivänä, jos et ole valinnut.",
+        "close": "Valinnat sulkeutuvat",
+        "closeBody": "Valintasi lukitaan, jotta keittiö voi suunnitella.",
+        "default": "Ei vastausta?",
+        "defaultBody": "Saat sen, minkä järjestäjä valitsi kaikille, jotka eivät valitse."
+      },
+      "roles": {
+        "title": "Kuka on kuka matkalla",
+        "organizer": "Järjestäjät",
+        "organizerBody": "Suunnittelevat matkan, kutsuvat ihmiset, ottavat mukaan kumppanit ja näkevät tarpeet, joita osallistujat heille jakavat.",
+        "guide": "Ryhmäoppaat",
+        "guideBody": "Osallistuvat kuten muutkin ja auttavat matkapäivänä kaikkia, jotka apua pyytävät.",
+        "member": "Osallistujat",
+        "memberBody": "Seuraavat suunnitelmaa, tekevät valintansa ja päättävät, mitä jakavat.",
+        "partner": "Kumppanit",
+        "partnerBody": "Ravintola tai bussiyhtiö: linkki, jossa on vain se, mitä he tarvitsevat, eikä nimiä."
+      },
+      "trip-life": {
+        "title": "Matkan elinkaari",
+        "planning": "Suunnittelu",
+        "planningBody": "Suunnitelma kasvaa, ihmiset liittyvät ja valitsevat.",
+        "live": "Käynnissä",
+        "liveBody": "Matka on käynnissä: sovellus avautuu nykyhetkeen.",
+        "wrapped": "Juuri päättynyt",
+        "wrappedBody": "Kuvia ja videoita tulee yhä lisää.",
+        "archived": "Muisto",
+        "archivedBody": "Arkistoidaan kahden viikon jälkeen ja säilytetään kaikille.",
+        "reopen": "Järjestäjä voi avata arkistoidun matkan uudelleen kahdeksi viikoksi."
+      },
+      "partner-scopes": {
+        "title": "Mitä ravintolan linkki voi tehdä",
+        "preset": "Ravintolan esiasetus, niin kuin Sara sitä käytti",
+        "namesOff": "Pois: vieraat ovat numeroita. Päällä se näyttää suostumuksen antaneiden vieraiden etunimet PIN-koodin takana."
+      }
+    }
+  },
+  "admin": {
+    "title": "Järjestäjät",
+    "intro": "Vain tässä listatut ihmiset ja ylläpitäjät voivat aloittaa matkoja. Kaikki muut liittyvät matkoille, joille heidät kutsutaan.",
+    "adminsOnly": "Vain ylläpitäjät voivat nähdä ja muuttaa, kuka aloittaa matkoja.",
+    "addTitle": "Anna jonkun aloittaa matkoja",
+    "emails": "Sähköpostiosoitteet",
+    "emailsHint": "Osoite, jolla he kirjautuvat. Erota pilkuilla, välilyönneillä tai rivinvaihdoilla.",
+    "invalid": "Eivät ole sähköpostiosoitteita: {list}",
+    "add": "{count, plural, =0 {Lisää} one {Lisää # järjestäjä} other {Lisää # järjestäjää}}",
+    "added": "{added, plural, =0 {Ketään uutta ei lisätty.} one {# järjestäjä lisätty.} other {# järjestäjää lisätty.}} {already, plural, =0 {} one {# oli jo listalla.} other {# oli jo listalla.}}",
+    "listTitle": "{count, plural, =0 {Järjestäjät} one {# järjestäjä} other {# järjestäjää}}",
+    "none": "Listalla ei vielä ole ketään: vain ylläpitäjät voivat aloittaa matkoja.",
+    "addedOn": "Lisätty {date}",
+    "remove": "Poista",
+    "removeFor": "Poista {email}",
+    "removeConfirm": "Estetäänkö käyttäjää {email} aloittamasta uusia matkoja? Hänen jo aloittamansa matkat pysyvät hänen.",
+    "removed": "{email} ei voi enää aloittaa uusia matkoja.",
+    "admins": "Ylläpitäjät (asetettu palvelimella): {list}"
+  }
+}

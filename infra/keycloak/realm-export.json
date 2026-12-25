@@ -16,7 +16,14 @@
   "supportedLocales": [
     "en",
     "sv",
-    "ar"
+    "ar",
+    "fi",
+    "fa",
+    "fr",
+    "de",
+    "tr",
+    "es",
+    "ru"
   ],
   "defaultLocale": "en",
   "accessTokenLifespan": 300,

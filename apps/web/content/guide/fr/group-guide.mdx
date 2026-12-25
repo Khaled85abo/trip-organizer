@@ -1,0 +1,37 @@
+export const meta = {
+  title: 'Jonas sur le quai',
+  tagline: 'Pour les guides de groupe',
+};
+
+Jonas aide Sara le jour J. Elle l’a invité comme guide de groupe : son application est donc celle d’un participant, avec ses propres choix et son propre parcours, plus une mission : quand quelqu’un a besoin d’aide, il le sait.
+
+Un participant perdu ou bloqué demande de l’aide à un guide depuis sa carte. Jonas voit de qui il s’agit, ce dont la personne a besoin, son message, et où elle est si elle le partage. Il peut la voir sur la carte, obtenir l’itinéraire jusqu’à elle ou l’appeler.
+
+<Screen
+  id="guide-map-help"
+  alt="La carte de Jonas : 1 personne a besoin d’aide. Ahmed ne trouve plus le groupe, vu il y a 5 secondes, Dans la forêt, près d’une maisonnette rouge, avec Voir sur la carte, Itinéraire et Réglé."
+>
+  <Spot at="show">La position du participant sur la carte</Spot>
+  <Spot at="sorted">Quand tout le monde est de nouveau réuni</Spot>
+</Screen>
+
+Voici ce que voit le participant quand il demande : trois types d’aide, le partage de sa position pour une durée choisie, et un message.
+
+<Screen
+  id="help-sheet"
+  alt="Demander de l’aide à un guide : envoyé à Sara et Jonas. J’ai perdu le groupe, Aide pour un billet ou Autre chose ; Partager où je suis pendant 15, 30, 60 ou 120 minutes ; et un message."
+/>
+
+<YourTurn>
+
+1. Rejoignez le voyage depuis votre invitation, comme tout participant.
+2. Le jour J, gardez la <Ui k="tripNav.map" /> ouverte : les demandes y apparaissent, ainsi que dans vos notifications.
+3. Touchez <Ui k="help.sorted" /> quand c’est résolu.
+
+</YourTurn>
+
+<GoodToKnow>
+  Pour l’instant, un guide de groupe voit toutes les demandes d’aide du voyage, pas seulement celles
+  d’un groupe. Les participants qui partagent leur position avec les guides apparaissent sur la
+  carte pendant le partage.
+</GoodToKnow>

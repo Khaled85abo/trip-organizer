@@ -138,7 +138,9 @@ function ActivityView({
           </h3>
           <div className="card flex flex-col gap-4 p-4 sm:p-5">
             {activity.description ? (
-              <p className="leading-relaxed">{pickText(activity.description, locale)}</p>
+              <p dir="auto" className="leading-relaxed">
+                {pickText(activity.description, locale)}
+              </p>
             ) : null}
             <ModuleContent activity={activity} />
             <Directions location={activity.location} />

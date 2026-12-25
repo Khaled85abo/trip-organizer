@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Einmal sagen',
+  tagline: 'Deine Bedürfnisse, geteilt, wie du es wählst',
+};
+
+Ahmed hat Zöliakie. Seit Jahren erklärt er sie Kellnern, Konferenz-Caterern und einer Hotelküche, die ihm trotzdem ein Sandwich serviert hat. Eine Spur Gluten reicht, um seine Woche zu verderben.
+
+Heute Abend, auf dem Sofa, erklärt er es ein einziges Mal.
+
+Zuerst fragt die App in einfachen Worten, was er auf dieser Reise teilen möchte. Seine Bedürfnisse können an die Organisatoren gehen. Das Restaurant kann sie auch sehen, aber ohne seinen Namen.
+
+<Screen
+  id="consent"
+  alt="Was du auf dieser Reise teilst: Schalter, um meine Bedürfnisse mit den Organisatoren zu teilen, Partner meine Bedürfnisse ohne Namen sehen zu lassen, Partnern meinen Vornamen zu zeigen (aus) und meinen Notfallkontakt zu teilen."
+>
+  <Spot at="organizers">Sara sieht seine Bedürfnisse, damit Mahlzeiten und Fahrten passen</Spot>
+  <Spot at="partners">Das Restaurant sieht sie auch, ohne seinen Namen</Spot>
+</Screen>
+
+Dann sein Reiseprofil. Er kreuzt Gluten an, und die App fragt, wie schwer es ist. Er wählt **Schwere Allergie**: Schon eine Spur kann gefährlich sein. Er ergänzt, dass er keinen Alkohol trinkt und eine Toilette in der Nähe braucht.
+
+<Screen
+  id="profile-allergy"
+  alt="Die Allergien im Reiseprofil: Gluten ist angekreuzt und als schwere Allergie markiert, mit der Frage Wie schwer ist deine Allergie (Gluten)? und einem Schalter für einen Adrenalin-Pen."
+>
+  <Spot at="gluten">Die 14 Allergene, die Restaurants gesetzlich angeben müssen</Spot>
+  <Spot at="severe">
+    Wie schwer: eine Allergie oder eine schwere, bei der eine Spur gefährlich ist
+  </Spot>
+</Screen>
+
+Das Profil gehört ihm, nicht der Reise. Die nächste Reise nutzt es wieder, und jede Reise sieht es nur, wenn er es erlaubt.
+
+<Diagram id="allergy-flow" />
+
+<YourTurn>
+
+1. Lies <Ui k="consent.title" /> und schalte ein, was du teilen möchtest.
+2. Öffne dein Reiseprofil, kreuze an, was du nicht essen kannst, und wähle, wie schwer es ist.
+3. Ergänze, was sonst wichtig ist: Alkohol, Mobilität, ein Notfallkontakt.
+
+</YourTurn>
+
+<GoodToKnow>
+  Das Restaurant sieht eine Gastnummer und das Bedürfnis, nie deinen Namen, außer du schaltest
+  Vornamen ein. Gesundheitsangaben werden nur bis kurz nach der Reise aufbewahrt und dann gelöscht.
+</GoodToKnow>

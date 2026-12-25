@@ -1,0 +1,37 @@
+export const meta = {
+  title: 'Six chiffres',
+  tagline: 'Jamais de mot de passe',
+};
+
+Ahmed touche le bouton et saisit son adresse professionnelle, celle que Sara a invitée (la page l’affiche en partie masquée, pour rappel). L’application y envoie un code et le lui dit. Il passe à sa messagerie : le code est là, dans l’objet de l’e-mail.
+
+Il le saisit. Il n’y a rien à valider ensuite : le sixième chiffre le connecte. Comme c’est sa première fois, l’application lui demande son nom, celui que ses collègues verront dans le voyage.
+
+<Screen
+  id="sign-in-code"
+  alt="Consultez vos e-mails : un code à six chiffres a été envoyé à l’adresse invitée. Un champ pour le code reçu par e-mail et un bouton Rejoindre le voyage."
+>
+  <Spot at="code">Le code de l’e-mail. Il vous connecte tout seul au sixième chiffre</Spot>
+</Screen>
+
+Son voyage figure maintenant dans sa liste de voyages, avec une petite étiquette qui indique qu’il est participant. Sur son téléphone, il ajoute l’application à l’écran d’accueil : la prochaine fois, elle sera à un geste et s’ouvrira en plein écran, comme n’importe quelle autre application.
+
+<Screen
+  id="trip-list"
+  alt="Vos voyages : la carte de Kick-off à Sandhamn, 11–12 juin 2027, marquée Participant."
+>
+  <Spot at="trip">Chaque voyage dont vous faites partie, avec votre rôle</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Touchez <Ui k="invite.join" />, saisissez l’adresse à laquelle l’invitation a été envoyée et choisissez <Ui k="signIn.sendCode" />, puis retrouvez l’e-mail avec votre code.
+2. Saisissez les six chiffres dans <Ui k="signIn.code" />.
+3. Sur votre téléphone, choisissez <Ui k="pwa.install" /> quand l’application le propose, ou plus tard depuis <Ui k="nav.settings" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Un code est valable dix minutes et une seule fois. Pas d’e-mail ? Attendez une demi-minute et
+  demandez un nouveau code, et vérifiez que vous avez utilisé l’adresse de l’invitation.
+</GoodToKnow>

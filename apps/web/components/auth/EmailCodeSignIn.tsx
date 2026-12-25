@@ -5,6 +5,7 @@ import {
   SIGN_IN_CODE_LENGTH,
   SIGN_IN_CODE_RESEND_SECONDS,
   SIGN_IN_CODE_TTL_MINUTES,
+  toLanguage,
 } from '@trip-organizer/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -73,7 +74,7 @@ export function EmailCodeSignIn({
   const [now, setNow] = useState(0);
   const started = useRef(false);
   const Heading = headingLevel;
-  const emailLocale = locale === 'sv' ? 'sv' : 'en';
+  const emailLocale = toLanguage(locale);
 
   // A second's tick only while the "send a new code" button waits.
   useEffect(() => {

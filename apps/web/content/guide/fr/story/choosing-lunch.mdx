@@ -1,0 +1,48 @@
+export const meta = {
+  title: 'Choisir le déjeuner',
+  tagline: 'Seulement ce qui est sûr pour vous, puis un geste',
+};
+
+Le déjeuner du premier jour a lieu au Krog Ankaret, près du port. Ahmed l’ouvre et touche <Ui k="meal.filterSuits" />. Le menu ne montre plus que les plats qui correspondent à son profil : la soupe de poisson et son pain ont disparu, car elle contient du gluten.
+
+<Screen
+  id="dish-picker"
+  alt="Choisissez votre repas au Krog Ankaret, fin des choix le jeudi 10 juin : le filtre Pour moi est activé et montre le saumon grillé, les légumes racines rôtis et le poulet au pesto de noix, chacun avec ses régimes."
+>
+  <Spot at="suits">Ne montre que les plats qui correspondent à votre profil</Spot>
+</Screen>
+
+Sous <Ui k="meal.filterAll" />, tous les plats sont encore là, et la soupe dit clairement pourquoi elle n’est pas pour lui.
+
+<Screen
+  id="dish-conflict"
+  alt="La soupe de poisson et pain, avec une ligne rouge : Contient : Gluten. Vous avez indiqué : Allergie sévère."
+>
+  <Spot at="conflict">Un plat qui ne convient pas à votre profil dit pourquoi, en rouge</Spot>
+</Screen>
+
+Il choisit le saumon grillé, le sorbet aux airelles et pas de vin, puis touche <Ui k="meal.confirm" />. Une coche verte : son choix est enregistré, et l’application lui dit jusqu’à quand il peut changer d’avis.
+
+<Clip
+  id="choose-lunch"
+  alt="Un doigt touche Pour moi, choisit le saumon grillé et le sorbet aux airelles, puis Confirmer le choix, et une coche verte apparaît : Votre choix est enregistré !"
+  caption="Tout le choix, en quelques gestes."
+/>
+
+<Screen
+  id="dish-saved"
+  alt="Votre choix est enregistré ! Bon déjeuner : saumon grillé et pommes de terre à l’aneth, sorbet aux airelles, sans alcool, au Krog Ankaret 12:30–14:00. Vous pouvez changer votre choix jusqu’au jeudi 10 juin, 18:00."
+/>
+
+<YourTurn>
+
+1. Ouvrez le repas et touchez <Ui k="meal.filterSuits" />.
+2. Choisissez un plat par service et votre boisson.
+3. Touchez <Ui k="meal.confirm" />. Changé d’avis ? <Ui k="meal.change" />, jusqu’à la fin des choix.
+
+</YourTurn>
+
+<GoodToKnow>
+  La cuisine voit votre choix et vos besoins ensemble. En cas d’allergie sévère, dites-le aussi au
+  personnel le jour même : l’application vous le rappelle.
+</GoodToKnow>

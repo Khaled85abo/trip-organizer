@@ -65,7 +65,7 @@ test('photos, documents with a QR code, and a who’s-who card', async ({ page }
 
   // Photos: the upload is re-encoded, claimed and shown through a signed URL.
   await page.goto(`/en/trips/${tripId}/photos`);
-  await expect(page.getByRole('heading', { name: 'No photos yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No photos or videos yet' })).toBeVisible();
   await page
     .locator('input[type=file]')
     .first()

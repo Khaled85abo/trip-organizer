@@ -1,0 +1,27 @@
+export const meta = {
+  title: 'Valinnat ja määräajat',
+  tagline: 'Kysy kerran, oikealla hetkellä',
+};
+
+Lounaalla Krog Ankaretissa on ruokalista, joten osallistujat valitsevat. Sara asettaa, milloin valinnat sulkeutuvat, jotta mikään ei muutu minuutteja ennen tarjoilua, ja mitä osallistujat saavat, jos eivät valitse.
+
+<Screen
+  id="editor-meal"
+  alt="Lounaan muokkaus: mitä osallistujat saavat, jos eivät valitse (paahdetut juurekset, puolukkasorbetti, ilman alkoholia), sekä Milloin valinnat sulkeutuvat vaihtoehtoineen 30 min ennen, 1 tunti ennen, 3 tuntia ennen, Edellisenä iltana klo 18.00, Valitse aika tai Ei määräaikaa."
+/>
+
+Muokkain kertoo lopputuloksen selkeällä lauseella, joten epäselvyyttä ei jää. Osallistujat saavat muistutuksen edellisenä päivänä; määräaikana valitsematta jättäneet saavat oletuksen, ja keittiö laskee sen kuten minkä tahansa muun valinnan.
+
+<Diagram id="choice-life" />
+
+<YourTurn>
+
+1. Avaa ateria, matkustusvaihe tai ilmoittautuminen ja aseta <Ui k="plan.choicesClose.title" />.
+2. Valitse, mitä osallistujat saavat, jos eivät valitse.
+3. Lisää koko matkalle oma kysymys, kuten T-paitakoot, omalla määräajallaan.
+
+</YourTurn>
+
+<GoodToKnow>
+  Valinta ilman määräaikaa saa suunnitelmassa vihjeen, jotta unohtunut valinta ei yllätä keittiötä.
+</GoodToKnow>

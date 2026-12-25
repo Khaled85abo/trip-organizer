@@ -9,6 +9,8 @@ export interface SegmentOption<T extends string> {
   value: T;
   label: string;
   icon?: ReactNode;
+  /** The label's own language, when it differs from the page's (a language's name). */
+  lang?: string;
 }
 
 /**
@@ -79,7 +81,7 @@ export function SegmentedControl<T extends string>({
                 className="absolute inset-0 -z-0 rounded-pill bg-primary shadow-card"
               />
             ) : null}
-            <span className="relative inline-flex items-center gap-1.5">
+            <span lang={option.lang} className="relative inline-flex items-center gap-1.5">
               {option.icon ? <span aria-hidden>{option.icon}</span> : null}
               {option.label}
             </span>

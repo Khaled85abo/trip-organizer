@@ -27,8 +27,11 @@ export type NavContext =
 
 /**
  * The floating tab bar of design/: a frosted pill along the bottom edge with
- * Home, My trip, Map, To-dos and Settings (organizers also get Plan; outside a
- * trip, people who may start trips get New trip). Everything
+ * Home, My trip, Map, To-dos and Settings (organizers also get Plan). Chat is
+ * not here: it sits beside the bell at the top of every trip screen
+ * (components/chat/ChatButton). Outside a
+ * trip it is Home (upcoming and current trips), Old trips, New trip (for people
+ * who may start trips) and Settings. Everything
  * else (organizer tools, the day list, the emergency card, profile,
  * appearance, sign-out) is one tap away in the Settings sheet.
  *
@@ -127,13 +130,21 @@ export function BottomNav({
             ? (active) => <TodoIcon tripId={nav.tripId} active={active} />
             : undefined,
       });
-  } else if (canStartTrips) {
+  } else {
+    // Outside trips, Home lists the upcoming and current trips and Old trips the rest.
     tabs.push({
-      href: '/trips/new',
-      label: t('nav.newTrip'),
-      icon: 'trip-route',
-      active: pathname === '/trips/new',
+      href: '/trips/past',
+      label: t('nav.oldTrips'),
+      icon: 'old-trips',
+      active: pathname === '/trips/past',
     });
+    if (canStartTrips)
+      tabs.push({
+        href: '/trips/new',
+        label: t('nav.newTrip'),
+        icon: 'trip-route',
+        active: pathname === '/trips/new',
+      });
   }
 
   return (
@@ -155,7 +166,7 @@ export function BottomNav({
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                  'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-center text-xs leading-tight font-semibold transition-colors',
                   active ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
@@ -176,7 +187,7 @@ export function BottomNav({
               onClick={() => setOpen(true)}
               aria-haspopup="dialog"
               className={cx(
-                'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-center text-xs leading-tight font-semibold transition-colors',
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >
@@ -228,7 +239,7 @@ export function BottomNav({
               </SheetLink>
             </SheetSection>
           ) : null}
-          {base ? (
+          {base && nav.kind === 'trip' ? (
             <SheetSection title={t('nav.thisTrip')}>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {(
@@ -255,6 +266,7 @@ export function BottomNav({
             </SheetSection>
           ) : null}
           <SettingsYou
+            tripId={nav.kind === 'trip' ? nav.tripId : null}
             tripBase={base}
             previewTheme={previewTheme}
             showThemePreview={showThemePreview}
@@ -269,7 +281,7 @@ export function BottomNav({
 
 /** A tab's icon: active (and live) when it is the current tab. */
 function TabIcon({ name, active }: { name: AppIconName; active: boolean }) {
-  return <AppIcon name={name} size="xs" state={active ? 'active' : 'default'} live={active} />;
+  return <AppIcon name={name} size="md" state={active ? 'active' : 'default'} live={active} />;
 }
 
 /** The To-dos tab: open required to-dos as the icon's badge, live while any are open. */
@@ -286,7 +298,7 @@ function TodoIcon({ tripId, active }: { tripId: string; active: boolean }) {
   if (!count) return <TabIcon name="confirmed" active={active} />;
   return (
     <>
-      <AppIcon name="confirmed" size="xs" state="attention" count={count} />
+      <AppIcon name="confirmed" size="md" state="attention" count={count} />
       <span className="sr-only">{t('openCount', { count })}</span>
     </>
   );

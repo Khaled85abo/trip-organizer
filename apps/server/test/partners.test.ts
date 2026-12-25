@@ -199,10 +199,10 @@ describe('partnerView projections', () => {
         )
       ).code,
     ).toBe(142);
-    const { token } = await link(['dietary:read', 'names:read'], '4821');
+    const { token } = await link(['dietary:read', 'names:read'], '482193');
     expectReason(await view(token), 'PIN_REQUIRED');
-    expectReason(await view(token, '0000'), 'PIN_INVALID');
-    const [activity] = (await view(token, '4821')).result.activities;
+    expectReason(await view(token, '000000'), 'PIN_INVALID');
+    const [activity] = (await view(token, '482193')).result.activities;
     expect(
       activity.guests.find((g: { guestNumber: number }) => g.guestNumber === 2).firstName,
     ).toBe('Anna');
@@ -212,10 +212,49 @@ describe('partnerView projections', () => {
   });
 
   it('locks after five wrong PINs and tells the organizers', async () => {
-    const { token } = await link(['names:read'], '1234');
-    for (let i = 0; i < 4; i++) expectReason(await view(token, '9999'), 'PIN_INVALID');
-    expectReason(await view(token, '9999'), 'LINK_LOCKED');
-    expectReason(await view(token, '1234'), 'LINK_LOCKED');
+    const { token } = await link(['names:read'], '123456');
+    for (let i = 0; i < 4; i++) expectReason(await view(token, '999999'), 'PIN_INVALID');
+    expectReason(await view(token, '999999'), 'LINK_LOCKED');
+    expectReason(await view(token, '123456'), 'LINK_LOCKED');
+  });
+
+  it('asks for at least six digits', async () => {
+    const res = await t.call(
+      'createPartnerLink',
+      { partnerId, activityIds: [lunchId], scopes: ['names:read'], pin: '1234' },
+      owner.session,
+    );
+    expect(res.code).toBe(142);
+  });
+
+  it('checks at most five guesses, however many arrive at once', async () => {
+    const { token, link: created } = await link(['names:read'], '271828');
+    const guesses = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => view(token, String(100000 + i))),
+    );
+    const reasons = guesses.map((g) => g.error);
+    expect(reasons.filter((r) => r === 'PIN_INVALID').length).toBeLessThanOrEqual(4);
+    expect(reasons.filter((r) => r === 'LINK_LOCKED').length).toBeGreaterThanOrEqual(16);
+    // Even the right PIN no longer opens it; the organizer makes a new link.
+    expectReason(await view(token, '271828'), 'LINK_LOCKED');
+    const fresh = await t.ok(
+      'regeneratePartnerLink',
+      { linkId: created.id, pin: '314159' },
+      owner.session,
+    );
+    expect((await view(fresh.token, '314159')).status).toBe(200);
+  });
+
+  it('does not wipe wrong guesses when the partner opens the page with the right PIN', async () => {
+    const { token } = await link(['names:read'], '161803');
+    for (let round = 0; round < 2; round++) {
+      // Two wrong guesses, then the partner's page polls with the right PIN.
+      expectReason(await view(token, '000001'), 'PIN_INVALID');
+      expectReason(await view(token, '000002'), 'PIN_INVALID');
+      expect((await view(token, '161803')).status).toBe(200);
+    }
+    // Four wrong so far: the fifth locks it.
+    expectReason(await view(token, '000003'), 'LINK_LOCKED');
   });
 
   it('refuses revoked and unknown links', async () => {

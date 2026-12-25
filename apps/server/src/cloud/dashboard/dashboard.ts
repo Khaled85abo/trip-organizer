@@ -6,6 +6,7 @@ import {
   objectIdSchema,
   pickText,
   ticketedConfigSchema,
+  languageSchema,
   type ActionState,
   type ProfileSnapshot,
   type ResponseState,
@@ -24,6 +25,7 @@ import {
 } from '../context';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
+import { serverMessages } from '../../i18n/messages';
 import type { CloudDeps, ParseSdk } from '../types';
 
 /**
@@ -102,6 +104,21 @@ async function completion(Parse: ParseSdk, trip: ParseObject) {
   });
   return { members, perAction };
 }
+
+/** The CSV's columns, named in the organizer's language; the values stay codes a kitchen can sort. */
+const csvColumns = [
+  'guest',
+  'name',
+  'attending',
+  'choice',
+  'alcohol',
+  'slot',
+  'note',
+  'diet',
+  'allergies',
+  'intolerances',
+  'accessibility',
+] as const;
 
 export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('getCompletion', async (request) => {
@@ -336,38 +353,12 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('exportActivityCsv', async (request) => {
     const user = requireUser(Parse, request.user);
     const { activityId, locale } = parseInput(
-      z.object({ activityId: objectIdSchema, locale: z.enum(['en', 'sv']).default('en') }),
+      z.object({ activityId: objectIdSchema, locale: languageSchema.default('en') }),
       request.params,
     );
     const report = await activityReport(user, activityId);
-    const header =
-      locale === 'sv'
-        ? [
-            'Gäst',
-            'Namn',
-            'Deltar',
-            'Val',
-            'Alkohol',
-            'Tid',
-            'Notering',
-            'Kost',
-            'Allergier',
-            'Intoleranser',
-            'Tillgänglighet',
-          ]
-        : [
-            'Guest',
-            'Name',
-            'Attending',
-            'Choice',
-            'Alcohol',
-            'Slot',
-            'Note',
-            'Diet',
-            'Allergies',
-            'Intolerances',
-            'Accessibility',
-          ];
+    const names = serverMessages[locale].csv;
+    const header = csvColumns.map((c) => names[c]);
     const lines = report.rows.map((r) => [
       r.guestNumber ?? '',
       r.name,

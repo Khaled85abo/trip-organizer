@@ -17,7 +17,7 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 | Element | What it looks like | Where it lives |
 |---|---|---|
 | **Backdrop** | The theme's sky, fixed behind the content: in light themes a soft blue fading into a warm peach horizon, with faint clouds. | `gradients.ambient`, `.app-backdrop` |
-| **Scenery** | Inside a trip, the top of the screen is the trip's **cover photo**, chosen by an organizer (usually the city or a landmark). It is woven into the page as in `design/`: full strength behind the header, melting into the sky below, with a soft veil of the page's colour at the very top so the trip's name stays readable over any photo. A trip without a cover shows only its theme's sky. Outside trips (the trip list, sign-in), a drawn landscape in the theme's own setting sits across the top. | `components/trip/TripCover.tsx`, `components/art/Scenery.tsx` |
+| **Scenery** | Inside a trip, the top of the screen is the trip's **cover photo**, chosen by an organizer (usually the city or a landmark). It is woven into the page as in `design/`: full strength behind the header, melting into the sky below, with a soft veil of the page's colour at the very top so the trip's name stays readable over any photo. A trip without a cover shows only its theme's sky. On the trip lists, each card's top shows the trip's own picture: its cover photo, else its city as its weather scene set paints it on a fine day (framed on the skyline), else the drawn landscape of its theme, which also stays while the picture loads or if it fails. Sign-in keeps the drawn landscape. | `components/trip/TripCover.tsx`, `components/trip/TripCard.tsx`, `components/art/Scenery.tsx` |
 | **Type** | Bold, friendly sans-serif headings in deep navy (Plus Jakarta Sans for Home and Archipelago), muted body text. | `typography` |
 | **Cards** | Frosted glass: translucent white, a blurred backdrop, a light rim and a soft, tinted shadow, with large radii (24 px cards, 16 px controls, pills for buttons; see [Foundations](#foundations)). | `cardStyle: 'glass'`, `.card` |
 | **Illustrations** | Each module has a glossy, soft-3D illustration (a plate, a bus or ferry, binoculars, a map pin, a ticket, a shield) in a round "bubble" of its own colour. The point that is happening now or next glows warm. | `components/art/ModuleArt.tsx`, `Bubble.tsx` |
@@ -104,10 +104,12 @@ Named in lowercase kebab-case, as the guide asks, in its four groups:
 
 | Group | Icons |
 |---|---|
-| Core navigation | `my-trip` · `map` · `restaurant` · `activities` · `transport` · `directions` · `schedule` · `notifications` |
+| Core navigation | `my-trip` · `map` · `restaurant` · `activities` · `transport` · `directions` · `schedule` · `notifications` · `old-trips` (the app's own) |
 | Personal & account | `settings` · `profile` · `favorites` · `rewards` · `safety` · `travel-info` · `support` · `help` |
 | Restaurant & dietary | `dietary-preferences` · `allergies` · `menu` · `table-number` |
 | Travel utilities | `qr-scanner` · `boarding-pass` · `baggage` · `wifi` · `battery` · `weather` · `photos` · `payment` · `trip-route` · `explore` · `achievements` · `confirmed` |
+
+**The app's own additions** follow the same style from a single object on a white page in `design/icons` (a `source` in `catalog.ts` instead of a `cell`): `npm run icons:library -w @trip-organizer/web -- --only <name>` floods the page away from the edges (white parts inside the object stay), brings the object up to the guide's saturated, glossy look (more saturation and contrast, a hue nudge towards its royal blue, a gloss across the top, a contact shadow) and sets it on a drawn medallion: the guide's frosted gradient, a glow in the icon's tint from the bottom, a soft rim light. The first is `old-trips`, a photo album (2026-12-16; chosen over a suitcase with an alarm clock, which read as "coming soon" and blurred at 24 px).
 
 Storybook shows them all under *Design system / Icon library* (Library, States, Sizes, Cues), in every theme and mode.
 
@@ -330,7 +332,7 @@ The member's main trip view (product behaviour in [04 · Features](04-features.m
 - A vertical path down the middle of the screen. **Future points are above, past points below.** Each point is its module's illustration in a bubble on the path, with a pill below it: time and title. The line runs **from the day's first bubble to its last, solid, and no further**, so it connects the points and suggests nothing before the first or after the last; a day with one point has no line.
 - The point in focus sits in the **middle of the view** (as built; the first spec had a focus line at 40 %). It moves to the *start* side, grows, glows warm and shows "Now" or "in 2 days" under it; its **focus card** sits on the *end* side, across the path, as in [`design/`](../design/). Sides are logical, so they mirror in RTL.
 - The focus card shows the name (linking to the full page), then the few facts that matter to the member (their dish, their allergies, the time, the place), then what still needs them as one orange button. The button opens the answer in a sheet, so the member never leaves the path.
-- **One page per day.** A multi-day trip shows one day at a time; the member swipes left and right between days (mirrored in RTL), or taps the **day tabs** above the path: "Day 1", "Day 2", … with the weekday under each. The day on screen is the large, solid (primary) tab; the others are small and glassy. Arrow Left/Right on a point also change the day. Each day keeps its own point in focus while the member looks at another. A day opens on the point happening now or next when it has one, otherwise at its first point, or for a day gone by, at its last. Only the day on screen is in the accessibility tree.
+- **One page per day.** A multi-day trip shows one day at a time; the member swipes left and right between days (mirrored in RTL), or taps the **day tabs** just above the tab bar, within the thumb's reach and clear of the city at the top: a small frosted pill with "Day 1 Fri 11", "Day 2 Sat 12", … on one line each (36 px tall). The day on screen is the larger, solid (primary) one; the others are plain text on the glass. (Until 2026-12-16 the tabs were tall cards above the path, where they covered the city and were hard to reach.) Arrow Left/Right on a point also change the day. Each day keeps its own point in focus while the member looks at another. A day opens on the point happening now or next when it has one, otherwise at its first point, or for a day gone by, at its last. Only the day on screen is in the accessibility tree.
 - A "Jump to now" button appears when the member has scrolled away from the current point.
 - The point in focus is about a third larger than the others (92 px on phones, 104 px wide; others about 69 and 78 px), and its card is compact: a 15–16 px title, 13 px facts kept to two lines each, at most four facts (two when an answer is needed).
 
@@ -338,7 +340,7 @@ The member's main trip view (product behaviour in [04 · Features](04-features.m
 - **One value per point.** How close a point is to the middle of the view (0 far away, 1 in the middle, eased) drives everything about it: how far it moves to the start side, how much it grows, the caption giving way to "Now" or "in 2 days", and its focus card fading and sliding in from the end side. So the bubbles glide with the member's finger and never jump when the focus changes hands; there is no layout swap at a threshold. (As built after review on 2026-12-04; the first build swapped layouts on focus change and felt jumpy.)
 - **Settling, not snapping:** when the member lets go, the nearest point glides to the middle on a soft spring (no bounce). The browser's scroll snap and smooth scroll are quick and cannot be tuned, so they are not used for the path. Jumps within a day ("N things need you", "Jump to now") glide on the same spring. Touching or scrolling stops a glide at once.
 - **Days are pages:** the horizontal swipe between days follows the finger and uses the browser's paging (scroll snap, one day per swipe), the feel members know from photo galleries. A jump to a point on another day places the point first, then slides the day in.
-- **The day tabs follow the pager:** the highlight travels between tabs and each tab grows and takes the highlight's colours by how much of its day is on screen, so they move with the finger during a swipe and on the same glide after a tap; nothing switches at a threshold. "Jump to now" floats at the end of the tab row, so its appearing never moves the path.
+- **The day tabs follow the pager:** the highlight travels between tabs and each tab grows and takes the highlight's colours by how much of its day is on screen, so they move with the finger during a swipe and on the same glide after a tap; nothing switches at a threshold. "Jump to now" floats beside the tabs in a column of its own, so its appearing never moves them or the path.
 - **Distance effects:** points towards the edges of the view recede (scale 1.0 → 0.88, opacity 1 → 0.6), from the same scroll position, in every browser. Only `transform` and `opacity` are animated.
 - **Focus card:** the cards of the points next to the focus are ready (hidden from assistive technology and inert), so a card never pops in.
 - **Auto-advance** when the next activity starts uses a gentle spring scroll, and only if the member has been idle for more than 5 s.
@@ -395,7 +397,7 @@ A small, opinionated component library built on **Radix UI primitives**, which g
 | Overlay | Sheet, Dialog, Popover, ConfirmSheet |
 | Theme | ThemeProvider, AmbientLayer, Celebration, ThemePreview, ThemePicker |
 | Art | AppMark, ModuleArt (one illustration per module and transport mode), Bubble, Scenery (one per theme) |
-| Icons | AppIcon (the feature icon library: 32 live icons, five states) |
+| Icons | AppIcon (the feature icon library: the guide's 32 live icons and the app's own additions, five states) |
 
 Every component has a **Storybook** story with toolbar switches for **theme × light/dark × LTR/RTL × reduced motion**. Visual regression tests run on those combinations (see [06 · Architecture](06-architecture.md#testing)).
 
@@ -418,7 +420,7 @@ Every component has a **Storybook** story with toolbar switches for **theme × l
 
 ## Internationalization & RTL
 
-Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL is supported from day one ([ADR-0005](decisions/0005-rtl-from-day-one.md)).
+The app speaks **English**, **Swedish** and **Arabic** (since 2026-12-25). RTL was supported from day one ([ADR-0005](decisions/0005-rtl-from-day-one.md)), so Arabic was a translation, not a redesign. Languages come from one table; adding one is described in the [languages plan](plans/languages.md).
 
 | Rule | How |
 |---|---|
@@ -427,9 +429,9 @@ Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL 
 | Motion | Horizontal motion is multiplied by the direction (`x * dir`). Swipes, carousels, and progress bars flow right-to-left in Arabic. The vertical Journey path is direction-neutral, and only its side labels mirror; swiping between its days flows right-to-left. |
 | Icons | Directional icons (arrows, back, chevrons, send) are mirrored. Clocks, media controls, logos, and maps are not. |
 | Fonts | Each theme defines an Arabic font pair. `:lang(ar)` switches fonts and adds slightly more line height. |
-| Numbers & dates | `Intl` APIs throughout. The member chooses Western (0123) or Arabic-Indic (٠١٢٣) digits. Time zones are always explicit. |
+| Numbers & dates | `Intl` APIs throughout. Arabic shows Western digits (0123) for now; the choice of Arabic-Indic (٠١٢٣) is open ([plan](plans/languages.md#6-open-points)). Time zones are always explicit. |
 | Plurals | ICU MessageFormat through **next-intl**. Arabic has six plural forms, and messages must cover them all. |
-| Content | Organizer-written text (activity descriptions, menus) can have per-language versions. Partners pick their own language. |
+| Content | Organizer-written text (activity descriptions, menus) can have per-language versions (stored; no screen to add them yet). Partners pick their own language. People's own text (chat, names, notes) takes its own direction (`dir="auto"`), and phone numbers and routes are isolated so they read the right way in either direction. |
 | Testing | A **pseudo-RTL locale** (English text, RTL direction) from Phase 1, so RTL bugs are caught before Arabic translations exist. Visual regression runs in both directions. |
 
 ---

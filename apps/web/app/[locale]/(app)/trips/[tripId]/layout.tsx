@@ -10,6 +10,7 @@ import { TripHeader } from '@/components/trip/TripHeader';
 import { TripBackdropSwitch, TripHeaderSwitch } from '@/components/weather/TripChrome';
 import { WeatherSceneProvider } from '@/components/weather/WeatherSceneProvider';
 import { readAppearance } from '@/lib/appearance/server';
+import { TripFocusProvider } from '@/lib/trip/focus';
 import { getMyMembership, getTrip } from '@/lib/parse/server';
 import { ThemeScope } from '@/lib/theme/ThemeScope';
 
@@ -62,7 +63,7 @@ export default async function TripLayout({
         trip ? (
           <TripBackdropSwitch
             backdrop={
-              trip.coverImage ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
+              trip.coverInfo ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
             }
           />
         ) : undefined
@@ -76,8 +77,15 @@ export default async function TripLayout({
 
   return (
     <ThemeScope themeId={themeId} mode={mode} accent={trip?.theme.accent} className="min-h-dvh">
-      {/* My Trip's weather scene, badge and bell (docs/plans/weather-scenes.md); idle elsewhere. */}
-      {trip ? <WeatherSceneProvider tripId={tripId}>{shell}</WeatherSceneProvider> : shell}
+      {/* My Trip's weather scene, badge and bell (docs/plans/weather-scenes.md); idle elsewhere.
+          The day in view is shared by My Trip and the map, for this trip only. */}
+      {trip ? (
+        <TripFocusProvider key={tripId}>
+          <WeatherSceneProvider tripId={tripId}>{shell}</WeatherSceneProvider>
+        </TripFocusProvider>
+      ) : (
+        shell
+      )}
     </ThemeScope>
   );
 }

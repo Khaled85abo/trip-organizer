@@ -3,17 +3,17 @@
 import { Compass, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { tripIsOver } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { SectionHeading } from '@/components/ui/PageHero';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link, useRouter } from '@/i18n/navigation';
 import { isSessionExpired } from '@/lib/parse/client';
 import { useMyTrips, type TripSummary } from '@/lib/parse/trips';
-import { TripCard } from './TripCard';
+import type { TripView } from '@/lib/trip/findTrips';
+import { TripFinder } from './TripFinder';
 
-export function TripList() {
+/** Home's list (upcoming and current trips) or the Old trips tab's, with a search brought along. */
+export function TripList({ view, initialQuery }: { view: TripView; initialQuery?: string }) {
   const { data, error, isPending, refetch } = useMyTrips();
   const router = useRouter();
 
@@ -27,6 +27,8 @@ export function TripList() {
       loading={isPending}
       failed={Boolean(error)}
       onRetry={() => void refetch()}
+      view={view}
+      initialQuery={initialQuery}
     />
   );
 }
@@ -37,11 +39,20 @@ export function TripListView({
   loading,
   failed,
   onRetry,
+  view = 'upcoming',
+  initialQuery,
+  now,
 }: {
   trips: TripSummary[] | undefined;
   loading: boolean;
   failed: boolean;
   onRetry?: () => void;
+  /** Which list: Home's upcoming and current trips, or the old ones. */
+  view?: TripView;
+  /** A search from the other list (`?q=`). */
+  initialQuery?: string;
+  /** Tests and stories fix the clock. */
+  now?: Date;
 }) {
   const t = useTranslations('trips');
 
@@ -77,7 +88,8 @@ export function TripListView({
     );
   }
 
-  if (!trips || trips.length === 0) {
+  // A first visit with no trip at all: say how trips arrive (Old trips says it has none yet).
+  if ((!trips || trips.length === 0) && view === 'upcoming') {
     return (
       <EmptyState
         illustration={<Compass className="floaty size-11" strokeWidth={1.5} />}
@@ -98,34 +110,5 @@ export function TripListView({
     );
   }
 
-  // Trips that are over move to Memories, newest first: kept for good, one tap away.
-  const over = (trip: TripSummary) =>
-    trip.status === 'archived' || trip.status === 'wrapped' || tripIsOver(trip);
-  const current = trips.filter((trip) => !over(trip));
-  const memories = trips.filter(over).sort((a, b) => b.endDate.localeCompare(a.endDate));
-
-  return (
-    <>
-      <p className="sr-only" aria-live="polite">
-        {t('count', { count: trips.length })}
-      </p>
-      {current.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {current.map((trip) => (
-            <TripCard key={trip.id} trip={trip} />
-          ))}
-        </ul>
-      ) : null}
-      {memories.length ? (
-        <section aria-labelledby="memories" className={current.length ? 'mt-10' : undefined}>
-          <SectionHeading id="memories" as="h2" title={t('memories')} hint={t('memoriesHint')} />
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-            {memories.map((trip) => (
-              <TripCard key={trip.id} trip={trip} memory />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </>
-  );
+  return <TripFinder trips={trips ?? []} view={view} initialQuery={initialQuery} now={now} />;
 }

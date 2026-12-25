@@ -21,6 +21,7 @@ export * from './schemas/pod';
 export * from './schemas/media';
 export * from './schemas/help';
 export * from './schemas/location';
+export * from './schemas/chat';
 export * from './schemas/facilities';
 export * from './schemas/routes';
 export * from './modules/configs';

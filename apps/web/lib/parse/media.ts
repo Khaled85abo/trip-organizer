@@ -1,12 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type {
-  DocumentKind,
-  FunFactPrompt,
-  StoredFile,
-  TripMemberRole,
-} from '@trip-organizer/shared';
+import type { DocumentKind, FunFactPrompt, FileInfo, TripMemberRole } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession } from './ParseSessionProvider';
@@ -23,10 +18,11 @@ const tripPointer = (Parse: Parse, tripId: string) =>
   Parse.Object.extend('Trip').createWithoutData(tripId);
 
 type FileMeta = Pick<
-  StoredFile,
+  FileInfo,
   'width' | 'height' | 'dominant' | 'contentType' | 'name' | 'size' | 'durationSec' | 'originalSize'
 >;
-const fileMeta = (file: StoredFile | undefined): FileMeta | null =>
+/** Files arrive as `FileInfo` (`fileInfo`): what they are, never where they are stored. */
+const fileMeta = (file: FileInfo | undefined): FileMeta | null =>
   file
     ? {
         contentType: file.contentType,
@@ -114,7 +110,7 @@ export function usePhotos(tripId: string) {
           takenAt: takenAt ? takenAt.toISOString() : createdAt,
           mediaType: p.get('mediaType') === 'video' ? ('video' as const) : ('photo' as const),
           processing: processing === 'transcode' || processing === 'failed' ? processing : null,
-          file: fileMeta(p.get('file')),
+          file: fileMeta(p.get('fileInfo')),
         };
       });
       // The newest moments first, by when they happened.
@@ -150,7 +146,7 @@ export function useDocuments(tripId: string) {
         activityId: id(d.get('activity')),
         createdById: id(d.get('createdBy')),
         qrPayload: d.get('qrPayload') ?? null,
-        file: fileMeta(d.get('file')),
+        file: fileMeta(d.get('fileInfo')),
         updatedAt: (d.updatedAt ?? new Date()).toISOString(),
       }));
     },
@@ -182,7 +178,7 @@ export function useDirectory(tripId: string) {
         about: m.get('about') ?? null,
         funFacts: m.get('funFacts') ?? {},
         contact: m.get('contact') ?? null,
-        hasPhoto: Boolean(m.get('avatarImage')),
+        hasPhoto: Boolean(m.get('avatarInfo')),
       }));
     },
   });

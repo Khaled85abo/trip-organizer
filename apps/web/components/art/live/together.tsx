@@ -482,3 +482,63 @@ export function Care() {
     </>
   );
 }
+
+/** The trip chat: a big blue bubble where someone is typing, and a reply with a heart behind it. */
+export function Chat() {
+  const { ids, url } = useGradientIds(['front', 'back'] as const);
+  return (
+    <>
+      <defs>
+        <Linear
+          id={ids.front}
+          x1={0}
+          y1={0}
+          x2={0.4}
+          y2={1}
+          stops={[
+            [0, '#7CC0FF'],
+            [0.55, '#3B86F7'],
+            [1, '#1F5FD6'],
+          ]}
+        />
+        <Linear
+          id={ids.back}
+          x1={0}
+          y1={0}
+          x2={0.3}
+          y2={1}
+          stops={[
+            [0, '#FFD8B0'],
+            [1, '#FF9152'],
+          ]}
+        />
+      </defs>
+      <GroundShadow cy={108} rx={38} ry={5} />
+      <g className="la la-bob" style={lv({ d: '3.4s', amp: '-3px', delay: '-1.2s' })}>
+        <path d="M92 50 Q97 60 106 66 Q93 66 82 56Z" fill={url.back} />
+        <rect x={54} y={16} width={52} height={42} rx={19} fill={url.back} />
+        <path
+          className="la la-pulse"
+          style={lv({ d: '1.6s', s: 1.14 })}
+          d="M80 47 C71 41 68 34 72 30 C75 27.5 78.5 29 80 31.5 C81.5 29 85 27.5 88 30 C92 34 89 41 80 47Z"
+          fill="#FFFFFF"
+        />
+        <Gloss d="M62 22 Q80 17 98 21 Q96 25 92 25 Q78 22 64 27 Q60 26 62 22Z" opacity={0.4} />
+      </g>
+      <path d="M27 84 Q23 98 13 105 Q32 103 44 90Z" fill={url.front} />
+      <rect x={12} y={40} width={74} height={54} rx={25} fill={url.front} />
+      {[0, 1, 2].map((i) => (
+        <circle
+          key={i}
+          className="la la-hop"
+          style={lv({ d: '1.8s', delay: `${i * 0.2}s`, amp: '-5px' })}
+          cx={33 + i * 16}
+          cy={67}
+          r={5.5}
+          fill="#FFFFFF"
+        />
+      ))}
+      <Gloss d="M22 48 Q48 40 76 46 Q74 51 69 51 Q48 47 26 54 Q20 53 22 48Z" opacity={0.42} />
+    </>
+  );
+}

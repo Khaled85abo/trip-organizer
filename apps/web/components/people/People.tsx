@@ -1,10 +1,15 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Mail, RotateCw, Send, Upload, X } from 'lucide-react';
+import { Check, Crown, Mail, RotateCw, Send, Upload, UserMinus, UserRound, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { parseEmailList, type InvitableRole } from '@trip-organizer/shared';
+import {
+  type InvitableRole,
+  invitableRoles,
+  parseEmailList,
+  toLanguage,
+} from '@trip-organizer/shared';
 import { FactDot } from '@/components/activity/ActivityFacts';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
@@ -84,7 +89,7 @@ export function People({ tripId }: { tripId: string }) {
         failed: string[];
       }>(
         'inviteMembers',
-        { tripId, emails: emails.valid, role, locale: locale === 'sv' ? 'sv' : 'en' },
+        { tripId, emails: emails.valid, role, locale: toLanguage(locale) },
         sessionToken,
       );
       setStatus({
@@ -116,6 +121,43 @@ export function People({ tripId }: { tripId: string }) {
   const pending = (invitations ?? []).filter((i) => i.status === 'needs_approval');
 
   const roster = timeline?.roster ?? [];
+  const me = timeline?.me;
+
+  /** What an organizer can do about someone else on the trip; the owner is left alone. */
+  const memberActions = (m: (typeof roster)[number]) => {
+    if (!me?.isOrganizer || m.id === me.memberId || m.role === 'owner') return [];
+    const name = m.displayName || '—';
+    return [
+      ...invitableRoles
+        .filter((r) => r !== m.role)
+        .map((r) => ({
+          key: `role-${r}`,
+          label: t('makeRole', { role: tr(`trips.role.${r}`) }),
+          icon: <UserRound className="size-4" />,
+          onSelect: () => void act('setMemberRole', { tripId, memberId: m.id, role: r }),
+        })),
+      me.role === 'owner' &&
+        m.userId !== null && {
+          key: 'hand-over',
+          label: t('handOver'),
+          icon: <Crown className="size-4" />,
+          onSelect: () => {
+            if (window.confirm(t('handOverConfirm', { name })))
+              void act('transferOwnership', { tripId, memberId: m.id });
+          },
+        },
+      {
+        key: 'remove',
+        label: t('remove'),
+        icon: <UserMinus className="size-4" />,
+        tone: 'danger' as const,
+        onSelect: () => {
+          if (window.confirm(t('removeConfirm', { name })))
+            void act('removeMember', { tripId, memberId: m.id });
+        },
+      },
+    ];
+  };
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
@@ -231,6 +273,12 @@ export function People({ tripId }: { tripId: string }) {
               <Badge tone={m.role === 'member' ? 'neutral' : 'primary'}>
                 {tr(`trips.role.${m.role}`)}
               </Badge>
+              {memberActions(m).length ? (
+                <RowMenu
+                  label={t('moreFor', { email: m.displayName || '—' })}
+                  items={memberActions(m)}
+                />
+              ) : null}
             </li>
           ))}
         </ul>

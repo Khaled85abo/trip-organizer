@@ -2,6 +2,7 @@ import {
   CONSENT_VERSION,
   consentInputSchema,
   normalizeConsent,
+  objectIdSchema,
   pickText,
   toSnapshot,
   travelProfileSchema,
@@ -9,6 +10,7 @@ import {
   type TravelProfile,
   type TripConsent,
 } from '@trip-organizer/shared';
+import { z } from 'zod';
 import { assign } from '../activities/activities';
 import {
   master,
@@ -104,6 +106,21 @@ export function registerProfile(Parse: ParseSdk, deps: CloudDeps) {
     await syncSnapshots(Parse, user, profile);
     await refreshSharedContacts(Parse, user);
     return { profileId: row.id };
+  });
+
+  /**
+   * The caller's own consent on a trip. The private row is master-only, so
+   * members read theirs here (docs/plans/security-review.md, S9).
+   */
+  Parse.Cloud.define('myTripConsent', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { tripId } = parseInput(z.strictObject({ tripId: objectIdSchema }), request.params);
+    const { member } = await tripAccess(Parse, tripId, user);
+    const row = await new Parse.Query('TripMemberPrivate')
+      .equalTo('tripMember', member)
+      .select('consent')
+      .first(master);
+    return { consent: (row?.get('consent') as TripConsent | undefined) ?? null };
   });
 
   Parse.Cloud.define('setConsent', async (request) => {

@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Was auf dich wartet',
+  tagline: 'Eine kurze Liste, und wann jeder Punkt endet',
+};
+
+Am nächsten Morgen zeigt die Reise eine kleine Zahl auf ihrem Reiter <Ui k="tripNav.todo" />. Darin zeigt ein Ring, wie weit Ahmed ist und was vor der Reise noch fehlt: wie er nach Sandhamn kommt, was er mittags essen möchte, seine T-Shirt-Größe, das Spa und die Sicherheitsregeln. Bei jedem Punkt steht, wann er endet.
+
+<Screen
+  id="todo"
+  alt="Deine Aufgaben: ein Ring mit 1 von 6 erledigt, noch 5 Sachen vor der Reise; was du auf dieser Reise teilst; und die Frage nach der T-Shirt-Größe, die am Montag, 7. Juni, endet."
+>
+  <Spot at="ring">Was erledigt ist und was noch fehlt</Spot>
+  <Spot at="shirt">Eine Frage für die ganze Reise, mit dem Moment, in dem sie endet</Spot>
+</Screen>
+
+Dieselben Punkte warten oben in <Ui k="nav.myTrip" /> als kleine Karten: _Wie reist du? Boot nach Sandhamn, bis Mi. 18:00._ Ein Tipp öffnet die Frage gleich dort.
+
+<Screen
+  id="journey-week-before"
+  alt="Meine Reise eine Woche vorher: oben Karten für Wie reist du? und die Wahl des Mittagessens, die Reiter Tag 1 und Tag 2 und der erste Punkt, Treffpunkt Strömkajen, in 1 Woche."
+/>
+
+Und wenn er es vergisst? Am Tag, bevor eine Auswahl endet, kommt eine Erinnerung. Hat er bis zum Ende nicht geantwortet, bekommt er, was Sara für alle gewählt hat, die nicht wählen: das Gruppenboot und ein veganes Mittagessen.
+
+<Diagram id="choice-life" />
+
+<YourTurn>
+
+1. Öffne <Ui k="tripNav.todo" /> und fang mit dem an, was zuerst endet.
+2. Oder tippe oben in <Ui k="nav.myTrip" /> auf eine Karte: Sie öffnet die Frage direkt dort.
+
+</YourTurn>
+
+<GoodToKnow>
+  Wenn alles beantwortet ist, ist der Ring voll, und die Reise feiert mit dir.
+</GoodToKnow>

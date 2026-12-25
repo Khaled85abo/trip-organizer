@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Miten pääset perille?',
+  tagline: 'Yhdessä, kimppakyydillä tai omin päin',
+};
+
+Vene lähtee Strömkajenilta perjantaina kello yhdeksän. Sara on tarjonnut kolme tapaa päästä Sandhamniin, ja jokainen osallistuja valitsee yhden.
+
+<Screen
+  id="travel-options"
+  alt="Miten matkustat? Ryhmäkuljetus (lautta, Kick-off charter, Strömkajenilta Sandhamniin), Kimppakyyti tai Oma lippu, sekä määräaika ja se, mitä saat, jos et valitse."
+>
+  <Spot at="group">Ryhmän mukana veneellä, jonka Sara varasi</Spot>
+  <Spot at="rideshare">Ajetaan yhdessä ja otetaan lautta Stavsnäsista</Spot>
+  <Spot at="own">Oma lippu, ja opas auttaa varaamisessa</Spot>
+</Screen>
+
+Maksutiimin Erik ajaa Solnasta ja tarjoaa kolme paikkaa. Ahmed miettii hetken ja valitsee sitten veneen kaikkien muiden kanssa: kaksi tuntia vesillä kahvin kera kuulostaa oikealta.
+
+Kimppakyydissä kerrot, ajatko itse ja montako paikkaa sinulla on, tai että tarvitset kyydin, ja sovellus yhdistää matkustajat ja kuljettajat. Omalla lipulla näet Saran ohjeen siitä, mikä vene varataan, ja opas on yhden napautuksen päässä.
+
+<YourTurn>
+
+1. Avaa matkustusvaihe: tässä <em>Vene Sandhamniin</em>.
+2. Valitse tapa. Kimppakyydissä kerro, ajatko itse vai <Ui k="travel.iNeedSeat" />.
+3. Napauta <Ui k="travel.confirm" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Jos kuljettaja myöhemmin tarjoaa vähemmän paikkoja, viimeksi liittyneitä pyydetään valitsemaan
+  uudelleen, ja heille kerrotaan siitä heti.
+</GoodToKnow>

@@ -123,6 +123,15 @@ describe('legs the router does not follow', () => {
       'air',
       'walk',
     ]);
+    // Around town: a taxi drives, trams and the metro follow rails, a cable car flies.
+    expect(['taxi', 'tram', 'metro', 'cableCar', 'bike', 'walk'].map(legModeFor)).toEqual([
+      'drive',
+      'rail',
+      'rail',
+      'air',
+      'walk',
+      'walk',
+    ]);
   });
 
   it('draws a gentle curve from one end to the other, not a ruler line', () => {

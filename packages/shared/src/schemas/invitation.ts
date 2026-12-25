@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageSchema } from './common';
 import { objectIdSchema } from './ids';
 
 /**
@@ -33,7 +34,7 @@ export const inviteMembersInputSchema = z.strictObject({
   tripId: objectIdSchema,
   emails: z.array(emailSchema).min(1).max(MAX_INVITES_PER_CALL),
   role: z.enum(invitableRoles).default('member'),
-  locale: z.enum(['en', 'sv']).default('en'),
+  locale: languageSchema.default('en'),
 });
 export type InviteMembersInput = z.input<typeof inviteMembersInputSchema>;
 

@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import type { ReactNode } from 'react';
 import { pickText } from '@trip-organizer/shared';
+import { ChatButton } from '@/components/chat/ChatButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useRegisterWeatherScene } from '@/lib/weather/sceneShown';
 import type { StepWeather } from '@/lib/weather/stepWeather';
@@ -13,8 +14,8 @@ import { useWeatherScene } from './WeatherSceneProvider';
 
 /**
  * My Trip's chrome when it has weather (docs/plans/weather-scenes.md, 3.1):
- * the trip header gives way to the bell (top-start, a glass button) and the
- * weather badge (top-end); the trip's name stays as a hidden heading. The
+ * the trip header gives way to the bell and the chat (top-start, glass
+ * buttons) and the weather badge (top-end); the trip's name stays as a hidden heading. The
  * layout's header and cover are server components, so these switch them by
  * route; every other screen keeps them as they are.
  */
@@ -26,7 +27,10 @@ export function TripHeaderSwitch({ header }: { header: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <h1 className="sr-only">{pickText(trip.title, locale)}</h1>
-      <NotificationBell className="glass size-10" align="start" />
+      <div className="flex items-center gap-2">
+        <NotificationBell className="glass size-10" align="start" />
+        <ChatButton tripId={trip.id} className="glass size-10" />
+      </div>
       <WeatherBadge
         state={scene.badge}
         weather={scene.weather}

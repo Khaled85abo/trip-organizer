@@ -26,6 +26,9 @@ async function signInFromInvitation(page: Page, link: string) {
   await page.goto(link);
   const mark = await mailboxMark(page, member.email);
   await page.getByRole('button', { name: 'Join the trip', exact: true }).click();
+  // The page knows the invited address only masked: the member types it.
+  await page.getByLabel('Your email').fill(member.email);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await enterSignInCode(page, member.email, mark, member.name);
 }
@@ -78,7 +81,8 @@ test('an organizer plans a lunch, a member chooses, and the restaurant sees it',
   await expect(editor.getByText(/Members can choose and change until/)).toBeVisible();
   await editor.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(editor).toBeHidden();
-  await expect(page.getByText('Lunch at the harbour')).toBeVisible();
+  // The path planner glides to the new step: its card shows it.
+  await expect(page.getByRole('heading', { name: 'Lunch at the harbour' })).toBeVisible();
 
   // --- Organizer: the restaurant's link -------------------------------------
   // Organizer tools live in the Settings sheet.

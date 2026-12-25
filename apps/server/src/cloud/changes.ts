@@ -1,7 +1,8 @@
-import { pickText, type TranslatableText } from '@trip-organizer/shared';
+import { pickText, type Language, type TranslatableText } from '@trip-organizer/shared';
 import { formatDateTime } from '../email/templates';
 import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
 import { notify } from './notify';
+import { serverMessages } from '../i18n/messages';
 import type { CloudDeps, ParseSdk } from './types';
 
 /**
@@ -115,18 +116,13 @@ function serializeDiff(diff: Record<string, [unknown, unknown]>) {
   );
 }
 
-const labels = {
-  en: { startAt: 'new time', endAt: 'new end time', location: 'new place', title: 'new name' },
-  sv: { startAt: 'ny tid', endAt: 'ny sluttid', location: 'ny plats', title: 'nytt namn' },
-} as const;
-
 function describeDiff(
   diff: Record<string, [unknown, unknown]>,
-  locale: 'en' | 'sv',
+  locale: Language,
   timeZone: string,
 ): string {
   const parts: string[] = [];
-  const l = labels[locale];
+  const l = serverMessages[locale].changes;
   if (diff.startAt && diff.startAt[1] instanceof Date)
     parts.push(`${l.startAt} ${formatDateTime(diff.startAt[1], locale, timeZone)}`);
   if (diff.location) {

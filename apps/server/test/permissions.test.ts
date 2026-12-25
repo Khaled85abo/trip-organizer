@@ -91,9 +91,10 @@ describe('createTrip', () => {
     expect((await t.api('POST', '/functions/createTrip', { body: sampleTrip })).status).toBe(400);
   });
 
-  it('refuses someone who only takes part in trips as a member', async () => {
+  it('refuses anyone an administrator has not listed as an organizer', async () => {
+    const guest = await t.signIn('guest', { organizer: false });
     const res = await t.api('POST', '/functions/createTrip', {
-      session: member.session,
+      session: guest.session,
       body: sampleTrip,
     });
     expectForbidden(res);
@@ -231,34 +232,28 @@ describe('TripMember', () => {
 });
 
 describe('TripMemberPrivate (sensitive data)', () => {
-  const privateRowOf = async (row: string, session: string) =>
+  const privateRowOf = async (row: string, session?: string) =>
     t.api(
       'GET',
       `/classes/TripMemberPrivate?where=${encodeURIComponent(JSON.stringify({ tripMember: { __type: 'Pointer', className: 'TripMember', objectId: row } }))}`,
-      { session },
+      session ? { session } : { master: true },
     );
 
-  it('is readable by the member themself', async () => {
-    expect((await privateRowOf(memberRow, member.session)).body.results).toHaveLength(1);
+  // Organizers see needs only through functions that audit the read
+  // (docs/plans/security-review.md, S9): not even they query it.
+  it('is not readable over REST by anyone: the member, organizers or outsiders', async () => {
+    for (const session of [member.session, owner.session, outsider.session])
+      expectForbidden(await privateRowOf(memberRow, session));
   });
 
-  it("is readable by the trip's organizers", async () => {
-    expect((await privateRowOf(memberRow, owner.session)).body.results).toHaveLength(1);
-  });
-
-  it('is NOT readable by other members of the same trip', async () => {
-    expect((await privateRowOf(ownerRow, member.session)).body.results).toEqual([]);
-  });
-
-  it('is not readable by people outside the trip', async () => {
-    expect(
-      (await t.api('GET', '/classes/TripMemberPrivate', { session: outsider.session })).body
-        .results,
-    ).toEqual([]);
+  it('gives the member their own consent through myTripConsent, and nobody else’s', async () => {
+    const mine = await t.ok('myTripConsent', { tripId }, member.session);
+    expect(mine).toHaveProperty('consent');
+    expect((await t.call('myTripConsent', { tripId }, outsider.session)).code).toBe(101);
   });
 
   it('cannot be written by anyone through the REST API, not even its owner or organizers', async () => {
-    const row = (await privateRowOf(memberRow, member.session)).body.results[0].objectId;
+    const row = (await privateRowOf(memberRow)).body.results[0].objectId;
     for (const session of [member.session, owner.session]) {
       const res = await t.api('PUT', `/classes/TripMemberPrivate/${row}`, {
         session,

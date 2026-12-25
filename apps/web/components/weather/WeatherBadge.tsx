@@ -74,7 +74,6 @@ export function WeatherBadge({
       </span>
     );
   }
-  const night = state.light === 'night';
   const typical = state.source === 'typical';
   const values = {
     place: placeName,
@@ -108,12 +107,8 @@ export function WeatherBadge({
           light={state.light}
           className="size-9 sm:size-10"
         />
-        <span
-          className={cx(
-            'text-[0.9375rem] font-extrabold leading-none tabular-nums sm:text-base',
-            night ? 'text-white' : 'text-text',
-          )}
-        >
+        {/* The bubble is white by day and blue by night in both colour modes: its ink is set in weather.css. */}
+        <span className="text-[0.9375rem] font-extrabold leading-none tabular-nums sm:text-base">
           <bdi>{temperature(state.tempC, typical)}</bdi>
         </span>
       </button>

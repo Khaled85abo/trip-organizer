@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { open } from 'node:fs/promises';
 
 /**
  * Videos with ffmpeg (docs/06-architecture.md#files). The server never trusts
@@ -26,26 +27,79 @@ export interface VideoProbe {
 
 export class ToolFailed extends Error {}
 
+const MINUTE = 60_000;
+
+/**
+ * Runs a tool, killed after `timeoutMs`: a crafted file must not hold a
+ * worker and its temporary space forever (docs/plans/security-review.md, S8).
+ */
 function run(
   command: string,
   args: string[],
-  { capture = true }: { capture?: boolean } = {},
+  { capture = true, timeoutMs = MINUTE }: { capture?: boolean; timeoutMs?: number } = {},
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['ignore', capture ? 'pipe' : 'ignore', 'pipe'] });
     const out: Buffer[] = [];
     let err = '';
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, timeoutMs);
     child.stdout?.on('data', (chunk: Buffer) => out.push(chunk));
     child.stderr?.on('data', (chunk: Buffer) => {
       if (err.length < 4000) err += chunk.toString();
     });
-    child.on('error', (e) => reject(new ToolFailed(e.message)));
-    child.on('close', (code) =>
-      code === 0
-        ? resolve(Buffer.concat(out))
-        : reject(new ToolFailed(err.trim() || `exit ${code}`)),
-    );
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      reject(new ToolFailed(e.message));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (timedOut) reject(new ToolFailed(`timed out after ${timeoutMs} ms`));
+      else if (code === 0) resolve(Buffer.concat(out));
+      else reject(new ToolFailed(err.trim() || `exit ${code}`));
+    });
   });
+}
+
+/**
+ * The container a file's first bytes announce, before any tool reads it: an
+ * ISO media box (MP4, MOV, 3GP) or an EBML header (WebM, Matroska). Anything
+ * else (a playlist, a script) is refused without being probed.
+ */
+export async function sniffContainer(path: string): Promise<VideoProbe['container'] | null> {
+  const handle = await open(path, 'r');
+  try {
+    const head = Buffer.alloc(8);
+    const { bytesRead } = await handle.read(head, 0, 8, 0);
+    if (bytesRead < 8) return null;
+    if (head.readUInt32BE(0) === 0x1a45dfa3) return 'webm';
+    const box = head.subarray(4, 8).toString('latin1');
+    return ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip'].includes(box) ? 'mp4' : null;
+  } finally {
+    await handle.close();
+  }
+}
+
+/** ffmpeg's demuxer for each container: named, never guessed, and never one that fetches. */
+const DEMUXER: Record<VideoProbe['container'], string> = { mp4: 'mov', webm: 'matroska' };
+
+/** Input options: local files only, read as the container the bytes announce. */
+const inputOf = (container: VideoProbe['container'], path: string) => [
+  '-protocol_whitelist',
+  'file',
+  '-f',
+  DEMUXER[container],
+  '-i',
+  path,
+];
+
+async function containerOf(path: string): Promise<VideoProbe['container']> {
+  const container = await sniffContainer(path);
+  if (!container) throw new ToolFailed('Not a video container');
+  return container;
 }
 
 let available: Promise<boolean> | undefined;
@@ -72,15 +126,25 @@ interface ProbeJson {
 
 /** Reads a file's container and streams. Null when it is not a video we take. */
 export async function probeVideo(tools: VideoTools, path: string): Promise<VideoProbe | null> {
-  const raw = await run(tools.ffprobe, [
-    '-v',
-    'error',
-    '-print_format',
-    'json',
-    '-show_format',
-    '-show_streams',
-    path,
-  ]).catch(() => null);
+  const announced = await sniffContainer(path);
+  if (!announced) return null;
+  const raw = await run(
+    tools.ffprobe,
+    [
+      '-v',
+      'error',
+      '-protocol_whitelist',
+      'file',
+      '-f',
+      DEMUXER[announced],
+      '-print_format',
+      'json',
+      '-show_format',
+      '-show_streams',
+      path,
+    ],
+    { timeoutMs: MINUTE / 2 },
+  ).catch(() => null);
   if (!raw) return null;
   const json = JSON.parse(raw.toString()) as ProbeJson;
   const format = json.format?.format_name ?? '';
@@ -90,7 +154,8 @@ export async function probeVideo(tools: VideoTools, path: string): Promise<Video
       ? 'webm'
       : null;
   const video = json.streams?.find((s) => s.codec_type === 'video' && s.width && s.height);
-  if (!container || !video?.codec_name) return null;
+  // What ffprobe found must be what the first bytes announced.
+  if (container !== announced || !video?.codec_name) return null;
   // Still images (cover art) are video streams too; a clip has a duration.
   const durationSec = Number(json.format?.duration ?? 0);
   if (!(durationSec > 0)) return null;
@@ -128,8 +193,7 @@ export async function stripVideo(
       '-y',
       '-v',
       'error',
-      '-i',
-      input,
+      ...inputOf(container, input),
       '-map',
       '0:v:0',
       '-map',
@@ -145,19 +209,24 @@ export async function stripVideo(
       ...(container === 'mp4' ? ['-movflags', '+faststart', '-f', 'mp4'] : ['-f', 'webm']),
       output,
     ],
-    { capture: false },
+    // Copying streams is quick, even for the longest clip allowed.
+    { capture: false, timeoutMs: 10 * MINUTE },
   );
 }
 
 /** One frame, as PNG bytes, to make the poster from. */
-export function posterFrame(tools: VideoTools, input: string, atSec: number): Promise<Buffer> {
+export async function posterFrame(
+  tools: VideoTools,
+  input: string,
+  atSec: number,
+): Promise<Buffer> {
+  const container = await containerOf(input);
   return run(tools.ffmpeg, [
     '-v',
     'error',
     '-ss',
     atSec.toFixed(2),
-    '-i',
-    input,
+    ...inputOf(container, input),
     '-frames:v',
     '1',
     '-f',
@@ -188,14 +257,14 @@ export async function transcodeForPlayback(
   maxSide: number,
 ) {
   const fit = `scale='if(gte(iw,ih),min(${maxSide},iw),-2)':'if(gte(iw,ih),-2,min(${maxSide},ih))'`;
+  const container = await containerOf(input);
   await run(
     tools.ffmpeg,
     [
       '-y',
       '-v',
       'error',
-      '-i',
-      input,
+      ...inputOf(container, input),
       '-map',
       '0:v:0',
       '-map',
@@ -222,6 +291,7 @@ export async function transcodeForPlayback(
       'mp4',
       output,
     ],
-    { capture: false },
+    // Converting takes a while (clips are capped at VIDEO_MAX_MINUTES); never forever.
+    { capture: false, timeoutMs: 4 * 60 * MINUTE },
   );
 }

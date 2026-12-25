@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Lo que te espera',
+  tagline: 'Una lista corta, y cuándo se cierra cada cosa',
+};
+
+A la mañana siguiente, el viaje muestra un numerito en su pestaña <Ui k="tripNav.todo" />. Dentro, un anillo muestra cuánto ha avanzado Ahmed y qué le queda antes del viaje: cómo llegará a Sandhamn, qué quiere almorzar, su talla de camiseta, el spa y las normas de seguridad. Cada cosa dice cuándo se cierra.
+
+<Screen
+  id="todo"
+  alt="Tus pendientes: un anillo con 1 de 6 hechos, quedan 5 cosas antes del viaje; lo que compartes en este viaje; y la pregunta de la talla de camiseta, que se cierra el lunes 7 de junio."
+>
+  <Spot at="ring">Cuánto está hecho y cuánto queda</Spot>
+  <Spot at="shirt">Una pregunta para todo el viaje, con el momento en que se cierra</Spot>
+</Screen>
+
+Las mismas cosas esperan arriba en <Ui k="nav.myTrip" />, como tarjetas pequeñas: _¿Cómo vas a viajar? Barco a Sandhamn, antes del mié. 18:00._ Un toque abre la pregunta ahí mismo.
+
+<Screen
+  id="journey-week-before"
+  alt="Mi viaje una semana antes: arriba, tarjetas para ¿Cómo vas a viajar? y la elección del almuerzo, las pestañas Día 1 y Día 2, y la primera etapa, Nos vemos en Strömkajen, dentro de 1 semana."
+/>
+
+¿Y si se le olvida? Un recordatorio llega el día antes de que se cierre una elección. Si aún no ha respondido al cerrarse, recibe lo que Sara eligió para quienes no eligen: el barco del grupo y un almuerzo vegano.
+
+<Diagram id="choice-life" />
+
+<YourTurn>
+
+1. Abre <Ui k="tripNav.todo" /> y empieza por lo que se cierra antes.
+2. O toca una tarjeta arriba en <Ui k="nav.myTrip" />: abre la pregunta ahí mismo.
+
+</YourTurn>
+
+<GoodToKnow>
+  Cuando todo está respondido, el anillo se llena y el viaje lo celebra contigo.
+</GoodToKnow>

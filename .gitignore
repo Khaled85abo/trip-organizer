@@ -21,3 +21,5 @@ e2e/visual/__screenshots__/darwin/
 e2e/visual/__screenshots__/win32/
 # The guide seed's ids for the capture (scripts/seed-guide.ts).
 e2e/guide/.state.json
+# Parse Server writes its own log files here in development; they never belong in git.
+apps/server/logs/

@@ -1,7 +1,10 @@
 import { createElement } from 'react';
 import {
+  Bike,
   Bus,
+  CableCar,
   Car,
+  CarTaxiFront,
   Flag,
   Footprints,
   Plane,
@@ -11,6 +14,8 @@ import {
   Sparkles,
   Ticket,
   TrainFront,
+  TrainFrontTunnel,
+  TramFront,
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,10 +35,16 @@ const transportIcons: Record<TransportMode, LucideIcon> = {
   bus: Bus,
   coach: Bus,
   train: TrainFront,
+  tram: TramFront,
+  metro: TrainFrontTunnel,
   ferry: Ship,
   boat: Sailboat,
   flight: Plane,
   car: Car,
+  taxi: CarTaxiFront,
+  bike: Bike,
+  walk: Footprints,
+  cableCar: CableCar,
   other: Bus,
 };
 

@@ -5,7 +5,9 @@
 # Images. `make images` builds both; push them to `registry` for a real cluster.
 image:
   registry: ''
-  tag: latest
+  # Empty: the chart's appVersion. Never a moving tag such as `latest`: every
+  # deploy should name the build it runs.
+  tag: ''
   pullPolicy: IfNotPresent
   pullSecrets: []
 
@@ -67,8 +69,21 @@ config:
   sessionLengthSeconds: 86400
   mailFrom: '"Trip Organizer" <no-reply@trips.example.org>'
   # Who may use the master key: the worker calls Parse Server from another pod.
-  # Narrow this to your cluster's pod range where you can.
+  # Narrow this to your cluster's pod range where you can. Visitors are seen at
+  # their own address (trustProxy below), and the ingress also strips the
+  # master key header from public requests (ingress.yaml).
   masterKeyIps: '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1,::1'
+  # Whose X-Forwarded-For Parse Server believes: the ingress controller and the
+  # web pods, which reach it from the cluster's private ranges. Without it every
+  # visitor has the ingress's address, so per-address rate limits are shared by
+  # everyone and audit entries cannot tell visitors apart. Keep the ingress
+  # controller's `use-forwarded-headers` off (its default), so it replaces a
+  # forwarded address a visitor sends instead of passing it on.
+  trustProxy: 'loopback,uniquelocal'
+  # Administrators, by the email address they sign in with (comma-separated).
+  # Only they, and the organizers they list in the app (Settings → Organizers),
+  # can start trips. Required: Parse Server refuses to start without one.
+  adminEmails: ''
   videoMaxMb: 2048
   videoMaxMinutes: 30
   # Place search, routes and the tiles the server reads for ferry lines. Empty: off.
@@ -92,6 +107,13 @@ secrets:
   smtpUrl: ''
   # Only when mongodb.enabled is false.
   databaseUri: ''
+  # Only with the bundled MongoDB (mongodb.enabled), which runs with
+  # authentication: the root user's password, the application user's password
+  # (URL-safe: it goes into the connection string; openssl rand -hex 24), and the
+  # replica set's key (openssl rand -base64 756 | tr -d '\n').
+  mongodbRootPassword: ''
+  mongodbPassword: ''
+  mongodbReplicaSetKey: ''
   # Only with storage.mode s3 (external) or seaweedfs.
   s3AccessKey: ''
   s3SecretKey: ''
@@ -170,8 +192,17 @@ backup:
     existingSecret: ''
   image: rclone/rclone:1.70
 
+# Data services (MongoDB, SeaweedFS, Redis) accept connections only from the
+# app's own pods, and SeaweedFS only on its S3 port (docs/plans/security-review.md,
+# S4). Needs a CNI that enforces NetworkPolicy; with another ingress controller,
+# change the selectors browsers reach SeaweedFS through.
 networkPolicy:
-  enabled: false
+  enabled: true
+  ingressController:
+    namespaceSelector: {}
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: ingress-nginx
 
 podSecurityContext:
   runAsNonRoot: true

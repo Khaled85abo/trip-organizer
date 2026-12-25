@@ -3,6 +3,30 @@
 # A single-node replica set (Parse needs one for transactions and change
 # streams), as in infra/docker-compose.yml. For production, prefer an
 # operator or a managed MongoDB and set secrets.databaseUri.
+#
+# Authentication is on (docs/plans/security-review.md, S4): a root user and an
+# application user with readWrite and dbAdmin on the app's database only,
+# created on the first start of an empty volume (the ConfigMap below), and a
+# replica-set key file. A volume initialized without authentication has no
+# users: create them by hand before upgrading (docs/deployment.md).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-init
+  labels: {{- include "trip.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mongodb
+data:
+  create-app-user.js: |
+    // Runs once, on the first start of an empty volume, as the root user.
+    db.getSiblingDB('admin').createUser({
+      user: 'trip-organizer',
+      pwd: process.env.MONGODB_APP_PASSWORD,
+      roles: [
+        { role: 'readWrite', db: 'trip-organizer' },
+        { role: 'dbAdmin', db: 'trip-organizer' },
+      ],
+    });
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -17,6 +41,8 @@ spec:
   template:
     metadata:
       labels: {{- include "trip.selector" (dict "root" . "component" "mongodb") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -25,13 +51,30 @@ spec:
         runAsGroup: 999
         fsGroup: 999
         seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # mongod refuses a key file anyone but its owner can read, and a Secret
+        # volume belongs to root: copy it, as mongod's user, with mode 0400.
+        - name: key-file
+          image: {{ .Values.mongodb.image }}
+          command: ["sh", "-c", "cp /secret/replica-set-key /key/replica-set-key && chmod 400 /key/replica-set-key"]
+          securityContext: {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: replica-set-key
+              mountPath: /secret
+              readOnly: true
+            - name: key
+              mountPath: /key
       containers:
         - name: mongodb
           image: {{ .Values.mongodb.image }}
-          args: ["--replSet", "rs0", "--bind_ip_all"]
+          args: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/key/replica-set-key"]
           env:
             - name: HOME
               value: /tmp
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: root
+            {{- include "trip.secretEnv" (dict "root" . "name" "MONGO_INITDB_ROOT_PASSWORD" "key" "mongodbRootPassword") | nindent 12 }}
+            {{- include "trip.secretEnv" (dict "root" . "name" "MONGODB_APP_PASSWORD" "key" "mongodbPassword") | nindent 12 }}
           ports:
             - name: mongo
               containerPort: 27017
@@ -39,10 +82,11 @@ spec:
             # Initiates the replica set on first start, then reports it ready.
             exec:
               command:
-                - mongosh
-                - --quiet
-                - --eval
-                - "try { quit(rs.status().ok ? 0 : 1) } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }); quit(1) }"
+                - sh
+                - -c
+                - >-
+                  mongosh --quiet -u root -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin
+                  --eval "try { quit(rs.status().ok ? 0 : 1) } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }); quit(1) }"
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 10
@@ -57,9 +101,26 @@ spec:
               mountPath: /data/db
             - name: tmp
               mountPath: /tmp
+            - name: key
+              mountPath: /key
+              readOnly: true
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: key
+          emptyDir: { medium: Memory, sizeLimit: 1Mi }
+        - name: replica-set-key
+          secret:
+            secretName: {{ include "trip.secretName" . }}
+            items:
+              - key: mongodbReplicaSetKey
+                path: replica-set-key
+        - name: init
+          configMap:
+            name: {{ $name }}-init
   volumeClaimTemplates:
     - metadata:
         name: data

@@ -27,6 +27,7 @@ import { ModuleArt, type BubbleTone } from '@/components/art/ModuleArt';
 import { Badge } from '@/components/ui/Badge';
 import type { LiveStatus, Timeline, TimelineActivity } from '@/lib/parse/timeline';
 import { endOf, type Point } from '@/lib/trip/points';
+import { ltr, route } from '@/lib/text/bidi';
 
 /** "12:30–14:00", or "All day", in the trip's time zone, plus the member's local time if it differs. */
 export function ActivityTime({
@@ -198,8 +199,7 @@ export function YourPart({ point, timeline }: { point: Point; timeline: Timeline
   } else if (activity.type === 'transport') {
     const config = transportConfigSchema.parse(activity.config);
     lines.push([tm(config.mode), config.vehicle].filter(Boolean).join(' '));
-    if (config.from || config.to)
-      lines.push([config.from?.name, config.to?.name].filter(Boolean).join(' → '));
+    if (config.from || config.to) lines.push(route([config.from?.name, config.to?.name], locale));
   } else if (activity.type === 'ticketed') {
     const config = ticketedConfigSchema.parse(activity.config);
     const slot = config.slots.find(
@@ -250,7 +250,9 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
     case 'briefing': {
       const c = briefingConfigSchema.safeParse(activity.config);
       return c.success ? (
-        <p className="whitespace-pre-line leading-relaxed">{pickText(c.data.body, locale)}</p>
+        <p dir="auto" className="whitespace-pre-line leading-relaxed">
+          {pickText(c.data.body, locale)}
+        </p>
       ) : null;
     }
     case 'custom': {
@@ -258,7 +260,9 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
       return (
         <div className="flex flex-col gap-3">
           {c.body ? (
-            <p className="whitespace-pre-line leading-relaxed">{pickText(c.body, locale)}</p>
+            <p dir="auto" className="whitespace-pre-line leading-relaxed">
+              {pickText(c.body, locale)}
+            </p>
           ) : null}
           {c.checklist.length ? (
             <ul className="list-inside list-disc">
@@ -278,7 +282,7 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
           className="inline-flex min-h-11 items-center gap-2 font-medium text-primary"
         >
           <Phone aria-hidden className="size-4" />
-          {t('callOrganizer', { phone: c.organizerPhone })}
+          {t('callOrganizer', { phone: ltr(c.organizerPhone) })}
         </a>
       ) : null;
     }
@@ -367,7 +371,7 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
                   <p className="font-bold text-text">{pickText(s.title, locale)}</p>
                   {s.description ? (
-                    <p className="line-clamp-2 text-text-muted">
+                    <p dir="auto" className="line-clamp-2 text-text-muted">
                       {pickText(s.description, locale)}
                     </p>
                   ) : null}

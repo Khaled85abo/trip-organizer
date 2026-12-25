@@ -1,0 +1,41 @@
+export const meta = {
+  title: 'Planı oluşturun',
+  tagline: 'Durak durak, gün gün',
+};
+
+Bir gezi bir dizi duraktır: bir buluşma noktası, bir tekne, öğle yemeği, serbest zaman. Sara bunları durak galerisinden ekliyor: tramvaydan teleferiğe, piknikten kaleye ya da bir golf turuna kadar sekiz grupta 80’den fazla durak türü. Her birinin kendi çizimi var, arama başka kelimeleri de tanıyor (“yer altı” metroyu bulur) ve gezinin kendi durakları önce geliyor, böylece onları yeniden kullanabiliyor.
+
+<Screen
+  id="step-gallery"
+  alt="Durak ekle: bir arama alanı, Ulaşım, Yeme içme, Deneyimler, Doğa ve Sağlıklı yaşam gibi gruplar, bu gezide zaten olan duraklar ve Buluşma noktası, Otobüs, Tren ve Feribot gibi türler."
+/>
+
+Sara, <Ui k="tripNav.plan" /> sayfasının üstündeki anahtarla sevdiği şekilde planlıyor. <Ui k="plan.style.path" />, katılımcıların gördüğü rotanın ta kendisidir; her gün bir sayfa ve günün son durağından sonra bir artı: ona dokunmak o gün için galeriyi açar. <Ui k="plan.style.list" /> günleri alt alta gösterir. Her iki durumda da durak, saatine göre yerini alır: iki durak arasında başlayan bir durak, onların arasına yerleşir.
+
+Plan her günü gezinin saat diliminde gösterir. Bir durağa dokunmak onu açar; yanındaki menüyle çoğaltılabilir, başka bir güne kopyalanabilir ya da iptal edilebilir. Hafif ipuçları, katılımcıların neyi eksik bulacağını gösterir; örneğin olanakları açıklanmamış bir yer.
+
+<Screen
+  id="plan"
+  alt="Geziyi planlayın, 11 Haziran Cuma: 8:30’da Strömkajen’de buluşuyoruz, 9:00’da Sandhamn’a tekne ve 11:15’te Suda güvenlik; her birinde katılımcılar için erişimi açıklama ipucu ve Durak ekle düğmesi."
+/>
+
+Her durak türünün kendi düzenleyicisi var. Tekne için Sara, katılımcıların gidebileceği yolları açıyor: grupla, ortak araçla ya da kendi biletleriyle; her biri bir notla.
+
+<Screen
+  id="editor-transport"
+  alt="Tekneyi düzenleme: Gidiş yolları; Grup ulaşımı, Ortak araç ve Kendi bileti anahtarları ve sürücüler ile yolcular için bir not."
+/>
+
+<YourTurn>
+
+1. <Ui k="tripNav.plan" /> sayfasında bir günün sonundaki artıya dokunun (listede
+   <Ui k="plan.add" />) ve bir durak türü seçin.
+2. Saati ve yeri (arayın ya da haritaya dokunun) ve katılımcıların bilmesi gerekenleri girin.
+3. Bir durağı çoğaltmak ya da başka bir güne kopyalamak için menüsünü kullanın.
+
+</YourTurn>
+
+<GoodToKnow>
+  Katılımcılar değişiklikleri hemen görür; bir değişiklikten etkilenenler mesaj alır. Yeni bir saat,
+  yeni bir yer ya da bir iptal asla sessiz kalmaz.
+</GoodToKnow>

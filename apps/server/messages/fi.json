@@ -1,0 +1,138 @@
+{
+  "email": {
+    "footer": "Saat tämän, koska olet mukana matkalla palvelussa {product}.",
+    "signInCode": {
+      "subject": "{code} on koodisi palveluun {product}",
+      "heading": "Kirjautumiskoodisi",
+      "body": "Kirjoita tämä koodi palveluun {product} kirjautuaksesi. Se toimii {minutes} minuuttia.",
+      "note": "Etkö pyytänyt sitä? Voit jättää tämän viestin huomiotta: kukaan ei voi kirjautua ilman koodia.",
+      "footer": "Saat tämän, koska joku pyysi kirjautumista palveluun {product} tällä osoitteella."
+    },
+    "invitation": {
+      "subject": "{organizer} kutsui sinut matkalle: {trip}",
+      "heading": "Sinut on kutsuttu",
+      "body": "{organizer} kutsui sinut matkalle {trip}, {dates}.",
+      "button": "Avaa kutsusi",
+      "note": "Tämä linkki on henkilökohtainen. Se toimii {expires} asti."
+    },
+    "reminder": {
+      "subject": "Muistutus: {action}",
+      "heading": "Pieni muistutus",
+      "body": "{action} ({trip}) sulkeutuu {deadline}.",
+      "button": "Vastaa nyt"
+    },
+    "nudge": {
+      "subject": "{trip}: vastaustasi tarvitaan",
+      "heading": "Vastaustasi tarvitaan",
+      "body": "{organizer} odottaa vastaustasi: {action}.",
+      "button": "Vastaa nyt"
+    },
+    "activityChanged": {
+      "subject": "{trip}: {activity} on muuttunut",
+      "heading": "Suunnitelma muuttui",
+      "body": "{activity} on muuttunut: {changes}.",
+      "button": "Katso, mikä on uutta"
+    },
+    "activityCancelled": {
+      "subject": "{trip}: {activity} on peruttu",
+      "heading": "Peruttu",
+      "body": "{activity} ({trip}) on peruttu.",
+      "button": "Avaa matka"
+    },
+    "chooseAgain": {
+      "subject": "{trip}: valitse uudelleen",
+      "heading": "Ruokalista muuttui",
+      "body": "Ruokalista muuttui ({activity}), eikä valintaasi ole enää sillä. Valitse uudelleen.",
+      "button": "Valitse uudelleen"
+    },
+    "travelChanged": {
+      "subject": "{trip}: valitse matkustustapasi uudelleen",
+      "heading": "Matkasuunnitelma muuttui",
+      "body": "Matkustustavat muuttuivat ({activity}), eikä valintaasi enää tarjota. Valitse uudelleen.",
+      "button": "Valitse uudelleen"
+    },
+    "rideChanged": {
+      "subject": "{trip}: valitse matkustustapasi uudelleen",
+      "heading": "Kyytisi muuttui",
+      "body": "{driver} ei enää voi ottaa sinua kyytiin ({activity}). Valitse uudelleen, miten matkustat.",
+      "button": "Valitse uudelleen"
+    },
+    "helpRequested": {
+      "subject": "{trip}: {name} tarvitsee apua",
+      "heading": "{name} tarvitsee apua",
+      "body": "{name} pyysi oppailta apua: {reason}. {message}",
+      "button": "Katso, missä hän on",
+      "note": "Jaetut sijainnit näkyvät vain matkan järjestäjille ja oppaille, ja vain niin kauan kuin osallistuja jakaa ne."
+    },
+    "chatToOrganizers": {
+      "subject": "{trip}: {name} kirjoitti järjestäjille",
+      "heading": "{name} kirjoitti järjestäjille",
+      "body": "{name} lähetti järjestäjille viestin matkan keskustelussa. Vain järjestäjät ja {name} voivat lukea sen.",
+      "button": "Lue ja vastaa",
+      "note": "Itse viesti ei koskaan ole sähköpostissa. Avaa keskustelu lukeaksesi sen."
+    },
+    "chatFromOrganizers": {
+      "subject": "{trip}: viesti lähettäjältä {name}",
+      "heading": "Viesti järjestäjiltä",
+      "body": "{name} kirjoitti sinulle matkan keskustelussa. Vain sinä ja järjestäjät voitte lukea sen.",
+      "button": "Lue ja vastaa",
+      "note": "Itse viesti ei koskaan ole sähköpostissa. Avaa keskustelu lukeaksesi sen."
+    },
+    "needsApproval": {
+      "subject": "{trip}: {name} haluaa liittyä",
+      "heading": "Joku haluaa liittyä",
+      "body": "{name} avasi kutsun, joka lähetettiin toiseen osoitteeseen. Hyväksy tai hylkää Ihmiset-sivulla.",
+      "button": "Tarkista"
+    },
+    "approved": {
+      "subject": "Olet mukana: {trip}",
+      "heading": "Tervetuloa mukaan",
+      "body": "Järjestäjä hyväksyi sinut matkalle {trip}.",
+      "button": "Avaa matka"
+    },
+    "consentWithdrawn": {
+      "subject": "{trip}: {name} perui suostumuksensa",
+      "heading": "Suostumus peruttu",
+      "body": "{name} ei enää jaa tarpeitaan matkalla {trip}. Hoida hänen ruokavalio- ja esteettömyystarpeensa suoraan hänen kanssaan.",
+      "button": "Avaa yleiskatsaus"
+    },
+    "menuPublished": {
+      "subject": "{trip}: {partner} julkaisi ruokalistan",
+      "heading": "Ruokalista julkaistu",
+      "body": "{partner} julkaisi ruokalistan: {activity}.",
+      "button": "Avaa matka"
+    },
+    "partnerLink": {
+      "subject": "{trip}: linkkisi, {activity}",
+      "heading": "Ryhmäsi tiedot",
+      "body": "{organizer} jakaa kanssasi tiedot: {activity}. Avaa linkki nähdäksesi määrät ja tarpeet, aina ajan tasalla.",
+      "button": "Avaa ryhmänäkymä",
+      "note": "Tämä linkki on tarkoitettu vain sinulle. Se toimii {expires} asti.",
+      "pin": "Tarvitset myös PIN-koodin, jonka järjestäjä antaa sinulle puhelimessa."
+    }
+  },
+  "changes": {
+    "startAt": "uusi aika",
+    "endAt": "uusi päättymisaika",
+    "location": "uusi paikka",
+    "title": "uusi nimi"
+  },
+  "help": {
+    "lost": "on eksynyt",
+    "ticket": "apua lipun kanssa",
+    "other": "jokin muu asia"
+  },
+  "csv": {
+    "guest": "Vieras",
+    "name": "Nimi",
+    "attending": "Osallistuu",
+    "choice": "Valinta",
+    "alcohol": "Alkoholi",
+    "slot": "Aika",
+    "note": "Huomio",
+    "diet": "Ruokavalio",
+    "allergies": "Allergiat",
+    "intolerances": "Intoleranssit",
+    "accessibility": "Esteettömyys"
+  }
+}

@@ -27,6 +27,8 @@ mediaWorker:
 
 config:
   mailFrom: '"Trip Organizer" <no-reply@trips.example.org>'
+  # Who decides which organizers may start trips (Settings → Organizers).
+  adminEmails: it-admin@example.org
   geocoderUrl: https://photon.internal.example.org/api
   routerUrl: https://osrm.internal.example.org/route/v1/{profile}/{coordinates}
 
@@ -34,6 +36,9 @@ secrets:
   create: false
   # Keys: parseMasterKey, authSecret, filesSigningSecret, smtpUrl, databaseUri,
   # s3AccessKey, s3SecretKey, seaweedfsS3Config (with storage.mode seaweedfs).
+  # databaseUri names a user with readWrite and dbAdmin on the app's database
+  # only, never a root user. With the bundled MongoDB instead: mongodbRootPassword,
+  # mongodbPassword and mongodbReplicaSetKey.
   existingSecret: trip-organizer-secrets
 
 # A managed or operator-run MongoDB replica set with backups of its own.

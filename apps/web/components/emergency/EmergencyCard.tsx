@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
+import { ltr } from '@/lib/text/bidi';
 
 const tel = (phone: string) => `tel:${phone.replace(/[^+0-9]/g, '')}`;
 
@@ -36,7 +37,7 @@ export function EmergencyCard({ tripId }: { tripId: string }) {
         className="flex min-h-20 items-center justify-center gap-3 rounded-card bg-allergen-severe px-6 text-2xl font-bold text-on-allergen-severe shadow-raised"
       >
         <Siren aria-hidden className="size-8" />
-        {t('call', { number: emergency.number })}
+        {t('call', { number: ltr(emergency.number) })}
       </a>
       <p className="text-center text-sm text-text-muted">{t('callHint')}</p>
 
@@ -54,7 +55,7 @@ export function EmergencyCard({ tripId }: { tripId: string }) {
                 <span className="block font-semibold">{c.name}</span>
                 {c.role ? <span className="block text-sm text-text-muted">{c.role}</span> : null}
               </span>
-              <span className="font-mono tabular-nums">{c.phone}</span>
+              <span className="font-mono tabular-nums">{ltr(c.phone)}</span>
             </a>
           ))}
         </section>
@@ -76,7 +77,7 @@ export function EmergencyCard({ tripId }: { tripId: string }) {
               className="inline-flex min-h-11 items-center gap-2 font-medium text-primary"
             >
               <Phone aria-hidden className="size-4" />
-              {emergency.hospital.phone}
+              {ltr(emergency.hospital.phone)}
             </a>
           ) : null}
         </section>
@@ -126,7 +127,7 @@ export function EmergencyCard({ tripId }: { tripId: string }) {
                 {profile.emergencyContact.relation ? ` (${profile.emergencyContact.relation})` : ''}
               </span>
             </span>
-            <span className="font-mono tabular-nums">{profile.emergencyContact.phone}</span>
+            <span className="font-mono tabular-nums">{ltr(profile.emergencyContact.phone)}</span>
           </a>
         ) : null}
         <Button asChild variant="secondary" className="w-fit">

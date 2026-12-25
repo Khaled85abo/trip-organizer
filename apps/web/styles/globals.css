@@ -57,7 +57,8 @@
     background-image: var(--texture-image), var(--gradient-ambient);
   }
 
-  :lang(ar) {
+  /* Arabic script (Arabic, Persian): taller lines for the marks above and below. */
+  :is(:lang(ar), :lang(fa)) {
     line-height: 1.75;
   }
 
@@ -74,6 +75,37 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Direction of what people type (docs/05-design-system.md#internationalization--rtl).
+ * People write in their own language whatever the page's, so each paragraph
+ * of a text field takes the direction of its first letter. Phone numbers,
+ * addresses and codes always read left to right ("+46 70 123 45 67" would
+ * otherwise come out reversed in Arabic); in a right-to-left page they stay
+ * on the column's side. Unlayered, so it wins over utilities.
+ */
+textarea,
+input:not([type]),
+input[type='text'],
+input[type='search'] {
+  unicode-bidi: plaintext;
+}
+input[type='tel'],
+input[type='email'],
+input[type='url'],
+input[inputmode='numeric'] {
+  direction: ltr;
+}
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='url'] {
+  text-align: end;
+}
+
+/* Arabic-script letters join: spacing between them pulls a word apart. */
+:is(:lang(ar), :lang(fa)) :is(h1, h2, h3, [class*='tracking-']) {
+  letter-spacing: normal;
 }
 
 /*

@@ -178,7 +178,7 @@ export function mapTrip(trip: PObject): TripInfo {
     mode?: ModePreference;
     accent?: string;
   };
-  const cover = trip.get('coverImage') as
+  const cover = trip.get('coverInfo') as
     { width?: number; height?: number; dominant?: string } | undefined;
   return {
     id: trip.id!,
@@ -280,7 +280,7 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
   const lastSeen = meRow.get('lastSeenAt') as Date | undefined;
   const since = lastSeen && lastSeen > sinceFloor ? lastSeen : sinceFloor;
 
-  const [activities, actions, responses, choices, pods, podMembers, changes, privateRow, profile] =
+  const [activities, actions, responses, choices, pods, podMembers, changes, mine, profile] =
     await Promise.all([
       new Parse.Query('Activity').equalTo('trip', trip).ascending('startAt').limit(500).find(opts),
       new Parse.Query('Action').equalTo('trip', trip).limit(1000).find(opts),
@@ -294,7 +294,10 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
         .descending('at')
         .limit(50)
         .find(opts),
-      new Parse.Query('TripMemberPrivate').equalTo('tripMember', meRow).first(opts),
+      // The private row is the server's: the member's own consent comes through a function.
+      Parse.Cloud.run('myTripConsent', { tripId }, opts) as Promise<{
+        consent: TripConsent | null;
+      }>,
       fetchMyProfile(session),
     ]);
 
@@ -371,7 +374,7 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
       actorName: c.get('actorName') ?? null,
       at: iso(c.get('at'))!,
     })),
-    consent: (privateRow?.get('consent') as TripConsent | undefined) ?? null,
+    consent: mine.consent,
     profile,
   };
 }

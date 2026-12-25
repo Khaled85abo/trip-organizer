@@ -128,7 +128,7 @@ The cover photo (as today) graded by the state with CSS (night: darker and bluer
 
 ### 3.6 Dark mode and RTL
 
-- Dark mode: night plates as painted; day plates dim a little (as the scenery does today); cards use the dark surfaces with the same per-state tint.
+- Dark mode: every plate as painted, day and night, with the same haze; cards, sheets and bars use the dark surfaces with the same per-state tint. (Changed 2026-12-16 after review: dimmed day plates under a navy haze read as dusk, so a sunny morning no longer looked like one. The badge keeps dark ink on its white day bubble in both modes.)
 - RTL: badge top-left, bell top-right. The branch always stays in the bell's corner (top-start, mirrored), so it never sits under the badge.
 
 ## 4. Data

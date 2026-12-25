@@ -33,8 +33,9 @@ const fileUrl = async (session: string, id: string, variant: string, download = 
     id
   ]?.[0] as { url: string; contentType: string; size: number } | undefined;
 const bytesOf = async (url: string) => Buffer.from(await (await fetch(url)).arrayBuffer());
+/** The stored row, storage keys included: only the server reads those (`file` is protected). */
 const photoRow = async (id: string) =>
-  (await t.api('GET', `/classes/Photo/${id}`, { session: anna.session })).body;
+  (await t.api('GET', `/classes/Photo/${id}`, { master: true })).body;
 
 /** A test clip: `seconds` long, H.264 or MPEG-4 part 2, with a location and a date in its metadata. */
 function clip(name: string, seconds: number, codec: 'libx264' | 'mpeg4') {

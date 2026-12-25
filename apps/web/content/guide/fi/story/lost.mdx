@@ -1,0 +1,52 @@
+export const meta = {
+  title: 'Eksyksissä Sandhamnissa',
+  tagline: 'Apu on yhden napautuksen päässä, eikä koskaan tiellä',
+};
+
+Perjantai, kymmenen yli neljä. Melonnan jälkeen Ahmed kävelee yksin Trollskogeniin. Sitten merestä nousee sumu, ja jokainen polku näyttää samalta.
+
+Hän avaa näkymän <Ui k="tripNav.map" /> ja napauttaa pyöreää painiketta <Ui k="help.ask" />. Hän valitsee <Ui k="help.kinds.lost" />, jakaa sijaintinsa 30 minuutiksi ja kirjoittaa _Metsässä, punaisen mökin lähellä._
+
+<Screen
+  id="help-sheet"
+  alt="Pyydä oppaalta apua: menee Saralle ja Jonakselle. Olen eksynyt on valittu, Jaa sijaintini on päällä 30 minuutiksi, kenttä kaikelle, mikä auttaa löytämään sinut, ja Jaa ja lähetä -painike."
+>
+  <Spot at="lost">Mitä tarvitset</Spot>
+  <Spot at="share">Jaa sijaintisi niin pitkäksi aikaa kuin valitset</Spot>
+</Screen>
+
+Yläreunan palkki näyttää, että hän jakaa sijaintinsa oppailleen, ja siinä on painike jakamisen lopettamiseen.
+
+<Screen
+  id="help-sharing"
+  alt="Kartta, jonka yläreunassa on palkki: Jaat sijaintisi oppaillesi, ja Lopeta."
+>
+  <Spot at="bar">Lopettaa jakamisen heti</Spot>
+</Screen>
+
+Ryhmäopas Jonas näkee sen puhelimessaan heti: Ahmed on eksynyt, nähty hetki sitten, viestin kera. Hän voi näyttää hänet kartalla, hakea reittiohjeet hänen luokseen tai soittaa. Kymmenen minuuttia myöhemmin he kävelevät yhdessä takaisin satamaan, ja Ahmed napauttaa <Ui k="help.fineNow" />.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonaksen kartta: 1 henkilö tarvitsee apua. Ahmed on eksynyt, nähty 5 sekuntia sitten, Metsässä, punaisen mökin lähellä, ja painikkeet Näytä kartalla, Reittiohjeet ja Hoidettu."
+/>
+
+Todellista hätätilannetta varten on <Ui k="settings.emergency" /> kohdassa <Ui k="nav.settings" />: 112, matkan yhteyshenkilöt, lähin terveyskeskus ja Ahmedin omat tärkeät tiedot.
+
+<Screen
+  id="emergency"
+  alt="Hätäkortti: Soita 112, matkan yhteyshenkilöt Sara Berg ja Jonas Ek, lähin terveyskeskus sekä Ahmedin tärkeät tiedot: Gluteeni, vakava allergia."
+/>
+
+<YourTurn>
+
+1. Napauta näkymässä <Ui k="tripNav.map" /> painiketta <Ui k="help.ask" />.
+2. Valitse, mitä tarvitset, jaa sijaintisi ja lähetä.
+3. Takaisin ryhmän luona? Napauta <Ui k="help.fineNow" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Vain järjestäjät ja oppaat näkevät, missä olet, ja vain niin kauan kuin jaat. Pidä sovellus auki,
+  jotta sijainti pysyy ajan tasalla.
+</GoodToKnow>

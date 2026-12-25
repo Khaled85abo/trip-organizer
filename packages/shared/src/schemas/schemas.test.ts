@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { localeDirection, messagesLocale } from '../i18n/locales';
+import {
+  arabicScriptLanguages,
+  cyrillicScriptLanguages,
+  formattingLocale,
+  intlLocale,
+  isReviewed,
+  localeDirection,
+  messagesLocale,
+  productionLocales,
+  toLanguage,
+} from '../i18n/locales';
 import { groupHelpersRoleName, tripRoleName } from '../roles';
-import { pickText } from './common';
+import { languageSchema, pickText } from './common';
 import { createTripInputSchema } from './trip';
 
 const valid = {
@@ -47,6 +57,49 @@ describe('locales', () => {
     expect(messagesLocale('en-XB')).toBe('en');
     expect(localeDirection('ar')).toBe('rtl');
     expect(localeDirection('sv')).toBe('ltr');
+    expect(localeDirection('fa')).toBe('rtl');
+    expect(localeDirection('fi')).toBe('ltr');
+    expect(localeDirection('ru')).toBe('ltr');
+  });
+
+  it('ships ten languages, and narrows any locale to a language it ships', () => {
+    expect(productionLocales).toEqual(['en', 'sv', 'ar', 'fi', 'fa', 'fr', 'de', 'tr', 'es', 'ru']);
+    expect(messagesLocale('ar')).toBe('ar');
+    expect(toLanguage('sv-SE')).toBe('sv');
+    expect(toLanguage('ar-SY')).toBe('ar');
+    expect(toLanguage('de-AT')).toBe('de');
+    expect(toLanguage('pl', 'sv')).toBe('sv');
+    expect(toLanguage(undefined)).toBe('en');
+    expect(intlLocale('ar')).toBe('ar');
+    expect(intlLocale('ru')).toBe('ru-RU');
+    expect(languageSchema.safeParse('ar').success).toBe(true);
+    expect(languageSchema.safeParse('en-XB').success).toBe(false);
+  });
+
+  it('formats Persian with Gregorian dates and Western digits, and leaves the rest alone', () => {
+    expect(intlLocale('fa')).toBe('fa-u-ca-gregory-nu-latn');
+    expect(formattingLocale('fa')).toBe('fa-u-ca-gregory-nu-latn');
+    expect(formattingLocale('en')).toBe('en');
+    expect(formattingLocale('fi')).toBe('fi');
+    expect(formattingLocale('tr')).toBe('tr');
+    expect(formattingLocale('en-XB')).toBe('en-XB');
+  });
+
+  it('knows which languages a native speaker has reviewed', () => {
+    expect(isReviewed('sv')).toBe(true);
+    expect(isReviewed('en-XB')).toBe(true);
+    expect(isReviewed('ar')).toBe(false);
+    expect(isReviewed('fa')).toBe(false);
+    expect(isReviewed('ru')).toBe(false);
+    expect(arabicScriptLanguages).toEqual(['ar', 'fa']);
+    expect(cyrillicScriptLanguages).toEqual(['ru']);
+  });
+
+  it('picks organizer text in Arabic when it has a version, else the default', () => {
+    const text = { default: 'Lunch', i18n: { ar: 'غداء' } };
+    expect(pickText(text, 'ar')).toBe('غداء');
+    expect(pickText(text, 'sv')).toBe('Lunch');
+    expect(pickText(text, 'pl')).toBe('Lunch');
   });
 });
 

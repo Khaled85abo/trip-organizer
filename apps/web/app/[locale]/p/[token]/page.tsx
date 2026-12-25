@@ -1,7 +1,7 @@
 import { Languages } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { isThemeId, type ThemeId } from '@trip-organizer/shared';
+import { isThemeId, languages, productionLocales, type ThemeId } from '@trip-organizer/shared';
 import { KitchenView } from '@/components/partner-view/KitchenView';
 import { PinForm } from '@/components/partner-view/PinForm';
 import { Link } from '@/i18n/navigation';
@@ -32,17 +32,21 @@ export default async function PartnerPage({
   return (
     <ThemeScope themeId={themeId} mode={mode} ambient={false} className="min-h-dvh">
       <main id="main" className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
-        <nav aria-label={t('language')} className="no-print flex justify-end gap-1 text-sm">
+        <nav
+          aria-label={t('language')}
+          className="no-print flex flex-wrap justify-end gap-1 text-sm"
+        >
           <Languages aria-hidden className="size-4 self-center text-text-muted" />
-          {(['sv', 'en'] as const).map((l) => (
+          {productionLocales.map((l) => (
             <Link
               key={l}
               href={`/p/${token}`}
               locale={l}
+              lang={l}
               aria-current={l === locale ? 'true' : undefined}
               className="inline-flex min-h-11 items-center rounded-pill px-3 aria-[current=true]:bg-primary-soft aria-[current=true]:font-semibold"
             >
-              {l === 'sv' ? 'Svenska' : 'English'}
+              {languages[l].name}
             </Link>
           ))}
         </nav>

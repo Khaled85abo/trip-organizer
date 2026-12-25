@@ -4,6 +4,7 @@ import {
   MAX_PIN_ATTEMPTS,
   menuSchema,
   objectIdSchema,
+  partnerPinSchema,
   partnerStatusKinds,
   partnerTokenSchema,
   pickText,
@@ -45,14 +46,27 @@ const DAY = 24 * 3600_000;
 const PARTNER_PAGE = (locale: string, token: string, base: string) =>
   `${base}/${locale}/p/${token}`;
 
-/** A small per-token budget on top of Parse's per-IP limits: the partner page polls once a minute. */
+/**
+ * A small per-token budget on top of Parse's per-IP limits: the partner page
+ * polls once a minute. PIN guessing is bounded by the link's own count, not this.
+ */
 const budget = new Map<string, { count: number; resetAt: number }>();
+const BUDGET_ENTRIES = 10_000;
 function withinBudget(key: string, limit = 60, windowMs = 60_000): boolean {
   const now = Date.now();
   const entry = budget.get(key);
   if (!entry || entry.resetAt < now) {
+    budget.delete(key);
     budget.set(key, { count: 1, resetAt: now + windowMs });
-    if (budget.size > 10_000) budget.clear();
+    // Full (random tokens, say): drop finished windows, then the oldest, never
+    // everyone's budget at once.
+    if (budget.size > BUDGET_ENTRIES) {
+      for (const [k, e] of budget) if (e.resetAt < now) budget.delete(k);
+      for (const k of budget.keys()) {
+        if (budget.size <= BUDGET_ENTRIES) break;
+        budget.delete(k);
+      }
+    }
     return true;
   }
   entry.count += 1;
@@ -257,10 +271,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     const { linkId, pin } = parseInput(
       z.object({
         linkId: objectIdSchema,
-        pin: z
-          .string()
-          .regex(/^[0-9]{4,8}$/)
-          .optional(),
+        pin: partnerPinSchema.optional(),
       }),
       request.params,
     );
@@ -309,12 +320,23 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     const trip = link.get('trip') as ParseObject;
     const pinHash = link.get('pinHash') as string | undefined;
     if (pinHash) {
-      const failed = (link.get('failedPinAttempts') as number) ?? 0;
-      if (failed >= MAX_PIN_ATTEMPTS) throw invalid('LINK_LOCKED');
+      if (((link.get('failedPinAttempts') as number) ?? 0) >= MAX_PIN_ATTEMPTS)
+        throw invalid('LINK_LOCKED');
       if (!input.pin) throw invalid('PIN_REQUIRED');
-      if (!(await verifyPin(input.pin, pinHash))) {
-        link.increment('failedPinAttempts');
+      // Count the try before checking it, as signInWithCode does: `increment` is
+      // atomic and the save returns the new count, so parallel guesses cannot
+      // all slip under the limit (docs/plans/security-review.md, S5).
+      link.increment('failedPinAttempts');
+      await link.save(null, master);
+      const tries = link.get('failedPinAttempts') as number;
+      if (tries > MAX_PIN_ATTEMPTS) throw invalid('LINK_LOCKED');
+      if (await verifyPin(input.pin, pinHash)) {
+        // The right PIN: this try was not a failure. Failures are never wiped,
+        // or the partner page's own polling would hand a guesser fresh tries
+        // every minute; regenerating the link starts the count again.
+        link.increment('failedPinAttempts', -1);
         await link.save(null, master);
+      } else {
         await audit(Parse, {
           trip,
           actorType: 'partner',
@@ -322,7 +344,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
           action: 'partner.pin_failed',
           ipHash: hashIp(ip, salt),
         });
-        if (failed + 1 >= MAX_PIN_ATTEMPTS) {
+        if (tries === MAX_PIN_ATTEMPTS) {
           deps.logger.warn({ linkId: link.id }, 'Partner link locked after failed PIN attempts');
           await notify(Parse, deps, {
             users: await organizerUsers(Parse, trip),
@@ -338,7 +360,6 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         }
         throw invalid('PIN_INVALID');
       }
-      if (failed > 0) link.set('failedPinAttempts', 0);
     }
     return { link, trip, partner: link.get('partner') as ParseObject };
   }

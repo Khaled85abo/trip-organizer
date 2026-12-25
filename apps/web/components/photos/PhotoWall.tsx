@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Download, Eye, EyeOff, ImagePlus, Play, Trash2 } from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { pickText } from '@trip-organizer/shared';
+import { pickText, toLanguage } from '@trip-organizer/shared';
 import { ModuleArt } from '@/components/art/ModuleArt';
 import { UploadButton } from '@/components/files/UploadButton';
 import { Button } from '@/components/ui/Button';
@@ -190,7 +190,10 @@ export function PhotoWall({ tripId }: { tripId: string }) {
                     </span>
                   ) : null}
                   {photo.caption ? (
-                    <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#000000a6] to-transparent px-3 pb-2 pt-6 text-start text-sm font-semibold text-[#FFFFFF]">
+                    <span
+                      dir="auto"
+                      className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#000000a6] to-transparent px-3 pb-2 pt-6 text-start text-sm font-semibold text-[#FFFFFF]"
+                    >
                       {photo.caption}
                     </span>
                   ) : null}
@@ -421,7 +424,7 @@ function DownloadAll({ tripId }: { tripId: string }) {
     try {
       const { path } = await cloud<{ path: string }>('mediaArchiveLink', { tripId }, sessionToken);
       const url = new URL(path, new URL(publicEnv.parseServerUrl).origin);
-      url.searchParams.set('lang', locale === 'sv' ? 'sv' : 'en');
+      url.searchParams.set('lang', toLanguage(locale));
       window.location.assign(url.toString());
     } catch (err) {
       setError(tr(errorKey(err) as 'errors.GENERIC'));

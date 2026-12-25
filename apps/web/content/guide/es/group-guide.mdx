@@ -1,0 +1,37 @@
+export const meta = {
+  title: 'Jonas en el muelle',
+  tagline: 'Para guías de grupo',
+};
+
+Jonas ayuda a Sara ese día. Ella lo invitó como guía de grupo, así que su aplicación es la de un participante, con sus propias elecciones y su propio recorrido, y una tarea más: cuando alguien necesita ayuda, se entera.
+
+Un participante perdido o atascado pide ayuda a un guía desde su mapa. Jonas ve quién es, qué necesita, su mensaje y dónde está si lo comparte. Puede verlo en el mapa, obtener indicaciones hasta él o llamarlo.
+
+<Screen
+  id="guide-map-help"
+  alt="El mapa de Jonas: 1 persona necesita ayuda. Ahmed se ha perdido, visto hace 5 segundos, En el bosque, cerca de una cabaña roja, con Ver en el mapa, Cómo llegar y Resuelto."
+>
+  <Spot at="show">La posición del participante en el mapa</Spot>
+  <Spot at="sorted">Cuando todos vuelven a estar juntos</Spot>
+</Screen>
+
+Esto es lo que ve el participante al pedir ayuda: tres tipos de ayuda, compartir su ubicación durante un tiempo fijado y un mensaje.
+
+<Screen
+  id="help-sheet"
+  alt="Pedir ayuda a un guía: se envía a Sara y Jonas. Me he perdido, Ayuda con un billete u Otra cosa; Compartir dónde estoy durante 15, 30, 60 o 120 minutos; y un mensaje."
+/>
+
+<YourTurn>
+
+1. Únete al viaje desde tu invitación, como cualquier participante.
+2. Ese día, ten abierto el <Ui k="tripNav.map" />: las peticiones aparecen ahí y en tus notificaciones.
+3. Toca <Ui k="help.sorted" /> cuando esté resuelto.
+
+</YourTurn>
+
+<GoodToKnow>
+  Por ahora, un guía de grupo ve todas las peticiones de ayuda del viaje, no solo las de un grupo.
+  Los participantes que comparten su ubicación con los guías aparecen en el mapa mientras la
+  comparten.
+</GoodToKnow>

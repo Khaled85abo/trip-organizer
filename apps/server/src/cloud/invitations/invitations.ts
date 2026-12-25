@@ -4,6 +4,7 @@ import {
   inviteMembersInputSchema,
   maskEmail,
   objectIdSchema,
+  intlLocale,
   pickText,
   type InvitableRole,
   type StoredFile,
@@ -67,7 +68,7 @@ async function sendInvitation(
           locale,
           timeZone,
         ),
-        expires: new Intl.DateTimeFormat(locale === 'sv' ? 'sv-SE' : 'en-GB', {
+        expires: new Intl.DateTimeFormat(intlLocale(locale), {
           dateStyle: 'long',
           timeZone,
         }).format(expiresAt),
@@ -210,8 +211,9 @@ export function registerInvitations(Parse: ParseSdk, deps: CloudDeps) {
 
   /**
    * What the invitation page shows before sign-in: the trip's name, dates and
-   * theme and who invited you. Never member data. Anyone holding the link may
-   * call it; the token is 256 bits of randomness.
+   * theme and who invited you. Never member data, and the invited address only
+   * masked: a forwarded link must not give it away (docs/plans/security-review.md,
+   * S17). Anyone holding the link may call it; the token is 256 bits of randomness.
    */
   Parse.Cloud.define('getInvitationPreview', async (request) => {
     const { token } = parseInput(z.object({ token: invitationTokenSchema }), request.params);
@@ -234,7 +236,6 @@ export function registerInvitations(Parse: ParseSdk, deps: CloudDeps) {
         : null;
     return {
       status,
-      email,
       emailHint: maskEmail(email),
       role: invitation.get('role') as InvitableRole,
       organizerName: (invitedBy?.get('displayName') as string | undefined) ?? null,

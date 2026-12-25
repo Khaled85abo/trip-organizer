@@ -28,6 +28,7 @@ import {
 } from '@/lib/parse/help';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+import { ltr } from '@/lib/text/bidi';
 
 /**
  * Help from the group's guides (docs/04-features.md#help-and-location-sharing).
@@ -509,7 +510,11 @@ export function GuideHelpList({
                   </p>
                 </div>
               </div>
-              {r.message ? <p className="text-sm text-text">“{r.message}”</p> : null}
+              {r.message ? (
+                <p dir="auto" className="text-sm text-text">
+                  {r.message}
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 {r.location ? (
                   <>
@@ -529,7 +534,7 @@ export function GuideHelpList({
                   <Button variant="ghost" asChild>
                     <a href={`tel:${r.phone.replace(/[^+0-9]/g, '')}`}>
                       <Phone aria-hidden className="size-4" />
-                      {t('call', { phone: r.phone })}
+                      {t('call', { phone: ltr(r.phone) })}
                     </a>
                   </Button>
                 ) : null}

@@ -20,11 +20,16 @@ stateDiagram-v2
 Each state changes what the home screen shows. *Planning* shows a countdown and to-dos. *Live* shows the Journey view focused on the current point. *Wrapped* and *Archived* show memories: the To-dos tab becomes **Memories** (photos and videos). Health snapshots are purged on their own clock (default 30 days after the end, see [08](08-privacy-and-security.md#retention)), independent of archiving.
 
 ### Archive and memories (P3)
-Built 2026-12-05. **A trip that is over is archived, never deleted.** It stays for the group to come back to at any time, years later: the plan day by day, who was there, and every photo and video, to look at or download. The worker archives a trip 14 days after its last day (time for last uploads and corrections); an organizer can archive sooner, or reopen an archived trip (Trip settings → Archive), which archives it again 14 days later. In the trip list, finished trips move to **Memories**, newest first, with an "Archived" or "Just ended" mark. Inside, a card says the trip is a keepsake and leads to its photos and videos. What an archived trip refuses (`TRIP_ARCHIVED`): plan changes, answers and choices, groups, invitations, new partner links and partner writes, help requests and shared locations; questions still open show as closed. What stays open: reading everything, adding photos and videos, captions, the cover, withdrawing consent, revoking partner links.
+Built 2026-12-05. **A trip that is over is archived, never deleted.** It stays for the group to come back to at any time, years later: the plan day by day, who was there, and every photo and video, to look at or download. The worker archives a trip 14 days after its last day (time for last uploads and corrections); an organizer can archive sooner, or reopen an archived trip (Trip settings → Archive), which archives it again 14 days later. Finished trips move to **Old trips**, a tab of the bottom bar outside trips, newest first, with an "Archived" or "Just ended" mark (until 2026-12-16 a section called Memories at the bottom of the trip list). Inside, a card says the trip is a keepsake and leads to its photos and videos. What an archived trip refuses (`TRIP_ARCHIVED`): plan changes, answers and choices, groups, invitations, new partner links and partner writes, help requests and shared locations; questions still open show as closed. What stays open: reading everything, adding photos and videos, captions, the cover, withdrawing consent, revoking partner links.
 
 ---
 
 ## For everyone
+
+### Your trips
+Outside trips the bottom bar has **Home**, **Old trips**, New trip (for people who may start trips) and Settings. Home lists the upcoming and current trips, soonest first, as cards in each trip's theme; Old trips (`/trips/past`) lists the trips that are over, newest first, kept with their photos and videos, and Home leads back. On either list, from four trips on, a **search** finds a trip by any word of its name (in any of its languages) or its place, ignoring case and accents ("tromso" finds Tromsø), and **filter chips** narrow by the member's role (Organizer, Group guide, Member; shown when they have more than one) and, among old trips, by year. A search with nothing on its list but matches on the other offers them ("Show 1 old trip"), taking the words along (`?q=`). Built 2026-12-16 (Upcoming and Ended tabs on one screen that morning, replaced the same day after review).
+
+**Appearance.** Settings shows the language (English, Svenska, العربية; since 2026-12-25 the choice is also saved on the account, so emails and notifications follow it), the colour mode (Auto, Light, Dark) and Reduce motion in plain view, not folded away, so switching between light and dark is one tap from any screen; the choice is kept in a cookie and applied at once. Dark mode changes surfaces, cards and bars; pictures keep their own light (the weather scene shows a sunny morning as one, see [Weather](#weather-p3)).
 
 ### Journey view (P2 / P3)
 **The member's main view of the trip.** The trip is drawn as a vertical path of points (activities), with a fixed horizontal **focus line** across the screen. **The next point is above the line and earlier points are below it**, so the trip climbs upward as it progresses. Scrolling moves the points through the focus line, and the point on the line is **highlighted and opens up with the information that matters to this member right now**.
@@ -90,10 +95,16 @@ Built 2026-12-05. **A trip that is over is archived, never deleted.** It stays f
 **Smart reminders:** "Lunch choices close in 24 h", "Leave in 15 min to reach the gathering point", "Your spa slot starts in 30 min". Members control quiet hours and channels per category.
 
 ### Chat (P3)
-- A trip-wide chat, plus a thread per activity and per pod.
-- Reactions, replies, images, and pinned messages (organizers).
-- A separate **organizer ↔ partner** channel per partner link. Members never see it.
-- Organizers can make an announcement channel read-only.
+Built 2026-12-21: **Chat** has its own button, a speech bubble beside the bell at the top of every trip screen (on My Trip, next to the bell in the top-start corner), carrying the number of unread messages and moving while there are any (moved there from the Settings menu on 2026-12-22, to be easy to find). Inside, a member chooses between two conversations:
+
+- **Everyone on the trip**: the group chat. Organizers, group guides and members all read and write in it.
+- **Organizers only**: the member's private line to the organizers (the owner and co-organizers). Only that member and the organizers read it: for questions or worries one would rather not raise in front of everyone. Organizers see every member's line under *Members' messages*, newest first, and can start one with any member (*Write to a member*).
+
+In a conversation: replies (quoting the message, tap to jump to it), six reactions (👍 ❤️ 😂 😮 🎉 🙏), web addresses as links, day separators and a "New messages" line where the member stopped reading, and messages arriving live. Members **edit** and **delete** their own messages. **An edited message keeps its earlier versions**: "edited · see earlier versions" under it shows each one with when it was written, to everyone in the conversation (at most 20 edits per message). Deleting removes the text and its earlier versions; a "This message was deleted" marker keeps its place. Organizers **pin** messages in the group chat (shown at the top) and **remove** anyone's message ("Removed by an organizer", recorded in the audit log). Archived trips keep their chat to read, but take no new messages; deleting stays possible.
+
+**Notifications:** ordinary group messages notify nobody; the unread counts are enough. A reply tells the person replied to, in the app. A private line tells the other side (the organizers, or the member) in the app when the conversation turns to them or picks up after 15 quiet minutes, and by email only after such a pause, so a live exchange sends no mail. Emails never contain the message, only who wrote and a link.
+
+Still to come: threads per activity and per pod, images, a read-only announcements channel, and the **organizer ↔ partner** channel per partner link (members never see it).
 
 ### Polls (P3)
 Quick polls by organizers, and optionally by members: date options, activity votes, "where should we eat on Saturday?" Results use animated bars, and options can be anonymous.
@@ -163,6 +174,9 @@ Diagrams are drawn with the app's own art: where your allergy goes, the life of 
 6. Review, then send invitations.
 
 ### Timeline builder (P2)
+- Two planners, chosen with a switch at the top of Plan and remembered per device (cookie `to_planner`; the path is the default):
+  - **Path** (built 2026-12-16): the member's Journey view (day pages, path, day tabs), with a plus after each day's last step (an empty day has the plus alone); the day opens on it, and a tap opens the step gallery for that day. A step takes its place by time, so one that starts between two others lands between them, and the path glides to a step once it is saved. The step in focus shows a card with its time, place, the first hint and its menu; a tap on it opens the editor. Days outside the trip's dates that have steps get pages of their own. Questions for the whole trip open in a sheet.
+  - **List**: the days one under the other, each a list of its steps.
 - Drag modules from a palette onto days, and reorder by drag and drop.
 - Inline editing with a live member preview.
 - Duplicate an activity, or copy it to another day.

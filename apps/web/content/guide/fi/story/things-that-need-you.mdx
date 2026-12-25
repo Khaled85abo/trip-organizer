@@ -1,0 +1,34 @@
+export const meta = {
+  title: 'Asiat, jotka odottavat sinua',
+  tagline: 'Lyhyt lista ja milloin kukin sulkeutuu',
+};
+
+Seuraavana aamuna matkan <Ui k="tripNav.todo" />-välilehdellä on pieni numero. Sisällä rengas näyttää, kuinka pitkällä Ahmed on ja mitä on jäljellä ennen matkaa: miten hän matkustaa Sandhamniin, mitä hän haluaa lounaaksi, hänen T-paitakokonsa, kylpylä ja turvallisuusohjeet. Jokaisessa lukee, milloin se sulkeutuu.
+
+<Screen
+  id="todo"
+  alt="Tehtäväsi: rengas näyttää 1/6 valmiina, 5 asiaa jäljellä ennen matkaa; mitä jaat tällä matkalla; ja T-paitakokoa koskeva kysymys, joka sulkeutuu maanantaina 7. kesäkuuta."
+>
+  <Spot at="ring">Kuinka paljon on tehty ja kuinka paljon on jäljellä</Spot>
+  <Spot at="shirt">Kysymys koko matkalle ja hetki, jolloin se sulkeutuu</Spot>
+</Screen>
+
+Samat asiat odottavat näkymän <Ui k="nav.myTrip" /> yläosassa pieninä kortteina: _Miten matkustat? Vene Sandhamniin, viimeistään ke klo 18.00._ Yksi napautus avaa kysymyksen siinä paikassa.
+
+<Screen
+  id="journey-week-before"
+  alt="Matkani viikkoa ennen: yläosassa kortit kysymyksille Miten matkustat? ja lounasvalinnalle, välilehdet Päivä 1 ja Päivä 2 sekä ensimmäinen kohta, Kokoontuminen Strömkajenilla, viikon päästä."
+/>
+
+Entä jos hän unohtaa? Muistutus tulee päivää ennen kuin valinta sulkeutuu. Jos hän ei ole vastannut vieläkään valinnan sulkeutuessa, hän saa sen, minkä Sara valitsi kaikille, jotka eivät valitse: ryhmän veneen ja vegaanisen lounaan.
+
+<Diagram id="choice-life" />
+
+<YourTurn>
+
+1. Avaa <Ui k="tripNav.todo" /> ja aloita siitä, joka sulkeutuu ensimmäisenä.
+2. Tai napauta korttia näkymän <Ui k="nav.myTrip" /> yläosassa: se avaa kysymyksen paikallaan.
+
+</YourTurn>
+
+<GoodToKnow>Kun kaikkeen on vastattu, rengas on täynnä ja matka juhlii kanssasi.</GoodToKnow>

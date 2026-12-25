@@ -1,0 +1,37 @@
+export const meta = {
+  title: 'Seis cifras',
+  tagline: 'Nunca una contraseña',
+};
+
+Ahmed toca el botón y escribe su dirección del trabajo, la que invitó Sara (la página la muestra en parte oculta, como recordatorio). La aplicación envía allí un código y se lo dice. Él cambia a su correo: el código está en el mismo asunto.
+
+Lo escribe. No hay que pulsar nada más: la sexta cifra inicia la sesión. Como es su primera vez, la aplicación le pregunta su nombre, el que verán sus compañeros en el viaje.
+
+<Screen
+  id="sign-in-code"
+  alt="Revisa tu correo: se ha enviado un código de 6 dígitos a la dirección invitada. Un campo para el código del correo y un botón Unirme al viaje."
+>
+  <Spot at="code">El código del correo. Inicia la sesión solo, tras la sexta cifra</Spot>
+</Screen>
+
+Su viaje ya está en su lista de viajes, con una pequeña etiqueta que dice que es participante. En el teléfono añade la aplicación a la pantalla de inicio, para que la próxima vez esté a un toque y se abra a pantalla completa, como cualquier otra aplicación.
+
+<Screen
+  id="trip-list"
+  alt="Tus viajes: la tarjeta de Kick-off en Sandhamn, 11–12 de junio de 2027, marcada como Participante."
+>
+  <Spot at="trip">Cada viaje del que formas parte, con tu rol</Spot>
+</Screen>
+
+<YourTurn>
+
+1. Toca <Ui k="invite.join" />, escribe la dirección a la que llegó la invitación y elige <Ui k="signIn.sendCode" />; luego busca el correo con tu código.
+2. Escribe las seis cifras en <Ui k="signIn.code" />.
+3. En el teléfono, elige <Ui k="pwa.install" /> cuando la aplicación lo proponga, o más tarde desde <Ui k="nav.settings" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Un código vale diez minutos y una sola vez. ¿No llega el correo? Espera medio minuto, pide un
+  código nuevo y comprueba que usaste la dirección a la que llegó la invitación.
+</GoodToKnow>

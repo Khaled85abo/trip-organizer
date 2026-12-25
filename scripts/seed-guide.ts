@@ -22,8 +22,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { zonedDateTimeToUtc } from '@trip-organizer/shared';
+import { type Language, zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
+import { translatable, words } from './guide-words';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
@@ -37,7 +38,7 @@ export const GUIDE_STATE = join(ROOT, 'e2e/guide/.state.json');
 if (process.env.NODE_ENV === 'production')
   throw new Error('The guide seed is for development only.');
 
-/** The cast. Ahmed is the story's hero; Nora and Vera are invited and never join (the invitation pages). */
+/** The cast. Ahmed is the story's hero; one invitee per language is invited and never joins (the invitation pages). */
 export const cast = {
   sara: { email: 'sara@kickoff.test', name: 'Sara Berg' },
   ahmed: { email: 'ahmed@kickoff.test', name: 'Ahmed Haddad' },
@@ -50,8 +51,30 @@ export const cast = {
   johan: { email: 'johan@kickoff.test', name: 'Johan Lund' },
   nora: { email: 'nora@kickoff.test', name: 'Nora Åberg' },
   vera: { email: 'vera@kickoff.test', name: 'Vera Lind' },
+  rana: { email: 'rana@kickoff.test', name: 'Rana Haddad' },
+  aino: { email: 'aino@kickoff.test', name: 'Aino Laine' },
+  shirin: { email: 'shirin@kickoff.test', name: 'Shirin Rahimi' },
+  camille: { email: 'camille@kickoff.test', name: 'Camille Martin' },
+  lukas: { email: 'lukas@kickoff.test', name: 'Lukas Becker' },
+  elif: { email: 'elif@kickoff.test', name: 'Elif Yılmaz' },
+  lucia: { email: 'lucia@kickoff.test', name: 'Lucía García' },
+  olga: { email: 'olga@kickoff.test', name: 'Olga Ivanova' },
 } as const;
 type CastKey = keyof typeof cast;
+/** Invited in each language, never joining: their invitations are the guide's invitation pages. */
+const invitees = {
+  en: 'nora',
+  sv: 'vera',
+  ar: 'rana',
+  fi: 'aino',
+  fa: 'shirin',
+  fr: 'camille',
+  de: 'lukas',
+  tr: 'elif',
+  es: 'lucia',
+  ru: 'olga',
+} as const satisfies Record<Language, CastKey>;
+const invitedOnly = new Set<CastKey>(Object.values(invitees));
 
 /** Fiction-only numbers (PTS: 070-174 06 05–99 and 08-46 50 04 00–99). */
 const phones = {
@@ -246,7 +269,7 @@ async function upload(who: Session, tripId: string, file: string, purpose: 'cove
 }
 
 const at = (date: string, time: string) => zonedDateTimeToUtc(date, time, TZ).toISOString();
-const t = (en: string, sv: string) => ({ default: en, i18n: { sv } });
+const t = translatable;
 
 const DAY1 = '2027-06-11';
 const DAY2 = '2027-06-12';
@@ -258,14 +281,14 @@ async function main() {
   console.log('Signing in the cast…');
   const s = {} as Record<CastKey, Session>;
   for (const key of Object.keys(cast) as CastKey[])
-    if (key !== 'nora' && key !== 'vera') s[key] = await signIn(key);
+    if (!invitedOnly.has(key)) s[key] = await signIn(key);
   const { sara } = s;
 
   console.log('Sara creates the trip…');
   const { tripId } = await call<{ tripId: string }>(
     'createTrip',
     {
-      title: t('Kick-off on Sandhamn', 'Kickoff på Sandhamn'),
+      title: t(words.tripTitle),
       startDate: DAY1,
       endDate: DAY2,
       timeZone: TZ,
@@ -309,20 +332,17 @@ async function main() {
   const ids: Record<string, string> = {};
   ids.gathering = await save({
     type: 'gathering',
-    title: t('We meet at Strömkajen', 'Samling vid Strömkajen'),
+    title: t(words.gathering),
     startAt: at(DAY1, '08:30'),
     location: { ...places.stromkajen, directionsNote: 'By the blue ticket booth' },
     config: {
-      instructions: t(
-        'Look for the sailboat flag by the blue ticket booth.',
-        'Leta efter seglarflaggan vid den blå biljettkiosken.',
-      ),
+      instructions: t(words.gatheringInstructions),
       organizerPhone: phones.sara,
     },
   });
   ids.boat = await save({
     type: 'transport',
-    title: t('Boat to Sandhamn', 'Båt till Sandhamn'),
+    title: t(words.boat),
     startAt: at(DAY1, '09:00'),
     endAt: at(DAY1, '11:00'),
     choiceDeadline: at('2027-06-09', '18:00'),
@@ -337,36 +357,27 @@ async function main() {
         rideshare: true,
         own: true,
         defaultWay: 'group',
-        rideshareNote: t(
-          'Park at Stavsnäs ferry terminal and take the 10:00 boat. We meet at the harbour at 11:00.',
-          'Parkera vid Stavsnäs färjeterminal och ta båten 10.00. Vi ses i hamnen 11.00.',
-        ),
-        ownNote: t(
-          'Book any boat that lands before 11:00 and keep your ticket for the trip home.',
-          'Boka en båt som är framme före 11.00 och spara biljetten till hemresan.',
-        ),
+        rideshareNote: t(words.rideshareNote),
+        ownNote: t(words.ownNote),
       },
     },
   });
   ids.briefing = await save({
     type: 'briefing',
-    title: t('Safety on the water', 'Säkerhet på sjön'),
+    title: t(words.briefing),
     startAt: at(DAY1, '11:15'),
     choiceDeadline: at(DAY1, '11:00'),
     location: places.harbour,
     art: 'shield',
     config: {
-      body: t(
-        'Life jackets stay on in kayaks and boats. Swim only at the marked beach. Tell your group before you leave it.',
-        'Flytvästen sitter på i kajak och båt. Bada bara vid den märkta stranden. Säg till din grupp innan du lämnar den.',
-      ),
+      body: t(words.briefingBody),
       requireAck: true,
-      ackLabel: t('I have read the safety rules', 'Jag har läst säkerhetsreglerna'),
+      ackLabel: t(words.briefingAck),
     },
   });
   ids.lunch = await save({
     type: 'meal',
-    title: t('Lunch at Krog Ankaret', 'Lunch på Krog Ankaret'),
+    title: t(words.lunch),
     startAt: at(DAY1, '12:30'),
     endAt: at(DAY1, '14:00'),
     choiceDeadline: at('2027-06-10', '18:00'),
@@ -381,29 +392,29 @@ async function main() {
       courses: [
         {
           id: 'main',
-          title: t('Main course', 'Huvudrätt'),
+          title: t(words.mainCourse),
           dishes: [
             {
               id: 'salmon',
-              name: t('Grilled salmon, dill potatoes', 'Grillad lax, dillpotatis'),
+              name: t(words.salmon),
               allergens: ['fish'],
               diets: ['gluten_free', 'lactose_free'],
             },
             {
               id: 'soup',
-              name: t('Archipelago fish soup with bread', 'Skärgårdens fisksoppa med bröd'),
+              name: t(words.soup),
               allergens: ['fish', 'crustaceans', 'cereals_gluten', 'milk'],
               diets: [],
             },
             {
               id: 'roots',
-              name: t('Roasted root vegetables', 'Rostade rotfrukter'),
+              name: t(words.roots),
               allergens: ['sesame'],
               diets: ['vegan', 'gluten_free', 'lactose_free'],
             },
             {
               id: 'chicken',
-              name: t('Chicken with walnut pesto', 'Kyckling med valnötspesto'),
+              name: t(words.chicken),
               allergens: ['tree_nuts', 'milk'],
               diets: ['halal'],
             },
@@ -411,17 +422,17 @@ async function main() {
         },
         {
           id: 'dessert',
-          title: t('Dessert', 'Efterrätt'),
+          title: t(words.dessert),
           dishes: [
             {
               id: 'cake',
-              name: t('Almond cake', 'Mandelkaka'),
+              name: t(words.cake),
               allergens: ['tree_nuts', 'eggs', 'cereals_gluten', 'milk'],
               diets: ['vegetarian'],
             },
             {
               id: 'sorbet',
-              name: t('Lingonberry sorbet', 'Lingonsorbet'),
+              name: t(words.sorbet),
               allergens: [],
               diets: ['vegan', 'gluten_free', 'lactose_free'],
             },
@@ -432,7 +443,7 @@ async function main() {
   });
   ids.freeTime = await save({
     type: 'free_time',
-    title: t('Free afternoon', 'Fri eftermiddag'),
+    title: t(words.freeTime),
     startAt: at(DAY1, '14:30'),
     endAt: at(DAY1, '17:30'),
     art: 'kayak',
@@ -441,21 +452,21 @@ async function main() {
       suggestions: [
         {
           id: 'kayak',
-          title: t('Kayak to the lighthouse', 'Paddla kajak till fyren'),
+          title: t(words.kayak),
           durationMinutes: 120,
           difficulty: 'moderate',
           place: { name: places.kayak.name },
         },
         {
           id: 'sauna',
-          title: t('Sea sauna', 'Havsbastu'),
+          title: t(words.sauna),
           durationMinutes: 60,
           difficulty: 'easy',
           place: { name: 'Hotell Fyrvaktaren' },
         },
         {
           id: 'hike',
-          title: t('Trollskogen nature trail', 'Naturstigen i Trollskogen'),
+          title: t(words.hike),
           durationMinutes: 90,
           difficulty: 'easy',
         },
@@ -464,7 +475,7 @@ async function main() {
   });
   ids.spa = await save({
     type: 'ticketed',
-    title: t('Massage at the spa', 'Massage på spat'),
+    title: t(words.spa),
     startAt: at(DAY1, '15:00'),
     endAt: at(DAY1, '17:00'),
     participation: 'opt_in',
@@ -475,7 +486,7 @@ async function main() {
     config: {
       venue: 'Hotell Fyrvaktaren spa',
       groupTicketCode: 'KICKOFF-SANDHAMN-27',
-      whatToBring: [t('Swimsuit', 'Badkläder'), t('Flip-flops', 'Badtofflor')],
+      whatToBring: [t(words.swimsuit), t(words.flipFlops)],
       slots: [
         { id: 's1500', startAt: at(DAY1, '15:00'), capacity: 2 },
         { id: 's1530', startAt: at(DAY1, '15:30'), capacity: 2 },
@@ -485,7 +496,7 @@ async function main() {
   });
   ids.dinner = await save({
     type: 'meal',
-    title: t('Dinner on the jetty', 'Middag på bryggan'),
+    title: t(words.dinner),
     startAt: at(DAY1, '19:00'),
     location: places.restaurant,
     art: 'dinner',
@@ -499,7 +510,7 @@ async function main() {
   });
   ids.breakfast = await save({
     type: 'meal',
-    title: t('Breakfast', 'Frukost'),
+    title: t(words.breakfast),
     startAt: at(DAY2, '07:30'),
     endAt: at(DAY2, '09:00'),
     location: places.hotel,
@@ -508,22 +519,19 @@ async function main() {
   });
   ids.workshop = await save({
     type: 'custom',
-    title: t('Strategy workshop', 'Strategiworkshop'),
+    title: t(words.workshop),
     startAt: at(DAY2, '09:30'),
     endAt: at(DAY2, '12:00'),
     location: { ...places.hotel, name: 'Hotell Fyrvaktaren, room Kobben' },
     art: 'workshop',
     config: {
-      body: t(
-        'Bring your laptop. We work in four groups.',
-        'Ta med datorn. Vi jobbar i fyra grupper.',
-      ),
-      checklist: [t('Laptop', 'Dator'), t('Charger', 'Laddare')],
+      body: t(words.workshopBody),
+      checklist: [t(words.laptop), t(words.charger)],
     },
   });
   ids.boatHome = await save({
     type: 'transport',
-    title: t('Boat home', 'Båt hem'),
+    title: t(words.boatHome),
     startAt: at(DAY2, '15:00'),
     endAt: at(DAY2, '17:00'),
     location: places.harbour,
@@ -539,13 +547,13 @@ async function main() {
     {
       tripId,
       kind: 'answer',
-      title: t('T-shirt size for the team shirt', 'T-shirtstorlek till lagtröjan'),
+      title: t(words.shirt),
       deadline: at('2027-06-07', '18:00'),
       config: {
         fields: [
           {
             id: 'size',
-            label: t('Size', 'Storlek'),
+            label: t(words.size),
             type: 'single',
             options: ['S', 'M', 'L', 'XL'].map((size, i) => ({
               id: `o${i + 1}`,
@@ -570,7 +578,7 @@ async function main() {
   console.log('Invitations…');
   const crew: CastKey[] = ['ahmed', 'maja', 'erik', 'lina', 'omar', 'elin', 'johan'];
   const marks = new Map<string, string | null>();
-  for (const key of [...crew, 'jonas', 'nora', 'vera'] as CastKey[])
+  for (const key of [...crew, 'jonas', ...invitedOnly] as CastKey[])
     marks.set(key, await newestMail(cast[key].email));
   await call(
     'inviteMembers',
@@ -582,14 +590,23 @@ async function main() {
     { tripId, emails: [cast.jonas.email], role: 'helper', locale: 'en' },
     sara,
   );
-  await call('inviteMembers', { tripId, emails: [cast.nora.email], locale: 'en' }, sara);
-  await call('inviteMembers', { tripId, emails: [cast.vera.email], locale: 'sv' }, sara);
+  for (const [locale, key] of Object.entries(invitees))
+    await call('inviteMembers', { tripId, emails: [cast[key].email], locale }, sara);
   for (const key of [...crew, 'jonas'] as CastKey[]) {
     const { token } = await invitationToken(cast[key].email, marks.get(key) ?? null);
     await call('acceptInvitation', { token }, s[key]);
   }
-  const pendingEn = await invitationToken(cast.nora.email, marks.get('nora') ?? null);
-  const pendingSv = await invitationToken(cast.vera.email, marks.get('vera') ?? null);
+  const pendingInvitations = {} as Record<
+    Language,
+    Awaited<ReturnType<typeof invitationToken>> & { email: string }
+  >;
+  for (const [locale, key] of Object.entries(invitees) as [Language, CastKey][]) {
+    const { email } = cast[key];
+    pendingInvitations[locale] = {
+      ...(await invitationToken(email, marks.get(key) ?? null)),
+      email,
+    };
+  }
 
   console.log('Profiles, consent and choices…');
   const profiles: Partial<Record<CastKey, Record<string, unknown>>> = {
@@ -788,10 +805,7 @@ async function main() {
       briefingAck: actionFor(ids.briefing, 'ack') ?? '',
     },
     partnerUrl: link.url,
-    pendingInvitations: {
-      en: { ...pendingEn, email: cast.nora.email },
-      sv: { ...pendingSv, email: cast.vera.email },
-    },
+    pendingInvitations,
     cast,
   };
   await mkdir(dirname(GUIDE_STATE), { recursive: true });

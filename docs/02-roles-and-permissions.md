@@ -4,21 +4,24 @@
 
 Roles are **per trip**. The same person can organize one trip and be a member of another.
 
-**Starting a trip** is for organizers: anyone who organizes (owns or co-organizes) at least one trip, and a new account with no trips yet. Someone who takes part in trips only as a member or helper cannot start their own. `createTrip` enforces it, and the app hides *New trip* and *Plan a trip* from them.
+**Starting a trip** is for organizers an **administrator** has listed (decided 2026-12-16, [security review](plans/security-review.md) S11). Administrators are named on the server (`ADMIN_EMAILS`) and manage the list in the app (*Settings → Organizers*); they can start trips themselves. Everyone else signs in, joins the trips they are invited to, and is never offered *New trip* or *Plan a trip*. `createTrip` enforces it. Taking someone off the list stops new trips only: the trips they started stay theirs. In local development without administrators, anyone may start a trip.
 
 ## Roles
 
 ### Organizer (owner)
 The person who created the trip. Exactly one per trip; ownership can be transferred.
 - Creates and edits the trip, its theme, and its timeline.
-- Invites and removes members, and promotes co-organizers.
+- Invites and removes members, and changes their roles (member, helper, co-organizer). Removing a member deletes everything that is theirs on the trip: membership, needs and contacts, answers, choices, pod places and the pods they started, photos and personal documents, help requests and shared locations, chat messages and reactions, and their private line to the organizers. Their reusable travel profile is theirs and stays.
 - Sees member travel-profile data **for members who consented** on this trip (see [08 · Privacy](08-privacy-and-security.md)).
 - Creates, scopes, and revokes partner links.
 - Sends broadcasts, nudges people with open choices, and runs day-of mode.
+- Reads and answers every member's private line in the chat, and moderates the group chat: pins messages and removes anyone's (logged).
 - Archives or deletes the trip.
 
 ### Co-organizer
 Same as the organizer, except they cannot delete the trip, transfer ownership, or remove the owner.
+
+Anyone but the owner can **leave** a trip (*Settings → Leave this trip*), which deletes what is theirs as removal does. The owner hands the trip over first; they stay on as a co-organizer.
 
 ### Helper (chaperone)
 A staff member or adult who helps run the trip **for an assigned group**, typically on school trips or large company events. A helper:
@@ -34,7 +37,8 @@ A trip participant.
 - Maintains a reusable **travel profile** and gives per-trip consent to share it.
 - Makes choices (dishes, seats, time slots, pods, roommates), RSVPs, and answers polls.
 - Creates and joins **pods** in free time.
-- Chats, posts photos, and rates activities.
+- Chats with the whole group, or privately with the organizers (the *Organizers only* line, which only they and the organizers read). Edits and deletes their own messages; an edited message keeps its earlier versions for everyone in the conversation to see.
+- Posts photos and rates activities.
 - Can manage **dependents** (see below).
 
 ### Dependent
@@ -108,7 +112,9 @@ The *Dependent / guardian* column shows what a guardian can do **for their own c
 | Partner links: create / revoke | ✅ | ✅ | — | — | — | — | — |
 | Broadcasts, nudges, schedule shift | ✅ | ✅ | 👥 message own group | — | — | ⚙️ `status:write` (own activity) | — |
 | Guardian channel | ✅ post | ✅ post | 👁 | — | 👁 | — | — |
-| Trip chat | ✅ | ✅ | ✅ | ✅ (school default: off or moderated) | — | — | — |
+| Trip chat (group) | ✅ + pin, remove any | ✅ + pin, remove any | ✅ | ✅ (school default: off or moderated) | — | — | — |
+| Chat: private line to the organizers | ✅ every line | ✅ every line | 🔒 own | 🔒 own | — | — | — |
+| Chat: edit / delete a message | 🔒 own (+ remove any) | 🔒 own (+ remove any) | 🔒 own | 🔒 own | — | — | — |
 | Organizer ↔ partner chat | ✅ | ✅ | — | — | — | ⚙️ `chat` | — |
 | Photos | ✅ moderate | ✅ moderate | ✅ add / delete own | ✅ add / delete own | 👁 if photo consent | — | 👁 shared only |
 | Expenses (cost, paid status) | ✅ | ✅ | 🔒 own | 🔒 own | 🔒 for child | — | — |
@@ -122,7 +128,7 @@ Enforcement happens on the server only; the UI just hides what the server would 
 
 - Every Parse class has **Class-Level Permissions** that deny public access.
 - Each trip has Parse **Roles**: `trip_<id>_organizers`, `trip_<id>_members`, and one `trip_<id>_group_<gid>_helpers` role per helper group. Object ACLs grant read or write to those roles. A group's private records add that group's helpers role. Guardians get access through ACL entries on their own child's records.
-- Sensitive data (travel profile snapshots) is readable only by its owner and `trip_<id>_organizers`, and only while consent is active.
+- Sensitive data (travel profile snapshots, emergency contacts) is held in a master-only class: organizers see it, while consent is active, only through Cloud functions that write an audit entry for every read; a member reads their own consent through `myTripConsent`.
 - Partners **never** query Parse classes. A Cloud Code function checks their link token and scopes and returns a **projection** built server-side.
 - Every write runs through `beforeSave` validation, which checks deadlines, capacity, and that the user is allowed to change that field.
 

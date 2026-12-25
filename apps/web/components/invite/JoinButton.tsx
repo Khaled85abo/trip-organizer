@@ -9,20 +9,21 @@ import { Notice } from '@/components/ui/Notice';
 import { acceptInvitationNow } from '@/lib/invite/actions';
 
 /**
- * Joins the trip. Signed in: one tap. Signed out: the tap sends a sign-in
- * code to the invited address, and the trip is joined as soon as the code
- * (and, for a new account, a name) is in.
+ * Joins the trip. Signed in: one tap. Signed out: the invitee types their
+ * address (the page knows only its masked form, docs/plans/security-review.md
+ * S17), and the trip is joined as soon as the code (and, for a new account, a
+ * name) is in. Another address than the invited one waits for an organizer.
  */
 export function JoinButton({
   token,
   locale,
-  email,
+  emailHint,
   signedIn,
 }: {
   token: string;
   locale: string;
-  /** The invited address, where the code goes. */
-  email: string;
+  /** The invited address, masked ("m•••@example.se"). */
+  emailHint: string;
   signedIn: boolean;
 }) {
   const t = useTranslations('invite');
@@ -42,10 +43,11 @@ export function JoinButton({
   if (signingIn)
     return (
       <div className="flex flex-col gap-3">
+        {emailHint ? (
+          <p className="text-sm text-text-muted">{t('useInvitedAddress', { email: emailHint })}</p>
+        ) : null}
         <EmailCodeSignIn
           locale={locale}
-          initialEmail={email}
-          sendOnStart
           headingLevel="h2"
           submitLabel={t('join')}
           onSignedIn={accept}

@@ -24,6 +24,8 @@ export const notificationKinds = [
   'ride_changed',
   'help_requested',
   'location_shared',
+  'chat_private',
+  'chat_reply',
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
 

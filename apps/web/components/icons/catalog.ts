@@ -4,8 +4,10 @@ import type { BrandColorName } from '@trip-organizer/shared';
  * The feature icon library (docs/05-design-system.md#icon-library): the 32
  * icons of the visual direction guide's catalogue
  * (design/travel_app_visual_direction_and_icon_design_guide.pdf), the app's
- * shared vocabulary. Glossy 3D objects on a frosted medallion, for features
- * and statuses in lists, settings, notifications and empty states, at
+ * shared vocabulary, and the app's own additions in the same style, each
+ * from its own file in design/icons (Old trips, 2026-12-16). Glossy 3D
+ * objects on a frosted medallion, for features and statuses in lists,
+ * settings, notifications and empty states, at
  * 24–64 px. Flat UI glyphs (Lucide) stay for controls and the tab bar;
  * illustrations of trip steps stay in components/art.
  *
@@ -68,7 +70,12 @@ export interface AppIconSpec {
   /** Its live idle motion. */
   idle: AppIconMotion;
   /** Row and column in the guide's catalogue image, for scripts/build-icon-library.ts. */
-  cell: readonly [row: number, column: number];
+  cell?: readonly [row: number, column: number];
+  /**
+   * Instead of a cell: the app's own addition, an object on a white background
+   * in design/icons, which the script cuts out and sets on a medallion.
+   */
+  source?: string;
 }
 
 export const appIcons = [
@@ -303,6 +310,15 @@ export const appIcons = [
     cue: 'reveal',
     idle: 'beat',
     cell: [3, 7],
+  },
+  // The app's own additions (2026-12-16): Old trips, the bottom bar's tab outside trips.
+  {
+    name: 'old-trips',
+    title: 'Old Trips',
+    group: 'navigation',
+    tint: 'ocean',
+    idle: 'nod',
+    source: 'design/icons/old-trips.png',
   },
 ] as const satisfies readonly AppIconSpec[];
 

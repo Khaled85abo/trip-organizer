@@ -1,0 +1,30 @@
+{
+  "//": "High and critical advisories in production dependencies that do not reach this app, each with why (docs/plans/security-review.md, S10). scripts/audit.mjs fails CI on any other. Remove an entry once the fixed version is in.",
+  "advisories": [
+    {
+      "url": "https://github.com/advisories/GHSA-7mx3-vvmw-hjmv",
+      "package": "@graphql-tools/utils (via parse-server)",
+      "reason": "Prototype pollution in mergeDeep, reached through Parse's GraphQL API, which is not mounted (no mountGraphQL in parseOptions.ts)."
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-c4qx-w738-7hr3",
+      "package": "@graphql-tools/utils (via parse-server)",
+      "reason": "Prototype pollution in mergeIncrementalResult: GraphQL execution only, and Parse's GraphQL API is not mounted."
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-p6gq-j5cr-w38f",
+      "package": "nodemailer",
+      "reason": "Needs the message-level `raw` option; src/email/mailer.ts sends our own templates and never passes raw, attachments or URLs. The fix is in nodemailer 10, which next-auth's optional peer range (^7 || ^8) does not allow yet."
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-2x7j-588g-ccc2",
+      "package": "nodemailer",
+      "reason": "Quadratic time in addressparser on a crafted address list. Every address we send to passed emailSchema (html5 pattern: no spaces, commas, quotes or brackets; at most 254 characters) or is MAIL_FROM from config."
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-v53p-9fqp-m79j",
+      "package": "nodemailer",
+      "reason": "Backtracking in addressparser's free-text fallback, reached only by address text that is not a plain address; ours always are (see GHSA-2x7j-588g-ccc2)."
+    }
+  ]
+}

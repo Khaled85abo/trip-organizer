@@ -1,80 +1,64 @@
 #!/usr/bin/env node
 /**
- * i18n check (docs/06-architecture.md#internationalization): every key exists
- * in every shipped language, no message is empty, every message is valid ICU,
- * and Arabic plurals cover all six forms once ar.json exists.
+ * i18n check (docs/06-architecture.md#internationalization, docs/plans/languages.md):
+ * every catalogue is a shipped language, so in the app's messages, the
+ * server's emails and notices, and the sign-in pages' own lines, every key of
+ * the English catalogue exists in each language, nothing is empty or unknown,
+ * and each message keeps English's placeholders and tags. App messages must be
+ * valid ICU, and in languages with more than the two plural forms one/other,
+ * every plural covers all of them as Intl.PluralRules gives them (six in
+ * Arabic: zero, one, two, few, many, other). In one/other languages a message
+ * may let `other` cover one ("At 3 of # steps").
+ *
+ * Translations made from English that has changed since are listed as a note
+ * (`npm run i18n:translate` brings them up to date); they do not fail the check.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
-
-const dir = new URL('../apps/web/messages/', import.meta.url);
-const required = ['en', 'sv'];
-const optional = ['ar'];
-const ARABIC_PLURALS = ['zero', 'one', 'two', 'few', 'many', 'other'];
-
-const load = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, dir), 'utf8'));
-const flatten = (obj, prefix = '') =>
-  Object.entries(obj).flatMap(([k, v]) =>
-    v && typeof v === 'object' ? flatten(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]],
-  );
-
-function pluralCategories(ast, found = []) {
-  for (const el of ast) {
-    if (el.type === TYPE.plural) {
-      found.push(Object.keys(el.options));
-      for (const opt of Object.values(el.options)) pluralCategories(opt.value, found);
-    } else if (el.type === TYPE.select) {
-      for (const opt of Object.values(el.options)) pluralCategories(opt.value, found);
-    } else if (el.type === TYPE.tag) {
-      pluralCategories(el.children, found);
-    }
-  }
-  return found;
-}
+import {
+  languagesIn,
+  loadCatalogue,
+  loadSources,
+  sets,
+  staleKeys,
+  validateMessage,
+} from './i18n/catalogues.mjs';
 
 const errors = [];
-const catalogues = Object.fromEntries(
-  [...required, ...optional.filter((l) => existsSync(new URL(`${l}.json`, dir)))].map((l) => [
-    l,
-    new Map(flatten(load(l))),
-  ]),
-);
-const reference = catalogues.en;
+const notes = [];
+const shipped = languagesIn(sets[0]);
 
-for (const [lang, messages] of Object.entries(catalogues)) {
-  const mustBeComplete = required.includes(lang);
-  for (const key of reference.keys()) {
-    if (!messages.has(key) && mustBeComplete) errors.push(`${lang}: missing "${key}"`);
-  }
-  for (const [key, value] of messages) {
-    if (!reference.has(key)) errors.push(`${lang}: "${key}" is not in en.json`);
-    if (typeof value !== 'string' || value.trim() === '') {
-      errors.push(`${lang}: "${key}" is empty`);
-      continue;
-    }
-    let ast;
-    try {
-      ast = parse(value);
-    } catch (err) {
-      errors.push(`${lang}: "${key}" is not valid ICU (${err.message})`);
-      continue;
-    }
-    if (lang === 'ar') {
-      for (const categories of pluralCategories(ast)) {
-        // zero, one and two may also be written as exact matches (=0, =1, =2).
-        const exact = { zero: '=0', one: '=1', two: '=2' };
-        const missing = ARABIC_PLURALS.filter(
-          (c) => !categories.includes(c) && !categories.includes(exact[c]),
-        );
-        if (missing.length) errors.push(`ar: "${key}" lacks plural forms ${missing.join(', ')}`);
+for (const set of sets) {
+  const reference = loadCatalogue(set, 'en');
+  const languages = languagesIn(set);
+  for (const lang of shipped)
+    if (!languages.includes(lang)) errors.push(`${lang}: no catalogue for ${set.label}`);
+  for (const lang of languages) {
+    if (!shipped.includes(lang))
+      errors.push(`${lang}: ${set.label} has a catalogue, the app has none`);
+    const messages = loadCatalogue(set, lang);
+    for (const key of reference.keys())
+      if (!messages.has(key)) errors.push(`${lang}: missing "${key}" (${set.label})`);
+    for (const [key, value] of messages) {
+      if (!reference.has(key)) {
+        errors.push(`${lang}: "${key}" is not in English (${set.label})`);
+        continue;
       }
+      for (const problem of validateMessage(lang, value, reference.get(key), set.syntax))
+        errors.push(`${lang}: "${key}" ${problem} (${set.label})`);
     }
+    if (lang === 'en') continue;
+    const stale = staleKeys(loadSources(lang), set.id, reference);
+    if (stale.length)
+      notes.push(`${lang}: ${stale.length} translation(s) of changed English in ${set.label}`);
   }
 }
 
+if (notes.length)
+  console.warn(`${notes.join('\n')}\n(npm run i18n:translate -- <language> updates them)\n`);
 if (errors.length) {
-  console.error(errors.join('\n'));
+  console.error(errors.slice(0, 200).join('\n'));
+  if (errors.length > 200) console.error(`… and ${errors.length - 200} more`);
   console.error(`\ni18n: ${errors.length} problem(s).`);
   process.exit(1);
 }
-console.log(`i18n: ok (${Object.keys(catalogues).join(', ')}; ${reference.size} keys)`);
+const keys = sets.map((s) => `${loadCatalogue(s, 'en').size} ${s.id}`).join(', ');
+console.log(`i18n: ok (${shipped.join(', ')}; ${keys} keys)`);
