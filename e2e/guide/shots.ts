@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { reveal, settle, WEB, type Shot, type ShotContext } from './harness';
+import { reveal, setLanguage, settle, WEB, type Shot, type ShotContext } from './harness';
 
 /** The list planner, which these shots show (the path planner is the default). */
 async function listPlanner(page: Page) {
@@ -19,7 +19,7 @@ export const DAY_TWO = '2027-06-12T13:30:00+02:00';
 export const MONTHS_LATER = '2027-12-08T19:00:00+01:00';
 
 /** The guide trip's own words in the variant's language. */
-const pick = (c: ShotContext, en: string, sv: string) => (c.locale === 'sv' ? sv : en);
+const pick = (c: ShotContext, en: string, sv: string, ar: string) => ({ en, sv, ar })[c.locale];
 
 /** My Trip as members see it, with the weather the app finds for the step in focus. */
 const myTrip = (c: ShotContext) => c.url(`/trips/${c.state.tripId}`);
@@ -41,7 +41,12 @@ async function freshHelpRequest(c: ShotContext) {
   const { requestId } = await c.api<{ requestId: string }>('ahmed', 'askForHelp', {
     tripId: c.state.tripId,
     kind: 'lost',
-    message: pick(c, 'In the forest, near a red cottage', 'I skogen, nära en röd stuga'),
+    message: pick(
+      c,
+      'In the forest, near a red cottage',
+      'I skogen, nära en röd stuga',
+      'في الغابة، قرب كوخ أحمر',
+    ),
     location: { lat: AHMED_LOST.latitude, lng: AHMED_LOST.longitude, accuracy: 12 },
     shareMinutes: 30,
   });
@@ -55,7 +60,7 @@ async function moveBoatHome(c: ShotContext, start: string, end: string) {
     tripId: c.state.tripId,
     activityId: c.state.ids.boatHome,
     type: 'transport',
-    title: { default: 'Boat home', i18n: { sv: 'Båt hem' } },
+    title: { default: 'Boat home', i18n: { sv: 'Båt hem', ar: 'قارب العودة' } },
     startAt: at(start),
     endAt: at(end),
     location: { name: 'Sandhamn harbour', geo: { lat: 59.2879, lng: 18.9106 } },
@@ -135,12 +140,20 @@ export const shots: Shot[] = [
     open: async (page, c) => {
       await page.goto(c.url('/trips'));
       await expect(
-        page.getByText(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn')).first(),
+        page
+          .getByText(
+            pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'),
+          )
+          .first(),
       ).toBeVisible();
     },
     anchors: {
       trip: (page, c) =>
-        page.getByText(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn')).first(),
+        page
+          .getByText(
+            pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'),
+          )
+          .first(),
     },
   },
   // ── Story 3 · Tell them once ─────────────────────────────────────────────
@@ -189,7 +202,14 @@ export const shots: Shot[] = [
           .filter({ has: page.locator('circle') })
           .first(),
       shirt: (page, c) =>
-        page.getByText(pick(c, 'T-shirt size for the team shirt', 'T-shirtstorlek till lagtröjan')),
+        page.getByText(
+          pick(
+            c,
+            'T-shirt size for the team shirt',
+            'T-shirtstorlek till lagtröjan',
+            'مقاس قميص الفريق',
+          ),
+        ),
     },
   },
   {
@@ -200,7 +220,9 @@ export const shots: Shot[] = [
     open: async (page, c) => {
       await page.goto(myTrip(c));
       await expect(
-        page.getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn')).first(),
+        page
+          .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn', 'القارب إلى ساندهامن'))
+          .first(),
       ).toBeVisible();
     },
   },
@@ -238,7 +260,12 @@ export const shots: Shot[] = [
         .click();
       await page
         .getByRole('radio', {
-          name: pick(c, 'Grilled salmon, dill potatoes', 'Grillad lax, dillpotatis'),
+          name: pick(
+            c,
+            'Grilled salmon, dill potatoes',
+            'Grillad lax, dillpotatis',
+            'سلمون مشوي مع بطاطا بالشبت',
+          ),
         })
         .check({ force: true });
       await page.getByRole('button', { name: c.m('meal.confirm') }).click();
@@ -273,7 +300,12 @@ export const shots: Shot[] = [
         .first()
         .click();
       const soup = page.getByText(
-        pick(c, 'Archipelago fish soup with bread', 'Skärgårdens fisksoppa med bröd'),
+        pick(
+          c,
+          'Archipelago fish soup with bread',
+          'Skärgårdens fisksoppa med bröd',
+          'شوربة سمك الأرخبيل مع الخبز',
+        ),
       );
       await reveal(soup, 260);
     },
@@ -311,7 +343,11 @@ export const shots: Shot[] = [
     open: async (page, c) => {
       await page.goto(myTrip(c));
       await expect(
-        page.getByText(pick(c, 'We meet at Strömkajen', 'Samling vid Strömkajen')).first(),
+        page
+          .getByText(
+            pick(c, 'We meet at Strömkajen', 'Samling vid Strömkajen', 'نلتقي عند Strömkajen'),
+          )
+          .first(),
       ).toBeVisible();
     },
     anchors: {
@@ -379,6 +415,8 @@ export const shots: Shot[] = [
     // The real clock: the notification is dated by the server ("just now", not "6 months ago").
     at: null,
     once: async (c) => {
+      // The notification is written in Ahmed's saved language when it is sent.
+      await setLanguage(c.state.cast.ahmed!.email, c.locale);
       await moveBoatHome(c, '15:20', '17:20');
     },
     open: async (page, c) => {
@@ -402,7 +440,9 @@ export const shots: Shot[] = [
     at: DAY_TWO,
     open: async (page, c) => {
       await page.goto(myTrip(c));
-      await expect(page.getByText(pick(c, 'Boat home', 'Båt hem')).first()).toBeVisible();
+      await expect(
+        page.getByText(pick(c, 'Boat home', 'Båt hem', 'قارب العودة')).first(),
+      ).toBeVisible();
     },
   },
   // ── Story 10 · Lost on Sandhamn ──────────────────────────────────────────
@@ -513,7 +553,7 @@ export const shots: Shot[] = [
       await page.goto(c.url('/trips/new'));
       await page
         .getByLabel(c.m('wizard.fields.title'))
-        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn'));
+        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'));
       await page.getByLabel(c.m('wizard.fields.destination')).fill('Sandhamn');
     },
   },
@@ -527,7 +567,7 @@ export const shots: Shot[] = [
       await page.goto(c.url('/trips/new'));
       await page
         .getByLabel(c.m('wizard.fields.title'))
-        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn'));
+        .fill(pick(c, 'Kick-off on Sandhamn', 'Kickoff på Sandhamn', 'انطلاقة الفريق في ساندهامن'));
       await page.getByLabel(c.m('wizard.fields.startDate')).fill('2027-06-11');
       await page.getByLabel(c.m('wizard.fields.endDate')).fill('2027-06-12');
       await page.getByLabel(c.m('wizard.fields.destination')).fill('Sandhamn');
@@ -557,7 +597,11 @@ export const shots: Shot[] = [
       await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await expect(
-        page.getByText(pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret')).first(),
+        page
+          .getByText(
+            pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret', 'غداء في Krog Ankaret'),
+          )
+          .first(),
       ).toBeVisible();
     },
   },
@@ -571,7 +615,9 @@ export const shots: Shot[] = [
       await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
-        .getByText(pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret'))
+        .getByText(
+          pick(c, 'Lunch at Krog Ankaret', 'Lunch på Krog Ankaret', 'غداء في Krog Ankaret'),
+        )
         .first()
         .click();
       await expect(page.getByRole('dialog')).toBeVisible();
@@ -590,11 +636,11 @@ export const shots: Shot[] = [
       await listPlanner(page);
       await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
       await page
-        .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn'))
+        .getByText(pick(c, 'Boat to Sandhamn', 'Båt till Sandhamn', 'القارب إلى ساندهامن'))
         .first()
         .click();
       await expect(page.getByRole('dialog')).toBeVisible();
-      const ways = page.getByRole('dialog').getByText(c.m('travel.ways.rideshare')).first();
+      const ways = page.getByRole('dialog').getByText(c.m('plan.transport.ways.rideshare')).first();
       await ways.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     },
   },

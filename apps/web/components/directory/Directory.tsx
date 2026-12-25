@@ -21,6 +21,7 @@ import { cloud, errorKey } from '@/lib/parse/cloud';
 import { directoryKey, useDirectory, type MemberCard } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+import { ltr } from '@/lib/text/bidi';
 
 /**
  * Who's who (docs/04-features.md#whos-who-p3): a card per member with a
@@ -126,7 +127,11 @@ function PersonCard({ card }: { card: MemberCard }) {
           ) : null}
         </div>
       </div>
-      {card.about ? <p className="leading-relaxed">{card.about}</p> : null}
+      {card.about ? (
+        <p dir="auto" className="leading-relaxed">
+          {card.about}
+        </p>
+      ) : null}
       {facts.length ? (
         <dl className="flex flex-col gap-2">
           {facts.map((p) => (
@@ -147,7 +152,7 @@ function PersonCard({ card }: { card: MemberCard }) {
               className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-primary-soft px-4 text-sm font-semibold text-on-primary-soft"
             >
               <Phone aria-hidden className="size-4" />
-              {card.contact.phone}
+              {ltr(card.contact.phone)}
             </a>
           ) : null}
           {card.contact.email ? (

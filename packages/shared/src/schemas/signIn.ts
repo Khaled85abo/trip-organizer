@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageSchema } from './common';
 import { emailSchema } from './invitation';
 
 /**
@@ -25,13 +26,13 @@ export const signInCodeSchema = z
 
 export const requestSignInCodeInputSchema = z.strictObject({
   email: emailSchema,
-  locale: z.enum(['en', 'sv']).default('en'),
+  locale: languageSchema.default('en'),
 });
 
 export const signInWithCodeInputSchema = z.strictObject({
   email: emailSchema,
   code: signInCodeSchema,
-  locale: z.enum(['en', 'sv', 'ar']).optional(),
+  locale: languageSchema.optional(),
 });
 
 export const displayNameSchema = z.string().trim().min(1).max(80);
@@ -43,5 +44,5 @@ export const displayNameSchema = z.string().trim().min(1).max(80);
  */
 export const devSignInInputSchema = z.strictObject({
   email: emailSchema,
-  locale: z.enum(['en', 'sv']).optional(),
+  locale: languageSchema.optional(),
 });

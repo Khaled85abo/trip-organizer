@@ -24,6 +24,7 @@ import { cx } from '@/lib/cx';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { MyChoice, TimelineActivity } from '@/lib/parse/timeline';
+import { route } from '@/lib/text/bidi';
 
 interface Car {
   driverId: string;
@@ -177,7 +178,7 @@ export function TravelPicker({
                         vehicle,
                         config.operator,
                         config.from?.name && config.to?.name
-                          ? `${config.from.name} → ${config.to.name}`
+                          ? route([config.from.name, config.to.name], locale)
                           : null,
                       ]
                         .filter(Boolean)

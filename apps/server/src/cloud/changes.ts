@@ -1,4 +1,4 @@
-import { pickText, type TranslatableText } from '@trip-organizer/shared';
+import { pickText, type Language, type TranslatableText } from '@trip-organizer/shared';
 import { formatDateTime } from '../email/templates';
 import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
 import { notify } from './notify';
@@ -115,14 +115,15 @@ function serializeDiff(diff: Record<string, [unknown, unknown]>) {
   );
 }
 
-const labels = {
+const labels: Record<Language, Record<'startAt' | 'endAt' | 'location' | 'title', string>> = {
   en: { startAt: 'new time', endAt: 'new end time', location: 'new place', title: 'new name' },
   sv: { startAt: 'ny tid', endAt: 'ny sluttid', location: 'ny plats', title: 'nytt namn' },
-} as const;
+  ar: { startAt: 'موعد جديد', endAt: 'وقت انتهاء جديد', location: 'مكان جديد', title: 'اسم جديد' },
+};
 
 function describeDiff(
   diff: Record<string, [unknown, unknown]>,
-  locale: 'en' | 'sv',
+  locale: Language,
   timeZone: string,
 ): string {
   const parts: string[] = [];

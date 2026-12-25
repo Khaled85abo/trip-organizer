@@ -5,6 +5,7 @@ import {
   type TripMemberRole,
 } from '@trip-organizer/shared';
 import type { TripSummary } from '@/lib/parse/trips';
+import { fold } from '@/lib/text/fold';
 
 /**
  * Finding a trip: the two lists (Home for upcoming and current trips, Old
@@ -65,18 +66,8 @@ export function yearOptions(trips: TripSummary[]): string[] {
   return [...new Set(trips.map(tripYear))].sort((a, b) => b.localeCompare(a));
 }
 
-/** Lower case without accents, so "stromkajen" finds "Strömkajen" and "tromso" finds "Tromsø". */
-export function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLocaleLowerCase('en')
-    .replace(/ø/g, 'o')
-    .replace(/æ/g, 'ae')
-    .replace(/ß/g, 'ss')
-    .replace(/đ/g, 'd')
-    .replace(/ł/g, 'l');
-}
+/** Search text without case, accents or spelling variants (lib/text/fold.ts). */
+export { fold };
 
 /** Every word of the search appears in the trip's name (in any of its languages) or its place. */
 export function matchesQuery(trip: TripSummary, query: string): boolean {

@@ -4,7 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Crown, Mail, RotateCw, Send, Upload, UserMinus, UserRound, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { invitableRoles, parseEmailList, type InvitableRole } from '@trip-organizer/shared';
+import {
+  type InvitableRole,
+  invitableRoles,
+  parseEmailList,
+  toLanguage,
+} from '@trip-organizer/shared';
 import { FactDot } from '@/components/activity/ActivityFacts';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
@@ -84,7 +89,7 @@ export function People({ tripId }: { tripId: string }) {
         failed: string[];
       }>(
         'inviteMembers',
-        { tripId, emails: emails.valid, role, locale: locale === 'sv' ? 'sv' : 'en' },
+        { tripId, emails: emails.valid, role, locale: toLanguage(locale) },
         sessionToken,
       );
       setStatus({

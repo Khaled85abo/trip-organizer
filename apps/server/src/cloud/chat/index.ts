@@ -235,7 +235,7 @@ async function notifyAfterSend(
               path: fromMember
                 ? `/trips/${tripId}/chat/organizers/${lineMember.id}`
                 : `/trips/${tripId}/chat/organizers`,
-              params: (locale: 'en' | 'sv') => ({ trip: pickText(title, locale), name }),
+              params: (locale) => ({ trip: pickText(title, locale), name }),
             },
           }
         : {}),

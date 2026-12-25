@@ -521,7 +521,7 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                 <span className="sr-only">{t('pinned')}: </span>
                 <span className="line-clamp-1 flex-1">
                   <span className="font-bold">{firstName(nameOf(m.authorId))}: </span>
-                  {m.text}
+                  <bdi>{m.text}</bdi>
                 </span>
               </button>
             ))}
@@ -730,6 +730,7 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                 {t('composer.label')}
               </label>
               <textarea
+                dir="auto"
                 id={`${hintId}-input`}
                 ref={inputRef}
                 rows={1}

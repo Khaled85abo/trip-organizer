@@ -94,8 +94,8 @@
     <img class="scenery" src="${url.resourcesPath}/img/scenery.svg" alt="">
 </div>
 
-<#-- Our own lines exist in English and Swedish; other languages keep Keycloak's wording only. -->
-<#assign ownWords = ["en", "sv"]?seq_contains((locale.currentLanguageTag)!"en")>
+<#-- Our own lines exist in English, Swedish and Arabic; other languages keep Keycloak's wording only. -->
+<#assign ownWords = ["en", "sv", "ar"]?seq_contains((locale.currentLanguageTag)!"en")>
 <main class="page">
     <header class="masthead">
         <img class="masthead-mark" src="${url.resourcesPath}/img/app-mark.svg" alt="">

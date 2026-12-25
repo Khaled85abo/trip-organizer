@@ -9,7 +9,7 @@
  * of time), and its pictures once seen, so the installed app can open the
  * story without signal.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;

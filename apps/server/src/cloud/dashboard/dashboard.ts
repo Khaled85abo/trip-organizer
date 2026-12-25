@@ -6,7 +6,9 @@ import {
   objectIdSchema,
   pickText,
   ticketedConfigSchema,
+  languageSchema,
   type ActionState,
+  type Language,
   type ProfileSnapshot,
   type ResponseState,
   type TranslatableText,
@@ -102,6 +104,49 @@ async function completion(Parse: ParseSdk, trip: ParseObject) {
   });
   return { members, perAction };
 }
+
+/** The CSV's column names in the organizer's language; the values stay codes a kitchen can sort. */
+const csvHeaders: Record<Language, string[]> = {
+  en: [
+    'Guest',
+    'Name',
+    'Attending',
+    'Choice',
+    'Alcohol',
+    'Slot',
+    'Note',
+    'Diet',
+    'Allergies',
+    'Intolerances',
+    'Accessibility',
+  ],
+  sv: [
+    'Gäst',
+    'Namn',
+    'Deltar',
+    'Val',
+    'Alkohol',
+    'Tid',
+    'Notering',
+    'Kost',
+    'Allergier',
+    'Intoleranser',
+    'Tillgänglighet',
+  ],
+  ar: [
+    'الضيف',
+    'الاسم',
+    'يحضر',
+    'الاختيار',
+    'الكحول',
+    'الموعد',
+    'ملاحظة',
+    'النظام الغذائي',
+    'الحساسية',
+    'عدم التحمّل',
+    'إمكانية الوصول',
+  ],
+};
 
 export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('getCompletion', async (request) => {
@@ -336,38 +381,11 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('exportActivityCsv', async (request) => {
     const user = requireUser(Parse, request.user);
     const { activityId, locale } = parseInput(
-      z.object({ activityId: objectIdSchema, locale: z.enum(['en', 'sv']).default('en') }),
+      z.object({ activityId: objectIdSchema, locale: languageSchema.default('en') }),
       request.params,
     );
     const report = await activityReport(user, activityId);
-    const header =
-      locale === 'sv'
-        ? [
-            'Gäst',
-            'Namn',
-            'Deltar',
-            'Val',
-            'Alkohol',
-            'Tid',
-            'Notering',
-            'Kost',
-            'Allergier',
-            'Intoleranser',
-            'Tillgänglighet',
-          ]
-        : [
-            'Guest',
-            'Name',
-            'Attending',
-            'Choice',
-            'Alcohol',
-            'Slot',
-            'Note',
-            'Diet',
-            'Allergies',
-            'Intolerances',
-            'Accessibility',
-          ];
+    const header = csvHeaders[locale];
     const lines = report.rows.map((r) => [
       r.guestNumber ?? '',
       r.name,

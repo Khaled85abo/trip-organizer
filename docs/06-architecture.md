@@ -331,7 +331,7 @@ The seed prints login links for test users (`organizer@example.test`, `member1�
 | End-to-end | Playwright against the docker-compose stack | **Golden path:** organizer creates a trip → invites → member accepts, fills profile, picks a lunch dish → partner opens the link and sees the correct count and allergy flag |
 | Accessibility | axe-core in Storybook and E2E | No serious or critical violations |
 | Performance | Lighthouse CI | Budgets from [05 · Design system](05-design-system.md#performance-budgets) |
-| i18n | Custom check | Missing keys, unused keys, Arabic plural coverage |
+| i18n | Custom check | Missing keys in every language, ICU syntax, every plural form of languages with more than one/other (Arabic's six) |
 
 ## Deployment
 

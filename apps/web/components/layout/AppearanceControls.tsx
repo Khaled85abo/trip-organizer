@@ -3,13 +3,21 @@
 import { Moon, Sun, SunMoon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import type { ModePreference, ThemeId } from '@trip-organizer/shared';
+import {
+  isLanguage,
+  messagesLocale,
+  type Locale,
+  type ModePreference,
+  type ThemeId,
+} from '@trip-organizer/shared';
 import { Switch } from '@/components/ui/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { useAppearance } from '@/lib/appearance/AppearanceProvider';
 import { cookieString, PREVIEW_THEME_COOKIE } from '@/lib/appearance/preferences';
+import { loadParse } from '@/lib/parse/client';
+import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 
 /**
  * The member's language, colour mode and motion, each shown in the Settings
@@ -21,13 +29,31 @@ export function LanguageControl() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const session = useParseSession();
   const [, startTransition] = useTransition();
+  const change = (next: string) => {
+    startTransition(() => router.replace(pathname, { locale: next }));
+    // Emails and other messages sent later follow the language chosen here.
+    if (isLanguage(next)) {
+      void (async () => {
+        const Parse = await loadParse();
+        const user = await Parse.User.me(session.sessionToken);
+        if (user.get('locale') === next) return;
+        user.set('locale', next);
+        await user.save(null, { sessionToken: session.sessionToken });
+      })().catch(() => undefined);
+    }
+  };
   return (
     <SegmentedControl
       label={t('label')}
       value={locale}
-      onChange={(next) => startTransition(() => router.replace(pathname, { locale: next }))}
-      options={routing.locales.map((l) => ({ value: l, label: t(l) }))}
+      onChange={change}
+      options={routing.locales.map((l) => ({
+        value: l,
+        label: t(l),
+        lang: messagesLocale(l as Locale),
+      }))}
     />
   );
 }

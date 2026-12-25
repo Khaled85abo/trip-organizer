@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageSchema } from './schemas/common';
 import { objectIdSchema } from './schemas/ids';
 
 /**
@@ -82,7 +83,7 @@ export const savePartnerInputSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   type: z.enum(partnerTypes),
   contact: contactSchema.default({}),
-  locale: z.enum(['en', 'sv']).default('sv'),
+  locale: languageSchema.default('sv'),
 });
 export type SavePartnerInput = z.input<typeof savePartnerInputSchema>;
 

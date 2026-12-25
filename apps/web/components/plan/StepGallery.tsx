@@ -15,6 +15,7 @@ import { activityArt, activityTone, artTone, ModuleArt } from '@/components/art/
 import { Dialog } from '@/components/ui/Dialog';
 import { cx } from '@/lib/cx';
 import type { TimelineActivity } from '@/lib/parse/timeline';
+import { fold } from '@/lib/text/fold';
 
 /**
  * The step gallery (docs/03-activity-modules.md#step-gallery): every kind of
@@ -32,13 +33,6 @@ const categoryArt: Record<StepCategory, StepKind['art']> = {
   wellbeing: 'spa',
   together: 'party',
 };
-
-/** Lower case without accents, so "Fjäll" finds "fjall" and "Café" finds "cafe". */
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 export function StepGallery({
   open,

@@ -1,11 +1,20 @@
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { NextIntlClientProvider } from 'next-intl';
 import { useEffect } from 'react';
-import type { Mode, ThemeId } from '@trip-organizer/shared';
+import {
+  languages,
+  localeDirection,
+  messagesLocale,
+  productionLocales,
+  type Language,
+  type Mode,
+  type ThemeId,
+} from '@trip-organizer/shared';
 import { AppearanceProvider } from '../lib/appearance/AppearanceProvider';
 import { MotionProvider } from '../lib/motion/MotionProvider';
 import { fontVariables } from '../lib/theme/fonts';
 import { ThemeProvider } from '../lib/theme/ThemeContext';
+import ar from '../messages/ar.json';
 import en from '../messages/en.json';
 import sv from '../messages/sv.json';
 import '../styles/globals.css';
@@ -20,7 +29,7 @@ interface Globals {
   mode: Mode;
   direction: 'ltr' | 'rtl';
   motion: 'full' | 'reduce';
-  locale: 'en' | 'sv';
+  locale: Language;
 }
 
 /** Applies the toolbar globals to the document, so portals and fonts follow them too. */
@@ -29,7 +38,7 @@ function DocumentGlobals({ globals, locale }: { globals: Globals; locale: string
   useEffect(() => {
     const html = document.documentElement;
     html.lang = locale;
-    html.dir = direction;
+    html.dir = localeDirection(locale) === 'rtl' ? 'rtl' : direction;
     html.dataset.theme = theme;
     html.dataset.mode = mode;
     html.dataset.motion = motion === 'reduce' ? 'reduce' : 'system';
@@ -41,9 +50,11 @@ function DocumentGlobals({ globals, locale }: { globals: Globals; locale: string
 const withTheme: Decorator = (Story, context) => {
   const globals = context.globals as Globals;
   const { theme, mode, direction, motion, locale } = globals;
-  // RTL renders the pseudo-RTL locale: English text, right-to-left layout.
-  const effectiveLocale = direction === 'rtl' ? 'en-XB' : locale;
-  const messages = locale === 'sv' && direction === 'ltr' ? sv : en;
+  // Arabic is right to left on its own; RTL with a left-to-right language
+  // renders the pseudo-RTL locale: English text, right-to-left layout.
+  const effectiveLocale =
+    localeDirection(locale) === 'rtl' ? locale : direction === 'rtl' ? 'en-XB' : locale;
+  const messages = { en, sv, ar }[messagesLocale(effectiveLocale)];
 
   return (
     <NextIntlClientProvider
@@ -143,10 +154,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Language',
         icon: 'globe',
-        items: [
-          { value: 'en', title: 'English' },
-          { value: 'sv', title: 'Svenska' },
-        ],
+        items: productionLocales.map((l) => ({ value: l, title: languages[l].name })),
         dynamicTitle: true,
       },
     },

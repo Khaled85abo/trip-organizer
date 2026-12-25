@@ -304,7 +304,7 @@ export function DishPicker({
                       {pickText(dish.name, locale)}
                     </p>
                     {dish.description ? (
-                      <p className="text-sm text-text-muted">
+                      <p dir="auto" className="text-sm text-text-muted">
                         {pickText(dish.description, locale)}
                       </p>
                     ) : null}
@@ -521,7 +521,7 @@ export function DishPicker({
                           </span>
                           <span id={`${idBase}-about`} className="flex flex-col gap-1">
                             {dish.description ? (
-                              <span className="text-sm text-text-muted">
+                              <span dir="auto" className="text-sm text-text-muted">
                                 {pickText(dish.description, locale)}
                               </span>
                             ) : null}

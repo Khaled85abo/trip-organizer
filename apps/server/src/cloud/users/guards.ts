@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modePreferenceSchema, timeZoneSchema } from '@trip-organizer/shared';
+import { languageSchema, modePreferenceSchema, timeZoneSchema } from '@trip-organizer/shared';
 import { assertOnlyKeys, forbidden, parseInput } from '../errors';
 import type { ParseSdk } from '../types';
 
@@ -8,7 +8,7 @@ export const userEditableFields = ['displayName', 'locale', 'digits', 'timeZone'
 
 const userFieldsSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
-  locale: z.enum(['en', 'sv', 'ar']).optional(),
+  locale: languageSchema.optional(),
   digits: z.enum(['latn', 'arab']).optional(),
   timeZone: timeZoneSchema.optional(),
   prefs: z

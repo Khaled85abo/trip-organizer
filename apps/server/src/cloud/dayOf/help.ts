@@ -8,6 +8,7 @@ import {
   tripRoleName,
   updateHelpLocationInputSchema,
   type HelpKind,
+  type Language,
   type SharedLocation,
   type TranslatableText,
   type TripMemberRole,
@@ -35,9 +36,10 @@ import { activityOfTrip } from '../media/photos';
  */
 const PURGE_AFTER_MS = 2 * 24 * 3600_000;
 
-const reasons: Record<'en' | 'sv', Record<HelpKind, string>> = {
+const reasons: Record<Language, Record<HelpKind, string>> = {
   en: { lost: 'they are lost', ticket: 'help with a ticket', other: 'something else' },
   sv: { lost: 'de har gått vilse', ticket: 'hjälp med en biljett', other: 'något annat' },
+  ar: { lost: 'ضلّ الطريق', ticket: 'مساعدة في تذكرة', other: 'أمر آخر' },
 };
 
 /** The trip's organizers and group guides, with their users. */

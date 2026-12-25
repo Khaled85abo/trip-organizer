@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { localeDirection, messagesLocale } from '../i18n/locales';
+import {
+  intlLocale,
+  localeDirection,
+  messagesLocale,
+  productionLocales,
+  toLanguage,
+} from '../i18n/locales';
 import { groupHelpersRoleName, tripRoleName } from '../roles';
-import { pickText } from './common';
+import { languageSchema, pickText } from './common';
 import { createTripInputSchema } from './trip';
 
 const valid = {
@@ -47,6 +53,25 @@ describe('locales', () => {
     expect(messagesLocale('en-XB')).toBe('en');
     expect(localeDirection('ar')).toBe('rtl');
     expect(localeDirection('sv')).toBe('ltr');
+  });
+
+  it('ships Arabic, and narrows any locale to a language it ships', () => {
+    expect(productionLocales).toEqual(['en', 'sv', 'ar']);
+    expect(messagesLocale('ar')).toBe('ar');
+    expect(toLanguage('sv-SE')).toBe('sv');
+    expect(toLanguage('ar-SY')).toBe('ar');
+    expect(toLanguage('de', 'sv')).toBe('sv');
+    expect(toLanguage(undefined)).toBe('en');
+    expect(intlLocale('ar')).toBe('ar');
+    expect(languageSchema.safeParse('ar').success).toBe(true);
+    expect(languageSchema.safeParse('en-XB').success).toBe(false);
+  });
+
+  it('picks organizer text in Arabic when it has a version, else the default', () => {
+    const text = { default: 'Lunch', i18n: { ar: 'غداء' } };
+    expect(pickText(text, 'ar')).toBe('غداء');
+    expect(pickText(text, 'sv')).toBe('Lunch');
+    expect(pickText(text, 'de')).toBe('Lunch');
   });
 });
 

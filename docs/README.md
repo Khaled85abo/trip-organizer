@@ -68,6 +68,6 @@ Tools for working on the app. None of them ships with the product.
 
 ## Conventions
 
-- Docs are written in English. The product ships in English and Swedish first, then Arabic.
+- Docs are written in English. The product ships in English, Swedish and Arabic ([languages plan](plans/languages.md)).
 - Diagrams use [Mermaid](https://mermaid.js.org/) and render in GitHub and in VS Code's Markdown preview.
 - "MUST / SHOULD / MAY" follow RFC 2119 meaning where they appear.

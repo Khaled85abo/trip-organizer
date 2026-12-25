@@ -16,11 +16,12 @@ import {
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
-  pickText,
   type AllergenCode,
   type EmergencyContact,
+  pickText,
   type ProfileSnapshot,
   type Severity,
+  toLanguage,
   type TranslatableText,
 } from '@trip-organizer/shared';
 import { FactIcon, type FactHue } from '@/components/activity/ActivityFacts';
@@ -38,6 +39,7 @@ import { Link } from '@/i18n/navigation';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+import { ltr } from '@/lib/text/bidi';
 
 interface Completion {
   members: {
@@ -117,7 +119,7 @@ export function Dashboard({ tripId }: { tripId: string }) {
   const exportCsv = async (activityId: string) => {
     const { filename, csv } = await cloud<{ filename: string; csv: string }>(
       'exportActivityCsv',
-      { activityId, locale: locale === 'sv' ? 'sv' : 'en' },
+      { activityId, locale: toLanguage(locale) },
       sessionToken,
     );
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -411,7 +413,7 @@ export function Dashboard({ tripId }: { tripId: string }) {
                   <Phone aria-hidden className="size-4" />
                   {t('emergencyContact', {
                     name: m.emergencyContact.name,
-                    phone: m.emergencyContact.phone,
+                    phone: ltr(m.emergencyContact.phone),
                   })}
                 </a>
               ) : null}

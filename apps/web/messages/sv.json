@@ -165,6 +165,7 @@
     "label": "Språk",
     "en": "English",
     "sv": "Svenska",
+    "ar": "العربية",
     "en-XB": "Pseudo-RTL"
   },
   "themes": {
@@ -451,7 +452,7 @@
       "remove": "Ta bort",
       "soft": "Målningen är {width} px bred, så den kan se suddig ut på telefoner. 1 290 px är bäst.",
       "wide": "Målningen är bredare än en telefonskärm, så telefoner visar bara mitten. Höga målningar passar bäst.",
-      "tips": "Måla den på höjden, {width} × {height} px: stadssiluetten i övre tredjedelen, lugn himmel i övre högra hörnet där väderbrickan sitter, och ingen text, inget fallande regn eller snö, inga löv eller blixtar (appen ritar dem levande)."
+      "tips": "Måla den på höjden, {width} × {height} px: stadssiluetten i övre tredjedelen, lugn himmel i båda övre hörnen, där väderbrickan och knapparna sitter (de byter sida på arabiska), och ingen text, inget fallande regn eller snö, inga löv eller blixtar (appen ritar dem levande)."
     },
     "heroTitle": "Inställningar för resan",
     "heroTagline": "Detaljerna, utseendet och det som håller alla trygga."

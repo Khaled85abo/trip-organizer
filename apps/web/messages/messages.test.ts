@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import ar from './ar.json';
 import en from './en.json';
 import sv from './sv.json';
+
+const catalogues = { en, sv, ar };
 
 function keys(obj: object, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -9,13 +12,23 @@ function keys(obj: object, prefix = ''): string[] {
 }
 
 describe('messages', () => {
-  it('has the same keys in English and Swedish', () => {
-    expect(keys(sv).sort()).toEqual(keys(en).sort());
+  it('has the same keys in every language', () => {
+    for (const messages of [sv, ar]) expect(keys(messages).sort()).toEqual(keys(en).sort());
+  });
+
+  it('has a catalogue for every language the app ships, naming each in its own language', async () => {
+    const { languages, productionLocales } = await import('@trip-organizer/shared');
+    expect(Object.keys(catalogues).sort()).toEqual([...productionLocales].sort());
+    for (const messages of Object.values(catalogues)) {
+      for (const l of productionLocales) {
+        expect((messages.language as Record<string, string>)[l]).toBe(languages[l].name);
+      }
+    }
   });
 
   it('names every EU-14 allergen in every language', async () => {
     const { eu14Allergens } = await import('@trip-organizer/shared');
-    for (const messages of [en, sv]) {
+    for (const messages of Object.values(catalogues)) {
       for (const code of eu14Allergens) expect(messages.allergens.codes[code], code).toBeTruthy();
     }
   });
@@ -23,7 +36,7 @@ describe('messages', () => {
   it('names and describes every step kind, look and transport mode in every language', async () => {
     const { stepArts, stepCategories, stepKinds, transportModes } =
       await import('@trip-organizer/shared');
-    for (const messages of [en, sv]) {
+    for (const messages of Object.values(catalogues)) {
       const steps = messages.steps as unknown as {
         kinds: Record<string, { name?: string; description?: string; keywords?: string }>;
         looks: Record<string, string>;

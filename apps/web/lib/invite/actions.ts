@@ -1,12 +1,12 @@
 'use server';
 
-import { isBusinessError } from '@trip-organizer/shared';
+import { allLocales, isBusinessError } from '@trip-organizer/shared';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { parseFunction } from '@/lib/parse/server';
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const LOCALES = new Set(['en', 'sv', 'en-XB']);
+const LOCALES = new Set<string>(allLocales);
 
 /** Accepts the invitation as the signed-in user and moves on to the consent step. */
 export async function acceptInvitationNow(

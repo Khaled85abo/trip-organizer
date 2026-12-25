@@ -420,7 +420,7 @@ Every component has a **Storybook** story with toolbar switches for **theme × l
 
 ## Internationalization & RTL
 
-Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL is supported from day one ([ADR-0005](decisions/0005-rtl-from-day-one.md)).
+The app speaks **English**, **Swedish** and **Arabic** (since 2026-12-25). RTL was supported from day one ([ADR-0005](decisions/0005-rtl-from-day-one.md)), so Arabic was a translation, not a redesign. Languages come from one table; adding one is described in the [languages plan](plans/languages.md).
 
 | Rule | How |
 |---|---|
@@ -429,9 +429,9 @@ Launch languages are **English** and **Swedish**. **Arabic** comes next, so RTL 
 | Motion | Horizontal motion is multiplied by the direction (`x * dir`). Swipes, carousels, and progress bars flow right-to-left in Arabic. The vertical Journey path is direction-neutral, and only its side labels mirror; swiping between its days flows right-to-left. |
 | Icons | Directional icons (arrows, back, chevrons, send) are mirrored. Clocks, media controls, logos, and maps are not. |
 | Fonts | Each theme defines an Arabic font pair. `:lang(ar)` switches fonts and adds slightly more line height. |
-| Numbers & dates | `Intl` APIs throughout. The member chooses Western (0123) or Arabic-Indic (٠١٢٣) digits. Time zones are always explicit. |
+| Numbers & dates | `Intl` APIs throughout. Arabic shows Western digits (0123) for now; the choice of Arabic-Indic (٠١٢٣) is open ([plan](plans/languages.md#6-open-points)). Time zones are always explicit. |
 | Plurals | ICU MessageFormat through **next-intl**. Arabic has six plural forms, and messages must cover them all. |
-| Content | Organizer-written text (activity descriptions, menus) can have per-language versions. Partners pick their own language. |
+| Content | Organizer-written text (activity descriptions, menus) can have per-language versions (stored; no screen to add them yet). Partners pick their own language. People's own text (chat, names, notes) takes its own direction (`dir="auto"`), and phone numbers and routes are isolated so they read the right way in either direction. |
 | Testing | A **pseudo-RTL locale** (English text, RTL direction) from Phase 1, so RTL bugs are caught before Arabic translations exist. Visual regression runs in both directions. |
 
 ---

@@ -25,6 +25,7 @@ import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { loadPartnerView, markSeen, postStatus, publishMenu } from '@/lib/partner/actions';
 import type { ChangeItem, PartnerActivity, PartnerView } from '@/lib/partner/types';
+import { ltr } from '@/lib/text/bidi';
 
 const REFRESH_MS = 60_000;
 
@@ -127,7 +128,7 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
             className="inline-flex min-h-11 items-center gap-1 text-primary"
           >
             <Phone aria-hidden className="size-4" />
-            {view.organizerContact.phone}
+            {ltr(view.organizerContact.phone)}
           </a>
         ) : null}
         {view.organizerContact.email ? (

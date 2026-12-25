@@ -17,13 +17,16 @@ import {
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
+  type AvailablePartnerScope,
   availablePartnerScopes,
+  type Language,
+  languages,
+  type PartnerType,
   partnerTypes,
   pickText,
   pinRequired,
+  productionLocales,
   scopePresets,
-  type AvailablePartnerScope,
-  type PartnerType,
 } from '@trip-organizer/shared';
 import { FactDot } from '@/components/activity/ActivityFacts';
 import { GuideLink } from '@/components/guide/GuideLink';
@@ -59,7 +62,7 @@ interface PartnerRow {
   name: string;
   type: PartnerType;
   contact: { name?: string; email?: string; phone?: string };
-  locale: 'en' | 'sv';
+  locale: Language;
 }
 
 interface LinkRow {
@@ -470,10 +473,13 @@ function PartnerDialog({
         <Field label={t('language')}>
           <Select
             value={p.locale}
-            onChange={(e) => setP({ ...p, locale: e.target.value as 'en' | 'sv' })}
+            onChange={(e) => setP({ ...p, locale: e.target.value as Language })}
           >
-            <option value="sv">Svenska</option>
-            <option value="en">English</option>
+            {productionLocales.map((l) => (
+              <option key={l} value={l} lang={l}>
+                {languages[l].name}
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label={t('contactName')} optional optionalLabel={tc('optional')}>

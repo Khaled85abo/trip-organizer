@@ -3,6 +3,7 @@ import {
   isOrganizerRole,
   objectIdSchema,
   pickText,
+  toLanguage,
   utcToZonedDate,
   type StoredFile,
   type TranslatableText,
@@ -68,7 +69,7 @@ export function exportRoutes({
       const visible = photos.filter(
         (p) => !p.get('hidden') || organizer || (p.get('uploader') as ParseObject).id === member.id,
       );
-      const locale = (req.query.lang === 'sv' ? 'sv' : 'en') as 'en' | 'sv';
+      const locale = toLanguage(req.query.lang);
       const tripTitle = pickText(trip.get('title') as TranslatableText, locale);
       const zone = trip.get('timeZone') as string;
       const nameOf = new Map(

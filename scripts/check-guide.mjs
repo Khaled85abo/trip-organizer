@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Keeps the guide true (docs/plans/guide.md, 7 and 9). Fails when:
- * - a chapter exists in one language and not the other, or is missing from content/guide/index.ts;
- * - the two languages of a chapter use different screens, parts, diagrams or labels;
+ * - a chapter exists in one language and not another, or is missing from content/guide/index.ts;
+ * - a language's chapter uses other screens, parts, diagrams or labels than the English one;
  * - a screen was not captured (lib/guide/shots.json), or a part names an anchor it does not have;
  * - a clip was not recorded (lib/guide/clips.json), or a language misses its video or poster;
  * - a captured picture is missing for a language or colour mode;
@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const WEB = new URL('../apps/web/', import.meta.url).pathname;
 const CONTENT = join(WEB, 'content/guide');
-const LOCALES = ['en', 'sv'];
+const LOCALES = ['en', 'sv', 'ar'];
 const MODES = ['light', 'dark'];
 const DIAGRAMS = new Set(['allergy-flow', 'choice-life', 'roles', 'trip-life', 'partner-scopes']);
 
@@ -85,7 +85,7 @@ for (const chapter of [...chapters].sort()) {
     const doc = byLocale[locale].get(chapter);
     const where = `${locale}/${chapter}`;
     if (!doc) {
-      problems.push(`${where}: missing (the other language has it)`);
+      problems.push(`${where}: missing (another language has it)`);
       continue;
     }
     if (!index.includes(`'./${locale}/${chapter}'`))
@@ -124,27 +124,30 @@ for (const chapter of [...chapters].sort()) {
     for (const key of doc.labels)
       if (!hasMessage(locale, key)) problems.push(`${where}: no message "${key}"`);
   }
-  const [a, b] = LOCALES.map((l) => byLocale[l].get(chapter));
-  if (!a || !b) continue;
-  if (
-    !same(
-      a.screens.map((s) => s.id),
-      b.screens.map((s) => s.id),
+  const a = byLocale.en.get(chapter);
+  for (const locale of LOCALES.slice(1)) {
+    const b = byLocale[locale].get(chapter);
+    if (!a || !b) continue;
+    const where = `${locale}/${chapter}`;
+    if (
+      !same(
+        a.screens.map((s) => s.id),
+        b.screens.map((s) => s.id),
+      )
     )
-  )
-    problems.push(`${chapter}: the languages show different screens`);
-  if (
-    !same(
-      a.clips.map((c) => c.id),
-      b.clips.map((c) => c.id),
+      problems.push(`${where}: shows other screens than English`);
+    if (
+      !same(
+        a.clips.map((c) => c.id),
+        b.clips.map((c) => c.id),
+      )
     )
-  )
-    problems.push(`${chapter}: the languages play different clips`);
-  if (!same(a.spots, b.spots)) problems.push(`${chapter}: the languages number different parts`);
-  if (!same(a.diagrams, b.diagrams))
-    problems.push(`${chapter}: the languages use different diagrams`);
-  if (!same([...a.labels].sort(), [...b.labels].sort()))
-    problems.push(`${chapter}: the languages name different labels`);
+      problems.push(`${where}: plays other clips than English`);
+    if (!same(a.spots, b.spots)) problems.push(`${where}: numbers other parts than English`);
+    if (!same(a.diagrams, b.diagrams)) problems.push(`${where}: uses other diagrams than English`);
+    if (!same([...a.labels].sort(), [...b.labels].sort()))
+      problems.push(`${where}: names other labels than English`);
+  }
 }
 
 if (problems.length) {
@@ -154,5 +157,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Guide: ${chapters.size} chapters in ${LOCALES.join(' and ')}, every screen, clip, part and label in place.`,
+  `Guide: ${chapters.size} chapters in ${LOCALES.join(', ')}, every screen, clip, part and label in place.`,
 );

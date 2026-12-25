@@ -99,7 +99,7 @@ The loop that solves the original three problems.
 
 ## Phase 5: Arabic & scale (M–L)
 
-- **Arabic** translations and full RTL QA, with Arabic-Indic digits as an option. Native-speaker review of the allergy and safety wording.
+- **Arabic** translations and full RTL QA, with Arabic-Indic digits as an option. Native-speaker review of the allergy and safety wording. *Translations, RTL QA and the Arabic guide built 2026-12-25 ([plan](plans/languages.md)); the digits option and the native-speaker review are still open.*
 - More themes (Spring Bloom, City Nights, Travel Journal, Corporate with a logo).
 - Apple and Google Wallet passes for tickets. Optional SMS for critical messages.
 - AI assistant features, if approved (see [10 · Open questions](10-open-questions.md)).

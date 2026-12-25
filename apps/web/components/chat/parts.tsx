@@ -8,6 +8,7 @@ import { SecureImage } from '@/components/ui/SecureImage';
 import { cx } from '@/lib/cx';
 import type { ChatLastMessage } from '@/lib/parse/chat';
 import { useDirectory, type MemberCard } from '@/lib/parse/media';
+import { isolate } from '@/lib/text/bidi';
 
 /** Everyone on the trip by member id: names, roles and photos for the chat. */
 export function useMemberIndex(tripId: string): Map<string, MemberCard> {
@@ -71,10 +72,11 @@ export function usePreview(members: Map<string, MemberCard>, meId: string | unde
   return (last: ChatLastMessage | null): string | null => {
     if (!last) return null;
     if (last.deleted || !last.text) return t('previewDeleted');
-    const text = last.text.replace(/\s+/g, ' ');
+    // Isolated, so an English message reads right in an Arabic list, and the other way round.
+    const text = isolate(last.text.replace(/\s+/g, ' '));
     if (last.authorId === meId) return t('previewMine', { text });
     return t('preview', {
-      name: firstName(members.get(last.authorId)?.displayName) || t('someone'),
+      name: isolate(firstName(members.get(last.authorId)?.displayName) || t('someone')),
       text,
     });
   };

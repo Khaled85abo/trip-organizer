@@ -4,6 +4,7 @@ import {
   inviteMembersInputSchema,
   maskEmail,
   objectIdSchema,
+  intlLocale,
   pickText,
   type InvitableRole,
   type StoredFile,
@@ -67,7 +68,7 @@ async function sendInvitation(
           locale,
           timeZone,
         ),
-        expires: new Intl.DateTimeFormat(locale === 'sv' ? 'sv-SE' : 'en-GB', {
+        expires: new Intl.DateTimeFormat(intlLocale(locale), {
           dateStyle: 'long',
           timeZone,
         }).format(expiresAt),

@@ -15,8 +15,9 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import {
   createTripInputSchema,
-  parseEmailList,
   type ModePreference,
+  parseEmailList,
+  toLanguage,
   type TripThemeId,
 } from '@trip-organizer/shared';
 import { FactTable } from '@/components/activity/ActivityFacts';
@@ -137,7 +138,7 @@ export function CreateTripWizard() {
       if (emails.valid.length) {
         await cloud(
           'inviteMembers',
-          { tripId, emails: emails.valid, locale: locale === 'sv' ? 'sv' : 'en' },
+          { tripId, emails: emails.valid, locale: toLanguage(locale) },
           sessionToken,
         ).catch(() => undefined);
       }

@@ -24,7 +24,7 @@ export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
 
-export const locales = ['en', 'sv'] as const;
+export const locales = ['en', 'sv', 'ar'] as const;
 export type Locale = (typeof locales)[number];
 export const modes = ['light', 'dark'] as const;
 export type Mode = (typeof modes)[number];
@@ -64,7 +64,7 @@ export function message(locale: Locale, key: string, params: Record<string, stri
 
 /** A persona's Parse session, for calls the story needs between shots. */
 const sessions = new Map<string, string>();
-export async function api<T = unknown>(email: string, fn: string, params: unknown): Promise<T> {
+async function sessionFor(email: string): Promise<string> {
   if (!sessions.has(email)) {
     const res = await fetch(`${PARSE}/functions/devSignIn`, {
       method: 'POST',
@@ -75,11 +75,15 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
     if (!json.result) throw new Error(`devSignIn ${email}: ${json.error}`);
     sessions.set(email, json.result.sessionToken);
   }
+  return sessions.get(email)!;
+}
+
+export async function api<T = unknown>(email: string, fn: string, params: unknown): Promise<T> {
   const res = await fetch(`${PARSE}/functions/${fn}`, {
     method: 'POST',
     headers: {
       'X-Parse-Application-Id': APP_ID,
-      'X-Parse-Session-Token': sessions.get(email)!,
+      'X-Parse-Session-Token': await sessionFor(email),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(params),
@@ -87,6 +91,25 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
   const json = (await res.json()) as { result?: T; error?: string };
   if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
   return json.result as T;
+}
+
+/**
+ * The persona's saved language, as Settings saves it: notifications and
+ * emails sent to them afterwards are written in it.
+ */
+export async function setLanguage(email: string, locale: Locale) {
+  const headers = {
+    'X-Parse-Application-Id': APP_ID,
+    'X-Parse-Session-Token': await sessionFor(email),
+    'Content-Type': 'application/json',
+  };
+  const me = (await (await fetch(`${PARSE}/users/me`, { headers })).json()) as { objectId: string };
+  const res = await fetch(`${PARSE}/users/${me.objectId}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ locale }),
+  });
+  if (!res.ok) throw new Error(`setLanguage ${email}: ${res.status}`);
 }
 
 /** The persona's browser session, made once per seed through the development sign-in. */
@@ -181,7 +204,7 @@ export async function newVariantContext(
     deviceScaleFactor: 2,
     isMobile: device === 'phone',
     hasTouch: device === 'phone',
-    locale: variant.locale === 'sv' ? 'sv-SE' : 'en-GB',
+    locale: { en: 'en-GB', sv: 'sv-SE', ar: 'ar' }[variant.locale],
     timezoneId: 'Europe/Stockholm',
     colorScheme: variant.mode,
     reducedMotion: motion ? 'no-preference' : 'reduce',

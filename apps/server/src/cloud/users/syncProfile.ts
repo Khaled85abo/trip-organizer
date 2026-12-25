@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isLanguage } from '@trip-organizer/shared';
 import { forbidden, parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
 
@@ -36,7 +37,7 @@ export function registerSyncProfile(Parse: ParseSdk, { verify, logger }: CloudDe
       user.set('displayName', claims.name ?? claims.givenName);
     }
     const locale = claims.locale?.split('-')[0];
-    if (!user.get('locale') && (locale === 'en' || locale === 'sv' || locale === 'ar')) {
+    if (!user.get('locale') && isLanguage(locale)) {
       user.set('locale', locale);
     }
     if (user.dirtyKeys().length) await user.save(null, { useMasterKey: true });
