@@ -500,7 +500,7 @@ function SetRow({
   const details = [
     t('count', { count: set.plates.length }),
     where,
-    t('usedOn', { count: set.trips }),
+    set.trips === null ? null : t('usedOn', { count: set.trips }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -546,7 +546,7 @@ function SetRow({
           </Button>
         )}
       </span>
-      {set.mine && set.trips === 0 ? (
+      {set.mine && !inUse ? (
         <RowMenu
           label={t('more', { name: set.name })}
           items={[

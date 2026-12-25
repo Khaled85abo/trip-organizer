@@ -99,6 +99,8 @@ so the password must be URL-safe (hex, for example).
   value: {{ .Values.config.videoMaxMinutes | quote }}
 - name: UPLOAD_TMP_DIR
   value: /tmp
+- name: UPLOAD_TMP_BUDGET_MB
+  value: {{ .Values.server.uploadTmpBudgetMb | quote }}
 {{- with .Values.config.geocoderUrl }}
 - name: GEOCODER_URL
   value: {{ . | quote }}
@@ -141,8 +143,9 @@ so the password must be URL-safe (hex, for example).
 {{ include "trip.secretEnv" (dict "root" . "name" "S3_SECRET_KEY" "key" "s3SecretKey") }}
 {{- end }}
 {{- if .Values.redis.enabled }}
+{{ include "trip.secretEnv" (dict "root" . "name" "REDIS_PASSWORD" "key" "redisPassword") }}
 - name: LIVEQUERY_REDIS_URL
-  value: {{ printf "redis://%s-redis:6379" (include "trip.fullname" .) | quote }}
+  value: {{ printf "redis://:$(REDIS_PASSWORD)@%s-redis:6379" (include "trip.fullname" .) | quote }}
 {{- end }}
 {{- end -}}
 

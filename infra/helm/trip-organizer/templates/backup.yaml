@@ -1,4 +1,10 @@
 {{- $target := .Values.backup.target }}
+{{/*
+Where backups go: the `vault` remote, rclone's crypt over the backup bucket,
+so the other site holds only ciphertext (docs/plans/security-review-2.md, S33);
+the plain bucket only with backup.target.encrypt: false.
+*/}}
+{{- $dest := ternary "vault:" (printf "backup:%s/" $target.bucket) $target.encrypt }}
 {{- define "trip.backupEnv" -}}
 - name: RCLONE_CONFIG_BACKUP_TYPE
   value: s3
@@ -18,10 +24,31 @@
     secretKeyRef:
       name: {{ .Values.backup.target.existingSecret }}
       key: secretKey
+{{- if .Values.backup.target.encrypt }}
+- name: RCLONE_CONFIG_VAULT_TYPE
+  value: crypt
+- name: RCLONE_CONFIG_VAULT_REMOTE
+  value: {{ printf "backup:%s" .Values.backup.target.bucket | quote }}
+# Both as `rclone obscure` prints them. Keep a copy outside the cluster:
+# without them the backups cannot be read.
+- name: RCLONE_CONFIG_VAULT_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.backup.target.existingSecret }}
+      key: cryptPassword
+- name: RCLONE_CONFIG_VAULT_PASSWORD2
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.backup.target.existingSecret }}
+      key: cryptSalt
+{{- end }}
+- name: XDG_CONFIG_HOME
+  value: /tmp
 {{- end -}}
 {{- if .Values.backup.database.enabled }}
 # The database every night: keys, checksums and everything else that points at
-# the media. Dumps older than backup.database.keep days are removed.
+# the media. Dumps older than backup.database.keep days are removed. Sessions
+# are left out: a restore signs everyone out instead of reviving their logins.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -36,6 +63,9 @@ spec:
     spec:
       backoffLimit: 2
       template:
+        metadata:
+          # What the NetworkPolicy admits to MongoDB (S35).
+          labels: {{- include "trip.selector" (dict "root" . "component" "backup-database") | nindent 12 }}
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
@@ -44,12 +74,20 @@ spec:
             - name: dump
               image: {{ .Values.mongodb.image }}
               command: ["sh", "-c"]
+              # The read-only backup user when the Secret has one (backupDatabaseUri, S59).
               args:
-                - mongodump --uri="$DATABASE_URI" --archive=/backup/trip-organizer-$(date -u +%Y-%m-%dT%H%M).archive.gz --gzip
+                - mongodump --uri="${BACKUP_DATABASE_URI:-$DATABASE_URI}" --excludeCollection=_Session --archive=/backup/trip-organizer-$(date -u +%Y-%m-%dT%H%M).archive.gz --gzip
               env:
                 {{- include "trip.mongoEnv" . | nindent 16 }}
+                - name: BACKUP_DATABASE_URI
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "trip.secretName" . }}
+                      key: backupDatabaseUri
+                      optional: true
                 - name: HOME
                   value: /tmp
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
               securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
               volumeMounts:
                 - { name: backup, mountPath: /backup }
@@ -60,11 +98,10 @@ spec:
               args:
                 - copy
                 - /backup
-                - {{ printf "backup:%s/database" $target.bucket | quote }}
+                - {{ printf "%sdatabase" $dest | quote }}
               env:
                 {{- include "trip.backupEnv" . | nindent 16 }}
-                - name: XDG_CONFIG_HOME
-                  value: /tmp
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
               securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
               volumeMounts:
                 - { name: backup, mountPath: /backup }
@@ -73,27 +110,30 @@ spec:
               image: {{ .Values.backup.image }}
               args:
                 - delete
-                - {{ printf "backup:%s/database" $target.bucket | quote }}
+                - {{ printf "%sdatabase" $dest | quote }}
                 - --min-age
                 - {{ printf "%dd" (int .Values.backup.database.keep) | quote }}
               env:
                 {{- include "trip.backupEnv" . | nindent 16 }}
-                - name: XDG_CONFIG_HOME
-                  value: /tmp
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
               securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
               volumeMounts:
                 - { name: tmp, mountPath: /tmp }
           volumes:
             - name: backup
-              emptyDir: {}
+              emptyDir:
+                {{- with .Values.backup.database.scratchSize }}
+                sizeLimit: {{ . }}
+                {{- end }}
             - name: tmp
-              emptyDir: {}
+              emptyDir: { sizeLimit: 256Mi }
 {{- end }}
 {{- if and .Values.backup.media.enabled (ne .Values.storage.mode "gridfs") }}
 ---
-# Photos and videos, copied to the backup store every night. Nothing is ever
-# lost there: files that changed or were deleted in the app move to a dated
-# folder (media-history/<date>) instead of disappearing.
+# Photos and videos, copied to the backup store every night. Files that changed
+# or were deleted in the app move to a dated folder (media-history/<date>) and
+# stay there backup.media.keepHistory days, then go: a deleted photo can be
+# restored for a while, and purges reach the backups in the end (doc 08; S34).
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -108,6 +148,9 @@ spec:
     spec:
       backoffLimit: 2
       template:
+        metadata:
+          # What the NetworkPolicy admits to SeaweedFS (S35).
+          labels: {{- include "trip.selector" (dict "root" . "component" "backup-media") | nindent 12 }}
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
@@ -116,15 +159,16 @@ spec:
             - name: sync
               image: {{ .Values.backup.image }}
               command: ["sh", "-c"]
+              # A read-only key when the Secret has one (s3BackupAccessKey, S59).
               args:
                 - >-
-                  rclone sync media:{{ .Values.storage.bucket }} backup:{{ $target.bucket }}/media
-                  --backup-dir backup:{{ $target.bucket }}/media-history/$(date -u +%Y-%m-%d)
+                  export RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID="${S3_BACKUP_ACCESS_KEY:-$RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID}"
+                  RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY="${S3_BACKUP_SECRET_KEY:-$RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY}";
+                  rclone sync media:{{ .Values.storage.bucket }} {{ $dest }}media
+                  --backup-dir {{ $dest }}media-history/$(date -u +%Y-%m-%d)
                   --checksum --fast-list --transfers 8
               env:
                 {{- include "trip.backupEnv" . | nindent 16 }}
-                - name: XDG_CONFIG_HOME
-                  value: /tmp
                 - name: RCLONE_CONFIG_MEDIA_TYPE
                   value: s3
                 - name: RCLONE_CONFIG_MEDIA_PROVIDER
@@ -135,10 +179,37 @@ spec:
                   value: {{ .Values.storage.region | quote }}
                 {{- include "trip.secretEnv" (dict "root" . "name" "RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID" "key" "s3AccessKey") | nindent 16 }}
                 {{- include "trip.secretEnv" (dict "root" . "name" "RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY" "key" "s3SecretKey") | nindent 16 }}
+                {{- range $env, $key := dict "S3_BACKUP_ACCESS_KEY" "s3BackupAccessKey" "S3_BACKUP_SECRET_KEY" "s3BackupSecretKey" }}
+                - name: {{ $env }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "trip.secretName" $ }}
+                      key: {{ $key }}
+                      optional: true
+                {{- end }}
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
+              securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+            # By the folder's date, not the files' own times: a moved file keeps
+            # its original time, and an old photo deleted today must stay a while.
+            - name: prune-history
+              image: {{ .Values.backup.image }}
+              command: ["sh", "-c"]
+              args:
+                - |
+                  cutoff=$(date -u -d "@$(( $(date +%s) - {{ int .Values.backup.media.keepHistory }} * 86400 ))" +%Y-%m-%d)
+                  rclone lsf --dirs-only "{{ $dest }}media-history" | while read -r day; do
+                    day="${day%/}"
+                    if [ "$day" \< "$cutoff" ]; then rclone purge "{{ $dest }}media-history/$day"; fi
+                  done
+              env:
+                {{- include "trip.backupEnv" . | nindent 16 }}
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
               securityContext: {{- toYaml .Values.containerSecurityContext | nindent 16 }}
               volumeMounts:
                 - { name: tmp, mountPath: /tmp }
           volumes:
             - name: tmp
-              emptyDir: {}
+              emptyDir: { sizeLimit: 256Mi }
 {{- end }}

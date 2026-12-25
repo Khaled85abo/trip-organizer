@@ -10,6 +10,7 @@ import {
 import { z } from 'zod';
 import {
   audit,
+  findAll,
   master,
   organizerAccess,
   requireUser,
@@ -144,8 +145,9 @@ export async function purgeMember(
 ) {
   const user = member.get('user') as ParseUser | undefined;
   const role = member.get('role') as TripMemberRole;
+  // Every row, not only the first thousand: removal deletes all that is theirs.
   const by = (className: string, field: string) =>
-    new Parse.Query(className).equalTo(field, member).limit(1000).find(master);
+    findAll(new Parse.Query(className).equalTo(field, member));
   const destroy = async (rows: ParseObject[]) => {
     if (rows.length) await Parse.Object.destroyAll(rows, master);
   };
@@ -228,12 +230,12 @@ export async function purgeMember(
 
   if (user) {
     const email = ((user.get('email') as string | undefined) ?? '').toLowerCase();
-    const uploads = await new Parse.Query('Upload')
-      .equalTo('trip', trip)
-      .equalTo('uploader', user)
-      .equalTo('status', 'pending')
-      .limit(1000)
-      .find(master);
+    const uploads = await findAll(
+      new Parse.Query('Upload')
+        .equalTo('trip', trip)
+        .equalTo('uploader', user)
+        .equalTo('status', 'pending'),
+    );
     await deleteStoredFiles(
       deps,
       uploads.map((u) => u.get('file') as StoredFile),

@@ -26,6 +26,14 @@ data:
         { role: 'dbAdmin', db: 'trip-organizer' },
       ],
     });
+    // The nightly dump reads only (docs/plans/security-review-2.md, S59).
+    if (process.env.MONGODB_BACKUP_PASSWORD) {
+      db.getSiblingDB('admin').createUser({
+        user: 'trip-organizer-backup',
+        pwd: process.env.MONGODB_BACKUP_PASSWORD,
+        roles: [{ role: 'read', db: 'trip-organizer' }],
+      });
+    }
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -75,6 +83,12 @@ spec:
               value: root
             {{- include "trip.secretEnv" (dict "root" . "name" "MONGO_INITDB_ROOT_PASSWORD" "key" "mongodbRootPassword") | nindent 12 }}
             {{- include "trip.secretEnv" (dict "root" . "name" "MONGODB_APP_PASSWORD" "key" "mongodbPassword") | nindent 12 }}
+            - name: MONGODB_BACKUP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "trip.secretName" . }}
+                  key: mongodbBackupPassword
+                  optional: true
           ports:
             - name: mongo
               containerPort: 27017

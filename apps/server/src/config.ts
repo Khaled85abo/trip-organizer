@@ -39,6 +39,12 @@ const envSchema = z.object({
     .int()
     .positive()
     .default(24 * 60 * 60),
+  /**
+   * The longest a session lasts, however often it is used (it is extended on
+   * every use otherwise). The worker ends older ones; signing in again takes an
+   * email code (docs/plans/security-review-2.md, S38).
+   */
+  SESSION_MAX_DAYS: z.coerce.number().int().positive().default(30),
   S3_ENDPOINT: z.url().optional(),
   S3_BUCKET: z.string().default('trip-organizer'),
   S3_REGION: z.string().default('eu-north-1'),
@@ -62,6 +68,36 @@ const envSchema = z.object({
   FFPROBE_PATH: z.string().default('ffprobe'),
   /** Where uploads are spooled while they are checked (the OS temp folder when unset). */
   UPLOAD_TMP_DIR: z.string().optional(),
+  /**
+   * Megabytes of that folder video uploads may use at once. A video needs twice
+   * its size while its metadata is stripped; an upload that would go over waits
+   * its turn (refused with RATE_LIMITED), so the folder never fills and the pod
+   * is never evicted (docs/plans/security-review-2.md, S26). Keep it below the
+   * folder's real size (the chart's `server.tmpSize`).
+   */
+  UPLOAD_TMP_BUDGET_MB: z.coerce.number().int().positive().default(3584),
+  /**
+   * Megabytes one person may upload in 24 hours, across trips: the per-minute
+   * limits allowed terabytes a day (docs/plans/security-review-2.md, S50).
+   */
+  UPLOAD_DAILY_MB: z.coerce.number().int().positive().default(20_480),
+  /**
+   * Development only: host names besides localhost and IP addresses the server
+   * answers to (a tunnel's name, comma-separated). Any other name is refused, so
+   * a web page cannot rebind its own name to this machine and use the dev
+   * master key or devSignIn (docs/plans/security-review-2.md, S57).
+   */
+  DEV_ALLOWED_HOSTS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      v
+        ? v
+            .split(',')
+            .map((h) => h.trim().toLowerCase())
+            .filter(Boolean)
+        : [],
+    ),
   /** Which worker jobs this worker runs: all, core (reminders, deadlines, purges) or media (video, integrity). */
   WORKER_JOBS: z.enum(['all', 'core', 'media']).default('all'),
   /**
@@ -101,6 +137,13 @@ const envSchema = z.object({
    * same test users in again and again (100 and 1000).
    */
   SIGN_IN_CODES_PER_HOUR: z.coerce.number().int().positive().optional(),
+  /**
+   * Sign-in codes the whole installation sends in an hour: the per-address
+   * limits did not stop codes being mailed to any number of addresses, which
+   * spends the mail domain's reputation (docs/plans/security-review-2.md, S39).
+   * Unset: 1000 (100 000 in development).
+   */
+  SIGN_IN_CODES_TOTAL_PER_HOUR: z.coerce.number().int().positive().optional(),
   SIGN_IN_CODES_PER_DAY: z.coerce.number().int().positive().optional(),
   /**
    * Development sign-in: any address, no emailed code, from this machine only

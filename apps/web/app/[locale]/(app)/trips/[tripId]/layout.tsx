@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { isOrganizerRole, isThemeId, type ThemeId } from '@trip-organizer/shared';
 import { auth } from '@/auth';
@@ -10,6 +11,7 @@ import { TripHeader } from '@/components/trip/TripHeader';
 import { TripBackdropSwitch, TripHeaderSwitch } from '@/components/weather/TripChrome';
 import { WeatherSceneProvider } from '@/components/weather/WeatherSceneProvider';
 import { readAppearance } from '@/lib/appearance/server';
+import { isObjectId } from '@/lib/ids';
 import { TripFocusProvider } from '@/lib/trip/focus';
 import { getMyMembership, getTrip } from '@/lib/parse/server';
 import { ThemeScope } from '@/lib/theme/ThemeScope';
@@ -29,6 +31,7 @@ export default async function TripLayout({
   params: Promise<{ locale: string; tripId: string }>;
 }) {
   const { locale, tripId } = await params;
+  if (!isObjectId(tripId)) notFound();
   setRequestLocale(locale);
   const session = await auth();
   const token = session?.parseSessionToken;

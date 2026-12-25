@@ -13,6 +13,65 @@ export type ParseUser = InstanceType<ParseSdk['User']>;
 
 export const master = { useMasterKey: true } as const;
 
+/**
+ * Every row a query matches, a page at a time (Parse answers at most 1000 per
+ * request): for removals that must not stop at the first page
+ * (docs/plans/security-review-2.md, S32).
+ */
+export async function findAll(
+  query: InstanceType<ParseSdk['Query']>,
+  page = 1000,
+): Promise<ParseObject[]> {
+  const rows: ParseObject[] = [];
+  for (;;) {
+    const q = query.ascending('objectId').limit(page);
+    if (rows.length) q.greaterThan('objectId', rows[rows.length - 1]!.id);
+    const found = (await q.find(master)) as ParseObject[];
+    rows.push(...found);
+    if (found.length < page) return rows;
+  }
+}
+
+/**
+ * One at a time per key, in this process: `await lock(key)` waits for the
+ * holders before it and returns the release. For write-then-check capacity
+ * (slots, RSVPs): two bookings at once could each check before the other's
+ * write was visible, and both be kept (docs/plans/security-review-2.md, S42).
+ */
+export function keyedLock() {
+  const tails = new Map<string, Promise<void>>();
+  return async (key: string): Promise<() => void> => {
+    const before = tails.get(key) ?? Promise.resolve();
+    let release!: () => void;
+    const mine = new Promise<void>((resolve) => (release = resolve));
+    const tail = before.then(() => mine);
+    tails.set(key, tail);
+    await before;
+    return () => {
+      release();
+      if (tails.get(key) === tail) tails.delete(key);
+    };
+  };
+}
+
+/** `fn` over `items`, at most `limit` at a time, results in order. */
+export async function mapLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+  return results;
+}
+
 export function requireUser(Parse: ParseSdk, user: ParseUser | undefined): ParseUser {
   if (!user) throw new Parse.Error(Parse.Error.INVALID_SESSION_TOKEN, 'Sign in first.');
   return user;
@@ -138,6 +197,7 @@ export async function organizerUsers(Parse: ParseSdk, trip: ParseObject): Promis
     .equalTo('trip', trip)
     .containedIn('role', ['owner', 'co_organizer'])
     .include('user')
+    .limit(1000)
     .find(master);
   return rows.map((r) => r.get('user') as ParseUser | undefined).filter(Boolean) as ParseUser[];
 }

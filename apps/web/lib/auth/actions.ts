@@ -5,6 +5,7 @@ import { AuthError } from 'next-auth';
 import { auth, signIn, signOut } from '@/auth';
 import { keycloakEnabled } from '@/lib/auth/config';
 import { parseSetDisplayName } from '@/lib/auth/parseBridge';
+import { parseFunction } from '@/lib/parse/server';
 
 /**
  * Makes the Parse session the browser got for an email code the app's
@@ -37,7 +38,17 @@ export async function signInWithKeycloak(redirectTo: string) {
   await signIn('keycloak', { redirectTo: safeRedirect(redirectTo) });
 }
 
-export async function signOutEverywhere(locale: string) {
+/**
+ * Signs out: this device, or, when the form asks for `everywhere`, every device,
+ * by ending all of the account's sessions first (docs/plans/security-review-2.md, S38).
+ */
+export async function endSession(locale: string, formData?: FormData) {
+  if (formData?.get('everywhere') === '1') {
+    const session = await auth();
+    if (session?.parseSessionToken) {
+      await parseFunction('endAllSessions', {}, session.parseSessionToken);
+    }
+  }
   await signOut({ redirectTo: `/${encodeURIComponent(locale)}` });
 }
 

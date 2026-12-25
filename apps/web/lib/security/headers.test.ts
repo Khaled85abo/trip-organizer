@@ -86,6 +86,12 @@ describe('content security policy', () => {
     expect(dev).not.toContain('upgrade-insecure-requests');
   });
 
+  it('leaves Keycloak out when its sign-in is off (security-review-2.md, S61)', () => {
+    const csp = contentSecurityPolicy({ ...base, keycloakIssuer: null });
+    expect(csp).not.toContain('id.trips.example');
+    expect(csp).toContain("form-action 'self';");
+  });
+
   it('survives an unparseable URL rather than crashing', () => {
     expect(originOf('not a url')).toBeNull();
     expect(contentSecurityPolicy({ ...base, keycloakIssuer: 'nope' })).toContain(

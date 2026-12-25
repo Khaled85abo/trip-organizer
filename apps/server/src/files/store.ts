@@ -35,7 +35,8 @@ export interface FileStore {
   /** The stored size of a file, or null when it is missing (the worker's integrity check). */
   stat(key: string): Promise<{ size: number } | null>;
   get(key: string): Promise<{ body: Readable; contentType: string; size: number } | null>;
-  delete(keys: string[]): Promise<void>;
+  /** Deletes files; answers the keys that could not be deleted (none when all went). */
+  delete(keys: string[]): Promise<string[]>;
   /** A URL a browser can GET until `expiresAt`. `download` names the file and asks to save it. */
   signedUrl(key: string, options: SignedUrlOptions): Promise<string>;
   close(): Promise<void>;
@@ -160,10 +161,11 @@ export function gridFsStore(options: {
       };
     },
     async delete(keys) {
-      if (!keys.length) return;
+      if (!keys.length) return [];
       const b = await open();
       const files = await b.find({ filename: { $in: keys } }).toArray();
-      await Promise.all(files.map((f) => b.delete(f._id)));
+      const results = await Promise.allSettled(files.map((f) => b.delete(f._id)));
+      return files.filter((_, i) => results[i]!.status === 'rejected').map((f) => f.filename);
     },
     async signedUrl(key, urlOptions) {
       return signMediaUrl(options.publicBaseUrl, options.secret, key, urlOptions);
@@ -175,6 +177,9 @@ export function gridFsStore(options: {
 }
 
 // --- S3 ---
+
+/** The most keys one DeleteObjects request takes. */
+export const S3_DELETE_BATCH = 1000;
 
 export function s3Store(
   config: Pick<
@@ -192,6 +197,10 @@ export function s3Store(
       ...(endpoint ? { endpoint } : {}),
       region: config.S3_REGION,
       forcePathStyle: true,
+      // No timeouts by default: a stalled transfer held one of the client's 50
+      // sockets for ever, and once all were held every upload waited
+      // (docs/plans/security-review-2.md, S31). `requestTimeout` is idle time.
+      requestHandler: { connectionTimeout: 5_000, requestTimeout: 60_000 },
       credentials: {
         accessKeyId: config.S3_ACCESS_KEY ?? '',
         secretAccessKey: config.S3_SECRET_KEY ?? '',
@@ -264,13 +273,25 @@ export function s3Store(
       }
     },
     async delete(keys) {
-      if (!keys.length) return;
-      await s3.send(
-        new DeleteObjectsCommand({
-          Bucket,
-          Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
-        }),
-      );
+      // S3 takes at most 1000 keys per request, and answers failures per key:
+      // a bigger request was refused whole, and the files were kept for ever
+      // (docs/plans/security-review-2.md, S32).
+      const failed: string[] = [];
+      for (let i = 0; i < keys.length; i += S3_DELETE_BATCH) {
+        const batch = keys.slice(i, i + S3_DELETE_BATCH);
+        try {
+          const res = await s3.send(
+            new DeleteObjectsCommand({
+              Bucket,
+              Delete: { Objects: batch.map((Key) => ({ Key })), Quiet: true },
+            }),
+          );
+          for (const error of res.Errors ?? []) if (error.Key) failed.push(error.Key);
+        } catch {
+          failed.push(...batch);
+        }
+      }
+      return failed;
     },
     async signedUrl(key, { expiresAt, download }) {
       // Signed at the start of the current 10-minute window (always in the past), so

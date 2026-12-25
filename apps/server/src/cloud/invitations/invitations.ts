@@ -181,6 +181,8 @@ export function registerInvitations(Parse: ParseSdk, deps: CloudDeps) {
       .catch(() => null);
     if (!invitation) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Invitation not found.');
     const access = await organizerAccess(Parse, (invitation.get('trip') as ParseObject).id!, user);
+    // An archived trip takes no new members (security-review-2.md, S37).
+    assertWritable(access.trip);
     return { invitation, ...access };
   }
 
@@ -263,7 +265,8 @@ export function registerInvitations(Parse: ParseSdk, deps: CloudDeps) {
     const { token } = parseInput(z.object({ token: invitationTokenSchema }), request.params);
     const invitation = await findByToken(Parse, token);
     if (!invitation) throw invalid('INVITATION_INVALID');
-    const trip = invitation.get('trip') as ParseObject;
+    const trip = await (invitation.get('trip') as ParseObject).fetch(master);
+    assertWritable(trip);
     const status = invitation.get('status') as string;
     const acceptedBy = invitation.get('acceptedBy') as ParseUser | undefined;
 

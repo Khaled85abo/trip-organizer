@@ -27,7 +27,8 @@ import {
   type ParseObject,
   type ParseUser,
 } from '../cloud/context';
-import { purgeAbandonedUploads } from '../cloud/files/files';
+import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
+import { expireOldSessions } from '../cloud/users/sessions';
 import { notify } from '../cloud/notify';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
@@ -91,17 +92,27 @@ export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
   });
 }
 
-/** Claims one due reminder atomically, so two workers never send the same one. */
+/**
+ * Claims one due reminder atomically, so two workers never send the same one.
+ * The lease runs from the moment of the claim: measured from the start of a
+ * long tick, a late claim's lease had already run out, and a second worker
+ * sent the reminder again (docs/plans/security-review-2.md, S49).
+ */
 async function claimReminder(db: Db, now: Date) {
+  const claimedAt = new Date(Math.max(now.getTime(), Date.now()));
   return db.collection('ScheduledReminder').findOneAndUpdate(
     {
       $or: [
         { status: 'pending', sendAt: { $lte: now } },
-        { status: 'sending', leaseUntil: { $lt: now } },
+        { status: 'sending', leaseUntil: { $lt: claimedAt } },
       ],
     },
     {
-      $set: { status: 'sending', leaseUntil: new Date(now.getTime() + LEASE_MS), _updated_at: now },
+      $set: {
+        status: 'sending',
+        leaseUntil: new Date(claimedAt.getTime() + LEASE_MS),
+        _updated_at: claimedAt,
+      },
       $inc: { attempts: 1 },
     },
     { sort: { sendAt: 1 }, returnDocument: 'after' },
@@ -404,6 +415,8 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           statuses: await advanceTripStatuses(ctx, now),
           purge: await purgeHealthData(ctx, now),
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
+          fileDeletions: await retryFileDeletions(ctx.Parse, ctx.deps, now),
+          sessions: await expireOldSessions(ctx.Parse, ctx.deps, now),
         }
       : {}),
     ...(which !== 'core'

@@ -66,8 +66,13 @@ export const createTripInputSchema = z
   });
 export type CreateTripInput = z.infer<typeof createTripInputSchema>;
 
-/** Fields a member may change on their own `TripMember` row. */
-export const memberEditableTripMemberFields = ['rsvp', 'funFacts', 'lastSeenAt'] as const;
+/**
+ * Fields a member may change on their own `TripMember` row over REST. Fun facts
+ * go through `saveMyCard`, which knows the prompts and their length; over REST
+ * any number of answers fitted, megabytes per member, sent to everyone on the
+ * trip (docs/plans/security-review-2.md, S30).
+ */
+export const memberEditableTripMemberFields = ['rsvp', 'lastSeenAt'] as const;
 export const rsvpValues = ['pending', 'yes', 'no', 'maybe'] as const;
 
 const phoneSchema = z

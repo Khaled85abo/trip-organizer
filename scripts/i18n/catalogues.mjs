@@ -147,7 +147,16 @@ export function validateMessage(lang, value, source, syntax) {
     compareSets('placeholder', braces(value), braces(source), problems);
     return problems;
   }
-  if (syntax === 'plain') return problems;
+  if (syntax === 'plain') {
+    // Keycloak's properties are written as key=value lines: a line break would
+    // add keys, a backslash would escape; markup English lacks is refused, and
+    // the {0}-style placeholders must stay (docs/plans/security-review-2.md, S54).
+    if (/[\r\n]/.test(value)) problems.push('has a line break');
+    if (value.includes('\\')) problems.push('has a backslash');
+    if (/[<>]/.test(value) && !/[<>]/.test(source)) problems.push('has markup English lacks');
+    compareSets('placeholder', braces(value), braces(source), problems);
+    return problems;
+  }
   let mine;
   try {
     mine = walk(parse(value));

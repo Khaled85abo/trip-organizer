@@ -43,8 +43,13 @@ server:
   resources:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { memory: 1536Mi }
-  # Videos are spooled here while they are checked: at least the largest upload.
-  tmpSize: 4Gi
+  # Videos are spooled here while they are checked. Each needs twice its size
+  # while its metadata is stripped; uploads that would not fit in
+  # uploadTmpBudgetMb wait their turn, so the volume never fills (an emptyDir
+  # over its sizeLimit gets the pod evicted). The defaults fit two of the
+  # largest videos (config.videoMaxMb) at once. Keep the budget below tmpSize.
+  tmpSize: 9Gi
+  uploadTmpBudgetMb: 8704
   extraEnv: []
 
 # Reminders, deadlines, trip statuses and purges.
@@ -70,8 +75,10 @@ config:
   mailFrom: '"Trip Organizer" <no-reply@trips.example.org>'
   # Who may use the master key: the worker calls Parse Server from another pod.
   # Narrow this to your cluster's pod range where you can. Visitors are seen at
-  # their own address (trustProxy below), and the ingress also strips the
-  # master key header from public requests (ingress.yaml).
+  # their own address (trustProxy below) only if the ingress controller sees
+  # it (externalTrafficPolicy: Local, or the PROXY protocol; docs/deployment.md).
+  # The server refuses the master key, in every form, on anything that came
+  # through a proxy; the ingress does not strip it.
   masterKeyIps: '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1,::1'
   # Whose X-Forwarded-For Parse Server believes: the ingress controller and the
   # web pods, which reach it from the cluster's private ranges. Without it every
@@ -118,13 +125,25 @@ secrets:
   s3AccessKey: ''
   s3SecretKey: ''
   keycloakClientSecret: ''
+  # Only with redis.enabled: URL-safe (openssl rand -hex 24).
+  redisPassword: ''
+  # Optional, for backups that can only read (docs/plans/security-review-2.md, S59):
+  # with the bundled MongoDB, the password of a read-only user the nightly dump
+  # signs in as (created on a new volume; on an existing one create it by hand,
+  # docs/deployment.md); with an external database, put a read-only URI in the
+  # Secret as backupDatabaseUri. A read-only key pair for the media copy
+  # (SeaweedFS gets an identity that reads and lists only; with external S3,
+  # make the key read-only there).
+  mongodbBackupPassword: ''
+  s3BackupAccessKey: ''
+  s3BackupSecretKey: ''
 
 # MongoDB for Parse: a single-node replica set in the cluster. For production
 # prefer an operator (Percona, MongoDB Community) or a managed service and set
 # secrets.databaseUri instead.
 mongodb:
   enabled: true
-  image: mongo:8.0
+  image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
   storage: 20Gi
   storageClass: ''
   resources:
@@ -142,31 +161,44 @@ storage:
   s3:
     endpoint: ''
   seaweedfs:
-    image: chrislusf/seaweedfs:3.97
+    image: chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e
     storage: 100Gi
     storageClass: ''
     resources:
       requests: { cpu: 100m, memory: 256Mi }
       limits: { memory: 1Gi }
 
+# LiveQuery's bus and the shared rate limits with more than one server replica.
+# Needs secrets.redisPassword.
 redis:
   enabled: false
-  image: redis:7.4-alpine
+  image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
 
 # Catches all mail in development clusters. Never in production.
 mailpit:
   enabled: false
-  image: axllent/mailpit:v1.27
+  image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
 
 ingress:
   enabled: true
   className: nginx
+  # On every host and path: small bodies and the controller's usual timeouts
+  # (LiveQuery's websockets stay open: Parse pings every 10 s). Add
+  # limit-connections / limit-rps here if your visitors do not share addresses
+  # (a hotel's Wi-Fi puts a whole group behind one).
   annotations:
-    # Uploads: videos up to config.videoMaxMb, and long LiveQuery websockets.
-    nginx.ingress.kubernetes.io/proxy-body-size: 2100m
-    nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
-    nginx.ingress.kubernetes.io/proxy-send-timeout: '3600'
-    nginx.ingress.kubernetes.io/proxy-request-buffering: 'off'
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+  # Only for uploads, the media archive and GridFS media on the API host: videos
+  # up to config.videoMaxMb and transfers that take long
+  # (docs/plans/security-review-2.md, S52).
+  largeTransfers:
+    paths: [/uploads, /exports, /media]
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-body-size: 2100m
+      nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
+      nginx.ingress.kubernetes.io/proxy-send-timeout: '3600'
+      nginx.ingress.kubernetes.io/proxy-request-buffering: 'off'
+      nginx.ingress.kubernetes.io/proxy-buffering: 'off'
   tls:
     enabled: true
     # Set to use cert-manager; otherwise provide the Secret yourself.
@@ -181,16 +213,30 @@ backup:
     enabled: false
     schedule: '15 2 * * *'
     keep: 35
+    # Scratch space for the night's dump (unset: no limit; set it once you know the size).
+    scratchSize: ''
   media:
     enabled: false
     schedule: '45 3 * * *'
+    # Days a changed or deleted file stays in media-history before it goes.
+    keepHistory: 35
   target:
     endpoint: ''
     region: eu-north-1
     bucket: trip-organizer-backup
-    # Keys in the Secret named here (keys: accessKey, secretKey).
+    # Keys in the Secret named here: accessKey and secretKey; with encrypt, also
+    # cryptPassword and cryptSalt, each as `rclone obscure <secret>` prints it.
+    # Keep the two secrets outside the cluster too: without them no backup can
+    # be read. Give the bucket versioning (and object lock where the store has
+    # it), so a key stolen from the cluster cannot erase the history.
     existingSecret: ''
-  image: rclone/rclone:1.70
+    # Encrypt everything before it leaves (rclone crypt): the backup site holds
+    # only ciphertext, with file names encrypted too (docs/plans/security-review-2.md, S33).
+    encrypt: true
+  image: rclone/rclone:1.70@sha256:34c729127386abec1c610b2aa024e39b4498dc2b4a72a0798ae21fbdc1b0493b
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 1Gi }
 
 # Data services (MongoDB, SeaweedFS, Redis) accept connections only from the
 # app's own pods, and SeaweedFS only on its S3 port (docs/plans/security-review.md,
@@ -203,6 +249,16 @@ networkPolicy:
     podSelector:
       matchLabels:
         app.kubernetes.io/name: ingress-nginx
+  # Every pod of the release is closed by default (docs/plans/security-review-2.md,
+  # S36): browsers reach web and server through the ingress controller only, the
+  # server is reachable from web and the workers, data services from the app's
+  # pods and backups. With egress on, pods reach DNS, each other as above, and
+  # the outside except blockedCidrs: add your cluster's pod and service ranges
+  # when the database, bucket, mail and Keycloak are all outside the cluster.
+  egress:
+    enabled: true
+    blockedCidrs: [169.254.0.0/16]
+    blockedCidrsV6: ['fe80::/10', 'fd00:ec2::254/128']
 
 podSecurityContext:
   runAsNonRoot: true

@@ -415,6 +415,13 @@ const coreUniqueIndexes: UniqueIndex[] = [
   { collection: 'Invitation', keys: { tokenHash: 1 }, name: 'unique_tokenHash' },
   { collection: 'PartnerLink', keys: { tokenHash: 1 }, name: 'unique_tokenHash' },
   { collection: 'PodMember', keys: { _p_pod: 1, _p_tripMember: 1 }, name: 'unique_pod_member' },
+  // One pod per block for each member, kept by the database: two joins at once
+  // used to put someone in two pods (docs/plans/security-review-2.md, S41).
+  {
+    collection: 'PodMember',
+    keys: { _p_activity: 1, _p_tripMember: 1 },
+    name: 'unique_activity_member',
+  },
 ];
 
 export const schemaDefinitions: ClassDefinition[] = [

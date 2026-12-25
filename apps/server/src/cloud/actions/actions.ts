@@ -28,6 +28,7 @@ import {
   assertWritable,
   audit,
   firstNameOf,
+  keyedLock,
   master,
   memberPrivateAcl,
   organizerAccess,
@@ -169,6 +170,9 @@ async function releaseRiders(
   });
 }
 
+/** One capacity booking at a time per action or activity, in this process (S42). */
+const capacityLock = keyedLock();
+
 export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('saveAction', async (request) => {
     const user = requireUser(Parse, request.user);
@@ -260,39 +264,46 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
       value = answers;
     }
 
-    const { response, previous } = await upsertResponse(Parse, {
-      action,
-      trip: access.trip,
-      subject,
-      user,
-      onBehalf,
-      value,
-    });
-
-    // Opt-in capacity, checked after the write so two people cannot both take the last place.
+    // Opt-in capacity, checked after the write so two people cannot both take the
+    // last place, one booking at a time per action (S42).
     const capacity = activity?.get('capacity') as number | undefined;
-    if (
-      kind === 'rsvp' &&
-      value.answer === 'yes' &&
-      capacity &&
-      action.get('moduleKey') === 'rsvp'
-    ) {
-      const going = await new Parse.Query('ActionResponse')
-        .equalTo('action', action)
-        .equalTo('value.answer', 'yes')
-        .ascending('at')
-        .limit(capacity + 50)
-        .find(master);
-      const place = going.findIndex((r) => r.id === response.id);
-      if (place >= capacity) {
-        if (previous) {
-          response.set('value', previous);
-          await response.save(null, master);
-        } else {
-          await response.destroy(master);
+    const limited =
+      kind === 'rsvp' && value.answer === 'yes' && capacity && action.get('moduleKey') === 'rsvp';
+    const release = limited ? await capacityLock(`rsvp:${action.id}`) : undefined;
+    let responseId: string | undefined;
+    try {
+      const { response, previous } = await upsertResponse(Parse, {
+        action,
+        trip: access.trip,
+        subject,
+        user,
+        onBehalf,
+        value,
+      });
+      // Someone already going keeps their place, even after the capacity is lowered.
+      const wasGoing = (previous as { answer?: string } | undefined)?.answer === 'yes';
+      if (limited && capacity && !wasGoing) {
+        const going = await new Parse.Query('ActionResponse')
+          .equalTo('action', action)
+          .equalTo('value.answer', 'yes')
+          .ascending('at')
+          .limit(capacity + 50)
+          .find(master);
+        const place = going.findIndex((r) => r.id === response.id);
+        // Not even among the first capacity + 50: full too.
+        if (place === -1 || place >= capacity) {
+          if (previous) {
+            response.set('value', previous);
+            await response.save(null, master);
+          } else {
+            await response.destroy(master);
+          }
+          throw refuse('FULL');
         }
-        throw refuse('FULL');
       }
+      responseId = response.id;
+    } finally {
+      release?.();
     }
 
     if (onBehalf) {
@@ -304,7 +315,7 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
         target: `${action.id}:${subject.id}`,
       });
     }
-    return { responseId: response.id };
+    return { responseId };
   });
 
   /** Booked places per slot: counts only, never who booked (members cannot read others' choices). */
@@ -433,68 +444,80 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
       }
     }
 
-    const existing = await new Parse.Query('Choice')
-      .equalTo('activity', activity)
-      .equalTo('tripMember', subject)
-      .equalTo('kind', choiceSpec.kind)
-      .first(master);
-    const choice = existing ?? new Parse.Object('Choice');
-    const previous = existing
-      ? { value: existing.get('value') as object, note: existing.get('note') as string }
-      : null;
-    choice.set({
-      activity,
-      trip: access.trip,
-      tripMember: subject,
-      kind: choiceSpec.kind,
-      value,
-    });
-    assign(choice, 'note', note);
-    choice.setACL(
-      memberPrivateAcl(Parse, access.trip.id!, subject.get('user') as ParseUser | undefined),
-    );
-    await choice.save(null, master);
-
-    if (car) {
-      const riders = (await travelChoices(Parse, activity)).filter(
-        (c) => ridesWith(c) === car.driver.id,
-      );
-      if (riders.findIndex((c) => c.id === choice.id) >= car.seats) {
-        if (previous) {
-          choice.set('value', previous.value);
-          await choice.save(null, master);
-        } else {
-          await choice.destroy(master);
-        }
-        throw refuse('FULL');
-      }
-    }
-    if (type === 'transport') {
-      // Driving fewer seats, or not driving any more: the latest passengers step out.
-      const before = (previous?.value as TravelChoice | undefined)?.drive?.seats ?? 0;
-      const now = (value as TravelChoice).drive?.seats ?? 0;
-      if (now < before)
-        await releaseRiders(Parse, deps, { activity, driver: subject, seats: now, chooseAction });
-    }
-
-    if (slot) {
-      const taken = await new Parse.Query('Choice')
+    // Places in a car or a slot: write, then check, one booking at a time (S42).
+    const release = slot || car ? await capacityLock(`choice:${activity.id}`) : undefined;
+    let choice: ParseObject;
+    let previous: { value: object; note: string } | null;
+    try {
+      const existing = await new Parse.Query('Choice')
         .equalTo('activity', activity)
-        .equalTo('kind', 'slot')
-        .equalTo('value.slotId', slot.id)
-        .ascending('updatedAt')
-        .limit(slot.capacity + 50)
-        .find(master);
-      if (taken.findIndex((c) => c.id === choice.id) >= slot.capacity) {
-        if (previous) {
-          choice.set('value', previous.value);
-          assign(choice, 'note', previous.note);
-          await choice.save(null, master);
-        } else {
-          await choice.destroy(master);
+        .equalTo('tripMember', subject)
+        .equalTo('kind', choiceSpec.kind)
+        .first(master);
+      choice = existing ?? new Parse.Object('Choice');
+      previous = existing
+        ? { value: existing.get('value') as object, note: existing.get('note') as string }
+        : null;
+      choice.set({
+        activity,
+        trip: access.trip,
+        tripMember: subject,
+        kind: choiceSpec.kind,
+        value,
+      });
+      assign(choice, 'note', note);
+      choice.setACL(
+        memberPrivateAcl(Parse, access.trip.id!, subject.get('user') as ParseUser | undefined),
+      );
+      await choice.save(null, master);
+
+      if (car) {
+        const riders = (await travelChoices(Parse, activity)).filter(
+          (c) => ridesWith(c) === car.driver.id,
+        );
+        if (riders.findIndex((c) => c.id === choice.id) >= car.seats) {
+          if (previous) {
+            choice.set('value', previous.value);
+            await choice.save(null, master);
+          } else {
+            await choice.destroy(master);
+          }
+          throw refuse('FULL');
         }
-        throw refuse('FULL');
       }
+      if (type === 'transport') {
+        // Driving fewer seats, or not driving any more: the latest passengers step out.
+        const before = (previous?.value as TravelChoice | undefined)?.drive?.seats ?? 0;
+        const now = (value as TravelChoice).drive?.seats ?? 0;
+        if (now < before)
+          await releaseRiders(Parse, deps, { activity, driver: subject, seats: now, chooseAction });
+      }
+
+      // Someone who already holds the slot keeps it, even after the capacity is lowered.
+      const heldSlot = (previous?.value as { slotId?: string } | undefined)?.slotId;
+      if (slot && heldSlot !== slot.id) {
+        const taken = await new Parse.Query('Choice')
+          .equalTo('activity', activity)
+          .equalTo('kind', 'slot')
+          .equalTo('value.slotId', slot.id)
+          .ascending('updatedAt')
+          .limit(slot.capacity + 50)
+          .find(master);
+        const place = taken.findIndex((c) => c.id === choice.id);
+        // Not even among the first capacity + 50: full too.
+        if (place === -1 || place >= slot.capacity) {
+          if (previous) {
+            choice.set('value', previous.value);
+            assign(choice, 'note', previous.note);
+            await choice.save(null, master);
+          } else {
+            await choice.destroy(master);
+          }
+          throw refuse('FULL');
+        }
+      }
+    } finally {
+      release?.();
     }
 
     await upsertResponse(Parse, {

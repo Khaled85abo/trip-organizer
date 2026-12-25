@@ -14,8 +14,16 @@ import {
   type StoredFile,
 } from '@trip-organizer/shared';
 import { claimUpload, deleteStoredFiles, registerFileClass } from '../files/files';
-import { master, organizerAccess, requireUser, type ParseObject, type ParseUser } from '../context';
-import { forbidden, invalid, parseInput } from '../errors';
+import {
+  assertWritable,
+  findAll,
+  master,
+  organizerAccess,
+  requireUser,
+  type ParseObject,
+  type ParseUser,
+} from '../context';
+import { forbidden, parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
 
 /**
@@ -79,17 +87,22 @@ function summarize(
 ): SceneSetSummary {
   const place = set.get('place') as Destination;
   const meters = destination?.geo && place?.geo ? distanceMeters(destination.geo, place.geo) : null;
+  // Without positions, a set painted for a place of the same name still counts as near.
+  const near =
+    meters === null ? sameName(place?.name, destination?.name) : meters <= SCENE_SET_NEAR_METERS;
+  const mine = (set.get('createdBy') as ParseUser | undefined)?.id === user.id;
+  // Where another organizer's far-away set was painted, how far, and how many
+  // trips use it, would tell where their trip is going (S44).
+  const told = mine || near;
   return {
     id: set.id!,
     name: set.get('name') as string,
-    place: place?.name ?? null,
-    distanceKm: meters === null ? null : Math.round(meters / 100) / 10,
-    // Without positions, a set painted for a place of the same name still counts as near.
-    near:
-      meters === null ? sameName(place?.name, destination?.name) : meters <= SCENE_SET_NEAR_METERS,
+    place: told ? (place?.name ?? null) : null,
+    distanceKm: told && meters !== null ? Math.round(meters / 100) / 10 : null,
+    near,
     plates: platesOf(set).map((p) => p.slot),
-    mine: (set.get('createdBy') as ParseUser | undefined)?.id === user.id,
-    trips: tripsUsing.get(set.id!) ?? 0,
+    mine,
+    trips: told ? (tripsUsing.get(set.id!) ?? 0) : null,
   };
 }
 
@@ -137,6 +150,7 @@ export function registerScenes(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(saveSceneSetInputSchema, request.params);
     const { trip } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
     if (input.setId) {
       const set = await ownSet(Parse, input.setId, user);
       set.set('name', input.name);
@@ -211,19 +225,25 @@ export function registerScenes(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(setTripSceneSetInputSchema, request.params);
     const { trip } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
     if (input.setId) trip.set('sceneSet', await loadSet(Parse, input.setId));
     else trip.unset('sceneSet');
     await trip.save(null, master);
     return { setId: input.setId };
   });
 
-  /** Deletes a set the caller started, with its paintings, once no trip shows it. */
+  /**
+   * Deletes a set the caller started, with its paintings. Trips that show it go
+   * back to their cover photo: another organizer choosing a set used to stop its
+   * maker from ever deleting it (S44).
+   */
   Parse.Cloud.define('deleteSceneSet', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(deleteSceneSetInputSchema, request.params);
     const set = await ownSet(Parse, input.setId, user);
-    const inUse = await new Parse.Query('Trip').equalTo('sceneSet', set).count(master);
-    if (inUse) throw invalid('SCENE_SET_IN_USE');
+    const using = await findAll(new Parse.Query('Trip').equalTo('sceneSet', set));
+    for (const trip of using) trip.unset('sceneSet');
+    if (using.length) await Parse.Object.saveAll(using, master);
     const files = entriesOf(set);
     await set.destroy(master);
     await deleteStoredFiles(deps, files);

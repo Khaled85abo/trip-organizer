@@ -20,6 +20,16 @@ const nextConfig: NextConfig = {
   // which skips files. The service worker gets its own: never cached, and only same-origin code.
   async headers() {
     return [
+      // The map's worker fetches tiles and fonts from their host: it sends no
+      // Referer either (docs/plans/security-review-2.md, S60). The proxy, which
+      // sets this on pages, skips static files.
+      {
+        source: '/vendor/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
       {
         source: '/sw.js',
         headers: [

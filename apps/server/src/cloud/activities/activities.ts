@@ -173,6 +173,9 @@ export async function invalidateStaleChoices(
   });
 }
 
+/** The most an activity may weigh, as JSON (S46). The parse limit for a request is 512 KB. */
+const MAX_ACTIVITY_BYTES = 256 * 1024;
+
 export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('saveActivity', async (request) => {
     const user = requireUser(Parse, request.user);
@@ -218,6 +221,10 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       'choiceDeadline',
       input.choiceDeadline ? new Date(input.choiceDeadline) : undefined,
     );
+    // Every member downloads the whole activity (and LiveQuery sends it on each
+    // change): a menu of long dishes in ten languages reached megabytes (S46).
+    const size = Buffer.byteLength(JSON.stringify(input));
+    if (size > MAX_ACTIVITY_BYTES) throw invalid('config: The activity is too large to save');
     await activity.save(null, master);
 
     await syncModuleActions(Parse, activity);

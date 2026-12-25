@@ -29,6 +29,8 @@ beforeAll(async () => {
   [owner, anna] = await Promise.all([t.signIn('olivia'), t.signIn('anna')]);
   tripId = (await t.ok('createTrip', sampleTrip, owner.session)).tripId;
   await t.join(tripId, owner, anna);
+  // Sent before the trip is archived, accepted after (security-review-2.md, S37).
+  await t.ok('inviteMembers', { tripId, emails: ['late@example.test'] }, owner.session);
 });
 afterAll(async () => {
   await mongo?.close();
@@ -71,6 +73,24 @@ describe('archiving', () => {
         },
         anna.session,
       ),
+      'TRIP_ARCHIVED',
+    );
+    // Nor through the functions that save with the master key (S37).
+    expectReason(
+      await t.call('updateTrip', { tripId, title: { default: 'Renamed later' } }, owner.session),
+      'TRIP_ARCHIVED',
+    );
+    expectReason(
+      await t.call('setTripCover', { tripId, uploadId: null }, owner.session),
+      'TRIP_ARCHIVED',
+    );
+    expectReason(
+      await t.call('setTripSceneSet', { tripId, setId: null }, owner.session),
+      'TRIP_ARCHIVED',
+    );
+    const late = await t.signIn('late', { organizer: false });
+    expectReason(
+      await t.call('acceptInvitation', { token: t.inviteTokenFor(late.email) }, late.session),
       'TRIP_ARCHIVED',
     );
     // Not through REST either.

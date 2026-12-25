@@ -52,6 +52,7 @@
     "trips": "Voyages",
     "account": "Menu du compte",
     "signOut": "Se déconnecter",
+    "signOutEverywhere": "Se déconnecter de tous les appareils",
     "signedInAs": "Compte : {name}",
     "profile": "Votre profil de voyage",
     "home": "Accueil",

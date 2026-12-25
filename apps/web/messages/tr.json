@@ -52,6 +52,7 @@
     "trips": "Geziler",
     "account": "Hesap menüsü",
     "signOut": "Çıkış yap",
+    "signOutEverywhere": "Tüm cihazlarda oturumu kapat",
     "signedInAs": "Giriş yapan: {name}",
     "profile": "Seyahat profiliniz",
     "home": "Ana sayfa",

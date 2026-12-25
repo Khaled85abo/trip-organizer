@@ -1,6 +1,6 @@
 import { pickText, type TranslatableText } from '@trip-organizer/shared';
 import { emailLocale, renderEmail, type EmailKind, type EmailLocale } from '../email/templates';
-import { master, type ParseObject, type ParseUser } from './context';
+import { mapLimit, master, type ParseObject, type ParseUser } from './context';
 import type { CloudDeps, ParseSdk } from './types';
 
 /**
@@ -43,13 +43,27 @@ export interface NotifyInput {
   };
 }
 
+/** Emails sent at once for one notification. */
+const EMAILS_AT_ONCE = 5;
+
 export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInput) {
   const ids = [...new Set(input.users.filter(Boolean).map((u) => u!.id!))];
   if (!ids.length) return;
-  const users = await new Parse.Query(Parse.User).containedIn('objectId', ids).find(master);
+  // Every recipient: a query without a limit stopped at Parse's default of 100,
+  // and the rest heard nothing, cancellations included (security-review-2.md, S40).
+  const users: ParseUser[] = [];
+  for (let i = 0; i < ids.length; i += 1000) {
+    const chunk = ids.slice(i, i + 1000);
+    users.push(
+      ...(await new Parse.Query(Parse.User)
+        .containedIn('objectId', chunk)
+        .limit(chunk.length)
+        .find(master)),
+    );
+  }
   const theme = (input.trip?.get('theme') as { id?: string } | undefined)?.id;
 
-  for (const user of users) {
+  const outgoing = users.map((user) => {
     const locale = emailLocale(user.get('locale'));
     const payload = Object.fromEntries(
       Object.entries(input.payload)
@@ -72,25 +86,42 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
     const acl = new Parse.ACL();
     acl.setReadAccess(user, true);
     notification.setACL(acl);
+    return { user, locale, sendEmail, notification };
+  });
 
-    try {
-      await notification.save(null, master);
-      if (sendEmail && input.email) {
+  // In batches, not one request per recipient.
+  await Parse.Object.saveAll(
+    outgoing.map((o) => o.notification),
+    { ...master, batchSize: 50 },
+  ).catch((err: unknown) => {
+    deps.logger.warn(
+      { err: (err as Error).message ?? String(err), kind: input.kind },
+      'Some notifications were not saved',
+    );
+  });
+
+  if (!input.email) return;
+  const email = input.email;
+  await mapLimit(
+    outgoing.filter((o) => o.sendEmail && o.notification.id),
+    EMAILS_AT_ONCE,
+    async ({ user, locale }) => {
+      try {
         await deps.mailer.send(
           renderEmail({
-            kind: input.email.kind,
+            kind: email.kind,
             to: user.get('email') as string,
             locale,
             themeId: theme,
-            link: `${deps.config.WEB_URL}/${locale}${input.email.path}`,
-            params: input.email.params(locale),
+            link: `${deps.config.WEB_URL}/${locale}${email.path}`,
+            params: email.params(locale),
           }),
         );
+      } catch (err) {
+        deps.logger.warn({ err: (err as Error).message, kind: input.kind }, 'Notification failed');
       }
-    } catch (err) {
-      deps.logger.warn({ err: (err as Error).message, kind: input.kind }, 'Notification failed');
-    }
-  }
+    },
+  );
 }
 
 export function registerNotifications(Parse: ParseSdk) {

@@ -9,6 +9,7 @@ import { registerFacilities } from './facilities';
 import { registerFeedback } from './feedback';
 import { registerFiles } from './files/files';
 import { registerInvitations } from './invitations/invitations';
+import { registerLiveQueryGuards } from './liveQuery';
 import { registerMedia } from './media';
 import { registerNotifications } from './notify';
 import { registerPartners } from './partners/partners';
@@ -25,6 +26,7 @@ import { registerUpdateTrip } from './trips/updateTrip';
 import type { CloudDeps, ParseSdk } from './types';
 import { registerDevSignIn } from './users/devSignIn';
 import { registerUserGuards } from './users/guards';
+import { registerSessions } from './users/sessions';
 import { registerSignInCode } from './users/signInCode';
 import { registerSyncProfile } from './users/syncProfile';
 
@@ -79,8 +81,10 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerUserGuards(Parse);
   registerSyncProfile(Parse, deps);
   registerSignInCode(Parse, deps);
+  registerSessions(Parse);
   registerDevSignIn(Parse, deps);
   registerTripGuards(Parse);
+  registerLiveQueryGuards(Parse);
   registerOrganizers(Parse, deps);
   registerCreateTrip(Parse, deps);
   registerUpdateTrip(Parse);

@@ -5,10 +5,10 @@ dist/
 storybook-static/
 coverage/
 *.tsbuildinfo
-.env
-.env.local
-.env.*.local
-!.env.example
+# Every .env, at any depth (docs/plans/security-review-2.md, S56).
+**/.env
+**/.env.*
+!**/.env.example
 .DS_Store
 test-results/
 playwright-report/

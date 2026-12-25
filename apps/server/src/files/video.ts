@@ -28,6 +28,10 @@ export interface VideoProbe {
 export class ToolFailed extends Error {}
 
 const MINUTE = 60_000;
+/** The most a tool may print (a probe's JSON, a poster frame) before it is stopped. */
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+/** The longest side of a video we take: 8K. ffmpeg decodes up to 16384 px, a 1 GB frame. */
+export const MAX_VIDEO_SIDE = 8192;
 
 /**
  * Runs a tool, killed after `timeoutMs`: a crafted file must not hold a
@@ -41,13 +45,23 @@ function run(
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['ignore', capture ? 'pipe' : 'ignore', 'pipe'] });
     const out: Buffer[] = [];
+    let outBytes = 0;
     let err = '';
     let timedOut = false;
+    let tooMuch = false;
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill('SIGKILL');
     }, timeoutMs);
-    child.stdout?.on('data', (chunk: Buffer) => out.push(chunk));
+    child.stdout?.on('data', (chunk: Buffer) => {
+      outBytes += chunk.length;
+      if (outBytes > MAX_OUTPUT_BYTES) {
+        tooMuch = true;
+        child.kill('SIGKILL');
+        return;
+      }
+      out.push(chunk);
+    });
     child.stderr?.on('data', (chunk: Buffer) => {
       if (err.length < 4000) err += chunk.toString();
     });
@@ -58,6 +72,7 @@ function run(
     child.on('close', (code) => {
       clearTimeout(timer);
       if (timedOut) reject(new ToolFailed(`timed out after ${timeoutMs} ms`));
+      else if (tooMuch) reject(new ToolFailed('output too large'));
       else if (code === 0) resolve(Buffer.concat(out));
       else reject(new ToolFailed(err.trim() || `exit ${code}`));
     });
@@ -156,6 +171,8 @@ export async function probeVideo(tools: VideoTools, path: string): Promise<Video
   const video = json.streams?.find((s) => s.codec_type === 'video' && s.width && s.height);
   // What ffprobe found must be what the first bytes announced.
   if (container !== announced || !video?.codec_name) return null;
+  // Larger frames cost gigabytes to decode for the poster and the playback copy.
+  if (video.width! > MAX_VIDEO_SIDE || video.height! > MAX_VIDEO_SIDE) return null;
   // Still images (cover art) are video streams too; a clip has a duration.
   const durationSec = Number(json.format?.duration ?? 0);
   if (!(durationSec > 0)) return null;

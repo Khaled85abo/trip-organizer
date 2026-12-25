@@ -97,11 +97,17 @@ export async function* zipStream(entries: AsyncIterable<ZipEntry> | Iterable<Zip
     let crc = 0;
     let size = 0n;
     const chunks = Buffer.isBuffer(body) ? [body] : body;
-    for await (const chunk of chunks as AsyncIterable<Buffer>) {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      crc = crc32(buf, crc);
-      size += BigInt(buf.length);
-      yield buf;
+    try {
+      for await (const chunk of chunks as AsyncIterable<Buffer>) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        crc = crc32(buf, crc);
+        size += BigInt(buf.length);
+        yield buf;
+      }
+    } finally {
+      // A download that stops midway must not keep the file (an S3 socket) open
+      // (docs/plans/security-review-2.md, S31).
+      if (!Buffer.isBuffer(body)) (body as { destroy?: () => void }).destroy?.();
     }
     offset += size;
 

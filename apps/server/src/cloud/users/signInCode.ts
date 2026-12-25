@@ -42,6 +42,7 @@ export function registerSignInCode(Parse: ParseSdk, { config, mailer, logger }: 
   const dev = config.NODE_ENV === 'development';
   const perHour = config.SIGN_IN_CODES_PER_HOUR ?? (dev ? 100 : SIGN_IN_CODES_PER_HOUR);
   const perDay = config.SIGN_IN_CODES_PER_DAY ?? (dev ? 1000 : SIGN_IN_CODES_PER_DAY);
+  const totalPerHour = config.SIGN_IN_CODES_TOTAL_PER_HOUR ?? (dev ? 100_000 : 1000);
   const emailHash = (email: string) =>
     createHmac('sha256', key).update(`email:${email}`).digest('hex');
   const codeHash = (hashedEmail: string, code: string) =>
@@ -62,6 +63,14 @@ export function registerSignInCode(Parse: ParseSdk, { config, mailer, logger }: 
       .find(master);
     const lastHour = recent.filter((r) => r.createdAt!.getTime() > now - HOUR).length;
     if (recent.length >= perDay || lastHour >= perHour) throw business('TOO_MANY_CODES');
+    // Every code purges a day after it is made, so this counts the last hour's (S39).
+    const installationHour = await new Parse.Query('SignInCode')
+      .greaterThan('purgeAt', new Date(now + DAY - HOUR))
+      .count(master);
+    if (installationHour >= totalPerHour) {
+      logger.warn({ installationHour }, 'Sign-in codes: the hourly budget is used up');
+      throw business('TOO_MANY_CODES');
+    }
 
     const code = randomInt(0, 10 ** SIGN_IN_CODE_LENGTH)
       .toString()

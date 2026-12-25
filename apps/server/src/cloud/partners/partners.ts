@@ -43,6 +43,7 @@ import type { CloudDeps, ParseSdk } from '../types';
  * every call and write the audit log.
  */
 const DAY = 24 * 3600_000;
+const MAX_LINK_AFTER_LAST_DAYS = 30;
 const PARTNER_PAGE = (locale: string, token: string, base: string) =>
   `${base}/${locale}/p/${token}`;
 
@@ -168,6 +169,9 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
       ? new Date(input.expiresAt)
       : new Date(lastEnd + DEFAULT_LINK_GRACE_DAYS * DAY);
     if (expiresAt <= new Date()) throw invalid('expiresAt: The link would already have expired');
+    // At most a month after the last activity it shows: links do not outlive their use (S37).
+    if (expiresAt.getTime() > lastEnd + MAX_LINK_AFTER_LAST_DAYS * DAY)
+      throw invalid('expiresAt: At most 30 days after the last activity');
 
     const { token, hash } = newLinkToken();
     const link = new Parse.Object('PartnerLink');
@@ -318,6 +322,8 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     if (!link || link.get('revokedAt') || (link.get('expiresAt') as Date) < new Date())
       throw invalid('LINK_INVALID');
     const trip = link.get('trip') as ParseObject;
+    // An archived trip is over: its links close with it (security-review-2.md, S37).
+    if (trip.get('status') === 'archived') throw invalid('LINK_INVALID');
     const pinHash = link.get('pinHash') as string | undefined;
     if (pinHash) {
       if (((link.get('failedPinAttempts') as number) ?? 0) >= MAX_PIN_ATTEMPTS)

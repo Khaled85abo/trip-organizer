@@ -52,6 +52,7 @@
     "trips": "Matkat",
     "account": "Tilivalikko",
     "signOut": "Kirjaudu ulos",
+    "signOutEverywhere": "Kirjaudu ulos kaikilta laitteilta",
     "signedInAs": "Kirjautuneena: {name}",
     "profile": "Matkaprofiilisi",
     "home": "Koti",

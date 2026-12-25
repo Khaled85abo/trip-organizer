@@ -52,6 +52,7 @@
     "trips": "Reisen",
     "account": "Kontomenü",
     "signOut": "Abmelden",
+    "signOutEverywhere": "Auf allen Geräten abmelden",
     "signedInAs": "Angemeldet als {name}",
     "profile": "Dein Reiseprofil",
     "home": "Start",

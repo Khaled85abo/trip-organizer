@@ -52,6 +52,7 @@
     "trips": "Trips",
     "account": "Account menu",
     "signOut": "Sign out",
+    "signOutEverywhere": "Sign out on all devices",
     "signedInAs": "Signed in as {name}",
     "profile": "Your travel profile",
     "home": "Home",

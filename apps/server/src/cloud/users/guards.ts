@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { languageSchema, modePreferenceSchema, timeZoneSchema } from '@trip-organizer/shared';
+import {
+  displayNameSchema,
+  languageSchema,
+  modePreferenceSchema,
+  timeZoneSchema,
+} from '@trip-organizer/shared';
 import { assertOnlyKeys, forbidden, parseInput } from '../errors';
 import type { ParseSdk } from '../types';
 
@@ -7,7 +12,7 @@ import type { ParseSdk } from '../types';
 export const userEditableFields = ['displayName', 'locale', 'digits', 'timeZone', 'prefs'] as const;
 
 const userFieldsSchema = z.object({
-  displayName: z.string().trim().min(1).max(80).optional(),
+  displayName: displayNameSchema.optional(),
   locale: languageSchema.optional(),
   digits: z.enum(['latn', 'arab']).optional(),
   timeZone: timeZoneSchema.optional(),
@@ -39,6 +44,8 @@ export function registerUserGuards(Parse: ParseSdk) {
     const changed = Object.fromEntries(
       dirty.filter((k) => k !== 'authData').map((k) => [k, user.get(k)]),
     );
-    parseInput(userFieldsSchema, changed);
+    // What was checked is what is kept: names lose direction controls (S47).
+    const parsed = parseInput(userFieldsSchema, changed);
+    if (parsed.displayName !== undefined) user.set('displayName', parsed.displayName);
   });
 }

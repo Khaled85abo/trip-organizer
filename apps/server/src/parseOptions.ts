@@ -3,6 +3,7 @@ import { MongoClient, type Db } from 'mongodb';
 import { keycloakEnabled, type ServerConfig } from './config';
 import type { Mailer } from './email/mailer';
 import type { FileStore } from './files/store';
+import { PARSE_BODY_LIMIT_BYTES } from './http/parseGuards';
 import { disabledKeycloakAdapter, keycloakAuthAdapter } from './auth/keycloakAdapter';
 import type { KeycloakVerifier } from './auth/keycloakVerifier';
 import { registerCloud } from './cloud';
@@ -235,6 +236,10 @@ export async function buildParseOptions({
     liveQuery: {
       classNames: liveQueryClasses,
       ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
+      // A backstop: subscriptions with a `$regex` are refused (requestComplexity
+      // below and cloud/liveQuery.ts), and each regex Parse would still run
+      // blocks the server for at most this long (security-review-2.md, S23).
+      regexTimeout: 10,
     },
     // Parse Files are not used: uploads go to POST /uploads and live in the
     // app's own store (src/files/store.ts), read through `fileUrls`. Parse keeps
@@ -264,7 +269,13 @@ export async function buildParseOptions({
     enableLiveQueryClassLevelPermissionRoles: true,
     installation: { duplicateDeviceTokenActionEnforceAuth: true },
     pages: { encodePageParamHeaders: true },
+    // Bodies are limited and read in server.ts before Parse (security-review-2.md, S24);
+    // Parse's own limit says the same.
+    maxUploadSize: `${PARSE_BODY_LIMIT_BYTES / 1024}kb`,
     requestComplexity: {
+      // Nothing in the app queries with `$regex`, and a slow pattern on a live
+      // subscription stalled every save (security-review-2.md, S23).
+      allowRegex: false,
       includeDepth: 10,
       includeCount: 100,
       subqueryDepth: 10,

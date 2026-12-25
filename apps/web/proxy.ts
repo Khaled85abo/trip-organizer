@@ -18,7 +18,9 @@ export default function proxy(request: NextRequest) {
     nonce,
     parseServerUrl: publicEnv.parseServerUrl,
     liveQueryUrl: publicEnv.parseLiveQueryUrl,
-    keycloakIssuer: publicEnv.keycloakIssuer,
+    // Keycloak's origin only when its sign-in is on: the production policy
+    // allowed a localhost default (docs/plans/security-review-2.md, S61).
+    keycloakIssuer: process.env.AUTH_KEYCLOAK === 'on' ? publicEnv.keycloakIssuer : null,
     dev: process.env.NODE_ENV !== 'production',
     filesOrigin: publicEnv.filesOrigin,
     mapTilesUrl: publicEnv.mapTilesUrl,
@@ -42,6 +44,12 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next.js internals and static files.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)'],
+  matcher: [
+    // Everything except Next.js internals and static files.
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)',
+    // Every page, always: pages live under a locale, and their ids may contain a
+    // dot (`/en/trips/x.y`), which the static-file rule above would skip,
+    // serving the signed-in app without its CSP (docs/plans/security-review-2.md, S28).
+    '/:locale([a-z]{2}|[a-z]{2}-[A-Z]{2})/:path*',
+  ],
 };

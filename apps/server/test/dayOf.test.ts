@@ -523,6 +523,32 @@ describe('trip routes', () => {
   const office = { lat: 59.33, lng: 18.06 };
   const museum = { lat: 59.33, lng: 18.09 };
   const island = { lat: 59.29, lng: 18.92 };
+  const across = { lat: 59.295, lng: 18.08 };
+
+  // Only legs between the trip's own places are routed (security-review-2.md, S29).
+  beforeAll(async () => {
+    for (const [i, geo] of [office, museum, island, across].entries()) {
+      await t.ok(
+        'saveActivity',
+        lunch(tripId, {
+          title: { default: `Stop ${i}` },
+          location: { name: `Stop ${i}`, address: 'Street 1', geo },
+        }),
+        owner.session,
+      );
+    }
+  });
+
+  it('route only legs between places of the trip', async () => {
+    const before = routerCalls.length;
+    const res = await t.ok(
+      'tripRoutes',
+      { tripId, legs: [{ from: office, to: { lat: 48.85, lng: 2.35 }, by: 'drive' }] },
+      anna.session,
+    );
+    expect(res.legs[0].points).toBeNull();
+    expect(routerCalls.length).toBe(before);
+  });
 
   it('follow the streets for a walk, and the roads when there is no footpath', async () => {
     const res = await t.ok(
@@ -532,7 +558,7 @@ describe('trip routes', () => {
         legs: [
           { from: office, to: museum, by: 'walk' },
           // Across the water, 4 km: no footpath, so by road.
-          { from: office, to: { lat: 59.295, lng: 18.08 }, by: 'walk' },
+          { from: office, to: across, by: 'walk' },
           // Too far to walk: by road straight away.
           { from: museum, to: island, by: 'walk' },
         ],

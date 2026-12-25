@@ -60,4 +60,37 @@ spec:
                 name: {{ include "trip.fullname" . }}-seaweedfs
                 port: { name: s3 }
     {{- end }}
+---
+# Large bodies and long transfers, only where they happen (S52).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "trip.fullname" . }}-large
+  labels: {{- include "trip.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.ingress.largeTransfers.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - secretName: {{ .Values.ingress.tls.secretName }}
+      hosts:
+        - {{ $api }}
+  {{- end }}
+  rules:
+    - host: {{ $api }}
+      http:
+        paths:
+          {{- range .Values.ingress.largeTransfers.paths }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trip.fullname" $ }}-server
+                port: { name: http }
+          {{- end }}
 {{- end }}

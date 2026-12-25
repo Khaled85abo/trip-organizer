@@ -143,7 +143,12 @@ export const deleteSceneSetInputSchema = z.strictObject({ setId: objectIdSchema 
 export interface SceneSetSummary {
   id: string;
   name: string;
-  /** The destination it was painted for. */
+  /**
+   * The destination it was painted for, the distance from the trip's and how
+   * many trips use it: only for the caller's own sets and those near the trip.
+   * Another organizer's far-away set told where their trip was going
+   * (docs/plans/security-review-2.md, S44).
+   */
   place: string | null;
   /** From the trip's destination, when both have a position. */
   distanceKm: number | null;
@@ -153,6 +158,6 @@ export interface SceneSetSummary {
   plates: ScenePlate[];
   /** Made by the caller: only they change its plates, rename or delete it. */
   mine: boolean;
-  /** How many trips use it. */
-  trips: number;
+  /** How many trips use it (null: not the caller's, and not near). */
+  trips: number | null;
 }

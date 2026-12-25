@@ -165,7 +165,7 @@ export function SettingsYou({
   tripBase: string | null;
   previewTheme: ThemeId | null;
   showThemePreview: boolean;
-  signOut: () => Promise<void>;
+  signOut: (formData: FormData) => Promise<void>;
   onNavigate: () => void;
 }) {
   const t = useTranslations('nav');
@@ -301,6 +301,16 @@ export function SettingsYou({
         >
           <LogOut aria-hidden className="size-4 rtl:-scale-x-100" />
           {t('signOut')}
+        </button>
+      </form>
+      {/* Ends every session of the account: a lost phone, a shared computer (S38). */}
+      <form action={signOut}>
+        <input type="hidden" name="everywhere" value="1" />
+        <button
+          type="submit"
+          className="flex min-h-11 w-full items-center justify-center rounded-pill text-sm font-semibold text-text-muted underline-offset-4 transition-colors hover:text-danger hover:underline"
+        >
+          {t('signOutEverywhere')}
         </button>
       </form>
     </section>

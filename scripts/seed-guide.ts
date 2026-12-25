@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { type Language, zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
 import { translatable, words } from './guide-words';
+import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
@@ -35,8 +36,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PLATES = join(ROOT, 'apps/web/public/weather/temporary');
 export const GUIDE_STATE = join(ROOT, 'e2e/guide/.state.json');
 
-if (process.env.NODE_ENV === 'production')
-  throw new Error('The guide seed is for development only.');
+assertLocalServer(PARSE);
 
 /** The cast. Ahmed is the story's hero; one invitee per language is invited and never joins (the invitation pages). */
 export const cast = {

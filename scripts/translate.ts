@@ -353,14 +353,34 @@ function structure(source: string): string[] {
   );
 }
 
+/** The meta block: a title and a tagline as plain strings, nothing that runs. */
+const META =
+  /^export const meta = \{\s*title: (['"])(?:\\.|(?!\1)[^\\\n])*\1,\s*tagline: (['"])(?:\\.|(?!\2)[^\\\n])*\2,?\s*\};?$/m;
+
+/**
+ * A chapter's code, which no translation may change: import and export lines,
+ * `{…}` expressions and lowercase HTML tags with their attributes. MDX runs as
+ * code when the site is built, so a model's answer must not add any
+ * (docs/plans/security-review-2.md, S54).
+ */
+function code(source: string): string[] {
+  const body = source.replace(META, '');
+  return [
+    ...body.split('\n').filter((line) => /^\s*(import|export)\b/.test(line)),
+    ...[...body.matchAll(/\{[^{}]*\}/g)].map((m) => m[0]).sort(),
+    ...[...body.matchAll(/<\/?[a-z][\w-]*\b[^>]*>/g)].map((m) => m[0].replace(/\s+/g, ' ')).sort(),
+  ];
+}
+
 async function checkChapter(text: string, english: string): Promise<string[]> {
   const problems: string[] = [];
-  if (!/export const meta = \{[\s\S]*?title:[\s\S]*?tagline:/.test(text))
-    problems.push('has no meta with a title and a tagline');
+  if (!META.test(text)) problems.push('has no meta with a title and a tagline as plain strings');
   if (JSON.stringify(structure(text)) !== JSON.stringify(structure(english)))
     problems.push(
       'uses other components or attributes than English (only alt and caption may change)',
     );
+  if (JSON.stringify(code(text)) !== JSON.stringify(code(english)))
+    problems.push('adds or changes code, expressions or HTML tags that English does not have');
   try {
     await compile(text);
   } catch (err) {

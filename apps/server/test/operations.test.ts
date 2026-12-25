@@ -107,6 +107,35 @@ describe('pods', () => {
     expect(notes.body.results.map((n: { kind: string }) => n.kind)).toContain('pod_promoted');
   });
 
+  it('counts every place once, and one pod per block, when people join at once (S41)', async () => {
+    const make = async (title: string) =>
+      (await t.ok('savePod', { activityId: freeTimeId, title, capacity: 3 }, owner.session)).podId;
+    const [first, second] = [await make('North'), await make('South')];
+    // Ben joins twice in parallel, and both pods at once.
+    await Promise.all([
+      t.call('joinPod', { podId: first }, ben.session),
+      t.call('joinPod', { podId: first }, ben.session),
+      t.call('joinPod', { podId: second }, ben.session),
+      t.call('joinPod', { podId: first }, ben.session),
+    ]);
+    const rows = await t.api(
+      'GET',
+      `/classes/PodMember${where({ activity: ptr('Activity', freeTimeId), tripMember: ptr('TripMember', benRow) })}`,
+      { master: true },
+    );
+    expect(rows.body.results).toHaveLength(1);
+    // Every pod's count matches its members who are in.
+    for (const id of [first, second, podId]) {
+      const pod = await t.api('GET', `/classes/Pod/${id}`, { master: true });
+      const inRows = await t.api(
+        'GET',
+        `/classes/PodMember${where({ pod: ptr('Pod', id), status: 'in' })}&count=1&limit=0`,
+        { master: true },
+      );
+      expect(pod.body.inCount ?? 0, id).toBe(inRows.body.count);
+    }
+  });
+
   it('can only be edited or removed by its creator or an organizer', async () => {
     const res = await t.call(
       'savePod',

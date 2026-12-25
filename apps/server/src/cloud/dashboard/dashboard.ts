@@ -217,8 +217,10 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
     const entry = perAction.find((a) => a.action.id === action.id);
     const missing = new Set(entry?.summary.missing ?? []);
     if (!missing.size) return { nudged: 0 };
+    // Everyone missing, not Parse's default first 100 (S40).
     const rows = await new Parse.Query('TripMember')
       .containedIn('objectId', [...missing])
+      .limit(missing.size)
       .find(master);
     const tripTitle = trip.get('title') as TranslatableText;
     const activity = entry?.activity;

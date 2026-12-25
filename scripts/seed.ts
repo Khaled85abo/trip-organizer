@@ -13,6 +13,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
+import { assertLocalServer } from './local-only';
 
 const KEYCLOAK = process.env.KEYCLOAK_ISSUER ?? 'http://localhost:8080/realms/trip-organizer';
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
@@ -25,7 +26,7 @@ const CLIENT_SECRET =
 const REDIRECT = `${WEB}/api/auth/callback/keycloak`;
 const TZ = 'Europe/Stockholm';
 
-if (process.env.NODE_ENV === 'production') throw new Error('The seed is for development only.');
+assertLocalServer(PARSE);
 
 export interface Session {
   email: string;

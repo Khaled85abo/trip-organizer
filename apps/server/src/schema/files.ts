@@ -35,9 +35,25 @@ export const filesSchema: SchemaModule = {
         claimedAt: { type: 'Date' },
         /** What claimed it: `{ className, objectId }`. */
         claimedBy: { type: 'Object' },
+        /** Claims counted atomically: only the first one takes the file (S50). */
+        claims: { type: 'Number', defaultValue: 0 },
       },
       // Parse refuses indexes on internal names such as _created_at, so the purge scans by status.
-      indexes: { status_1: { status: 1 } },
+      indexes: { status_1: { status: 1 }, uploader_1: { uploader: 1 } },
+      classLevelPermissions: clp({}),
+    },
+    {
+      /**
+       * Stored files whose deletion failed: their rows are gone, so the worker
+       * tries again until storage confirms (docs/plans/security-review-2.md, S32).
+       */
+      className: 'FileDeletion',
+      fields: {
+        key: { type: 'String', required: true },
+        attempts: { type: 'Number', defaultValue: 0 },
+        nextAt: { type: 'Date', required: true },
+      },
+      indexes: { nextAt_1: { nextAt: 1 } },
       classLevelPermissions: clp({}),
     },
   ],

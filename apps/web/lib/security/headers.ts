@@ -17,7 +17,8 @@ export interface CspInput {
   nonce: string;
   parseServerUrl: string;
   liveQueryUrl: string;
-  keycloakIssuer: string;
+  /** Only when Keycloak sign-in is on (S61): otherwise nothing of it is in the policy. */
+  keycloakIssuer: string | null;
   dev: boolean;
   /** Where signed file URLs point when files live in S3 (production). Unset: files come from Parse's origin. */
   filesOrigin?: string | null;

@@ -8,9 +8,11 @@
 **/.DS_Store
 .git
 .github
-.env
-.env.*
-!.env.example
+# Every .env, at any depth: Next copies apps/web/.env* into its standalone
+# output (docs/plans/security-review-2.md, S56).
+**/.env
+**/.env.*
+!**/.env.example
 apps/server/logs
 apps/web/public/vendor
 apps/web/styles/themes.generated.css

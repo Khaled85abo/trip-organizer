@@ -48,8 +48,8 @@ export function BottomNav({
 }: {
   nav: NavContext;
   user: { name: string; email: string | null };
-  /** The sign-out server action, bound to the locale. */
-  signOut: () => Promise<void>;
+  /** The sign-out server action, bound to the locale (`everywhere` in the form: every device). */
+  signOut: (formData: FormData) => Promise<void>;
   previewTheme: ThemeId | null;
   showThemePreview: boolean;
 }) {

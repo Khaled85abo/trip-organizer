@@ -31,6 +31,7 @@ import { join } from 'node:path';
 import { zonedDateTimeToUtc, type ChatReaction, type ChatTarget } from '@trip-organizer/shared';
 import { call, signIn, type Session } from './seed';
 import { sceneSources, seedScenes, type SceneSource } from './seed-scenes';
+import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
@@ -42,7 +43,7 @@ const TITLES = { damascus: 'Old Damascus days', aleppo: 'Old Aleppo days' };
 const TZ = 'Asia/Damascus';
 const ORGANIZER_PHONE = '+46 70 123 45 67';
 
-if (process.env.NODE_ENV === 'production') throw new Error('The seed is for development only.');
+assertLocalServer(PARSE);
 
 /** The calendar date `offset` days from today, in Syria. */
 const day = (offset: number) =>

@@ -100,10 +100,24 @@ export const acknowledgeValueSchema = z.strictObject({});
 
 // --- fallback --------------------------------------------------------------
 
-export const fallbackSchema = z.strictObject({
-  type: z.enum(fallbackTypes).default('keep_open'),
-  defaultValue: z.record(z.string(), z.unknown()).optional(),
-});
+/**
+ * What happens at the deadline. A default value goes only with the `default`
+ * fallback, and stays small: any JSON used to be kept on an Action every
+ * member reads (docs/plans/security-review-2.md, S46).
+ */
+export const fallbackSchema = z
+  .strictObject({
+    type: z.enum(fallbackTypes).default('keep_open'),
+    defaultValue: z.record(z.string().max(64), z.unknown()).optional(),
+  })
+  .refine((f) => f.defaultValue === undefined || f.type === 'default', {
+    message: 'A default value goes with the default fallback only',
+    path: ['defaultValue'],
+  })
+  .refine((f) => f.defaultValue === undefined || JSON.stringify(f.defaultValue).length <= 4096, {
+    message: 'The default value is too large',
+    path: ['defaultValue'],
+  });
 export type Fallback = z.infer<typeof fallbackSchema>;
 
 // --- organizer input -------------------------------------------------------

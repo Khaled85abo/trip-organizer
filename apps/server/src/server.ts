@@ -6,6 +6,16 @@ import { ParseServer } from 'parse-server';
 import type { ServerConfig } from './config';
 import { createKeycloakVerifier } from './auth/keycloakVerifier';
 import { createFileStore } from './files/store';
+import { GuardedWebSocketAdapter } from './http/liveSocket';
+import {
+  answerBodyErrors,
+  devHostsOnly,
+  limitByNetwork,
+  limitLargeBodies,
+  PARSE_FILES_ROUTE,
+  parseBodies,
+  refuseProxiedMasterKey,
+} from './http/parseGuards';
 import { registerHttpRoutes } from './http/routes';
 import { securityHeaders } from './http/securityHeaders';
 import { smtpMailer, type Mailer } from './email/mailer';
@@ -38,14 +48,9 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
   // The master key is for the worker, which calls the server directly. Anything
   // that came through a proxy (the ingress, the web app) never carries it: refuse
   // it even if it would pass `masterKeyIps` (docs/plans/security-review.md, S6).
-  app.use((req, res, next) => {
-    const viaProxy = req.get('x-forwarded-for') !== undefined || req.get('forwarded') !== undefined;
-    if (viaProxy && (req.get('x-parse-master-key') || req.get('x-parse-maintenance-key'))) {
-      res.status(403).json({ code: 119, error: 'Permission denied' });
-      return;
-    }
-    next();
-  });
+  // Headers and Basic auth here; `_MasterKey` in a body once `/parse` has read it.
+  if (config.NODE_ENV === 'development') app.use(devHostsOnly(config.DEV_ALLOWED_HOSTS));
+  app.use(refuseProxiedMasterKey);
   app.use(securityHeaders);
 
   let ready = false;
@@ -57,6 +62,13 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
   });
 
   const httpServer = http.createServer(app);
+  // The largest videos take long to arrive on a slow connection: Node's default
+  // of 5 minutes for a whole request cut them off, leaving their temporary files
+  // behind. Requests may take an hour (the ingress's limit); a connection that
+  // sends and receives nothing for 5 minutes is closed, which also ends stalled
+  // downloads (docs/plans/security-review-2.md, S26 and S31).
+  httpServer.requestTimeout = 60 * 60_000;
+  httpServer.timeout = 5 * 60_000;
   await new Promise<void>((resolve) => httpServer.listen(options.port ?? config.PORT, resolve));
   const port = (httpServer.address() as AddressInfo).port;
   const serverURL = options.port === 0 ? `http://127.0.0.1:${port}/parse` : config.PARSE_SERVER_URL;
@@ -90,11 +102,22 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
   parseApp.disable('x-powered-by');
   // Parse Files are not used, and Parse mounts its file route ahead of its own
   // route allow-list: refuse it here, whatever Parse's defaults become
-  // (docs/plans/security-review.md, S1).
-  app.use('/parse/files', (_req, res) => {
-    res.status(404).json({ error: 'NOT_FOUND' });
+  // (docs/plans/security-review.md, S1), doubled slashes included (S48).
+  app.use((req, res, next) => {
+    if (PARSE_FILES_ROUTE.test(req.path)) res.status(404).json({ error: 'NOT_FOUND' });
+    else next();
   });
-  app.use('/parse', parseApp);
+  // Bodies are size-limited, counted and read here, before Parse, so a body's
+  // `_MasterKey` is refused too (docs/plans/security-review-2.md, S24 and S27).
+  app.use(
+    '/parse',
+    limitByNetwork(),
+    limitLargeBodies(),
+    ...parseBodies,
+    refuseProxiedMasterKey,
+    parseApp,
+    answerBodyErrors,
+  );
   registerHttpRoutes(app, {
     Parse: () => {
       if (!parse) throw new Error('Cloud Code did not load');
@@ -112,6 +135,8 @@ export async function startServer(config: ServerConfig, options: StartOptions = 
       masterKey: config.PARSE_MASTER_KEY,
       serverURL,
       ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
+      // Message size, subscriptions and messages per connection (security-review-2.md, S23, S24).
+      wssAdapter: GuardedWebSocketAdapter,
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     parseOptions as any,

@@ -52,6 +52,7 @@
     "trips": "Viajes",
     "account": "Menú de la cuenta",
     "signOut": "Cerrar sesión",
+    "signOutEverywhere": "Cerrar sesión en todos los dispositivos",
     "signedInAs": "Sesión iniciada como {name}",
     "profile": "Tu perfil de viaje",
     "home": "Inicio",

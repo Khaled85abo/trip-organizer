@@ -189,6 +189,21 @@ describe('partnerView projections', () => {
     expect(activity.guests[0].choice).toEqual({ dishes: { main: 'veg' }, alcohol: 'no' });
   });
 
+  it('lasts at most a month after the last activity it shows (security-review-2.md, S37)', async () => {
+    const res = await t.call(
+      'createPartnerLink',
+      {
+        partnerId,
+        activityIds: [lunchId],
+        scopes: ['dietary:read'],
+        expiresAt: new Date(Date.now() + 5 * 365 * 24 * 3600_000).toISOString(),
+      },
+      owner.session,
+    );
+    expect(res.status).toBe(400);
+    expect(res.error).toMatch(/30 days/);
+  });
+
   it('shows a first name only with names:read and the guest’s consent, behind a PIN', async () => {
     expect(
       (
