@@ -9,7 +9,7 @@
  *   app (emails, exports). When it carries Unicode extensions (`fa-u-ca-…`),
  *   the web app formats with it too (apps/web/lib/i18n/intlDefaults.ts): Persian
  *   would otherwise get the Persian solar calendar, which no ticket matches.
- * - `script`: which of the themes' font pairs it needs.
+ * - `script`: which of the themes' font pairs it needs (latin, arabic, cyrillic).
  * - `reviewed`: a native speaker has read the allergy, consent and safety
  *   wording (docs/plans/languages.md, 6.1). Until then the app says it is
  *   machine translated and shows allergens and diets with the English beside.
@@ -29,6 +29,11 @@ export const languages = {
     script: 'arabic',
     reviewed: false,
   },
+  fr: { name: 'Français', dir: 'ltr', intl: 'fr-FR', script: 'latin', reviewed: false },
+  de: { name: 'Deutsch', dir: 'ltr', intl: 'de-DE', script: 'latin', reviewed: false },
+  tr: { name: 'Türkçe', dir: 'ltr', intl: 'tr-TR', script: 'latin', reviewed: false },
+  es: { name: 'Español', dir: 'ltr', intl: 'es-ES', script: 'latin', reviewed: false },
+  ru: { name: 'Русский', dir: 'ltr', intl: 'ru-RU', script: 'cyrillic', reviewed: false },
 } as const satisfies Record<
   string,
   { name: string; dir: Direction; intl: string; script: Script; reviewed: boolean }
@@ -41,13 +46,18 @@ export const allLocales = [...productionLocales, ...pseudoLocales] as const;
 
 export type Locale = Language | (typeof pseudoLocales)[number];
 export type Direction = 'ltr' | 'rtl';
-export type Script = 'latin' | 'arabic';
+export type Script = 'latin' | 'arabic' | 'cyrillic';
 
 export const defaultLocale: Locale = 'en';
 
 /** Languages written in Arabic script: they take the themes' Arabic font pair. */
 export const arabicScriptLanguages = productionLocales.filter(
   (l) => languages[l].script === 'arabic',
+);
+
+/** Languages written in Cyrillic: they take the themes' Cyrillic font pair. */
+export const cyrillicScriptLanguages = productionLocales.filter(
+  (l) => languages[l].script === 'cyrillic',
 );
 
 /** Whether a native speaker has reviewed the language's safety wording. */

@@ -23,7 +23,7 @@ Planning a group trip, whether a company kick-off, a team retreat, a **school tr
 | **Remove the organizer as switchboard** | Partners get a scoped view of exactly the data they need and can update the group themselves ("bus 10 min late", "menu published"). |
 | **Delight** | Each trip has its own theme, with ambient animation, playful transitions, and celebration moments. Opening the app should feel like opening a nicely wrapped present. |
 | **Safe with sensitive data** | Allergy and health info is treated as GDPR special-category data: consented, minimal, and deleted after the trip. |
-| **Inclusive** | Works in English, Swedish, Arabic, Finnish and Persian (Arabic and Persian right to left), with more added from one table. Meets WCAG 2.2 AA. Runs smoothly on a mid-range phone with poor signal. |
+| **Inclusive** | Works in English, Swedish, Arabic, Finnish, Persian, French, German, Turkish, Spanish and Russian (Arabic and Persian right to left), with more added from one table. Meets WCAG 2.2 AA. Runs smoothly on a mid-range phone with poor signal. |
 
 ## Non-goals (for now)
 

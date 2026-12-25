@@ -8,6 +8,7 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { reveal, ROOT, type CastKey, type ShotContext } from './harness';
 import { FREE_AFTERNOON, TRIP_MORNING, WEEK_BEFORE } from './shots';
+import { type Words, words } from '../../scripts/guide-words';
 
 /**
  * The guide's clips (docs/plans/guide.md, 5): a few seconds of a real gesture
@@ -211,8 +212,7 @@ export function recordManifest(
   writeFileSync(CLIP_MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-const pick = (c: ShotContext, en: string, sv: string, ar: string, fi: string, fa: string) =>
-  ({ en, sv, ar, fi, fa })[c.locale];
+const pick = (c: ShotContext, w: Words) => w[c.locale];
 
 export const clips: Clip[] = [
   {
@@ -264,29 +264,9 @@ export const clips: Clip[] = [
           .locator('label')
           .filter({ has: page.getByRole('radio', { name }) })
           .first();
-      await touch.tap(
-        dish(
-          pick(
-            c,
-            'Grilled salmon, dill potatoes',
-            'Grillad lax, dillpotatis',
-            'سلمون مشوي مع بطاطا بالشبت',
-            'Grillattua lohta, tilliperunoita',
-            'سالمون کبابی با سیب‌زمینی و شوید',
-          ),
-        ),
-      );
+      await touch.tap(dish(pick(c, words.salmon)));
       await page.waitForTimeout(500);
-      const sorbet = dish(
-        pick(
-          c,
-          'Lingonberry sorbet',
-          'Lingonsorbet',
-          'سوربيه التوت البري',
-          'Puolukkasorbetti',
-          'سوربه توت جنگلی',
-        ),
-      );
+      const sorbet = dish(pick(c, words.sorbet));
       await sorbet.scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       await touch.tap(sorbet);

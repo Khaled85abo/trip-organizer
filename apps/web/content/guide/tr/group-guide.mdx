@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'İskeledeki Jonas',
+  tagline: 'Grup rehberleri için',
+};
+
+Jonas o gün Sara’ya yardım ediyor. Sara onu grup rehberi olarak davet etti; yani uygulaması kendi seçimleri ve kendi rotasıyla bir katılımcının uygulaması, artı bir görev daha: biri yardıma ihtiyaç duyduğunda bunu duyar.
+
+Kaybolan ya da takılan bir katılımcı haritasından bir rehbere sorar. Jonas kim olduğunu, neye ihtiyacı olduğunu, mesajını ve paylaşıyorsa nerede olduğunu görür. Onu haritada gösterebilir, ona yol tarifi alabilir ya da arayabilir.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas’ın haritası: 1 kişinin yardıma ihtiyacı var. Ahmed kayboldu, 5 saniye önce görüldü, Ormanda, kırmızı bir kulübenin yakınında; Haritada göster, Yol tarifi ve Halledildi düğmeleriyle."
+>
+  <Spot at="show">Katılımcının haritadaki konumu</Spot>
+  <Spot at="sorted">Herkes yeniden bir araya geldiğinde</Spot>
+</Screen>
+
+Katılımcı yardım istediğinde şunu görür: üç tür yardım, konumunu belirli bir süre paylaşma ve bir mesaj.
+
+<Screen
+  id="help-sheet"
+  alt="Bir rehberden yardım isteyin: Sara ve Jonas’a gönderilir. Kayboldum, Biletle ilgili yardım veya Başka bir şey; Konumumu 15, 30, 60 ya da 120 dakika paylaş; ve bir mesaj."
+/>
+
+<YourTurn>
+
+1. Her katılımcı gibi davetinizden geziye katılın.
+2. O gün <Ui k="tripNav.map" /> sekmesini açık tutun: istekler orada ve bildirimlerinizde görünür.
+3. Sorun çözüldüğünde <Ui k="help.sorted" /> düğmesine dokunun.
+
+</YourTurn>
+
+<GoodToKnow>
+  Şimdilik bir grup rehberi, yalnızca bir grubun değil, gezideki tüm yardım isteklerini görür.
+  Konumunu rehberlerle paylaşan katılımcılar, paylaştıkları sürece haritada görünür.
+</GoodToKnow>

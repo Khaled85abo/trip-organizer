@@ -1,9 +1,14 @@
 import type { Language } from '@trip-organizer/shared';
 import ar from '../../messages/ar.json';
+import de from '../../messages/de.json';
 import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 import fa from '../../messages/fa.json';
 import fi from '../../messages/fi.json';
+import fr from '../../messages/fr.json';
+import ru from '../../messages/ru.json';
 import sv from '../../messages/sv.json';
+import tr from '../../messages/tr.json';
 
 /**
  * The server's own words (docs/plans/languages.md): emails, change notices,
@@ -14,4 +19,15 @@ import sv from '../../messages/sv.json';
  */
 export type ServerMessages = typeof en;
 
-export const serverMessages: Record<Language, ServerMessages> = { en, sv, ar, fi, fa };
+export const serverMessages: Record<Language, ServerMessages> = {
+  en,
+  sv,
+  ar,
+  fi,
+  fa,
+  fr,
+  de,
+  tr,
+  es,
+  ru,
+};

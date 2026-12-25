@@ -1,0 +1,52 @@
+export const meta = {
+  title: 'Perdido en Sandhamn',
+  tagline: 'La ayuda está a un toque, y nunca estorba',
+};
+
+Viernes, las cuatro y diez. Después del kayak, Ahmed se adentra solo en Trollskogen. Entonces llega la niebla desde el mar, y todos los caminos parecen iguales.
+
+Abre el <Ui k="tripNav.map" /> y toca el botón redondo para <Ui k="help.ask" />. Elige <Ui k="help.kinds.lost" />, comparte dónde está durante 30 minutos y escribe _En el bosque, cerca de una cabaña roja._
+
+<Screen
+  id="help-sheet"
+  alt="Pedir ayuda a un guía: se envía a Sara y Jonas. Me he perdido está elegido, Compartir dónde estoy está activado 30 minutos, con un cuadro para cualquier cosa que les ayude a encontrarte y un botón Compartir y enviar."
+>
+  <Spot at="lost">Lo que necesitas</Spot>
+  <Spot at="share">Comparte dónde estás, durante el tiempo que elijas</Spot>
+</Screen>
+
+Una barra arriba muestra que comparte su ubicación con sus guías, con un botón para detenerla.
+
+<Screen
+  id="help-sharing"
+  alt="El mapa con una barra arriba: Compartiendo tu ubicación con tus guías, y Detener."
+>
+  <Spot at="bar">Deja de compartir al instante</Spot>
+</Screen>
+
+Jonas, el guía de grupo, lo ve enseguida en su teléfono: Ahmed se ha perdido, visto hace un momento, con su mensaje. Puede verlo en el mapa, obtener indicaciones hasta él o llamarlo. Diez minutos después vuelven juntos al puerto, y Ahmed toca <Ui k="help.fineNow" />.
+
+<Screen
+  id="guide-map-help"
+  alt="El mapa de Jonas: 1 persona necesita ayuda. Ahmed se ha perdido, visto hace 5 segundos, En el bosque, cerca de una cabaña roja, con Ver en el mapa, Cómo llegar y Resuelto."
+/>
+
+Para una emergencia de verdad está la <Ui k="settings.emergency" />, en <Ui k="nav.settings" />: el 112, los contactos del viaje, el centro de salud más cercano y la información vital de Ahmed.
+
+<Screen
+  id="emergency"
+  alt="La tarjeta de emergencia: Llamar al 112, los contactos del viaje Sara Berg y Jonas Ek, el centro de salud más cercano y la información vital de Ahmed: Gluten, alergia grave."
+/>
+
+<YourTurn>
+
+1. En el <Ui k="tripNav.map" />, toca <Ui k="help.ask" />.
+2. Elige lo que necesitas, comparte dónde estás y envía.
+3. ¿De vuelta con el grupo? Toca <Ui k="help.fineNow" />.
+
+</YourTurn>
+
+<GoodToKnow>
+  Solo los organizadores y los guías ven dónde estás, y solo mientras compartes; mantén la
+  aplicación abierta para que la ubicación se actualice.
+</GoodToKnow>

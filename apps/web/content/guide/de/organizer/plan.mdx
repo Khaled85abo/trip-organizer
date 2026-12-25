@@ -1,0 +1,40 @@
+export const meta = {
+  title: 'Den Plan aufbauen',
+  tagline: 'Station für Station, Tag für Tag',
+};
+
+Eine Reise ist eine Reihe von Stationen: ein Treffpunkt, ein Boot, ein Mittagessen, Freizeit. Sara fügt sie aus der Galerie der Stationen hinzu: mehr als 80 Arten in acht Gruppen, von der Straßenbahn oder Seilbahn bis zum Picknick, zum Schloss oder zu einer Runde Golf. Jede hat ihre eigene Illustration, die Suche kennt andere Wörter dafür („Tube“ findet die U-Bahn), und die Stationen der Reise stehen zuerst, damit sie sie wiederverwenden kann.
+
+<Screen
+  id="step-gallery"
+  alt="Station hinzufügen: ein Suchfeld, Gruppen wie Anreise, Essen & Trinken, Erlebnisse, Draußen und Wohlfühlen, die Stationen, die schon in dieser Reise sind, und Arten wie Treffpunkt, Bus, Zug und Fähre."
+/>
+
+Sara plant, wie sie es mag, mit dem Schalter oben in der <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> ist genau der Weg, den Teilnehmende sehen, eine Seite pro Tag, mit einem Plus nach der letzten Station des Tages: Ein Tipp darauf öffnet die Galerie für diesen Tag. <Ui k="plan.style.list" /> zeigt die Tage untereinander. So oder so nimmt eine Station ihren Platz nach ihrer Zeit ein: Eine Station, die zwischen zwei anderen beginnt, landet zwischen ihnen.
+
+Der Plan zeigt jeden Tag in der Zeitzone der Reise. Ein Tipp auf eine Station öffnet sie; das Menü daneben kann sie duplizieren, an einen anderen Tag kopieren oder absagen. Dezente Hinweise zeigen, was Teilnehmenden fehlen würde, etwa ein Ort ohne Angaben zur Ausstattung.
+
+<Screen
+  id="plan"
+  alt="Reise planen, Freitag, 11. Juni: Treffpunkt Strömkajen um 8:30, Boot nach Sandhamn um 9:00 und Sicherheit auf dem Wasser um 11:15, jeweils mit einem Hinweis, den Zugang für Teilnehmende zu beschreiben, und ein Knopf Station hinzufügen."
+/>
+
+Jede Art von Station hat ihren eigenen Editor. Beim Boot schaltet Sara ein, wie Teilnehmende reisen können: mit der Gruppe, in Fahrgemeinschaften oder mit eigenem Ticket, jeweils mit einer Notiz.
+
+<Screen
+  id="editor-transport"
+  alt="Das Boot bearbeiten: Wie man reisen kann, mit Schaltern für Gruppenfahrt, Fahrgemeinschaften und Eigenes Ticket, und eine Notiz für Fahrende und Mitfahrende."
+/>
+
+<YourTurn>
+
+1. Tippe in der <Ui k="tripNav.plan" /> auf das Plus am Ende eines Tages (in der Liste auf <Ui k="plan.add" />) und wähle eine Art von Station.
+2. Trag die Zeit und den Ort ein (suchen oder auf die Karte tippen) und was Teilnehmende wissen sollten.
+3. Nutze das Menü einer Station, um sie zu duplizieren oder an einen anderen Tag zu kopieren.
+
+</YourTurn>
+
+<GoodToKnow>
+  Teilnehmende sehen Änderungen sofort, und wen eine Änderung betrifft, bekommt eine Nachricht. Eine
+  neue Zeit, ein neuer Ort oder eine Absage passieren nie still.
+</GoodToKnow>

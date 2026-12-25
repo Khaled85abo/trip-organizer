@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import ar from './ar.json';
+import de from './de.json';
 import en from './en.json';
+import es from './es.json';
 import fa from './fa.json';
 import fi from './fi.json';
+import fr from './fr.json';
+import ru from './ru.json';
 import sv from './sv.json';
+import tr from './tr.json';
 
-const catalogues = { en, sv, ar, fi, fa };
+const catalogues = { en, sv, ar, fi, fa, fr, de, tr, es, ru };
 
 function keys(obj: object, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -15,7 +20,8 @@ function keys(obj: object, prefix = ''): string[] {
 
 describe('messages', () => {
   it('has the same keys in every language', () => {
-    for (const messages of [sv, ar, fi, fa]) expect(keys(messages).sort()).toEqual(keys(en).sort());
+    for (const messages of Object.values(catalogues))
+      expect(keys(messages).sort()).toEqual(keys(en).sort());
   });
 
   it('has a catalogue for every language the app ships, naming each in its own language', async () => {

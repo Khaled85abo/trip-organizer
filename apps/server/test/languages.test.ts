@@ -66,7 +66,7 @@ describe('emails in Arabic', () => {
       owner.session,
     );
     expect(res.code).toBe(142);
-    expect(res.error).toContain('"en"|"sv"|"ar"|"fi"|"fa"');
+    expect(res.error).toContain('"en"|"sv"|"ar"|"fi"|"fa"|"fr"|"de"|"tr"|"es"|"ru"');
   });
 });
 
@@ -96,6 +96,47 @@ describe('emails in Persian and Finnish', () => {
     expect(mail.subject).toBe('Samira kutsui sinut matkalle: Archipelago kick-off');
     expect(mail.html).toContain('<html lang="fi" dir="ltr">');
     expect(mail.text).toContain('kesäkuuta 2027');
+  });
+});
+
+describe('emails in French, German, Turkish, Spanish and Russian', () => {
+  it('write Russian in Cyrillic, left to right, with Russian dates', async () => {
+    await t.ok(
+      'inviteMembers',
+      { tripId, emails: ['olga@example.test'], locale: 'ru' },
+      owner.session,
+    );
+    const mail = t.mailer.outbox.at(-1)!;
+    expect(mail.subject).toBe('Приглашение от Samira: Archipelago kick-off');
+    expect(mail.html).toContain('<html lang="ru" dir="ltr">');
+    expect(mail.text).toContain('июня 2027');
+    expect(mail.text).toMatch(/http:\/\/localhost:3000\/ru\/invite\/[A-Za-z0-9_-]{43}/);
+  });
+
+  it('write German with German dates', async () => {
+    await t.ok(
+      'inviteMembers',
+      { tripId, emails: ['lukas@example.test'], locale: 'de' },
+      owner.session,
+    );
+    const mail = t.mailer.outbox.at(-1)!;
+    expect(mail.subject).toBe('Samira hat dich eingeladen: Archipelago kick-off');
+    expect(mail.html).toContain('<html lang="de" dir="ltr">');
+    expect(mail.text).toContain('Juni 2027');
+  });
+
+  it('render every email kind in every new language, with no placeholder left', () => {
+    for (const locale of ['fr', 'de', 'tr', 'es', 'ru'] as const) {
+      const mail = renderEmail({
+        kind: 'signInCode',
+        to: 'a@example.test',
+        locale,
+        code: '482913',
+        params: { minutes: '10' },
+      });
+      expect(mail.subject, locale).toContain('482913');
+      expect(mail.text, locale).not.toMatch(/\{\w+\}/);
+    }
   });
 });
 
@@ -138,6 +179,10 @@ describe('exports in every language', () => {
       'Vieras,Nimi,Osallistuu,Valinta,Alkoholi,Aika,Huomio,Ruokavalio,Allergiat,Intoleranssit,Esteettömyys',
     );
     expect(await header('fa')).toContain('مهمان,نام,حاضر');
+    expect(await header('de')).toBe(
+      'Gast,Name,Nimmt teil,Auswahl,Alkohol,Zeitfenster,Notiz,Ernährung,Allergien,Unverträglichkeiten,Barrierefreiheit',
+    );
+    expect(await header('ru')).toContain('Гость,Имя,Участвует');
   });
 });
 

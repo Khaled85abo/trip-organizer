@@ -33,6 +33,8 @@
   --ff-plus-jakarta-sans: 'Plus Jakarta Sans';
   /* Arabic: Latin words in Plus Jakarta Sans, Arabic script from the system font. */
   --ff-ibm-plex-sans-arabic: 'Plus Jakarta Sans';
+  /* Russian: the same, Cyrillic letters from the system font. */
+  --ff-manrope: 'Plus Jakarta Sans';
 }
 
 *,

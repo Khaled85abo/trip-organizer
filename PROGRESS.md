@@ -533,6 +533,23 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | Guide capture | ✅ | Every Finnish and Persian screen and clip captured from the running app; Arabic again (36 screens changed: its allergen and diet labels now carry the English). `guide:check` passes in all five languages. Six help requests in a minute hit the server's rate limit, so `guide-map-help` for Persian was captured on its own (`GUIDE_SHOTS`). Finnish says "Matkani" for My trip: "Oma matka" wrapped in the bottom bar. |
 | Native-speaker review | ⬜ | Arabic, Finnish, Persian (plan 6.1). |
 
+### French, German, Turkish, Spanish and Russian (2026-12-25)
+
+[Plan](docs/plans/languages.md), sections 2, 3 and 5. The user asked for French, German, Turkish, Spanish and Russian. Built in the main session; still no Anthropic credentials on the machine, so every word was drafted in the session and checked by the validators `i18n:translate` uses. The defaults in plan section 3 are to confirm.
+
+| Area | Status | What exists |
+|---|---|---|
+| Language table | ✅ | `fr`, `de`, `tr`, `es`, `ru` rows (`reviewed: false`); `script: 'cyrillic'` and `cyrillicScriptLanguages` for Russian. Every catalogue names the five in their own language. |
+| App messages | ✅ | `apps/web/messages/<code>.json`, all 2,108 messages each, with French and Spanish `many` and Russian `one/few/many/other` plurals; French no-break spaces and curly apostrophes. |
+| Server, sign-in, offline | ✅ | `apps/server/messages/<code>.json` (emails, notices, help reasons, CSV columns), `messages_<code>.properties` for the Keycloak theme (realm `supportedLocales`, `ownWords`), a block per language in `offline.html` (service worker v5). |
+| Glossary and notes | ✅ | Five new columns in `scripts/i18n/glossary.json`; `scripts/i18n/notes/<code>.md` with each language's address and pitfalls (Turkish suffixes after placeholders, Russian gender, Spanish vosotros). Fingerprints recorded with `--mark`. |
+| Cyrillic fonts | ✅ | Themes have an optional `cyrillic` pair (Manrope; Inter for Winter Aurora's body) because Plus Jakarta Sans and Space Grotesk have no Russian letters; `:lang(ru)` in the generated CSS; Inter loads its Cyrillic subset. Test: `themes.test.ts` "gives Russian a pair that has its letters". |
+| Guide | ✅ | All 22 chapters in each language (`content/guide/<code>/`), alt texts in the reader's words, Russian names in Cyrillic. `scripts/guide-words.ts` holds the demo trip's words for all ten languages (the seed and the capture read it instead of five positional arguments), and the seed invites one person per language. |
+| Search | ✅ | `fold` treats Turkish ı as i (tests for Ayvalık, İzmir, Straße, ёлка). |
+| Guide capture | ✅ | Every screen (38 × light/dark) and clip (3) captured from the running app in the five languages; `guide:check` passes in all ten. Two harness bugs fixed on the way: re-moving the boat home saved its title with only five languages, so later screens showed "Boat home" in English; and the bell's notification was written once, in the run's first language, so every other language showed that language's activity name (the Persian picture had the Arabic one). Each variant now sends its own notification after clearing Ahmed's (development master key, as the seed uses); the notifications screen was re-captured in all ten languages. `guide-map-help` was captured one language at a time (the help-request rate limit). |
+| Tab bar | ✅ | Labels that wrap to two lines ("Vergangene Reisen") are centred. |
+| Native-speaker review | ⬜ | French, German, Turkish, Spanish and Russian, like Arabic, Finnish and Persian (plan 6.1). |
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |

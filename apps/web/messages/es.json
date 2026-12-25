@@ -1,0 +1,2650 @@
+{
+  "app": {
+    "name": "Trip Organizer",
+    "tagline": "Un solo lugar vivo para tu viaje en grupo."
+  },
+  "landing": {
+    "title": "Cada viaje, un solo lugar vivo.",
+    "body": "El plan, las elecciones y necesidades de todos, y quienes atienden al grupo, juntos en un lugar que da gusto abrir.",
+    "signIn": "Iniciar sesión",
+    "pillars": {
+      "plan": "Siempre el plan actual",
+      "needs": "Las necesidades, recogidas una sola vez",
+      "partners": "Los colaboradores ven lo que necesitan"
+    }
+  },
+  "signIn": {
+    "title": "Te damos la bienvenida",
+    "body": "Inicia sesión con tu correo electrónico. Te enviamos un código: sin contraseña que recordar.",
+    "email": "Tu correo electrónico",
+    "sendCode": "Enviarme un código",
+    "sending": "Enviando…",
+    "codeTitle": "Revisa tu correo",
+    "codeBody": "Hemos enviado un código de 6 dígitos a {email}. Es válido durante {minutes} minutos.",
+    "code": "Código del correo",
+    "verify": "Iniciar sesión",
+    "verifying": "Iniciando sesión…",
+    "resend": "Enviar un código nuevo",
+    "resendIn": "Nuevo código en {seconds} s",
+    "resent": "Un código nuevo va de camino.",
+    "otherEmail": "Usar otro correo",
+    "nameTitle": "Encantados de conocerte",
+    "nameBody": "¿Cómo quieres que te llamemos? Los organizadores y las personas de tu viaje ven este nombre.",
+    "name": "Tu nombre",
+    "continue": "Continuar",
+    "saving": "Guardando…",
+    "keycloak": "Iniciar sesión con una cuenta de organización",
+    "error": "No se ha podido iniciar sesión. Inténtalo de nuevo.",
+    "expired": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
+    "dev": {
+      "title": "Inicio de sesión de desarrollo",
+      "body": "Aún no hay servicio de correo: inicia sesión sin código. Solo en desarrollo, solo en este equipo.",
+      "organizer": "Organizador",
+      "member": "Participante {n}",
+      "asAddress": "Iniciar sesión como {email}",
+      "typeAddress": "Escribe una dirección para iniciar sesión con ella",
+      "skipCode": "Omitir el código",
+      "off": "El inicio de sesión de desarrollo está desactivado en el servidor. Inícialo en modo desarrollo o define DEV_SIGN_IN=on."
+    }
+  },
+  "nav": {
+    "skipToContent": "Ir al contenido",
+    "trips": "Viajes",
+    "account": "Menú de la cuenta",
+    "signOut": "Cerrar sesión",
+    "signedInAs": "Sesión iniciada como {name}",
+    "profile": "Tu perfil de viaje",
+    "home": "Inicio",
+    "myTrip": "Mi viaje",
+    "oldTrips": "Viajes anteriores",
+    "newTrip": "Nuevo viaje",
+    "settings": "Ajustes",
+    "main": "Principal",
+    "close": "Cerrar",
+    "organize": "Organizar",
+    "thisTrip": "Este viaje",
+    "you": "Tú",
+    "tripSettings": "Ajustes del viaje",
+    "openCount": "{count, plural, one {# pendiente} many {# pendientes} other {# pendientes}}",
+    "dietary": "Preferencias alimentarias",
+    "notSet": "Sin indicar",
+    "emailNotifications": "Notificaciones por correo",
+    "emailNotificationsHint": "Recordatorios y cambios, también por correo",
+    "travelSupport": "Ayuda en el viaje",
+    "travelSupportHint": "Pide ayuda a un guía, comparte dónde estás",
+    "guide": "La guía",
+    "guideHint": "Cómo funciona todo, en una historia breve",
+    "shareLocation": "Compartir mi ubicación",
+    "shareLocationHint": "Con tus guías u otros participantes",
+    "leaveTrip": "Salir de este viaje",
+    "leaveTripHint": "Se borran tus respuestas, fotos y documentos de aquí",
+    "leaveTripConfirm": "¿Salir de este viaje? Se borran tus respuestas, elecciones, fotos y documentos de este viaje, y necesitarás una invitación nueva para volver.",
+    "organizers": "Organizadores",
+    "organizersHint": "Quién puede crear viajes"
+  },
+  "trips": {
+    "title": "Tus viajes",
+    "count": "{count, plural, =0 {Ningún viaje} one {# viaje} many {# viajes} other {# viajes}}",
+    "dates": "{start} – {end}",
+    "open": "Abrir {title}",
+    "loading": "Cargando tus viajes",
+    "loadError": "No se han podido cargar tus viajes.",
+    "retry": "Reintentar",
+    "empty": {
+      "title": "Aún no hay viajes",
+      "body": "Cuando alguien te invite a un viaje, aparecerá aquí.",
+      "organizerHint": "¿Planeas tú un viaje? Elige «Planear un viaje».",
+      "guide": "¿Primera vez aquí? Mira cómo funciona en la guía"
+    },
+    "role": {
+      "owner": "Organizador",
+      "co_organizer": "Coorganizador",
+      "helper": "Guía de grupo",
+      "member": "Participante"
+    },
+    "new": "Planear un viaje",
+    "memoriesHint": "Los viajes terminados se quedan aquí, con sus fotos y vídeos.",
+    "archived": "Archivado",
+    "justEnded": "Acaba de terminar",
+    "search": {
+      "label": "Buscar en tus viajes",
+      "placeholder": "Busca por nombre o lugar",
+      "clear": "Borrar la búsqueda"
+    },
+    "filters": {
+      "all": "Todos",
+      "role": "Tu rol",
+      "year": "Año",
+      "roles": {
+        "organizer": "Organizador",
+        "helper": "Guía de grupo",
+        "member": "Participante"
+      }
+    },
+    "matches": "{count, plural, =0 {Ningún viaje coincide} one {# viaje coincide} many {# viajes coinciden} other {# viajes coinciden}}",
+    "noMatch": {
+      "title": "Ningún viaje coincide",
+      "body": "Prueba otro nombre o lugar, o borra los filtros.",
+      "clear": "Borrar búsqueda y filtros",
+      "inOld": "{count, plural, one {Mostrar # viaje anterior} many {Mostrar # viajes anteriores} other {Mostrar # viajes anteriores}}",
+      "inUpcoming": "{count, plural, one {Mostrar # próximo viaje} many {Mostrar # próximos viajes} other {Mostrar # próximos viajes}}"
+    },
+    "noUpcoming": {
+      "title": "No hay próximos viajes",
+      "body": "Cuando alguien te invite a un viaje, aparecerá aquí.",
+      "seeOld": "{count, plural, one {Ver tu viaje anterior} many {Ver tus # viajes anteriores} other {Ver tus # viajes anteriores}}"
+    },
+    "old": {
+      "title": "Viajes anteriores"
+    },
+    "noOld": {
+      "title": "Aún no hay viajes anteriores",
+      "body": "Un viaje pasa aquí el día después de terminar, con sus fotos y vídeos."
+    }
+  },
+  "trip": {
+    "back": "Todos los viajes",
+    "comingSoon": "La cronología del viaje llega en la próxima versión.",
+    "notFound": "Este viaje no existe o no formas parte de él.",
+    "emergency": "Emergencia",
+    "coverAlt": "La foto de portada del viaje"
+  },
+  "appearance": {
+    "title": "Apariencia",
+    "mode": {
+      "label": "Modo de color",
+      "auto": "Automático",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "reduceMotion": "Reducir movimiento",
+    "reduceMotionHint": "Pantallas más tranquilas, menos animaciones. Desactivado, sigue a tu dispositivo.",
+    "previewTheme": "Vista previa del tema (desarrollo)"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "sv": "Svenska",
+    "ar": "العربية",
+    "fi": "Suomi",
+    "fa": "فارسی",
+    "fr": "Français",
+    "de": "Deutsch",
+    "tr": "Türkçe",
+    "es": "Español",
+    "ru": "Русский",
+    "en-XB": "Pseudo-RTL",
+    "machineTranslated": "Traducción automática. Aún no la ha revisado una persona nativa."
+  },
+  "themes": {
+    "home": "Inicio",
+    "archipelago": "Archipiélago",
+    "winter-aurora": "Aurora invernal"
+  },
+  "allergens": {
+    "label": "{allergen}: {severity}",
+    "severity": {
+      "severe": "Alergia grave",
+      "allergy": "Alergia",
+      "intolerance": "Intolerancia",
+      "preference": "Preferencia"
+    },
+    "codes": {
+      "cereals_gluten": "Gluten",
+      "crustaceans": "Crustáceos",
+      "eggs": "Huevos",
+      "fish": "Pescado",
+      "peanuts": "Cacahuetes",
+      "soybeans": "Soja",
+      "milk": "Leche",
+      "tree_nuts": "Frutos de cáscara",
+      "celery": "Apio",
+      "mustard": "Mostaza",
+      "sesame": "Sésamo",
+      "sulphites": "Sulfitos",
+      "lupin": "Altramuces",
+      "molluscs": "Moluscos"
+    }
+  },
+  "devThemes": {
+    "title": "Galería de temas",
+    "body": "Cada tema de viaje en claro y oscuro, con los componentes hechos hasta ahora. Solo en desarrollo."
+  },
+  "common": {
+    "optional": "opcional",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "hecho",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "delete": "Eliminar",
+    "retry": "Reintentar",
+    "loading": "Cargando",
+    "yes": "Sí",
+    "no": "No",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "print": "Imprimir",
+    "open": "Abrir"
+  },
+  "errors": {
+    "GENERIC": "Algo ha salido mal. Inténtalo de nuevo.",
+    "NETWORK": "No hemos podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "FORBIDDEN": "No tienes permiso para hacer eso.",
+    "INVALID": "Algunos datos no son válidos. Revísalos e inténtalo de nuevo.",
+    "SESSION_EXPIRED": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
+    "DEADLINE_PASSED": "El plazo ha terminado. Pregunta a un organizador si hay que cambiar algo.",
+    "FULL": "Lo sentimos, está completo. Alguien ha sido un poco más rápido.",
+    "NOT_PARTICIPANT": "Primero di que sí a esta actividad.",
+    "CANCELLED": "Esta actividad está cancelada.",
+    "INVITATION_INVALID": "Este enlace de invitación no funciona. Pide uno nuevo al organizador.",
+    "INVITATION_EXPIRED": "Esta invitación ha caducado. Pide al organizador que vuelva a enviarla.",
+    "INVITATION_USED": "Esta invitación ya se ha usado.",
+    "PIN_REQUIRED": "Introduce el PIN que te dio el organizador.",
+    "PIN_INVALID": "Ese PIN no es correcto. Inténtalo de nuevo.",
+    "LINK_LOCKED": "Este enlace se ha bloqueado tras demasiados PIN incorrectos. Contacta con el organizador.",
+    "LINK_INVALID": "Este enlace ya no funciona. Pide uno nuevo al organizador.",
+    "NUDGED_RECENTLY": "Enviaste un recordatorio sobre esto hace menos de una hora.",
+    "CODE_INVALID": "Ese código no es correcto. Revisa el correo e inténtalo de nuevo.",
+    "CODE_EXPIRED": "Este código ya no funciona. Pide uno nuevo.",
+    "TOO_MANY_CODES": "Ya te hemos enviado varios códigos. Usa el último o vuelve a intentarlo dentro de una hora.",
+    "TRIP_ARCHIVED": "Este viaje está archivado: guarda sus recuerdos, pero ya no admite planes ni respuestas nuevos.",
+    "SCENE_SET_IN_USE": "Un viaje aún muestra estas escenas, así que el conjunto no se puede eliminar todavía.",
+    "TOO_MANY_EDITS": "Este mensaje se ha editado muchas veces. Mejor escribe uno nuevo."
+  },
+  "tripNav": {
+    "label": "Viaje",
+    "journey": "Recorrido",
+    "list": "Día a día",
+    "todo": "Pendientes",
+    "plan": "Plan",
+    "people": "Personas",
+    "dashboard": "Resumen",
+    "partners": "Colaboradores",
+    "settings": "Ajustes",
+    "map": "Mapa",
+    "chat": "Chat",
+    "photos": "Fotos y vídeos",
+    "documents": "Documentos",
+    "directory": "Quién es quién",
+    "polls": "Encuestas",
+    "more": "Más",
+    "facilities": "Acceso y salud",
+    "memories": "Recuerdos"
+  },
+  "notifications": {
+    "label": "Notificaciones",
+    "labelUnread": "{count, plural, one {Notificaciones, # sin leer} many {Notificaciones, # sin leer} other {Notificaciones, # sin leer}}",
+    "title": "Notificaciones",
+    "empty": "Nada nuevo. Las novedades de tus viajes aparecen aquí.",
+    "generic": "Hay una novedad en tu viaje.",
+    "partnerLocked": "El enlace de {partner} se ha bloqueado tras demasiados PIN incorrectos.",
+    "partner_status": "{partner} · {activity}: {text}",
+    "statusKinds": {
+      "ready": "Listo para ti",
+      "on_time": "A tiempo",
+      "delayed": "Con retraso",
+      "arrived": "Ha llegado",
+      "info": "Novedad"
+    },
+    "kinds": {
+      "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
+      "invite_approved": "Ya estás dentro: {trip}.",
+      "action_reminder": "Recordatorio: {action} cierra pronto.",
+      "nudge": "{organizer} espera tu respuesta: {action}.",
+      "activity_changed": "{activity} ha cambiado.",
+      "activity_cancelled": "{activity} se ha cancelado.",
+      "choose_again": "Lo que elegiste para {activity} ya no se ofrece. Vuelve a elegir.",
+      "consent_withdrawn": "{name} ya no comparte sus necesidades en {trip}.",
+      "menu_published": "{partner} ha publicado el menú de {activity}.",
+      "partner_status": "{partner}: {activity}",
+      "pod_promoted": "Se ha liberado una plaza: estás en {pod}.",
+      "ride_changed": "{driver} ya no tiene plaza para ti en {activity}. Vuelve a elegir cómo viajas.",
+      "help_requested": "{name} necesita ayuda: {helpKind, select, lost {se ha perdido} ticket {un billete} other {otra cosa}}. Toca para verlo.",
+      "location_shared": "{name} comparte su ubicación contigo. Toca para verla en el mapa.",
+      "chat_private": "{side, select, organizers {{name} ha escrito a los organizadores.} other {{name} te ha escrito.}}",
+      "chat_reply": "{name} ha respondido a tu mensaje en el chat del grupo."
+    },
+    "markAllRead": "Marcar todo como leído",
+    "titles": {
+      "invite_needs_approval": "Alguien quiere unirse",
+      "invite_approved": "Ya estás dentro",
+      "action_reminder": "Recordatorio",
+      "nudge": "Falta tu respuesta",
+      "activity_changed": "Cambio en el plan",
+      "activity_cancelled": "Cancelado",
+      "choose_again": "Vuelve a elegir",
+      "consent_withdrawn": "Consentimiento retirado",
+      "menu_published": "Menú publicado",
+      "partner_status": "En directo",
+      "pod_promoted": "Tienes plaza",
+      "ride_changed": "Cambio en el viaje",
+      "help_requested": "Alguien necesita ayuda",
+      "location_shared": "Ubicación compartida",
+      "chat_private": "Mensaje nuevo",
+      "chat_reply": "Respuesta nueva"
+    }
+  },
+  "wizard": {
+    "title": "Planear un viaje",
+    "progress": "Pasos",
+    "create": "Crear el viaje",
+    "creating": "Creando…",
+    "organizersOnly": {
+      "title": "Solo los organizadores pueden crear un viaje",
+      "body": "Los viajes a los que te invitan aparecen en Tus viajes."
+    },
+    "steps": {
+      "basics": "Nombre y fechas",
+      "theme": "Elige un tema",
+      "people": "¿Quién viene?",
+      "review": "¿Todo listo?"
+    },
+    "fields": {
+      "title": "Nombre del viaje",
+      "titlePlaceholder": "Kick-off de primavera en el archipiélago",
+      "startDate": "Primer día",
+      "endDate": "Último día",
+      "destination": "Destino",
+      "destinationPlaceholder": "Sandhamn",
+      "emoji": "Emoji",
+      "emojiHint": "Un emoji que resuma el viaje, como ⛵.",
+      "timeZone": "Zona horaria",
+      "timeZoneHint": "Todas las horas del plan están en esta zona."
+    },
+    "errors": {
+      "required": "Rellena este campo.",
+      "endBeforeStart": "El último día no puede ser anterior al primero."
+    },
+    "theme": {
+      "label": "Tema del viaje",
+      "body": "El tema viste todo el viaje: colores, tipografía, movimiento y fondo. Puedes cambiarlo más adelante.",
+      "suggested": "Sugerido",
+      "sampleTitle": "Almuerzo en el puerto",
+      "sampleBody": "12:30 · Elegiste el bacalao al horno",
+      "sampleButton": "Elegir plato"
+    },
+    "people": {
+      "body": "Pega direcciones de correo o importa un archivo CSV. Cada persona recibe una invitación personal con el tema del viaje. También puedes invitar a gente más adelante.",
+      "emails": "Direcciones de correo",
+      "emailsHint": "Sepáralas con comas, espacios o saltos de línea.",
+      "csv": "Importar un archivo CSV",
+      "count": "{count, plural, =0 {Aún no hay invitaciones} one {# invitación} many {# invitaciones} other {# invitaciones}}",
+      "invalid": "No válidas: {list}",
+      "skip": "Omitir por ahora"
+    },
+    "review": {
+      "dates": "Fechas",
+      "theme": "Tema",
+      "invites": "Invitaciones"
+    },
+    "stepOf": "Paso {n} de {total}",
+    "basicsBody": "Un nombre y las fechas. Puedes cambiarlo todo más adelante.",
+    "reviewBody": "Revisa los datos y crea el viaje."
+  },
+  "settings": {
+    "details": "Datos",
+    "theme": "Tema",
+    "emergency": "Tarjeta de emergencia",
+    "emergencyBody": "Los participantes ven esto en su tarjeta de emergencia, siempre a un toque.",
+    "emergencyNumber": "Número de emergencia",
+    "hospitalName": "Hospital o urgencias más cercanos",
+    "hospitalAddress": "Dirección del hospital",
+    "hospitalPhone": "Teléfono del hospital",
+    "contacts": "Contactos del viaje",
+    "contactsBody": "Personas a las que los participantes pueden llamar durante el viaje, como los organizadores.",
+    "contactName": "Nombre",
+    "contactPhone": "Teléfono",
+    "contactRole": "Rol",
+    "addContact": "Añadir un contacto",
+    "privacy": "Privacidad y grupos pequeños",
+    "retention": "Conservar la información de salud tras el viaje (días)",
+    "retentionHint": "Las necesidades alimentarias y los contactos de emergencia se borran estos días después del último día. De 0 a 90; 30 por defecto.",
+    "memberPods": "Los participantes pueden crear grupos pequeños",
+    "memberPodsHint": "Permite a los participantes proponer sus propios grupos pequeños en el tiempo libre.",
+    "saved": "Guardado. Todos ven los cambios al momento.",
+    "cover": {
+      "title": "Foto de portada",
+      "body": "Una foto en la parte superior del viaje. Los participantes la ven en cada página y en su invitación.",
+      "current": "La foto de portada actual",
+      "add": "Añadir una foto de portada",
+      "replace": "Cambiar la foto",
+      "remove": "Quitar la foto",
+      "useAccent": "Usar un color de la foto",
+      "useAccentHint": "El color de realce del viaje sigue a la foto, ajustado para que el texto se lea bien en claro y en oscuro."
+    },
+    "scenes": {
+      "title": "Escenas del tiempo",
+      "body": "Doce pinturas del destino, una para cada tipo de tiempo de día y de noche. Mi viaje muestra la que coincide con el tiempo en cada etapa.",
+      "none": "Este viaje aún no tiene escenas, así que Mi viaje muestra la foto de portada con el tiempo encima. Usa un conjunto pintado para un lugar cercano o pinta uno nuevo.",
+      "nearTitle": "Pintado cerca de {place}",
+      "nearNoPlace": "Pintado para otros viajes",
+      "others": "{count, plural, one {Conjuntos para otro lugar (#)} many {Conjuntos para otros lugares (#)} other {Conjuntos para otros lugares (#)}}",
+      "count": "{count} de 12 escenas",
+      "distance": "A {km} km",
+      "here": "Pintado aquí",
+      "paintedFor": "Pintado para {place}",
+      "usedOn": "{count, plural, =0 {aún en ningún viaje} one {en # viaje} many {en # viajes} other {en # viajes}}",
+      "byYou": "empezado por ti",
+      "shared": "compartido por otro organizador",
+      "inUse": "En uso",
+      "use": "Usar",
+      "useNamed": "Usar las escenas de {name}",
+      "start": "Pintar un conjunto nuevo",
+      "name": "Nombre del conjunto",
+      "nameHint": "Los organizadores lo ven al elegir escenas para un viaje. El nombre del lugar funciona bien.",
+      "create": "Empezar a pintar",
+      "saveName": "Guardar el nombre",
+      "keep": "Quedarse con {name}",
+      "more": "Más para {name}",
+      "rename": "Cambiar nombre",
+      "change": "Elegir otro conjunto",
+      "stopUsing": "Dejar de usar estas escenas",
+      "delete": "Eliminar el conjunto",
+      "confirmDelete": "¿Eliminar las escenas de {name} y sus pinturas? No se puede deshacer.",
+      "missing": "{count, plural, one {Queda # escena por pintar. Hasta entonces, Mi viaje muestra la foto de portada con el tiempo encima con ese tiempo.} many {Quedan # escenas por pintar. Hasta entonces, Mi viaje muestra la foto de portada con el tiempo encima con esos tipos de tiempo.} other {Quedan # escenas por pintar. Hasta entonces, Mi viaje muestra la foto de portada con el tiempo encima con esos tipos de tiempo.}}",
+      "complete": "Las doce escenas están pintadas.",
+      "notYours": "Solo el organizador que empezó este conjunto puede cambiar sus pinturas.",
+      "plates": "Las doce escenas",
+      "painted": "pintada",
+      "notPainted": "aún sin pintar",
+      "preview": "La pintura para {title}",
+      "shownOn": "Se muestra con {when}.",
+      "add": "Añadir una pintura",
+      "replace": "Cambiar la pintura",
+      "remove": "Quitar",
+      "soft": "Esta pintura mide {width} px de ancho, así que puede verse borrosa en los teléfonos. Lo mejor son 1290 px.",
+      "wide": "Esta pintura es más ancha que la pantalla de un teléfono, así que los teléfonos solo muestran el centro. Las pinturas en vertical encajan mejor.",
+      "tips": "Píntala en vertical, {width} × {height} px: el perfil del paisaje en el tercio superior, cielo tranquilo en las dos esquinas de arriba, donde van la insignia del tiempo y los botones (cambian de lado en árabe), y sin texto, lluvia o nieve cayendo, hojas ni rayos (la aplicación los dibuja en directo)."
+    },
+    "heroTitle": "Ajustes del viaje",
+    "heroTagline": "Los datos, el aspecto y lo que mantiene a todos seguros."
+  },
+  "modules": {
+    "gathering": {
+      "name": "Punto de encuentro",
+      "description": "Dónde y cuándo se reúne todo el mundo.",
+      "defaultTitle": "Nos vemos"
+    },
+    "transport": {
+      "name": "Transporte",
+      "description": "Autobús, tren, ferri, vuelo o coche compartido.",
+      "defaultTitle": "Autobús"
+    },
+    "meal": {
+      "name": "Comida",
+      "description": "Menú, elección de platos, alergias y la cocina.",
+      "defaultTitle": "Almuerzo"
+    },
+    "ticketed": {
+      "name": "Entradas y turnos",
+      "description": "Spa, museo o cualquier cosa con entradas o turnos.",
+      "defaultTitle": "Spa"
+    },
+    "free_time": {
+      "name": "Tiempo libre",
+      "description": "Sugerencias y grupos pequeños que la gente forma por su cuenta.",
+      "defaultTitle": "Tiempo libre"
+    },
+    "briefing": {
+      "name": "Información importante",
+      "description": "Información que todos deben leer y confirmar.",
+      "defaultTitle": "Normas de seguridad"
+    },
+    "custom": {
+      "name": "Personalizada",
+      "description": "Todo lo demás: título, hora, lugar, texto y una lista.",
+      "defaultTitle": "Actividad"
+    }
+  },
+  "transportModes": {
+    "bus": "Autobús",
+    "coach": "Autocar",
+    "train": "Tren",
+    "ferry": "Ferri",
+    "boat": "Barco",
+    "flight": "Vuelo",
+    "car": "Coche",
+    "tram": "Tranvía",
+    "metro": "Metro",
+    "taxi": "Taxi",
+    "bike": "Bicicleta",
+    "walk": "A pie",
+    "cableCar": "Teleférico",
+    "other": "Otro"
+  },
+  "mealKinds": {
+    "breakfast": "Desayuno",
+    "lunch": "Almuerzo",
+    "dinner": "Cena",
+    "fika": "Pausa para el café",
+    "other": "Otra comida"
+  },
+  "diets": {
+    "vegetarian": "Vegetariana",
+    "vegan": "Vegana",
+    "halal": "Halal",
+    "kosher": "Kosher",
+    "gluten_free": "Sin gluten",
+    "lactose_free": "Sin lactosa"
+  },
+  "difficulties": {
+    "easy": "Fácil",
+    "moderate": "Moderada",
+    "hard": "Exigente"
+  },
+  "plan": {
+    "intro": "Construye el viaje día a día. Los participantes ven los cambios al momento, y quienes se ven afectados reciben una notificación.",
+    "add": "Añadir una etapa",
+    "addToDay": "Añadir a este día",
+    "day": "Día {n}",
+    "outside": "Antes o después del viaje",
+    "emptyDay": "Aún no hay nada previsto: añade la primera actividad",
+    "allDay": "Todo el día",
+    "cancelled": "Cancelada",
+    "duplicate": "Duplicar",
+    "copyTo": "Copiar a",
+    "editActivity": "Editar {title}",
+    "loadError": "No se ha podido cargar el plan.",
+    "organizersOnly": "Solo los organizadores pueden planear este viaje.",
+    "pickModule": "¿Qué tipo de actividad?",
+    "pickModuleBody": "Cada tipo sabe qué preguntar a los participantes y qué necesitan los colaboradores.",
+    "newTitle": "Nueva: {module}",
+    "editTitle": "Editar: {module}",
+    "timeZoneNote": "Las horas están en la zona horaria del viaje ({zone}).",
+    "placeName": "Lugar",
+    "address": "Dirección",
+    "addressHint": "Se usa para las indicaciones en Apple Mapas y Google Maps.",
+    "deadlineHint": "Las elecciones y respuestas se cierran a esta hora. Un día antes se envía un recordatorio.",
+    "deleteTitle": "¿Eliminar esta actividad?",
+    "deleteBody": "Se eliminarán {title} y las elecciones y respuestas de todos para ella.",
+    "deleteHint": "Se avisa a los participantes de que está cancelada. Los enlaces de los colaboradores pierden esta actividad.",
+    "fields": {
+      "title": "Título",
+      "date": "Fecha",
+      "allDay": "Todo el día",
+      "startTime": "Empieza",
+      "endTime": "Termina",
+      "description": "Descripción",
+      "place": "Lugar",
+      "directionsNote": "Cómo encontrarlo",
+      "participation": "Quién participa",
+      "capacity": "Número máximo de personas",
+      "deadlineDate": "Responder antes del (fecha)",
+      "deadlineTime": "Responder antes de las (hora)",
+      "cancelled": "Cancelada",
+      "cancelledHint": "Mantiene la actividad visible como cancelada y avisa a los participantes."
+    },
+    "participation": {
+      "everyone": "Todos",
+      "opt_in": "Quienes se apunten",
+      "everyoneHint": "Participa todo el mundo en el viaje.",
+      "opt_inHint": "Se pregunta a los participantes si quieren apuntarse. Solo cuentan quienes dicen que sí."
+    },
+    "errors": {
+      "title": "Ponle un título a la actividad.",
+      "start": "Elige una fecha y una hora de inicio.",
+      "end": "No puede terminar antes de empezar.",
+      "deadline": "Las respuestas deben cerrarse antes de que empiece la actividad."
+    },
+    "hints": {
+      "emptyMenu": "El menú está vacío",
+      "noDeadline": "No hay plazo para responder",
+      "noDeparture": "Añade el lugar de salida",
+      "outsideTrip": "Fuera de las fechas del viaje",
+      "facilities": "{more, plural, =0 {Describe para los participantes: {list}} one {Describe para los participantes: {list} y # más} many {Describe para los participantes: {list} y # más} other {Describe para los participantes: {list} y # más}}"
+    },
+    "gathering": {
+      "instructions": "Indicaciones para el encuentro",
+      "instructionsHint": "Por ejemplo: junto al reloj rojo de la entrada principal.",
+      "organizerPhone": "Teléfono del organizador ese día"
+    },
+    "transport": {
+      "mode": "Medio",
+      "vehicle": "Vehículo o línea",
+      "vehicleHint": "Se muestra en grande, como «Autobús 742».",
+      "operator": "Operador",
+      "bookingRef": "Referencia de la reserva",
+      "from": "Sale de",
+      "to": "Llega a",
+      "ways": {
+        "title": "Formas de viajar",
+        "hint": "Ofrece una o varias. Si hay más de una, o coches compartidos, los participantes eligen cómo viajan.",
+        "group": "Transporte del grupo",
+        "groupHint": "El autobús, tren o barco que se describe abajo, reservado para el grupo.",
+        "rideshare": "Coche compartido",
+        "rideshareHint": "Quienes conducen ofrecen plazas en su coche; los demás se suman a un coche.",
+        "own": "Billete propio",
+        "ownHint": "Los participantes reservan su propio billete. Pueden pedir ayuda a un guía en la aplicación.",
+        "rideshareNote": "Para conductores y pasajeros",
+        "rideshareNoteHint": "Dónde se encuentran los coches, aparcamiento, cómo compartir la gasolina.",
+        "ownNote": "Para quienes reservan su billete",
+        "ownNoteHint": "Qué tren coger, dónde comprar, qué guardar como justificante.",
+        "default": "Si alguien no ha elegido",
+        "defaultHint": "Cuando se cierra el plazo, quienes no han elegido reciben esto.",
+        "noDefault": "Nada: se quedan sin elección"
+      }
+    },
+    "meal": {
+      "kind": "Comida",
+      "restaurant": "Restaurante",
+      "restaurantPhone": "Teléfono del restaurante",
+      "restaurantEmail": "Correo del restaurante",
+      "menuMode": "Menú",
+      "menuModes": {
+        "set": "Menú cerrado",
+        "choose": "Elegir plato",
+        "buffet": "Bufé"
+      },
+      "menuModeHints": {
+        "set": "Todos comen lo mismo. Los participantes siguen viendo los avisos de alérgenos.",
+        "choose": "Los participantes eligen un plato por cada tiempo. Se marcan los conflictos con sus necesidades.",
+        "buffet": "No hay menú para elegir. La cocina recibe igualmente las necesidades y las cifras."
+      },
+      "askDrinks": "Preguntar por el alcohol",
+      "askDrinksHint": "Los participantes indican si quieren bebidas con o sin alcohol.",
+      "kitchenNotes": "Permitir una nota para la cocina",
+      "menu": "Menú",
+      "menuHint": "Marca los alérgenos de cada plato. El restaurante también puede publicar el menú desde su enlace.",
+      "course": "Tiempo {n}",
+      "courseTitle": "Tiempo",
+      "coursePlaceholder": "Plato principal",
+      "removeCourse": "Quitar el tiempo",
+      "dishName": "Plato",
+      "dishDescription": "Descripción",
+      "removeDish": "Quitar el plato",
+      "allergens": "Contiene",
+      "diets": "Apto para",
+      "addDish": "Añadir un plato",
+      "addCourse": "Añadir un tiempo",
+      "default": "Elegir por quienes no elijan",
+      "defaultHint": "Los participantes ven qué recibirán si no eligen. Al cerrarse el plazo, la cocina lo cuenta por ellos.",
+      "defaultDrinks": "Bebidas",
+      "drinksNo": "Sin alcohol",
+      "drinksYes": "Con alcohol"
+    },
+    "ticketed": {
+      "venue": "Lugar",
+      "groupTicketCode": "Código de la entrada de grupo",
+      "groupTicketCodeHint": "Se muestra a cada participante como su pase.",
+      "ticketInfo": "Sobre las entradas",
+      "whatToBring": "Qué llevar",
+      "addItem": "Añadir un elemento",
+      "slots": "Turnos",
+      "slotsHint": "Cada participante reserva un turno, por orden de llegada.",
+      "slotDate": "Fecha",
+      "slotTime": "Hora",
+      "slotCapacity": "Plazas",
+      "slotLabel": "Etiqueta",
+      "addSlot": "Añadir un turno"
+    },
+    "freeTime": {
+      "memberPods": "Los participantes pueden crear grupos pequeños",
+      "memberPodsHint": "Grupos pequeños que cualquiera puede proponer y a los que puede unirse, como «Kayak a las 14:00, 6 plazas».",
+      "suggestions": "Sugerencias",
+      "suggestionTitle": "Sugerencia",
+      "place": "Lugar",
+      "description": "Descripción",
+      "duration": "Duración (minutos)",
+      "difficulty": "Dificultad",
+      "url": "Enlace",
+      "addSuggestion": "Añadir una sugerencia"
+    },
+    "briefing": {
+      "body": "Lo que todos deben saber",
+      "bodyHint": "Que sea breve y claro.",
+      "requireAck": "Todos confirman que lo han leído",
+      "requireAckHint": "Añade una confirmación obligatoria deslizando para cada participante.",
+      "ackLabel": "Texto de confirmación",
+      "ackLabelHint": "Por ejemplo: He leído las normas de seguridad."
+    },
+    "custom": {
+      "body": "Texto",
+      "checklist": "Lista",
+      "addItem": "Añadir un elemento"
+    },
+    "actions": {
+      "title": "Preguntas y confirmaciones",
+      "tripTitle": "Para todo el viaje",
+      "body": "Pregunta algo a los participantes, además de lo que ya pregunta la actividad.",
+      "add": "Añadir una pregunta o confirmación",
+      "save": "Guardar la pregunta",
+      "kind": "Tipo",
+      "required": "Obligatoria",
+      "questions": "Preguntas",
+      "addQuestion": "Añadir una pregunta",
+      "confirmDelete": "¿Eliminar esta pregunta y las respuestas de todos?",
+      "kinds": {
+        "acknowledge": "Confirmar",
+        "rsvp": "Sí o no",
+        "answer": "Formulario breve"
+      },
+      "kindHints": {
+        "acknowledge": "Los participantes deslizan para confirmar, por ejemplo que llevarán traje de baño.",
+        "rsvp": "Los participantes responden sí o no.",
+        "answer": "Los participantes responden unas preguntas breves, como su número de calzado."
+      },
+      "placeholders": {
+        "acknowledge": "Llevaré mi traje de baño",
+        "rsvp": "¿Te apuntas a la excursión en barco?",
+        "answer": "Alquiler de esquís"
+      },
+      "fields": {
+        "title": "Pregunta o afirmación",
+        "body": "Más información",
+        "question": "Pregunta",
+        "type": "Tipo de respuesta",
+        "options": "Opciones",
+        "optionsHint": "Sepáralas con comas.",
+        "required": "Obligatoria",
+        "requiredHint": "Lo obligatorio cuenta en los pendientes de cada participante.",
+        "deadlineDate": "Responder antes del (fecha)",
+        "deadlineTime": "Responder antes de las (hora)",
+        "fallback": "Si alguien no ha respondido para entonces",
+        "fallbackHint": "Se aplica automáticamente al cerrarse el plazo.",
+        "audience": "A quién se pregunta"
+      },
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "single": "Una opción",
+        "multi": "Varias opciones"
+      },
+      "fallbacks": {
+        "keep_open": "Dejarla abierta, haré seguimiento",
+        "decline": "Contar como que no participa",
+        "default_yes": "Contar como sí",
+        "default_no": "Contar como no"
+      },
+      "audiences": {
+        "everyone": "Todo el mundo en el viaje",
+        "participants": "Solo quienes se apuntaron"
+      },
+      "errors": {
+        "title": "Escribe la pregunta o la afirmación."
+      }
+    },
+    "heroTitle": "Planear el viaje",
+    "heroTagline": "Constrúyelo día a día. Los participantes ven cada cambio al momento.",
+    "moreFor": "Más para {title}",
+    "copyToDay": "Copiar al día {n}",
+    "choicesClose": {
+      "title": "Cuándo termina el plazo para elegir",
+      "hint": "Hasta entonces, los participantes pueden elegir y cambiar de idea. Después, su elección queda fijada, para que nada cambie minutos antes de servir.",
+      "options": {
+        "30m": "30 min antes",
+        "1h": "1 hora antes",
+        "3h": "3 horas antes",
+        "eve": "La víspera, 18:00",
+        "custom": "Elegir una hora",
+        "none": "Sin plazo"
+      },
+      "date": "Termina el",
+      "time": "A las",
+      "result": "Los participantes pueden elegir y cambiar hasta {when}.",
+      "thenDefault": "Quien no haya elegido para entonces recibe la opción por defecto.",
+      "thenNoDefault": "No hay opción por defecto: quien no haya elegido se queda sin elección.",
+      "noneWarning": "Sin plazo, los participantes pueden cambiar su elección hasta el mismo inicio."
+    },
+    "archived": "Este viaje está archivado: su plan se queda para recordarlo.",
+    "archivedReopen": "Reabrirlo para volver a planear",
+    "style": {
+      "label": "Cómo planear",
+      "path": "Recorrido",
+      "list": "Lista"
+    },
+    "path": {
+      "label": "Las etapas del día, de la primera a la última",
+      "addTo": "Añadir una etapa a {day}",
+      "planned": "{count, plural, =0 {Aún no hay nada previsto} one {# etapa prevista} many {# etapas previstas} other {# etapas previstas}}",
+      "hintsWaiting": "Algo que revisar",
+      "tripQuestions": "Preguntas del viaje",
+      "nothing": "No se planeó nada para este viaje."
+    }
+  },
+  "invite": {
+    "label": "Una invitación",
+    "from": "Una invitación de {name}",
+    "body": "Esta invitación se envió a {email}. Únete para ver el plan, decir a los organizadores lo que necesitas y hacer tus elecciones.",
+    "join": "Unirme al viaje",
+    "joining": "Uniéndote…",
+    "privacy": "Iniciar sesión solo demuestra quién eres. Lo que compartes con los organizadores lo decides después.",
+    "waitingApproval": "Has iniciado sesión con una dirección distinta de la invitada, así que un organizador confirmará que eres tú. Recibirás un correo cuando estés dentro.",
+    "invalidTitle": "Esta invitación no funciona",
+    "invalid": "El enlace no es válido. Pide al organizador que vuelva a enviar la invitación.",
+    "expired": "Esta invitación ha caducado. Pide al organizador que vuelva a enviarla.",
+    "revoked": "El organizador ha retirado esta invitación.",
+    "used": "Esta invitación ya se ha usado. Si fuiste tú, encontrarás el viaje en Tus viajes.",
+    "newHere": "¿Primera vez aquí?",
+    "seeHow": "Mira cómo funciona, en una historia breve",
+    "useInvitedAddress": "Inicia sesión con la dirección a la que se envió la invitación ({email})."
+  },
+  "consent": {
+    "welcomeTitle": "¡Te damos la bienvenida a bordo{name, select, other {, {name}}}!",
+    "title": "Lo que compartes en este viaje",
+    "intro": "Di una sola vez a los organizadores lo que necesitas, y podrán planearlo. Tú decides qué se comparte y puedes cambiarlo cuando quieras.",
+    "profileTitle": "Tu perfil de viaje",
+    "profileFilled": "Tu perfil está completo. Se usa en cada viaje y solo se comparte como elijas abajo.",
+    "profileEmpty": "Añade tu dieta, alergias, necesidades de accesibilidad y un contacto de emergencia. Lleva un minuto.",
+    "fillProfile": "Completar tu perfil",
+    "editProfile": "Revisar tu perfil",
+    "shareTitle": "Qué compartes en este viaje",
+    "organizers": "Compartir mis necesidades con los organizadores",
+    "organizersHint": "Dieta, alergias, alcohol y accesibilidad, para que las comidas y el transporte se adapten a ti. Se conserva solo hasta poco después del viaje.",
+    "partners": "Dejar que los colaboradores vean mis necesidades, sin mi nombre",
+    "partnersHint": "Por ejemplo, el restaurante ve «Invitado 12: alergia a los frutos de cáscara, grave», nunca quién eres.",
+    "partnerNames": "Mostrar mi nombre de pila a los colaboradores",
+    "partnerNamesHint": "Solo si el organizador ha activado los nombres, como en una cena con tarjetas en la mesa.",
+    "emergency": "Compartir mi contacto de emergencia con los organizadores",
+    "emergencyHint": "Solo se usa si ocurre algo durante el viaje.",
+    "declineNote": "Si no compartes, los organizadores no ven tus necesidades. Habla con ellos directamente sobre las comidas y todo lo que necesites.",
+    "withdrawNote": "Puedes cambiarlo cuando quieras en Pendientes, dentro de este viaje.",
+    "guideIntro": "¿Te preguntas qué viene después?",
+    "guideLink": "La guía lo cuenta en una historia breve",
+    "safety": "La aplicación te ayuda a comunicar tus necesidades. Si tienes una alergia grave, confírmalo siempre también con el personal del lugar.",
+    "continue": "Continuar al viaje"
+  },
+  "profile": {
+    "title": "Tu perfil de viaje",
+    "intro": "Rellénalo una vez y úsalo en cada viaje. Un viaje solo lo ve si das tu permiso.",
+    "privacyNote": "Solo tú ves esta página. Los organizadores ven una copia para su viaje, y solo mientras lo permitas.",
+    "saved": "Guardado. Los viajes con los que compartes se han actualizado.",
+    "saveAndContinue": "Guardar y continuar",
+    "diet": "Dieta y bebidas",
+    "dietType": "Dieta",
+    "dietNote": "Algo más sobre la comida",
+    "dietTypes": {
+      "none": "Sin dieta especial",
+      "vegetarian": "Vegetariana",
+      "vegan": "Vegana",
+      "pescetarian": "Pescetariana",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "other": "Otra"
+    },
+    "drinks": "Bebidas en comidas y eventos",
+    "drinksBody": "¿Tus bebidas deben llevar alcohol? Los organizadores y restaurantes lo usan para servirte las adecuadas.",
+    "alcoholOptions": {
+      "yes": "Con alcohol",
+      "no": "Sin alcohol",
+      "no_preference": "Me da igual"
+    },
+    "allergies": "Alergias",
+    "allergiesBody": "Los 14 alérgenos que la normativa alimentaria de la UE obliga a declarar a los restaurantes. Marca «grave» si una traza puede ser peligrosa.",
+    "levels": {
+      "none": "No"
+    },
+    "adrenalinePen": "Llevo un autoinyector de adrenalina",
+    "intolerances": "Intolerancias y preferencias",
+    "intolerancesBody": "Lo que te sienta mal o prefieres evitar.",
+    "intoleranceCode": "Qué",
+    "intoleranceOther": "Otra cosa (escríbela)",
+    "intoleranceLabel": "Escribe cuál",
+    "intoleranceSeverity": "Cuánto",
+    "addIntolerance": "Añadir una",
+    "accessibility": "Accesibilidad",
+    "accessibilityOptions": {
+      "wheelchair": "Uso silla de ruedas",
+      "reducedMobility": "Camino despacio o poca distancia",
+      "hearing": "Tengo una discapacidad auditiva",
+      "vision": "Tengo una discapacidad visual",
+      "motionSickness": "Me mareo en los viajes (los asientos delanteros ayudan)",
+      "restrooms": "Necesito a menudo un baño cerca",
+      "restBreaks": "Necesito sentarme y descansar con regularidad",
+      "coldMedication": "Mi medicamento debe conservarse en frío",
+      "medicalDevice": "Uso un dispositivo médico que necesita electricidad"
+    },
+    "accessibilityNote": "Algo más que ayude",
+    "emergency": "Contacto de emergencia",
+    "emergencyBody": "Alguien a quien llamar si te pasa algo durante un viaje.",
+    "contactName": "Nombre",
+    "contactPhone": "Teléfono",
+    "contactRelation": "Relación",
+    "phone": "Tu teléfono",
+    "phoneHint": "Nunca se muestra a otros participantes, salvo que tú lo elijas.",
+    "notifications": "Notificaciones",
+    "emailNotifications": "Escribirme por correo sobre mis viajes",
+    "emailNotificationsHint": "Recordatorios de plazos, cambios en el plan y mensajes de los organizadores. En la aplicación lo sigues viendo todo.",
+    "errors": {
+      "emergency": "Indica para tu contacto de emergencia un nombre y un teléfono.",
+      "phone": "Usa cifras, espacios y + ( ) - en el número de teléfono."
+    },
+    "dietBody": "Elige la que mejor te encaje.",
+    "howSerious": "¿Qué gravedad tiene tu alergia ({allergen})?",
+    "levelHints": {
+      "allergy": "Tengo reacción, pero no es peligrosa",
+      "severe": "Una traza puede ser peligrosa"
+    }
+  },
+  "people": {
+    "inviteTitle": "Invitar a personas",
+    "emails": "Direcciones de correo",
+    "emailsHint": "Pega una lista, separada por comas, espacios o saltos de línea.",
+    "csv": "Importar un archivo CSV",
+    "role": "Invitar como",
+    "send": "{count, plural, =0 {Enviar invitaciones} one {Enviar # invitación} many {Enviar # invitaciones} other {Enviar # invitaciones}}",
+    "invalid": "No válidas: {list}",
+    "result": "{sent, plural, =0 {No se ha enviado ninguna invitación} one {# invitación enviada} many {# invitaciones enviadas} other {# invitaciones enviadas}}{skipped, plural, =0 {} one {, # ya en el viaje} many {, # ya en el viaje} other {, # ya en el viaje}}{failed, plural, =0 {} one {, # no se ha podido enviar} many {, # no se han podido enviar} other {, # no se han podido enviar}}.",
+    "approvalsTitle": "Esperando tu aprobación",
+    "approvalsBody": "Estas personas abrieron una invitación con la sesión iniciada en otra dirección. Aprueba solo si sabes que son ellas.",
+    "approvalLine": "{name} ({account}) abrió la invitación para {invited}",
+    "approve": "Aprobar",
+    "decline": "Rechazar",
+    "invitationsTitle": "Invitaciones",
+    "noInvitations": "Aún no hay invitaciones.",
+    "statuses": {
+      "sent": "Enviada",
+      "accepted": "Se ha unido",
+      "needs_approval": "Por aprobar",
+      "revoked": "Retirada",
+      "expired": "Caducada"
+    },
+    "sentAt": "Enviada el {date}",
+    "resend": "Reenviar",
+    "revoke": "Retirar",
+    "rosterTitle": "{count, plural, one {# persona en el viaje} many {# personas en el viaje} other {# personas en el viaje}}",
+    "notComing": "No viene",
+    "heroTitle": "Personas",
+    "heroTagline": "Invita a tu grupo y mira quién se ha unido.",
+    "moreFor": "Más para {email}",
+    "guideHint": "Un guía de grupo participa como cualquier participante, recibe además las peticiones de ayuda y ve dónde está quien pide ayuda.",
+    "makeRole": "Hacer {role}",
+    "handOver": "Ceder el viaje",
+    "handOverConfirm": "¿Ceder el viaje a {name}? Pasará a ser su propietario, y tú seguirás como coorganizador.",
+    "remove": "Quitar del viaje",
+    "removeConfirm": "¿Quitar a {name} del viaje? Se borran sus respuestas, elecciones, fotos y documentos de este viaje. No se puede deshacer."
+  },
+  "journey": {
+    "label": "El día, del principio al final",
+    "loadError": "No se ha podido cargar el viaje.",
+    "emptyTitle": "Aún no hay nada previsto",
+    "emptyMember": "Los organizadores siguen planeando. Las novedades aparecen aquí en cuanto se añaden.",
+    "emptyOrganizer": "Añade la primera actividad y aparecerá aquí para todos.",
+    "startPlanning": "Empezar a planear",
+    "allDay": "Todo el día",
+    "allDayShort": "Todo el día",
+    "yourTime": "{time} en tu hora",
+    "now": "Ahora mismo",
+    "ended": "Terminada",
+    "cancelled": "Cancelada",
+    "new": "Nuevo",
+    "delay": "{minutes} min de retraso",
+    "needsYou": "{count, plural, one {# cosa te espera} many {# cosas te esperan} other {# cosas te esperan}}",
+    "whatsNew": "{count, plural, one {# novedad desde tu última visita} many {# novedades desde tu última visita} other {# novedades desde tu última visita}}",
+    "whatsNewTitle": "Novedades",
+    "gotIt": "Entendido",
+    "anActivity": "Una actividad",
+    "jumpToNow": "Ir a ahora",
+    "dayMarker": "Día {n} · {day}",
+    "allDetails": "Todos los detalles",
+    "backToJourney": "Volver al recorrido",
+    "editInPlan": "Editar en el plan",
+    "report": "Lista del día",
+    "activityMissing": "Esta actividad ya no está en el plan.",
+    "appleMaps": "Apple Mapas",
+    "googleMaps": "Google Maps",
+    "callOrganizer": "Llamar al organizador: {phone}",
+    "vehicle": "Vehículo",
+    "operator": "Operador",
+    "from": "Desde",
+    "to": "Hasta",
+    "bookingRef": "Reserva",
+    "ticket": "Tu billete",
+    "whatToBring": "Qué llevar",
+    "suggestions": "Ideas para tu tiempo libre",
+    "minutes": "{count} min",
+    "moreInfo": "Más información",
+    "state": {
+      "action": "{count, plural, one {acción pendiente} many {# acciones pendientes} other {# acciones pendientes}}",
+      "done": "hecho",
+      "cancelled": "cancelada"
+    },
+    "changes": {
+      "created": "Nueva: {activity}",
+      "updated": "Cambio en {activity}",
+      "deleted": "Se ha quitado una actividad",
+      "cancelled": "Cancelada: {activity}",
+      "partner_status": "Novedad en {activity}"
+    },
+    "fields": {
+      "startAt": "nueva hora",
+      "endAt": "nueva hora de fin",
+      "location": "nuevo lugar",
+      "title": "nuevo nombre",
+      "config": "nuevos detalles"
+    },
+    "yourPart": {
+      "title": "Lo tuyo",
+      "notJoined": "No te has apuntado a esto.",
+      "youChose": "Elegiste: {dishes}",
+      "noAlcohol": "Sin alcohol",
+      "kitchenNote": "Tu nota ya está en la cocina.",
+      "needsNoted": "Tus alergias están anotadas para la cocina.",
+      "yourSlot": "Tu turno: {time}",
+      "ticketReady": "Tu entrada está lista.",
+      "inPod": "Tu grupo: {pod}",
+      "meet": "Punto de encuentro: {place}",
+      "noPod": "Aún no estás en un grupo pequeño. Únete a uno o crea el tuyo."
+    },
+    "whatsNewShort": "{count} nuevas",
+    "nowShort": "Ahora",
+    "close": "Cerrar",
+    "facts": {
+      "menu": "Menú",
+      "notChosen": "Aún sin elegir",
+      "allergies": "Alergias",
+      "none": "Ninguna indicada",
+      "restaurant": "Restaurante",
+      "route": "Trayecto",
+      "group": "Tu grupo",
+      "noGroup": "Aún sin grupo",
+      "meet": "Punto de encuentro",
+      "ticketReady": "Lista en la aplicación",
+      "venue": "Lugar",
+      "note": "Nota",
+      "time": "Hora",
+      "place": "Lugar",
+      "access": "Acceso"
+    },
+    "taglines": {
+      "meal": "¡Buen provecho!",
+      "transport": "Relájate y disfruta del trayecto",
+      "free_time": "Tiempo para explorar",
+      "gathering": "Nos vemos allí",
+      "ticketed": "Que lo disfrutes",
+      "briefing": "Conviene saberlo antes de salir",
+      "custom": "Esto es lo que pasa"
+    },
+    "yourChoices": "Tus elecciones",
+    "yourChoicesHint": "Díselo a los organizadores, o cambia de idea hasta que se cierre.",
+    "details": "Detalles",
+    "back": "Atrás",
+    "days": "Días del viaje",
+    "dayShort": "Día {n}",
+    "choicesWaiting": "Elecciones pendientes",
+    "choiceBy": "{activity} · antes de {when}",
+    "moreNeedsYou": "{count, plural, one {# cosa más} many {# cosas más} other {# cosas más}}",
+    "greatTrip": "¡Buen viaje!",
+    "nextUp": "Lo siguiente: {title}",
+    "allDone": "Esa era la última etapa. ¡Gracias por venir!",
+    "dayOutside": "{day}, fuera de las fechas del viaje"
+  },
+  "actions": {
+    "closes": "Cierra {when}",
+    "closed": "Cerrado",
+    "done": "Hecho",
+    "acknowledged": "Confirmado",
+    "slideHint": "Desliza para confirmar",
+    "send": "Enviar",
+    "update": "Actualizar",
+    "yourSlot": "Tu turno",
+    "full": "Completo",
+    "placesLeft": "{count, plural, one {Queda # plaza} many {Quedan # plazas} other {Quedan # plazas}}",
+    "module": {
+      "menu": "Elige tu comida",
+      "slot": "Reservar una hora",
+      "ack": "He leído esto",
+      "rsvp": "¿Te apuntas a {activity}?",
+      "travel": "¿Cómo vas a viajar?"
+    }
+  },
+  "meal": {
+    "yourTicket": "Tu elección",
+    "noted": "Anotado",
+    "change": "Cambiar mi elección",
+    "keep": "Mantener mi elección",
+    "menuComing": "El menú llegará pronto. Podrás elegir aquí.",
+    "drinks": "Bebidas",
+    "noAlcohol": "Sin alcohol",
+    "withAlcohol": "Con alcohol",
+    "kitchenNote": "Nota para la cocina",
+    "optional": "opcional",
+    "noteToKitchen": "Nota para la cocina: {note}",
+    "save": "Guardar mi elección",
+    "saving": "Guardando…",
+    "safety": "La cocina ve tus necesidades. Si tienes una alergia grave, confírmalo siempre también con el personal del lugar.",
+    "allergenConflict": "Contiene {allergen}. Indicaste: {severity}.",
+    "dietConflict": "No está marcado como apto para tu dieta ({diet}).",
+    "contains": "Contiene {list}",
+    "closed": "El plazo para elegir ha terminado. Pregunta a un organizador si algo ha cambiado.",
+    "changeUntil": "Puedes cambiar tu elección hasta {when}.",
+    "changeAnytime": "Puedes cambiar tu elección cuando quieras antes de la comida.",
+    "restaurant": "Restaurante",
+    "time": "Hora",
+    "backToTrip": "Volver a mi viaje",
+    "filterAll": "Todos",
+    "filterSuits": "Aptos para mí",
+    "filterLabel": "Mostrar platos",
+    "noMatch": "Ningún plato de este tiempo coincide. Elige Todos para verlos todos.",
+    "confirm": "Confirmar elección",
+    "savedTitle": "¡Tu elección está guardada!",
+    "enjoy": "{kind, select, breakfast {¡Que disfrutes del desayuno!} lunch {¡Que disfrutes del almuerzo!} dinner {¡Que disfrutes de la cena!} fika {¡Que disfrutes de la pausa para el café!} other {¡Buen provecho!}}",
+    "closedAt": "El plazo para elegir terminó {when}. Pregunta a un guía si algo ha cambiado.",
+    "closedDefaulted": "El plazo terminó antes de que eligieras, así que tienes la opción del organizador.",
+    "defaultBy": "Si no eliges antes de {when}, tendrás: {dishes}.",
+    "defaultAnyway": "Si no eliges, tendrás: {dishes}."
+  },
+  "pods": {
+    "title": "Grupos pequeños",
+    "start": "Crear un grupo pequeño",
+    "fromSuggestion": "Partir de una sugerencia",
+    "ownIdea": "Mi propia idea",
+    "name": "¿Qué plan propones?",
+    "namePlaceholder": "En kayak hasta el faro",
+    "emoji": "Emoji",
+    "meetingPoint": "Punto de encuentro",
+    "time": "Hora",
+    "capacity": "Plazas",
+    "create": "Crear el grupo",
+    "empty": "Aún no hay grupos pequeños. Crea uno y los demás podrán unirse con un toque.",
+    "count": "{count} de {capacity}",
+    "countOpen": "{count, plural, one {# persona} many {# personas} other {# personas}}",
+    "whoIsIn": "Quién está",
+    "waiting": "{count, plural, one {# en espera} many {# en espera} other {# en espera}}",
+    "youreIn": "Estás dentro",
+    "youreWaiting": "En lista de espera",
+    "join": "Unirme",
+    "joinWaitlist": "Apuntarme a la lista de espera",
+    "leave": "Salir",
+    "full": "Completo",
+    "confirmDelete": "¿Quitar este grupo para todos?",
+    "notInPod": "En ningún grupo: {names}"
+  },
+  "todo": {
+    "title": "Tus pendientes",
+    "body": "{count, plural, one {Queda # cosa antes del viaje.} many {Quedan # cosas antes del viaje.} other {Quedan # cosas antes del viaje.}}",
+    "progress": "{done} de {total} hechos",
+    "allDone": "¡Todo hecho!",
+    "allDoneBody": "Todo está respondido. Nos vemos en el viaje.",
+    "consentTitle": "Lo que compartes en este viaje",
+    "consentMissing": "Aún sin decidir. Di a los organizadores lo que necesitas.",
+    "consentShared": "Compartes tus necesidades con los organizadores.",
+    "consentNotShared": "No compartes tus necesidades. Habla directamente con los organizadores.",
+    "review": "Revisar",
+    "start": "Empezar",
+    "forTheTrip": "Para todo el viaje",
+    "openTitle": "Pendiente",
+    "nothingOpen": "Nada pendiente. Bien hecho.",
+    "overdue": "Fuera de plazo",
+    "by": "Antes de {when}"
+  },
+  "dashboard": {
+    "travelling": "Viajan",
+    "consented": "Comparten sus necesidades",
+    "withNeeds": "Con necesidades alimentarias u otras",
+    "actionsTitle": "Respuestas",
+    "noActions": "Aún no hay nada que responder. Las comidas con elección, las inscripciones y las preguntas aparecen aquí.",
+    "wholeTrip": "Para todo el viaje",
+    "csv": "CSV",
+    "print": "Imprimir",
+    "progress": "{done} de {total} han respondido",
+    "missing": "Aún no: {names}",
+    "nudge": "{count, plural, one {Recordar a # persona} many {Recordar a # personas} other {Recordar a # personas}}",
+    "nudged": "{count, plural, =0 {No hay nadie a quien recordar.} one {Recordatorio enviado a # persona.} many {Recordatorios enviados a # personas.} other {Recordatorios enviados a # personas.}}",
+    "nudgedRecently": "Recordado en la última hora",
+    "allAnswered": "Todos han respondido",
+    "closed": "Cerrado",
+    "deadline": "Plazo: {when}",
+    "dietaryTitle": "Resumen alimentario",
+    "dietaryBody": "De los participantes que comparten sus necesidades contigo. {count, plural, =0 {Todos comparten.} one {# participante no comparte: atiende sus necesidades directamente.} many {# participantes no comparten: atiende sus necesidades directamente.} other {# participantes no comparten: atiende sus necesidades directamente.}}",
+    "membersTitle": "Participantes",
+    "guest": "Invitado {n}",
+    "notComing": "No viene",
+    "shares": "Comparte necesidades",
+    "declined": "No comparte",
+    "noConsent": "Sin responder",
+    "pen": "Autoinyector de adrenalina",
+    "emergencyContact": "Contacto de emergencia: {name}, {phone}",
+    "heroTitle": "Respuestas y necesidades",
+    "heroTagline": "Quién ha respondido, a quién hay que recordárselo y qué debe saber la cocina.",
+    "statsLabel": "De un vistazo",
+    "actionsHint": "Recuérdaselo con un toque a quienes aún no han respondido."
+  },
+  "report": {
+    "back": "Volver al resumen",
+    "print": "Imprimir o guardar como PDF",
+    "attending": "{count, plural, one {Asiste # persona} many {Asisten # personas} other {Asisten # personas}}",
+    "privacy": "Esta lista contiene información de salud. Imprime solo lo necesario y no dejes copias a la vista.",
+    "name": "Nombre",
+    "choice": "Elección",
+    "needs": "Necesidades",
+    "note": "Nota",
+    "notAttending": "No asiste",
+    "noAlcohol": "Sin alcohol",
+    "withAlcohol": "Con alcohol",
+    "pen": "Autoinyector de adrenalina",
+    "notShared": "No compartido"
+  },
+  "emergency": {
+    "call": "Llamar al {number}",
+    "callHint": "Policía, ambulancia y bomberos, en toda la UE.",
+    "contacts": "Contactos del viaje",
+    "hospital": "Hospital más cercano",
+    "myNeeds": "Tu información vital",
+    "severeSummary": "Alergia grave",
+    "pen": "Lleva un autoinyector de adrenalina",
+    "noNeeds": "No hay nada indicado en tu perfil de viaje.",
+    "myContact": "Tu contacto de emergencia",
+    "editProfile": "Editar tu perfil",
+    "organizerHint": "Los contactos de emergencia de los participantes (compartidos con su consentimiento) están en el",
+    "organizerLink": "resumen"
+  },
+  "partners": {
+    "intro": "Restaurantes, transportistas y otros reciben un enlace con justo lo que necesitan. Sin cuenta, sin nombres salvo que tú lo elijas, y cada visita queda registrada.",
+    "add": "Añadir un colaborador",
+    "empty": "Aún no hay colaboradores.",
+    "addTitle": "Nuevo colaborador",
+    "editTitle": "Editar colaborador",
+    "name": "Nombre",
+    "type": "Tipo",
+    "language": "Idioma de su página y sus correos",
+    "contactName": "Persona de contacto",
+    "contactEmail": "Correo",
+    "contactPhone": "Teléfono",
+    "confirmDelete": "¿Quitar a {name} y desactivar todos sus enlaces?",
+    "types": {
+      "restaurant": "Restaurante",
+      "transport": "Transporte",
+      "spa": "Spa o actividad",
+      "hotel": "Hotel",
+      "guide": "Guía",
+      "other": "Otro"
+    },
+    "scopes": {
+      "activity:read": "Hora y lugar",
+      "headcount:read": "Número de invitados",
+      "dietary:read": "Necesidades y alergias",
+      "choices:read": "Elecciones y recuentos",
+      "names:read": "Nombres de pila",
+      "menu:write": "Publicar el menú",
+      "status:write": "Publicar novedades",
+      "documents:write": "Subir documentos",
+      "slots:write": "Editar turnos",
+      "chat": "Chat"
+    },
+    "scopeHints": {
+      "activity:read": "Siempre incluido, con tus datos de contacto.",
+      "headcount:read": "Cuántos vienen, y los cambios.",
+      "dietary:read": "Por invitado, sin nombres: alergias con su gravedad, dieta, accesibilidad.",
+      "choices:read": "Recuentos por plato o turno, y quién eligió qué por número de invitado.",
+      "names:read": "Solo de los invitados que lo aceptaron. Requiere un PIN.",
+      "menu:write": "El restaurante publica o edita el menú y los alérgenos.",
+      "status:write": "«Mesa lista», «10 minutos de retraso»: los participantes lo ven al momento.",
+      "documents:write": "Próximamente.",
+      "slots:write": "Próximamente.",
+      "chat": "Próximamente."
+    },
+    "newLink": "Nuevo enlace",
+    "linkTitle": "Enlace para {name}",
+    "linkBody": "Elige qué abre este enlace y qué muestra. Caduca 7 días después de la última actividad.",
+    "activities": "Actividades",
+    "whatTheySee": "Qué ven y qué hacen",
+    "presetHint": "Ajuste predefinido para {type}. Cámbialo si hace falta.",
+    "pin": "PIN",
+    "pinHint": "De 6 a 8 cifras. Dalo por teléfono, no en el mismo mensaje que el enlace.",
+    "yourPhone": "Tu teléfono, para el colaborador",
+    "yourPhoneHint": "Se muestra en su página para que puedan contactarte.",
+    "sendEmail": "Enviar el enlace por correo a {email}",
+    "createLink": "Crear enlace",
+    "createdTitle": "El enlace está listo",
+    "createdBody": "Cópialo ahora: por seguridad, solo se muestra una vez. Siempre puedes crear uno nuevo.",
+    "link": "Enlace del colaborador",
+    "emailed": "El enlace se ha enviado por correo al colaborador.",
+    "pinReminder": "Recuerda dar el PIN {pin} por teléfono.",
+    "revoked": "Desactivado",
+    "expired": "Caducado",
+    "locked": "Bloqueado",
+    "lastViewed": "Abierto por última vez {when} ({count, plural, one {# visita} many {# visitas} other {# visitas}})",
+    "notViewed": "Aún no se ha abierto",
+    "expires": "caduca el {date}",
+    "regenerate": "Sustituir el enlace",
+    "newPinPrompt": "Este enlace muestra nombres. Elige un PIN nuevo (de 6 a 8 cifras):",
+    "revoke": "Desactivar",
+    "confirmRevoke": "¿Desactivar este enlace? El colaborador ya no podrá abrirlo.",
+    "heroTitle": "Colaboradores",
+    "heroTagline": "El restaurante, el conductor y el spa ven exactamente lo que necesitan.",
+    "emptyBody": "Añade el restaurante o la empresa de autobuses y envíales un enlace.",
+    "moreFor": "Más para {name}",
+    "linkMenu": "Más para este enlace"
+  },
+  "partnerView": {
+    "for": "Para {partner}",
+    "language": "Idioma",
+    "updated": "Actualizado {when}",
+    "print": "Imprimir la hoja de cocina",
+    "howItWorks": "Cómo funciona esta página",
+    "contact": "Organizador",
+    "expires": "El enlace funciona hasta el {date}",
+    "guests": "invitados",
+    "cancelled": "Cancelada",
+    "lastStatus": "Última novedad: {status}",
+    "dishCounts": "Platos",
+    "removedDish": "Un plato que ya no está en el menú",
+    "notChosen": "{count, plural, one {# invitado aún no ha elegido} many {# invitados aún no han elegido} other {# invitados aún no han elegido}}",
+    "alcoholFree": "{count, plural, one {# sin alcohol} many {# sin alcohol} other {# sin alcohol}}",
+    "slots": "Horas reservadas",
+    "needsTitle": "Invitados con necesidades",
+    "noNeeds": "No se han compartido necesidades especiales.",
+    "guest": "Invitado {n}",
+    "noAlcohol": "Sin alcohol",
+    "pen": "Lleva un autoinyector de adrenalina",
+    "notShared": "{count, plural, one {# invitado trata sus necesidades directamente con el organizador.} many {# invitados tratan sus necesidades directamente con el organizador.} other {# invitados tratan sus necesidades directamente con el organizador.}}",
+    "safety": "Las necesidades se comparten para ayudarle a prepararse. En caso de alergia grave, confírmelo siempre con el invitado en el lugar.",
+    "changesTitle": "{count, plural, one {# cambio desde su última visita} many {# cambios desde su última visita} other {# cambios desde su última visita}}",
+    "seen": "Entendido",
+    "change": {
+      "time": "{activity}: nueva hora",
+      "place": "{activity}: nuevo lugar",
+      "status": "{activity}: estado cambiado",
+      "menu": "{activity}: menú cambiado",
+      "added": "{activity}: añadida a su enlace",
+      "headcount": "{activity}: invitados {from} → {to}",
+      "dish": "{activity}: {dish} {from} → {to}",
+      "guest_added": "{activity}: invitado {guest} añadido",
+      "guest_changed": "{activity}: invitado {guest} cambiado",
+      "guest_removed": "{activity}: invitado {guest} quitado"
+    },
+    "editMenu": "Editar el menú",
+    "publishMenu": "Publicar su menú",
+    "menuTitle": "Su menú",
+    "menuBody": "Marque los alérgenos de cada plato. Los invitados ven avisos según sus necesidades y eligen hasta que se cierra el plazo.",
+    "publish": "Publicar",
+    "menuPublished": "Menú publicado. Se ha avisado al organizador.",
+    "close": "Cerrar",
+    "statusTitle": "Enviar una novedad al grupo",
+    "late": "Minutos de retraso",
+    "delayMinutes": "Minutos de retraso",
+    "message": "Mensaje",
+    "messagePlaceholder": "El barco sale del muelle 2",
+    "send": "Enviar",
+    "statusSent": "Enviado. El grupo lo ve al momento.",
+    "unavailable": "Esta página no está disponible",
+    "pinTitle": "Introduzca su PIN",
+    "pinBody": "El organizador le dio un PIN por teléfono.",
+    "pin": "PIN",
+    "open": "Abrir",
+    "problems": {
+      "GENERIC": "Algo ha salido mal. Inténtelo de nuevo.",
+      "LINK_INVALID": "Este enlace ya no funciona. Contacte con el organizador.",
+      "RATE_LIMITED": "Demasiadas solicitudes. La página se actualizará en un minuto."
+    }
+  },
+  "files": {
+    "choose": "Elegir un archivo",
+    "uploading": "Subiendo… {percent} %",
+    "uploaded": "Subido",
+    "remove": "Quitar",
+    "retry": "Reintentar",
+    "errors": {
+      "UNSUPPORTED_TYPE": "Ese tipo de archivo no es compatible. Usa una foto (JPEG, PNG o WebP), un vídeo (MP4, MOV o WebM) o un PDF donde se permita.",
+      "TOO_LARGE": "Ese archivo es demasiado grande (el límite es de {limit} MB).",
+      "RATE_LIMITED": "Demasiadas subidas a la vez. Vuelve a intentarlo en unos minutos.",
+      "FORBIDDEN": "No puedes subir eso aquí.",
+      "NETWORK": "La subida no ha llegado al servidor. Comprueba tu conexión e inténtalo de nuevo.",
+      "GENERIC": "La subida ha fallado. Inténtalo de nuevo.",
+      "TOO_LONG": "Ese vídeo es demasiado largo para el muro. Recórtalo e inténtalo de nuevo.",
+      "VIDEO_UNAVAILABLE": "Ahora mismo no se pueden añadir vídeos. Inténtalo más tarde."
+    },
+    "preparing": "Preparando…"
+  },
+  "photos": {
+    "title": "Fotos y vídeos",
+    "count": "{count, plural, =0 {Aún nada} one {# foto o vídeo} many {# fotos y vídeos} other {# fotos y vídeos}}",
+    "add": "Añadir fotos y vídeos",
+    "filter": "Mostrar de",
+    "all": "Todo",
+    "emptyTitle": "Aún no hay fotos ni vídeos",
+    "emptyBody": "Comparte los momentos del viaje. Los datos de ubicación se eliminan al subirlos, y los originales se guardan durante años para que todos puedan descargarlos.",
+    "photoBy": "Foto de {name}",
+    "hidden": "Oculta",
+    "hide": "Ocultar a los participantes",
+    "show": "Mostrar a los participantes",
+    "hiddenHint": "Las fotos ocultas solo las ven los organizadores y la persona que las añadió.",
+    "caption": "Pie de foto",
+    "confirmDelete": "Eliminar definitivamente",
+    "videoBy": "Vídeo de {name}",
+    "converting": "Este vídeo se está convirtiendo para que todos los teléfonos puedan reproducirlo. Mientras tanto, se reproduce aquí si este navegador puede.",
+    "download": "Descargar",
+    "downloadOriginal": "Descargar el original ({size} MB)",
+    "downloadAll": "Descargar todo"
+  },
+  "documents": {
+    "title": "Documentos",
+    "body": "Billetes, pases y papeles del viaje, en un solo lugar.",
+    "add": "Añadir un documento",
+    "emptyTitle": "Aún no hay documentos",
+    "emptyMember": "Guarda aquí tus billetes y pases. Los organizadores añaden los de todo el grupo.",
+    "emptyOrganizer": "Añade billetes, bonos, la lista de equipaje o los datos del seguro para el grupo o para alguien del grupo.",
+    "yours": "Tuyos",
+    "group": "Para todos",
+    "members": "Documentos de los participantes",
+    "noneYours": "Aún no tienes nada tuyo.",
+    "noneGroup": "Aún no hay nada para todo el grupo.",
+    "close": "Cerrar",
+    "qrLabel": "Código QR de {title}",
+    "qrHint": "Sube el brillo de la pantalla si el lector no lo lee bien.",
+    "showCode": "Mostrar el código de {title}",
+    "openFile": "Abrir {title}",
+    "edit": "Cambiar {title}",
+    "addTitle": "Añadir un documento",
+    "editTitle": "Cambiar el documento",
+    "kind": "Tipo",
+    "name": "Nombre",
+    "for": "Para",
+    "forMe": "Para mí",
+    "forGroup": "Todo el grupo",
+    "activity": "Actividad",
+    "noActivity": "Todo el viaje",
+    "file": "Archivo (foto o PDF)",
+    "chooseFile": "Elegir un archivo",
+    "replaceFile": "Cambiar el archivo",
+    "fileReady": "{name} está listo para guardarse",
+    "code": "Código para mostrar como QR",
+    "codeHint": "Un código de billete o de reserva, si lo hay.",
+    "note": "Nota",
+    "needTitle": "Ponle un nombre al documento.",
+    "needFileOrCode": "Añade un archivo o un código.",
+    "confirmDelete": "Eliminar definitivamente",
+    "kinds": {
+      "ticket": "Billete",
+      "boarding_pass": "Tarjeta de embarque",
+      "voucher": "Bono",
+      "insurance": "Seguro",
+      "menu": "Menú",
+      "packing": "Lista de equipaje",
+      "other": "Otro"
+    }
+  },
+  "directory": {
+    "title": "Quién es quién",
+    "body": "{count, plural, one {# persona} many {# personas} other {# personas}} en este viaje. Pon cara a los nombres antes de llegar.",
+    "yourCard": "Tu ficha",
+    "yourCardEmpty": "Añade una foto y una frase sobre ti para que los demás sepan a quién buscar.",
+    "yourCardDone": "Esto es lo que los demás ven de ti en este viaje.",
+    "editCard": "Editar tu ficha",
+    "editCardHint": "Solo las personas de este viaje ven tu ficha.",
+    "emptyTitle": "Aún no hay nadie más",
+    "emptyBody": "Las fichas aparecen a medida que la gente se une al viaje.",
+    "addPhoto": "Añadir una foto",
+    "replacePhoto": "Cambiar la foto",
+    "removePhoto": "Quitar la foto",
+    "about": "Sobre ti",
+    "aboutHint": "Una o dos frases: a qué te dedicas, qué te hace ilusión.",
+    "funFacts": "Algunas curiosidades",
+    "shareContact": "Compartir mi teléfono y correo",
+    "shareContactHint": "Las personas de este viaje pueden llamarte o escribirte. Puedes desactivarlo cuando quieras.",
+    "email": "Correo",
+    "emailTo": "Escribir a {name}",
+    "prompts": {
+      "hometown": "Lugar de origen",
+      "askMeAbout": "Pregúntame por",
+      "favouriteSnack": "Tentempié favorito de viaje",
+      "hiddenTalent": "Talento oculto",
+      "dreamDestination": "Destino soñado"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "tagline": "Habla con todo el grupo o escribe a los organizadores.",
+    "taglineOrganizer": "Habla con todo el grupo y responde a los participantes que te escriben.",
+    "archived": "Este viaje está archivado. Puedes leer el chat, pero ya no escribir en él.",
+    "unreadLabel": "Chat, {count, plural, one {# mensaje sin leer} many {# mensajes sin leer} other {# mensajes sin leer}}",
+    "unread": "{count, plural, one {# nuevo} many {# nuevos} other {# nuevos}}",
+    "preview": "{name}: {text}",
+    "previewMine": "Tú: {text}",
+    "previewDeleted": "Se ha eliminado un mensaje",
+    "group": {
+      "title": "Todos en el viaje",
+      "hint": "{count, plural, one {# persona} many {# personas} other {# personas}}: organizadores, guías y participantes",
+      "empty": "Saluda al grupo"
+    },
+    "organizers": {
+      "title": "Solo organizadores",
+      "hint": "Una línea privada entre tú y los organizadores.",
+      "empty": "Pregunta lo que prefieras no preguntar a todo el grupo."
+    },
+    "lines": {
+      "title": "Mensajes de los participantes",
+      "hint": "La línea privada de cada participante con los organizadores. Solo la leen los organizadores y ese participante.",
+      "empty": "Ningún participante ha escrito aún a los organizadores.",
+      "write": "Escribir a un participante",
+      "pick": "¿A quién quieres escribir?",
+      "pickHint": "Solo lo leerán los organizadores y ese participante.",
+      "search": "Buscar por nombre",
+      "noMatch": "No hay nadie con ese nombre.",
+      "noMembers": "Aún no hay nadie a quien escribir."
+    },
+    "conversation": {
+      "back": "Todos los chats",
+      "groupHint": "{count, plural, one {Lo lee # persona} many {Lo leen # personas} other {Lo leen # personas}}",
+      "organizersTitle": "Organizadores",
+      "organizersHint": "Solo entre tú y los organizadores.",
+      "memberHint": "Línea privada: solo lo leen los organizadores y {name}.",
+      "groupEmptyTitle": "Saluda",
+      "groupEmptyBody": "Todos en el viaje leen lo que escribes aquí.",
+      "organizersEmptyTitle": "Escribe a los organizadores",
+      "organizersEmptyBody": "Una pregunta, una preocupación, algo que prefieras no decir a todos: solo lo leen los organizadores.",
+      "memberEmptyTitle": "Escribe a {name}",
+      "memberEmptyBody": "Solo lo leerán {name} y los organizadores."
+    },
+    "earlier": "Mostrar mensajes anteriores",
+    "newDivider": "Mensajes nuevos",
+    "newPill": "{count, plural, one {# mensaje nuevo} many {# mensajes nuevos} other {# mensajes nuevos}}",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "you": "Tú",
+    "someone": "Un participante",
+    "edited": "editado",
+    "deleted": "Este mensaje se ha eliminado.",
+    "removed": "Retirado por un organizador.",
+    "replyDeleted": "El mensaje al que respondía ya no está.",
+    "pinned": "Fijado",
+    "pinnedMore": "{count, plural, one {# fijado más} many {# fijados más} other {# fijados más}}",
+    "pinnedLess": "Mostrar menos",
+    "sending": "Enviando…",
+    "failed": "No enviado.",
+    "retry": "Reintentar",
+    "discard": "Descartar",
+    "composer": {
+      "label": "Mensaje",
+      "placeholderGroup": "Mensaje para todos",
+      "placeholderOrganizers": "Mensaje para los organizadores",
+      "placeholderMember": "Mensaje para {name}",
+      "send": "Enviar",
+      "save": "Guardar",
+      "replyingTo": "Respondiendo a {name}",
+      "editing": "Editando tu mensaje",
+      "cancel": "Cancelar",
+      "tooLong": "{count, plural, one {Sobra # carácter} many {Sobran # caracteres} other {Sobran # caracteres}}",
+      "enterHint": "Intro envía; Mayús+Intro crea una línea nueva."
+    },
+    "actions": {
+      "label": "Acciones del mensaje",
+      "reply": "Responder",
+      "copy": "Copiar el texto",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "remove": "Retirar para todos",
+      "pin": "Fijar para todos",
+      "unpin": "Dejar de fijar"
+    },
+    "deleteTitle": "¿Eliminar este mensaje?",
+    "deleteBody": "Desaparece para todos. No se puede deshacer.",
+    "removeTitle": "¿Retirar este mensaje?",
+    "removeBody": "Desaparece para todos, marcado como retirado por un organizador. La retirada queda registrada.",
+    "reactions": {
+      "like": "Me gusta",
+      "love": "Me encanta",
+      "laugh": "Divertido",
+      "wow": "Guau",
+      "party": "Celebrar",
+      "thanks": "Gracias"
+    },
+    "reactionLabel": "{reaction}: {count, plural, one {# persona} many {# personas} other {# personas}}{mine, select, yes {, entre ellas tú} other {}}",
+    "history": {
+      "show": "editado · ver versiones anteriores",
+      "hide": "editado · ocultar versiones anteriores",
+      "title": "Versiones anteriores",
+      "version": "Escrito {time}"
+    }
+  },
+  "map": {
+    "title": "Mapa",
+    "loading": "Cargando el mapa",
+    "days": "Días",
+    "day": "Día {n}",
+    "today": "hoy",
+    "mapLabel": "Mapa de las paradas del {day}",
+    "stops": "Paradas de este día",
+    "notOnMap": "Aún no está en el mapa",
+    "allDay": "Todo el día",
+    "empty": "No hay nada previsto este día.",
+    "directions": "Cómo llegar",
+    "stopLabel": "Etapa {n}: {title}",
+    "step": "Etapa {n}",
+    "you": "Estás aquí",
+    "locate": "Mostrar dónde estoy",
+    "close": "Cerrar",
+    "walk": "{minutes} min a pie · {distance}",
+    "showOnMap": "Ver {title} en el mapa",
+    "openStop": "Abrir {title}",
+    "notOnMapOrganizer": "Aún no está en el mapa: añade un punto en el plan",
+    "away": "A {distance}"
+  },
+  "weather": {
+    "condition": {
+      "clear": "Soleado",
+      "clearNight": "Despejado",
+      "partly-cloudy": "Parcialmente nublado",
+      "cloudy": "Nublado",
+      "fog": "Niebla",
+      "rain": "Lluvioso",
+      "rainLight": "Lluvia ligera",
+      "rainHeavy": "Lluvia fuerte",
+      "sleet": "Aguanieve",
+      "snow": "Nieve",
+      "snowLight": "Nieve ligera",
+      "snowHeavy": "Nevada fuerte",
+      "thunderstorm": "Tormenta",
+      "windy": "Ventoso"
+    },
+    "badge": "Tiempo en {place} a las {time}: {condition}, {temperature}. Ver la previsión del día",
+    "badgeTypical": "Tiempo habitual en {place} a las {time}: {condition}, unos {temperature}. Ver el día",
+    "badgeNow": "Tiempo en {place}: {condition}, {temperature}",
+    "badgeLoading": "Cargando el tiempo",
+    "sheetTitle": "{place}, {date}",
+    "recorded": "Registrado: el tiempo tal como fue.",
+    "typical": "Lo habitual aquí para el {date}, según diez años de registros. La previsión llega unos 16 días antes.",
+    "close": "Cerrar",
+    "attribution": "Datos meteorológicos de Open-Meteo.com",
+    "time": "Hora",
+    "conditionColumn": "Tiempo",
+    "temperature": "Temperatura",
+    "rainChance": "Probabilidad de lluvia",
+    "wind": "Viento",
+    "sunrise": "Amanecer {time}",
+    "sunset": "Atardecer {time}",
+    "noHours": "Aún no hay tiempo por horas para este día.",
+    "hours": "Hora a hora",
+    "plates": {
+      "bright-day-spring": {
+        "title": "Día de primavera",
+        "scene": "Cielo azul, nubes esponjosas, árboles en flor.",
+        "when": "días de primavera soleados, parcialmente nublados y ventosos"
+      },
+      "clear-day-summer": {
+        "title": "Día de verano",
+        "scene": "Cielo azul, nubes color melocotón, un sol dorado y bajo, árboles verdes.",
+        "when": "días de verano soleados, parcialmente nublados y ventosos"
+      },
+      "bright-day-autumn": {
+        "title": "Día de otoño",
+        "scene": "Cielo azul suave, nubes alargadas, árboles naranjas y amarillos.",
+        "when": "días de otoño soleados, parcialmente nublados y ventosos"
+      },
+      "clear-day-winter": {
+        "title": "Día de invierno",
+        "scene": "Cielo azul despejado, nieve en los tejados, árboles escarchados.",
+        "when": "días de invierno soleados, parcialmente nublados y ventosos"
+      },
+      "overcast-day-green": {
+        "title": "Día gris",
+        "scene": "Un cielo gris blanquecino uniforme, una ciudad seca, luz suave.",
+        "when": "días grises de primavera y verano"
+      },
+      "rain-day-green": {
+        "title": "Lluvia",
+        "scene": "Nubes oscuras color pizarra, una ciudad en penumbra con ventanas iluminadas, reflejos mojados.",
+        "when": "días de lluvia y aguanieve, y días grises de otoño"
+      },
+      "snow-day-winter": {
+        "title": "Nieve",
+        "scene": "Un cielo azul blanquecino pálido, nieve en los tejados, árboles escarchados.",
+        "when": "días de nieve y días grises de invierno"
+      },
+      "fog-day": {
+        "title": "Niebla",
+        "scene": "Bruma sobre el agua, la ciudad difuminada, farolas encendidas.",
+        "when": "días de niebla"
+      },
+      "storm-day": {
+        "title": "Tormenta",
+        "scene": "Nubes de tormenta oscuras y dramáticas, la ciudad aún iluminada.",
+        "when": "días con tormenta"
+      },
+      "clear-night-green": {
+        "title": "Noche despejada",
+        "scene": "Un cielo azul marino profundo con estrellas y luna, la ciudad iluminada, reflejos dorados.",
+        "when": "noches despejadas, parcialmente nubladas y ventosas de primavera a otoño"
+      },
+      "cloudy-night": {
+        "title": "Noche nublada",
+        "scene": "Una noche cubierta, ventanas iluminadas, reflejos mojados, sin estrellas.",
+        "when": "noches nubladas, con niebla, lluvia o tormenta de primavera a otoño"
+      },
+      "snow-night-winter": {
+        "title": "Noche de invierno",
+        "scene": "Una noche nevada, nieve en los tejados, ventanas iluminadas.",
+        "when": "noches de nieve y todas las noches de invierno"
+      }
+    }
+  },
+  "places": {
+    "putOnMap": "Ponerlo en el mapa",
+    "onMap": "En el mapa",
+    "change": "Mover el punto",
+    "remove": "Quitar del mapa",
+    "title": "¿Dónde está?",
+    "body": "Busca el lugar o toca el mapa donde está. Los participantes lo ven en el mapa del viaje.",
+    "search": "Buscar",
+    "searchPlaceholder": "Restaurante, estación, dirección…",
+    "searchOff": "La búsqueda de lugares no está configurada aquí. Toca el mapa.",
+    "results": "Lugares encontrados",
+    "noResults": "No se ha encontrado nada. Prueba otro nombre o toca el mapa.",
+    "tapHint": "Toca el mapa para poner el punto justo donde está.",
+    "mapLabel": "Mapa para colocar el punto",
+    "use": "Usar este lugar"
+  },
+  "pwa": {
+    "title": "Ten tu viaje a un toque",
+    "body": "Añade {app} a tu pantalla de inicio. Se abre a pantalla completa, como una aplicación.",
+    "install": "Añadir a la pantalla de inicio",
+    "iosSteps": "Toca <share>Compartir</share> en Safari y luego <add>Añadir a pantalla de inicio</add>.",
+    "dismiss": "Ahora no"
+  },
+  "help": {
+    "askShort": "Pedir ayuda",
+    "ask": "Preguntar a un guía",
+    "cardTitle": "¿Te has perdido o atascado?",
+    "cardBody": "Tus guías pueden ver dónde estás y ayudarte a volver con el grupo.",
+    "title": "Pedir ayuda a un guía",
+    "goesTo": "Se envía a {names}.",
+    "noGuides": "Este viaje aún no tiene guía. Pide al organizador que añada uno.",
+    "what": "¿Qué necesitas?",
+    "kinds": {
+      "lost": "Me he perdido",
+      "ticket": "Ayuda con un billete",
+      "other": "Otra cosa"
+    },
+    "shareLocation": "Compartir dónde estoy",
+    "shareLocationHint": "Solo la ven tus organizadores y guías, y solo mientras la compartes. Mantén la aplicación abierta para que se actualice.",
+    "shareFor": "Compartir durante",
+    "minutes": "{n} min",
+    "whereLabel": "Cualquier cosa que les ayude a encontrarte",
+    "messageLabel": "Tu mensaje",
+    "placeholders": {
+      "lost": "Junto a un quiosco rojo cerca del puerto",
+      "ticket": "¿Qué tren debo reservar?",
+      "other": "¿Con qué necesitas ayuda?"
+    },
+    "phone": "Teléfono",
+    "phoneHint": "Para que un guía pueda devolverte la llamada.",
+    "locating": "Buscando tu ubicación…",
+    "send": "Enviar",
+    "sendShare": "Compartir y enviar",
+    "sent": "Tus guías ya lo saben.",
+    "sentBody": "Te responderán aquí o por teléfono.",
+    "sentSharing": "Pueden ver dónde estás. Quédate donde estás si puedes.",
+    "noLocation": "No hemos podido obtener tu ubicación. Comprueba que este sitio tiene permiso de ubicación, o escribe dónde crees que estás.",
+    "sharingUntil": "Compartiendo tu ubicación con tus guías hasta {when}",
+    "stop": "Detener",
+    "asked": {
+      "lost": "Pediste ayuda para encontrar al grupo",
+      "ticket": "Pediste ayuda con un billete",
+      "other": "Pediste ayuda a un guía"
+    },
+    "locationShared": "ubicación compartida",
+    "fineNow": "Ya estoy bien",
+    "requests": "{count, plural, one {# persona necesita ayuda} many {# personas necesitan ayuda} other {# personas necesitan ayuda}}",
+    "needs": {
+      "lost": "{name} se ha perdido",
+      "ticket": "{name} necesita ayuda con un billete",
+      "other": "{name} necesita ayuda"
+    },
+    "liveSeen": "visto",
+    "lastSeen": "visto por última vez",
+    "showOnMap": "Ver en el mapa",
+    "directions": "Cómo llegar",
+    "call": "Llamar al {phone}",
+    "sorted": "Resuelto",
+    "guidesKnow": "Tus guías saben que necesitas ayuda"
+  },
+  "travel": {
+    "legend": "Cómo viajas",
+    "yourChoice": "Tu elección",
+    "ways": {
+      "group": "Transporte del grupo",
+      "groupHint": "Viaja junto con el grupo.",
+      "rideshare": "Coche compartido",
+      "rideshareHint": "Ofrece plazas en tu coche o viaja con alguien.",
+      "own": "Billete propio",
+      "ownHint": "Llega por tu cuenta; un guía puede ayudarte a reservar."
+    },
+    "rideRole": "Conducir o ir de pasajero",
+    "iDrive": "Conduzco yo",
+    "iNeedSeat": "Necesito una plaza",
+    "seats": "Plazas libres",
+    "fewerSeats": "Una plaza menos",
+    "moreSeats": "Una plaza más",
+    "leavingFrom": "Salida desde",
+    "optional": "opcional",
+    "offerSeats": "{n, plural, one {Ofrecer # plaza} many {Ofrecer # plazas} other {Ofrecer # plazas}}",
+    "updateCar": "Actualizar mi coche",
+    "fewerThanRiders": "{n, plural, one {Ya viaja # persona contigo. Con menos plazas, la última en unirse tendrá que volver a elegir.} many {Ya viajan # personas contigo. Con menos plazas, las últimas en unirse tendrán que volver a elegir.} other {Ya viajan # personas contigo. Con menos plazas, las últimas en unirse tendrán que volver a elegir.}}",
+    "yourRiders": "Viajan contigo: {names}. {left, plural, =0 {Coche lleno.} one {Queda # plaza.} many {Quedan # plazas.} other {Quedan # plazas.}}",
+    "noRidersYet": "Aún no se ha unido nadie a tu coche.",
+    "stillLooking": "Siguen buscando plaza: {names}",
+    "ridingWith": "Viajas con {name}",
+    "from": "desde {place}",
+    "cars": "Coches con plazas",
+    "carOf": "Coche de {name}",
+    "seatsLeft": "{n, plural, =0 {lleno} one {queda # plaza} many {quedan # plazas} other {quedan # plazas}}",
+    "joined": "Tu coche",
+    "join": "Unirme",
+    "noCars": "Aún nadie ha ofrecido plazas. Indica que buscas una y los conductores te verán.",
+    "lookingForSeat": "Busco una plaza",
+    "youAreLooking": "Los conductores ven que buscas una plaza.",
+    "ownTicketHint": "Añade tu billete a este evento aquí abajo, para tenerlo a mano ese día.",
+    "askGuide": "Pedir ayuda a un guía",
+    "ownOnly": "Reservas tu propio billete",
+    "changeUntil": "Puedes cambiar cómo viajas hasta {when}.",
+    "changeAnytime": "Puedes cambiar cómo viajas cuando quieras antes de la salida.",
+    "closed": "El plazo para elegir ha terminado. Pregunta a un guía si algo ha cambiado.",
+    "closedAt": "El plazo para elegir terminó {when}. Pregunta a un guía si algo ha cambiado.",
+    "defaulted": "El plazo terminó antes de que eligieras, así que viajas así: {way}.",
+    "defaultBy": "Si no eliges antes de {when}, viajarás así: {way}.",
+    "defaultAnyway": "Si no eliges, viajarás así: {way}.",
+    "confirm": "Confirmar elección",
+    "saved": "Guardado"
+  },
+  "tickets": {
+    "title": "Billetes",
+    "manage": "Billetes · {have} de {total}",
+    "noneYet": "Aún no hay billete aquí. Tu organizador puede añadirlo, o puedes añadir el tuyo.",
+    "none": "No hay billetes para este evento.",
+    "addMine": "Añadir mi billete",
+    "manageTitle": "Billetes para {title}",
+    "manageBody": "Añade el billete de cada participante como archivo o código, o uno solo para todos. Cada participante encuentra el suyo en este mismo evento.",
+    "groupHas": "Se ha añadido un billete para todos.",
+    "groupNone": "Aún no hay billete para todos.",
+    "addGroup": "Añadir uno para todos",
+    "members": "Participantes",
+    "has": "tiene billete",
+    "hasNone": "aún sin billete",
+    "add": "Añadir",
+    "addFor": "Añadir un billete para {name}",
+    "ticketFor": "Billete · {title}"
+  },
+  "steps": {
+    "title": "Añadir una etapa",
+    "subtitle": "Elige qué pasa el {day}. Puedes cambiarlo todo después.",
+    "subtitleNoDay": "Elige qué pasa después. Puedes cambiarlo todo después.",
+    "searchLabel": "Buscar etapas",
+    "searchPlaceholder": "Barco, taxi, pícnic, golf…",
+    "clearSearch": "Borrar la búsqueda",
+    "categoriesLabel": "Tipos de etapa",
+    "all": "Todo",
+    "categories": {
+      "travel": "Cómo llegar",
+      "food": "Comer y beber",
+      "sights": "Visitas y cultura",
+      "experiences": "Experiencias",
+      "active": "Deporte y actividad",
+      "outdoors": "Al aire libre",
+      "wellbeing": "Bienestar",
+      "together": "Juntos e información"
+    },
+    "inTrip": "Ya en este viaje",
+    "inTripHint": "Toca una para volver a usarla.",
+    "reuse": "Volver a usar «{title}»",
+    "usedCount": "{count, plural, one {# en el viaje} many {# en el viaje} other {# en el viaje}}",
+    "matchCount": "{count, plural, one {# resultado} many {# resultados} other {# resultados}}",
+    "noMatch": "Ninguna etapa coincide con «{query}».",
+    "noMatchHint": "Empieza con una etapa personalizada y hazla tuya.",
+    "customStep": "Etapa personalizada",
+    "lookLabel": "Ilustración",
+    "lookHint": "La ilustración que ven los participantes en el recorrido y el mapa.",
+    "looks": {
+      "pin": "Punto de encuentro",
+      "bus": "Autobús",
+      "train": "Tren",
+      "ferry": "Ferri",
+      "sailboat": "Velero",
+      "plane": "Avión",
+      "car": "Coche",
+      "meal": "Plato",
+      "coffee": "Café y bollo",
+      "dinner": "Cena a la luz de las velas",
+      "grill": "Parrilla",
+      "ticket": "Entrada",
+      "museum": "Museo",
+      "concert": "Concierto",
+      "zoo": "Zoo",
+      "aquarium": "Acuario",
+      "ferris": "Noria",
+      "binoculars": "Prismáticos",
+      "birdwatching": "Pájaros",
+      "hiking": "Montañas",
+      "beach": "Playa",
+      "kayak": "Kayak",
+      "walk": "Sendero",
+      "campfire": "Hoguera",
+      "aurora": "Aurora boreal",
+      "spa": "Spa",
+      "sauna": "Sauna",
+      "shield": "Seguridad",
+      "megaphone": "Megáfono",
+      "workshop": "Bombilla",
+      "party": "Globos",
+      "hotel": "Cama",
+      "camera": "Cámara",
+      "shopping": "Bolsas de compras",
+      "sparkles": "Destellos",
+      "tram": "Tranvía",
+      "taxi": "Taxi",
+      "bike": "Bicicleta",
+      "cableCar": "Teleférico",
+      "picnic": "Cesta de pícnic",
+      "salad": "Ensaladera",
+      "dessert": "Tarta",
+      "cloche": "Campana",
+      "wine": "Vino y uvas",
+      "drinks": "Cóctel",
+      "store": "Tienda",
+      "castle": "Castillo",
+      "theatre": "Máscaras de teatro",
+      "cinema": "Palomitas",
+      "bowling": "Bolos",
+      "ski": "Esquís",
+      "golf": "Bandera de golf",
+      "fishing": "Caña de pescar",
+      "sports": "Balón",
+      "chart": "Gráfico",
+      "people": "Grupo",
+      "check": "Marca",
+      "care": "Corazón"
+    },
+    "kinds": {
+      "meetingPoint": {
+        "name": "Punto de encuentro",
+        "description": "Dónde y cuándo se reúne todo el mundo.",
+        "keywords": "encuentro, reunión, quedar, salida, punto de reunión"
+      },
+      "bus": {
+        "name": "Autobús",
+        "description": "Un autocar o autobús entre lugares, con asiento para todos.",
+        "keywords": "autocar, autobús, bus, lanzadera"
+      },
+      "train": {
+        "name": "Tren",
+        "description": "Viajar juntos en tren.",
+        "keywords": "tren, ferrocarril, estación"
+      },
+      "ferry": {
+        "name": "Ferri",
+        "description": "Cruzar el agua en un ferri regular.",
+        "keywords": "barco, ferry, travesía, isla, puerto"
+      },
+      "boatTrip": {
+        "name": "Excursión en barco",
+        "description": "Navegar hasta las islas o recorrer la costa.",
+        "keywords": "barco, vela, archipiélago, islas, crucero, lancha"
+      },
+      "flight": {
+        "name": "Vuelo",
+        "description": "Vuelos de ida y vuelta, con referencias de reserva.",
+        "keywords": "avión, aeropuerto, aerolínea, volar"
+      },
+      "carpool": {
+        "name": "Coche compartido",
+        "description": "Los participantes conducen y comparten sus plazas.",
+        "keywords": "coche, conducir, compartir coche, llevar"
+      },
+      "breakfast": {
+        "name": "Desayuno",
+        "description": "Empezar el día juntos.",
+        "keywords": "mañana, bufé, café"
+      },
+      "lunch": {
+        "name": "Almuerzo",
+        "description": "Un menú para elegir, contado para la cocina.",
+        "keywords": "restaurante, menú, mediodía, comida, almuerzo"
+      },
+      "fika": {
+        "name": "Pausa para el café",
+        "description": "Café y un bollo de canela.",
+        "keywords": "fika, pausa para el café, pastel, bollo, té, merienda"
+      },
+      "dinner": {
+        "name": "Cena",
+        "description": "Una comida por la noche, con bebidas para elegir.",
+        "keywords": "cena, restaurante, noche"
+      },
+      "barbecue": {
+        "name": "Barbacoa",
+        "description": "Parrilla al aire libre, tipo bufé.",
+        "keywords": "barbacoa, parrilla, asado, cena al aire libre"
+      },
+      "museum": {
+        "name": "Museo",
+        "description": "Salas, exposiciones y visitas guiadas.",
+        "keywords": "exposición, historia, ciencia, visita guiada"
+      },
+      "concert": {
+        "name": "Concierto o espectáculo",
+        "description": "Música, teatro o un espectáculo, con entradas.",
+        "keywords": "música, concierto, espectáculo, directo, grupo"
+      },
+      "zoo": {
+        "name": "Visita al zoo",
+        "description": "Jirafas, elefantes y todo lo demás.",
+        "keywords": "animales, parque de fauna, safari"
+      },
+      "aquarium": {
+        "name": "Acuario",
+        "description": "Peces, focas y la vida bajo el agua.",
+        "keywords": "peces, vida marina, tiburones"
+      },
+      "amusementPark": {
+        "name": "Parque de atracciones",
+        "description": "Atracciones y diversión para todo el grupo.",
+        "keywords": "parque temático, atracciones, montaña rusa, feria"
+      },
+      "tickets": {
+        "name": "Actividad con entradas",
+        "description": "Cualquier cosa con entradas o turnos.",
+        "keywords": "reserva, turno, entrada, admisión"
+      },
+      "birdwatching": {
+        "name": "Observación de aves",
+        "description": "Temprano por la mañana, con prismáticos y un guía.",
+        "keywords": "aves, pájaros, prismáticos, naturaleza, guía"
+      },
+      "hiking": {
+        "name": "Excursión a pie",
+        "description": "Un sendero hasta un mirador, al ritmo del grupo.",
+        "keywords": "sendero, senderismo, montaña, paseo por la naturaleza"
+      },
+      "beach": {
+        "name": "Playa",
+        "description": "Sol, baño y tiempo junto al agua.",
+        "keywords": "mar, bañarse, sol, arena, baño"
+      },
+      "kayaking": {
+        "name": "Kayak",
+        "description": "Remar juntos; los participantes se apuntan.",
+        "keywords": "canoa, remar, SUP, piragua"
+      },
+      "walkingTour": {
+        "name": "Ruta a pie",
+        "description": "Explorar a pie, con paradas por el camino.",
+        "keywords": "paseo por la ciudad, paseo, casco antiguo, visita guiada"
+      },
+      "campfire": {
+        "name": "Hoguera",
+        "description": "Una noche junto al fuego.",
+        "keywords": "fuego, nubes, noche, aire libre"
+      },
+      "northernLights": {
+        "name": "Auroras boreales",
+        "description": "Bajo el cielo nocturno, si el cielo lo permite.",
+        "keywords": "aurora, cielo nocturno, estrellas, observación"
+      },
+      "freeTime": {
+        "name": "Tiempo libre",
+        "description": "Tiempo propio, con sugerencias y grupos.",
+        "keywords": "libre, tiempo propio, explorar, descanso"
+      },
+      "spa": {
+        "name": "Spa",
+        "description": "Tratamientos y piscinas por turnos.",
+        "keywords": "bienestar, piscina, relax, tratamiento"
+      },
+      "sauna": {
+        "name": "Sauna",
+        "description": "Entrar en calor y luego un chapuzón en el lago.",
+        "keywords": "vapor, jacuzzi, baño frío, baño"
+      },
+      "welcome": {
+        "name": "Bienvenida",
+        "description": "Unas palabras para empezar el viaje.",
+        "keywords": "apertura, inicio, presentación, discurso"
+      },
+      "safety": {
+        "name": "Normas de seguridad",
+        "description": "Lo que todos deben saber, confirmado por cada participante.",
+        "keywords": "normas, emergencia, instrucciones, seguridad"
+      },
+      "workshop": {
+        "name": "Taller",
+        "description": "Ideas, charlas y trabajo en equipo.",
+        "keywords": "sesión, lluvia de ideas, charla, aprendizaje"
+      },
+      "party": {
+        "name": "Fiesta",
+        "description": "Celebrarlo juntos.",
+        "keywords": "celebración, baile, discoteca, noche"
+      },
+      "hotel": {
+        "name": "Llegada al hotel",
+        "description": "Habitaciones, llaves y un buen descanso.",
+        "keywords": "check-in, alojamiento, habitaciones, cabaña, albergue"
+      },
+      "groupPhoto": {
+        "name": "Foto de grupo",
+        "description": "Todos juntos en una sola imagen.",
+        "keywords": "foto, imagen, fotógrafo, recuerdo"
+      },
+      "shopping": {
+        "name": "Compras",
+        "description": "Tiempo para tiendas y mercados.",
+        "keywords": "tiendas, mercado, recuerdos, centro comercial"
+      },
+      "custom": {
+        "name": "Etapa personalizada",
+        "description": "Cualquier otra cosa, a tu manera.",
+        "keywords": "otro, cualquier cosa, propio"
+      },
+      "airportTransfer": {
+        "name": "Traslado al aeropuerto",
+        "description": "Un autocar entre el aeropuerto y el hotel.",
+        "keywords": "lanzadera, autocar, autobús, llegada, salida, traslado"
+      },
+      "nightTrain": {
+        "name": "Tren nocturno",
+        "description": "Coche cama: te acuestas y despiertas allí.",
+        "keywords": "coche cama, nocturno, litera, tren"
+      },
+      "tram": {
+        "name": "Tranvía",
+        "description": "Cruzar la ciudad en tranvía.",
+        "keywords": "tranvía, metro ligero, transporte público"
+      },
+      "metro": {
+        "name": "Metro",
+        "description": "Unas paradas bajo tierra.",
+        "keywords": "metro, subterráneo, transporte público"
+      },
+      "cruise": {
+        "name": "Crucero",
+        "description": "Una noche en el mar, con camarotes y cena a bordo.",
+        "keywords": "barco, noche, camarote, ferri, mar"
+      },
+      "rentalCar": {
+        "name": "Coche de alquiler",
+        "description": "Coches que el grupo alquila y conduce.",
+        "keywords": "alquiler de coches, conducir, viaje por carretera, vehículo"
+      },
+      "taxi": {
+        "name": "Taxi",
+        "description": "Un taxi o un minibús, reservado para el grupo.",
+        "keywords": "taxi, minibús, trayecto, uber"
+      },
+      "bikeRide": {
+        "name": "En bici",
+        "description": "Ir juntos en bici, o en bicis compartidas.",
+        "keywords": "bicicleta, bici, bicis compartidas, bici eléctrica"
+      },
+      "onFoot": {
+        "name": "A pie",
+        "description": "Caminar juntos hasta el siguiente lugar.",
+        "keywords": "caminar, andar, paseo"
+      },
+      "cableCar": {
+        "name": "Teleférico",
+        "description": "Subir la montaña en telecabina o telesilla.",
+        "keywords": "telecabina, remonte, telesilla, teleférico, funicular"
+      },
+      "brunch": {
+        "name": "Brunch",
+        "description": "Un desayuno tardío y tranquilo que se alarga hasta el almuerzo.",
+        "keywords": "desayuno, bufé, media mañana"
+      },
+      "packedLunch": {
+        "name": "Comida para llevar",
+        "description": "Fiambreras para llevar; cada participante elige la suya.",
+        "keywords": "fiambrera, para llevar, bocadillos, sobre la marcha"
+      },
+      "picnic": {
+        "name": "Pícnic",
+        "description": "Una manta sobre la hierba y comida para compartir.",
+        "keywords": "parque, comida al aire libre, manta, cesta"
+      },
+      "iceCream": {
+        "name": "Algo dulce",
+        "description": "Helado, tarta o pasteles por el camino.",
+        "keywords": "helado, postre, tarta, pastel, gelato, dulces"
+      },
+      "galaDinner": {
+        "name": "Cena de gala",
+        "description": "Una cena festiva con un menú para elegir.",
+        "keywords": "banquete, cena formal, entrega de premios, alta cocina, tres platos"
+      },
+      "foodMarket": {
+        "name": "Mercado gastronómico",
+        "description": "Comida callejera y puestos: cada uno elige lo suyo.",
+        "keywords": "comida callejera, mercado gastronómico, mercado, puestos, food court"
+      },
+      "wineTasting": {
+        "name": "Cata de vinos",
+        "description": "Probar y aprender, con algo para picar; los participantes se apuntan.",
+        "keywords": "viñedo, bodega, vino, cata de cerveza, whisky, sumiller"
+      },
+      "afterWork": {
+        "name": "Algo de beber",
+        "description": "Un afterwork, un bar o una azotea; los participantes se apuntan.",
+        "keywords": "bar, afterwork, cócteles, pub, cerveza, azotea"
+      },
+      "gallery": {
+        "name": "Galería de arte",
+        "description": "Pintura, fotografía y arte moderno.",
+        "keywords": "arte, exposición, pintura, fotografía, diseño"
+      },
+      "castle": {
+        "name": "Castillo o palacio",
+        "description": "Salones reales, jardines y murallas antiguas.",
+        "keywords": "palacio, fortaleza, real, historia, casa señorial, patrimonio"
+      },
+      "sightseeing": {
+        "name": "Turismo por la ciudad",
+        "description": "Lo más destacado de la ciudad, con guía.",
+        "keywords": "tour por la ciudad, visita guiada, monumentos, bus turístico, casco antiguo"
+      },
+      "theatre": {
+        "name": "Teatro u ópera",
+        "description": "Una noche de teatro, ópera o ballet, con entradas.",
+        "keywords": "ópera, ballet, musical, obra, espectáculo, comedia, escenario"
+      },
+      "festival": {
+        "name": "Festival",
+        "description": "Música, comida y gente durante un día.",
+        "keywords": "festival de música, feria, evento, concierto al aire libre"
+      },
+      "cinema": {
+        "name": "Cine",
+        "description": "Una película juntos, palomitas incluidas.",
+        "keywords": "película, cine, proyección, palomitas"
+      },
+      "bowling": {
+        "name": "Bolos",
+        "description": "Pistas, equipos y un marcador.",
+        "keywords": "bolos, bolera, pistas, juegos"
+      },
+      "escapeRoom": {
+        "name": "Escape room",
+        "description": "Resolver los enigmas en equipo antes de que se acabe el tiempo.",
+        "keywords": "enigma, misterio, reto en equipo, acertijos"
+      },
+      "cookingClass": {
+        "name": "Clase de cocina",
+        "description": "Cocinar con un chef y luego comérselo.",
+        "keywords": "chef, cocina, repostería, gastronomía, taller"
+      },
+      "sportsMatch": {
+        "name": "Ver un partido",
+        "description": "Fútbol, hockey o una carrera, desde la grada.",
+        "keywords": "partido, fútbol, hockey, estadio, pabellón, deporte"
+      },
+      "karaoke": {
+        "name": "Karaoke",
+        "description": "Cantar a pleno pulmón; los participantes se apuntan.",
+        "keywords": "cantar, canciones, micrófono, noche"
+      },
+      "quizNight": {
+        "name": "Noche de preguntas o juegos",
+        "description": "Equipos, preguntas y un ganador.",
+        "keywords": "trivial, concurso, juegos de mesa, juegos, competición"
+      },
+      "skiing": {
+        "name": "Esquí",
+        "description": "Pistas, remontes y forfaits; alquiler si hace falta.",
+        "keywords": "esquí, snowboard, pistas, forfait, pista, esquí de fondo"
+      },
+      "cyclingTour": {
+        "name": "Ruta en bici",
+        "description": "Una ruta guiada, con bicis de alquiler.",
+        "keywords": "ruta en bici, bicicleta, ciclismo, bici eléctrica"
+      },
+      "golf": {
+        "name": "Golf",
+        "description": "Una vuelta en el campo o el campo de prácticas; los participantes se apuntan.",
+        "keywords": "campo de golf, campo de prácticas, minigolf, putt"
+      },
+      "fishing": {
+        "name": "Pesca",
+        "description": "Cañas, un guía y quizá una captura; los participantes se apuntan.",
+        "keywords": "pesca, salida de pesca, lago, pesca en el mar, pesca en hielo"
+      },
+      "climbing": {
+        "name": "Escalada",
+        "description": "Un rocódromo o roca de verdad, con monitores; los participantes se apuntan.",
+        "keywords": "búlder, escalada en roca, rocódromo, circuito de cuerdas, parque de aventura"
+      },
+      "swimming": {
+        "name": "Natación",
+        "description": "Una piscina, un lago o el mar.",
+        "keywords": "nadar, piscina, baño, lago, parque acuático"
+      },
+      "teamGames": {
+        "name": "Juegos en equipo",
+        "description": "Fútbol, kubb o carreras de relevos en el césped.",
+        "keywords": "deporte, kubb, fútbol, relevos, juegos al aire libre, jornada deportiva"
+      },
+      "morningRun": {
+        "name": "Carrera matinal",
+        "description": "Un trote suave antes del desayuno; los participantes se apuntan.",
+        "keywords": "footing, correr, carrera, ejercicio"
+      },
+      "wildlifeSafari": {
+        "name": "Safari de fauna",
+        "description": "Buscar alces, ciervos o focas con un guía.",
+        "keywords": "alce, safari, animales, naturaleza, castor, focas"
+      },
+      "massage": {
+        "name": "Masaje",
+        "description": "Tratamientos reservados por turnos; los participantes se apuntan.",
+        "keywords": "tratamiento, bienestar, terapia, relax"
+      },
+      "yoga": {
+        "name": "Yoga",
+        "description": "Estirar y respirar juntos; los participantes se apuntan.",
+        "keywords": "estiramientos, meditación, mindfulness, pilates"
+      },
+      "rest": {
+        "name": "Descanso",
+        "description": "Una hora tranquila para recargar pilas.",
+        "keywords": "siesta, pausa, descanso, relax, libre"
+      },
+      "registration": {
+        "name": "Acreditación",
+        "description": "Identificadores, llaves y bolsas de bienvenida.",
+        "keywords": "registro, acreditaciones, llegada, recepción, mostrador de bienvenida"
+      },
+      "meeting": {
+        "name": "Reunión",
+        "description": "Un orden del día, una sala y quién presenta.",
+        "keywords": "conferencia, sesión, presentación, jornada fuera, orden del día, ponencia"
+      },
+      "teamBuilding": {
+        "name": "Team building",
+        "description": "Retos que unen al grupo.",
+        "keywords": "actividad de equipo, rompehielos, reto, juegos de grupo"
+      },
+      "checkOut": {
+        "name": "Salida del hotel",
+        "description": "Habitaciones vacías, llaves devueltas, equipaje listo.",
+        "keywords": "check-out, salida, equipaje, llaves"
+      },
+      "farewell": {
+        "name": "Despedida",
+        "description": "Un gracias y un adiós antes de que todos vuelvan a casa.",
+        "keywords": "adiós, cierre, gracias, balance, final"
+      }
+    }
+  },
+  "facilities": {
+    "kinds": {
+      "stepFree": "Acceso sin escalones",
+      "elevator": "Ascensor",
+      "seating": "Asientos y zonas de descanso",
+      "shortWalk": "Paseo corto",
+      "parking": "Parada y aparcamiento cerca",
+      "wheelchairLoan": "Silla de ruedas en préstamo",
+      "toilet": "Aseos",
+      "accessibleToilet": "Aseo accesible",
+      "shelter": "Refugio del sol y la lluvia",
+      "water": "Agua potable",
+      "quietRoom": "Espacio tranquilo",
+      "firstAid": "Botiquín de primeros auxilios",
+      "defibrillator": "Desfibrilador (DEA)",
+      "medicalCare": "Personal sanitario cerca",
+      "pharmacy": "Farmacia",
+      "fridge": "Nevera para medicamentos",
+      "power": "Electricidad para dispositivos médicos",
+      "hearingLoop": "Bucle magnético",
+      "assistance": "Alguien que ayude"
+    },
+    "status": {
+      "yes": "Disponible",
+      "limited": "Limitado",
+      "no": "No disponible",
+      "unknown": "Sin describir"
+    },
+    "choice": {
+      "unset": "–",
+      "yes": "Sí",
+      "limited": "En parte",
+      "no": "No"
+    },
+    "groups": {
+      "moving": "Desplazarse",
+      "comfort": "Comodidad",
+      "health": "Salud",
+      "help": "Ayuda"
+    },
+    "terrains": {
+      "flat": "Caminos llanos y regulares",
+      "gentle": "Pendientes suaves",
+      "steep": "Empinado en algunos tramos",
+      "stairs": "Escaleras",
+      "uneven": "Terreno irregular"
+    },
+    "walk": "Unos {meters} m a pie",
+    "distance": "A {meters} m",
+    "sectionTitle": "Acceso y salud",
+    "sectionHint": "Lo que ofrece esta etapa para desplazarse, la comodidad y la salud.",
+    "mattersToYou": "Importante para ti",
+    "alsoHere": "También aquí",
+    "noneDescribed": "El organizador aún no ha descrito los servicios de aquí. Un guía puede decírtelo.",
+    "seeTrip": "Acceso y salud de todo el viaje",
+    "loadError": "No se han podido cargar los servicios.",
+    "settingsHint": "Para participantes con problemas de salud y participantes mayores: lo que el grupo lleva a todas partes.",
+    "settingsEditorTitle": "Lo que lleva el grupo",
+    "settingsEditorHint": "Los participantes cuentan con esto en cada etapa. Indica dónde se guarda o a quién preguntar.",
+    "editor": {
+      "title": "Servicios de acceso y salud",
+      "hint": "Para participantes mayores y con problemas de salud: lo que ofrece esta etapa. Deja en blanco lo que no sepas.",
+      "summary": "{count, plural, =0 {Aún no hay nada descrito} one {# servicio descrito} many {# servicios descritos} other {# servicios descritos}}",
+      "neededSummary": "{count, plural, one {# que necesitan los participantes} many {# que necesitan los participantes} other {# que necesitan los participantes}}",
+      "needed": "{count, plural, one {# participante lo necesita} many {# participantes lo necesitan} other {# participantes lo necesitan}}",
+      "noteFor": "Dónde o qué saber: {facility}",
+      "notePlaceholder": "Dónde, o qué conviene saber",
+      "distanceFor": "Distancia en metros: {facility}",
+      "distancePlaceholder": "m",
+      "terrain": "Terreno",
+      "terrainUnset": "Sin indicar",
+      "walk": "A pie en esta etapa (metros)",
+      "note": "Algo más sobre el acceso",
+      "optional": "opcional"
+    },
+    "overview": {
+      "title": "Acceso y salud",
+      "tagline": "Lo que ofrece cada etapa y lo que el grupo lleva siempre.",
+      "groupTitle": "Siempre con el grupo",
+      "groupHint": "Vaya donde vaya el viaje, esto va también.",
+      "groupEmpty": "Aún no hay nada. Pregunta a un guía.",
+      "groupEmptyOrganizer": "Aún no hay nada.",
+      "groupEdit": "Añadir en los ajustes del viaje",
+      "stepsTitle": "Etapa a etapa",
+      "stepsHint": "Elige los servicios que quieres seguir a lo largo del viaje.",
+      "stepsHintMine": "Se muestra lo que piden tus necesidades. Elige otros para seguirlos también.",
+      "chipsLabel": "Servicios que mostrar",
+      "coverage": "{total, plural, =0 {Aún no hay etapas} one {En {yes} de # etapa} many {En {yes} de # etapas} other {En {yes} de # etapas}}",
+      "day": "Día {n}",
+      "allDay": "Todo el día",
+      "noSteps": "Aún no hay etapas previstas.",
+      "notDescribed": "{count, plural, one {# más sin describir} many {# más sin describir} other {# más sin describir}}",
+      "nothingDescribed": "Aún sin describir"
+    }
+  },
+  "location": {
+    "title": "Compartir mi ubicación",
+    "body": "Elige quién puede ver dónde estás y durante cuánto tiempo. Solo se guarda tu última posición; se borra cuando dejas de compartir.",
+    "whoTitle": "Quién puede verla",
+    "guides": "Mis guías",
+    "guidesHint": "Los organizadores y los guías de grupo.",
+    "everyone": "Todos en el viaje",
+    "everyoneHint": "Todos los participantes pueden encontrarte en el mapa.",
+    "chooseTitle": "O elige personas",
+    "search": "Buscar a un participante",
+    "guideLabel": "Guía",
+    "howLong": "Durante cuánto tiempo",
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# hora} many {# horas} other {# horas}}",
+    "privacy": "Tu posición se actualiza desde este teléfono mientras la aplicación está abierta, como mucho cada 20 segundos. Nadie ve dónde has estado, solo dónde estás ahora.",
+    "nobody": "Elige al menos una opción: tus guías, todos o alguien de la lista.",
+    "noLocation": "Tu teléfono no ha dado una ubicación. Permite la ubicación para esta aplicación e inténtalo de nuevo.",
+    "start": "Empezar a compartir",
+    "starting": "Buscando tu ubicación…",
+    "update": "Actualizar",
+    "stop": "Detener",
+    "sharingNow": "Compartes tu ubicación con {who} hasta {until}.",
+    "sharingBar": "Compartiendo tu ubicación con {who} hasta {until}",
+    "sharingWithYou": "{count, plural, one {# persona comparte contigo} many {# personas comparten contigo} other {# personas comparten contigo}}",
+    "seen": "visto {ago}",
+    "until": "hasta {until}",
+    "show": "Mostrar",
+    "directionsTo": "Cómo llegar hasta {name}",
+    "audience": {
+      "guides": "tus guías",
+      "everyone": "todos en el viaje"
+    }
+  },
+  "memories": {
+    "archivedTitle": "Ahora, un recuerdo",
+    "archivedBody": "Este viaje está archivado y se queda aquí para todos los que estuvieron. Añade fotos y vídeos cuando quieras.",
+    "settingsTitle": "Archivo",
+    "settingsHint": "Cuando un viaje termina se archiva, nunca se borra: los participantes pueden volver a verlo y añadir y descargar fotos y vídeos todo el tiempo que quieran.",
+    "settingsArchived": "Este viaje está archivado. El plan, las respuestas y las invitaciones están cerrados; las fotos y los vídeos siguen abiertos. Reábrelo para cambiar el plan.",
+    "settingsSoon": "Este viaje se archivará el {date}.",
+    "settingsLater": "Se archivará {days} días después de su último día.",
+    "archiveNow": "Archivar ahora",
+    "reopen": "Reabrir el viaje"
+  },
+  "guide": {
+    "title": "La guía",
+    "tagline": "Cómo funciona tu viaje, en las pantallas reales.",
+    "metaDescription": "Una historia para los participantes, un manual para los organizadores y guías breves para guías de grupo y colaboradores.",
+    "who": "¿Quién eres en este viaje?",
+    "language": "Idioma",
+    "toApp": "Abrir la aplicación",
+    "howThisWorks": "Cómo funciona (abre la guía)",
+    "play": "Reproducir el clip",
+    "pause": "Pausar el clip",
+    "onThisScreen": "En esta pantalla",
+    "yourTurn": "Te toca",
+    "goodToKnow": "Conviene saber",
+    "chapterOf": "Capítulo {n} de {total}",
+    "stepOf": "Paso {n} de {total}",
+    "minutes": "{n} min",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "more": "Más de la guía",
+    "start": "Empezar a leer",
+    "search": "Buscar en la guía",
+    "searchEmpty": "No se ha encontrado nada. Prueba otra palabra.",
+    "books": {
+      "story": {
+        "title": "Me voy de viaje",
+        "subtitle": "El fin de semana de Ahmed en Sandhamn",
+        "short": "La historia",
+        "body": "Acompaña a Ahmed de la invitación a los recuerdos: once capítulos breves en las pantallas reales.",
+        "meta": "{count} capítulos · {minutes} min",
+        "end": "Volver a la historia"
+      },
+      "organizer": {
+        "title": "Yo organizo",
+        "subtitle": "El primer viaje de Sara",
+        "short": "El manual",
+        "body": "Planea un viaje en nueve pasos, de la primera idea a los recuerdos, como hace Sara.",
+        "meta": "{count} pasos · {minutes} min",
+        "end": "Volver al manual"
+      },
+      "group-guide": {
+        "title": "Soy guía de grupo",
+        "subtitle": "Jonas en el muelle",
+        "short": "Para guías de grupo",
+        "body": "Lo que ve un guía de grupo además de lo que ve un participante, y cómo ayudar a quien se pierde.",
+        "meta": "{minutes} min",
+        "end": "Volver a la guía"
+      },
+      "partner": {
+        "title": "Soy colaborador",
+        "subtitle": "La cocina de Lena",
+        "short": "Para colaboradores",
+        "body": "Para restaurantes y otros: qué muestra su enlace y qué puede hacer con él.",
+        "meta": "{minutes} min",
+        "end": "Volver a la guía"
+      }
+    },
+    "quick": {
+      "title": "¿Tienes prisa?",
+      "body": "Toda la historia en tres pasos.",
+      "join": "Únete con el código de tu correo",
+      "joinBody": "Abre la invitación, toca Unirme al viaje y escribe las seis cifras.",
+      "needs": "Dinos tus necesidades una vez",
+      "needsBody": "Tus alergias y tu dieta, compartidas como tú elijas.",
+      "day": "Ese día, abre Mi viaje",
+      "dayBody": "Se abre en lo que está pasando ahora y en lo que viene después.",
+      "read": "Leer el capítulo"
+    },
+    "diagrams": {
+      "allergy-flow": {
+        "title": "Adónde va tu alergia",
+        "profile": "Tu perfil de viaje",
+        "profileBody": "Gluten: alergia grave. Se indica una vez y sirve en cada viaje.",
+        "consent": "Tú eliges, en cada viaje",
+        "consentBody": "Qué compartes en este viaje y con quién.",
+        "organizer": "Los organizadores",
+        "organizerBody": "Ven tu nombre y tus necesidades, para planear comidas y transporte.",
+        "kitchen": "El restaurante",
+        "kitchenBody": "Ve «Invitado 2: Gluten, alergia grave». Sin nombre.",
+        "members": "Los demás participantes",
+        "membersBody": "No ven nada de tus necesidades."
+      },
+      "choice-life": {
+        "title": "La vida de una elección",
+        "open": "Se abre la elección",
+        "openBody": "Elige y cambia de idea tantas veces como quieras.",
+        "reminder": "Un recordatorio",
+        "reminderBody": "El día antes del cierre, si no has elegido.",
+        "close": "Fin del plazo para elegir",
+        "closeBody": "Tu elección queda fijada, para que la cocina pueda organizarse.",
+        "default": "¿Sin respuesta?",
+        "defaultBody": "Recibes lo que el organizador eligió para quienes no eligen."
+      },
+      "roles": {
+        "title": "Quién es quién en un viaje",
+        "organizer": "Organizadores",
+        "organizerBody": "Planean el viaje, invitan a la gente, suman colaboradores y ven las necesidades que los participantes comparten con ellos.",
+        "guide": "Guías de grupo",
+        "guideBody": "Participan como los demás y ayudan ese día a quien lo pida.",
+        "member": "Participantes",
+        "memberBody": "Siguen el plan, hacen sus elecciones y deciden qué comparten.",
+        "partner": "Colaboradores",
+        "partnerBody": "Un restaurante o una empresa de autobuses: un enlace solo con lo que necesitan, y sin nombres."
+      },
+      "trip-life": {
+        "title": "La vida de un viaje",
+        "planning": "Preparación",
+        "planningBody": "El plan crece, la gente se une y elige.",
+        "live": "En curso",
+        "liveBody": "El viaje está en marcha: la aplicación se abre en el ahora.",
+        "wrapped": "Acaba de terminar",
+        "wrappedBody": "Siguen llegando fotos y vídeos.",
+        "archived": "Un recuerdo",
+        "archivedBody": "Se archiva a las dos semanas y se guarda para todos.",
+        "reopen": "Un organizador puede reabrir un viaje archivado durante otras dos semanas."
+      },
+      "partner-scopes": {
+        "title": "Qué puede hacer el enlace de un restaurante",
+        "preset": "El ajuste para restaurantes, tal como lo usó Sara",
+        "namesOff": "Desactivado: los invitados son números. Activado, muestra los nombres de pila de quienes lo aceptaron, tras un PIN."
+      }
+    }
+  },
+  "admin": {
+    "title": "Organizadores",
+    "intro": "Solo las personas de esta lista y los administradores pueden crear viajes. Los demás se unen a los viajes a los que se les invita.",
+    "adminsOnly": "Solo los administradores pueden ver y cambiar quién crea viajes.",
+    "addTitle": "Permitir que alguien cree viajes",
+    "emails": "Direcciones de correo",
+    "emailsHint": "La dirección con la que inicia sesión. Sepáralas con comas, espacios o saltos de línea.",
+    "invalid": "No son direcciones de correo: {list}",
+    "add": "{count, plural, =0 {Añadir} one {Añadir # organizador} many {Añadir # organizadores} other {Añadir # organizadores}}",
+    "added": "{added, plural, =0 {No se ha añadido a nadie nuevo.} one {# organizador añadido.} many {# organizadores añadidos.} other {# organizadores añadidos.}} {already, plural, =0 {} one {# ya estaba en la lista.} many {# ya estaban en la lista.} other {# ya estaban en la lista.}}",
+    "listTitle": "{count, plural, =0 {Organizadores} one {# organizador} many {# organizadores} other {# organizadores}}",
+    "none": "Aún no hay nadie en la lista: solo los administradores pueden crear viajes.",
+    "addedOn": "Añadido el {date}",
+    "remove": "Quitar",
+    "removeFor": "Quitar a {email}",
+    "removeConfirm": "¿Impedir que {email} cree viajes nuevos? Los viajes que ya creó siguen siendo suyos.",
+    "removed": "{email} ya no puede crear viajes nuevos.",
+    "admins": "Administradores (definidos en el servidor): {list}"
+  }
+}

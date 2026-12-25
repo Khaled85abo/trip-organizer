@@ -7,6 +7,10 @@ describe('fold', () => {
     expect(fold('Strömkajen')).toBe('stromkajen');
     expect(fold('Tromsø')).toBe('tromso');
     expect(fold('Café')).toBe('cafe');
+    expect(fold('Ayvalık')).toBe('ayvalik');
+    expect(fold('İzmir')).toBe('izmir');
+    expect(fold('Straße')).toBe('strasse');
+    expect(fold('Ёлка')).toBe(fold('елка'));
   });
 
   it('ignores Arabic marks and spelling variants people type either way', () => {

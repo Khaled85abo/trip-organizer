@@ -1,0 +1,27 @@
+export const meta = {
+  title: 'Seçimler ve son tarihler',
+  tagline: 'Bir kez, doğru anda sorun',
+};
+
+Krog Ankaret’teki öğle yemeğinin bir menüsü var, yani katılımcılar seçim yapıyor. Sara, servisten dakikalar önce hiçbir şey değişmesin diye seçimlerin ne zaman kapanacağını ve seçmeyenlerin ne alacağını belirliyor.
+
+<Screen
+  id="editor-meal"
+  alt="Öğle yemeğini düzenleme: seçmeyenlerin alacağı (fırında kök sebzeler, kırmızı yaban mersini sorbesi, alkolsüz) ve Seçimler ne zaman kapanır; 30 dk önce, 1 saat önce, 3 saat önce, Bir önceki akşam, 18:00, Saat seçin veya Son tarih yok seçenekleriyle."
+/>
+
+Düzenleyici sonucu sade bir cümleyle söyler, böylece şüphe kalmaz. Katılımcılar bir gün önce hatırlatma alır; son tarihte seçim yapmayanlar varsayılanı alır ve mutfak bunu diğer seçimler gibi sayar.
+
+<Diagram id="choice-life" />
+
+<YourTurn>
+
+1. Bir yemeği, ulaşım durağını ya da kaydı açın ve <Ui k="plan.choicesClose.title" /> ayarını yapın.
+2. Seçmeyen katılımcıların ne alacağını seçin.
+3. Tişört bedenleri gibi tüm geziye bir soru için, kendi son tarihiyle bir soru ekleyin.
+
+</YourTurn>
+
+<GoodToKnow>
+  Son tarihi olmayan bir seçim planda bir ipucu alır; böylece unutulan bir seçim mutfağı şaşırtmaz.
+</GoodToKnow>

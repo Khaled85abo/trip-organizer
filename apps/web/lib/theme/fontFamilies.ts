@@ -5,6 +5,7 @@
 export const loadedFontFamilies = [
   'IBM Plex Sans Arabic',
   'Inter',
+  'Manrope',
   'Plus Jakarta Sans',
   'Readex Pro',
   'Space Grotesk',

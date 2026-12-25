@@ -18,7 +18,12 @@
     "sv",
     "ar",
     "fi",
-    "fa"
+    "fa",
+    "fr",
+    "de",
+    "tr",
+    "es",
+    "ru"
   ],
   "defaultLocale": "en",
   "accessTokenLifespan": 300,

@@ -5,207 +5,357 @@
     "sv": "resa",
     "ar": "رحلة",
     "fi": "matka",
-    "fa": "سفر"
+    "fa": "سفر",
+    "fr": "voyage",
+    "de": "Reise",
+    "tr": "gezi",
+    "es": "viaje",
+    "ru": "поездка"
   },
   "member": {
     "note": "role: a person taking part in the trip",
     "sv": "deltagare",
     "ar": "مشارك",
     "fi": "osallistuja",
-    "fa": "شرکت‌کننده"
+    "fa": "شرکت‌کننده",
+    "fr": "participant",
+    "de": "Teilnehmende",
+    "tr": "katılımcı",
+    "es": "participante",
+    "ru": "участник"
   },
   "organizer": {
     "note": "role: the person who plans the trip",
     "sv": "arrangör",
     "ar": "منظم",
     "fi": "järjestäjä",
-    "fa": "برگزارکننده"
+    "fa": "برگزارکننده",
+    "fr": "organisateur",
+    "de": "Organisator",
+    "tr": "organizatör",
+    "es": "organizador",
+    "ru": "организатор"
   },
   "co-organizer": {
     "note": "role: plans the trip together with the organizer",
     "sv": "medarrangör",
     "ar": "منظم مشارك",
     "fi": "kanssajärjestäjä",
-    "fa": "برگزارکنندهٔ همکار"
+    "fa": "برگزارکنندهٔ همکار",
+    "fr": "co-organisateur",
+    "de": "Mitorganisator",
+    "tr": "yardımcı organizatör",
+    "es": "coorganizador",
+    "ru": "соорганизатор"
   },
   "group guide": {
     "note": "role: leads a group on the day (a teacher, a colleague)",
     "sv": "gruppguide",
     "ar": "مرشد المجموعة",
     "fi": "ryhmäopas",
-    "fa": "راهنمای گروه"
+    "fa": "راهنمای گروه",
+    "fr": "guide de groupe",
+    "de": "Gruppenleitung",
+    "tr": "grup rehberi",
+    "es": "guía de grupo",
+    "ru": "руководитель группы"
   },
   "partner": {
     "note": "role: a restaurant, bus company or venue that serves the trip",
     "sv": "partner",
     "ar": "شريك",
     "fi": "kumppani",
-    "fa": "شریک"
+    "fa": "شریک",
+    "fr": "partenaire",
+    "de": "Partner",
+    "tr": "iş ortağı",
+    "es": "colaborador",
+    "ru": "партнёр"
   },
   "step": {
     "note": "one point on the trip's path: a boat, a lunch, free time",
     "sv": "steg",
     "ar": "محطة",
     "fi": "vaihe",
-    "fa": "مرحله"
+    "fa": "مرحله",
+    "fr": "étape",
+    "de": "Station",
+    "tr": "durak",
+    "es": "etapa",
+    "ru": "этап"
   },
   "activity": {
     "note": "what happens at a step",
     "sv": "aktivitet",
     "ar": "نشاط",
     "fi": "aktiviteetti",
-    "fa": "فعالیت"
+    "fa": "فعالیت",
+    "fr": "activité",
+    "de": "Aktivität",
+    "tr": "etkinlik",
+    "es": "actividad",
+    "ru": "мероприятие"
   },
   "My trip": {
     "note": "the member's home screen",
     "sv": "Min resa",
     "ar": "رحلتي",
     "fi": "Matkani",
-    "fa": "سفر من"
+    "fa": "سفر من",
+    "fr": "Mon voyage",
+    "de": "Meine Reise",
+    "tr": "Gezim",
+    "es": "Mi viaje",
+    "ru": "Моя поездка"
   },
   "Journey": {
     "note": "the view of the trip as a path of steps",
     "sv": "Resan",
     "ar": "المسار",
     "fi": "Reitti",
-    "fa": "مسیر"
+    "fa": "مسیر",
+    "fr": "Parcours",
+    "de": "Ablauf",
+    "tr": "Rota",
+    "es": "Recorrido",
+    "ru": "Маршрут"
   },
   "pod": {
     "note": "a small group inside the trip, chosen by members",
     "sv": "podd",
     "ar": "مجموعة صغيرة",
     "fi": "pienryhmä",
-    "fa": "گروه کوچک"
+    "fa": "گروه کوچک",
+    "fr": "petit groupe",
+    "de": "Kleingruppe",
+    "tr": "küçük grup",
+    "es": "grupo pequeño",
+    "ru": "мини-группа"
   },
   "choice": {
     "note": "what a member picks: a dish, a way to travel",
     "sv": "val",
     "ar": "اختيار",
     "fi": "valinta",
-    "fa": "انتخاب"
+    "fa": "انتخاب",
+    "fr": "choix",
+    "de": "Auswahl",
+    "tr": "seçim",
+    "es": "elección",
+    "ru": "выбор"
   },
   "choices close": {
     "note": "the moment members can no longer change their choice",
     "sv": "valen stänger",
     "ar": "تُغلق الاختيارات",
     "fi": "valinnat sulkeutuvat",
-    "fa": "مهلت انتخاب تمام می‌شود"
+    "fa": "مهلت انتخاب تمام می‌شود",
+    "fr": "fin des choix",
+    "de": "Auswahl endet",
+    "tr": "seçimler kapanır",
+    "es": "fin del plazo para elegir",
+    "ru": "выбор закрывается"
   },
   "deadline": {
     "note": "when something must be answered",
     "ar": "الموعد النهائي",
     "fi": "määräaika",
-    "fa": "مهلت"
+    "fa": "مهلت",
+    "fr": "date limite",
+    "de": "Frist",
+    "tr": "son tarih",
+    "es": "plazo",
+    "ru": "срок"
   },
   "to-dos": {
     "note": "what a member still has to answer",
     "sv": "att göra",
     "ar": "المهام",
     "fi": "tehtävät",
-    "fa": "کارها"
+    "fa": "کارها",
+    "fr": "à faire",
+    "de": "Aufgaben",
+    "tr": "yapılacaklar",
+    "es": "pendientes",
+    "ru": "задачи"
   },
   "dashboard": {
     "note": "the organizer's overview of answers and needs",
     "sv": "översikt",
     "ar": "لوحة المتابعة",
     "fi": "yleiskatsaus",
-    "fa": "نمای کلی"
+    "fa": "نمای کلی",
+    "fr": "vue d’ensemble",
+    "de": "Übersicht",
+    "tr": "genel bakış",
+    "es": "resumen",
+    "ru": "обзор"
   },
   "travel profile": {
     "note": "a member's needs, kept between trips",
     "sv": "reseprofil",
     "ar": "ملفك للسفر",
     "fi": "matkaprofiili",
-    "fa": "پروفایل سفر"
+    "fa": "پروفایل سفر",
+    "fr": "profil de voyage",
+    "de": "Reiseprofil",
+    "tr": "seyahat profili",
+    "es": "perfil de viaje",
+    "ru": "профиль путешественника"
   },
   "severe allergy": {
     "note": "safety: a reaction that can be life-threatening",
     "sv": "svår allergi",
     "ar": "حساسية شديدة",
     "fi": "vakava allergia",
-    "fa": "حساسیت شدید"
+    "fa": "حساسیت شدید",
+    "fr": "allergie sévère",
+    "de": "schwere Allergie",
+    "tr": "ciddi alerji",
+    "es": "alergia grave",
+    "ru": "тяжёлая аллергия"
   },
   "allergy": {
     "note": "safety",
     "sv": "allergi",
     "ar": "حساسية",
     "fi": "allergia",
-    "fa": "حساسیت"
+    "fa": "حساسیت",
+    "fr": "allergie",
+    "de": "Allergie",
+    "tr": "alerji",
+    "es": "alergia",
+    "ru": "аллергия"
   },
   "intolerance": {
     "note": "safety: makes the person unwell, not an allergy",
     "sv": "intolerans",
     "ar": "عدم تحمّل",
     "fi": "intoleranssi",
-    "fa": "عدم تحمل"
+    "fa": "عدم تحمل",
+    "fr": "intolérance",
+    "de": "Unverträglichkeit",
+    "tr": "intolerans",
+    "es": "intolerancia",
+    "ru": "непереносимость"
   },
   "adrenaline pen": {
     "note": "safety: an auto-injector for severe allergies",
     "sv": "adrenalinpenna",
     "ar": "قلم أدرينالين",
     "fi": "adrenaliinikynä",
-    "fa": "قلم آدرنالین"
+    "fa": "قلم آدرنالین",
+    "fr": "stylo d’adrénaline",
+    "de": "Adrenalin-Pen",
+    "tr": "adrenalin kalemi",
+    "es": "autoinyector de adrenalina",
+    "ru": "шприц-ручка с адреналином"
   },
   "accessibility": {
     "note": "physical access: steps, wheelchairs, hearing",
     "sv": "tillgänglighet",
     "ar": "إمكانية الوصول",
     "fi": "esteettömyys",
-    "fa": "دسترسی‌پذیری"
+    "fa": "دسترسی‌پذیری",
+    "fr": "accessibilité",
+    "de": "Barrierefreiheit",
+    "tr": "erişilebilirlik",
+    "es": "accesibilidad",
+    "ru": "доступность"
   },
   "facilities": {
     "note": "toilets, parking, wifi at a place",
     "ar": "المرافق",
     "fi": "palvelut",
-    "fa": "امکانات"
+    "fa": "امکانات",
+    "fr": "équipements",
+    "de": "Ausstattung",
+    "tr": "olanaklar",
+    "es": "servicios",
+    "ru": "удобства"
   },
   "consent": {
     "note": "privacy: a member agrees to share their needs",
     "sv": "samtycke",
     "ar": "الموافقة",
     "fi": "suostumus",
-    "fa": "رضایت"
+    "fa": "رضایت",
+    "fr": "consentement",
+    "de": "Einwilligung",
+    "tr": "açık rıza",
+    "es": "consentimiento",
+    "ru": "согласие"
   },
   "guest": {
     "note": "a person as a partner sees them, without a name",
     "sv": "gäst",
     "ar": "الضيف",
     "fi": "vieras",
-    "fa": "مهمان"
+    "fa": "مهمان",
+    "fr": "invité",
+    "de": "Gast",
+    "tr": "misafir",
+    "es": "invitado",
+    "ru": "гость"
   },
   "meal": {
     "note": "a step where food is served",
     "sv": "måltid",
     "ar": "وجبة",
     "fi": "ateria",
-    "fa": "وعدهٔ غذایی"
+    "fa": "وعدهٔ غذایی",
+    "fr": "repas",
+    "de": "Mahlzeit",
+    "tr": "yemek",
+    "es": "comida",
+    "ru": "приём пищи"
   },
   "menu": {
     "note": "the dishes a meal offers",
     "sv": "meny",
     "ar": "قائمة الطعام",
     "fi": "ruokalista",
-    "fa": "منو"
+    "fa": "منو",
+    "fr": "menu",
+    "de": "Menü",
+    "tr": "menü",
+    "es": "menú",
+    "ru": "меню"
   },
   "invitation": {
     "note": "how a person is asked to join a trip",
     "sv": "inbjudan",
     "ar": "دعوة",
     "fi": "kutsu",
-    "fa": "دعوت‌نامه"
+    "fa": "دعوت‌نامه",
+    "fr": "invitation",
+    "de": "Einladung",
+    "tr": "davet",
+    "es": "invitación",
+    "ru": "приглашение"
   },
   "weather scenes": {
     "note": "pictures that follow the weather",
     "sv": "väderscener",
     "ar": "مشاهد الطقس",
     "fi": "säänäkymät",
-    "fa": "صحنه‌های آب‌وهوا"
+    "fa": "صحنه‌های آب‌وهوا",
+    "fr": "scènes météo",
+    "de": "Wetterszenen",
+    "tr": "hava sahneleri",
+    "es": "escenas del tiempo",
+    "ru": "погодные сцены"
   },
   "archived": {
     "note": "a trip put away after it ended",
     "sv": "arkiverad",
     "ar": "مؤرشفة",
     "fi": "arkistoitu",
-    "fa": "بایگانی‌شده"
+    "fa": "بایگانی‌شده",
+    "fr": "archivé",
+    "de": "archiviert",
+    "tr": "arşivlendi",
+    "es": "archivado",
+    "ru": "в архиве"
   }
 }

@@ -16,10 +16,15 @@ import { MotionProvider } from '../lib/motion/MotionProvider';
 import { fontVariables } from '../lib/theme/fonts';
 import { ThemeProvider } from '../lib/theme/ThemeContext';
 import ar from '../messages/ar.json';
+import de from '../messages/de.json';
 import en from '../messages/en.json';
+import es from '../messages/es.json';
 import fa from '../messages/fa.json';
 import fi from '../messages/fi.json';
+import fr from '../messages/fr.json';
+import ru from '../messages/ru.json';
 import sv from '../messages/sv.json';
+import tr from '../messages/tr.json';
 import '../styles/globals.css';
 
 // Persian formats with Gregorian dates and Western digits, as in the app.
@@ -60,7 +65,7 @@ const withTheme: Decorator = (Story, context) => {
   // renders the pseudo-RTL locale: English text, right-to-left layout.
   const effectiveLocale =
     localeDirection(locale) === 'rtl' ? locale : direction === 'rtl' ? 'en-XB' : locale;
-  const messages = { en, sv, ar, fi, fa }[messagesLocale(effectiveLocale)];
+  const messages = { en, sv, ar, fi, fa, fr, de, tr, es, ru }[messagesLocale(effectiveLocale)];
 
   return (
     <NextIntlClientProvider

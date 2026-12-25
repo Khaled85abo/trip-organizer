@@ -102,6 +102,11 @@ export const winterAurora: ThemeDefinition = {
       display: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
       body: { family: 'IBM Plex Sans Arabic', fallback: 'system-ui, sans-serif' },
     },
+    // Space Grotesk has no Cyrillic letters, so headings take Manrope; Inter, the body font, has them.
+    cyrillic: {
+      display: { family: 'Manrope', fallback: 'system-ui, sans-serif' },
+      body: { family: 'Inter', fallback: 'system-ui, sans-serif' },
+    },
   },
   shape: {
     radius: brandRadius,

@@ -32,7 +32,7 @@ export function shotIds(): string[] {
 }
 
 /** Captured languages; the others show the English screens. */
-const capturedLocales = ['en', 'sv', 'ar', 'fi', 'fa'];
+const capturedLocales = ['en', 'sv', 'ar', 'fi', 'fa', 'fr', 'de', 'tr', 'es', 'ru'];
 
 export function shotLocale(locale: string): string {
   return capturedLocales.includes(locale) ? locale : 'en';

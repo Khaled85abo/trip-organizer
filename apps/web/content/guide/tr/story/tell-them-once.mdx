@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Bir kez söyleyin',
+  tagline: 'İhtiyaçlarınız, seçtiğiniz şekilde paylaşılır',
+};
+
+Ahmed’in çölyak hastalığı var. Yıllardır bunu garsonlara, konferans ikramcılarına ve yine de ona sandviç servis eden bir otel mutfağına anlatıyor. Eser miktarda gluten bile haftasını mahvetmeye yetiyor.
+
+Bu akşam, kanepede, bunu bir kez anlatıyor.
+
+Önce uygulama, bu gezide neleri paylaşmak istediğini sade bir dille soruyor. İhtiyaçları organizatörlere gidebilir. Restoran da görebilir, ama adı olmadan.
+
+<Screen
+  id="consent"
+  alt="Bu gezide paylaştıklarınız: ihtiyaçlarımı organizatörlerle paylaşma, iş ortaklarının ihtiyaçlarımı ismim olmadan görmesi, ismimi iş ortaklarına gösterme (kapalı) ve acil durum kişimi paylaşma anahtarları."
+>
+  <Spot at="organizers">Sara ihtiyaçlarını görür; yemekler ve ulaşım ona uyar</Spot>
+  <Spot at="partners">Restoran da görür, ama adı olmadan</Spot>
+</Screen>
+
+Sonra seyahat profili. Glutenı işaretliyor, uygulama ne kadar ciddi olduğunu soruyor. **Ciddi alerji** seçiyor: eser miktarı bile tehlikeli olabilir. Alkol içmediğini ve yakında bir tuvalete ihtiyacı olduğunu da ekliyor.
+
+<Screen
+  id="profile-allergy"
+  alt="Seyahat profilindeki alerjiler: Gluten işaretli ve Ciddi alerji olarak belirtilmiş; Alerjiniz ne kadar ciddi? (Gluten) sorusu ve adrenalin kalemi için bir anahtar."
+>
+  <Spot at="gluten">Restoranların yasal olarak bildirmesi gereken 14 alerjen</Spot>
+  <Spot at="severe">
+    Ciddiyet: alerji mi, yoksa eser miktarının bile tehlikeli olduğu ciddi bir alerji mi
+  </Spot>
+</Screen>
+
+Profil gezinin değil, onundur. Bir sonraki gezi onu yeniden kullanır ve her gezi onu yalnızca o izin verirse görür.
+
+<Diagram id="allergy-flow" />
+
+<YourTurn>
+
+1. <Ui k="consent.title" /> bölümünü okuyun ve paylaşmak istediklerinizi açın.
+2. Seyahat profilinizi açın, yiyemediklerinizi işaretleyin ve ne kadar ciddi olduğunu seçin.
+3. Önemli olan diğer şeyleri ekleyin: alkol, hareket, bir acil durum kişisi.
+
+</YourTurn>
+
+<GoodToKnow>
+  Restoran bir misafir numarası ve ihtiyacı görür; adları açmadıkça adınızı asla görmez. Sağlık
+  bilgileri yalnızca geziden kısa süre sonrasına kadar saklanır, sonra silinir.
+</GoodToKnow>

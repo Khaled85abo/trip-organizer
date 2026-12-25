@@ -166,7 +166,7 @@ export function BottomNav({
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                  'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-center text-xs leading-tight font-semibold transition-colors',
                   active ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
@@ -187,7 +187,7 @@ export function BottomNav({
               onClick={() => setOpen(true)}
               aria-haspopup="dialog"
               className={cx(
-                'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-xs font-semibold transition-colors',
+                'weather-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-0.375rem)] px-1 text-center text-xs leading-tight font-semibold transition-colors',
                 inSheet ? 'text-primary' : 'text-text-muted hover:text-text',
               )}
             >

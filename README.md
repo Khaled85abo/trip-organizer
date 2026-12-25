@@ -9,7 +9,7 @@ One living place for a group trip: company events, school trips, and private get
 | Web | React + Next.js (PWA), Tailwind v4, Motion |
 | Backend | Parse Server (Cloud Code, LiveQuery) on MongoDB |
 | Identity | Keycloak |
-| Languages | English, Swedish, Arabic and Persian (RTL), Finnish; more from one table ([plan](docs/plans/languages.md)) |
+| Languages | English, Swedish, Arabic and Persian (RTL), Finnish, French, German, Turkish, Spanish, Russian; more from one table ([plan](docs/plans/languages.md)) |
 
 ## Getting started
 

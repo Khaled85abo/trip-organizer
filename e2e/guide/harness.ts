@@ -6,7 +6,12 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { IntlMessageFormat } from 'intl-messageformat';
 import { withEnglishSafetyTerms } from '../../apps/web/lib/i18n/safetyTerms';
-import { formattingLocale, languages } from '../../packages/shared/src/i18n/locales';
+import {
+  formattingLocale,
+  languages,
+  productionLocales,
+  type Language,
+} from '../../packages/shared/src/i18n/locales';
 
 /**
  * The guide's capture (docs/plans/guide.md, 5.1): each shot in each language
@@ -26,8 +31,21 @@ export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
 
-export const locales = ['en', 'sv', 'ar', 'fi', 'fa'] as const;
-export type Locale = (typeof locales)[number];
+export const locales = productionLocales;
+export type Locale = Language;
+/** The browser's own language and region for each captured language. */
+const browserLocale: Record<Locale, string> = {
+  en: 'en-GB',
+  sv: 'sv-SE',
+  ar: 'ar',
+  fi: 'fi-FI',
+  fa: 'fa-IR',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  tr: 'tr-TR',
+  es: 'es-ES',
+  ru: 'ru-RU',
+};
 export const modes = ['light', 'dark'] as const;
 export type Mode = (typeof modes)[number];
 
@@ -97,6 +115,47 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
   const json = (await res.json()) as { result?: T; error?: string };
   if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
   return json.result as T;
+}
+
+/** Development only: the guide's data is local, like the seed's (scripts/seed-guide.ts). */
+const MASTER_KEY = process.env.PARSE_MASTER_KEY ?? 'dev-master-key-not-for-production';
+
+/**
+ * A persona's notifications (the server writes each in the language the
+ * persona had when it was sent), read and removed with the master key.
+ */
+async function notificationsOf(email: string) {
+  const session = await sessionFor(email);
+  const me = (await (
+    await fetch(`${PARSE}/users/me`, {
+      headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': session },
+    })
+  ).json()) as { objectId: string };
+  const headers = { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Master-Key': MASTER_KEY };
+  const where = encodeURIComponent(
+    JSON.stringify({ user: { __type: 'Pointer', className: '_User', objectId: me.objectId } }),
+  );
+  const res = await fetch(`${PARSE}/classes/Notification?where=${where}&limit=1000`, { headers });
+  if (!res.ok) throw new Error(`notifications of ${email}: ${res.status}`);
+  const { results } = (await res.json()) as { results: { objectId: string }[] };
+  return { headers, ids: results.map((n) => n.objectId) };
+}
+
+/** Waits until a persona has at least `count` notifications (they are written after the change). */
+export async function waitForNotifications(email: string, count: number) {
+  for (let i = 0; i < 50; i++) {
+    if ((await notificationsOf(email)).ids.length >= count) return;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`${email} did not get ${count} notification(s)`);
+}
+
+/** Removes a persona's notifications, so a shot shows only the one it sends. */
+export async function clearNotifications(email: string) {
+  const { headers, ids } = await notificationsOf(email);
+  await Promise.all(
+    ids.map((id) => fetch(`${PARSE}/classes/Notification/${id}`, { method: 'DELETE', headers })),
+  );
 }
 
 /**
@@ -210,7 +269,7 @@ export async function newVariantContext(
     deviceScaleFactor: 2,
     isMobile: device === 'phone',
     hasTouch: device === 'phone',
-    locale: { en: 'en-GB', sv: 'sv-SE', ar: 'ar', fi: 'fi-FI', fa: 'fa-IR' }[variant.locale],
+    locale: browserLocale[variant.locale],
     timezoneId: 'Europe/Stockholm',
     colorScheme: variant.mode,
     reducedMotion: motion ? 'no-preference' : 'reduce',

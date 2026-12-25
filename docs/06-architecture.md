@@ -60,7 +60,7 @@ flowchart LR
 | Motion | Motion, the View Transitions API, Lottie | Ambient effects use an in-house Canvas 2D engine. |
 | Data access | Parse JS SDK + **TanStack Query** | LiveQuery events update the query cache. |
 | Forms & validation | Controlled React forms + **zod** | The same zod schemas run in Cloud Code. (React Hook Form was planned; the nested module editors fit plain state better.) |
-| i18n | **next-intl** (ICU messages) | en, sv, ar, fi, fa from one language table, plus a pseudo-RTL locale. |
+| i18n | **next-intl** (ICU messages) | en, sv, ar, fi, fa, fr, de, tr, es, ru from one language table, plus a pseudo-RTL locale. |
 | Auth (web) | **Auth.js** | Holds the session cookie. `parse-session` provider for email codes; the Keycloak provider with `AUTH_KEYCLOAK=on`. |
 | PWA | **Serwist** | Service worker, offline caches, Web Push. |
 | Maps | **MapLibre GL JS** | Themed styles. Tiles and geocoding are an [open question](10-open-questions.md). |
