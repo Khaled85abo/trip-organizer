@@ -1459,7 +1459,9 @@
       "menu": "منو",
       "packing": "فهرست وسایل",
       "other": "سایر"
-    }
+    },
+    "keepOffline": "{title} را در طول سفر روی این گوشی نگه دارید",
+    "availableOffline": "بدون اتصال در دسترس است"
   },
   "directory": {
     "title": "چه کسی کیست",

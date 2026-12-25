@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as FilesModule from '@/lib/offline/files';
 import type * as ScreensModule from '@/lib/offline/screens';
 
 const NOW = new Date('2026-12-25T10:00:00Z');
@@ -24,6 +25,12 @@ const fetchDocuments = vi.fn<(tripId: string, token: string) => Promise<never[]>
 const fetchTripWeather = vi.fn(async () => ({}));
 
 const tellWorker = vi.fn(async () => undefined);
+const keepFiles = vi.fn(async () => ({ files: 0, bytes: 0 }));
+vi.mock('@/lib/offline/files', async (original) => ({
+  ...(await original<typeof FilesModule>()),
+  keepFiles,
+}));
+vi.mock('@/lib/files/urls', () => ({ fetchFileUrls: vi.fn() }));
 vi.mock('next-intl', () => ({ useLocale: () => 'sv' }));
 vi.mock('@/lib/offline/screens', async (original) => ({
   ...(await original<typeof ScreensModule>()),
@@ -64,7 +71,14 @@ describe('KeepAhead', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     online = true;
-    for (const fn of [fetchMyTrips, fetchTimeline, fetchDocuments, fetchTripWeather, tellWorker]) {
+    for (const fn of [
+      fetchMyTrips,
+      fetchTimeline,
+      fetchDocuments,
+      fetchTripWeather,
+      tellWorker,
+      keepFiles,
+    ]) {
       fn.mockClear();
     }
   });
@@ -95,6 +109,26 @@ describe('KeepAhead', () => {
     expect(message.trips[0]!.screens).toContain('/map');
   });
 
+  it('then keeps the files of those trips (none here: no cover, plates or documents)', async () => {
+    show();
+    await waitFor(() => expect(keepFiles).toHaveBeenCalledOnce());
+    expect(keepFiles).toHaveBeenCalledWith([], expect.any(Function));
+  });
+
+  it('keeps again when a trip’s documents change (a ticket added on the way)', async () => {
+    const client = show();
+    await waitFor(() => expect(keepFiles).toHaveBeenCalledOnce());
+    // A refetch with the same answer: nothing more to do.
+    act(() => client.setQueryData(['trip', 'soon', 'documents'], (d: unknown) => d));
+    act(() =>
+      client.setQueryData(
+        ['trip', 'soon', 'documents'],
+        [{ id: 'new', memberId: null, activityId: null, file: { name: 'ticket.pdf' } }],
+      ),
+    );
+    await waitFor(() => expect(keepFiles).toHaveBeenCalledTimes(2), { timeout: 4_000 });
+  });
+
   it('fetches nothing ahead without a connection', async () => {
     online = false;
     show();
@@ -102,5 +136,6 @@ describe('KeepAhead', () => {
     await new Promise((done) => setTimeout(done, 20));
     expect(fetchTimeline).not.toHaveBeenCalled();
     expect(tellWorker).not.toHaveBeenCalled();
+    expect(keepFiles).not.toHaveBeenCalled();
   });
 });

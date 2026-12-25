@@ -14,9 +14,13 @@
  *   to the trip happening now, or the trip list. Copies hold what the screen
  *   showed, the session's token included; they are dropped when the trip's
  *   window closes and wiped at sign-out (`forget`, and the page deletes the
- *   cache itself). Nothing else of the app is stored.
+ *   cache itself).
+ * - The files those trips show (step 4): the page keeps them
+ *   (lib/offline/files.ts) and the worker answers their stable paths
+ *   (`/__kept-file/…`), so a picture or a ticket opens without signal. Nothing
+ *   else of the app is stored.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -26,6 +30,10 @@ const ASSETS = `assets-${VERSION}`;
  * the worker's version. The same name in lib/offline/screens.ts.
  */
 const SCREENS = 'kept-screens';
+/** Kept by the page, answered here; the same name in lib/offline/files.ts. Not versioned. */
+const FILES = 'kept-files';
+const KEPT_FILE_PATH =
+  /^\/__kept-file\/(?:Trip|SceneSet|Document)\/[A-Za-z0-9]{1,32}\/[a-z]+\/\d{1,3}$/;
 const KEEP_LIST = '/__kept/list.json';
 const OFFLINE = '/offline.html';
 const MAX_STATIC = 300;
@@ -87,7 +95,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const current = [SHELL, STATIC, GUIDE, ASSETS, SCREENS];
+  const current = [SHELL, STATIC, GUIDE, ASSETS, SCREENS, FILES];
   event.waitUntil(
     caches
       .keys()
@@ -415,6 +423,17 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (KEPT_FILE_PATH.test(url.pathname)) {
+    // Before pages: a PDF in the app's viewer frame is a navigation. Stored with its own
+    // type and a locked-down policy (lib/offline/files.ts).
+    event.respondWith(
+      caches
+        .open(FILES)
+        .then((cache) => cache.match(url.pathname))
+        .then((hit) => hit ?? new Response('Not kept', { status: 404 })),
+    );
+    return;
+  }
   if (request.mode === 'navigate') {
     const path = pathOf(url);
     if (GUIDE_PAGE.test(url.pathname)) {

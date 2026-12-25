@@ -1459,7 +1459,9 @@
       "menu": "Menü",
       "packing": "Packliste",
       "other": "Sonstiges"
-    }
+    },
+    "keepOffline": "{title} während der ganzen Reise auf diesem Telefon behalten",
+    "availableOffline": "Offline verfügbar"
   },
   "directory": {
     "title": "Wer ist wer",

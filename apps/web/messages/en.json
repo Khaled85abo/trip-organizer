@@ -1462,7 +1462,9 @@
       "menu": "Menu",
       "packing": "Packing list",
       "other": "Other"
-    }
+    },
+    "keepOffline": "Keep {title} on this phone for the whole trip",
+    "availableOffline": "Available offline"
   },
   "directory": {
     "title": "Who’s who",

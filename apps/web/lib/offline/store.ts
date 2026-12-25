@@ -3,15 +3,17 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
 import { clear, createStore, del, get, set, type UseStore } from 'idb-keyval';
+import { forgetKeptFiles } from './files';
 import { newestKept, trimForKeeping } from './keep';
+import { forgetPins, readPins } from './pins';
 import { forgetKeptScreens } from './screens';
 
 /**
  * Where the phone keeps a trip for use without a connection
  * (docs/plans/offline.md, step 2): one IndexedDB database of the app's own,
  * one entry per account, holding only what `trimForKeeping` lets through.
- * Wiped, with the kept screens (./screens.ts), at sign-out and on the signed-out
- * pages (`forgetKeptData`).
+ * Wiped, with the kept screens (./screens.ts), files (./files.ts) and pins
+ * (./pins.ts), at sign-out and on the signed-out pages (`forgetKeptData`).
  */
 const DB = 'trip-organizer-offline';
 const STORE = 'kept';
@@ -53,20 +55,23 @@ export function keptPersister(userId: string): Persister {
     // Saving serializes the whole kept copy: not on every change of a busy screen.
     throttleTime: 2_000,
     serialize: (client) => {
-      const json = JSON.stringify({ ...client, clientState: trimForKeeping(client.clientState) });
+      const json = JSON.stringify({
+        ...client,
+        clientState: trimForKeeping(client.clientState, new Date(), readPins(userId)),
+      });
       lastSize = json.length;
       return json;
     },
     deserialize: (json) => {
       const client = JSON.parse(json) as PersistedClient;
-      const clientState = trimForKeeping(client.clientState);
+      const clientState = trimForKeeping(client.clientState, new Date(), readPins(userId));
       restoredFrom = newestKept(clientState);
       return { ...client, clientState };
     },
   });
 }
 
-/** Forgets everything kept on this phone, for every account: the data and the screens. Never fails. */
+/** Forgets everything kept on this phone, for every account: data, screens, files and pins. Never fails. */
 export async function forgetKeptData(): Promise<void> {
   writable = false;
   lastSize = 0;
@@ -74,5 +79,7 @@ export async function forgetKeptData(): Promise<void> {
   await Promise.all([
     typeof indexedDB === 'undefined' ? undefined : clear(kept()).catch(() => undefined),
     forgetKeptScreens().catch(() => undefined),
+    forgetKeptFiles().catch(() => undefined),
   ]);
+  forgetPins();
 }

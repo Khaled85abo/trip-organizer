@@ -1462,7 +1462,9 @@
       "menu": "قائمة طعام",
       "packing": "قائمة الأغراض",
       "other": "آخر"
-    }
+    },
+    "keepOffline": "احفظ {title} على هذا الهاتف طوال الرحلة",
+    "availableOffline": "متاح دون اتصال"
   },
   "directory": {
     "title": "من هو من",

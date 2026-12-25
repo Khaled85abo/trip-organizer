@@ -1,11 +1,12 @@
+import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 
 /**
- * The trip without a connection (docs/plans/offline.md, steps 1–3): the
+ * The trip without a connection (docs/plans/offline.md, steps 1–4): the
  * installed app opens on the trip happening now without signal, a kept tab
- * opens, everything else says it needs a connection, and sign-out leaves
- * nothing behind. The service worker runs only in production builds, so this
+ * opens, a kept ticket's file opens in the app, everything else says it needs
+ * a connection, and sign-out leaves nothing behind. The service worker runs only in production builds, so this
  * needs one: `npm run build -w @trip-organizer/web`, then
  * `AUTH_SECRET=… npm run start -w @trip-organizer/web`, then
  * `E2E_PRODUCTION=1 npx playwright test -c e2e/playwright.config.ts offline`.
@@ -35,6 +36,12 @@ async function call<T>(page: Page, fn: string, data: unknown): Promise<T> {
 const stockholmDay = (offsetDays: number) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Stockholm' }).format(
     new Date(Date.now() + offsetDays * 86_400_000),
+  );
+
+/** The kept files' paths (lib/offline/files.ts). */
+const keptFiles = (page: Page) =>
+  page.evaluate(async () =>
+    (await (await caches.open('kept-files')).keys()).map((r) => new URL(r.url).pathname),
   );
 
 /** The paths of the screens the worker keeps, and the queries in the kept data. */
@@ -90,9 +97,21 @@ test('the installed app opens on the trip without signal, and forgets it at sign
     config: {},
   });
 
+  // A ticket with a file for the whole trip: its file is kept too.
+  const trip = `/en/trips/${tripId}`;
+  await page.goto(`${trip}/documents`);
+  await page.getByRole('button', { name: 'Add a document' }).first().click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Name').fill('Train ticket');
+  await form
+    .locator('input[type=file]')
+    .setInputFiles(resolve(import.meta.dirname, '../../apps/web/public/icons/icon-512.png'));
+  await expect(form.getByText(/is ready to save/)).toBeVisible({ timeout: 20_000 });
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form).toBeHidden();
+
   // The trip list fetches ahead; the worker keeps the trip's screens.
   await page.goto('/en/trips');
-  const trip = `/en/trips/${tripId}`;
   await expect
     .poll(async () => (await kept(page)).screens, { timeout: 60_000 })
     .toEqual(expect.arrayContaining([trip, `${trip}/map`, `${trip}/todo`, '/en/trips']));
@@ -100,6 +119,9 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   await expect
     .poll(async () => (await kept(page)).data)
     .toEqual(expect.arrayContaining(['trips/mine', `trip/${tripId}/timeline`]));
+  await expect
+    .poll(async () => (await keptFiles(page)).some((p) => p.startsWith('/__kept-file/Document/')))
+    .toBe(true);
 
   // Without signal, at the start address: the trip happening now, from the phone.
   await context.setOffline(true);
@@ -111,6 +133,19 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   // A kept tab opens; a screen that is not kept says it needs a connection.
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Map' }).click();
   await expect(page).toHaveURL(new RegExp(`${trip}/map$`));
+
+  // The ticket: still there, and its file opens in the app, from the phone.
+  await page.goto(`${trip}/documents`);
+  const ticket = page.getByRole('listitem').filter({ hasText: 'Train ticket' });
+  await expect(ticket.getByText('Available offline')).toBeVisible();
+  await ticket.getByRole('button', { name: 'Open Train ticket' }).click();
+  const picture = page.getByRole('dialog', { name: 'Train ticket' }).locator('img');
+  await expect(picture).toHaveAttribute('src', /^\/__kept-file\/Document\//);
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+
   await page.goto(`${trip}/chat`);
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
 
@@ -124,6 +159,7 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.waitForURL('**/en');
   await expect.poll(async () => kept(page)).toEqual({ screens: [], data: [] });
+  await expect.poll(async () => keptFiles(page)).toEqual([]);
   await context.setOffline(true);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();

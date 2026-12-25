@@ -1462,7 +1462,9 @@
       "menu": "Meny",
       "packing": "Packlista",
       "other": "Annat"
-    }
+    },
+    "keepOffline": "Behåll {title} på telefonen under hela resan",
+    "availableOffline": "Finns offline"
   },
   "directory": {
     "title": "Vem är vem",

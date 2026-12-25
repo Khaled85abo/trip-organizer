@@ -1459,7 +1459,9 @@
       "menu": "Menu",
       "packing": "Liste de bagages",
       "other": "Autre"
-    }
+    },
+    "keepOffline": "Garder {title} sur ce téléphone pendant tout le voyage",
+    "availableOffline": "Disponible hors ligne"
   },
   "directory": {
     "title": "Qui est qui",

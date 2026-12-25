@@ -89,6 +89,7 @@ What operations must add:
 3. **The database too.** The records hold every key and checksum: without them the media is a pile of anonymous files. `backup.database` dumps it nightly (kept 35 days, see [08](08-privacy-and-security.md#retention)).
 4. **Restore drills** each quarter: restore a dump and a day of media into a test namespace and open an old trip.
 5. **Watch** the `Stored media is missing or changed` log line and the `media_missing` audit entries.
+6. **CORS for reading.** The app keeps a trip's tickets, cover and weather plates on the phone for use without a connection ([offline plan](plans/offline.md), step 4), so it fetches files from the browser as well as showing them. The bucket needs a CORS rule allowing `GET` (and `HEAD`) from the app's origin, exposing `Content-Type`. Without it, files still show online but are not kept. The development store (GridFS behind `/media`) already answers with CORS for `CORS_ORIGINS`.
 
 Rough size: a trip of 30 people adding 100 photos each is about 15 GB of originals; a few minutes of video per person adds as much again.
 

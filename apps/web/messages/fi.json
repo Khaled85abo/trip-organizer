@@ -1459,7 +1459,9 @@
       "menu": "Ruokalista",
       "packing": "Pakkauslista",
       "other": "Muu"
-    }
+    },
+    "keepOffline": "Pidä {title} tässä puhelimessa koko matkan ajan",
+    "availableOffline": "Käytettävissä offline-tilassa"
   },
   "directory": {
     "title": "Kuka on kuka",

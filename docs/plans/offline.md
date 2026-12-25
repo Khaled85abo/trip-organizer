@@ -1,6 +1,6 @@
 # Plan · The trip without a connection
 
-Status: **steps 1–3 built** (2026-12-25): the connection notice, screens that keep what they show, the trip's data kept on the phone, and the member's screens kept so the installed app opens without signal. The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 4 ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
+Status: **steps 1–4 built** (2026-12-25): the connection notice, screens that keep what they show, the trip's data kept on the phone, the member's screens kept so the installed app opens without signal, and the files they show (tickets, the cover, the weather plates). The rest is planned. The user confirmed D1–D4 as recommended (2026-12-25, [section 7](#7-decisions)); D5, the budget, stands at its recommended 50 MB until asked. The next step is step 5 ([section 8](#8-build-order)). This is Phase 3.6 of the [roadmap](../09-roadmap.md) and the *Offline & PWA* section of [06 · Architecture](../06-architecture.md#offline--pwa).
 
 ## 1. Goal
 
@@ -47,7 +47,20 @@ Some things cannot work offline: chat, the photo wall, live positions, and anyth
 
 **Measured** in a production build (2026-12-25, the same two-week trip under way, its ninth day). The worker kept 19 screens, **2.4 MB**: about 130 KB each, since the page carries what React needs to take it over, and 11 of them are the steps of yesterday, today and the next two days. With them come 74 files, **4.2 MB**: the code and styles, the icons, and the map's library (1.1 MB) and its worker. With the data (0.2 MB), that makes **about 6.8 MB** for this trip, inside the plan's 5–30 MB. Without signal, the app opened at `/` on the trip, with today's step and the notice, and the map tab opened with its stops drawn on the map's plain land. The plan and chat pages showed the offline page. After sign-out, nothing remained, and the app opened offline on the offline page. A first run found the on-demand chunks missing on the first visit (the page loads before the worker controls it), which made the map blank and the snow layer fail. Following chunk names fixed it.
 
-What steps 1–3 do not do yet: the cover photo, the weather plates and the tickets' own files (step 4); streets on the map (step 5); changes made offline (step 6); a budget over everything (step 7).
+### Step 4 · Tickets, the cover and the weather plates
+
+- **Which files** (`lib/offline/files.ts`, `filesToKeep`). For each trip in its window: its cover photo, and only the painted plates its steps from today to two days on will show. They are worked out with the same `stepWeather` My Trip uses: 3 of the Damascus set's 12, 245 KB, where the whole set would be several MB. Also the files of the documents it keeps, by the D3 rule: the member's and the group's, from 48 h before their step to 24 h after, without a step for the whole window, pinned for the whole window, never another member's. No photos, no avatars.
+- **Kept by the page.** Files are private and their links last minutes, so `KeepAhead` asks `fileUrls` for links while online, fetches the bytes with CORS, and stores them in the cache `kept-files` under a stable name (class, object, variant, position) with their metadata. A file is fetched again only when its stored object changes (the link's path), not for each new signature. Files no longer wanted are dropped; a group whose links cannot be had keeps what it had; and files are dropped only once every trip answered. Only pictures and PDFs are kept, since the copies are served from the app's own origin. They carry `nosniff`, and pictures a sandbox CSP, as the file server serves them. `KeepAhead` now also runs again when a trip's timeline, documents or weather really change (a ticket added on the way, a new step), after a 2 s pause. A refetch with the same answer costs nothing.
+- **Shown from the phone.** `useFileUrls` falls back to the kept copy when it has no link, offline or because the call failed. The cover, the plates and the documents need no change of their own. The worker (v7) answers the kept files' paths (`/__kept-file/…`); without a worker (development) they are blob URLs.
+- **Opened in the app.** Offline, a document opens in a viewer sheet in the app, a picture as it is and a PDF in a frame. A new tab would open outside an installed app, away from its kept copy.
+- **Keep offline.** A pin on each of the member's and the group's documents keeps it for the whole trip, on this phone, per account (`lib/offline/pins.ts`, `localStorage`). A kept document says *Available offline*. In the vault and on a step's tickets.
+- **The code at the gate.** A browser cannot raise the screen's brightness. The code stays black on white, as it was, and the screen now stays on while it is shown (Screen Wake Lock, `lib/pwa/screenAwake.ts`).
+- **Forgotten.** Sign-out deletes the kept files and the pins with the rest.
+- **Production needs** a CORS rule on the bucket for `GET` from the app's origin ([deployment](../deployment.md#media-storage)). Without it, files show online but are not kept.
+
+**Measured** in a production build (2026-12-25, the same trip): 3 plates, 245 KB, and a ticket uploaded for the check, 7 KB as the server's WebP. The trip has no cover photo. Without signal, My Trip showed its plate from the phone, the documents screen showed the ticket *Available offline*, and it opened in the app's viewer. After sign-out, no file remained.
+
+What steps 1–4 do not do yet: streets on the map (step 5); changes made offline (step 6); a budget over everything (step 7).
 
 ## 3. What can work offline
 
@@ -57,7 +70,8 @@ What steps 1–3 do not do yet: the cover photo, the weather plates and the tick
 | **Plan list, activity detail** | Read | Same data | — |
 | **Emergency: organizers' and local numbers** | Read; calling works (`tel:` needs no data) | Kept copy | < 10 KB |
 | **To-dos** | Read, tick off (queued) | Kept copy, outbox | < 10 KB |
-| **Tickets, vouchers, QR codes** | Read, full brightness | QR codes from the kept document list (built); files (step 4) | QR: < 1 KB; files 0.1–2 MB each |
+| **Tickets, vouchers, QR codes** | Read; the screen stays on while a code shows | QR codes from the kept document list; files kept by the D3 rule, opened in the app (built) | QR: < 1 KB; files 0.1–2 MB each |
+| **The trip's cover and weather plates** | Shown | Kept files: the cover, the plates of the next days (built) | cover ~0.3 MB; 3 plates 245 KB |
 | **Map** | Stops and route lines always; streets only where already seen | Stops from the timeline and route lines kept (built); tiles kept as viewed, capped (step 5) | 0.4 KB a day of lines; tiles ≤ 15 MB |
 | **Weather** | Today and the next 2 days, with their age | Kept copy (built) | 157 KB |
 | **Who's who** | Names, roles, what members share; no photos | Kept copy once opened (built) | 1 KB |
@@ -71,7 +85,7 @@ What steps 1–3 do not do yet: the cover photo, the weather plates and the tick
 
 1. **Only trips in their window.** A trip is kept from **2 days before it starts until 1 day after it ends**. Outside its window, nothing of it stays on the phone. A member with four trips this year carries one at a time.
 2. **Only the member's own view.** The timeline as the member sees it, their tickets and documents, and the trip's emergency numbers. Never organizer views, other people's documents or other members' health details. The member's own allergies stay, since the Journey shows them.
-3. **Documents by time, not all at once.** A ticket is kept from 48 hours before its activity until 24 hours after. A member can pin a document to keep it for the whole window.
+3. **Documents by time, not all at once.** A ticket is kept from 48 hours before its activity until 24 hours after. A member can pin a document to keep it for the whole window (*Keep offline*, built). Its file follows the same rule.
 4. **Map tiles only where the member looked**, least recently used first out, capped at 15 MB.
 5. **A budget.** At most **50 MB** for the whole app, read with `navigator.storage.estimate()`. Above it, tiles go first, then documents not needed in the next 48 hours. The app does **not** ask for persistent storage, so the phone may still clear it under pressure. The app copes with a missing copy (it simply loads again online).
 6. **Cleared automatically.** Copies outside their window are dropped each time the app opens and with every save. Everything is wiped at sign-out, at *Sign out on all devices*, and when an expired session sends the member to sign in.
@@ -109,13 +123,13 @@ Check-in, a meal or travel choice, "running late" and ticking a to-do are queued
 1. ✅ **Connection notice**, paused and resumed loading, screens that keep their data, tabs that wait (section 2).
 2. ✅ **Kept data** (section 2): the rules, the copy per account, fetched ahead, forgotten at sign-out, sizes measured.
 3. ✅ **Screens offline** (D1, section 2): the worker keeps the member's screens and their files for trips in their window; the app opens on the trip without signal; kept tabs open offline.
-4. **Tickets and documents** (D3), with QR codes at full brightness and a *Keep offline* pin.
+4. ✅ **Tickets and documents** (D3, section 2): their files kept and opened in the app, a *Keep offline* pin, the screen kept on for a code; the cover and the next days' plates too.
 5. **Map tiles** (D4) as viewed, capped.
 6. **Outbox** for check-in, choices, "running late", to-dos.
 7. **Budget and cleanup** (D5): estimate, eviction order, daily sweep. A row in Settings: *On this phone: 12 MB for Aleppo & Damascus · Clear*.
 
 ## 9. Checks
 
-- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 14), the copy (built, 5), fetching ahead (built, 3), the screens to keep (built, 4), moving between screens offline (built, 5); still to come: eviction under the budget, the outbox's order and rejections.
-- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window, kept; opened at `/` offline on it; a kept tab opens and chat shows the offline page; nothing left after sign-out. Still to come: a queued choice sent once back (step 6).
+- Unit: the monitor (built, 13 tests), the notice (built, 8), the keep rules (built, 15), the copy (built, 5), fetching ahead (built, 5), the screens to keep (built, 4), moving between screens offline (built, 5), the files (built, 9), pins (built, 4), the file fallback (built, 3), the document row and the code's wake lock (built, 6); still to come: eviction under the budget, the outbox's order and rejections.
+- End to end, with Playwright's `setOffline` and blocked Parse routes: the notice; data kept on screen; a tab tapped offline opening when back (run by hand on 2026-12-25). `e2e/tests/offline.spec.ts` (built, production builds only, `E2E_PRODUCTION=1`): a new trip in its window with a ticket file, kept; opened at `/` offline on it; a kept tab opens; the ticket *Available offline* opens in the app's viewer; chat shows the offline page; nothing left after sign-out, files included. Still to come: a queued choice sent once back (step 6).
 - In a production build (the service worker runs only there), on a real iPhone and Android phone in airplane mode.

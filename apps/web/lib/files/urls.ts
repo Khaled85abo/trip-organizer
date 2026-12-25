@@ -1,9 +1,11 @@
 'use client';
 
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { FileVariant } from '@trip-organizer/shared';
+import { keptFileUrls } from '@/lib/offline/files';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
+import { useConnection } from '@/lib/pwa/connection';
 
 /**
  * Signed file URLs (docs/06-architecture.md#files). Files are private: the
@@ -80,6 +82,25 @@ async function flush(
   }
 }
 
+/** Signed links for some objects' files at once (keeping files for offline use). */
+export async function fetchFileUrls(
+  className: string,
+  ids: string[],
+  variant: FileVariant,
+  sessionToken: string,
+): Promise<Record<string, FileUrl[]>> {
+  const all: Record<string, FileUrl[]> = {};
+  for (let i = 0; i < ids.length; i += 100) {
+    const { files } = await cloud<{ files: Record<string, FileUrl[]> }>(
+      'fileUrls',
+      { className, ids: ids.slice(i, i + 100), variant, download: false },
+      sessionToken,
+    );
+    Object.assign(all, files);
+  }
+  return all;
+}
+
 /** URLs live at least 15 minutes; refresh well before that. */
 const STALE_MS = 9 * 60_000;
 
@@ -97,18 +118,45 @@ const fileQuery = (
   refetchInterval: STALE_MS,
 });
 
-/** The files of one object (most classes have one; messages may have several). */
+/**
+ * The files of one object (most classes have one; messages may have several).
+ * Without a link (offline, or the call failed), the phone's kept copy when
+ * there is one (lib/offline/files.ts): the trip's cover, its plates, its
+ * kept documents.
+ */
 export function useFileUrls(
   className: string,
   id: string | null | undefined,
   variant: FileVariant = 'thumb',
   download = false,
-) {
+): UseQueryResult<FileUrl[]> {
   const { sessionToken } = useParseSession();
-  return useQuery({
+  const { online } = useConnection();
+  const signed = useQuery({
     ...fileQuery(className, id ?? '', variant, download, sessionToken),
     enabled: Boolean(id),
   });
+  const kept = useQuery({
+    queryKey: ['keptFile', className, id, variant] as const,
+    queryFn: () => keptFileUrls(className, id!, variant),
+    enabled: Boolean(id) && !download && !signed.data && (!online || signed.isError),
+    // Read from the phone, never the network: it must not wait for a connection.
+    networkMode: 'always',
+    staleTime: Infinity,
+  });
+  if (signed.data || !kept.data) return signed;
+  // Shown as an answer: the kept copy stands in for the link until it can be had.
+  return {
+    ...signed,
+    data: kept.data,
+    status: 'success',
+    isPending: false,
+    isLoading: false,
+    isSuccess: true,
+    isError: false,
+    isLoadingError: false,
+    error: null,
+  } as unknown as UseQueryResult<FileUrl[]>;
 }
 
 /** The first file of each object in a list, keyed by object id. */

@@ -82,14 +82,30 @@ interface KeptTimeline {
   activities: { id: string; startAt: string; endAt: string | null }[];
 }
 
-interface KeptDocument {
+export interface KeptDocument {
+  id: string;
   memberId: string | null;
   activityId: string | null;
 }
 
-/** A document the member keeps now: theirs or the group's, and its activity near. */
-function keepDocument(doc: KeptDocument, timeline: KeptTimeline, now: Date): boolean {
+export interface KeptDocumentTimeline {
+  me: { memberId: string };
+  activities: { id: string; startAt: string; endAt: string | null }[];
+}
+
+/**
+ * A document the member keeps now: theirs or the group's, and its activity
+ * near, or pinned ("Keep offline") for the trip's whole window. Its file
+ * follows the same rule (lib/offline/files.ts).
+ */
+export function keepDocument(
+  doc: KeptDocument,
+  timeline: KeptDocumentTimeline,
+  now: Date,
+  pinned: ReadonlySet<string> = new Set(),
+): boolean {
   if (doc.memberId !== null && doc.memberId !== timeline.me.memberId) return false;
+  if (pinned.has(doc.id)) return true;
   const activity = doc.activityId
     ? timeline.activities.find((a) => a.id === doc.activityId)
     : undefined;
@@ -121,7 +137,11 @@ function trimWeather(answer: KeptWeather, now: Date): KeptWeather {
 }
 
 /** The part of a dehydrated cache the phone keeps now. */
-export function trimForKeeping(state: DehydratedState, now: Date = new Date()): DehydratedState {
+export function trimForKeeping(
+  state: DehydratedState,
+  now: Date = new Date(),
+  pinned: ReadonlySet<string> = new Set(),
+): DehydratedState {
   const queries = state.queries.filter(
     (q) => isKeptKey(q.queryKey) && q.state.status === 'success' && q.state.data !== undefined,
   );
@@ -155,7 +175,9 @@ export function trimForKeeping(state: DehydratedState, now: Date = new Date()): 
       // Whose a document is comes from the timeline: without it, none is kept.
       const timeline = timelines.get(tripId);
       if (!timeline) continue;
-      const docs = (q.state.data as KeptDocument[]).filter((d) => keepDocument(d, timeline, now));
+      const docs = (q.state.data as KeptDocument[]).filter((d) =>
+        keepDocument(d, timeline, now, pinned),
+      );
       kept.push({ ...q, state: { ...q.state, data: docs } });
       continue;
     }

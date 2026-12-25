@@ -1459,7 +1459,9 @@
       "menu": "Menü",
       "packing": "Eşya listesi",
       "other": "Diğer"
-    }
+    },
+    "keepOffline": "{title} belgesini yolculuk boyunca bu telefonda tutun",
+    "availableOffline": "Çevrimdışı kullanılabilir"
   },
   "directory": {
     "title": "Kim kimdir",

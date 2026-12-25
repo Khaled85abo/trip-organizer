@@ -213,6 +213,26 @@ describe('trimForKeeping', () => {
     ]);
   });
 
+  it('keeps a pinned document for the whole window, but never another member’s', () => {
+    const kept = trimForKeeping(
+      state(
+        query(['trip', 'now', 'timeline'], timeline(now)),
+        query(
+          ['trip', 'now', 'documents'],
+          [
+            { id: 'mine-in3days', memberId: 'me', activityId: 'in3days' },
+            { id: 'theirs-pinned', memberId: 'someone', activityId: null },
+          ],
+        ),
+      ),
+      NOW,
+      new Set(['mine-in3days', 'theirs-pinned']),
+    );
+    expect((kept.queries[1]!.state.data as { id: string }[]).map((d) => d.id)).toEqual([
+      'mine-in3days',
+    ]);
+  });
+
   it('keeps no documents without the timeline that says whose they are', () => {
     const kept = trimForKeeping(
       state(
