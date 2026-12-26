@@ -36,6 +36,7 @@
     "seed:trips": "tsx scripts/seed-trips.ts",
     "guide:seed": "tsx scripts/seed-guide.ts",
     "guide:capture": "node scripts/capture-guide.mjs",
+    "guide:record": "playwright test --config e2e/playwright.guide.config.ts record.spec.ts && prettier --write apps/web/content/guide-screens --log-level warn",
     "guide:check": "node scripts/check-guide.mjs"
   },
   "devDependencies": {

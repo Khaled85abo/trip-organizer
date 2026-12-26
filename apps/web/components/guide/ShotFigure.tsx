@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import type { ShotBox } from '@/lib/guide/shots';
 import { cx } from '@/lib/cx';
+import { LiveScreen } from './LiveScreen';
 
 export interface ShotSpot {
   n: number;
@@ -11,17 +12,17 @@ export interface ShotSpot {
 }
 
 /**
- * A captured screen in a drawn frame (docs/plans/guide.md, 5): a generic
- * phone or browser, the capture in the reader's colour mode, and numbered
- * dots on the parts the list beside it explains. Pointing at a line lights
+ * A screen in a drawn frame (docs/plans/guide.md, 5): a generic phone or
+ * browser, the capture in the reader's colour mode or the app's own screen
+ * (docs/plans/guide-live-screens.md), and numbered dots on the parts the list
+ * beside it explains. Pointing at a line lights
  * its part up; the dots are decorative, the list carries the words.
  */
 export function ShotFigure({
   device,
   width,
   height,
-  light,
-  dark,
+  show,
   alt,
   spots,
   caption,
@@ -30,8 +31,8 @@ export function ShotFigure({
   device: 'phone' | 'desktop';
   width: number;
   height: number;
-  light: string;
-  dark: string;
+  /** The captures in both colour modes, or the address of the live screen. */
+  show: { light: string; dark: string } | { live: string };
   alt: string;
   spots: ShotSpot[];
   caption?: ReactNode;
@@ -40,29 +41,38 @@ export function ShotFigure({
   const [active, setActive] = useState<number | null>(null);
   const phone = device === 'phone';
 
+  const picture =
+    'live' in show ? (
+      <LiveScreen src={show.live} width={width} height={height} alt={alt} />
+    ) : (
+      <>
+        {/* Both captures share the box; CSS shows the one for the reader's mode (styles/guide.css). */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- static captures, sized and lazy; next/image would re-encode WebP already made for this */}
+        <img
+          src={show.light}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          className="guide-shot-light block h-auto w-full"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+        <img
+          src={show.dark}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          className="guide-shot-dark h-auto w-full"
+        />
+      </>
+    );
+
   const screen = (
     <div className="relative">
-      {/* Both captures share the box; CSS shows the one for the reader's mode (styles/guide.css). */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- static captures, sized and lazy; next/image would re-encode WebP already made for this */}
-      <img
-        src={light}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        className="guide-shot-light block h-auto w-full"
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-      <img
-        src={dark}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        className="guide-shot-dark h-auto w-full"
-      />
+      {picture}
       <div aria-hidden className="absolute inset-0">
         {spots.map(({ n, box }) =>
           box ? (

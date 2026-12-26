@@ -2,6 +2,7 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from 'rea
 import { CircleAlert, Lightbulb } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { clipInfo, clipSources } from '@/lib/guide/clips';
+import { isLiveScreen, liveDevice, liveScreenPath, liveSizes } from '@/lib/guide/live';
 import { shotAnchor, shotInfo, shotSrc } from '@/lib/guide/shots';
 import { cx } from '@/lib/cx';
 import { ClipPlayer } from './ClipPlayer';
@@ -18,7 +19,10 @@ export function Spot(_: { at?: string; children: ReactNode }) {
   return null;
 }
 
-/** A captured screen with its numbered parts: `<Screen id="profile-allergy" alt="…">`. */
+/**
+ * A screen of the app with its numbered parts: `<Screen id="profile-allergy" alt="…">`.
+ * The app's own screen when it has a recording (lib/guide/live.ts), a picture otherwise.
+ */
 export async function Screen({
   id,
   alt,
@@ -32,6 +36,20 @@ export async function Screen({
 }) {
   const locale = await getLocale();
   const t = await getTranslations('guide');
+  if (isLiveScreen(id)) {
+    const device = liveDevice(id);
+    return (
+      <ShotFigure
+        device={device}
+        {...liveSizes[device]}
+        show={{ live: liveScreenPath(id, locale) }}
+        alt={alt}
+        spots={[]}
+        caption={caption}
+        spotsLabel={t('onThisScreen')}
+      />
+    );
+  }
   const info = shotInfo(id);
   if (!info) {
     // A screen not captured yet: the words still stand; the check (scripts/check-guide.mjs) fails.
@@ -55,8 +73,7 @@ export async function Screen({
       device={info.device}
       width={info.width}
       height={info.height}
-      light={shotSrc(id, locale, 'light')}
-      dark={shotSrc(id, locale, 'dark')}
+      show={{ light: shotSrc(id, locale, 'light'), dark: shotSrc(id, locale, 'dark') }}
       alt={alt}
       spots={spots}
       caption={caption}

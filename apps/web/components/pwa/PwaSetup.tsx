@@ -14,6 +14,8 @@ import { listenForInstall } from '@/lib/pwa/install';
  */
 export function PwaSetup() {
   useEffect(() => {
+    // A live screen in the guide's frame is a part of its page, which does this itself.
+    if (window.parent !== window) return;
     listenForInstall();
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     navigator.serviceWorker

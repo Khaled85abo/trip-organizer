@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useSearchParams, useSelectedLayoutSegment } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useNow } from 'next-intl';
 import {
   createContext,
@@ -22,6 +22,7 @@ import {
 } from '@trip-organizer/shared';
 import { isDev } from '@/lib/env';
 import { useFileUrls } from '@/lib/files/urls';
+import { useTripSegment } from '@/lib/navigation/place';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
@@ -93,7 +94,7 @@ export function WeatherSceneProvider({
   tripId: string;
   children: ReactNode;
 }) {
-  const segment = useSelectedLayoutSegment();
+  const segment = useTripSegment();
   const onJourney = segment === null;
   const search = useSearchParams();
   const now = useNow({ updateInterval: 5 * 60_000 });

@@ -1,11 +1,12 @@
-import type { Language } from '../packages/shared/src/i18n/locales';
+import type { Language } from '@trip-organizer/shared';
 
 /**
  * The guide trip's own words in every language (docs/plans/guide.md): titles,
  * menus and notes an organizer would write. `npm run guide:seed` stores them
- * as each text's translations, and the capture (e2e/guide) looks for them on
- * the screen in the language it photographs. A language the app speaks needs
- * a column here; TypeScript names the one missing.
+ * as each text's translations, the capture (e2e/guide) looks for them on the
+ * screen in the language it photographs, and the live screens
+ * (docs/plans/guide-live-screens.md) show them in the reader's. A language the
+ * app speaks needs a column here; TypeScript names the one missing.
  *
  * Place names stay in Latin letters as on the signs (Strömkajen, Krog Ankaret);
  * the destination is written in the reader's script (ساندهامن, Сандхамн).
@@ -506,6 +507,9 @@ export const words = {
     ru: 'Привет из шхер! Сегодня мы доплыли на каяках до маяка.',
   },
 } satisfies Record<string, Words>;
+
+/** Texts of the demo trip that read the same in every language (the shirt's sizes). */
+export const sameEverywhere: readonly string[] = ['S', 'M', 'L', 'XL'];
 
 /** A trip text with its translations, as the app stores it. */
 export function translatable(w: Words) {

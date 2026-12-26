@@ -75,7 +75,7 @@ From 1024 px the role's other topics stay beside the page; from 1280 px so do th
 
 | Visual | Component | Notes |
 |---|---|---|
-| Real screens | `<Screen id alt>` with `<Spot at>` | A drawn phone (390 × 844) or browser (1024 × 768), the capture for the reader's language and colour mode, up to four numbered parts |
+| Real screens | `<Screen id alt>` with `<Spot at>` | A drawn phone (390 × 844) or browser (1024 × 768), the capture for the reader's language and colour mode, up to four numbered parts. *Pack for the trip* shows the app's own screen instead of a capture ([live screens](guide-live-screens.md)) |
 | Clips | `<Clip id alt>` | Three gestures: swiping days, choosing lunch, joining a pod. They play only on screen, with a pause button |
 | Diagrams | `<Diagram id>` | `allergy-flow`, `choice-life`, `roles`, `permissions` (who can do what), `trip-life`, `partner-scopes` |
 | Notes | `<GoodToKnow>`, `<Important>` | |
@@ -85,10 +85,11 @@ From 1024 px the role's other topics stay beside the page; from 1280 px so do th
 
 `npm run guide:seed && npm run guide:capture`, against the dev stack with the clock frozen in June 2027.
 
-- **Seed** (`scripts/seed-guide.ts`, words per language in `scripts/guide-words.ts`): the personas with `@kickoff.test` addresses, invented businesses, one trip with every feature the guide shows.
+- **Seed** (`scripts/seed-guide.ts`, words per language in `apps/web/content/guide/words.ts`): the personas with `@kickoff.test` addresses, invented businesses, one trip with every feature the guide shows.
 - **Capture** (`scripts/capture-guide.mjs`, `e2e/guide/`): the shots run in stages, because some change what others show. Within a stage that only reads the trip, four languages are captured side by side; the rest run alone. `GUIDE_LOCALES`, `GUIDE_MODES`, `GUIDE_SHOTS`, `GUIDE_CLIPS` and `GUIDE_STAGE` narrow a run. Runs must not overlap. After the last stage the trip is archived: seed again before retaking an earlier screen.
-- **Output:** 54 screens × 10 languages × light and dark in `apps/web/public/guide/shots`, 3 clips × 10 languages in `public/guide/clips`, the parts' positions in `lib/guide/shots.json`. About 95 MB in all; pages load only what is shown.
+- **Output:** 53 screens × 10 languages × light and dark in `apps/web/public/guide/shots`, 3 clips × 10 languages in `public/guide/clips`, the parts' positions in `lib/guide/shots.json`. About 95 MB in all; pages load only what is shown.
 - The capture is also a test: when a button moved or a flow broke, it fails and names the shot.
+- **Live screens** replace the captures, one screen at a time, so that a new language needs no pictures: `npm run guide:record`, see [guide-live-screens.md](guide-live-screens.md). *Pack for the trip* is the first.
 
 ## 6. Where it lives and how people find it
 
@@ -104,7 +105,7 @@ Public, outside the `(app)` group: no sign-in, no trip data, `noindex` until the
 
 **Old addresses** (`/guide/story/…`, `/guide/organizer/invite`, `/guide/organizer/on-the-day`) are redirected for good (`movedPages` in `topics.ts`, `redirects` in `next.config.ts`).
 
-**Offline:** the service worker keeps every guide page as it is read, and nine ahead of time in the language of the page that installs it: the start, the member page, *Follow the day*, the map, *Without a connection*, *Get help*, the safety check, the allergy card, and the group guide's *Answer a request for help*. Pictures are kept once seen.
+**Offline:** the service worker keeps every guide page as it is read, and nine ahead of time in the language of the page that installs it: the start, the member page, *Follow the day*, the map, *Without a connection*, *Get help*, the safety check, the allergy card, and the group guide's *Answer a request for help*. Pictures and live screens are kept once seen.
 
 ## 7. Content and languages
 
@@ -116,14 +117,14 @@ Public, outside the `(app)` group: no sign-in, no trip data, `noindex` until the
 ## 8. When something changes in the app
 
 1. **A label:** nothing to do; the guide follows the messages.
-2. **A screen:** retake it (5.1), and look at the parts' numbers.
+2. **A screen:** retake it (5.1), and look at the parts' numbers. A live screen follows the app by itself; record it again when its example data changes or the browser test says it asks something new.
 3. **A feature:** add or change the topic in ten languages, its entry in `topics.ts` and `index.ts`, its shot in `e2e/guide/shots.ts`; move `guideUpdated`.
 
 ## 9. Checks
 
-- `npm run guide:check` (part of `npm run lint`): topics, screens, clips, parts, notes, diagrams, labels, headings and alt texts, in every language.
-- Unit: `lib/guide/topics.test.ts` (addresses, sections, menu paths, redirects), `lib/guide/search.test.tsx`, `components/guide/*.test.tsx`.
-- Browser: `e2e/tests/guide.spec.ts`, with axe on the start, a role, the search, a topic, the table in dark mode, the language menu and a mirrored phone.
+- `npm run guide:check` (part of `npm run lint`): topics, screens, clips, parts, notes, diagrams, labels, headings and alt texts, in every language; the live screens' recordings.
+- Unit: `lib/guide/topics.test.ts` (addresses, sections, menu paths, redirects), `lib/guide/search.test.tsx`, `lib/guide/replay.test.ts` (live screens), `components/guide/*.test.tsx`.
+- Browser: `e2e/tests/guide.spec.ts`, with axe on the start, a role, the search, a topic, a live screen, the table in dark mode, the language menu and a mirrored phone.
 
 ## 10. Not done
 

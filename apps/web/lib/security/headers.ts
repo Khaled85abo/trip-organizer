@@ -32,7 +32,20 @@ export interface CspInput {
    * Unset: assumed in production.
    */
   https?: boolean;
+  /**
+   * A live screen of the guide (docs/plans/guide-live-screens.md, 3): the app
+   * itself may show it in a frame, and it may connect to this origin only, so
+   * nothing in it reaches the server.
+   */
+  liveScreen?: boolean;
 }
+
+/**
+ * The guide's live screens: the only pages that may be framed, and only by
+ * the app itself. The language comes first, as in every page's address.
+ */
+export const isLiveScreenPath = (pathname: string): boolean =>
+  /^\/[a-z]{2,3}(?:-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/?$/.test(pathname);
 
 export function contentSecurityPolicy({
   nonce,
@@ -44,6 +57,7 @@ export function contentSecurityPolicy({
   mapTilesUrl,
   mapGlyphsUrl,
   https,
+  liveScreen = false,
 }: CspInput): string {
   const parse = originOf(parseServerUrl);
   const liveQuery = originOf(liveQueryUrl);
@@ -55,12 +69,7 @@ export function contentSecurityPolicy({
   // Files are fetched for offline use as well as shown, so their origin is in both lists.
   const connect = unique([
     "'self'",
-    parse,
-    liveQuery,
-    keycloak,
-    files,
-    tiles,
-    glyphs,
+    ...(liveScreen ? [] : [parse, liveQuery, keycloak, files, tiles, glyphs]),
     ...(dev ? ['ws:'] : []),
   ]);
   const directives: Record<string, string[]> = {
@@ -85,7 +94,7 @@ export function contentSecurityPolicy({
     'base-uri': ["'self'"],
     // The sign-in form posts to Auth.js, which redirects to Keycloak.
     'form-action': ["'self'", ...(keycloak ? [keycloak] : [])],
-    'frame-ancestors': ["'none'"],
+    'frame-ancestors': [liveScreen ? "'self'" : "'none'"],
   };
   const policy = Object.entries(directives).map(([k, v]) => `${k} ${v.join(' ')}`);
   if (!dev && https !== false) policy.push('upgrade-insecure-requests');
@@ -95,16 +104,18 @@ export function contentSecurityPolicy({
 export function securityHeaders({
   csp,
   https,
+  liveScreen = false,
 }: {
   csp: string;
   https: boolean;
+  liveScreen?: boolean;
 }): Record<string, string> {
   return {
     'Content-Security-Policy': csp,
     // Tokens appear in invitation and partner URLs: never leak them in Referer.
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
+    'X-Frame-Options': liveScreen ? 'SAMEORIGIN' : 'DENY',
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)',
     // Over plain http (local development) HSTS would pin localhost to https.

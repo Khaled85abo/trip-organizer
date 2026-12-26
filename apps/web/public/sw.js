@@ -6,7 +6,8 @@
  *   files from the cache.
  * - The guide (docs/plans/guide.md, 6): public pages, kept as they are read,
  *   their pictures once seen; what helps without signal ahead of time, in the
- *   language of the page that installs the worker.
+ *   language of the page that installs the worker. Its live screens
+ *   (docs/plans/guide-live-screens.md) are kept the same way.
  * - The member's screens of the trips in their window (offline plan, step 3,
  *   D1): the page says which (lib/offline/screens.ts, a `keep-screens`
  *   message); the worker fetches them ahead with the files they load, serves
@@ -32,7 +33,7 @@
  *   it), and renewed when the
  *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -66,6 +67,8 @@ const MAX_SCREENS = 60;
 
 // Any language's guide, as it is read.
 const GUIDE_PAGE = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide(\/|$)/;
+/** The app's own screens in the guide's frames. */
+const GUIDE_SCREEN = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/?$/;
 const GUIDE_PICTURE = /^\/(guide\/shots|weather\/temporary)\//;
 const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const TRIP_ID = /^[A-Za-z0-9]{1,32}$/;
@@ -233,8 +236,12 @@ async function guidePicture(event) {
   return (await fresh) ?? Response.error();
 }
 
-/** A guide page: the network first, so it is current; the kept copy without signal. */
-async function guidePage(request) {
+/**
+ * A guide page: the network first, so it is current; the kept copy without
+ * signal. A live screen without a copy fails, so the guide's frame can say in
+ * words what it would show, instead of showing the offline page in a phone.
+ */
+async function guidePage(request, otherwise = offlinePage) {
   const cache = await caches.open(GUIDE);
   try {
     const response = await fetch(request);
@@ -244,7 +251,7 @@ async function guidePage(request) {
     }
     return response;
   } catch {
-    return (await cache.match(request)) ?? (await offlinePage());
+    return (await cache.match(request)) ?? (await otherwise());
   }
 }
 
@@ -724,6 +731,10 @@ self.addEventListener('fetch', (event) => {
     const path = pathOf(url);
     if (GUIDE_PAGE.test(url.pathname)) {
       event.respondWith(guidePage(request));
+      return;
+    }
+    if (GUIDE_SCREEN.test(url.pathname)) {
+      event.respondWith(guidePage(request, () => Response.error()));
       return;
     }
     if (TRIPS_PAGE.test(path) || TRIP_SCREEN.test(path)) {

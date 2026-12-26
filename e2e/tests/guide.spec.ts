@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { expectAccessible, setCookie } from './helpers';
 
@@ -69,6 +71,53 @@ test.describe('the guide', () => {
     await expect(dark).toBeVisible();
     await expect(dark).toHaveAttribute('src', '/guide/shots/sv/dark/people.webp');
     await expectAccessible(page);
+  });
+
+  test('shows the app’s own screen in the reader’s language, without the server', async ({
+    page,
+  }) => {
+    const reached: string[] = [];
+    page.on('request', (r) => {
+      if (/\/parse(\/|$)/.test(new URL(r.url()).pathname)) reached.push(r.url());
+    });
+    await page.goto('/de/guide/member/packing');
+    const phone = page.locator('.guide-live');
+    await phone.scrollIntoViewIfNeeded();
+    await expect(phone).toHaveAttribute('data-state', 'ready');
+    await expect(phone).toHaveRole('img');
+    // The app's words, and the demo trip's.
+    const app = page.frameLocator('.guide-live iframe');
+    await expect(app.getByText('Kleidung, die nass werden darf')).toBeVisible();
+    await expect(app.getByText('Kick-off auf Sandhamn', { exact: true }).last()).toBeVisible();
+    expect(reached).toEqual([]);
+    await expectAccessible(page);
+  });
+
+  test('every live screen’s recording still answers what the screen asks', async ({ page }) => {
+    // A failure here means that the app asks the server something new: `npm run guide:record`.
+    const recordings = resolve(import.meta.dirname, '../../apps/web/content/guide-screens');
+    const ids = readdirSync(recordings).map((file) => file.replace(/\.json$/, ''));
+    expect(ids).toContain('packing');
+    for (const id of ids) {
+      await page.goto(`/en/guide-screen/${id}`);
+      await expect(page.locator('html[data-guide-screen="ready"]')).toBeAttached();
+      const replay = await page.evaluate(
+        () => (window as Window & { guideReplay?: { unanswered: string[] } }).guideReplay,
+      );
+      expect(replay?.unanswered, id).toEqual([]);
+    }
+  });
+
+  test('only the guide’s own screens may be framed, and only by the app', async ({ request }) => {
+    const headers = async (path: string) => (await request.get(path)).headers();
+    const live = await headers('/en/guide-screen/packing');
+    expect(live['x-frame-options']).toBe('SAMEORIGIN');
+    expect(live['content-security-policy']).toContain("frame-ancestors 'self'");
+    for (const path of ['/en/sign-in', '/en/guide/member/packing']) {
+      const page = await headers(path);
+      expect(page['x-frame-options'], path).toBe('DENY');
+      expect(page['content-security-policy'], path).toContain("frame-ancestors 'none'");
+    }
   });
 
   test('changes language on the same page', async ({ page }) => {

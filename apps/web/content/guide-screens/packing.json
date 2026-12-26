@@ -1,0 +1,2922 @@
+{
+  "id": "packing",
+  "for": "member/packing",
+  "device": "phone",
+  "at": "2027-06-03T10:00:00+02:00",
+  "path": "/trips/guideTrip/packing",
+  "me": {
+    "userId": "guideAhmed",
+    "name": "Ahmed Haddad",
+    "email": "ahmed@kickoff.test"
+  },
+  "trip": {
+    "objectId": "guideTrip",
+    "title": {
+      "$word": "tripTitle"
+    },
+    "startDate": {
+      "__type": "Date",
+      "iso": "2027-06-10T22:00:00.000Z"
+    },
+    "endDate": {
+      "__type": "Date",
+      "iso": "2027-06-11T22:00:00.000Z"
+    },
+    "timeZone": "Europe/Stockholm",
+    "theme": {
+      "id": "archipelago",
+      "mode": "auto"
+    },
+    "emoji": "⛵",
+    "status": "planning",
+    "destination": {
+      "name": "Sandhamn"
+    }
+  },
+  "role": "member",
+  "storage": {},
+  "answers": [
+    {
+      "request": "POST /classes/Action {\"_method\":\"GET\",\"limit\":1000,\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guideShirt",
+            "title": {
+              "$word": "shirt"
+            },
+            "audience": {
+              "type": "everyone"
+            },
+            "fallback": {
+              "type": "keep_open"
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {
+              "fields": [
+                {
+                  "id": "size",
+                  "label": {
+                    "$word": "size"
+                  },
+                  "type": "single",
+                  "required": true,
+                  "options": [
+                    {
+                      "id": "o1",
+                      "label": {
+                        "default": "S"
+                      }
+                    },
+                    {
+                      "id": "o2",
+                      "label": {
+                        "default": "M"
+                      }
+                    },
+                    {
+                      "id": "o3",
+                      "label": {
+                        "default": "L"
+                      }
+                    },
+                    {
+                      "id": "o4",
+                      "label": {
+                        "default": "XL"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-07T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "kind": "answer",
+            "required": true,
+            "source": "organizer",
+            "createdAt": "2027-05-03T08:00:17.000Z",
+            "updatedAt": "2027-05-03T08:00:17.000Z"
+          },
+          {
+            "objectId": "guide001",
+            "audience": {
+              "type": "everyone"
+            },
+            "fallback": {
+              "type": "default",
+              "defaultValue": {
+                "way": "group"
+              }
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {
+              "choiceKind": "travel"
+            },
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-09T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideBoat"
+            },
+            "kind": "choose",
+            "required": true,
+            "source": "module",
+            "moduleKey": "travel",
+            "createdAt": "2027-05-03T08:00:04.000Z",
+            "updatedAt": "2027-05-03T08:00:04.000Z"
+          },
+          {
+            "objectId": "guide002",
+            "audience": {
+              "type": "everyone"
+            },
+            "fallback": {
+              "type": "default",
+              "defaultValue": {
+                "dishes": {
+                  "main": "roots",
+                  "dessert": "sorbet"
+                },
+                "alcohol": "no"
+              }
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {
+              "choiceKind": "menu"
+            },
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-10T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideLunch"
+            },
+            "kind": "choose",
+            "required": true,
+            "source": "module",
+            "moduleKey": "menu",
+            "createdAt": "2027-05-03T08:00:08.000Z",
+            "updatedAt": "2027-05-03T08:00:08.000Z"
+          },
+          {
+            "objectId": "guideSpaRsvp",
+            "audience": {
+              "type": "everyone"
+            },
+            "fallback": {
+              "type": "decline"
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {},
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-10T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideSpa"
+            },
+            "kind": "rsvp",
+            "required": true,
+            "source": "module",
+            "moduleKey": "rsvp",
+            "createdAt": "2027-05-03T08:00:11.000Z",
+            "updatedAt": "2027-05-03T08:00:11.000Z"
+          },
+          {
+            "objectId": "guide003",
+            "audience": {
+              "type": "participants"
+            },
+            "fallback": {
+              "type": "keep_open"
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {
+              "choiceKind": "slot"
+            },
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-10T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideSpa"
+            },
+            "kind": "choose",
+            "required": true,
+            "source": "module",
+            "moduleKey": "slot",
+            "createdAt": "2027-05-03T08:00:12.000Z",
+            "updatedAt": "2027-05-03T08:00:12.000Z"
+          },
+          {
+            "objectId": "guideBriefingAck",
+            "audience": {
+              "type": "everyone"
+            },
+            "fallback": {
+              "type": "keep_open"
+            },
+            "completableBy": ["member", "organizer"],
+            "config": {},
+            "deadline": {
+              "__type": "Date",
+              "iso": "2027-06-11T09:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideBriefing"
+            },
+            "kind": "acknowledge",
+            "required": true,
+            "source": "module",
+            "moduleKey": "ack",
+            "createdAt": "2027-05-03T08:00:06.000Z",
+            "updatedAt": "2027-05-03T08:00:06.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/ActionResponse {\"_method\":\"GET\",\"limit\":1000,\"where\":{\"subject\":{\"__type\":\"Pointer\",\"className\":\"TripMember\",\"objectId\":\"guide018\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/Activity {\"_method\":\"GET\",\"limit\":500,\"order\":\"startAt\",\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guideGathering",
+            "title": {
+              "$word": "gathering"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T06:30:00.000Z"
+            },
+            "config": {
+              "instructions": {
+                "$word": "gatheringInstructions"
+              },
+              "organizerPhone": "+46 70 174 06 10"
+            },
+            "location": {
+              "name": "Strömkajen",
+              "address": "Strömkajen, Stockholm",
+              "directionsNote": "By the blue ticket booth",
+              "geo": {
+                "lat": 59.3297,
+                "lng": 18.0762
+              }
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "stepFree",
+                  "status": "yes"
+                },
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "seating",
+                  "status": "yes"
+                },
+                {
+                  "kind": "parking",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "flat",
+              "walkMeters": 200
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "gathering",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:02.000Z",
+            "updatedAt": "2027-05-03T08:00:02.000Z"
+          },
+          {
+            "objectId": "guideBoat",
+            "title": {
+              "$word": "boat"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T07:00:00.000Z"
+            },
+            "config": {
+              "mode": "ferry",
+              "operator": "Kick-off charter",
+              "from": {
+                "name": "Strömkajen"
+              },
+              "to": {
+                "name": "Sandhamn"
+              },
+              "travel": {
+                "group": true,
+                "rideshare": true,
+                "own": true,
+                "ownNote": {
+                  "$word": "ownNote"
+                },
+                "rideshareNote": {
+                  "$word": "rideshareNote"
+                },
+                "defaultWay": "group"
+              }
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T09:00:00.000Z"
+            },
+            "location": {
+              "name": "Strömkajen",
+              "address": "Strömkajen, Stockholm",
+              "geo": {
+                "lat": 59.3297,
+                "lng": 18.0762
+              }
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "seating",
+                  "status": "yes"
+                },
+                {
+                  "kind": "shelter",
+                  "status": "yes"
+                },
+                {
+                  "kind": "firstAid",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "flat"
+            },
+            "choiceDeadline": {
+              "__type": "Date",
+              "iso": "2027-06-09T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "transport",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:03.000Z",
+            "updatedAt": "2027-05-03T08:00:03.000Z"
+          },
+          {
+            "objectId": "guideBriefing",
+            "title": {
+              "$word": "briefing"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T09:15:00.000Z"
+            },
+            "config": {
+              "body": {
+                "$word": "briefingBody"
+              },
+              "requireAck": true,
+              "ackLabel": {
+                "$word": "briefingAck"
+              }
+            },
+            "location": {
+              "name": "Sandhamn harbour",
+              "geo": {
+                "lat": 59.2879,
+                "lng": 18.9106
+              }
+            },
+            "choiceDeadline": {
+              "__type": "Date",
+              "iso": "2027-06-11T09:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "briefing",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "shield",
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:05.000Z",
+            "updatedAt": "2027-05-03T08:00:05.000Z"
+          },
+          {
+            "objectId": "guideLunch",
+            "title": {
+              "$word": "lunch"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T10:30:00.000Z"
+            },
+            "config": {
+              "mealKind": "lunch",
+              "restaurant": {
+                "name": "Krog Ankaret",
+                "phone": "+46 8 46 50 04 10",
+                "email": "kitchen@ankaret.test"
+              },
+              "menuMode": "choose",
+              "courses": [
+                {
+                  "id": "main",
+                  "title": {
+                    "$word": "mainCourse"
+                  },
+                  "dishes": [
+                    {
+                      "id": "salmon",
+                      "name": {
+                        "$word": "salmon"
+                      },
+                      "allergens": ["fish"],
+                      "diets": ["gluten_free", "lactose_free"]
+                    },
+                    {
+                      "id": "soup",
+                      "name": {
+                        "$word": "soup"
+                      },
+                      "allergens": ["fish", "crustaceans", "cereals_gluten", "milk"],
+                      "diets": []
+                    },
+                    {
+                      "id": "roots",
+                      "name": {
+                        "$word": "roots"
+                      },
+                      "allergens": ["sesame"],
+                      "diets": ["vegan", "gluten_free", "lactose_free"]
+                    },
+                    {
+                      "id": "chicken",
+                      "name": {
+                        "$word": "chicken"
+                      },
+                      "allergens": ["tree_nuts", "milk"],
+                      "diets": ["halal"]
+                    }
+                  ]
+                },
+                {
+                  "id": "dessert",
+                  "title": {
+                    "$word": "dessert"
+                  },
+                  "dishes": [
+                    {
+                      "id": "cake",
+                      "name": {
+                        "$word": "cake"
+                      },
+                      "allergens": ["tree_nuts", "eggs", "cereals_gluten", "milk"],
+                      "diets": ["vegetarian"]
+                    },
+                    {
+                      "id": "sorbet",
+                      "name": {
+                        "$word": "sorbet"
+                      },
+                      "allergens": [],
+                      "diets": ["vegan", "gluten_free", "lactose_free"]
+                    }
+                  ]
+                }
+              ],
+              "askDrinks": true,
+              "kitchenNotes": true,
+              "defaultChoice": {
+                "dishes": {
+                  "main": "roots",
+                  "dessert": "sorbet"
+                },
+                "alcohol": "no"
+              }
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T12:00:00.000Z"
+            },
+            "location": {
+              "name": "Krog Ankaret",
+              "address": "Hamnen 4, Sandhamn",
+              "geo": {
+                "lat": 59.2887,
+                "lng": 18.9093
+              }
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "stepFree",
+                  "status": "yes"
+                },
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "accessibleToilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "seating",
+                  "status": "yes"
+                },
+                {
+                  "kind": "water",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "flat"
+            },
+            "choiceDeadline": {
+              "__type": "Date",
+              "iso": "2027-06-10T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "meal",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:07.000Z",
+            "updatedAt": "2027-05-03T08:00:07.000Z"
+          },
+          {
+            "objectId": "guideFreeTime",
+            "title": {
+              "$word": "freeTime"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T12:30:00.000Z"
+            },
+            "config": {
+              "suggestions": [
+                {
+                  "id": "kayak",
+                  "title": {
+                    "$word": "kayak"
+                  },
+                  "durationMinutes": 120,
+                  "difficulty": "moderate",
+                  "place": {
+                    "name": "Kayak rental at the harbour"
+                  }
+                },
+                {
+                  "id": "sauna",
+                  "title": {
+                    "$word": "sauna"
+                  },
+                  "durationMinutes": 60,
+                  "difficulty": "easy",
+                  "place": {
+                    "name": "Hotell Fyrvaktaren"
+                  }
+                },
+                {
+                  "id": "hike",
+                  "title": {
+                    "$word": "hike"
+                  },
+                  "durationMinutes": 90,
+                  "difficulty": "easy"
+                }
+              ],
+              "memberPods": true
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T15:30:00.000Z"
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "water",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "steep"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "free_time",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "kayak",
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:09.000Z",
+            "updatedAt": "2027-05-03T08:00:09.000Z"
+          },
+          {
+            "objectId": "guideSpa",
+            "title": {
+              "$word": "spa"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T13:00:00.000Z"
+            },
+            "config": {
+              "venue": "Hotell Fyrvaktaren spa",
+              "groupTicketCode": "KICKOFF-SANDHAMN-27",
+              "whatToBring": [
+                {
+                  "$word": "swimsuit"
+                },
+                {
+                  "$word": "flipFlops"
+                }
+              ],
+              "slots": [
+                {
+                  "id": "s1500",
+                  "startAt": "2027-06-11T13:00:00.000Z",
+                  "capacity": 2
+                },
+                {
+                  "id": "s1530",
+                  "startAt": "2027-06-11T13:30:00.000Z",
+                  "capacity": 2
+                },
+                {
+                  "id": "s1600",
+                  "startAt": "2027-06-11T14:00:00.000Z",
+                  "capacity": 2
+                }
+              ]
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T15:00:00.000Z"
+            },
+            "location": {
+              "name": "Hotell Fyrvaktaren spa",
+              "geo": {
+                "lat": 59.2868,
+                "lng": 18.9142
+              }
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "stepFree",
+                  "status": "yes"
+                },
+                {
+                  "kind": "elevator",
+                  "status": "yes"
+                },
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "accessibleToilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "seating",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "flat"
+            },
+            "choiceDeadline": {
+              "__type": "Date",
+              "iso": "2027-06-10T16:00:00.000Z"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "ticketed",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "opt_in",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "spa",
+            "capacity": 6,
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:10.000Z",
+            "updatedAt": "2027-05-03T08:00:10.000Z"
+          },
+          {
+            "objectId": "guideDinner",
+            "title": {
+              "$word": "dinner"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T17:00:00.000Z"
+            },
+            "config": {
+              "mealKind": "dinner",
+              "menuMode": "set",
+              "courses": [],
+              "askDrinks": false,
+              "kitchenNotes": true
+            },
+            "location": {
+              "name": "Krog Ankaret",
+              "address": "Hamnen 4, Sandhamn",
+              "geo": {
+                "lat": 59.2887,
+                "lng": 18.9093
+              }
+            },
+            "facilities": {
+              "items": [
+                {
+                  "kind": "stepFree",
+                  "status": "yes"
+                },
+                {
+                  "kind": "toilet",
+                  "status": "yes"
+                },
+                {
+                  "kind": "seating",
+                  "status": "yes"
+                },
+                {
+                  "kind": "shelter",
+                  "status": "yes"
+                }
+              ],
+              "terrain": "flat"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "meal",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "dinner",
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:13.000Z",
+            "updatedAt": "2027-05-03T08:00:13.000Z"
+          },
+          {
+            "objectId": "guideBreakfast",
+            "title": {
+              "$word": "breakfast"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T05:30:00.000Z"
+            },
+            "config": {
+              "mealKind": "breakfast",
+              "menuMode": "buffet",
+              "courses": [],
+              "askDrinks": false,
+              "kitchenNotes": true
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T07:00:00.000Z"
+            },
+            "location": {
+              "name": "Hotell Fyrvaktaren",
+              "address": "Fyrstigen 2, Sandhamn",
+              "geo": {
+                "lat": 59.2868,
+                "lng": 18.9142
+              }
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "meal",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "coffee",
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:14.000Z",
+            "updatedAt": "2027-05-03T08:00:14.000Z"
+          },
+          {
+            "objectId": "guideWorkshop",
+            "title": {
+              "$word": "workshop"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T07:30:00.000Z"
+            },
+            "config": {
+              "body": {
+                "$word": "workshopBody"
+              },
+              "checklist": [
+                {
+                  "$word": "laptop"
+                },
+                {
+                  "$word": "charger"
+                }
+              ]
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T10:00:00.000Z"
+            },
+            "location": {
+              "name": "Hotell Fyrvaktaren, room Kobben",
+              "address": "Fyrstigen 2, Sandhamn",
+              "geo": {
+                "lat": 59.2868,
+                "lng": 18.9142
+              }
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "custom",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "art": "workshop",
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:15.000Z",
+            "updatedAt": "2027-05-03T08:00:15.000Z"
+          },
+          {
+            "objectId": "guideBoatHome",
+            "title": {
+              "$word": "boatHome"
+            },
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T13:00:00.000Z"
+            },
+            "config": {
+              "mode": "ferry",
+              "operator": "Kick-off charter",
+              "from": {
+                "name": "Sandhamn"
+              },
+              "to": {
+                "name": "Strömkajen"
+              },
+              "travel": {
+                "group": true,
+                "rideshare": false,
+                "own": false
+              }
+            },
+            "endAt": {
+              "__type": "Date",
+              "iso": "2027-06-12T15:00:00.000Z"
+            },
+            "location": {
+              "name": "Sandhamn harbour",
+              "geo": {
+                "lat": 59.2879,
+                "lng": 18.9106
+              }
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "type": "transport",
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "moduleVersion": 1,
+            "allDay": false,
+            "participation": "everyone",
+            "status": "planned",
+            "updatedBy": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "order": 0,
+            "visibleToFollowers": false,
+            "createdAt": "2027-05-03T08:00:16.000Z",
+            "updatedAt": "2027-05-03T08:00:16.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/ChangeLog {\"_method\":\"GET\",\"limit\":50,\"order\":\"-at\",\"where\":{\"at\":{\"$gt\":{\"__type\":\"Date\",\"iso\":\"2027-05-20T08:00:00.000Z\"}},\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/Choice {\"_method\":\"GET\",\"limit\":500,\"where\":{\"tripMember\":{\"__type\":\"Pointer\",\"className\":\"TripMember\",\"objectId\":\"guide018\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/HelpRequest {\"_method\":\"GET\",\"limit\":200,\"order\":\"-createdAt\",\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/LocationShare {\"_method\":\"GET\",\"limit\":500,\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/Notification {\"_method\":\"GET\",\"limit\":30,\"order\":\"-createdAt\",\"where\":{\"user\":{\"__type\":\"Pointer\",\"className\":\"_User\",\"objectId\":\"guideAhmed\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/PackingItem {\"_method\":\"GET\",\"limit\":100,\"order\":\"createdAt\",\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/Pod {\"_method\":\"GET\",\"limit\":500,\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guidePod",
+            "startAt": {
+              "__type": "Date",
+              "iso": "2027-06-11T12:45:00.000Z"
+            },
+            "meetingPoint": {
+              "text": "Kayak rental at the harbour"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide005"
+            },
+            "leader": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide005"
+            },
+            "inCount": 3,
+            "title": "Kayak to the lighthouse",
+            "emoji": "🛶",
+            "capacity": 4,
+            "fromSuggestion": "kayak",
+            "createdAt": "2027-05-03T08:00:29.000Z",
+            "updatedAt": "2027-05-03T08:00:35.000Z"
+          },
+          {
+            "objectId": "guide006",
+            "meetingPoint": {
+              "text": "Hotell Fyrvaktaren"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "createdBy": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide007"
+            },
+            "leader": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide007"
+            },
+            "inCount": 1,
+            "title": "Sea sauna",
+            "emoji": "🧖",
+            "createdAt": "2027-05-03T08:00:37.000Z",
+            "updatedAt": "2027-05-03T08:00:39.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/PodMember {\"_method\":\"GET\",\"limit\":5000,\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guide008",
+            "pod": {
+              "__type": "Pointer",
+              "className": "Pod",
+              "objectId": "guidePod"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "tripMember": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide005"
+            },
+            "status": "in",
+            "createdAt": "2027-05-03T08:00:30.000Z",
+            "updatedAt": "2027-05-03T08:00:31.000Z"
+          },
+          {
+            "objectId": "guide009",
+            "pod": {
+              "__type": "Pointer",
+              "className": "Pod",
+              "objectId": "guidePod"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "tripMember": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide010"
+            },
+            "status": "in",
+            "createdAt": "2027-05-03T08:00:32.000Z",
+            "updatedAt": "2027-05-03T08:00:33.000Z"
+          },
+          {
+            "objectId": "guide011",
+            "pod": {
+              "__type": "Pointer",
+              "className": "Pod",
+              "objectId": "guidePod"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "tripMember": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide012"
+            },
+            "status": "in",
+            "createdAt": "2027-05-03T08:00:34.000Z",
+            "updatedAt": "2027-05-03T08:00:36.000Z"
+          },
+          {
+            "objectId": "guide013",
+            "pod": {
+              "__type": "Pointer",
+              "className": "Pod",
+              "objectId": "guide006"
+            },
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "activity": {
+              "__type": "Pointer",
+              "className": "Activity",
+              "objectId": "guideFreeTime"
+            },
+            "tripMember": {
+              "__type": "Pointer",
+              "className": "TripMember",
+              "objectId": "guide007"
+            },
+            "status": "in",
+            "createdAt": "2027-05-03T08:00:38.000Z",
+            "updatedAt": "2027-05-03T08:00:40.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/SafetyCheck {\"_method\":\"GET\",\"limit\":1,\"order\":\"-createdAt\",\"where\":{\"status\":\"open\",\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": []
+      }
+    },
+    {
+      "request": "POST /classes/TravelProfile {\"_method\":\"GET\",\"limit\":1,\"where\":{\"owner\":{\"__type\":\"Pointer\",\"className\":\"_User\",\"objectId\":\"guideAhmed\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guide014",
+            "allergies": [
+              {
+                "code": "cereals_gluten",
+                "severity": "severe"
+              }
+            ],
+            "intolerances": [],
+            "accessibility": {
+              "restrooms": true
+            },
+            "emergencyContact": {
+              "name": "Leila Haddad",
+              "phone": "+46 70 174 06 13",
+              "relation": "Sister"
+            },
+            "owner": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guideAhmed"
+            },
+            "dietType": "none",
+            "alcohol": "no",
+            "phone": "+46 70 174 06 12",
+            "createdAt": "2027-05-03T08:00:27.000Z",
+            "updatedAt": "2027-05-03T08:00:27.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/Trip {\"_method\":\"GET\",\"limit\":1,\"where\":{\"objectId\":\"guideTrip\"}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guideTrip",
+            "title": {
+              "$word": "tripTitle"
+            },
+            "startDate": {
+              "__type": "Date",
+              "iso": "2027-06-10T22:00:00.000Z"
+            },
+            "endDate": {
+              "__type": "Date",
+              "iso": "2027-06-11T22:00:00.000Z"
+            },
+            "theme": {
+              "id": "archipelago",
+              "mode": "auto"
+            },
+            "settings": {
+              "gamification": false,
+              "memberPods": true,
+              "passport": true,
+              "postcards": true,
+              "retentionDays": 30,
+              "currency": "SEK",
+              "contacts": [
+                {
+                  "name": "Sara Berg",
+                  "phone": "+46 70 174 06 10",
+                  "role": "Organizer"
+                },
+                {
+                  "name": "Jonas Ek",
+                  "phone": "+46 70 174 06 11",
+                  "role": "Group guide"
+                }
+              ],
+              "emergency": {
+                "number": "112",
+                "hospital": {
+                  "name": "Skärgårdens hälsocentral",
+                  "address": "Fyrstigen 9, Sandhamn",
+                  "phone": "+46 8 46 50 04 20"
+                }
+              },
+              "groupSupport": [
+                {
+                  "kind": "firstAid",
+                  "status": "yes"
+                },
+                {
+                  "kind": "water",
+                  "status": "yes"
+                }
+              ]
+            },
+            "destination": {
+              "name": "Sandhamn",
+              "kind": "coast",
+              "geo": {
+                "lat": 59.2878,
+                "lng": 18.9118
+              }
+            },
+            "timeZone": "Europe/Stockholm",
+            "status": "planning",
+            "owner": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "guestCounter": 9,
+            "emoji": "⛵",
+            "createdAt": "2027-05-03T08:00:00.000Z",
+            "updatedAt": "2027-05-03T08:00:25.000Z",
+            "membersRole": {
+              "__type": "Pointer",
+              "className": "_Role",
+              "objectId": "guide015"
+            },
+            "organizersRole": {
+              "__type": "Pointer",
+              "className": "_Role",
+              "objectId": "guide016"
+            },
+            "sceneSet": {
+              "__type": "Pointer",
+              "className": "SceneSet",
+              "objectId": "guide017"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /classes/TripMember {\"_method\":\"GET\",\"limit\":1000,\"where\":{\"trip\":{\"__type\":\"Pointer\",\"className\":\"Trip\",\"objectId\":\"guideTrip\"}}}",
+      "body": {
+        "results": [
+          {
+            "objectId": "guide019",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide004"
+            },
+            "role": "owner",
+            "displayName": "Sara Berg",
+            "rsvp": "yes",
+            "guestNumber": 1,
+            "createdAt": "2027-05-03T08:00:01.000Z",
+            "updatedAt": "2027-05-03T08:00:01.000Z"
+          },
+          {
+            "objectId": "guide018",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guideAhmed"
+            },
+            "role": "member",
+            "displayName": "Ahmed Haddad",
+            "rsvp": "yes",
+            "guestNumber": 2,
+            "createdAt": "2027-05-03T08:00:18.000Z",
+            "updatedAt": "2027-05-03T08:00:41.000Z",
+            "about": "Engineer on the payments team. Happiest on the water.",
+            "funFacts": {
+              "hometown": "Uppsala",
+              "askMeAbout": "Kayaking in the archipelago"
+            }
+          },
+          {
+            "objectId": "guide005",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide020"
+            },
+            "role": "member",
+            "displayName": "Maja Holm",
+            "rsvp": "yes",
+            "guestNumber": 3,
+            "createdAt": "2027-05-03T08:00:19.000Z",
+            "updatedAt": "2027-05-03T08:00:19.000Z"
+          },
+          {
+            "objectId": "guide010",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide021"
+            },
+            "role": "member",
+            "displayName": "Erik Sund",
+            "rsvp": "yes",
+            "guestNumber": 4,
+            "createdAt": "2027-05-03T08:00:20.000Z",
+            "updatedAt": "2027-05-03T08:00:20.000Z"
+          },
+          {
+            "objectId": "guide007",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide022"
+            },
+            "role": "member",
+            "displayName": "Lina Nyberg",
+            "rsvp": "yes",
+            "guestNumber": 5,
+            "createdAt": "2027-05-03T08:00:21.000Z",
+            "updatedAt": "2027-05-03T08:00:21.000Z"
+          },
+          {
+            "objectId": "guide012",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide023"
+            },
+            "role": "member",
+            "displayName": "Omar Saleh",
+            "rsvp": "yes",
+            "guestNumber": 6,
+            "createdAt": "2027-05-03T08:00:22.000Z",
+            "updatedAt": "2027-05-03T08:00:22.000Z"
+          },
+          {
+            "objectId": "guide024",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide025"
+            },
+            "role": "member",
+            "displayName": "Elin Strand",
+            "rsvp": "yes",
+            "guestNumber": 7,
+            "createdAt": "2027-05-03T08:00:23.000Z",
+            "updatedAt": "2027-05-03T08:00:23.000Z"
+          },
+          {
+            "objectId": "guide026",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide027"
+            },
+            "role": "member",
+            "displayName": "Johan Lund",
+            "rsvp": "yes",
+            "guestNumber": 8,
+            "createdAt": "2027-05-03T08:00:24.000Z",
+            "updatedAt": "2027-05-03T08:00:24.000Z"
+          },
+          {
+            "objectId": "guide028",
+            "badges": [],
+            "trip": {
+              "__type": "Pointer",
+              "className": "Trip",
+              "objectId": "guideTrip"
+            },
+            "user": {
+              "__type": "Pointer",
+              "className": "_User",
+              "objectId": "guide029"
+            },
+            "role": "helper",
+            "displayName": "Jonas Ek",
+            "rsvp": "yes",
+            "guestNumber": 9,
+            "createdAt": "2027-05-03T08:00:26.000Z",
+            "updatedAt": "2027-05-03T08:00:42.000Z",
+            "about": "Your group guide for the weekend. Ask me anything.",
+            "contact": {
+              "email": "jonas@kickoff.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /functions/chatInbox {\"tripId\":\"guideTrip\"}",
+      "body": {
+        "result": {
+          "group": {
+            "threadId": null,
+            "kind": "trip",
+            "memberId": null,
+            "lastMessageAt": null,
+            "lastMessage": null,
+            "lastReadAt": null,
+            "unread": 0
+          },
+          "lines": [
+            {
+              "threadId": null,
+              "kind": "organizers",
+              "memberId": "guide018",
+              "lastMessageAt": null,
+              "lastMessage": null,
+              "lastReadAt": null,
+              "unread": 0
+            }
+          ],
+          "isOrganizer": false,
+          "canWrite": true,
+          "memberCount": 9
+        }
+      }
+    },
+    {
+      "request": "POST /functions/myTripConsent {\"tripId\":\"guideTrip\"}",
+      "body": {
+        "result": {
+          "consent": {
+            "organizers": true,
+            "partners": true,
+            "partnerNames": false,
+            "shareEmergencyContact": true,
+            "version": 1,
+            "givenAt": "2027-05-03T08:00:28.000Z"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST /functions/tripWeather {\"tripId\":\"guideTrip\"}",
+      "body": {
+        "result": {
+          "enabled": true,
+          "timeZone": "Europe/Stockholm",
+          "today": "2026-12-26",
+          "places": [
+            {
+              "key": "59.29,18.91",
+              "place": {
+                "lat": 59.29,
+                "lng": 18.91
+              },
+              "days": [
+                {
+                  "date": "2027-06-11",
+                  "sunrise": "2027-06-11T01:30:09.311Z",
+                  "sunset": "2027-06-11T19:57:49.237Z",
+                  "hours": [
+                    {
+                      "at": "2027-06-10T22:00:00.000Z",
+                      "tempC": 13.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-10T23:00:00.000Z",
+                      "tempC": 12.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T00:00:00.000Z",
+                      "tempC": 12.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T01:00:00.000Z",
+                      "tempC": 12.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T02:00:00.000Z",
+                      "tempC": 12.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T03:00:00.000Z",
+                      "tempC": 13.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T04:00:00.000Z",
+                      "tempC": 14.2,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T05:00:00.000Z",
+                      "tempC": 15.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T06:00:00.000Z",
+                      "tempC": 16.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T07:00:00.000Z",
+                      "tempC": 16.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T08:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T09:00:00.000Z",
+                      "tempC": 18.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T10:00:00.000Z",
+                      "tempC": 18,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 23,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T11:00:00.000Z",
+                      "tempC": 17.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T12:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T13:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 19,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T14:00:00.000Z",
+                      "tempC": 17.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 16,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T15:00:00.000Z",
+                      "tempC": 16.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T16:00:00.000Z",
+                      "tempC": 16.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T17:00:00.000Z",
+                      "tempC": 16.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T18:00:00.000Z",
+                      "tempC": 15,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T19:00:00.000Z",
+                      "tempC": 14.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T20:00:00.000Z",
+                      "tempC": 13.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T21:00:00.000Z",
+                      "tempC": 13.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 3,
+                      "source": "typical"
+                    }
+                  ]
+                },
+                {
+                  "date": "2027-06-12",
+                  "sunrise": "2027-06-12T01:29:33.529Z",
+                  "sunset": "2027-06-12T19:58:49.562Z",
+                  "hours": [
+                    {
+                      "at": "2027-06-11T22:00:00.000Z",
+                      "tempC": 13.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T23:00:00.000Z",
+                      "tempC": 12.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T00:00:00.000Z",
+                      "tempC": 12.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T01:00:00.000Z",
+                      "tempC": 12.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T02:00:00.000Z",
+                      "tempC": 12.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T03:00:00.000Z",
+                      "tempC": 13.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T04:00:00.000Z",
+                      "tempC": 14.2,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T05:00:00.000Z",
+                      "tempC": 15.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 10,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T06:00:00.000Z",
+                      "tempC": 16.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T07:00:00.000Z",
+                      "tempC": 16.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T08:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T09:00:00.000Z",
+                      "tempC": 18.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T10:00:00.000Z",
+                      "tempC": 18,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 23,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T11:00:00.000Z",
+                      "tempC": 17.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T12:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T13:00:00.000Z",
+                      "tempC": 17.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 19,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T14:00:00.000Z",
+                      "tempC": 17.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 16,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T15:00:00.000Z",
+                      "tempC": 16.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T16:00:00.000Z",
+                      "tempC": 16.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T17:00:00.000Z",
+                      "tempC": 16.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T18:00:00.000Z",
+                      "tempC": 15,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T19:00:00.000Z",
+                      "tempC": 14.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T20:00:00.000Z",
+                      "tempC": 13.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T21:00:00.000Z",
+                      "tempC": 13.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 3,
+                      "source": "typical"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "59.33,18.08",
+              "place": {
+                "lat": 59.33,
+                "lng": 18.08
+              },
+              "days": [
+                {
+                  "date": "2027-06-11",
+                  "sunrise": "2027-06-11T01:33:03.958Z",
+                  "sunset": "2027-06-11T20:01:33.046Z",
+                  "hours": [
+                    {
+                      "at": "2027-06-10T22:00:00.000Z",
+                      "tempC": 12.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-10T23:00:00.000Z",
+                      "tempC": 11.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T00:00:00.000Z",
+                      "tempC": 11.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 13,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T01:00:00.000Z",
+                      "tempC": 11.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T02:00:00.000Z",
+                      "tempC": 11.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T03:00:00.000Z",
+                      "tempC": 13,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T04:00:00.000Z",
+                      "tempC": 14.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T05:00:00.000Z",
+                      "tempC": 16,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T06:00:00.000Z",
+                      "tempC": 17.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 19,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T07:00:00.000Z",
+                      "tempC": 18.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T08:00:00.000Z",
+                      "tempC": 19.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T09:00:00.000Z",
+                      "tempC": 19.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T10:00:00.000Z",
+                      "tempC": 20.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 14,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T11:00:00.000Z",
+                      "tempC": 20.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T12:00:00.000Z",
+                      "tempC": 20.2,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 30,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T13:00:00.000Z",
+                      "tempC": 20,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 26,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T14:00:00.000Z",
+                      "tempC": 19.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 24,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T15:00:00.000Z",
+                      "tempC": 19.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T16:00:00.000Z",
+                      "tempC": 18.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T17:00:00.000Z",
+                      "tempC": 17.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T18:00:00.000Z",
+                      "tempC": 15.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T19:00:00.000Z",
+                      "tempC": 14.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T20:00:00.000Z",
+                      "tempC": 13.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T21:00:00.000Z",
+                      "tempC": 13.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 4,
+                      "source": "typical"
+                    }
+                  ]
+                },
+                {
+                  "date": "2027-06-12",
+                  "sunrise": "2027-06-12T01:32:28.014Z",
+                  "sunset": "2027-06-12T20:02:33.534Z",
+                  "hours": [
+                    {
+                      "at": "2027-06-11T22:00:00.000Z",
+                      "tempC": 12.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-11T23:00:00.000Z",
+                      "tempC": 11.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T00:00:00.000Z",
+                      "tempC": 11.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 13,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T01:00:00.000Z",
+                      "tempC": 11.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T02:00:00.000Z",
+                      "tempC": 11.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 6,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T03:00:00.000Z",
+                      "tempC": 13,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T04:00:00.000Z",
+                      "tempC": 14.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T05:00:00.000Z",
+                      "tempC": 16,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T06:00:00.000Z",
+                      "tempC": 17.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 19,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T07:00:00.000Z",
+                      "tempC": 18.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T08:00:00.000Z",
+                      "tempC": 19.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T09:00:00.000Z",
+                      "tempC": 19.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 20,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T10:00:00.000Z",
+                      "tempC": 20.4,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 14,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T11:00:00.000Z",
+                      "tempC": 20.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 21,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T12:00:00.000Z",
+                      "tempC": 20.2,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 30,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T13:00:00.000Z",
+                      "tempC": 20,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 26,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T14:00:00.000Z",
+                      "tempC": 19.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 24,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T15:00:00.000Z",
+                      "tempC": 19.3,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T16:00:00.000Z",
+                      "tempC": 18.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 17,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T17:00:00.000Z",
+                      "tempC": 17.5,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 11,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T18:00:00.000Z",
+                      "tempC": 15.9,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T19:00:00.000Z",
+                      "tempC": 14.6,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": true,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 7,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T20:00:00.000Z",
+                      "tempC": 13.8,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 9,
+                      "source": "typical"
+                    },
+                    {
+                      "at": "2027-06-12T21:00:00.000Z",
+                      "tempC": 13.1,
+                      "condition": "clear",
+                      "intensity": null,
+                      "isDay": false,
+                      "windMs": null,
+                      "gustMs": null,
+                      "precipMm": null,
+                      "precipChance": 4,
+                      "source": "typical"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

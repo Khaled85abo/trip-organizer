@@ -8,8 +8,9 @@ import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useAppPathname } from '@/lib/navigation/place';
 import { useTimeline } from '@/lib/parse/timeline';
 import { useCanStartTrips } from '@/lib/parse/trips';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
@@ -56,7 +57,7 @@ export function BottomNav({
   showThemePreview: boolean;
 }) {
   const t = useTranslations();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const [open, setOpen] = useState(false);
   const scene = useWeatherScene();
   const weather = scene?.active ? scene.state : null;

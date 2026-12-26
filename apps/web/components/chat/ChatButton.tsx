@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { AppIcon } from '@/components/icons/AppIcon';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useAppPathname } from '@/lib/navigation/place';
 import { chatUnreadTotal, useChatInbox } from '@/lib/parse/chat';
 
 /**
@@ -13,7 +14,7 @@ import { chatUnreadTotal, useChatInbox } from '@/lib/parse/chat';
  */
 export function ChatButton({ tripId, className }: { tripId: string; className?: string }) {
   const t = useTranslations('chat');
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { data } = useChatInbox(tripId);
   const unread = chatUnreadTotal(data);
   const href = `/trips/${tripId}/chat`;

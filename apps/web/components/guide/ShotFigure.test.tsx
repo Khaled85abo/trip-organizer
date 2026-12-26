@@ -6,8 +6,10 @@ const props = {
   device: 'phone' as const,
   width: 780,
   height: 1688,
-  light: '/guide/shots/en/light/consent.webp',
-  dark: '/guide/shots/en/dark/consent.webp',
+  show: {
+    light: '/guide/shots/en/light/consent.webp',
+    dark: '/guide/shots/en/dark/consent.webp',
+  },
   alt: 'What you share on this trip, with four switches.',
   spotsLabel: 'On this screen',
 };
@@ -16,9 +18,9 @@ describe('ShotFigure', () => {
   it('shows the capture for each colour mode, with the same words for both', () => {
     const { container } = render(<ShotFigure {...props} spots={[]} />);
     const [light, dark] = [...container.querySelectorAll('img')];
-    expect(light!.getAttribute('src')).toBe(props.light);
+    expect(light!.getAttribute('src')).toBe(props.show.light);
     expect(light!.className).toContain('guide-shot-light');
-    expect(dark!.getAttribute('src')).toBe(props.dark);
+    expect(dark!.getAttribute('src')).toBe(props.show.dark);
     expect(dark!.className).toContain('guide-shot-dark');
     for (const img of [light!, dark!]) {
       expect(img.getAttribute('alt')).toBe(props.alt);

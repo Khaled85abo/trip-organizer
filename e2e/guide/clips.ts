@@ -8,7 +8,7 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { reveal, ROOT, type CastKey, type ShotContext } from './harness';
 import { FREE_AFTERNOON, TRIP_MORNING, WEEK_BEFORE } from './shots';
-import { type Words, words } from '../../scripts/guide-words';
+import { type Words, words } from '../../apps/web/content/guide/words';
 
 /**
  * The guide's clips (docs/plans/guide.md, 5): a few seconds of a real gesture

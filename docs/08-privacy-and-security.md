@@ -109,7 +109,7 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 
 ### Web hardening
 - A nonce-based **Content Security Policy** with an explicit `connect-src` (Parse, LiveQuery wss, Keycloak, tiles), tested in CI as in Huge's `hardening.test.js`.
-- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'`, and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
+- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` (`'self'` for the guide's [live screens](plans/guide-live-screens.md) only, which hold invented data and no session), and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
 - All input is validated with zod on the client **and** the server. Rich text is sanitized on the server.
 - Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Videos are read only as the container their first bytes announce, from local files only, with time limits. Files are private: the bytes come only through short-lived signed URLs from `fileUrls`, Parse's own file route is closed, and storage keys never reach clients (protected fields).
 - **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads: per visitor address behind the ingress (`TRUST_PROXY`) and per account for signed-in calls; in Redis when several server replicas run.

@@ -24,7 +24,7 @@ const sharp = require('sharp') as typeof Sharp;
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 export const WEB = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
-const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
+export const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
 const SHOTS_DIR = join(ROOT, 'apps/web/public/guide/shots');
 export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
@@ -122,6 +122,15 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
   const json = (await res.json()) as { result?: T; error?: string };
   if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
   return json.result as T;
+}
+
+/** A read of Parse's REST API as a persona, with what they may see. */
+export async function parseAs<T>(email: string, path: string): Promise<T> {
+  const res = await fetch(`${PARSE}${path}`, {
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+  });
+  if (!res.ok) throw new Error(`${path.split('?')[0]} as ${email}: ${res.status}`);
+  return (await res.json()) as T;
 }
 
 /** Development only: the guide's data is local, like the seed's (scripts/seed-guide.ts). */

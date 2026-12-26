@@ -1961,24 +1961,6 @@
       "tr": {}
     }
   },
-  "packing": {
-    "device": "phone",
-    "width": 780,
-    "height": 1688,
-    "for": "member/packing",
-    "anchors": {
-      "en": {},
-      "ar": {},
-      "de": {},
-      "es": {},
-      "fa": {},
-      "fi": {},
-      "fr": {},
-      "ru": {},
-      "sv": {},
-      "tr": {}
-    }
-  },
   "partner-updates": {
     "device": "phone",
     "width": 780,

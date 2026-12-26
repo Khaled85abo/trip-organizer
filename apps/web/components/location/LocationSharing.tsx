@@ -16,8 +16,8 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Switch } from '@/components/ui/Field';
 import { useSharingHere } from '@/components/help/Help';
 import { Notice } from '@/components/ui/Notice';
-import { usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useAppPathname } from '@/lib/navigation/place';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import {
   isLive,
@@ -347,7 +347,7 @@ export function LocationShareKeeper({ tripId }: { tripId: string }) {
   const { sessionToken } = useParseSession();
   const mine = useMyShare(tripId);
   const fromHere = useSharedFromHere(tripId);
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const audienceText = useAudienceText(tripId);
   const endShare = useEndShare(tripId);
   const lastSent = useRef(0);

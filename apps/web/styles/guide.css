@@ -23,6 +23,50 @@
   }
 }
 
+/*
+ * A live screen (docs/plans/guide-live-screens.md): the app's page at its own
+ * size, scaled to the frame from its corner. Quiet until it is ready; the
+ * alt text shows when it cannot load.
+ */
+.guide-live {
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+.guide-live-scale {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.guide-live[data-state='ready'] .guide-live-scale {
+  opacity: 1;
+}
+.guide-live-scale iframe {
+  display: block;
+  max-inline-size: none;
+  border: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  color-scheme: normal;
+}
+.guide-live-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+/* The page in the frame: cut off at the frame's edge like a photo of the screen, never scrolled. */
+html:has(.guide-screen) {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
 /* Frames: a generic phone and a generic browser window, never a brand's hardware. */
 .guide-frame {
   position: relative;

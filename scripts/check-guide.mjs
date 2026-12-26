@@ -8,6 +8,8 @@
  * - a screen was not captured (lib/guide/shots.json), or a part names an anchor it does not have;
  * - a clip was not recorded (lib/guide/clips.json), or a language misses its video or poster;
  * - a captured picture is missing for a language or colour mode;
+ * - a live screen (docs/plans/guide-live-screens.md) has no page or line in lib/guide/live.ts, holds a
+ *   text without words in every language or anything secret, or left its pictures behind;
  * - a screen has no alt text;
  * - a label (`<Ui k>`) is not in the app's messages, so the guide would name a button that moved.
  *
@@ -15,9 +17,11 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { sameEverywhere, words } from '../apps/web/content/guide/words.ts';
 
 const WEB = new URL('../apps/web/', import.meta.url).pathname;
 const CONTENT = join(WEB, 'content/guide');
+const SCREENS = join(WEB, 'content/guide-screens');
 // Every language with a folder of topics; English first. A language without
 // one shows the English guide (content/guide/index.ts) and is not checked here.
 const LOCALES = [
@@ -41,6 +45,12 @@ const problems = [];
 const shots = JSON.parse(readFileSync(join(WEB, 'lib/guide/shots.json'), 'utf8'));
 const clipsFile = join(WEB, 'lib/guide/clips.json');
 const clips = existsSync(clipsFile) ? JSON.parse(readFileSync(clipsFile, 'utf8')) : {};
+/** The app's own screens, by the recordings they show. */
+const live = Object.fromEntries(
+  readdirSync(SCREENS)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => [f.slice(0, -'.json'.length), JSON.parse(readFileSync(join(SCREENS, f), 'utf8'))]),
+);
 const messages = Object.fromEntries(
   LOCALES.map((l) => [l, JSON.parse(readFileSync(join(WEB, `messages/${l}.json`), 'utf8'))]),
 );
@@ -85,6 +95,44 @@ function parse(source) {
   };
 }
 
+/** The recorder cleans a recording (e2e/guide/cleanRecording.ts); this holds for what is committed. */
+const SECRET_KEY = /token|password|secret|signature|privatekey/i;
+const SECRET_VALUE =
+  /X-Amz-|[?&](token|signature|expires)=|\/files\/|\br:[0-9a-f]{32}\b|data:image/i;
+function recordingProblems(value, at, found = []) {
+  if (typeof value === 'string') {
+    if (SECRET_VALUE.test(value)) found.push(`${at} looks like a secret or a file's address`);
+  } else if (Array.isArray(value)) {
+    value.forEach((v, i) => recordingProblems(v, `${at}[${i}]`, found));
+  } else if (value && typeof value === 'object') {
+    if (typeof value.$word === 'string' && !Object.hasOwn(words, value.$word))
+      found.push(`${at}: no words for "${value.$word}" in content/guide/words.ts`);
+    if (typeof value.default === 'string' && !sameEverywhere.includes(value.default))
+      found.push(`${at}: "${value.default}" would stay in English in every language`);
+    for (const [k, v] of Object.entries(value)) {
+      if (SECRET_KEY.test(k) && v) found.push(`${at}.${k} looks like a secret`);
+      recordingProblems(v, `${at}.${k}`, found);
+    }
+  }
+  return found;
+}
+
+const liveList = readFileSync(join(WEB, 'lib/guide/live.ts'), 'utf8');
+for (const [id, recording] of Object.entries(live)) {
+  const where = `content/guide-screens/${id}.json`;
+  for (const p of recordingProblems(recording, id)) problems.push(`${where}: ${p}`);
+  if (recording.id !== id) problems.push(`${where}: says it is "${recording.id}"`);
+  if (!liveList.includes(`@/content/guide-screens/${id}.json`))
+    problems.push(`${where}: not listed in lib/guide/live.ts`);
+  if (!existsSync(join(WEB, `app/[locale]/guide-screen/${id}/page.tsx`)))
+    problems.push(`${where}: no page in app/[locale]/guide-screen/${id}`);
+  if (shots[id]) problems.push(`${where}: "${id}" is still in lib/guide/shots.json`);
+  for (const locale of LOCALES)
+    for (const mode of MODES)
+      if (existsSync(join(WEB, `public/guide/shots/${locale}/${mode}/${id}.webp`)))
+        problems.push(`${where}: a live screen, but its ${locale}/${mode} picture is still there`);
+}
+
 const byLocale = Object.fromEntries(
   LOCALES.map((locale) => {
     const dir = join(CONTENT, locale);
@@ -122,7 +170,9 @@ for (const file of [...files].sort()) {
     if (!doc.meta) problems.push(`${where}: no meta with a title and a summary`);
     for (const { id, alt } of doc.screens) {
       if (!id) problems.push(`${where}: a <Screen> without an id`);
-      else if (!shots[id])
+      else if (live[id]) {
+        // The app shows it in this language itself.
+      } else if (!shots[id])
         problems.push(`${where}: screen "${id}" was not captured (npm run guide:capture)`);
       else
         for (const mode of MODES) {
@@ -144,10 +194,13 @@ for (const file of [...files].sort()) {
       if (alt.trim().length < 20)
         problems.push(`${where}: clip "${id}" needs an alt text that says what happens`);
     }
-    for (const { id, spots } of doc.blocks)
+    for (const { id, spots } of doc.blocks) {
+      if (live[id] && spots.length)
+        problems.push(`${where}: numbered parts on a live screen ("${id}") are not built yet`);
       for (const at of spots)
         if (shots[id] && !shots[id].anchors?.[locale]?.[at] && !shots[id].anchors?.en?.[at])
           problems.push(`${where}: screen "${id}" has no anchor "${at}"`);
+    }
     for (const id of doc.diagrams)
       if (!DIAGRAMS.has(id)) problems.push(`${where}: unknown diagram "${id}"`);
     for (const key of doc.labels)

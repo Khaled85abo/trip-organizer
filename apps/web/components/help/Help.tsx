@@ -16,8 +16,8 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Field, Switch, TextArea, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { RowArt } from '@/components/ui/RowCard';
-import { usePathname } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useAppPathname } from '@/lib/navigation/place';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import {
   directionsUrl,
@@ -338,7 +338,7 @@ export function SharingKeeper({ tripId }: { tripId: string }) {
   const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
   const stored = useSharingHere(tripId);
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const lastSent = useRef(0);
 
   const mine = requests.find(

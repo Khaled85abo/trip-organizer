@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Language, zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
-import { translatable, words } from './guide-words';
+import { translatable, words } from '../apps/web/content/guide/words';
 import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';

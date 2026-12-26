@@ -106,6 +106,23 @@ The first guide (2026-12-15, above) was a story for members and a handbook for o
 
 **Found on the way (not changed):** in dark mode with a light cover photo, page titles over the cover (Chat, Access & health) are hard to read; the readiness check calls a step by another word than the rest of the app in German, Turkish, Spanish, Arabic and Russian (`planChecker.open`).
 
+### The guide's live screens, step 1 (2026-12-26)
+
+The guide had 1,080 pictures and 90 clip files (95 MB), 117 more for every new language. At the user's request it moves to **live screens**: the app's own screen in the drawn phone, from one recording that serves every language. [Plan](docs/plans/guide-live-screens.md); the packing topic is the first.
+
+| Part | What exists |
+|---|---|
+| Recording | `npm run guide:record` opens a screen of the demo trip once, in English, and saves what the server answered in `content/guide-screens/<id>.json`: texts as references to the demo trip's words (moved to `content/guide/words.ts`), stable ids, nothing secret. It then opens the live screen and compares its words with the app's. |
+| Page | `/<language>/guide-screen/packing`: the app's components in the trip's frame (`components/trip/TripFrame.tsx`, now shared with the trip layout), requests answered from the recording, clock and storage of its own, no session, no Parse. |
+| Guide | `<Screen>` shows a live screen when there is a recording, a picture otherwise. The packing topic's 20 pictures are gone. |
+| Around it | Only these pages may be framed, by the app itself; service worker v12 keeps them as read; `guide:check` checks the recordings. |
+
+**Measured** on a production build slowed down to a slow phone and slow 4G: the text after 0.3–0.5 s as before, the screen after 5.5 s on a first visit (a picture: 2.8 s) and 1.5 s after that. 0.2–0.3% of the pixels differ from the old pictures.
+
+**Checks (only what changed; the full suites were not run):** `guide:check`, web typecheck, ESLint, Prettier and logical CSS on the touched files; unit: the guide, headers, worker, offline and chat button (166); browser: the guide (10, with axe), the trip's tabs and settings, a live trip, the golden path, and the four offline tests on a production build. In `finding-and-appearance.spec.ts` one line still expected the old language buttons; it now looks for the list.
+
+**Open:** convert the other 53 screens or not (L5); real phones.
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -584,7 +601,7 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | Server, sign-in, offline | ✅ | `apps/server/messages/<code>.json` (emails, notices, help reasons, CSV columns), `messages_<code>.properties` for the Keycloak theme (realm `supportedLocales`, `ownWords`), a block per language in `offline.html` (service worker v5). |
 | Glossary and notes | ✅ | Five new columns in `scripts/i18n/glossary.json`; `scripts/i18n/notes/<code>.md` with each language's address and pitfalls (Turkish suffixes after placeholders, Russian gender, Spanish vosotros). Fingerprints recorded with `--mark`. |
 | Cyrillic fonts | ✅ | Themes have an optional `cyrillic` pair (Manrope; Inter for Winter Aurora's body) because Plus Jakarta Sans and Space Grotesk have no Russian letters; `:lang(ru)` in the generated CSS; Inter loads its Cyrillic subset. Test: `themes.test.ts` "gives Russian a pair that has its letters". |
-| Guide | ✅ | All 22 chapters in each language (`content/guide/<code>/`), alt texts in the reader's words, Russian names in Cyrillic. `scripts/guide-words.ts` holds the demo trip's words for all ten languages (the seed and the capture read it instead of five positional arguments), and the seed invites one person per language. |
+| Guide | ✅ | All 22 chapters in each language (`content/guide/<code>/`), alt texts in the reader's words, Russian names in Cyrillic. `apps/web/content/guide/words.ts` holds the demo trip's words for all ten languages (the seed and the capture read it instead of five positional arguments), and the seed invites one person per language. |
 | Search | ✅ | `fold` treats Turkish ı as i (tests for Ayvalık, İzmir, Straße, ёлка). |
 | Guide capture | ✅ | Every screen (38 × light/dark) and clip (3) captured from the running app in the five languages; `guide:check` passes in all ten. Two harness bugs fixed on the way: re-moving the boat home saved its title with only five languages, so later screens showed "Boat home" in English; and the bell's notification was written once, in the run's first language, so every other language showed that language's activity name (the Persian picture had the Arabic one). Each variant now sends its own notification after clearing Ahmed's (development master key, as the seed uses); the notifications screen was re-captured in all ten languages. `guide-map-help` was captured one language at a time (the help-request rate limit). |
 | Tab bar | ✅ | Labels that wrap to two lines ("Vergangene Reisen") are centred. |
@@ -703,3 +720,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-26 | Planned D11–D14 ([plan, section 8](docs/plans/web-push.md#8-next-email-and-sending-d11d14)), at the user's request, each with a recommendation: digests for email that can wait, one *While you were away* push when quiet hours end, pickup and drop-off changes counted as important, and delivery through a worker queue. Docs only; to confirm. |
 | 2026-12-26 | Built D11–D14 ([plan, section 8](docs/plans/web-push.md#8-next-email-and-sending-d11d14)), confirmed by the user: notifications sent by the worker through a queue (requests answer at once), email digests for what can wait, one morning push for what quiet hours held, pickup and drop-off changes told. Checks: `delivery.test.ts` (new, 7, the worker's way), shared 15, the notifying areas (265 in 20 files and 45 in 5), web messages and notifications (40); the full suites were not run. |
 | 2026-12-26 | The guide rewritten for every role ([plan](docs/plans/guide.md)): 41 task-based topics in ten languages in place of the story and the handbook, search, menu paths in the app's own words, a table of who can do what, 54 screens per language taken again, old addresses redirected, nine topics kept offline in the reader's language. Checks: guide and i18n checks, typecheck, unit (guide, messages, worker), 7 browser tests with axe, a production build read offline; the full suites were not run. |
+| 2026-12-26 | The guide's live screens, step 1 ([plan](docs/plans/guide-live-screens.md)), at the user's request: the packing topic shows the app's own screen from one recording instead of 20 pictures, so a new language needs no pictures for it. The trip's frame is shared with the trip layout; only these pages may be framed; service worker v12. Slow phone: 5.5 s on a first visit, 1.5 s after; the text at once. The other 53 screens await the user's decision. |

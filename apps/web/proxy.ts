@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/i18n/routing';
 import { publicEnv } from '@/lib/env';
-import { contentSecurityPolicy, securityHeaders } from '@/lib/security/headers';
+import { contentSecurityPolicy, isLiveScreenPath, securityHeaders } from '@/lib/security/headers';
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
@@ -14,6 +14,7 @@ export default function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const https =
     request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  const liveScreen = isLiveScreenPath(request.nextUrl.pathname);
   const csp = contentSecurityPolicy({
     nonce,
     parseServerUrl: publicEnv.parseServerUrl,
@@ -26,6 +27,7 @@ export default function proxy(request: NextRequest) {
     mapTilesUrl: publicEnv.mapTilesUrl,
     mapGlyphsUrl: publicEnv.mapGlyphsUrl,
     https,
+    liveScreen,
   });
 
   const requestHeaders = new Headers(request.headers);
@@ -37,7 +39,7 @@ export default function proxy(request: NextRequest) {
     ? NextResponse.next({ request: { headers: requestHeaders } })
     : handleI18nRouting(new NextRequest(request, { headers: requestHeaders }));
 
-  for (const [name, value] of Object.entries(securityHeaders({ csp, https }))) {
+  for (const [name, value] of Object.entries(securityHeaders({ csp, https, liveScreen }))) {
     response.headers.set(name, value);
   }
   return response;

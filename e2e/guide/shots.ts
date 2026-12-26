@@ -15,7 +15,7 @@ import {
   type Shot,
   type ShotContext,
 } from './harness';
-import { translatable, type Words, words } from '../../scripts/guide-words';
+import { translatable, type Words, words } from '../../apps/web/content/guide/words';
 
 /** The list planner, which these shots show (the path planner is the default). */
 async function listPlanner(page: Page) {
@@ -707,17 +707,6 @@ export const shots: Shot[] = [
     anchors: {
       profile: (page, c) => page.getByRole('dialog').getByText(c.state.cast.ahmed!.name),
       trip: (page, c) => page.getByRole('dialog').getByText(c.m('nav.thisTrip'), { exact: true }),
-    },
-  },
-  {
-    id: 'packing',
-    for: 'member/packing',
-    as: 'ahmed',
-    at: WEEK_BEFORE,
-    open: async (page, c) => {
-      await page.goto(c.url(`/trips/${c.state.tripId}/packing`));
-      await expect(page.getByText(c.m('packing.groups.steps'), { exact: true })).toBeVisible();
-      await page.waitForTimeout(800);
     },
   },
   {
