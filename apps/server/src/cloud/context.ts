@@ -192,6 +192,36 @@ export async function travellingMembers(Parse: ParseSdk, trip: ParseObject) {
     .find(master);
 }
 
+/**
+ * Who a step's news is for: everyone travelling, or, for an opt-in step, those
+ * who said yes (`attending`: a restaurant's live news) or have not said no
+ * (`notDeclined`: changes to the plan, which may still matter to the undecided).
+ */
+export async function stepAudience(
+  Parse: ParseSdk,
+  trip: ParseObject,
+  activity: ParseObject,
+  who: 'attending' | 'notDeclined',
+): Promise<ParseObject[]> {
+  const travelling = await travellingMembers(Parse, trip);
+  if (activity.get('participation') !== 'opt_in') return travelling;
+  const rsvp = await new Parse.Query('Action')
+    .equalTo('activity', activity)
+    .equalTo('moduleKey', 'rsvp')
+    .first(master);
+  if (!rsvp) return travelling;
+  const answers = await findAll(new Parse.Query('ActionResponse').equalTo('action', rsvp));
+  const answer = new Map(
+    answers.map((r) => [
+      (r.get('subject') as ParseObject).id,
+      (r.get('value') as { answer?: string } | undefined)?.answer,
+    ]),
+  );
+  return travelling.filter((m) =>
+    who === 'attending' ? answer.get(m.id) === 'yes' : answer.get(m.id) !== 'no',
+  );
+}
+
 export async function organizerUsers(Parse: ParseSdk, trip: ParseObject): Promise<ParseUser[]> {
   const rows = await new Parse.Query('TripMember')
     .equalTo('trip', trip)

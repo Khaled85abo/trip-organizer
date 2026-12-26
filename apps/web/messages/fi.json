@@ -2997,13 +2997,14 @@
     "groups": {
       "title": "Mistä kuulet",
       "hint": "Jokaiselle uutistyypille: tähän puhelimeen, sähköpostiin tai molempiin.",
+      "phoneRule": "Jotta puhelimeen kannattaa reagoida, sinne tulee vain se, mikä tarvitsee sinua pian: turvallisuus ja apu, seuraavien 12 tunnin vaiheen muutos, muistutukset, viestit. Muut tulevat sähköpostilla ja odottavat kellon alla. Turvallisuutta ja kiireellisiä muutoksia lukuun ottamatta enintään 6 päivässä.",
       "push": "Puhelin",
       "email": "Sähköposti",
       "phoneAlways": "Puhelin: aina",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Turvallisuus ja apu",
-        "hint": "Turvatarkistukset, avunpyynnöt ja kanssasi jaetut sijainnit. Ne tulevat aina puhelimeen, jossa ilmoitukset ovat päällä, myös hiljaisina tunteina."
+        "hint": "Turvatarkistukset, avunpyynnöt ja kanssasi jaetut sijainnit. Turvatarkistukset ja avunpyynnöt tulevat puhelimeen, jossa ilmoitukset ovat päällä, myös hiljaisina tunteina."
       },
       "plan": {
         "name": "Muutokset suunnitelmaan",
@@ -3025,7 +3026,7 @@
     "quiet": {
       "title": "Hiljaiset tunnit",
       "label": "Pidä puhelimet hiljaisina",
-      "hint": "Puhelimen kellon mukaan. Turvallisuus ja apu sekä seuraavien 12 tunnin vaiheiden muutokset tulevat silti perille. Muut odottavat kellon alla.",
+      "hint": "Puhelimen kellon mukaan. Turvatarkistukset ja avunpyynnöt tulevat silti perille, samoin kiireellinen muutos vaiheeseen, joka alkaa ennen hiljaisten tuntien loppua. Muut odottavat kellon alla.",
       "from": "Alkaen",
       "to": "Asti"
     },

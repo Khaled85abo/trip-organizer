@@ -265,6 +265,183 @@ export interface PushMessage {
   /** A path inside the app, with its locale. */
   url: string;
   urgent?: boolean;
+  /** Shown even while the app is in front: the test the member asked for. */
+  show?: boolean;
   lang: string;
   dir: 'ltr' | 'rtl';
 }
+
+// --- Not too many (docs/plans/web-push.md, section 3.6, D7–D10) ----------------
+
+/** The only kinds that are always urgent: they pass every limit and quiet hours. */
+export const ALWAYS_URGENT: readonly NotificationKind[] = ['safety_check', 'help_requested'];
+
+/** How soon a step is: urgent within 12 hours (or under way), soon within 48. */
+export interface Timing {
+  urgent: boolean;
+  soon?: boolean;
+}
+
+/**
+ * Which notifications are worth interrupting the member on their phone (D7):
+ * `always`; `urgent` (a step in the next 12 hours or under way); `soon` (within
+ * 48 hours); or `never` (by email and in the bell only). A phone that buzzes
+ * for everything gets ignored, and then the safety check is missed with the rest.
+ */
+const phoneRule: Record<NotificationKind, 'always' | 'urgent' | 'soon' | 'never'> = {
+  safety_check: 'always',
+  help_requested: 'always',
+  location_shared: 'always',
+  activity_changed: 'urgent',
+  activity_cancelled: 'soon',
+  ride_changed: 'always',
+  partner_status: 'urgent',
+  choose_again: 'always',
+  pod_promoted: 'always',
+  action_reminder: 'always',
+  nudge: 'always',
+  chat_private: 'always',
+  chat_reply: 'always',
+  meal_issue: 'always',
+  invite_approved: 'never',
+  invite_needs_approval: 'never',
+  consent_withdrawn: 'never',
+  menu_published: 'never',
+};
+
+/** A restaurant's live news worth a phone: it is late, or it is ready for you. */
+const PHONE_STATUSES = ['delayed', 'ready'];
+
+export function worthAPhone(
+  kind: NotificationKind,
+  payload: NotificationPayload,
+  timing: Timing,
+): boolean {
+  if (kind === 'partner_status') {
+    // A partner link locked after wrong PINs needs the organizer now; a routine
+    // "on time" or "arrived" from a restaurant does not need forty phones.
+    if (payload.locked) return true;
+    return timing.urgent && PHONE_STATUSES.includes(String(payload.status));
+  }
+  const rule = phoneRule[kind];
+  return (
+    rule === 'always' ||
+    (rule === 'urgent' && timing.urgent) ||
+    (rule === 'soon' && (timing.urgent || Boolean(timing.soon)))
+  );
+}
+
+/**
+ * Which daily allowance a phone notification draws on (D9): `free` (it needs
+ * the member's answer, or is an organizer's alert: no daily limit, no gap),
+ * `chat` (replies and members' messages to organizers: their own allowance,
+ * so a lively chat never uses up the reminders'), or `general`.
+ */
+export type PushBudget = 'free' | 'chat' | 'general';
+
+export function pushBudget(kind: NotificationKind, payload: NotificationPayload): PushBudget {
+  switch (kind) {
+    case 'choose_again':
+    case 'ride_changed':
+    case 'meal_issue':
+      return 'free';
+    case 'partner_status':
+      return payload.locked ? 'free' : 'general';
+    case 'chat_private':
+      // An organizer writing to the member needs an answer; members writing to organizers is chat.
+      return payload.side === 'member' ? 'free' : 'chat';
+    case 'chat_reply':
+      return 'chat';
+    default:
+      return 'general';
+  }
+}
+
+/** The limits on phone notifications per member (D8–D10). Safety and help have none. */
+export const PUSH_LIMITS = {
+  /** One about the same thing (same kind, and same status) per this many minutes (D8). */
+  sameThingMinutes: 10,
+  /** Ordinary ones at least this many minutes after the last one of any kind (D10). */
+  gapMinutes: 2,
+  /** Ordinary ones in 24 hours, per allowance (D9). */
+  generalPerDay: 6,
+  chatPerDay: 6,
+} as const;
+
+/** A phone notification sent to the member, as recorded on its in-app notification. */
+export interface SentPush {
+  at: Date;
+  kind: string;
+  tag?: string;
+  /** A restaurant's status: a different one is new news, not the same thing again. */
+  variant?: string;
+  urgent?: boolean;
+  budget?: PushBudget;
+}
+
+/**
+ * Whether one more phone notification may go to a member now (D8–D10). What
+ * is held back still waits in the bell (and comes by email where it does).
+ */
+export function pushAllowed(
+  sent: SentPush[],
+  next: {
+    kind: string;
+    tag?: string;
+    variant?: string;
+    urgent: boolean;
+    safety: boolean;
+    budget: PushBudget;
+  },
+  now: Date = new Date(),
+): boolean {
+  if (next.safety) return true;
+  const ago = (p: SentPush) => now.getTime() - p.at.getTime();
+  const minute = 60_000;
+  if (
+    next.tag &&
+    sent.some(
+      (p) =>
+        p.tag === next.tag &&
+        p.kind === next.kind &&
+        (p.variant ?? '') === (next.variant ?? '') &&
+        ago(p) < PUSH_LIMITS.sameThingMinutes * minute,
+    )
+  )
+    return false;
+  if (next.urgent || next.budget === 'free') return true;
+  if (sent.some((p) => ago(p) < PUSH_LIMITS.gapMinutes * minute)) return false;
+  const limit = next.budget === 'chat' ? PUSH_LIMITS.chatPerDay : PUSH_LIMITS.generalPerDay;
+  const used = sent.filter(
+    (p) => !p.urgent && (p.budget ?? 'general') === next.budget && ago(p) < 24 * 60 * minute,
+  ).length;
+  return used < limit;
+}
+
+/**
+ * When the quiet hours a phone is in now end, or null outside them. At night
+ * an urgent change wakes the phone only for a step before then (plus an hour):
+ * a step later in the morning is seen when the member wakes (D3, as refined
+ * 2026-12-26).
+ */
+export function quietHoursEnd(
+  quiet: QuietHours,
+  timeZone: string,
+  now: Date = new Date(),
+): Date | null {
+  if (!inQuietHours(quiet, timeZone, now)) return null;
+  let offset = 0;
+  try {
+    offset = timeZoneOffsetMs(now.getTime(), timeZone);
+  } catch {
+    offset = 0;
+  }
+  const local = new Date(now.getTime() + offset);
+  const minute = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const to = minutesOf(quiet.to);
+  const wait = to > minute ? to - minute : to + 24 * 60 - minute;
+  return new Date(now.getTime() + wait * 60_000 - local.getUTCSeconds() * 1000);
+}
+
+/** How long after quiet hours end a step may start and still wake the phone at night. */
+export const QUIET_WAKE_MARGIN_MINUTES = 60;

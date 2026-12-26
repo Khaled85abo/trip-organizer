@@ -2997,13 +2997,14 @@
     "groups": {
       "title": "De qué te enteras",
       "hint": "Para cada tipo de noticia: en este teléfono, por correo o en ambos.",
+      "phoneRule": "Para que tu teléfono siga mereciendo tu atención, solo recibe lo que te necesita pronto: seguridad y ayuda, un cambio en un paso de las próximas 12 horas, recordatorios, mensajes. Lo demás llega por correo y espera bajo la campana. Salvo la seguridad y los cambios urgentes, como mucho 6 al día.",
       "push": "Teléfono",
       "email": "Correo",
       "phoneAlways": "Teléfono: siempre",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Seguridad y ayuda",
-        "hint": "Controles de seguridad, peticiones de ayuda y ubicaciones compartidas contigo. Siempre llegan a un teléfono con las notificaciones activadas, incluso en las horas de silencio."
+        "hint": "Controles de seguridad, peticiones de ayuda y ubicaciones compartidas contigo. Los controles de seguridad y las peticiones de ayuda llegan a un teléfono con las notificaciones activadas incluso en las horas de silencio."
       },
       "plan": {
         "name": "Cambios en el plan",
@@ -3025,7 +3026,7 @@
     "quiet": {
       "title": "Horas de silencio",
       "label": "Mantener los teléfonos en silencio",
-      "hint": "Según el reloj de este teléfono. La seguridad y la ayuda, y los cambios en un paso de las próximas 12 horas, llegan igualmente. Lo demás espera bajo la campana.",
+      "hint": "Según el reloj de este teléfono. Los controles de seguridad y las peticiones de ayuda llegan igualmente, y también un cambio urgente en un paso que empieza antes de que acaben las horas de silencio. Lo demás espera bajo la campana.",
       "from": "Desde",
       "to": "Hasta"
     },

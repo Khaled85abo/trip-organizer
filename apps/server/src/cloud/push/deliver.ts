@@ -1,6 +1,9 @@
 import {
-  inQuietHours,
   localeDirection,
+  QUIET_WAKE_MARGIN_MINUTES,
+  quietHoursEnd,
+  type PushBudget,
+  type SentPush,
   notificationPath,
   quietHoursOf,
   type Language,
@@ -56,8 +59,9 @@ export async function livePhones(
   const byUser = new Map<string, Phone[]>();
   if (!users.length) return byUser;
   const rows: ParseObject[] = [];
-  for (let i = 0; i < users.length; i += 500) {
-    const chunk = users.slice(i, i + 500);
+  // Parse answers at most 1000 rows (maxLimit): 100 members × 10 phones.
+  for (let i = 0; i < users.length; i += 100) {
+    const chunk = users.slice(i, i + 100);
     rows.push(
       ...(await new Parse.Query('PushSubscription')
         .containedIn('user', chunk)
@@ -94,16 +98,76 @@ export async function livePhones(
   return byUser;
 }
 
-/** The phones to wake now: all when urgent, else those outside the member's quiet hours. */
+/**
+ * The phone notifications each member got in the last day, from their in-app
+ * notifications (`delivery.push`), for the limits (D8–D10).
+ */
+export async function recentPushes(
+  Parse: ParseSdk,
+  users: ParseUser[],
+  now: Date = new Date(),
+): Promise<Map<string, SentPush[]>> {
+  const byUser = new Map<string, SentPush[]>();
+  // Parse answers at most 1000 rows (maxLimit): ten members a query, newest first.
+  for (let i = 0; i < users.length; i += 10) {
+    const chunk = users.slice(i, i + 10);
+    const rows = await new Parse.Query('Notification')
+      .containedIn('user', chunk)
+      .equalTo('delivery.push', true)
+      .greaterThan('createdAt', new Date(now.getTime() - 24 * 3600_000))
+      .select('user', 'kind', 'delivery')
+      .descending('createdAt')
+      .limit(1000)
+      .find(master);
+    for (const row of rows) {
+      const delivery = (row.get('delivery') ?? {}) as {
+        tag?: unknown;
+        variant?: unknown;
+        urgent?: unknown;
+        budget?: unknown;
+      };
+      const userId = (row.get('user') as ParseUser).id!;
+      byUser.set(userId, [
+        ...(byUser.get(userId) ?? []),
+        {
+          at: row.createdAt!,
+          kind: row.get('kind') as string,
+          ...(typeof delivery.tag === 'string' ? { tag: delivery.tag } : {}),
+          ...(typeof delivery.variant === 'string' ? { variant: delivery.variant } : {}),
+          urgent: delivery.urgent === true,
+          ...(['free', 'chat', 'general'].includes(delivery.budget as string)
+            ? { budget: delivery.budget as PushBudget }
+            : {}),
+        },
+      ]);
+    }
+  }
+  return byUser;
+}
+
+/**
+ * The phones to wake now (D3): all for safety and help; outside the member's
+ * quiet hours, all; inside them, only for urgent news about a step that starts
+ * before the quiet hours end (plus an hour), or urgent news with no step time.
+ * A change to tomorrow's 10:00 step made at 23:00 waits for the morning.
+ */
 export function phonesToWake(
   phones: Phone[],
   prefs: NotificationPrefs | undefined,
-  urgent: boolean,
+  news: { safety: boolean; urgent: boolean; startsAt?: Date },
   now: Date = new Date(),
 ): Phone[] {
-  if (urgent) return phones;
+  if (news.safety) return phones;
   const quiet = quietHoursOf(prefs);
-  return phones.filter((p) => !inQuietHours(quiet, p.timeZone, now));
+  return phones.filter((p) => {
+    const end = quietHoursEnd(quiet, p.timeZone, now);
+    if (!end) return true;
+    if (!news.urgent) return false;
+    return (
+      !news.startsAt ||
+      news.startsAt.getTime() <= end.getTime() + QUIET_WAKE_MARGIN_MINUTES * 60_000
+    );
+  });
 }
 
 const fill = (template: string, values: Record<string, string>) =>
@@ -125,7 +189,8 @@ export function pushLine(kind: NotificationKind, payload: NotificationPayload, l
           ? values.status
           : 'info'
       ) as keyof typeof m.status;
-      return fill(m.lines.partner_status, { ...values, text: values.text || m.status[status] });
+      // The status's own words, never the partner's free text (D1): the bell shows that.
+      return fill(m.lines.partner_status, { ...values, text: m.status[status] });
     }
     case 'help_requested': {
       const help = ['lost', 'ticket'].includes(values.helpKind ?? '') ? values.helpKind : 'other';
@@ -155,12 +220,16 @@ export function pushTag(kind: NotificationKind, payload: NotificationPayload): s
       return p.requestId ? `help-${p.requestId}` : undefined;
     case 'location_shared':
       return p.shareId ? `share-${p.shareId}` : undefined;
+    // A burst of changes to today's plan is one push (D8), whichever steps they touch.
     case 'activity_changed':
     case 'activity_cancelled':
+      return p.tripId ? `plan-${p.tripId}` : undefined;
     case 'partner_status':
     case 'ride_changed':
     case 'choose_again':
       return p.activityId ? `step-${p.activityId}` : undefined;
+    case 'meal_issue':
+      return p.activityId ? `meal-${p.activityId}` : undefined;
     default:
       return undefined;
   }

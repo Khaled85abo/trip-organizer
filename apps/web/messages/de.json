@@ -2997,13 +2997,14 @@
     "groups": {
       "title": "Worüber du Bescheid bekommst",
       "hint": "Für jede Art von Neuigkeit: auf diesem Telefon, per E-Mail oder beides.",
+      "phoneRule": "Damit dein Telefon es wert bleibt, hinzuhören, bekommt es nur, was dich bald braucht: Sicherheit und Hilfe, eine Änderung an einem Programmpunkt in den nächsten 12 Stunden, Erinnerungen, Nachrichten. Der Rest kommt per E-Mail und wartet unter der Glocke. Abgesehen von Sicherheit und dringenden Änderungen höchstens 6 am Tag.",
       "push": "Telefon",
       "email": "E-Mail",
       "phoneAlways": "Telefon: immer",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Sicherheit und Hilfe",
-        "hint": "Sicherheitschecks, Bitten um Hilfe und mit dir geteilte Standorte. Sie erreichen ein Telefon mit eingeschalteten Benachrichtigungen immer, auch in den Ruhezeiten."
+        "hint": "Sicherheitschecks, Bitten um Hilfe und mit dir geteilte Standorte. Sicherheitschecks und Bitten um Hilfe erreichen ein Telefon mit eingeschalteten Benachrichtigungen auch in den Ruhezeiten."
       },
       "plan": {
         "name": "Änderungen am Plan",
@@ -3025,7 +3026,7 @@
     "quiet": {
       "title": "Ruhezeiten",
       "label": "Telefone ruhig halten",
-      "hint": "Nach der Uhr dieses Telefons. Sicherheit und Hilfe sowie Änderungen an einem Programmpunkt in den nächsten 12 Stunden kommen trotzdem durch. Der Rest wartet unter der Glocke.",
+      "hint": "Nach der Uhr dieses Telefons. Sicherheitschecks und Bitten um Hilfe kommen trotzdem durch, ebenso eine dringende Änderung an einem Programmpunkt, der vor dem Ende der Ruhezeiten beginnt. Der Rest wartet unter der Glocke.",
       "from": "Von",
       "to": "Bis"
     },

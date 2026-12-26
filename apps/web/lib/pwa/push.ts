@@ -30,7 +30,8 @@ export type PushState =
   | 'on';
 
 const OWNER = 'to_push_owner';
-const WORKER_WAIT_MS = 10_000;
+/** The worker's first install also keeps the guide's story: give it time on a slow line. */
+const WORKER_WAIT_MS = 30_000;
 
 const workerRuns = () => process.env.NODE_ENV === 'production';
 
@@ -152,7 +153,8 @@ export async function turnOnPush(session: ParseSession): Promise<PushState> {
   if (permission === 'denied') return 'blocked';
   if (permission !== 'granted') return 'off';
   const reg = await registration(true);
-  if (!reg) return 'unsupported';
+  // Still installing: try again in a moment (not "this browser cannot").
+  if (!reg) throw new Error('The app is still getting ready on this phone');
   await subscribe(session, reg);
   return 'on';
 }

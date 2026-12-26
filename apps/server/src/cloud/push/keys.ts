@@ -28,10 +28,34 @@ export function vapidKeys(Parse: ParseSdk, deps: CloudDeps): Promise<VapidKeys |
   return keys;
 }
 
+/**
+ * Whether web-push accepts the pair and subject. A pair it refused would make
+ * every message fail as if the phone's own keys were wrong, and each phone be
+ * forgotten (send.ts): better no push at all, said once in the log.
+ */
+function usable(keys: VapidKeys, deps: CloudDeps): VapidKeys | null {
+  try {
+    webpush.getVapidHeaders(
+      'https://fcm.googleapis.com',
+      keys.subject,
+      keys.publicKey,
+      keys.privateKey,
+      'aes128gcm',
+    );
+    return keys;
+  } catch (err) {
+    deps.logger.error({ err: (err as Error).message }, 'The VAPID key pair is not usable: no push');
+    return null;
+  }
+}
+
 async function loadKeys(Parse: ParseSdk, deps: CloudDeps): Promise<VapidKeys | null> {
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, NODE_ENV } = deps.config;
   if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY)
-    return { publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY, subject: VAPID_SUBJECT };
+    return usable(
+      { publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY, subject: VAPID_SUBJECT },
+      deps,
+    );
   if (NODE_ENV === 'production') return null;
 
   const kept = () => new Parse.Query('ServerKey').equalTo('name', 'vapid').first(master);
@@ -41,7 +65,7 @@ async function loadKeys(Parse: ParseSdk, deps: CloudDeps): Promise<VapidKeys | n
     subject: VAPID_SUBJECT,
   });
   const existing = await kept();
-  if (existing) return asKeys(existing);
+  if (existing) return usable(asKeys(existing), deps);
 
   const pair = webpush.generateVAPIDKeys();
   const row = new Parse.Object('ServerKey');

@@ -11,9 +11,10 @@ import { refreshPush } from '@/lib/pwa/push';
  * and dropped if another account left it.
  */
 export function PushRefresh() {
-  const session = useParseSession();
+  const { userId, sessionToken } = useParseSession();
+  // Once per sign-in, not on every refresh of the layout.
   useEffect(() => {
-    void refreshPush(session).catch(() => undefined);
-  }, [session]);
+    void refreshPush({ userId, sessionToken }).catch(() => undefined);
+  }, [userId, sessionToken]);
   return null;
 }

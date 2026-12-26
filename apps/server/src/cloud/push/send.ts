@@ -87,7 +87,8 @@ export async function sendPush(
       },
     );
   } catch (err) {
-    // Keys the push service would refuse: nothing will ever reach this phone.
+    // The server's own pair was checked when loaded (keys.ts), so what fails
+    // here is the phone's keys: nothing will ever reach it.
     deps.logger.warn({ err: (err as Error).message, host }, 'Push subscription unusable');
     return 'gone';
   }
@@ -104,6 +105,8 @@ export async function sendPush(
       redirect: 'error',
       signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
     });
+    // An answer's body is never read: release the connection.
+    await response.body?.cancel().catch(() => undefined);
     if (response.status === 404 || response.status === 410) return 'gone';
     if (response.ok) return 'sent';
     deps.logger.warn({ status: response.status, host }, 'Push refused');

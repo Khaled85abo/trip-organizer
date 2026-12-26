@@ -161,6 +161,7 @@ async function releaseRiders(
     urgent: touchesNextHours([
       { startAt: input.activity.get('startAt'), endAt: input.activity.get('endAt') },
     ]),
+    startsAt: input.activity.get('startAt') as Date,
     payload: { activity: title, driver, tripId: trip.id, activityId: input.activity.id },
     email: {
       kind: 'rideChanged',

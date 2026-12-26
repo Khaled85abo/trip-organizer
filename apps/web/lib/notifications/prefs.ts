@@ -48,9 +48,13 @@ export function useNotificationPrefs() {
         PREF_KEYS.filter((k) => prefs[k] !== undefined).map((k) => [k, prefs[k]]),
       ) as NotificationPrefs;
     },
+    // What is on screen is the latest choice; a refetch must not replace it mid-save.
+    refetchOnWindowFocus: false,
   });
 
+  const mutationKey = ['saveNotificationPrefs', session.userId];
   const mutation = useMutation({
+    mutationKey,
     scope: { id: `notificationPrefs:${session.userId}` },
     mutationFn: async (next: NotificationPrefs) => {
       // The whole of `prefs` is written: the colour mode and motion stay as stored.
@@ -60,8 +64,12 @@ export function useNotificationPrefs() {
         prefs: { ...((user.get('prefs') as object | undefined) ?? {}), ...next },
       });
     },
-    // What is stored wins after a refused save.
-    onError: () => queryClient.invalidateQueries({ queryKey: key }),
+    // After a refused save, what is stored wins, once no other save is waiting:
+    // a refetch between queued saves would show neither and undo the next.
+    onSettled: async (_data, error) => {
+      if (error && queryClient.isMutating({ mutationKey }) <= 1)
+        await queryClient.invalidateQueries({ queryKey: key });
+    },
   });
 
   /**
@@ -83,3 +91,5 @@ export function useNotificationPrefs() {
     setQuietHours: (quietHours: QuietHours) => change((p) => ({ ...p, quietHours })),
   };
 }
+
+export type NotificationPrefsControl = ReturnType<typeof useNotificationPrefs>;

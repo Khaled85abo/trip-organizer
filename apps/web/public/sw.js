@@ -579,6 +579,21 @@ function sitePath(value) {
   }
 }
 
+/** The signed-in app's screens, where the bell is (not the guide or a partner page). */
+const APP_SCREEN = /^\/[a-z]{2,3}(-[A-Z]{2})?\/(trips|profile)(\/|$)/;
+
+/** Whether this phone's subscription is Apple's (Safari, iPhone, iPad). */
+async function onApplePush() {
+  const subscription = await self.registration?.pushManager?.getSubscription().catch(() => null);
+  try {
+    return Boolean(
+      subscription && /(^|\.)push\.apple\.com$/.test(new URL(subscription.endpoint).hostname),
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** What the server sent (docs/plans/web-push.md, section 3.1), checked. */
 function pushMessage(data) {
   const text = (value, max) =>
@@ -589,6 +604,7 @@ function pushMessage(data) {
     url: sitePath(data?.url),
     tag: text(data?.tag, 120),
     urgent: data?.urgent === true,
+    show: data?.show === true,
     lang: typeof data?.lang === 'string' && LOCALE.test(data.lang) ? data.lang : '',
     dir: data?.dir === 'rtl' || data?.dir === 'ltr' ? data.dir : 'auto',
   };
@@ -602,13 +618,25 @@ async function showPush(event) {
     data = null;
   }
   const message = pushMessage(data);
-  // The app in front has it live in the bell (D6); urgent news shows anyway.
-  if (!message.urgent) {
+  // An app screen in front has it live in the bell (D6). Not for urgent news or
+  // the test the member asked for; and never on Apple's push service, which
+  // drops a site's subscription after a few pushes that show nothing: there it
+  // shows, silently.
+  let silent = false;
+  if (!message.urgent && !message.show) {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (windows.some((w) => w.focused && w.visibilityState === 'visible')) return;
+    const inFront = windows.some(
+      (w) =>
+        w.focused && w.visibilityState === 'visible' && APP_SCREEN.test(new URL(w.url).pathname),
+    );
+    if (inFront) {
+      if (!(await onApplePush())) return;
+      silent = true;
+    }
   }
   await self.registration.showNotification(message.title, {
     body: message.body,
+    ...(silent ? { silent: true } : {}),
     icon: '/icons/icon-192.png',
     badge: '/icons/badge-96.png',
     data: { url: message.url },
@@ -625,9 +653,13 @@ async function openFromNotification(path) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
   if (open) {
-    const focused = (await open.focus().catch(() => null)) ?? open;
-    const moved = await focused.navigate?.(url).catch(() => null);
-    if (moved) return;
+    // Navigate first: focusing uses up the one window action a tap allows, and a
+    // window this worker does not control refuses to navigate (then a new one opens).
+    const moved = await open.navigate?.(url).catch(() => null);
+    if (moved) {
+      await moved.focus?.().catch(() => undefined);
+      return;
+    }
   }
   await self.clients.openWindow(url);
 }

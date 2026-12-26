@@ -2997,13 +2997,14 @@
     "groups": {
       "title": "Ce dont vous êtes informé",
       "hint": "Pour chaque type de nouvelle : sur ce téléphone, par e-mail, ou les deux.",
+      "phoneRule": "Pour que votre téléphone reste digne d’attention, il ne reçoit que ce qui a besoin de vous bientôt : la sécurité et l’aide, le changement d’une étape dans les 12 prochaines heures, les rappels, les messages. Le reste arrive par e-mail et attend sous la cloche. Hors sécurité et changements urgents, 6 par jour au plus.",
       "push": "Téléphone",
       "email": "E-mail",
       "phoneAlways": "Téléphone : toujours",
       "channel": "{group} : {channel}",
       "safety": {
         "name": "Sécurité et aide",
-        "hint": "Vérifications de sécurité, demandes d’aide et positions partagées avec vous. Elles parviennent toujours à un téléphone dont les notifications sont activées, même pendant les heures calmes."
+        "hint": "Vérifications de sécurité, demandes d’aide et positions partagées avec vous. Les vérifications de sécurité et les demandes d’aide parviennent à un téléphone dont les notifications sont activées, même pendant les heures calmes."
       },
       "plan": {
         "name": "Changements au programme",
@@ -3025,7 +3026,7 @@
     "quiet": {
       "title": "Heures calmes",
       "label": "Garder les téléphones silencieux",
-      "hint": "Selon l’horloge de ce téléphone. La sécurité et l’aide, et les changements d’une étape dans les 12 prochaines heures, arrivent quand même. Le reste attend sous la cloche.",
+      "hint": "Selon l’horloge de ce téléphone. Les vérifications de sécurité et les demandes d’aide arrivent quand même, tout comme un changement urgent d’une étape qui commence avant la fin des heures calmes. Le reste attend sous la cloche.",
       "from": "De",
       "to": "À"
     },

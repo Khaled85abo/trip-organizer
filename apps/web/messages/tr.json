@@ -2997,13 +2997,14 @@
     "groups": {
       "title": "Nelerden haberdar olursunuz",
       "hint": "Her haber türü için: bu telefonda, e-postayla ya da ikisiyle de.",
+      "phoneRule": "Telefonunuz dikkate değer kalsın diye ona yalnızca yakında size ihtiyaç duyan şeyler gelir: güvenlik ve yardım, önümüzdeki 12 saatteki bir adımın değişikliği, hatırlatmalar, mesajlar. Gerisi e-postayla gelir ve zil simgesinin altında bekler. Güvenlik ve acil değişiklikler dışında günde en fazla 6.",
       "push": "Telefon",
       "email": "E-posta",
       "phoneAlways": "Telefon: her zaman",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Güvenlik ve yardım",
-        "hint": "Güvenlik kontrolleri, yardım istekleri ve sizinle paylaşılan konumlar. Bildirimleri açık bir telefona sessiz saatlerde bile her zaman ulaşır."
+        "hint": "Güvenlik kontrolleri, yardım istekleri ve sizinle paylaşılan konumlar. Güvenlik kontrolleri ve yardım istekleri, bildirimleri açık bir telefona sessiz saatlerde bile ulaşır."
       },
       "plan": {
         "name": "Plandaki değişiklikler",
@@ -3025,7 +3026,7 @@
     "quiet": {
       "title": "Sessiz saatler",
       "label": "Telefonlar sessiz kalsın",
-      "hint": "Bu telefonun saatine göre. Güvenlik ve yardım ile önümüzdeki 12 saat içindeki bir adımın değişiklikleri yine de ulaşır. Gerisi zil simgesinin altında bekler.",
+      "hint": "Bu telefonun saatine göre. Güvenlik kontrolleri ve yardım istekleri yine de ulaşır; sessiz saatler bitmeden başlayan bir adımdaki acil değişiklik de öyle. Gerisi zil simgesinin altında bekler.",
       "from": "Başlangıç",
       "to": "Bitiş"
     },

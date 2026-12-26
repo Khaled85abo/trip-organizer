@@ -95,6 +95,14 @@ function rateLimits() {
     ...perFunction(['acceptInvitation'], 60, 'Too many attempts. Try again in a minute.', 'user'),
     // A shared location updates at most every 15 s (the function skips faster ones).
     ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.', 'user'),
+    // Starting or changing a share tells the people chosen (docs/plans/web-push.md, 3.6):
+    // nobody can loop it to make someone's phone ring.
+    ...perFunction(
+      ['shareLocation', 'updateLocationShare', 'endLocationShare'],
+      10,
+      'Too many changes to your shared location. Try again in a minute.',
+      'user',
+    ),
     ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.', 'user'),
     ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.', 'user'),
     ...perFunction(

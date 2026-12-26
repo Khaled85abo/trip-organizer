@@ -1,3 +1,4 @@
+import { createECDH } from 'node:crypto';
 import { z } from 'zod';
 
 /**
@@ -256,6 +257,24 @@ export function devSignInEnabled(config: Pick<ServerConfig, 'NODE_ENV' | 'DEV_SI
   return config.DEV_SIGN_IN === 'on' || (!config.DEV_SIGN_IN && config.NODE_ENV === 'development');
 }
 
+/**
+ * A VAPID pair as `web-push generate-vapid-keys` prints it: unpadded base64url,
+ * a 65-byte public key that belongs to the 32-byte private one. A stray newline
+ * or `=` would otherwise make every send fail (docs/plans/web-push.md).
+ */
+function assertVapidPair(publicKey: string, privateKey: string) {
+  const bytes = (value: string) =>
+    /^[A-Za-z0-9_-]+$/.test(value) ? Buffer.from(value, 'base64url') : Buffer.alloc(0);
+  const pub = bytes(publicKey);
+  const priv = bytes(privateKey);
+  if (pub.length !== 65 || priv.length !== 32)
+    throw new Error('VAPID keys must be unpadded base64url: 65 bytes public, 32 bytes private.');
+  const ecdh = createECDH('prime256v1');
+  ecdh.setPrivateKey(priv);
+  if (!ecdh.getPublicKey().equals(pub))
+    throw new Error('VAPID_PUBLIC_KEY does not belong to VAPID_PRIVATE_KEY.');
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const config = envSchema.parse(env);
   if (config.NODE_ENV === 'production' && config.PARSE_MASTER_KEY === DEV_MASTER_KEY) {
@@ -273,6 +292,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (Boolean(config.VAPID_PUBLIC_KEY) !== Boolean(config.VAPID_PRIVATE_KEY)) {
     throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY go together.');
   }
+  if (config.VAPID_PUBLIC_KEY && config.VAPID_PRIVATE_KEY)
+    assertVapidPair(config.VAPID_PUBLIC_KEY, config.VAPID_PRIVATE_KEY);
   if (
     config.NODE_ENV === 'production' &&
     config.VAPID_PUBLIC_KEY &&

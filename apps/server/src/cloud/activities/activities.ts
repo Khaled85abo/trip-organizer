@@ -23,6 +23,7 @@ import {
   type ParseObject,
   type ParseUser,
   requireUser,
+  stepAudience,
   tripAcl,
 } from '../context';
 import { invalid, parseInput } from '../errors';
@@ -254,6 +255,8 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       user,
     );
     assertWritable(trip);
+    // Who hears about it, worked out while the step's RSVP still exists.
+    const audience = await stepAudience(Parse, trip, activity, 'notDeclined');
 
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
@@ -282,12 +285,16 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     const title = activity.get('title') as TranslatableText;
     await activity.destroy(master);
+    // The step keeps its times in memory after destroy: a deletion this evening
+    // is as urgent as a cancellation (the change log leaves its pointer out).
     await recordChange(Parse, deps, {
       trip,
+      activity,
       actor: user,
       actorName: member.get('displayName') as string,
       kind: 'deleted',
       activityTitle: title,
+      audience,
     });
     return { deleted: true };
   });

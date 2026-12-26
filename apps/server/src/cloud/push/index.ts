@@ -103,6 +103,8 @@ export function registerPush(Parse: ParseSdk, deps: CloudDeps) {
           body: m.test.body,
           url: `/${locale}/profile/notifications`,
           tag: 'test',
+          // The member is looking at the app when they ask: show it anyway (D6).
+          show: true,
           lang: locale,
           dir: localeDirection(locale),
         },
@@ -131,8 +133,9 @@ async function currentSession(Parse: ParseSdk, user: ParseUser): Promise<ParseOb
 
 /** Forgets the phones of these sessions (sign-out, the 30-day end). */
 export async function forgetPhonesOfSessions(Parse: ParseSdk, sessionIds: string[]) {
-  for (let i = 0; i < sessionIds.length; i += 1000) {
-    const chunk = sessionIds.slice(i, i + 1000);
+  // Parse answers at most 1000 rows (maxLimit): 100 sessions × 10 phones.
+  for (let i = 0; i < sessionIds.length; i += 100) {
+    const chunk = sessionIds.slice(i, i + 100);
     const rows = await new Parse.Query('PushSubscription')
       .containedIn('session', chunk)
       .limit(chunk.length * MAX_PHONES)

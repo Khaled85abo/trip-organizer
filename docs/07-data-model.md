@@ -294,7 +294,7 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 - `ChatRead` (master only): `trip`, `thread`, `tripMember`, `lastReadAt`; unique per thread and member. Set by `markChatRead`, read by `chatInbox` for unread counts.
 - `Poll`: `trip`, `activity?`, `question` (translatable), `options` `[{ id, text }]`, `multi`, `anonymous`, `closesAt`, `createdBy`.
 - `PollVote`: `poll`, `tripMember`, `optionIds`. For anonymous polls, the ACL is master-only and results come from a Cloud function.
-- `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email, push }`.
+- `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email, push, urgent?, tag? }` (the last two when it went to a phone: the limits on phone notifications read them, [plan](plans/web-push.md#36-not-too-many-d7d10)).
 - `PushSubscription` (master only; built 2026-12-26, [plan](plans/web-push.md)): `user`, `session` (the `_Session`'s id: it ends with it), `endpoint` (unique: one account per phone), `p256dh`, `auth`, `timeZone` (the phone's, for quiet hours), `lastSeenAt`, `purgeAt` (60 days after last seen; MongoDB TTL). No user agent is kept.
 - `ServerKey` (master only): the VAPID key pair development makes once when none is configured (`name` unique).
 

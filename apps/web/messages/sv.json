@@ -1811,13 +1811,14 @@
     "groups": {
       "title": "Det här får du veta",
       "hint": "För varje sorts nyhet: på den här telefonen, via e-post eller båda.",
+      "phoneRule": "För att telefonen ska vara värd att lyssna på får den bara det som behöver dig snart: säkerhet och hjälp, en ändring i ett steg de närmaste 12 timmarna, påminnelser, meddelanden. Resten kommer via e-post och väntar under klockan. Utöver säkerhet och brådskande ändringar högst 6 om dagen.",
       "push": "Telefon",
       "email": "E-post",
       "phoneAlways": "Telefon: alltid",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Säkerhet och hjälp",
-        "hint": "Säkerhetskollar, förfrågningar om hjälp och platser som delas med dig. De når alltid en telefon med aviseringar på, även under tysta timmar."
+        "hint": "Säkerhetskollar, förfrågningar om hjälp och platser som delas med dig. Säkerhetskollar och förfrågningar om hjälp når en telefon med aviseringar på även under tysta timmar."
       },
       "plan": {
         "name": "Ändringar i planen",
@@ -1839,7 +1840,7 @@
     "quiet": {
       "title": "Tysta timmar",
       "label": "Håll telefonerna tysta",
-      "hint": "Efter telefonens klocka. Säkerhet och hjälp, och ändringar i ett steg de närmaste 12 timmarna, kommer ändå fram. Resten väntar under klockan.",
+      "hint": "Efter telefonens klocka. Säkerhetskollar och förfrågningar om hjälp kommer ändå fram, liksom en brådskande ändring i ett steg innan de tysta timmarna slutar. Resten väntar under klockan.",
       "from": "Från",
       "to": "Till"
     },

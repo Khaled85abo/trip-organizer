@@ -7,10 +7,15 @@ import {
   notificationKinds,
   notificationPath,
   notifyPrefsSchema,
+  pushAllowed,
+  pushBudget,
   pushSubscriptionInputSchema,
+  quietHoursEnd,
   quietHoursOf,
   touchesNextHours,
   wantsChannel,
+  worthAPhone,
+  type SentPush,
 } from './notifications';
 
 /** Notifications (docs/plans/web-push.md): groups, screens, settings and quiet hours. */
@@ -133,5 +138,167 @@ describe('a phone’s subscription', () => {
       { ...valid, extra: 1 },
     ])
       expect(pushSubscriptionInputSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('not too many on the phone (D7–D10)', () => {
+  const later = { urgent: false };
+  const tomorrow = { urgent: false, soon: true };
+  const today = { urgent: true, soon: true };
+
+  it('sends to the phone only what is worth an interruption', () => {
+    expect(worthAPhone('safety_check', {}, later)).toBe(true);
+    expect(worthAPhone('chat_private', {}, later)).toBe(true);
+    expect(worthAPhone('action_reminder', {}, later)).toBe(true);
+    // A lost seat needs a new choice, whenever the step is.
+    expect(worthAPhone('ride_changed', {}, later)).toBe(true);
+    // Re-planning next week: by email and in the bell, not forty buzzing phones.
+    expect(worthAPhone('activity_changed', {}, tomorrow)).toBe(false);
+    expect(worthAPhone('activity_changed', {}, today)).toBe(true);
+    // Cancelled for tomorrow afternoon: the phone, but as ordinary news.
+    expect(worthAPhone('activity_cancelled', {}, tomorrow)).toBe(true);
+    expect(worthAPhone('activity_cancelled', {}, later)).toBe(false);
+    expect(worthAPhone('partner_status', { status: 'delayed' }, today)).toBe(true);
+    expect(worthAPhone('partner_status', { status: 'ready' }, today)).toBe(true);
+    for (const status of ['on_time', 'arrived', 'info'])
+      expect(worthAPhone('partner_status', { status }, today)).toBe(false);
+    expect(worthAPhone('partner_status', { locked: 'yes' }, later)).toBe(true);
+    for (const kind of [
+      'invite_approved',
+      'invite_needs_approval',
+      'consent_withdrawn',
+      'menu_published',
+    ] as const)
+      expect(worthAPhone(kind, {}, today)).toBe(false);
+  });
+
+  it('draws on the right allowance', () => {
+    expect(pushBudget('choose_again', {})).toBe('free');
+    expect(pushBudget('chat_private', { side: 'member' })).toBe('free');
+    expect(pushBudget('chat_private', { side: 'organizers' })).toBe('chat');
+    expect(pushBudget('chat_reply', {})).toBe('chat');
+    expect(pushBudget('partner_status', { locked: 'yes' })).toBe('free');
+    expect(pushBudget('location_shared', {})).toBe('general');
+    expect(pushBudget('nudge', {})).toBe('general');
+  });
+
+  const now = new Date('2027-06-18T12:00:00Z');
+  const minutesAgo = (m: number, extra: Partial<SentPush> = {}): SentPush => ({
+    at: new Date(now.getTime() - m * 60_000),
+    kind: 'nudge',
+    budget: 'general',
+    ...extra,
+  });
+  const reply = {
+    kind: 'chat_reply',
+    tag: 'chat-g-T',
+    urgent: false,
+    safety: false,
+    budget: 'chat' as const,
+  };
+  const ordinary = {
+    kind: 'action_reminder',
+    urgent: false,
+    safety: false,
+    budget: 'general' as const,
+  };
+
+  it('sends one about the same thing every 10 minutes, but new news at once', () => {
+    expect(
+      pushAllowed(
+        [minutesAgo(5, { kind: 'chat_reply', tag: 'chat-g-T', budget: 'chat' })],
+        reply,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      pushAllowed(
+        [minutesAgo(11, { kind: 'chat_reply', tag: 'chat-g-T', budget: 'chat' })],
+        reply,
+        now,
+      ),
+    ).toBe(true);
+    const changed = minutesAgo(3, { kind: 'activity_changed', tag: 'plan-T', urgent: true });
+    const next = { tag: 'plan-T', urgent: true, safety: false, budget: 'general' as const };
+    // Five of today's steps moved in a row: one push, the rest in the bell.
+    expect(pushAllowed([changed], { ...next, kind: 'activity_changed' }, now)).toBe(false);
+    // Changed, then cancelled minutes later: the cancellation still rings.
+    expect(pushAllowed([changed], { ...next, kind: 'activity_cancelled' }, now)).toBe(true);
+    // "Ready for you", then "Running late": a changed status is new news.
+    const ready = minutesAgo(4, {
+      kind: 'partner_status',
+      tag: 'step-A',
+      variant: 'ready',
+      urgent: true,
+    });
+    const status = {
+      kind: 'partner_status',
+      tag: 'step-A',
+      urgent: true,
+      safety: false,
+      budget: 'general' as const,
+    };
+    expect(pushAllowed([ready], { ...status, variant: 'ready' }, now)).toBe(false);
+    expect(pushAllowed([ready], { ...status, variant: 'delayed' }, now)).toBe(true);
+  });
+
+  it('keeps 2 minutes between ordinary ones and a daily allowance each; urgent, free and safety pass', () => {
+    expect(pushAllowed([minutesAgo(1)], ordinary, now)).toBe(false);
+    expect(pushAllowed([minutesAgo(3)], ordinary, now)).toBe(true);
+    const day = [30, 90, 200, 400, 700, 1000].map((m) => minutesAgo(m));
+    expect(pushAllowed(day, ordinary, now)).toBe(false);
+    expect(pushAllowed(day.slice(1), ordinary, now)).toBe(true);
+    // A lively chat has its own allowance: it never uses up the reminders'.
+    const chats = day.map((p) => ({ ...p, kind: 'chat_reply', budget: 'chat' as const }));
+    expect(pushAllowed(chats, ordinary, now)).toBe(true);
+    expect(pushAllowed(chats, { ...reply, tag: 'chat-g-U' }, now)).toBe(false);
+    // Older than a day, or urgent: not counted.
+    expect(pushAllowed([...day.slice(1), minutesAgo(1500)], ordinary, now)).toBe(true);
+    expect(pushAllowed([...day.slice(1), minutesAgo(60, { urgent: true })], ordinary, now)).toBe(
+      true,
+    );
+    const urgent = {
+      kind: 'activity_cancelled',
+      tag: 'plan-B',
+      urgent: true,
+      safety: false,
+      budget: 'general' as const,
+    };
+    expect(pushAllowed([...day, minutesAgo(1)], urgent, now)).toBe(true);
+    // An organizer writing to the member: needs an answer, no gap, no daily limit.
+    const toMember = {
+      kind: 'chat_private',
+      tag: 'chat-o-T-M',
+      urgent: false,
+      safety: false,
+      budget: 'free' as const,
+    };
+    expect(pushAllowed([...day, minutesAgo(1)], toMember, now)).toBe(true);
+    const safety = {
+      kind: 'safety_check',
+      tag: 'safety-C',
+      urgent: true,
+      safety: true,
+      budget: 'general' as const,
+    };
+    expect(
+      pushAllowed(
+        [minutesAgo(1, { kind: 'safety_check', tag: 'safety-C', urgent: true })],
+        safety,
+        now,
+      ),
+    ).toBe(true);
+  });
+
+  it('knows when the quiet hours a phone is in will end', () => {
+    const quiet = DEFAULT_QUIET_HOURS;
+    // 23:30 in Stockholm (summer, UTC+2): quiet until 07:00, seven and a half hours on.
+    const end = quietHoursEnd(quiet, 'Europe/Stockholm', new Date('2027-06-18T21:30:00Z'));
+    expect(end?.toISOString()).toBe('2027-06-19T05:00:00.000Z');
+    // 05:00 there: until 07:00 the same morning.
+    expect(
+      quietHoursEnd(quiet, 'Europe/Stockholm', new Date('2027-06-19T03:00:00Z'))?.toISOString(),
+    ).toBe('2027-06-19T05:00:00.000Z');
+    expect(quietHoursEnd(quiet, 'Europe/Stockholm', new Date('2027-06-19T10:00:00Z'))).toBeNull();
   });
 });

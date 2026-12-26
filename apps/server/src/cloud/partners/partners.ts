@@ -29,7 +29,7 @@ import {
   type ParseObject,
   type ParseUser,
   requireUser,
-  travellingMembers,
+  stepAudience,
 } from '../context';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
@@ -518,7 +518,8 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         diff: { liveStatus: [null, status] },
         activityTitle: title,
       });
-      const members = await travellingMembers(Parse, trip);
+      // Only those at the step: forty phones need not hear that eight kayakers' bus is late.
+      const members = await stepAudience(Parse, trip, activity, 'attending');
       await notify(Parse, deps, {
         users: members.map((m) => m.get('user') as ParseUser),
         trip,
@@ -526,6 +527,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         urgent: touchesNextHours([
           { startAt: activity.get('startAt'), endAt: activity.get('endAt') },
         ]),
+        startsAt: activity.get('startAt') as Date,
         payload: {
           partner: partnerName,
           activity: title,

@@ -12,6 +12,7 @@ import en from '@/messages/en.json';
  */
 let stored: Record<string, unknown> = {};
 const saves: Record<string, unknown>[] = [];
+let refuseNext = false;
 vi.mock('@/lib/parse/client', () => ({
   loadParse: async () => ({
     User: { me: async () => ({ get: (key: string) => (key === 'prefs' ? stored : undefined) }) },
@@ -25,6 +26,10 @@ vi.mock('@/lib/parse/account', () => ({
   ) => {
     expect(session.userId).toBe('u1');
     await new Promise((r) => setTimeout(r, 5));
+    if (refuseNext) {
+      refuseNext = false;
+      throw Object.assign(new Error('Refused'), { code: 142 });
+    }
     saves.push(fields.prefs);
     stored = fields.prefs;
   },
@@ -58,6 +63,7 @@ function show() {
 beforeEach(() => {
   stored = { mode: 'dark' };
   saves.length = 0;
+  refuseNext = false;
   phone.state = 'off';
   phone.available = true;
   vi.clearAllMocks();
@@ -110,6 +116,8 @@ describe('the Notifications screen', () => {
       notify: { plan: { push: false }, chat: { email: false } },
     });
     expect(plan.getAttribute('aria-pressed')).toBe('false');
+    // Why some news never buzzes, said where the switches are.
+    expect(screen.getByText(/only gets what needs you soon/)).toBeTruthy();
     // Safety and help has no switch for the phone.
     expect(screen.queryByRole('button', { name: 'Safety and help: Phone' })).toBeNull();
     expect(screen.getByText('Phone: always')).toBeTruthy();
@@ -135,11 +143,25 @@ describe('the Notifications screen', () => {
     expect(quiet.getAttribute('aria-checked')).toBe('true');
     const from = within(card).getByLabelText('From') as HTMLInputElement;
     expect(from.value).toBe('22:00');
+    // Typing does not save at every keystroke; leaving the field does.
     fireEvent.change(from, { target: { value: '23:30' } });
+    expect(saves).toHaveLength(0);
+    fireEvent.blur(from);
     await waitFor(() => expect(saves).toHaveLength(1));
     expect(stored).toMatchObject({ quietHours: { on: true, from: '23:30', to: '07:00' } });
     fireEvent.click(quiet);
     await waitFor(() => expect(saves).toHaveLength(2));
     expect(stored).toMatchObject({ quietHours: { on: false, from: '23:30', to: '07:00' } });
+  });
+
+  it('says so when a group’s save is refused, and shows what is stored', async () => {
+    show();
+    const reminders = await screen.findByRole('button', { name: 'Reminders: Phone' });
+    await waitFor(() => expect(reminders.hasAttribute('disabled')).toBe(false));
+    refuseNext = true;
+    fireEvent.click(reminders);
+    expect(await screen.findByText('Your change could not be saved. Try again.')).toBeTruthy();
+    await waitFor(() => expect(reminders.getAttribute('aria-pressed')).toBe('true'));
+    expect(saves).toHaveLength(0);
   });
 });

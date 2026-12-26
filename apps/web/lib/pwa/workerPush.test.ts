@@ -21,7 +21,7 @@ interface FakeWindow {
   controlled: boolean;
 }
 
-function start(windows: FakeWindow[] = []) {
+function start(windows: FakeWindow[] = [], endpoint = 'https://fcm.googleapis.com/fcm/send/x') {
   const handlers: Record<string, (event: unknown) => void> = {};
   const shown: { title: string; options: Record<string, unknown> }[] = [];
   const opened: string[] = [];
@@ -61,6 +61,7 @@ function start(windows: FakeWindow[] = []) {
         pushManager: {
           getSubscription: async () =>
             subscriptions.current && {
+              endpoint,
               unsubscribe: async () => {
                 subscriptions.current!.unsubscribed = true;
                 return true;
@@ -161,6 +162,26 @@ describe('the worker’s phone notifications', () => {
     const background = start([window()]);
     await background.push({ ...message, urgent: false });
     expect(background.shown).toHaveLength(1);
+    // Nor a page without the bell: the guide, a partner's page.
+    const guide = start([
+      window({ url: `${ORIGIN}/en/guide/story`, focused: true, visibilityState: 'visible' }),
+    ]);
+    await guide.push({ ...message, urgent: false });
+    expect(guide.shown).toHaveLength(1);
+    // The test the member asked for shows while they look at the app.
+    const test = start([window({ focused: true, visibilityState: 'visible' })]);
+    await test.push({ ...message, urgent: false, show: true });
+    expect(test.shown).toHaveLength(1);
+  });
+
+  it('never shows nothing on Apple’s push service, which would drop the subscription', async () => {
+    const w = start(
+      [window({ focused: true, visibilityState: 'visible' })],
+      'https://web.push.apple.com/QGuv1',
+    );
+    await w.push({ ...message, urgent: false });
+    expect(w.shown).toHaveLength(1);
+    expect(w.shown[0]!.options.silent).toBe(true);
   });
 
   it('still shows something for a message it cannot read', async () => {

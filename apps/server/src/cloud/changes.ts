@@ -5,7 +5,14 @@ import {
   type TranslatableText,
 } from '@trip-organizer/shared';
 import { formatDateTime } from '../email/templates';
-import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
+import {
+  master,
+  stepAudience,
+  tripAcl,
+  travellingMembers,
+  type ParseObject,
+  type ParseUser,
+} from './context';
 import { notify } from './notify';
 import { serverMessages } from '../i18n/messages';
 import type { CloudDeps, ParseSdk } from './types';
@@ -54,6 +61,11 @@ export async function recordChange(
     kind: ChangeKind;
     diff?: Record<string, [unknown, unknown]>;
     activityTitle: TranslatableText;
+    /**
+     * Who is told, when worked out before the step changed (a deletion takes
+     * its RSVP with it); otherwise the step's audience now.
+     */
+    audience?: ParseObject[];
   },
 ) {
   const { trip, kind, diff = {} } = input;
@@ -81,7 +93,12 @@ export async function recordChange(
     Object.keys(diff).some((f) => importantFields.has(f));
   if (!important) return;
 
-  const members = await travellingMembers(Parse, trip);
+  // Only those the step concerns: for an opt-in step, everyone but those who said no.
+  const members =
+    input.audience ??
+    (input.activity
+      ? await stepAudience(Parse, trip, input.activity, 'notDeclined')
+      : await travellingMembers(Parse, trip));
   const users = members
     .map((m) => m.get('user') as ParseUser | undefined)
     .filter((u) => u && u.id !== input.actor?.id);
@@ -93,12 +110,20 @@ export async function recordChange(
     startAt: (diff.startAt?.[i] ?? input.activity?.get('startAt')) as Date | undefined,
     endAt: (diff.endAt?.[i] ?? input.activity?.get('endAt')) as Date | undefined,
   });
+  const spans = [span(0), span(1)];
+  // The earliest start still ahead or under way: at night only an early step wakes the phone.
+  const now = new Date();
+  const ahead = spans
+    .filter((s) => s.startAt && new Date(s.endAt ?? s.startAt).getTime() >= now.getTime())
+    .map((s) => new Date(s.startAt!).getTime());
 
   await notify(Parse, deps, {
     users,
     trip,
     kind: cancelled ? 'activity_cancelled' : 'activity_changed',
-    urgent: touchesNextHours([span(0), span(1)]),
+    urgent: touchesNextHours(spans, now),
+    soon: touchesNextHours(spans, now, 48),
+    ...(ahead.length ? { startsAt: new Date(Math.min(...ahead)) } : {}),
     payload: {
       activity: input.activityTitle,
       trip: tripTitle,

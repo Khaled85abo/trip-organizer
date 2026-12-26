@@ -11,7 +11,7 @@ import {
   type TranslatableText,
   type TripConsent,
 } from '@trip-organizer/shared';
-import { master, travellingMembers, type ParseObject } from '../context';
+import { master, stepAudience, type ParseObject } from '../context';
 import type { ParseSdk } from '../types';
 
 /**
@@ -59,22 +59,8 @@ export interface ActivityProjection {
 const firstName = (name: unknown) =>
   typeof name === 'string' && name.trim() ? name.trim().split(/\s+/)[0] : undefined;
 
-async function attendeesOf(Parse: ParseSdk, trip: ParseObject, activity: ParseObject) {
-  const travelling = await travellingMembers(Parse, trip);
-  if (activity.get('participation') !== 'opt_in') return travelling;
-  const rsvp = await new Parse.Query('Action')
-    .equalTo('activity', activity)
-    .equalTo('moduleKey', 'rsvp')
-    .first(master);
-  if (!rsvp) return travelling;
-  const yes = await new Parse.Query('ActionResponse')
-    .equalTo('action', rsvp)
-    .equalTo('value.answer', 'yes')
-    .limit(10_000)
-    .find(master);
-  const ids = new Set(yes.map((r) => (r.get('subject') as ParseObject).id));
-  return travelling.filter((m) => ids.has(m.id));
-}
+const attendeesOf = (Parse: ParseSdk, trip: ParseObject, activity: ParseObject) =>
+  stepAudience(Parse, trip, activity, 'attending');
 
 export async function projectActivity(
   Parse: ParseSdk,

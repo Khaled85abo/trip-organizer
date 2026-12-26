@@ -1,14 +1,26 @@
 import {
+  ALWAYS_URGENT,
   notificationGroup,
   pickText,
+  pushAllowed,
+  pushBudget,
   wantsChannel,
+  worthAPhone,
   type NotificationKind,
   type NotificationPrefs,
   type TranslatableText,
 } from '@trip-organizer/shared';
 import { emailLocale, renderEmail, type EmailKind, type EmailLocale } from '../email/templates';
 import { mapLimit, master, type ParseObject, type ParseUser } from './context';
-import { deliverPush, livePhones, phonesToWake, pushMessage, type Phone } from './push/deliver';
+import {
+  deliverPush,
+  livePhones,
+  phonesToWake,
+  pushMessage,
+  pushTag,
+  recentPushes,
+  type Phone,
+} from './push/deliver';
 import type { CloudDeps, ParseSdk } from './types';
 
 /**
@@ -17,8 +29,10 @@ import type { CloudDeps, ParseSdk } from './types';
  * the recipient's language; and a message to each of their phones
  * (docs/plans/web-push.md). Email and phones follow the member's settings for
  * the kind's group, phones also quiet hours by each phone's clock, unless the
- * news is urgent. Delivery problems are logged and never fail the operation
- * that caused them. The kinds and their groups: packages/shared notifications.
+ * news is urgent. Only news worth an interruption goes to a phone, within the
+ * limits per member (D7–D10); the rest waits in the bell. Delivery problems
+ * are logged and never fail the operation that caused them. The kinds, their
+ * groups and the limits: packages/shared notifications.
  */
 export type { NotificationKind };
 
@@ -35,10 +49,15 @@ export interface NotifyInput {
     params: (locale: EmailLocale) => Record<string, string>;
   };
   /**
-   * Comes through quiet hours and wakes the phone (D3): a change to a step in
-   * the next 12 hours, a restaurant's live status. Safety and help always do.
+   * A step in the next 12 hours or under way (D3, D7): wakes the phone, passes
+   * the daily limits, and at night comes through for a step before the quiet
+   * hours end (`startsAt`). Safety checks and help requests always do.
    */
   urgent?: boolean;
+  /** A step within 48 hours: a cancellation is still worth the phone (D7). */
+  soon?: boolean;
+  /** When the step starts (or started): at night only an early one wakes the phone. */
+  startsAt?: Date;
 }
 
 /** Emails sent at once for one notification. */
@@ -65,15 +84,39 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
   const group = notificationGroup(input.kind, {
     locked: typeof input.payload.locked === 'string' ? input.payload.locked : undefined,
   });
-  const urgent = Boolean(input.urgent) || group === 'safety';
-  const phones = await livePhones(
-    Parse,
-    users.filter((u) => wantsChannel(prefsOf(u), group, 'push')),
-    now,
-  ).catch((err: unknown) => {
-    deps.logger.warn({ err: (err as Error).message, kind: input.kind }, 'Phones not found');
-    return new Map<string, Phone[]>();
-  });
+  const safety = ALWAYS_URGENT.includes(input.kind);
+  const urgent = Boolean(input.urgent) || safety;
+  // Ids and flags only: what decides the phone, the same for every recipient.
+  const plain = Object.fromEntries(
+    Object.entries(input.payload).filter(([, v]) => typeof v === 'string' || typeof v === 'number'),
+  ) as Record<string, string | number>;
+  const tag = pushTag(input.kind, plain);
+  const budget = pushBudget(input.kind, plain);
+  const variant =
+    input.kind === 'partner_status' && plain.status ? String(plain.status) : undefined;
+  const phones = worthAPhone(input.kind, plain, { urgent, soon: input.soon })
+    ? await livePhones(
+        Parse,
+        users.filter((u) => wantsChannel(prefsOf(u), group, 'push')),
+        now,
+      ).catch((err: unknown) => {
+        deps.logger.warn({ err: (err as Error).message, kind: input.kind }, 'Phones not found');
+        return new Map<string, Phone[]>();
+      })
+    : new Map<string, Phone[]>();
+  const sent = phones.size
+    ? await recentPushes(
+        Parse,
+        users.filter((u) => phones.has(u.id!)),
+        now,
+      ).catch((err: unknown) => {
+        deps.logger.warn(
+          { err: (err as Error).message, kind: input.kind },
+          'Recent pushes not read',
+        );
+        return new Map<string, never[]>();
+      })
+    : new Map<string, never[]>();
 
   const outgoing = users.map((user) => {
     const locale = emailLocale(user.get('locale'));
@@ -86,14 +129,33 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
     const sendEmail = Boolean(
       input.email && user.get('email') && wantsChannel(prefs, group, 'email'),
     );
-    const wake = phonesToWake(phones.get(user.id!) ?? [], prefs, urgent, now);
+    const allowed = pushAllowed(
+      sent.get(user.id!) ?? [],
+      { kind: input.kind, tag, variant, urgent, safety, budget },
+      now,
+    );
+    const wake = allowed
+      ? phonesToWake(
+          phones.get(user.id!) ?? [],
+          prefs,
+          { safety, urgent, startsAt: input.startsAt },
+          now,
+        )
+      : [];
 
     const notification = new Parse.Object('Notification');
     notification.set({
       user,
       kind: input.kind,
       payload,
-      delivery: { email: sendEmail, push: wake.length > 0 },
+      // What went to a phone is recorded for the limits (D8–D10).
+      delivery: {
+        email: sendEmail,
+        push: wake.length > 0,
+        ...(wake.length
+          ? { urgent, budget, ...(tag ? { tag } : {}), ...(variant ? { variant } : {}) }
+          : {}),
+      },
       ...(input.trip ? { trip: input.trip } : {}),
     });
     const acl = new Parse.ACL();

@@ -1,16 +1,20 @@
 import crypto from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { notify } from '../src/cloud/notify';
+import { notify, type NotifyInput } from '../src/cloud/notify';
 import { pushHostAllowed } from '../src/cloud/push/send';
 import { expireOldSessions } from '../src/cloud/users/sessions';
+import { loadConfig } from '../src/config';
+import { pushTag } from '../src/cloud/push/deliver';
 import {
   expectReason,
   lunch,
+  ptr,
   sampleTrip,
   startTestServer,
   type TestServer,
   type TestUser,
+  where,
 } from './harness';
 
 /**
@@ -250,14 +254,18 @@ describe('sending', () => {
     expect((await latestNotification(anna, 'safety_check'))?.delivery).toEqual({
       email: true,
       push: true,
+      urgent: true,
+      budget: 'general',
+      tag: `safety-${checkId}`,
     });
     await t.ok('closeSafetyCheck', { checkId }, owner.session);
   });
 
   it('follows each member’s groups, for the phone and for email', async () => {
+    // A step this afternoon: worth a phone (D7).
     const { activityId } = await t.ok(
       'saveActivity',
-      lunch(tripId, { startAt: '2027-06-18T10:30:00.000Z' }),
+      lunch(tripId, { startAt: hoursFromNow(5), choiceDeadline: hoursFromNow(1) }),
       owner.session,
     );
     await setPrefs(anna, {
@@ -267,7 +275,7 @@ describe('sending', () => {
     const before = { anna: sentTo(annaPhone).length, mail: t.mailer.outbox.length };
     await t.ok(
       'saveActivity',
-      lunch(tripId, { activityId, startAt: '2027-06-18T11:30:00.000Z' }),
+      lunch(tripId, { activityId, startAt: hoursFromNow(6), choiceDeadline: hoursFromNow(1) }),
       owner.session,
     );
     expect(sentTo(annaPhone).length).toBe(before.anna);
@@ -280,14 +288,14 @@ describe('sending', () => {
       push: false,
     });
     const toBen = lastTo(benPhone);
-    expect(toBen.headers.Urgency).toBe('normal');
+    expect(toBen.headers.Urgency).toBe('high');
     expect(toBen.message).toMatchObject({
       title: 'Ändring i planen',
       body: 'Lunch at Sjökrogen har ändrats.',
       url: `/sv/trips/${tripId}?focus=${activityId}`,
-      tag: `step-${activityId}`,
+      tag: `plan-${tripId}`,
+      urgent: true,
     });
-    expect(toBen.message.urgent).toBeUndefined();
     await setPrefs(anna, { quietHours: { on: false, from: '22:00', to: '07:00' } });
   });
 
@@ -297,31 +305,30 @@ describe('sending', () => {
     const clock = (h: number) => new Date(Date.now() + h * 3600_000).toISOString().slice(11, 16);
     await setPrefs(anna, { quietHours: { on: true, from: clock(-2), to: clock(2) } });
 
-    const later = await t.ok('saveActivity', lunch(tripId), owner.session);
+    // Starts before the quiet hours end (in two hours) plus an hour: it may wake the phone.
     const soon = await t.ok(
       'saveActivity',
-      lunch(tripId, { startAt: hoursFromNow(3), choiceDeadline: hoursFromNow(1) }),
+      lunch(tripId, { startAt: hoursFromNow(1.5), choiceDeadline: hoursFromNow(1) }),
       owner.session,
     );
     const count = () => sentTo(quietPhone).length;
 
+    // An organizer's nudge is ordinary: it waits in the bell during quiet hours.
     let before = count();
-    await t.ok(
-      'saveActivity',
-      lunch(tripId, { activityId: later.activityId, startAt: '2027-06-19T10:30:00.000Z' }),
-      owner.session,
-    );
-    expect(count()).toBe(before);
-    expect((await latestNotification(anna, 'activity_changed'))?.delivery).toMatchObject({
-      push: false,
+    await notify(t.server.parse, t.deps, {
+      users: [t.server.parse.User.createWithoutData(anna.id)],
+      kind: 'nudge',
+      payload: { organizer: 'Olivia', action: 'RSVP', tripId },
     });
+    expect(count()).toBe(before);
+    expect((await latestNotification(anna, 'nudge'))?.delivery).toMatchObject({ push: false });
 
     before = count();
     await t.ok(
       'saveActivity',
       lunch(tripId, {
         activityId: soon.activityId,
-        startAt: hoursFromNow(4),
+        startAt: hoursFromNow(2),
         choiceDeadline: hoursFromNow(1),
       }),
       owner.session,
@@ -432,5 +439,238 @@ describe('the sign-in', () => {
       false,
     );
     expect(sent.length).toBe(before + 1);
+  });
+});
+
+describe('not too many on the phone (D7–D10)', () => {
+  let fia: TestUser;
+  const fiaPhone = phone('fia');
+  beforeAll(async () => {
+    fia = await t.signIn('fia');
+    await turnOn(fia, fiaPhone);
+    await setPrefs(fia, { quietHours: { on: false, from: '22:00', to: '07:00' } });
+  });
+  const ping = (kind: NotifyInput['kind'], payload: Record<string, string> = {}, extra = {}) =>
+    notify(t.server.parse, t.deps, {
+      users: [t.server.parse.User.createWithoutData(fia.id)],
+      kind,
+      payload: { tripId, ...payload },
+      ...extra,
+    });
+  const notifications = () => mongo.db().collection('Notification');
+  const history = () => notifications().deleteMany({ _p_user: `_User$${fia.id}` });
+  /** A phone notification Fia got some minutes ago, as notify records it. */
+  const pastPush = (minutesAgo: number, kind: string, delivery: Record<string, unknown> = {}) => {
+    const at = new Date(Date.now() - minutesAgo * 60_000);
+    return notifications().insertOne({
+      _id: crypto.randomBytes(5).toString('hex') as never,
+      _p_user: `_User$${fia.id}`,
+      kind,
+      payload: {},
+      delivery: { email: false, push: true, urgent: false, ...delivery },
+      _created_at: at,
+      _updated_at: at,
+      _rperm: [fia.id],
+      _wperm: [],
+    });
+  };
+  const count = () => sentTo(fiaPhone).length;
+
+  it('sends far-off plan changes and organizers’ paperwork by email and the bell only', async () => {
+    await history();
+    const before = count();
+    await ping('activity_changed', { activity: 'Lunch', activityId: 'A1' });
+    await ping('consent_withdrawn', { name: 'Ben', trip: 'Kick-off' });
+    await ping('invite_needs_approval', { name: 'Ben', trip: 'Kick-off' });
+    await ping(
+      'partner_status',
+      { partner: 'Krogen', activity: 'Lunch', status: 'on_time', activityId: 'A1' },
+      { urgent: true },
+    );
+    expect(count()).toBe(before);
+    expect((await latestNotification(fia, 'activity_changed'))?.delivery).toMatchObject({
+      push: false,
+    });
+    // The same change this afternoon rings, and is recorded for the limits.
+    await ping('activity_changed', { activity: 'Lunch', activityId: 'A1' }, { urgent: true });
+    expect(count()).toBe(before + 1);
+    expect((await latestNotification(fia, 'activity_changed'))?.delivery).toEqual({
+      email: false,
+      push: true,
+      urgent: true,
+      budget: 'general',
+      tag: `plan-${tripId}`,
+    });
+  });
+
+  it('rings once per conversation every 10 minutes; the rest waits in the bell', async () => {
+    await history();
+    const chat = { name: 'Olivia', side: 'member', memberId: 'M1' };
+    await pastPush(5, 'chat_private', { tag: `chat-o-${tripId}-M1` });
+    const before = count();
+    await ping('chat_private', chat);
+    expect(count()).toBe(before);
+    expect((await latestNotification(fia, 'chat_private'))?.delivery).toMatchObject({
+      push: false,
+    });
+    await history();
+    await pastPush(11, 'chat_private', { tag: `chat-o-${tripId}-M1` });
+    await ping('chat_private', chat);
+    expect(count()).toBe(before + 1);
+  });
+
+  it('keeps 2 minutes between ordinary ones and at most 6 a day; urgent news and safety pass', async () => {
+    await history();
+    await pastPush(1, 'nudge');
+    let before = count();
+    await ping('nudge', { organizer: 'Olivia', action: 'RSVP' });
+    expect(count()).toBe(before);
+    await ping('activity_cancelled', { activity: 'Boat home' }, { urgent: true });
+    expect(count()).toBe(before + 1);
+
+    await history();
+    for (const minutes of [30, 90, 200, 400, 700, 1000]) await pastPush(minutes, 'nudge');
+    before = count();
+    await ping('action_reminder', { action: 'RSVP' });
+    expect(count()).toBe(before);
+    await ping('safety_check', { name: 'Olivia', checkId: 'C9' });
+    expect(count()).toBe(before + 1);
+
+    await history();
+    for (const minutes of [90, 200, 400, 700, 1000]) await pastPush(minutes, 'nudge');
+    before = count();
+    await ping('action_reminder', { action: 'RSVP' });
+    expect(count()).toBe(before + 1);
+  });
+});
+
+describe('the review of 2026-12-26', () => {
+  let gus: TestUser;
+  const gusPhone = phone('gus', 'UTC');
+  beforeAll(async () => {
+    gus = await t.signIn('gus');
+    await turnOn(gus, gusPhone);
+  });
+  const count = () => sentTo(gusPhone).length;
+  const clock = (h: number) => new Date(Date.now() + h * 3600_000).toISOString().slice(11, 16);
+  const toGus = (kind: NotifyInput['kind'], payload: Record<string, string>, extra = {}) =>
+    notify(t.server.parse, t.deps, {
+      users: [t.server.parse.User.createWithoutData(gus.id)],
+      kind,
+      payload: { tripId, ...payload },
+      ...extra,
+    });
+
+  it('tells phones when a step this evening is deleted', async () => {
+    const { activityId } = await t.ok(
+      'saveActivity',
+      lunch(tripId, { startAt: hoursFromNow(2), choiceDeadline: hoursFromNow(1) }),
+      owner.session,
+    );
+    const before = sentTo(annaPhone).length;
+    await t.ok('deleteActivity', { activityId }, owner.session);
+    expect(sentTo(annaPhone).length).toBe(before + 1);
+    expect(lastTo(annaPhone).headers.Urgency).toBe('high');
+    expect(lastTo(annaPhone).message.title).toBe('Cancelled');
+  });
+
+  it('tells only those an opt-in step concerns: not who said no', async () => {
+    const { activityId } = await t.ok(
+      'saveActivity',
+      lunch(tripId, {
+        participation: 'opt_in',
+        startAt: hoursFromNow(30),
+        choiceDeadline: hoursFromNow(20),
+      }),
+      owner.session,
+    );
+    const rsvp = (
+      await t.api(
+        'GET',
+        `/classes/Action${where({ activity: ptr('Activity', activityId), moduleKey: 'rsvp' })}`,
+        { master: true },
+      )
+    ).body.results[0].objectId as string;
+    await t.ok('completeAction', { actionId: rsvp, value: { answer: 'no' } }, anna.session);
+    const changes = async (user: TestUser) =>
+      mongo
+        .db()
+        .collection('Notification')
+        .countDocuments({
+          _p_user: `_User$${user.id}`,
+          kind: 'activity_changed',
+          'payload.activityId': activityId,
+        });
+    await t.ok(
+      'saveActivity',
+      lunch(tripId, {
+        activityId,
+        participation: 'opt_in',
+        startAt: hoursFromNow(31),
+        choiceDeadline: hoursFromNow(20),
+      }),
+      owner.session,
+    );
+    expect(await changes(anna)).toBe(0);
+    expect(await changes(ben)).toBe(1);
+  });
+
+  it('at night wakes the phone only for a step before the quiet hours end', async () => {
+    // Quiet for two more hours on Gus's phone (UTC).
+    await setPrefs(gus, { quietHours: { on: true, from: clock(-2), to: clock(2) } });
+    let before = count();
+    // A step in five hours: urgent, but seen in the morning.
+    await toGus(
+      'activity_changed',
+      { activity: 'Breakfast', activityId: 'B1' },
+      { urgent: true, startsAt: new Date(hoursFromNow(5)) },
+    );
+    expect(count()).toBe(before);
+    // A step in two and a half hours: before the quiet end plus an hour, so it wakes.
+    before = count();
+    await toGus(
+      'activity_cancelled',
+      { activity: 'Early bus' },
+      { urgent: true, startsAt: new Date(hoursFromNow(2.5)) },
+    );
+    expect(count()).toBe(before + 1);
+    // Someone sharing their location is ordinary: it waits for the morning.
+    before = count();
+    await toGus('location_shared', { name: 'Ben', shareId: 'S1' });
+    expect(count()).toBe(before);
+    // A safety check never waits.
+    await toGus('safety_check', { name: 'Olivia', checkId: 'C2' });
+    expect(count()).toBe(before + 1);
+    await setPrefs(gus, { quietHours: { on: false, from: '22:00', to: '07:00' } });
+  });
+
+  it('groups a burst of plan changes per trip and meal reports per meal', () => {
+    expect(pushTag('activity_changed', { tripId: 'T', activityId: 'A' })).toBe('plan-T');
+    expect(pushTag('activity_cancelled', { tripId: 'T' })).toBe('plan-T');
+    expect(pushTag('meal_issue', { tripId: 'T', activityId: 'M' })).toBe('meal-M');
+    expect(pushTag('partner_status', { tripId: 'T', activityId: 'A' })).toBe('step-A');
+  });
+
+  it('refuses a key pair that would make every send fail', () => {
+    const base = { NODE_ENV: 'test', LOG_LEVEL: 'silent' } as NodeJS.ProcessEnv;
+    const ecdh = crypto.createECDH('prime256v1');
+    ecdh.generateKeys();
+    const pub = ecdh.getPublicKey().toString('base64url');
+    const priv = ecdh.getPrivateKey().toString('base64url');
+    expect(() =>
+      loadConfig({ ...base, VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv }),
+    ).not.toThrow();
+    expect(() =>
+      loadConfig({ ...base, VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: `${priv}\n` }),
+    ).toThrow(/base64url/);
+    const other = crypto.createECDH('prime256v1');
+    other.generateKeys();
+    expect(() =>
+      loadConfig({
+        ...base,
+        VAPID_PUBLIC_KEY: other.getPublicKey().toString('base64url'),
+        VAPID_PRIVATE_KEY: priv,
+      }),
+    ).toThrow(/does not belong/);
   });
 });

@@ -1811,13 +1811,14 @@
     "groups": {
       "title": "What you hear about",
       "hint": "For each kind of news: on this phone, by email, or both.",
+      "phoneRule": "So that your phone stays worth listening to, it only gets what needs you soon: safety and help, a change to a step in the next 12 hours, reminders, messages. The rest comes by email and waits under the bell. Apart from safety and urgent changes, at most 6 a day.",
       "push": "Phone",
       "email": "Email",
       "phoneAlways": "Phone: always",
       "channel": "{group}: {channel}",
       "safety": {
         "name": "Safety and help",
-        "hint": "Safety checks, requests for help, and locations shared with you. They always reach a phone with notifications on, even in quiet hours."
+        "hint": "Safety checks, requests for help, and locations shared with you. Safety checks and requests for help reach a phone with notifications on even in quiet hours."
       },
       "plan": {
         "name": "Changes to the plan",
@@ -1839,7 +1840,7 @@
     "quiet": {
       "title": "Quiet hours",
       "label": "Keep phones quiet",
-      "hint": "By this phone’s clock. Safety and help, and changes to a step in the next 12 hours, still come through. The rest waits under the bell.",
+      "hint": "By this phone’s clock. Safety checks and help requests still come through, and so does an urgent change to a step before the quiet hours end. The rest waits under the bell.",
       "from": "From",
       "to": "To"
     },

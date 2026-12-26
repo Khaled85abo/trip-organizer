@@ -78,10 +78,14 @@ export function registerMealCheck(Parse: ParseSdk, deps: CloudDeps) {
 
     if (!input.ok && wasOk) {
       const organizers = (await organizerUsers(Parse, access.trip)).filter((u) => u.id !== user.id);
+      // Reports in the hours after a meal can mean an allergen slip: they come
+      // through quiet hours then (grouped per meal, docs/plans/web-push.md 3.6).
+      const startedAt = (meal.get('startAt') as Date | undefined)?.getTime() ?? 0;
       await notify(Parse, deps, {
         users: organizers,
         trip: access.trip,
         kind: 'meal_issue',
+        urgent: Date.now() - startedAt <= 6 * 3600_000,
         payload: {
           activity: meal.get('title') as TranslatableText,
           activityId: meal.id,
