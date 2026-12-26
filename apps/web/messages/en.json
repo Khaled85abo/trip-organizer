@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# to-do open} other {# to-dos open}}",
     "dietary": "Dietary preferences",
     "notSet": "Not set yet",
-    "emailNotifications": "Email notifications",
-    "emailNotificationsHint": "Reminders and changes, by email too",
     "travelSupport": "Travel support",
     "travelSupportHint": "Ask a guide for help, share where you are",
     "guide": "The guide",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "A step can be stamped from half an hour before it starts until two hours after it ends.",
     "PASSPORT_OFF": "The passport is off for this trip.",
     "POSTCARDS_OFF": "Postcards are off for this trip.",
-    "TOO_MANY_POSTCARDS": "That is a lot of postcards for one day. Try again tomorrow."
+    "TOO_MANY_POSTCARDS": "That is a lot of postcards for one day. Try again tomorrow.",
+    "PUSH_OFF": "Phone notifications are not set up on this server yet.",
+    "PUSH_SERVICE": "This browser’s notification service cannot be used. Try another browser."
   },
   "tripNav": {
     "label": "Trip",
@@ -926,8 +926,6 @@
     "phone": "Your phone",
     "phoneHint": "Never shown to other members unless you choose to.",
     "notifications": "Notifications",
-    "emailNotifications": "Email me about my trips",
-    "emailNotificationsHint": "Deadline reminders, changes to the plan and messages from organizers. You still see everything in the app.",
     "errors": {
       "emergency": "Give your emergency contact both a name and a phone number.",
       "phone": "Use digits, spaces and + ( ) - in the phone number."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "I react, but it is not dangerous",
       "severe": "A trace can be dangerous"
-    }
+    },
+    "notificationsHint": "On this phone, by email, what you hear about, and quiet hours.",
+    "notificationsOpen": "Choose notifications"
   },
   "people": {
     "inviteTitle": "Invite people",
@@ -1779,7 +1779,79 @@
     "waiting": "{count, plural, one {# change waits to be sent.} other {# changes wait to be sent.}}",
     "waitingShort": "{count, plural, one {# waiting} other {# waiting}}"
   },
-  "notificationSettings": {},
+  "notificationSettings": {
+    "title": "Notifications",
+    "back": "Back to your profile",
+    "intro": "Choose what reaches you, and how. Everything also waits under the bell in the app.",
+    "summary": {
+      "phone": "On this phone",
+      "email": "Email",
+      "appOnly": "In the app only",
+      "quiet": "Quiet {from}–{to}"
+    },
+    "phone": {
+      "title": "On this phone",
+      "label": "Notifications on this phone",
+      "off": "Changes, reminders and safety checks, even when the app is closed.",
+      "on": "On: this phone hears about your trips.",
+      "blocked": "Notifications are blocked for this app in the browser. Allow them in the browser’s site settings, then come back here.",
+      "installFirst": "On iPhone and iPad, add the app to your Home Screen first, then turn notifications on there.",
+      "unsupported": "This browser cannot show the app’s notifications. Chrome, Edge, Firefox and Safari can.",
+      "productionOnly": "Phone notifications work in the installed app, not in development.",
+      "unavailable": "Phone notifications are not set up on this server yet.",
+      "test": "Send a test",
+      "testSent": "Sent. It should arrive in a moment.",
+      "testFailed": "This phone could not be reached. Turn notifications off and on again."
+    },
+    "email": {
+      "title": "Email",
+      "label": "Email notifications",
+      "hint": "Reminders and changes by email too. Sign-in codes always come."
+    },
+    "groups": {
+      "title": "What you hear about",
+      "hint": "For each kind of news: on this phone, by email, or both.",
+      "push": "Phone",
+      "email": "Email",
+      "phoneAlways": "Phone: always",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Safety and help",
+        "hint": "Safety checks, requests for help, and locations shared with you. They always reach a phone with notifications on, even in quiet hours."
+      },
+      "plan": {
+        "name": "Changes to the plan",
+        "hint": "A step that moves or is cancelled, a choice to make again, a place that opens up, live news from a restaurant."
+      },
+      "reminders": {
+        "name": "Reminders",
+        "hint": "To-dos that close soon, and an organizer waiting for your answer."
+      },
+      "chat": {
+        "name": "Messages",
+        "hint": "A private message, or a reply to you in the group chat."
+      },
+      "organizer": {
+        "name": "For organizers",
+        "hint": "When you organize: someone wants to join, consent withdrawn, a menu published, a meal that was not right."
+      }
+    },
+    "quiet": {
+      "title": "Quiet hours",
+      "label": "Keep phones quiet",
+      "hint": "By this phone’s clock. Safety and help, and changes to a step in the next 12 hours, still come through. The rest waits under the bell.",
+      "from": "From",
+      "to": "To"
+    },
+    "saveFailed": "Your change could not be saved. Try again.",
+    "offer": {
+      "title": "Get trip updates on this phone",
+      "body": "Changes, reminders and safety checks, even when the app is closed.",
+      "installFirst": "On iPhone, add the app to your Home Screen first (Share, then Add to Home Screen). Then turn on notifications there.",
+      "turnOn": "Turn on",
+      "notNow": "Not now"
+    }
+  },
   "help": {
     "askShort": "Get help",
     "ask": "Ask a guide",

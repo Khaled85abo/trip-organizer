@@ -127,6 +127,15 @@ function rateLimits() {
     // The day's companions (docs/plans/day-companions.md). A postcard can send
     // an email to any address; a safety check emails every member.
     ...perFunction(['createPostcard'], 5, 'Too many postcards at once. Wait a moment.', 'user'),
+    // Phone notifications (docs/plans/web-push.md): saved each time the app opens;
+    // a test message on request only.
+    ...perFunction(
+      ['pushConfig', 'savePushSubscription', 'deletePushSubscription'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['testPush'], 5, 'Too many test messages. Wait a moment.', 'user'),
     ...perFunction(
       ['startSafetyCheck', 'closeSafetyCheck'],
       6,

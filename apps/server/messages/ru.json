@@ -148,5 +148,63 @@
     "allergies": "Аллергии",
     "intolerances": "Непереносимость",
     "accessibility": "Доступность"
+  },
+  "push": {
+    "generic": "В вашей поездке есть новости.",
+    "test": {
+      "title": "Уведомления включены",
+      "body": "Теперь этот телефон будет получать новости о ваших поездках."
+    },
+    "titles": {
+      "invite_needs_approval": "Новая заявка на участие",
+      "invite_approved": "Вы участвуете",
+      "action_reminder": "Напоминание",
+      "nudge": "Нужен ваш ответ",
+      "activity_changed": "План изменился",
+      "activity_cancelled": "Отменено",
+      "choose_again": "Выберите заново",
+      "consent_withdrawn": "Согласие отозвано",
+      "menu_published": "Меню опубликовано",
+      "partner_status": "Новости в реальном времени",
+      "pod_promoted": "Место нашлось",
+      "ride_changed": "Изменения в поездке",
+      "help_requested": "Кому-то нужна помощь",
+      "location_shared": "Местоположение отправлено",
+      "chat_private": "Новое сообщение",
+      "chat_reply": "Новый ответ",
+      "meal_issue": "Блюдо было не таким",
+      "safety_check": "Вы в безопасности?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} хочет присоединиться к поездке «{trip}». Одобрите или отклоните.",
+      "invite_approved": "Вы участвуете: {trip}.",
+      "action_reminder": "Напоминание: скоро закроется «{action}».",
+      "nudge": "{organizer} ждёт вашего ответа: {action}.",
+      "activity_changed": "Изменения: {activity}.",
+      "activity_cancelled": "Отменено: {activity}.",
+      "choose_again": "Выбранный вами вариант для «{activity}» больше не предлагается. Выберите заново.",
+      "consent_withdrawn": "{name} больше не делится своими потребностями в поездке «{trip}».",
+      "menu_published": "Меню опубликовано: {partner}, {activity}.",
+      "pod_promoted": "Освободилось место: вы в группе «{pod}».",
+      "ride_changed": "{driver}: места для вас больше нет ({activity}). Выберите заново, как вы поедете.",
+      "location_shared": "{name} делится с вами местоположением. Нажмите, чтобы увидеть на карте.",
+      "chat_reply": "{name}: ответ на ваше сообщение в общем чате.",
+      "meal_issue": "Участник сообщил, что блюдо на «{activity}» было не таким. Нажмите, чтобы посмотреть.",
+      "safety_check": "{name} спрашивает: вы в безопасности? Нажмите, чтобы ответить.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Ссылка для {partner} заблокирована после слишком многих неверных PIN-кодов.",
+      "help_lost": "{name} просит помощи: не может найти дорогу. Нажмите, чтобы посмотреть.",
+      "help_ticket": "{name} просит помощи: билет. Нажмите, чтобы посмотреть.",
+      "help_other": "{name} просит помощи: другое. Нажмите, чтобы посмотреть.",
+      "chat_to_organizers": "{name}: сообщение организаторам.",
+      "chat_to_you": "{name}: сообщение вам."
+    },
+    "status": {
+      "ready": "Всё готово",
+      "on_time": "По расписанию",
+      "delayed": "Задерживается",
+      "arrived": "Прибыл",
+      "info": "Новое сообщение"
+    }
   }
 }

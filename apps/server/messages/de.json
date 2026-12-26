@@ -148,5 +148,63 @@
     "allergies": "Allergien",
     "intolerances": "Unverträglichkeiten",
     "accessibility": "Barrierefreiheit"
+  },
+  "push": {
+    "generic": "Es gibt Neuigkeiten zu deiner Reise.",
+    "test": {
+      "title": "Benachrichtigungen sind an",
+      "body": "Dieses Telefon erfährt jetzt, was sich auf deinen Reisen tut."
+    },
+    "titles": {
+      "invite_needs_approval": "Jemand möchte mitmachen",
+      "invite_approved": "Du bist dabei",
+      "action_reminder": "Erinnerung",
+      "nudge": "Deine Antwort wird gebraucht",
+      "activity_changed": "Planänderung",
+      "activity_cancelled": "Abgesagt",
+      "choose_again": "Bitte wähle neu",
+      "consent_withdrawn": "Einwilligung widerrufen",
+      "menu_published": "Menü veröffentlicht",
+      "partner_status": "Live-Update",
+      "pod_promoted": "Du hast einen Platz",
+      "ride_changed": "Reiseänderung",
+      "help_requested": "Jemand braucht Hilfe",
+      "location_shared": "Standort geteilt",
+      "chat_private": "Neue Nachricht",
+      "chat_reply": "Neue Antwort",
+      "meal_issue": "Ein Essen war nicht richtig",
+      "safety_check": "Bist du in Sicherheit?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} möchte bei {trip} mitmachen. Annehmen oder ablehnen.",
+      "invite_approved": "Du bist dabei: {trip}.",
+      "action_reminder": "Erinnerung: {action} endet bald.",
+      "nudge": "{organizer} wartet auf deine Antwort: {action}.",
+      "activity_changed": "{activity} hat sich geändert.",
+      "activity_cancelled": "{activity} ist abgesagt.",
+      "choose_again": "Deine Auswahl für {activity} wird nicht mehr angeboten. Bitte wähle neu.",
+      "consent_withdrawn": "{name} teilt die eigenen Bedürfnisse für {trip} nicht mehr.",
+      "menu_published": "{partner} hat das Menü für {activity} veröffentlicht.",
+      "pod_promoted": "Ein Platz ist frei geworden: Du bist in {pod}.",
+      "ride_changed": "{driver} hat keinen Platz mehr für dich bei {activity}. Bitte wähle neu, wie du reist.",
+      "location_shared": "{name} teilt den Standort mit dir. Tippe, um ihn auf der Karte zu sehen.",
+      "chat_reply": "{name} hat im Gruppenchat auf deine Nachricht geantwortet.",
+      "meal_issue": "Ein Mitglied hat gemeldet, dass sein Essen bei {activity} nicht richtig war. Tippen zum Ansehen.",
+      "safety_check": "{name} fragt: Bist du in Sicherheit? Tippen zum Antworten.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Der Link für {partner} ist nach zu vielen falschen PINs gesperrt.",
+      "help_lost": "{name} braucht Hilfe: hat sich verlaufen. Tippe, um es zu sehen.",
+      "help_ticket": "{name} braucht Hilfe: ein Ticket. Tippe, um es zu sehen.",
+      "help_other": "{name} braucht Hilfe: etwas anderes. Tippe, um es zu sehen.",
+      "chat_to_organizers": "{name} hat den Organisatoren geschrieben.",
+      "chat_to_you": "{name} hat dir geschrieben."
+    },
+    "status": {
+      "ready": "Bereit für dich",
+      "on_time": "Pünktlich",
+      "delayed": "Verspätet",
+      "arrived": "Angekommen",
+      "info": "Neue Info"
+    }
   }
 }

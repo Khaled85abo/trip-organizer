@@ -113,6 +113,17 @@ so the password must be URL-safe (hex, for example).
 - name: MAP_TILES_URL
   value: {{ . | quote }}
 {{- end }}
+{{- with .Values.config.push.publicKey }}
+- name: VAPID_PUBLIC_KEY
+  value: {{ . | quote }}
+- name: VAPID_SUBJECT
+  value: {{ required "config.push.subject is required with config.push.publicKey: a mailto: or https: contact" $.Values.config.push.subject | quote }}
+{{ include "trip.secretEnv" (dict "root" $ "name" "VAPID_PRIVATE_KEY" "key" "vapidPrivateKey") }}
+{{- end }}
+{{- with .Values.config.push.hosts }}
+- name: PUSH_HOSTS
+  value: {{ . | quote }}
+{{- end }}
 - name: AUTH_KEYCLOAK
   value: {{ ternary "on" "off" (.Values.config.keycloak.enabled | default false) | quote }}
 {{- if .Values.config.keycloak.enabled }}

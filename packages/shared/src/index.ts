@@ -25,6 +25,7 @@ export * from './schemas/chat';
 export * from './schemas/facilities';
 export * from './schemas/routes';
 export * from './schemas/companions';
+export * from './schemas/notifications';
 export * from './modules/configs';
 export * from './modules/registry';
 export * from './modules/steps';

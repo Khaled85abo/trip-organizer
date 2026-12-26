@@ -3,8 +3,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
-import type { ThemeId } from '@trip-organizer/shared';
+import { useState, type ReactNode } from 'react';
+import { quietHoursOf, type ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { InstallRow } from '@/components/pwa/InstallApp';
@@ -12,11 +12,12 @@ import { OnThisPhone } from '@/components/pwa/OnThisPhone';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useNotificationPrefs } from '@/lib/notifications/prefs';
 import { forgetKeptData } from '@/lib/offline/store';
-import { loadParse } from '@/lib/parse/client';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchMyProfile, useTimeline } from '@/lib/parse/timeline';
+import { usePushState } from '@/lib/pwa/usePush';
 import { useMyAccess } from '@/lib/parse/trips';
 import {
   LanguageControl,
@@ -68,26 +69,29 @@ function ControlHeading({ icon, label }: { icon: AppIconName; label: string }) {
 const rowClass =
   'flex min-h-16 w-full items-center gap-3 px-3 py-2 text-start transition-colors hover:bg-surface-sunken/50';
 
-/** Email notifications on or off, kept on the user's own record. */
-function useEmailNotifications() {
-  const session = useParseSession();
-  const [on, setOn] = useState<boolean | null>(null);
-  useEffect(() => {
-    void (async () => {
-      const Parse = await loadParse();
-      const user = await Parse.User.me(session.sessionToken).catch(() => null);
-      const prefs = (user?.get('prefs') ?? {}) as { emailNotifications?: boolean };
-      setOn(prefs.emailNotifications !== false);
-    })();
-  }, [session]);
-  const save = async (next: boolean) => {
-    setOn(next);
-    const Parse = await loadParse();
-    const user = await Parse.User.me(session.sessionToken);
-    user.set('prefs', { ...((user.get('prefs') as object) ?? {}), emailNotifications: next });
-    await user.save(null, { sessionToken: session.sessionToken }).catch(() => setOn(!next));
-  };
-  return [on, save] as const;
+/**
+ * Notifications (docs/plans/web-push.md, section 3.4): where they reach the
+ * member, in one line, leading to the screen that sets them.
+ */
+function NotificationsRow({ onNavigate }: { onNavigate: () => void }) {
+  const t = useTranslations('notificationSettings');
+  const { prefs } = useNotificationPrefs();
+  const [phone] = usePushState();
+  const parts: string[] = [];
+  if (phone === 'on') parts.push(t('summary.phone'));
+  if (prefs?.emailNotifications !== false) parts.push(t('summary.email'));
+  if (!parts.length) parts.push(t('summary.appOnly'));
+  const quiet = quietHoursOf(prefs);
+  if (quiet.on) parts.push(t('summary.quiet', { from: quiet.from, to: quiet.to }));
+  return (
+    <li>
+      <Link href="/profile/notifications" onClick={onNavigate} className={rowClass}>
+        <Row icon="notifications" label={t('title')} value={prefs ? parts.join(' · ') : null}>
+          <ChevronRight aria-hidden className="size-5 text-text-muted rtl:-scale-x-100" />
+        </Row>
+      </Link>
+    </li>
+  );
 }
 
 /** The top of the Settings sheet: who is signed in, leading to their profile. */
@@ -180,7 +184,6 @@ export function SettingsYou({
     queryKey: ['profile', session.userId],
     queryFn: () => fetchMyProfile(session),
   });
-  const [email, setEmail] = useEmailNotifications();
   const access = useMyAccess();
 
   // "Peanuts (severe allergy), Milk": the needs that matter most first.
@@ -224,38 +227,7 @@ export function SettingsYou({
             {showThemePreview ? <ThemePreviewControl previewTheme={previewTheme} /> : null}
           </div>
         </li>
-        <li>
-          <label className={cx(rowClass, 'cursor-pointer')}>
-            <Row
-              icon="notifications"
-              label={t('emailNotifications')}
-              value={t('emailNotificationsHint')}
-            >
-              <input
-                type="checkbox"
-                role="switch"
-                checked={email ?? true}
-                disabled={email === null}
-                onChange={(e) => void setEmail(e.target.checked)}
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden
-                className={cx(
-                  'relative h-7 w-12 shrink-0 rounded-pill transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-focus',
-                  email !== false ? 'bg-primary' : 'bg-border-strong/50',
-                )}
-              >
-                <span
-                  className={cx(
-                    'absolute top-1 size-5 rounded-pill bg-surface-raised shadow-card transition-[inset-inline-start]',
-                    email !== false ? 'start-6' : 'start-1',
-                  )}
-                />
-              </span>
-            </Row>
-          </label>
-        </li>
+        <NotificationsRow onNavigate={onNavigate} />
         {tripBase ? (
           <li>
             <Link href={`${tripBase}/map?share=1`} onClick={onNavigate} className={rowClass}>

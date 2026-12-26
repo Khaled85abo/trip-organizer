@@ -3,6 +3,8 @@ import {
   displayNameSchema,
   languageSchema,
   modePreferenceSchema,
+  notifyPrefsSchema,
+  quietHoursSchema,
   timeZoneSchema,
 } from '@trip-organizer/shared';
 import { assertOnlyKeys, forbidden, parseInput } from '../errors';
@@ -21,6 +23,9 @@ const userFieldsSchema = z.object({
       mode: modePreferenceSchema.optional(),
       motion: z.enum(['system', 'reduce']).optional(),
       emailNotifications: z.boolean().optional(),
+      // Notification settings (docs/plans/web-push.md, section 3.4).
+      notify: notifyPrefsSchema.optional(),
+      quietHours: quietHoursSchema.optional(),
     })
     .optional(),
 });

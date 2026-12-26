@@ -41,6 +41,9 @@ export const businessErrors = [
   'PASSPORT_OFF',
   'POSTCARDS_OFF',
   'TOO_MANY_POSTCARDS',
+  // Phone notifications: the server has no push key; a push service the server does not call.
+  'PUSH_OFF',
+  'PUSH_SERVICE',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

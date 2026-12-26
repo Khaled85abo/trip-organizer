@@ -13,6 +13,7 @@ import {
   transportConfigSchema,
   isGuideRole,
   pickText,
+  touchesNextHours,
   validateAnswers,
   validateMealChoice,
   validateTravelChoice,
@@ -157,6 +158,9 @@ async function releaseRiders(
     users: released.map((c) => (c.get('tripMember') as ParseObject).get('user') as ParseUser),
     trip,
     kind: 'ride_changed',
+    urgent: touchesNextHours([
+      { startAt: input.activity.get('startAt'), endAt: input.activity.get('endAt') },
+    ]),
     payload: { activity: title, driver, tripId: trip.id, activityId: input.activity.id },
     email: {
       kind: 'rideChanged',

@@ -148,5 +148,63 @@
     "allergies": "Allergiat",
     "intolerances": "Intoleranssit",
     "accessibility": "Esteettömyys"
+  },
+  "push": {
+    "generic": "Matkallasi on päivitys.",
+    "test": {
+      "title": "Ilmoitukset ovat päällä",
+      "body": "Tämä puhelin saa nyt tiedon matkojesi tapahtumista."
+    },
+    "titles": {
+      "invite_needs_approval": "Joku haluaa liittyä",
+      "invite_approved": "Olet mukana",
+      "action_reminder": "Muistutus",
+      "nudge": "Vastaustasi tarvitaan",
+      "activity_changed": "Suunnitelma päivittyi",
+      "activity_cancelled": "Peruttu",
+      "choose_again": "Valitse uudelleen",
+      "consent_withdrawn": "Suostumus peruttu",
+      "menu_published": "Ruokalista julkaistu",
+      "partner_status": "Reaaliaikainen päivitys",
+      "pod_promoted": "Sait paikan",
+      "ride_changed": "Matkustuspäivitys",
+      "help_requested": "Joku tarvitsee apua",
+      "location_shared": "Sijainti jaettu",
+      "chat_private": "Uusi viesti",
+      "chat_reply": "Uusi vastaus",
+      "meal_issue": "Ateria ei ollut oikein",
+      "safety_check": "Oletko turvassa?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
+      "invite_approved": "Olet mukana: {trip}.",
+      "action_reminder": "Muistutus: {action} sulkeutuu pian.",
+      "nudge": "{organizer} odottaa vastaustasi: {action}.",
+      "activity_changed": "{activity} on muuttunut.",
+      "activity_cancelled": "{activity} on peruttu.",
+      "choose_again": "Valintaasi ei enää tarjota: {activity}. Valitse uudelleen.",
+      "consent_withdrawn": "{name} ei enää jaa tarpeitaan matkalla {trip}.",
+      "menu_published": "{partner} julkaisi ruokalistan: {activity}.",
+      "pod_promoted": "Paikka vapautui: olet mukana pienryhmässä {pod}.",
+      "ride_changed": "{driver} ei enää voi ottaa sinua kyytiin: {activity}. Valitse uudelleen, miten matkustat.",
+      "location_shared": "{name} jakaa sijaintinsa kanssasi. Napauta nähdäksesi hänet kartalla.",
+      "chat_reply": "{name} vastasi viestiisi ryhmäkeskustelussa.",
+      "meal_issue": "Osallistuja sanoi, ettei hänen ateriansa kohteessa {activity} ollut oikein. Napauta nähdäksesi.",
+      "safety_check": "{name} kysyy: oletko turvassa? Napauta vastataksesi.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Kumppanin {partner} linkki on lukittu liian monen väärän PIN-koodin jälkeen.",
+      "help_lost": "{name} tarvitsee apua: eksynyt. Napauta nähdäksesi.",
+      "help_ticket": "{name} tarvitsee apua: lippuasia. Napauta nähdäksesi.",
+      "help_other": "{name} tarvitsee apua: jokin muu. Napauta nähdäksesi.",
+      "chat_to_organizers": "{name} kirjoitti järjestäjille.",
+      "chat_to_you": "{name} kirjoitti sinulle."
+    },
+    "status": {
+      "ready": "Valmiina sinulle",
+      "on_time": "Aikataulussa",
+      "delayed": "Myöhässä",
+      "arrived": "Saapunut",
+      "info": "Uusi päivitys"
+    }
   }
 }

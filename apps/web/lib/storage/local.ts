@@ -50,9 +50,16 @@ export function useLocal(key: string | null): string | null {
 /**
  * What the day's companions keep on the phone, by key prefix. Packing ticks
  * can tell a health need (an adrenaline pen), so all of it is wiped at
- * sign-out with the rest of the kept data (lib/offline/store.ts).
+ * sign-out with the rest of the kept data (lib/offline/store.ts). So is whose
+ * phone notifications these are, and *Not now* on their card (`to_push`).
  */
-export const LOCAL_PREFIXES = ['to_daycard:', 'to_lockshot:', 'to_packing:', 'to_budget:'] as const;
+export const LOCAL_PREFIXES = [
+  'to_daycard:',
+  'to_lockshot:',
+  'to_packing:',
+  'to_budget:',
+  'to_push',
+] as const;
 
 export function forgetLocal(): void {
   try {

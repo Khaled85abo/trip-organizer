@@ -1,0 +1,103 @@
+# Plan · Notifications on the phone (Web Push) and notification settings
+
+Status: **built** (2026-12-26), steps 1–5 ([section 5](#5-build-order)). The user confirmed decisions D1–D6 as recommended (2026-12-26, [section 4](#4-decisions)). What remains is a real push on real phones and browsers ([section 6](#6-checks)): Chrome under automation refuses to register with Google's push service. This is the rest of Phase 3.6 of the [roadmap](../09-roadmap.md) after the [offline plan](offline.md), and the *Notifications* sections of [04 · Features](../04-features.md#notifications-p2--p3) and [06 · Architecture](../06-architecture.md#notifications).
+
+## 1. Goal
+
+Today a member hears about their trip in two places: the bell inside the app, and email. Neither reaches a closed app on the day: a cancelled boat, a safety check, a guide asked for help, a reminder that choices close tonight. The [day companions](day-companions.md) said it twice (the safety check and the evening card reach only an open app), and so did the [feature ideas](../11-feature-ideas.md#platform-enablers).
+
+| Asked by the docs | Where |
+|---|---|
+| Web Push to the installed app (iOS 16.4+, Android, desktop): day-of updates, delays, reveals | Sections 3.1–3.3 |
+| Members control quiet hours and channels per category | Section 3.4 |
+| Critical day-of messages come through quiet hours | D3 |
+| Subscriptions stored in `PushSubscription`, expired endpoints cleaned up | Section 3.2 |
+
+What already exists: 18 kinds of notification sent by `notify()` (`apps/server/src/cloud/notify.ts`), each saved as a `Notification` the bell shows live, most with an email in the member's language; one switch for email (`_User.prefs.emailNotifications`); the `web-push` library and `VAPID_*` settings; empty `pushSchema` and `registerPush` waiting for this; a service worker in production builds.
+
+## 2. Platforms
+
+- **Android, Windows, macOS, Linux** (Chrome, Edge, Firefox, Safari 16+ on macOS): in the browser and in the installed app.
+- **iPhone and iPad** (iOS/iPadOS 16.4+): only in the app added to the Home Screen, and only after a tap. In Safari's tab the app says so and shows the two steps to add it (the existing install offer).
+- The service worker runs only in production builds, so phone notifications too. Development shows the screen with a note.
+
+## 3. How it works
+
+### 3.1 What a phone notification says (D1)
+
+The bell's title and line, in the member's language, written on the server: *Plan update · Lunch at Nordic Bites has changed.* The line never carries what a message says, health details, places or positions; these are already absent from the bell's lines. The message is encrypted for the phone (RFC 8291) and signed with the server's key (VAPID, RFC 8292): the push services of Google, Apple, Mozilla and Microsoft carry it without reading it, seeing only its size and time. A tap opens the screen the bell would open.
+
+Messages about the same thing replace each other on the phone (one per conversation, step, safety check or help request), and while the phone is off the push service keeps only the latest of each for up to 12 hours.
+
+### 3.2 Phones (D5)
+
+- A phone turns notifications on from a tap (D4). The browser asks; the app saves the phone's address and keys in `PushSubscription` (master only: no client reads it), with the **session** that turned it on and the phone's **time zone** (for quiet hours by the phone's clock, D3).
+- **It ends with the sign-in.** Before each send the server checks that the session still exists, so signing out, *Sign out on all devices* and the 30-day session end all stop it; the record is then deleted. At sign-out the page also unsubscribes the phone itself.
+- **One account per phone.** A phone's address belongs to whoever turned it on last; turning it on for another account moves it. A phone that turned it on for one account never starts receiving another's after a new sign-in: the page remembers whose it is and unsubscribes otherwise.
+- **Cleanup:** deleted when the push service says the phone is gone (404, 410), when not seen for 60 days (each opening of the app refreshes it), and with the session. At most 10 phones per account (the oldest goes).
+- **Only real push services.** The server sends only over HTTPS to the browsers' own push services (`fcm.googleapis.com`, `updates.push.services.mozilla.com`, `web.push.apple.com` and `*.push.apple.com`, `*.notify.windows.com`; `PUSH_HOSTS` adds others), without following redirects, within 5 seconds. A phone's address is something the browser chose, so this keeps the server from being made to call addresses inside its own network.
+
+### 3.3 Sending
+
+`notify()` already saves the in-app notification for each recipient. For each recipient it now also works out the group of the kind (section 3.4), whether the member wants it on the phone and by email, and whether their phone is inside quiet hours, then sends to each of their live phones, a few at a time, after the notifications are saved. A failure is logged and never fails what caused it, as for email. `Notification.delivery` records `{ email, push }`.
+
+- **Urgency:** safety and help, and changes to a step starting within the next 12 hours, go as *high* (the phone wakes for them); the rest as *normal*.
+- **When the app is open** (D6) and in front, the phone shows nothing: the bell has it live.
+- **The key** comes from `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a real `mailto:` or `https:` address in production; Apple refuses others). Without them production sends no push and the screen hides the phone's switch. Development makes a pair once and keeps it in MongoDB (`ServerKey`, master only), so phones keep working across restarts; the worker reads the same pair. Changing the key ends every phone's subscription: they turn it on again.
+
+### 3.4 Settings (D2, D3)
+
+A *Notifications* screen (`/profile/notifications`), opened from the Settings sheet's *Notifications* row (it replaces the email switch there, as in design/'s sheet) and from the profile page:
+
+1. **On this phone**: on or off, with what stops it when it cannot be on (blocked in the browser's settings, needs the Home Screen app on iPhone, not available here), and *Send a test*.
+2. **Email**: the existing switch, all email on or off.
+3. **What you hear about**, five groups, each with *Phone* and *Email*:
+
+| Group | Kinds | Phone | Email |
+|---|---|---|---|
+| **Safety and help** | safety check, help requested, location shared with you | always (no switch) | with email on |
+| **Changes to the plan** | step changed or cancelled, choose again, travel changed, a place opened up, live status from a restaurant, you are in | on | on |
+| **Reminders** | a to-do closing soon, an organizer's nudge | on | on |
+| **Messages** | a private message, a reply to you | on | on |
+| **For organizers** | someone wants to join, consent withdrawn, menu published, a meal was not right, a partner link locked | on | on |
+
+The bell always gets everything. A group's email switch matters only for kinds that send email.
+
+4. **Quiet hours**: on, 22:00 to 07:00 by the phone's clock. During them only *Safety and help* and changes to a step starting within 12 hours come through; the rest waits in the bell.
+
+Stored on the member's own `_User.prefs` (checked by the existing guard): `notify: { plan?: { push?, email? }, reminders?, chat?, organizer? }` and `quietHours: { on, from, to }`; missing means the default above.
+
+### 3.5 Asking (D4)
+
+Only from a tap. Besides the screen, a card on My Trip when a trip starts within 7 days or is under way, this phone can take notifications and has not been asked: *Get trip updates on this phone* · **Turn on** · *Not now* (hidden for 30 days). On an iPhone outside the Home Screen app it says to add the app first. Once the browser has said no, the app does not ask again; the screen explains where to allow it.
+
+## 4. Decisions
+
+| # | Decision | Recommended | Alternatives | Status |
+|---|---|---|---|---|
+| D1 | What a phone notification says | **The bell's title and line** (names, step titles; never message text, health, places or positions) | A neutral line only (*News about your trip*); more detail (the change, the message text) | **confirmed** |
+| D2 | Groups and switches | **Five groups**; *Safety and help* cannot be turned off on a phone that has notifications on; the rest on for phone and email | Every kind its own switch; one switch for all | **confirmed** |
+| D3 | Quiet hours | **On, 22:00–07:00 by the phone's clock**; safety and help and changes to a step within 12 h come through; the rest waits in the bell | Off by default; one summary push when they end; the trip's time zone | **confirmed** |
+| D4 | When the app asks | **From a tap only**: the screen, and a one-time card on My Trip from 7 days before a trip | The screen only; right after sign-in | **confirmed** |
+| D5 | A phone's notifications and the sign-in | **End with the session** (sign-out, everywhere, 30 days), one account per phone | Kept per account across sign-ins until turned off | **confirmed** |
+| D6 | When the app is open | **Nothing on the phone** while the app is in front; the bell shows it | Show it anyway | **confirmed** |
+
+## 5. Build order
+
+1. ✅ **Shared** (`packages/shared/src/schemas/notifications.ts`): the kinds, their groups and the screen each opens (one list for the server and the bell), the settings' shape, quiet hours, `touchesNextHours`.
+2. ✅ **Server** (`apps/server/src/cloud/push`): `PushSubscription` and `ServerKey`; the key (settings or the development pair); `pushConfig`, `savePushSubscription`, `deletePushSubscription`, `testPush`; sending from `notify()` with groups, quiet hours and urgency; the texts in the ten languages (`push` in the server catalogues, from each language's bell lines); cleanup by session (`afterLogout`, *everywhere*, the 30-day end, before each send), by 404/410 and by MongoDB after 60 days; `PUSH_HOSTS`; rate limits; the Helm chart's `config.push` and `secrets.vapidPrivateKey`.
+3. ✅ **Phone:** turning on and off, saving again at each opening, forgetting at sign-out (`lib/pwa/push.ts`, `components/pwa/PushRefresh.tsx`); the service worker's `push`, `notificationclick` and `pushsubscriptionchange` (v10); a one-colour badge (`public/icons/badge-96.png`).
+4. ✅ **Screens:** *Notifications* (`/profile/notifications`), the Settings row and the profile link, the card on My Trip; ten languages.
+5. ✅ **Docs:** 04, 06, 07, 08, deployment, PROGRESS.
+
+**Found on the way:** the browser saved fields of the member's own record with the SDK's `user.save()`, which goes to `classes/_User/<id>`, a route the server's allow-list refuses: the old email switch and the language chosen in Settings were never stored. Both now save through `users/<id>` (`lib/parse/account.ts`), the route the server already allowed; the allow-list is unchanged.
+
+## 6. Checks
+
+- Unit (shared): groups and screens for every kind, quiet hours across midnight and time zones, the settings' defaults.
+- Server (real Parse Server, push services stubbed through `deps.fetch`): saving, moving and deleting a phone; only allowed push hosts; sent encrypted with VAPID headers to live sessions only; nothing after sign-out or *everywhere*; 404/410 delete; groups and email switches honoured; quiet hours hold back the ordinary and let safety and urgent changes through; the cap of 10; the test push; the cleanup job; the development key kept across restarts.
+- Worker sandbox (as `workerTiles.test.ts`): a push shows its notification (title, line, tag, language, direction), nothing while the app is in front unless urgent, a bad payload shows the generic line, a tap focuses or opens the app on a same-site path only.
+- Web unit: the screen's states (unsupported, needs the Home Screen, blocked, off, on), saving a group, quiet hours; the card's rules.
+- By hand in a production build: Chromium with a real push service; on a real iPhone (Home Screen app) and Android phone.
+
+**Run (2026-12-26; the full suites were not run):** shared 9; server `push.test.ts` 10, plus `notify`, `sessions`, `schema`, `companions`, `partners`, `auth`, `dayOf`, `languages` and `chat` (161); web: the worker's notifications in the sandbox (5), the phone (7), the screen (5), the card (4), saving the own record (1), and the touched modules' tests; typecheck, ESLint, Prettier, `i18n:check`, `helm lint` and `helm template`. In the dev app (390 px): the screen in English and Arabic, a group switched off kept after a reload, the Settings row, the profile link, no console errors. In a production build with Google Chrome: the card on My Trip during the Damascus trip (a crash there on the trip's dates was found and fixed); turning on is refused by Chrome under automation (*Registration failed - permission denied*, headless or not), which now shows *This browser's notification service cannot be used* instead of *Something went wrong*. **Not yet seen:** a message arriving on a real phone or browser.

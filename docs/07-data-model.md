@@ -64,10 +64,10 @@ erDiagram
 | `authData.keycloak` | object | `id` = Keycloak `sub`. Set by the custom auth adapter. |
 | `email` | string | From Keycloak. Lower-cased and unique. |
 | `displayName` | string | |
-| `locale` | string | `en`, `sv`, or `ar` |
+| `locale` | string | One of the ten languages (`packages/shared` language table) |
 | `digits` | string | `latn` or `arab` (for Arabic UI) |
 | `timeZone` | string | IANA zone |
-| `prefs` | object | Notification channels and quiet hours, reduced motion, light/dark mode |
+| `prefs` | object | Light/dark mode, reduced motion, and notifications: `emailNotifications` (all email off when false), `notify` `{ plan, reminders, chat, organizer: { push?, email? } }` (missing is on), `quietHours` `{ on, from, to }` (`HH:MM`; default on, 22:00–07:00). Checked by the `_User` guard. |
 **ACL:** the user only.
 
 ### `TravelProfile`
@@ -294,8 +294,9 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 - `ChatRead` (master only): `trip`, `thread`, `tripMember`, `lastReadAt`; unique per thread and member. Set by `markChatRead`, read by `chatInbox` for unread counts.
 - `Poll`: `trip`, `activity?`, `question` (translatable), `options` `[{ id, text }]`, `multi`, `anonymous`, `closesAt`, `createdBy`.
 - `PollVote`: `poll`, `tripMember`, `optionIds`. For anonymous polls, the ACL is master-only and results come from a Cloud function.
-- `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email?, push? }`.
-- `PushSubscription`: `user`, `endpoint`, `keys`, `userAgent`, `lastUsedAt`.
+- `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email, push }`.
+- `PushSubscription` (master only; built 2026-12-26, [plan](plans/web-push.md)): `user`, `session` (the `_Session`'s id: it ends with it), `endpoint` (unique: one account per phone), `p256dh`, `auth`, `timeZone` (the phone's, for quiet hours), `lastSeenAt`, `purgeAt` (60 days after last seen; MongoDB TTL). No user agent is kept.
+- `ServerKey` (master only): the VAPID key pair development makes once when none is configured (`name` unique).
 
 ## Content, money & memories
 

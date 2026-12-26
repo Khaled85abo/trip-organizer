@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# offene Aufgabe} other {# offene Aufgaben}}",
     "dietary": "Ernährungsvorlieben",
     "notSet": "Noch nicht festgelegt",
-    "emailNotifications": "E-Mail-Benachrichtigungen",
-    "emailNotificationsHint": "Erinnerungen und Änderungen auch per E-Mail",
     "travelSupport": "Hilfe unterwegs",
     "travelSupportHint": "Die Gruppenleitung um Hilfe bitten, deinen Standort teilen",
     "guide": "Die Anleitung",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Ein Programmpunkt lässt sich von einer halben Stunde vor Beginn bis zwei Stunden nach Ende stempeln.",
     "PASSPORT_OFF": "Der Reisepass ist für diese Reise ausgeschaltet.",
     "POSTCARDS_OFF": "Postkarten sind für diese Reise ausgeschaltet.",
-    "TOO_MANY_POSTCARDS": "Das sind viele Postkarten für einen Tag. Versuch es morgen wieder."
+    "TOO_MANY_POSTCARDS": "Das sind viele Postkarten für einen Tag. Versuch es morgen wieder.",
+    "PUSH_OFF": "Benachrichtigungen auf dem Telefon sind auf diesem Server noch nicht eingerichtet.",
+    "PUSH_SERVICE": "Der Benachrichtigungsdienst dieses Browsers kann nicht genutzt werden. Versuch einen anderen Browser."
   },
   "tripNav": {
     "label": "Reise",
@@ -926,8 +926,6 @@
     "phone": "Deine Telefonnummer",
     "phoneHint": "Wird anderen Teilnehmenden nie gezeigt, außer du entscheidest dich dafür.",
     "notifications": "Benachrichtigungen",
-    "emailNotifications": "Mir zu meinen Reisen E-Mails schicken",
-    "emailNotificationsHint": "Erinnerungen an Fristen, Planänderungen und Nachrichten der Organisatoren. In der App siehst du trotzdem alles.",
     "errors": {
       "emergency": "Gib deinem Notfallkontakt einen Namen und eine Telefonnummer.",
       "phone": "Verwende in der Telefonnummer Ziffern, Leerzeichen und + ( ) -."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Ich reagiere, aber es ist nicht gefährlich",
       "severe": "Schon eine Spur kann gefährlich sein"
-    }
+    },
+    "notificationsHint": "Auf diesem Telefon, per E-Mail, worüber du Bescheid bekommst, und Ruhezeiten.",
+    "notificationsOpen": "Benachrichtigungen wählen"
   },
   "people": {
     "inviteTitle": "Leute einladen",
@@ -2964,5 +2964,78 @@
     "clearing": "Wird geleert…",
     "cleared": "Geleert. Was deine Reisen jetzt brauchen, kommt zurück, wenn du online bist.",
     "hint": "Eine Reise wird von zwei Tagen vorher bis zum Tag danach gespeichert, höchstens {budget} MB."
+  },
+  "notificationSettings": {
+    "title": "Benachrichtigungen",
+    "back": "Zurück zu deinem Profil",
+    "intro": "Wähle, was dich erreicht und wie. Alles wartet auch unter der Glocke in der App.",
+    "summary": {
+      "phone": "Auf diesem Telefon",
+      "email": "E-Mail",
+      "appOnly": "Nur in der App",
+      "quiet": "Ruhe {from}–{to}"
+    },
+    "phone": {
+      "title": "Auf diesem Telefon",
+      "label": "Benachrichtigungen auf diesem Telefon",
+      "off": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
+      "on": "An: Dieses Telefon erfährt, was sich auf deinen Reisen tut.",
+      "blocked": "Benachrichtigungen dieser App sind im Browser blockiert. Erlaube sie in den Website-Einstellungen des Browsers und komm dann hierher zurück.",
+      "installFirst": "Auf iPhone und iPad füge die App zuerst zum Home-Bildschirm hinzu und schalte die Benachrichtigungen dann dort ein.",
+      "unsupported": "Dieser Browser kann die Benachrichtigungen der App nicht anzeigen. Chrome, Edge, Firefox und Safari können es.",
+      "productionOnly": "Benachrichtigungen auf dem Telefon funktionieren in der installierten App, nicht in der Entwicklung.",
+      "unavailable": "Benachrichtigungen auf dem Telefon sind auf diesem Server noch nicht eingerichtet.",
+      "test": "Test senden",
+      "testSent": "Gesendet. Er sollte gleich ankommen.",
+      "testFailed": "Dieses Telefon war nicht erreichbar. Schalte die Benachrichtigungen aus und wieder ein."
+    },
+    "email": {
+      "title": "E-Mail",
+      "label": "E-Mail-Benachrichtigungen",
+      "hint": "Erinnerungen und Änderungen auch per E-Mail. Anmeldecodes kommen immer."
+    },
+    "groups": {
+      "title": "Worüber du Bescheid bekommst",
+      "hint": "Für jede Art von Neuigkeit: auf diesem Telefon, per E-Mail oder beides.",
+      "push": "Telefon",
+      "email": "E-Mail",
+      "phoneAlways": "Telefon: immer",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Sicherheit und Hilfe",
+        "hint": "Sicherheitschecks, Bitten um Hilfe und mit dir geteilte Standorte. Sie erreichen ein Telefon mit eingeschalteten Benachrichtigungen immer, auch in den Ruhezeiten."
+      },
+      "plan": {
+        "name": "Änderungen am Plan",
+        "hint": "Ein Programmpunkt, der sich verschiebt oder abgesagt wird, eine Wahl, die du neu treffen musst, ein frei gewordener Platz, Live-Neuigkeiten von einem Restaurant."
+      },
+      "reminders": {
+        "name": "Erinnerungen",
+        "hint": "Aufgaben, die bald schließen, und ein Organisator, der auf deine Antwort wartet."
+      },
+      "chat": {
+        "name": "Nachrichten",
+        "hint": "Eine private Nachricht oder eine Antwort an dich im Gruppenchat."
+      },
+      "organizer": {
+        "name": "Für Organisatoren",
+        "hint": "Wenn du organisierst: Jemand möchte mitmachen, eine Einwilligung wird widerrufen, ein Menü wird veröffentlicht, ein Essen war nicht in Ordnung."
+      }
+    },
+    "quiet": {
+      "title": "Ruhezeiten",
+      "label": "Telefone ruhig halten",
+      "hint": "Nach der Uhr dieses Telefons. Sicherheit und Hilfe sowie Änderungen an einem Programmpunkt in den nächsten 12 Stunden kommen trotzdem durch. Der Rest wartet unter der Glocke.",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "saveFailed": "Deine Änderung konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "offer": {
+      "title": "Reise-Neuigkeiten auf diesem Telefon",
+      "body": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
+      "installFirst": "Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen, dann Zum Home-Bildschirm). Schalte die Benachrichtigungen dann dort ein.",
+      "turnOn": "Einschalten",
+      "notNow": "Nicht jetzt"
+    }
   }
 }

@@ -148,5 +148,63 @@
     "allergies": "Allergies",
     "intolerances": "Intolerances",
     "accessibility": "Accessibility"
+  },
+  "push": {
+    "generic": "There is an update on your trip.",
+    "test": {
+      "title": "Notifications are on",
+      "body": "This phone will now hear about your trips."
+    },
+    "titles": {
+      "invite_needs_approval": "Someone wants to join",
+      "invite_approved": "You are in",
+      "action_reminder": "Reminder",
+      "nudge": "Your answer is needed",
+      "activity_changed": "Plan update",
+      "activity_cancelled": "Cancelled",
+      "choose_again": "Please choose again",
+      "consent_withdrawn": "Consent withdrawn",
+      "menu_published": "Menu published",
+      "partner_status": "Live update",
+      "pod_promoted": "You got a place",
+      "ride_changed": "Travel update",
+      "help_requested": "Someone needs help",
+      "location_shared": "Location shared",
+      "chat_private": "New message",
+      "chat_reply": "New reply",
+      "meal_issue": "A meal was not right",
+      "safety_check": "Are you safe?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
+      "invite_approved": "You are in: {trip}.",
+      "action_reminder": "Reminder: {action} closes soon.",
+      "nudge": "{organizer} is waiting for your answer: {action}.",
+      "activity_changed": "{activity} has changed.",
+      "activity_cancelled": "{activity} is cancelled.",
+      "choose_again": "Your choice for {activity} is no longer offered. Please choose again.",
+      "consent_withdrawn": "{name} no longer shares their needs on {trip}.",
+      "menu_published": "{partner} published the menu for {activity}.",
+      "pod_promoted": "A place opened up: you are in {pod}.",
+      "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
+      "location_shared": "{name} is sharing their location with you. Tap to see them on the map.",
+      "chat_reply": "{name} replied to your message in the group chat.",
+      "meal_issue": "A member said their meal at {activity} was not right. Tap to see.",
+      "safety_check": "{name} is asking: are you safe? Tap to answer.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "The link for {partner} is locked after too many wrong PINs.",
+      "help_lost": "{name} needs help: they are lost. Tap to see.",
+      "help_ticket": "{name} needs help: a ticket. Tap to see.",
+      "help_other": "{name} needs help: something else. Tap to see.",
+      "chat_to_organizers": "{name} wrote to the organizers.",
+      "chat_to_you": "{name} wrote to you."
+    },
+    "status": {
+      "ready": "Ready for you",
+      "on_time": "On time",
+      "delayed": "Running late",
+      "arrived": "Arrived",
+      "info": "New update"
+    }
   }
 }

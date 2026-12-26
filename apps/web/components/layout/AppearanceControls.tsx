@@ -17,6 +17,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { useAppearance } from '@/lib/appearance/AppearanceProvider';
 import { cookieString, PREVIEW_THEME_COOKIE } from '@/lib/appearance/preferences';
+import { saveMyAccount } from '@/lib/parse/account';
 import { loadParse } from '@/lib/parse/client';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 
@@ -40,8 +41,7 @@ export function LanguageControl() {
         const Parse = await loadParse();
         const user = await Parse.User.me(session.sessionToken);
         if (user.get('locale') === next) return;
-        user.set('locale', next);
-        await user.save(null, { sessionToken: session.sessionToken });
+        await saveMyAccount(session, { locale: next });
       })().catch(() => undefined);
     }
   };

@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# att göra kvar} other {# att göra kvar}}",
     "dietary": "Kost och allergier",
     "notSet": "Inte ifyllt än",
-    "emailNotifications": "Aviseringar via e-post",
-    "emailNotificationsHint": "Påminnelser och ändringar, även via e-post",
     "travelSupport": "Resehjälp",
     "travelSupportHint": "Be en guide om hjälp, dela var du är",
     "guide": "Guiden",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Ett steg kan stämplas från en halvtimme innan det börjar till två timmar efter att det slutat.",
     "PASSPORT_OFF": "Resepasset är avstängt för den här resan.",
     "POSTCARDS_OFF": "Vykort är avstängda för den här resan.",
-    "TOO_MANY_POSTCARDS": "Det är många vykort för en dag. Försök igen i morgon."
+    "TOO_MANY_POSTCARDS": "Det är många vykort för en dag. Försök igen i morgon.",
+    "PUSH_OFF": "Aviseringar på telefonen är inte inställda på den här servern än.",
+    "PUSH_SERVICE": "Webbläsarens aviseringstjänst går inte att använda. Prova en annan webbläsare."
   },
   "tripNav": {
     "label": "Resa",
@@ -926,8 +926,6 @@
     "phone": "Din telefon",
     "phoneHint": "Visas aldrig för andra deltagare om du inte väljer det.",
     "notifications": "Aviseringar",
-    "emailNotifications": "Mejla mig om mina resor",
-    "emailNotificationsHint": "Påminnelser, ändringar i planen och meddelanden från arrangörer. Du ser ändå allt i appen.",
     "errors": {
       "emergency": "Ge din nödkontakt både namn och telefonnummer.",
       "phone": "Använd siffror, mellanslag och + ( ) - i telefonnumret."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Jag reagerar, men det är inte farligt",
       "severe": "Redan spår kan vara farliga"
-    }
+    },
+    "notificationsHint": "På den här telefonen, via e-post, vad du får veta och tysta timmar.",
+    "notificationsOpen": "Välj aviseringar"
   },
   "people": {
     "inviteTitle": "Bjud in",
@@ -1779,7 +1779,79 @@
     "waiting": "{count, plural, one {# ändring väntar på att skickas.} other {# ändringar väntar på att skickas.}}",
     "waitingShort": "{count, plural, one {# väntar} other {# väntar}}"
   },
-  "notificationSettings": {},
+  "notificationSettings": {
+    "title": "Aviseringar",
+    "back": "Tillbaka till din profil",
+    "intro": "Välj vad som når dig och hur. Allt finns också under klockan i appen.",
+    "summary": {
+      "phone": "På den här telefonen",
+      "email": "E-post",
+      "appOnly": "Bara i appen",
+      "quiet": "Tyst {from}–{to}"
+    },
+    "phone": {
+      "title": "På den här telefonen",
+      "label": "Aviseringar på den här telefonen",
+      "off": "Ändringar, påminnelser och säkerhetskollar, även när appen är stängd.",
+      "on": "På: den här telefonen får veta vad som händer på dina resor.",
+      "blocked": "Aviseringar är blockerade för appen i webbläsaren. Tillåt dem i webbläsarens webbplatsinställningar och kom sedan tillbaka hit.",
+      "installFirst": "På iPhone och iPad lägger du först till appen på hemskärmen och slår sedan på aviseringar där.",
+      "unsupported": "Den här webbläsaren kan inte visa appens aviseringar. Chrome, Edge, Firefox och Safari kan.",
+      "productionOnly": "Aviseringar på telefonen fungerar i den installerade appen, inte under utveckling.",
+      "unavailable": "Aviseringar på telefonen är inte inställda på den här servern än.",
+      "test": "Skicka ett test",
+      "testSent": "Skickat. Det bör komma om en liten stund.",
+      "testFailed": "Telefonen gick inte att nå. Stäng av aviseringarna och slå på dem igen."
+    },
+    "email": {
+      "title": "E-post",
+      "label": "Aviseringar via e-post",
+      "hint": "Påminnelser och ändringar även via e-post. Inloggningskoder kommer alltid."
+    },
+    "groups": {
+      "title": "Det här får du veta",
+      "hint": "För varje sorts nyhet: på den här telefonen, via e-post eller båda.",
+      "push": "Telefon",
+      "email": "E-post",
+      "phoneAlways": "Telefon: alltid",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Säkerhet och hjälp",
+        "hint": "Säkerhetskollar, förfrågningar om hjälp och platser som delas med dig. De når alltid en telefon med aviseringar på, även under tysta timmar."
+      },
+      "plan": {
+        "name": "Ändringar i planen",
+        "hint": "Ett steg som flyttas eller ställs in, ett val att göra om, en plats som blir ledig, direktuppdateringar från en restaurang."
+      },
+      "reminders": {
+        "name": "Påminnelser",
+        "hint": "Att göra som snart stänger, och en arrangör som väntar på ditt svar."
+      },
+      "chat": {
+        "name": "Meddelanden",
+        "hint": "Ett privat meddelande, eller ett svar till dig i gruppchatten."
+      },
+      "organizer": {
+        "name": "För arrangörer",
+        "hint": "När du arrangerar: någon vill vara med, ett samtycke återkallas, en meny publiceras, en måltid blev inte rätt."
+      }
+    },
+    "quiet": {
+      "title": "Tysta timmar",
+      "label": "Håll telefonerna tysta",
+      "hint": "Efter telefonens klocka. Säkerhet och hjälp, och ändringar i ett steg de närmaste 12 timmarna, kommer ändå fram. Resten väntar under klockan.",
+      "from": "Från",
+      "to": "Till"
+    },
+    "saveFailed": "Ändringen kunde inte sparas. Försök igen.",
+    "offer": {
+      "title": "Få resenyheter på den här telefonen",
+      "body": "Ändringar, påminnelser och säkerhetskollar, även när appen är stängd.",
+      "installFirst": "På iPhone lägger du först till appen på hemskärmen (Dela, sedan Lägg till på hemskärmen). Slå sedan på aviseringar där.",
+      "turnOn": "Slå på",
+      "notNow": "Inte nu"
+    }
+  },
   "help": {
     "askShort": "Få hjälp",
     "ask": "Fråga en guide",

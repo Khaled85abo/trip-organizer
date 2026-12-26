@@ -148,5 +148,63 @@
     "allergies": "حساسیت‌ها",
     "intolerances": "عدم تحمل‌ها",
     "accessibility": "دسترسی‌پذیری"
+  },
+  "push": {
+    "generic": "سفر شما خبر تازه‌ای دارد.",
+    "test": {
+      "title": "اعلان‌ها روشن است",
+      "body": "از این پس این گوشی از خبرهای سفرهای شما باخبر می‌شود."
+    },
+    "titles": {
+      "invite_needs_approval": "کسی می‌خواهد بپیوندد",
+      "invite_approved": "شما عضو شدید",
+      "action_reminder": "یادآوری",
+      "nudge": "پاسخ شما لازم است",
+      "activity_changed": "تغییر برنامه",
+      "activity_cancelled": "لغو شد",
+      "choose_again": "لطفاً دوباره انتخاب کنید",
+      "consent_withdrawn": "رضایت پس گرفته شد",
+      "menu_published": "منو منتشر شد",
+      "partner_status": "خبر لحظه‌ای",
+      "pod_promoted": "جا گرفتید",
+      "ride_changed": "تغییر در رفت‌وآمد",
+      "help_requested": "کسی کمک می‌خواهد",
+      "location_shared": "موقعیت به اشتراک گذاشته شد",
+      "chat_private": "پیام تازه",
+      "chat_reply": "پاسخ تازه",
+      "meal_issue": "یک وعده درست نبود",
+      "safety_check": "آیا در امان هستید؟"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} می‌خواهد به {trip} بپیوندد. تأیید یا رد کنید.",
+      "invite_approved": "شما در {trip} هستید.",
+      "action_reminder": "یادآوری: مهلت {action} به‌زودی تمام می‌شود.",
+      "nudge": "{organizer} منتظر پاسخ شماست: {action}.",
+      "activity_changed": "{activity} تغییر کرده است.",
+      "activity_cancelled": "{activity} لغو شده است.",
+      "choose_again": "انتخاب شما برای {activity} دیگر موجود نیست. لطفاً دوباره انتخاب کنید.",
+      "consent_withdrawn": "{name} دیگر نیازهای خود را در {trip} به اشتراک نمی‌گذارد.",
+      "menu_published": "{partner} منوی {activity} را منتشر کرد.",
+      "pod_promoted": "جایی خالی شد: شما در {pod} هستید.",
+      "ride_changed": "{driver} دیگر برای {activity} جایی برای شما ندارد. لطفاً دوباره نحوهٔ رفتن خود را انتخاب کنید.",
+      "location_shared": "{name} موقعیت خود را با شما به اشتراک می‌گذارد. برای دیدن او روی نقشه ضربه بزنید.",
+      "chat_reply": "{name} به پیام شما در گفت‌وگوی گروهی پاسخ داد.",
+      "meal_issue": "یکی از اعضا گفت غذایش در {activity} درست نبود. برای دیدن ضربه بزنید.",
+      "safety_check": "{name} می‌پرسد: آیا در امان هستید؟ برای پاسخ ضربه بزنید.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "پیوند {partner} پس از چند PIN اشتباه قفل شده است.",
+      "help_lost": "{name} به کمک نیاز دارد: راه را گم کرده. برای دیدن ضربه بزنید.",
+      "help_ticket": "{name} به کمک نیاز دارد: مشکل بلیت. برای دیدن ضربه بزنید.",
+      "help_other": "{name} به کمک نیاز دارد: موضوعی دیگر. برای دیدن ضربه بزنید.",
+      "chat_to_organizers": "{name} به برگزارکنندگان پیام داد.",
+      "chat_to_you": "{name} به شما پیام داد."
+    },
+    "status": {
+      "ready": "برای شما آماده است",
+      "on_time": "سر وقت",
+      "delayed": "با تأخیر",
+      "arrived": "رسید",
+      "info": "خبر تازه"
+    }
   }
 }

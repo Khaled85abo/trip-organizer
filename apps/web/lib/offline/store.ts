@@ -9,6 +9,7 @@ import { forgetPins, readPins } from './pins';
 import { forgetKeptTiles } from './mapSources';
 import { forgetKeptScreens } from './screens';
 import { forgetLocal } from '@/lib/storage/local';
+import { forgetPush } from '@/lib/pwa/push';
 
 /**
  * Where the phone keeps a trip for use without a connection
@@ -92,6 +93,8 @@ export async function forgetKeptData(): Promise<void> {
     forgetKeptScreens().catch(() => undefined),
     forgetKeptFiles().catch(() => undefined),
     forgetKeptTiles().catch(() => undefined),
+    // Nothing more reaches this phone once its account is gone (docs/plans/web-push.md, D5).
+    forgetPush().catch(() => undefined),
   ]);
   forgetPins();
   forgetLocal();

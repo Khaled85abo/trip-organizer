@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bean,
   Check,
+  ChevronRight,
   Droplets,
   Egg,
   Fish,
@@ -28,7 +29,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   alcoholPreferences,
   dietTypes,
@@ -43,10 +44,9 @@ import { Checkbox, Field, Select, Switch, TextInput } from '@/components/ui/Fiel
 import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
-import { loadParse } from '@/lib/parse/client';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchMyProfile } from '@/lib/parse/timeline';
 
@@ -183,16 +183,6 @@ function ProfileEditor({ initial, returnTo }: { initial: TravelProfile; returnTo
   const [profile, setProfile] = useState<TravelProfile>(initial);
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [emailOn, setEmailOn] = useState(true);
-
-  useEffect(() => {
-    void (async () => {
-      const Parse = await loadParse();
-      const user = await Parse.User.me(session.sessionToken).catch(() => null);
-      const prefs = (user?.get('prefs') ?? {}) as { emailNotifications?: boolean };
-      setEmailOn(prefs.emailNotifications !== false);
-    })();
-  }, [session]);
 
   const levelOf = (code: AllergenCode): AllergyLevel =>
     profile.allergies.find((a) => a.code === code)?.severity ?? 'none';
@@ -206,14 +196,6 @@ function ProfileEditor({ initial, returnTo }: { initial: TravelProfile; returnTo
             ? p.allergies.map((a) => (a.code === code ? { ...a, severity: level } : a))
             : [...p.allergies, { code, severity: level }],
     }));
-
-  const saveEmailPref = async (on: boolean) => {
-    setEmailOn(on);
-    const Parse = await loadParse();
-    const user = await Parse.User.me(session.sessionToken);
-    user.set('prefs', { ...((user.get('prefs') as object) ?? {}), emailNotifications: on });
-    await user.save(null, { sessionToken: session.sessionToken }).catch(() => setEmailOn(!on));
-  };
 
   const save = async () => {
     const candidate = {
@@ -578,14 +560,17 @@ function ProfileEditor({ initial, returnTo }: { initial: TravelProfile; returnTo
         </Field>
       </section>
 
-      <section className="card flex flex-col gap-4 p-5">
+      {/* Phone, email, groups and quiet hours have their own screen (docs/plans/web-push.md). */}
+      <section className="card flex flex-col gap-3 p-5">
         <h2 className="font-display text-2xl">{t('notifications')}</h2>
-        <Switch
-          label={t('emailNotifications')}
-          description={t('emailNotificationsHint')}
-          checked={emailOn}
-          onChange={(on) => void saveEmailPref(on)}
-        />
+        <p className="text-sm text-text-muted">{t('notificationsHint')}</p>
+        <Link
+          href="/profile/notifications"
+          className="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          {t('notificationsOpen')}
+          <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+        </Link>
       </section>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}

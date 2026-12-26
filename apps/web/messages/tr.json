@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# açık görev} other {# açık görev}}",
     "dietary": "Beslenme tercihleri",
     "notSet": "Henüz belirtilmedi",
-    "emailNotifications": "E-posta bildirimleri",
-    "emailNotificationsHint": "Hatırlatmalar ve değişiklikler e-postayla da gelsin",
     "travelSupport": "Seyahat desteği",
     "travelSupportHint": "Bir rehberden yardım isteyin, konumunuzu paylaşın",
     "guide": "Kılavuz",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Bir adım, başlamasından yarım saat önce ile bitişinden iki saat sonrası arasında damgalanabilir.",
     "PASSPORT_OFF": "Bu gezide pasaport kapalı.",
     "POSTCARDS_OFF": "Bu gezide kartpostallar kapalı.",
-    "TOO_MANY_POSTCARDS": "Bir gün için çok fazla kartpostal. Yarın tekrar deneyin."
+    "TOO_MANY_POSTCARDS": "Bir gün için çok fazla kartpostal. Yarın tekrar deneyin.",
+    "PUSH_OFF": "Telefon bildirimleri bu sunucuda henüz ayarlanmadı.",
+    "PUSH_SERVICE": "Bu tarayıcının bildirim hizmeti kullanılamıyor. Başka bir tarayıcı deneyin."
   },
   "tripNav": {
     "label": "Gezi",
@@ -926,8 +926,6 @@
     "phone": "Telefonunuz",
     "phoneHint": "Siz seçmedikçe diğer katılımcılara asla gösterilmez.",
     "notifications": "Bildirimler",
-    "emailNotifications": "Gezilerim hakkında bana e-posta gönder",
-    "emailNotificationsHint": "Son tarih hatırlatmaları, plan değişiklikleri ve organizatörlerden mesajlar. Uygulamada yine her şeyi görürsünüz.",
     "errors": {
       "emergency": "Acil durum kişiniz için hem ad hem telefon numarası girin.",
       "phone": "Telefon numarasında rakam, boşluk ve + ( ) - kullanın."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Tepki veriyorum ama tehlikeli değil",
       "severe": "Eser miktarı bile tehlikeli olabilir"
-    }
+    },
+    "notificationsHint": "Bu telefonda, e-postayla, nelerden haberdar olacağınız ve sessiz saatler.",
+    "notificationsOpen": "Bildirimleri seçin"
   },
   "people": {
     "inviteTitle": "Kişileri davet edin",
@@ -2964,5 +2964,78 @@
     "clearing": "Temizleniyor…",
     "cleared": "Temizlendi. Gezilerinizin şimdi ihtiyaç duyduğu şeyler çevrimiçi olduğunuzda geri gelir.",
     "hint": "Bir gezi iki gün öncesinden bir gün sonrasına kadar, en fazla {budget} MB olarak saklanır."
+  },
+  "notificationSettings": {
+    "title": "Bildirimler",
+    "back": "Profilinize dönün",
+    "intro": "Size neyin, nasıl ulaşacağını seçin. Her şey uygulamada zil simgesinin altında da bekler.",
+    "summary": {
+      "phone": "Bu telefonda",
+      "email": "E-posta",
+      "appOnly": "Yalnızca uygulamada",
+      "quiet": "Sessiz {from}–{to}"
+    },
+    "phone": {
+      "title": "Bu telefonda",
+      "label": "Bu telefonda bildirimler",
+      "off": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
+      "on": "Açık: bu telefon gezilerinizle ilgili haberleri alıyor.",
+      "blocked": "Bu uygulamanın bildirimleri tarayıcıda engellenmiş. Tarayıcının site ayarlarından izin verin, sonra buraya dönün.",
+      "installFirst": "iPhone ve iPad’de önce uygulamayı Ana Ekrana ekleyin, ardından bildirimleri orada açın.",
+      "unsupported": "Bu tarayıcı uygulamanın bildirimlerini gösteremiyor. Chrome, Edge, Firefox ve Safari gösterebilir.",
+      "productionOnly": "Telefon bildirimleri geliştirme ortamında değil, yüklü uygulamada çalışır.",
+      "unavailable": "Telefon bildirimleri bu sunucuda henüz ayarlanmadı.",
+      "test": "Deneme gönder",
+      "testSent": "Gönderildi. Birazdan ulaşması gerekir.",
+      "testFailed": "Bu telefona ulaşılamadı. Bildirimleri kapatıp yeniden açın."
+    },
+    "email": {
+      "title": "E-posta",
+      "label": "E-posta bildirimleri",
+      "hint": "Hatırlatmalar ve değişiklikler e-postayla da gelir. Giriş kodları her zaman gelir."
+    },
+    "groups": {
+      "title": "Nelerden haberdar olursunuz",
+      "hint": "Her haber türü için: bu telefonda, e-postayla ya da ikisiyle de.",
+      "push": "Telefon",
+      "email": "E-posta",
+      "phoneAlways": "Telefon: her zaman",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Güvenlik ve yardım",
+        "hint": "Güvenlik kontrolleri, yardım istekleri ve sizinle paylaşılan konumlar. Bildirimleri açık bir telefona sessiz saatlerde bile her zaman ulaşır."
+      },
+      "plan": {
+        "name": "Plandaki değişiklikler",
+        "hint": "Yeri değişen ya da iptal edilen bir adım, yeniden yapılacak bir seçim, açılan bir yer, bir restorandan anlık haberler."
+      },
+      "reminders": {
+        "name": "Hatırlatmalar",
+        "hint": "Yakında kapanacak yapılacaklar ve yanıtınızı bekleyen bir organizatör."
+      },
+      "chat": {
+        "name": "Mesajlar",
+        "hint": "Özel bir mesaj ya da grup sohbetinde size verilen bir yanıt."
+      },
+      "organizer": {
+        "name": "Organizatörler için",
+        "hint": "Organize ettiğinizde: biri katılmak istiyor, bir onay geri çekildi, bir menü yayımlandı, bir yemek doğru değildi."
+      }
+    },
+    "quiet": {
+      "title": "Sessiz saatler",
+      "label": "Telefonlar sessiz kalsın",
+      "hint": "Bu telefonun saatine göre. Güvenlik ve yardım ile önümüzdeki 12 saat içindeki bir adımın değişiklikleri yine de ulaşır. Gerisi zil simgesinin altında bekler.",
+      "from": "Başlangıç",
+      "to": "Bitiş"
+    },
+    "saveFailed": "Değişikliğiniz kaydedilemedi. Yeniden deneyin.",
+    "offer": {
+      "title": "Gezi haberlerini bu telefonda alın",
+      "body": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
+      "installFirst": "iPhone’da önce uygulamayı Ana Ekrana ekleyin (Paylaş, ardından Ana Ekrana Ekle). Sonra bildirimleri orada açın.",
+      "turnOn": "Aç",
+      "notNow": "Şimdi değil"
+    }
   }
 }

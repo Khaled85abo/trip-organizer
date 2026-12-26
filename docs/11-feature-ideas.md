@@ -443,7 +443,7 @@ Each of these needs the [Q12](10-open-questions.md#q12--ai-assistant-features) d
 
 Several ideas get better with these, though none needs them to start.
 
-- **Web Push** (planned, roadmap 3.6). The morning card ([I14](#i14--good-morning-and-tonight-for-tomorrow)), the transit watch ([I7](#i7--live-transit-and-flight-watch)) and the safety check ([I21](#i21--safety-check)) need it to reach an app that is closed.
+- **Web Push** (built 2026-12-26, [plan](plans/web-push.md)). The morning card ([I14](#i14--good-morning-and-tonight-for-tomorrow)), the transit watch ([I7](#i7--live-transit-and-flight-watch)) and the safety check ([I21](#i21--safety-check)) need it to reach an app that is closed.
 - **Offline map tiles** ([offline plan](plans/offline.md) step 5). The nearby essentials ([I19](#i19--nearby-essentials-and-step-free-routes)) and our map ([I26](#i26--our-map)) lean on them.
 - **A place layer.** Storing a Wikidata and an OpenStreetMap id on each place once lets place stories ([I27](#i27--place-stories)), opening hours in the plan checker ([I6](#i6--the-plan-checker)) and the nearby essentials share the work.
 - **A thin native shell** (Capacitor or similar, around the same web app). It unlocks what a web app cannot do on an iPhone: a Live Activity on the lock screen ("Bus leaves in 12 min · Platform 4"), widgets on the home screen, notifications scheduled on the phone (for [I31](#i31--medication-that-follows-the-clock) and the alarm suggestion), NFC tags for roll call, full screen brightness for codes at a gate, and location in the background for a lost member. Wallet passes (P5) do not need it.

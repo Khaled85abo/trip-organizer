@@ -148,5 +148,63 @@
     "allergies": "Alerjiler",
     "intolerances": "İntoleranslar",
     "accessibility": "Erişilebilirlik"
+  },
+  "push": {
+    "generic": "Gezinizle ilgili bir güncelleme var.",
+    "test": {
+      "title": "Bildirimler açık",
+      "body": "Bu telefon artık gezilerinizle ilgili haberleri alacak."
+    },
+    "titles": {
+      "invite_needs_approval": "Biri katılmak istiyor",
+      "invite_approved": "Katıldınız",
+      "action_reminder": "Hatırlatma",
+      "nudge": "Yanıtınız bekleniyor",
+      "activity_changed": "Plan güncellendi",
+      "activity_cancelled": "İptal edildi",
+      "choose_again": "Lütfen yeniden seçin",
+      "consent_withdrawn": "Rıza geri çekildi",
+      "menu_published": "Menü yayımlandı",
+      "partner_status": "Canlı güncelleme",
+      "pod_promoted": "Yer açıldı",
+      "ride_changed": "Ulaşım güncellendi",
+      "help_requested": "Biri yardım istiyor",
+      "location_shared": "Konum paylaşıldı",
+      "chat_private": "Yeni mesaj",
+      "chat_reply": "Yeni yanıt",
+      "meal_issue": "Bir yemek doğru değildi",
+      "safety_check": "Güvende misiniz?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
+      "invite_approved": "Artık katılımcısınız: {trip}.",
+      "action_reminder": "Hatırlatma: {action} yakında kapanıyor.",
+      "nudge": "{organizer} yanıtınızı bekliyor: {action}.",
+      "activity_changed": "Değişiklik var: {activity}.",
+      "activity_cancelled": "İptal edildi: {activity}.",
+      "choose_again": "{activity} için seçiminiz artık sunulmuyor. Lütfen yeniden seçin.",
+      "consent_withdrawn": "{name} artık ihtiyaçlarını paylaşmıyor: {trip}.",
+      "menu_published": "{partner} menüyü yayımladı: {activity}.",
+      "pod_promoted": "Bir yer açıldı: artık bu gruptasınız: {pod}.",
+      "ride_changed": "{driver} artık sizin için yer ayıramıyor: {activity}. Lütfen nasıl gideceğinizi yeniden seçin.",
+      "location_shared": "{name} konumunu sizinle paylaşıyor. Haritada görmek için dokunun.",
+      "chat_reply": "{name} grup sohbetindeki mesajınıza yanıt verdi.",
+      "meal_issue": "Bir üye {activity} yemeğinin doğru olmadığını söyledi. Görmek için dokunun.",
+      "safety_check": "{name} soruyor: güvende misiniz? Yanıtlamak için dokunun.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "{partner} bağlantısı çok sayıda hatalı PIN nedeniyle kilitlendi.",
+      "help_lost": "{name} yardım istiyor: kayboldu. Görmek için dokunun.",
+      "help_ticket": "{name} yardım istiyor: bilet. Görmek için dokunun.",
+      "help_other": "{name} yardım istiyor: başka bir konu. Görmek için dokunun.",
+      "chat_to_organizers": "{name} organizatörlere yazdı.",
+      "chat_to_you": "{name} size yazdı."
+    },
+    "status": {
+      "ready": "Sizin için hazır",
+      "on_time": "Zamanında",
+      "delayed": "Gecikiyor",
+      "arrived": "Vardı",
+      "info": "Yeni güncelleme"
+    }
   }
 }

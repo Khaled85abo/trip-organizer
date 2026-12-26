@@ -102,7 +102,9 @@ export function screensToKeep(
 }
 
 /** Tells the app's service worker something; nothing when there is none (development). */
-export async function tellWorker(message: KeepScreensMessage | { type: 'forget' }): Promise<void> {
+export async function tellWorker(
+  message: KeepScreensMessage | { type: 'forget'; signOut?: boolean },
+): Promise<void> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   const registration = await navigator.serviceWorker.getRegistration().catch(() => undefined);
   if (!registration) return;
@@ -121,8 +123,11 @@ export async function keptScreenPaths(): Promise<Set<string>> {
   return new Set(paths);
 }
 
-/** Forgets every kept screen (sign-out). */
+/**
+ * Forgets every kept screen (sign-out). `signOut` also drops this phone's
+ * notifications (docs/plans/web-push.md, D5); *Clear* sends `forget` without it.
+ */
 export async function forgetKeptScreens(): Promise<void> {
-  await tellWorker({ type: 'forget' });
+  await tellWorker({ type: 'forget', signOut: true });
   if (typeof caches !== 'undefined') await caches.delete(SCREENS_CACHE).catch(() => false);
 }

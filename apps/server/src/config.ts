@@ -6,6 +6,7 @@ import { z } from 'zod';
  * production refuses to start with any development default.
  */
 const DEV_MASTER_KEY = 'dev-master-key-not-for-production';
+const DEV_VAPID_SUBJECT = 'mailto:no-reply@trip-organizer.test';
 
 const list = z.string().transform((s) =>
   s
@@ -185,12 +186,31 @@ const envSchema = z.object({
    */
   HOLIDAYS_URL: z.url().optional(),
   /**
-   * Web Push (VAPID). Without keys, development generates a pair once and keeps
-   * it in MongoDB; production without keys sends no push.
+   * Web Push (VAPID, docs/plans/web-push.md). Without keys, development and
+   * tests make a pair once and keep it in MongoDB (`ServerKey`); production
+   * without keys sends no push. Production needs a real `mailto:` or `https:`
+   * contact for the push services (Apple refuses others).
    */
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
-  VAPID_SUBJECT: z.string().default('mailto:no-reply@trip-organizer.test'),
+  VAPID_SUBJECT: z
+    .string()
+    .regex(/^(mailto:|https:\/\/)/, 'A mailto: or https: address')
+    .default(DEV_VAPID_SUBJECT),
+  /**
+   * Push services a phone's address may point at, besides the browsers' own
+   * (Google, Mozilla, Apple, Microsoft): host names, or `.example.com` for a
+   * domain and its subdomains, comma-separated. The server calls no other host.
+   */
+  PUSH_HOSTS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   /** A folder of PMTiles map extracts the server serves at /tiles (development; production uses object storage or a CDN). */
   MAP_TILES_DIR: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -249,6 +269,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
   if (config.NODE_ENV === 'production' && !config.ADMIN_EMAILS.length) {
     throw new Error('ADMIN_EMAILS must name at least one administrator in production.');
+  }
+  if (Boolean(config.VAPID_PUBLIC_KEY) !== Boolean(config.VAPID_PRIVATE_KEY)) {
+    throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY go together.');
+  }
+  if (
+    config.NODE_ENV === 'production' &&
+    config.VAPID_PUBLIC_KEY &&
+    config.VAPID_SUBJECT === DEV_VAPID_SUBJECT
+  ) {
+    throw new Error('VAPID_SUBJECT must be a real contact address in production.');
   }
   if (config.NODE_ENV === 'development') {
     config.GEOCODER_URL ??= 'https://photon.komoot.io/api';

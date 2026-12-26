@@ -148,5 +148,63 @@
     "allergies": "الحساسية",
     "intolerances": "عدم التحمّل",
     "accessibility": "إمكانية الوصول"
+  },
+  "push": {
+    "generic": "هناك تحديث في رحلتك.",
+    "test": {
+      "title": "الإشعارات مفعّلة",
+      "body": "سيصل إلى هذا الهاتف الآن ما يجري في رحلاتك."
+    },
+    "titles": {
+      "invite_needs_approval": "شخص يريد الانضمام",
+      "invite_approved": "تم قبولك",
+      "action_reminder": "تذكير",
+      "nudge": "نحتاج إلى إجابتك",
+      "activity_changed": "تحديث في الخطة",
+      "activity_cancelled": "أُلغي",
+      "choose_again": "يُرجى الاختيار من جديد",
+      "consent_withdrawn": "سُحبت الموافقة",
+      "menu_published": "نُشرت قائمة الطعام",
+      "partner_status": "تحديث مباشر",
+      "pod_promoted": "حصلت على مكان",
+      "ride_changed": "تحديث في التنقل",
+      "help_requested": "شخص يحتاج إلى مساعدة",
+      "location_shared": "تمت مشاركة موقع",
+      "chat_private": "رسالة جديدة",
+      "chat_reply": "ردّ جديد",
+      "meal_issue": "وجبة لم تكن صحيحة",
+      "safety_check": "هل أنت بأمان؟"
+    },
+    "lines": {
+      "invite_needs_approval": "يريد {name} الانضمام إلى {trip}. وافق أو ارفض.",
+      "invite_approved": "تم قبولك: {trip}.",
+      "action_reminder": "تذكير: يُغلق «{action}» قريبًا.",
+      "nudge": "{organizer} ينتظر إجابتك: {action}.",
+      "activity_changed": "تغيّر «{activity}».",
+      "activity_cancelled": "أُلغي «{activity}».",
+      "choose_again": "لم يعد اختيارك في «{activity}» متاحًا. يُرجى الاختيار من جديد.",
+      "consent_withdrawn": "لم يعد {name} يشارك احتياجاته في {trip}.",
+      "menu_published": "نشر {partner} قائمة الطعام لـ«{activity}».",
+      "pod_promoted": "توفّر مكان: أنت الآن في {pod}.",
+      "ride_changed": "لم يعد لدى {driver} مقعد لك إلى «{activity}». يُرجى اختيار طريقة التنقل من جديد.",
+      "location_shared": "يشارك {name} موقعه معك. اضغط لتراه على الخريطة.",
+      "chat_reply": "ردّ {name} على رسالتك في محادثة المجموعة.",
+      "meal_issue": "قال أحد الأعضاء إن وجبته في {activity} لم تكن صحيحة. انقر للاطلاع.",
+      "safety_check": "يسأل {name}: هل أنت بأمان؟ انقر للإجابة.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "قُفل رابط {partner} بعد محاولات PIN خاطئة كثيرة.",
+      "help_lost": "{name} يحتاج إلى مساعدة: ضلّ الطريق. اضغط للاطلاع.",
+      "help_ticket": "{name} يحتاج إلى مساعدة: بشأن تذكرة. اضغط للاطلاع.",
+      "help_other": "{name} يحتاج إلى مساعدة: لأمر آخر. اضغط للاطلاع.",
+      "chat_to_organizers": "كتب {name} إلى المنظمين.",
+      "chat_to_you": "كتب إليك {name}."
+    },
+    "status": {
+      "ready": "جاهز لكم",
+      "on_time": "في الموعد",
+      "delayed": "متأخر",
+      "arrived": "وصل",
+      "info": "تحديث جديد"
+    }
   }
 }

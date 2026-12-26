@@ -24,6 +24,7 @@ import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 import { DayCard } from '@/components/day/DayCard';
+import { PushOffer } from '@/components/notifications/PushOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
 const IDLE_MS = 5_000;
@@ -53,6 +54,7 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
     <>
       <div className="mb-3 flex flex-col gap-3 empty:hidden">
         <DayCard timeline={data} />
+        <PushOffer trip={data.trip} />
       </div>
       <JourneyView timeline={data} requested={focus} />
     </>

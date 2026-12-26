@@ -1,4 +1,9 @@
-import { pickText, type Language, type TranslatableText } from '@trip-organizer/shared';
+import {
+  pickText,
+  touchesNextHours,
+  type Language,
+  type TranslatableText,
+} from '@trip-organizer/shared';
 import { formatDateTime } from '../email/templates';
 import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
 import { notify } from './notify';
@@ -83,11 +88,17 @@ export async function recordChange(
   const tripTitle = trip.get('title') as TranslatableText;
   const timeZone = trip.get('timeZone') as string;
   const cancelled = kind === 'cancelled' || kind === 'deleted';
+  // Before and after the change: a step tonight moved to next week is news tonight.
+  const span = (i: 0 | 1) => ({
+    startAt: (diff.startAt?.[i] ?? input.activity?.get('startAt')) as Date | undefined,
+    endAt: (diff.endAt?.[i] ?? input.activity?.get('endAt')) as Date | undefined,
+  });
 
   await notify(Parse, deps, {
     users,
     trip,
     kind: cancelled ? 'activity_cancelled' : 'activity_changed',
+    urgent: touchesNextHours([span(0), span(1)]),
     payload: {
       activity: input.activityTitle,
       trip: tripTitle,

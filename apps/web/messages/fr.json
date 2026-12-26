@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# tâche à faire} many {# tâches à faire} other {# tâches à faire}}",
     "dietary": "Préférences alimentaires",
     "notSet": "Pas encore renseigné",
-    "emailNotifications": "Notifications par e-mail",
-    "emailNotificationsHint": "Rappels et changements, aussi par e-mail",
     "travelSupport": "Aide en voyage",
     "travelSupportHint": "Demander de l’aide à un guide, partager votre position",
     "guide": "Le guide",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Une étape peut être tamponnée d’une demi-heure avant son début jusqu’à deux heures après sa fin.",
     "PASSPORT_OFF": "Le passeport est désactivé pour ce voyage.",
     "POSTCARDS_OFF": "Les cartes postales sont désactivées pour ce voyage.",
-    "TOO_MANY_POSTCARDS": "Cela fait beaucoup de cartes postales pour une journée. Réessayez demain."
+    "TOO_MANY_POSTCARDS": "Cela fait beaucoup de cartes postales pour une journée. Réessayez demain.",
+    "PUSH_OFF": "Les notifications sur téléphone ne sont pas encore configurées sur ce serveur.",
+    "PUSH_SERVICE": "Le service de notifications de ce navigateur ne peut pas être utilisé. Essayez un autre navigateur."
   },
   "tripNav": {
     "label": "Voyage",
@@ -926,8 +926,6 @@
     "phone": "Votre téléphone",
     "phoneHint": "Jamais montré aux autres participants, sauf si vous le choisissez.",
     "notifications": "Notifications",
-    "emailNotifications": "M’écrire par e-mail au sujet de mes voyages",
-    "emailNotificationsHint": "Rappels de dates limites, changements du programme et messages des organisateurs. Vous voyez toujours tout dans l’application.",
     "errors": {
       "emergency": "Donnez à votre contact d’urgence un nom et un numéro de téléphone.",
       "phone": "Utilisez des chiffres, des espaces et + ( ) - dans le numéro de téléphone."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Je réagis, mais ce n’est pas dangereux",
       "severe": "Une trace peut être dangereuse"
-    }
+    },
+    "notificationsHint": "Sur ce téléphone, par e-mail, ce dont vous êtes informé, et les heures calmes.",
+    "notificationsOpen": "Choisir les notifications"
   },
   "people": {
     "inviteTitle": "Inviter des personnes",
@@ -2964,5 +2964,78 @@
     "clearing": "Effacement…",
     "cleared": "Effacé. Ce dont vos voyages ont besoin maintenant revient quand vous êtes en ligne.",
     "hint": "Un voyage est conservé de deux jours avant jusqu’au lendemain, dans la limite de {budget} Mo."
+  },
+  "notificationSettings": {
+    "title": "Notifications",
+    "back": "Retour à votre profil",
+    "intro": "Choisissez ce qui vous parvient, et comment. Tout vous attend aussi sous la cloche dans l’appli.",
+    "summary": {
+      "phone": "Sur ce téléphone",
+      "email": "E-mail",
+      "appOnly": "Dans l’appli seulement",
+      "quiet": "Calme {from}–{to}"
+    },
+    "phone": {
+      "title": "Sur ce téléphone",
+      "label": "Notifications sur ce téléphone",
+      "off": "Changements, rappels et vérifications de sécurité, même quand l’appli est fermée.",
+      "on": "Activées : ce téléphone est informé de vos voyages.",
+      "blocked": "Les notifications de l’appli sont bloquées dans le navigateur. Autorisez-les dans les réglages du site du navigateur, puis revenez ici.",
+      "installFirst": "Sur iPhone et iPad, ajoutez d’abord l’appli à votre écran d’accueil, puis activez-y les notifications.",
+      "unsupported": "Ce navigateur ne peut pas afficher les notifications de l’appli. Chrome, Edge, Firefox et Safari le peuvent.",
+      "productionOnly": "Les notifications sur téléphone fonctionnent dans l’appli installée, pas en développement.",
+      "unavailable": "Les notifications sur téléphone ne sont pas encore configurées sur ce serveur.",
+      "test": "Envoyer un test",
+      "testSent": "Envoyé. Il devrait arriver dans un instant.",
+      "testFailed": "Impossible de joindre ce téléphone. Désactivez puis réactivez les notifications."
+    },
+    "email": {
+      "title": "E-mail",
+      "label": "Notifications par e-mail",
+      "hint": "Les rappels et changements aussi par e-mail. Les codes de connexion arrivent toujours."
+    },
+    "groups": {
+      "title": "Ce dont vous êtes informé",
+      "hint": "Pour chaque type de nouvelle : sur ce téléphone, par e-mail, ou les deux.",
+      "push": "Téléphone",
+      "email": "E-mail",
+      "phoneAlways": "Téléphone : toujours",
+      "channel": "{group} : {channel}",
+      "safety": {
+        "name": "Sécurité et aide",
+        "hint": "Vérifications de sécurité, demandes d’aide et positions partagées avec vous. Elles parviennent toujours à un téléphone dont les notifications sont activées, même pendant les heures calmes."
+      },
+      "plan": {
+        "name": "Changements au programme",
+        "hint": "Une étape déplacée ou annulée, un choix à refaire, une place qui se libère, des nouvelles en direct d’un restaurant."
+      },
+      "reminders": {
+        "name": "Rappels",
+        "hint": "Les tâches à faire qui ferment bientôt, et un organisateur qui attend votre réponse."
+      },
+      "chat": {
+        "name": "Messages",
+        "hint": "Un message privé, ou une réponse à votre message dans la discussion de groupe."
+      },
+      "organizer": {
+        "name": "Pour les organisateurs",
+        "hint": "Quand vous organisez : quelqu’un veut rejoindre, un consentement retiré, un menu publié, un repas qui n’allait pas."
+      }
+    },
+    "quiet": {
+      "title": "Heures calmes",
+      "label": "Garder les téléphones silencieux",
+      "hint": "Selon l’horloge de ce téléphone. La sécurité et l’aide, et les changements d’une étape dans les 12 prochaines heures, arrivent quand même. Le reste attend sous la cloche.",
+      "from": "De",
+      "to": "À"
+    },
+    "saveFailed": "Votre modification n’a pas pu être enregistrée. Réessayez.",
+    "offer": {
+      "title": "Recevez les nouvelles du voyage sur ce téléphone",
+      "body": "Changements, rappels et vérifications de sécurité, même quand l’appli est fermée.",
+      "installFirst": "Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil (Partager, puis Sur l’écran d’accueil). Activez ensuite les notifications depuis l’appli ajoutée.",
+      "turnOn": "Activer",
+      "notNow": "Pas maintenant"
+    }
   }
 }

@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# tehtävä avoinna} other {# tehtävää avoinna}}",
     "dietary": "Ruokavalio",
     "notSet": "Ei vielä asetettu",
-    "emailNotifications": "Sähköposti-ilmoitukset",
-    "emailNotificationsHint": "Muistutukset ja muutokset myös sähköpostiin",
     "travelSupport": "Matka-apu",
     "travelSupportHint": "Pyydä oppaalta apua, jaa sijaintisi",
     "guide": "Käyttöopas",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Vaiheen voi leimata puoli tuntia ennen sen alkua ja kaksi tuntia sen päättymisen jälkeen.",
     "PASSPORT_OFF": "Matkapassi on poissa käytöstä tällä matkalla.",
     "POSTCARDS_OFF": "Postikortit ovat poissa käytöstä tällä matkalla.",
-    "TOO_MANY_POSTCARDS": "Se on paljon postikortteja yhdelle päivälle. Yritä huomenna uudelleen."
+    "TOO_MANY_POSTCARDS": "Se on paljon postikortteja yhdelle päivälle. Yritä huomenna uudelleen.",
+    "PUSH_OFF": "Puhelimen ilmoituksia ei ole vielä otettu käyttöön tällä palvelimella.",
+    "PUSH_SERVICE": "Tämän selaimen ilmoituspalvelua ei voi käyttää. Kokeile toista selainta."
   },
   "tripNav": {
     "label": "Matka",
@@ -926,8 +926,6 @@
     "phone": "Puhelimesi",
     "phoneHint": "Ei koskaan näytetä muille osallistujille, ellet itse valitse niin.",
     "notifications": "Ilmoitukset",
-    "emailNotifications": "Lähetä minulle sähköpostia matkoistani",
-    "emailNotificationsHint": "Muistutukset määräajoista, muutokset suunnitelmaan ja järjestäjien viestit. Näet silti kaiken sovelluksessa.",
     "errors": {
       "emergency": "Anna hätäyhteyshenkilölle sekä nimi että puhelinnumero.",
       "phone": "Käytä puhelinnumerossa numeroita, välilyöntejä ja merkkejä + ( ) -."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Saan oireita, mutta se ei ole vaarallista",
       "severe": "Pienikin määrä voi olla vaarallinen"
-    }
+    },
+    "notificationsHint": "Tähän puhelimeen, sähköpostiin, mistä kuulet ja hiljaiset tunnit.",
+    "notificationsOpen": "Valitse ilmoitukset"
   },
   "people": {
     "inviteTitle": "Kutsu ihmisiä",
@@ -2964,5 +2964,78 @@
     "clearing": "Tyhjennetään…",
     "cleared": "Tyhjennetty. Mitä matkasi nyt tarvitsevat, tulee takaisin, kun olet verkossa.",
     "hint": "Matka tallennetaan kaksi päivää ennen alkua ja päivän sen jälkeen, enintään {budget} Mt."
+  },
+  "notificationSettings": {
+    "title": "Ilmoitukset",
+    "back": "Takaisin profiiliisi",
+    "intro": "Valitse, mitä sinulle tulee ja miten. Kaikki odottaa myös sovelluksen kellon alla.",
+    "summary": {
+      "phone": "Tässä puhelimessa",
+      "email": "Sähköposti",
+      "appOnly": "Vain sovelluksessa",
+      "quiet": "Hiljaista {from}–{to}"
+    },
+    "phone": {
+      "title": "Tässä puhelimessa",
+      "label": "Ilmoitukset tässä puhelimessa",
+      "off": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
+      "on": "Päällä: tämä puhelin saa tiedon matkojesi tapahtumista.",
+      "blocked": "Selain estää tämän sovelluksen ilmoitukset. Salli ne selaimen sivustoasetuksista ja palaa sitten tänne.",
+      "installFirst": "Lisää iPhonessa ja iPadissa sovellus ensin Koti-valikkoon ja ota ilmoitukset käyttöön siellä.",
+      "unsupported": "Tämä selain ei pysty näyttämään sovelluksen ilmoituksia. Chrome, Edge, Firefox ja Safari pystyvät.",
+      "productionOnly": "Puhelimen ilmoitukset toimivat asennetussa sovelluksessa, eivät kehitysympäristössä.",
+      "unavailable": "Puhelimen ilmoituksia ei ole vielä otettu käyttöön tällä palvelimella.",
+      "test": "Lähetä testi",
+      "testSent": "Lähetetty. Sen pitäisi tulla hetken kuluttua.",
+      "testFailed": "Tähän puhelimeen ei saatu yhteyttä. Kytke ilmoitukset pois ja takaisin päälle."
+    },
+    "email": {
+      "title": "Sähköposti",
+      "label": "Sähköposti-ilmoitukset",
+      "hint": "Muistutukset ja muutokset myös sähköpostilla. Kirjautumiskoodit tulevat aina."
+    },
+    "groups": {
+      "title": "Mistä kuulet",
+      "hint": "Jokaiselle uutistyypille: tähän puhelimeen, sähköpostiin tai molempiin.",
+      "push": "Puhelin",
+      "email": "Sähköposti",
+      "phoneAlways": "Puhelin: aina",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Turvallisuus ja apu",
+        "hint": "Turvatarkistukset, avunpyynnöt ja kanssasi jaetut sijainnit. Ne tulevat aina puhelimeen, jossa ilmoitukset ovat päällä, myös hiljaisina tunteina."
+      },
+      "plan": {
+        "name": "Muutokset suunnitelmaan",
+        "hint": "Siirtyvä tai peruttu vaihe, uudelleen tehtävä valinta, vapautuva paikka, ravintolan reaaliaikaiset uutiset."
+      },
+      "reminders": {
+        "name": "Muistutukset",
+        "hint": "Pian sulkeutuvat tehtävät ja järjestäjä, joka odottaa vastaustasi."
+      },
+      "chat": {
+        "name": "Viestit",
+        "hint": "Yksityisviesti tai vastaus sinulle ryhmäkeskustelussa."
+      },
+      "organizer": {
+        "name": "Järjestäjille",
+        "hint": "Kun järjestät: joku haluaa liittyä, suostumus perutaan, ruokalista julkaistaan, ateria ei ollut oikein."
+      }
+    },
+    "quiet": {
+      "title": "Hiljaiset tunnit",
+      "label": "Pidä puhelimet hiljaisina",
+      "hint": "Puhelimen kellon mukaan. Turvallisuus ja apu sekä seuraavien 12 tunnin vaiheiden muutokset tulevat silti perille. Muut odottavat kellon alla.",
+      "from": "Alkaen",
+      "to": "Asti"
+    },
+    "saveFailed": "Muutosta ei voitu tallentaa. Yritä uudelleen.",
+    "offer": {
+      "title": "Saa matkan uutiset tähän puhelimeen",
+      "body": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
+      "installFirst": "Lisää iPhonessa sovellus ensin Koti-valikkoon (Jaa, sitten Lisää Koti-valikkoon). Ota ilmoitukset sitten käyttöön siellä.",
+      "turnOn": "Ota käyttöön",
+      "notNow": "Ei nyt"
+    }
   }
 }

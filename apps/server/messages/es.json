@@ -148,5 +148,63 @@
     "allergies": "Alergias",
     "intolerances": "Intolerancias",
     "accessibility": "Accesibilidad"
+  },
+  "push": {
+    "generic": "Hay una novedad en tu viaje.",
+    "test": {
+      "title": "Las notificaciones están activadas",
+      "body": "Este teléfono recibirá ahora las novedades de tus viajes."
+    },
+    "titles": {
+      "invite_needs_approval": "Alguien quiere unirse",
+      "invite_approved": "Ya estás dentro",
+      "action_reminder": "Recordatorio",
+      "nudge": "Falta tu respuesta",
+      "activity_changed": "Cambio en el plan",
+      "activity_cancelled": "Cancelado",
+      "choose_again": "Vuelve a elegir",
+      "consent_withdrawn": "Consentimiento retirado",
+      "menu_published": "Menú publicado",
+      "partner_status": "En directo",
+      "pod_promoted": "Tienes plaza",
+      "ride_changed": "Cambio en el viaje",
+      "help_requested": "Alguien necesita ayuda",
+      "location_shared": "Ubicación compartida",
+      "chat_private": "Mensaje nuevo",
+      "chat_reply": "Respuesta nueva",
+      "meal_issue": "Una comida no estaba bien",
+      "safety_check": "¿Estás a salvo?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
+      "invite_approved": "Ya estás dentro: {trip}.",
+      "action_reminder": "Recordatorio: {action} cierra pronto.",
+      "nudge": "{organizer} espera tu respuesta: {action}.",
+      "activity_changed": "{activity} ha cambiado.",
+      "activity_cancelled": "{activity} se ha cancelado.",
+      "choose_again": "Lo que elegiste para {activity} ya no se ofrece. Vuelve a elegir.",
+      "consent_withdrawn": "{name} ya no comparte sus necesidades en {trip}.",
+      "menu_published": "{partner} ha publicado el menú de {activity}.",
+      "pod_promoted": "Se ha liberado una plaza: estás en {pod}.",
+      "ride_changed": "{driver} ya no tiene plaza para ti en {activity}. Vuelve a elegir cómo viajas.",
+      "location_shared": "{name} comparte su ubicación contigo. Toca para verla en el mapa.",
+      "chat_reply": "{name} ha respondido a tu mensaje en el chat del grupo.",
+      "meal_issue": "Un miembro dijo que su comida en {activity} no estaba bien. Toca para verlo.",
+      "safety_check": "{name} pregunta: ¿estás a salvo? Toca para responder.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "El enlace de {partner} se ha bloqueado tras demasiados PIN incorrectos.",
+      "help_lost": "{name} necesita ayuda: se ha perdido. Toca para verlo.",
+      "help_ticket": "{name} necesita ayuda: un billete. Toca para verlo.",
+      "help_other": "{name} necesita ayuda: otra cosa. Toca para verlo.",
+      "chat_to_organizers": "{name} ha escrito a los organizadores.",
+      "chat_to_you": "{name} te ha escrito."
+    },
+    "status": {
+      "ready": "Listo para ti",
+      "on_time": "A tiempo",
+      "delayed": "Con retraso",
+      "arrived": "Ha llegado",
+      "info": "Novedad"
+    }
   }
 }

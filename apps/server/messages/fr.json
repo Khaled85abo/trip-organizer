@@ -148,5 +148,63 @@
     "allergies": "Allergies",
     "intolerances": "Intolérances",
     "accessibility": "Accessibilité"
+  },
+  "push": {
+    "generic": "Il y a du nouveau sur votre voyage.",
+    "test": {
+      "title": "Les notifications sont activées",
+      "body": "Ce téléphone sera désormais informé de vos voyages."
+    },
+    "titles": {
+      "invite_needs_approval": "Quelqu’un veut participer",
+      "invite_approved": "Vous participez",
+      "action_reminder": "Rappel",
+      "nudge": "Votre réponse est attendue",
+      "activity_changed": "Programme mis à jour",
+      "activity_cancelled": "Annulation",
+      "choose_again": "Veuillez choisir à nouveau",
+      "consent_withdrawn": "Consentement retiré",
+      "menu_published": "Menu publié",
+      "partner_status": "En direct",
+      "pod_promoted": "Vous avez une place",
+      "ride_changed": "Trajet mis à jour",
+      "help_requested": "Quelqu’un a besoin d’aide",
+      "location_shared": "Position partagée",
+      "chat_private": "Nouveau message",
+      "chat_reply": "Nouvelle réponse",
+      "meal_issue": "Un repas n’était pas conforme",
+      "safety_check": "Êtes-vous en sécurité ?"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} souhaite rejoindre {trip}. Acceptez ou refusez.",
+      "invite_approved": "C’est fait, vous participez : {trip}.",
+      "action_reminder": "Rappel : {action} se termine bientôt.",
+      "nudge": "{organizer} attend votre réponse : {action}.",
+      "activity_changed": "{activity} a changé.",
+      "activity_cancelled": "Annulation : {activity}.",
+      "choose_again": "Votre choix pour {activity} n’est plus proposé. Veuillez choisir à nouveau.",
+      "consent_withdrawn": "{name} ne partage plus ses besoins pour {trip}.",
+      "menu_published": "{partner} a publié le menu pour {activity}.",
+      "pod_promoted": "Une place s’est libérée : vous faites partie de {pod}.",
+      "ride_changed": "{driver} n’a plus de place pour vous pour {activity}. Choisissez à nouveau comment vous voyagez.",
+      "location_shared": "{name} partage sa position avec vous. Touchez pour voir sur la carte.",
+      "chat_reply": "{name} a répondu à votre message dans la discussion du groupe.",
+      "meal_issue": "Un membre a signalé que son repas ({activity}) n’était pas conforme. Touchez pour voir.",
+      "safety_check": "{name} demande : êtes-vous en sécurité ? Touchez pour répondre.",
+      "partner_status": "{partner} · {activity} : {text}",
+      "partner_locked": "Le lien de {partner} est bloqué après trop de codes PIN erronés.",
+      "help_lost": "{name} a besoin d’aide : ne trouve plus son chemin. Touchez pour voir.",
+      "help_ticket": "{name} a besoin d’aide : un billet. Touchez pour voir.",
+      "help_other": "{name} a besoin d’aide : autre chose. Touchez pour voir.",
+      "chat_to_organizers": "{name} a écrit aux organisateurs.",
+      "chat_to_you": "{name} vous a écrit."
+    },
+    "status": {
+      "ready": "C’est prêt",
+      "on_time": "À l’heure",
+      "delayed": "En retard",
+      "arrived": "Sur place",
+      "info": "Nouvelle information"
+    }
   }
 }

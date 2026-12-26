@@ -247,8 +247,8 @@ A separate process (same image as the server, different command) runs jobs on a 
 `notify(recipients, event)` in Cloud Code fans out to channels based on each member's preferences:
 - **In-app:** a `Notification` object, delivered live via LiveQuery.
 - **Email:** Nodemailer over SMTP with HTML templates rendered in the trip's theme and the recipient's language. Members can turn email off; everything still arrives in the app.
-- **Web Push:** `web-push` with VAPID. Subscriptions are stored in `PushSubscription`. Expired endpoints are cleaned up.
-- Quiet hours and per-category settings apply. Critical day-of messages override quiet hours.
+- **Web Push** (built 2026-12-26, [plan](plans/web-push.md)): `web-push` encrypts each message for the phone (RFC 8291) and signs it with the server's VAPID key; the server sends it through `deps.fetch`, only over HTTPS to the browsers' own push services (`PUSH_HOSTS` adds others), without redirects, within 5 s. Subscriptions are stored in `PushSubscription` (master only) with the session that turned them on and the phone's time zone; they end with the session (`afterLogout`, *Sign out on all devices*, the 30-day end, and a check before every send), when the push service answers 404 or 410, and 60 days after the app was last opened on the phone. The message is the bell's title and line in the member's language (`push` in the server catalogues); a tap opens the screen the bell would. The service worker shows it unless the app is in front.
+- Per-group channels (`notificationGroup` in `packages/shared`: safety, plan, reminders, chat, organizer) and quiet hours by each phone's clock apply. Safety and help, and changes to a step in the next 12 hours (`urgent`), override quiet hours and go with `Urgency: high`. `Notification.delivery` records `{ email, push }`.
 
 ## Files
 

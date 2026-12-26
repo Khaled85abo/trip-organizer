@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { auth } from '@/auth';
 import { KeepAhead } from '@/components/pwa/KeepAhead';
 import { OfflineNavigation } from '@/components/pwa/OfflineNavigation';
+import { PushRefresh } from '@/components/pwa/PushRefresh';
 import { redirect } from '@/i18n/navigation';
 import { ParseSessionProvider } from '@/lib/parse/ParseSessionProvider';
 import { QueryProvider } from '@/lib/parse/QueryProvider';
@@ -29,6 +30,8 @@ export default async function SignedInLayout({
         {/* What the phone keeps for trips in their window (docs/plans/offline.md). */}
         <KeepAhead />
         <OfflineNavigation />
+        {/* This phone's notifications, saved again for this session (docs/plans/web-push.md). */}
+        <PushRefresh />
         {children}
       </QueryProvider>
     </ParseSessionProvider>

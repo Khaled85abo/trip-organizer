@@ -9,6 +9,7 @@ import {
   partnerTokenSchema,
   pickText,
   savePartnerInputSchema,
+  touchesNextHours,
   type PartnerScope,
   type TranslatableText,
 } from '@trip-organizer/shared';
@@ -522,6 +523,9 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         users: members.map((m) => m.get('user') as ParseUser),
         trip,
         kind: 'partner_status',
+        urgent: touchesNextHours([
+          { startAt: activity.get('startAt'), endAt: activity.get('endAt') },
+        ]),
         payload: {
           partner: partnerName,
           activity: title,

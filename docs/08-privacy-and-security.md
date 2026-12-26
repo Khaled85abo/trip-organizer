@@ -15,6 +15,7 @@ The app handles information people care about: allergies, health-related needs, 
 | **Location** | Map pins of activities. Optional "running late" ETA. | No continuous location tracking. A member's position is never stored, only an ETA they choose. |
 | **Trip content** | Timeline, menus, documents, photos | Visible to trip members. Followers see only what is explicitly marked. |
 | **Messages** | The group chat; a member's private line to the organizers | The group chat is visible to everyone on the trip; a private line only to that member and the organizers. Members may write about their health there, so emails about a message never carry its text. Edits keep the earlier versions visible to the same people. |
+| **Phone notifications** | A phone's push address and keys; what a notification says ([plan](plans/web-push.md)) | The address and keys are master only and end with the sign-in. A notification says what the bell says (names, step titles), never what a message says, health details, places or positions, since it can show on a lock screen. It is encrypted for the phone: the browsers' push services (Google, Apple, Mozilla, Microsoft) carry it without reading it, seeing only its size and time. The server calls no other host. |
 | **Operational** | Logs, audit trail | Tokens and health data are redacted from logs. Audit logs are kept for a fixed period. |
 
 ## Roles under GDPR
@@ -64,6 +65,7 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Chat messages | **Kept as long as the trip exists**, like the plan. Authors delete their own at any time (the text and its earlier versions go; a "deleted" marker stays); organizers remove anyone's, which is logged. A removed or departing member's messages and private line are deleted. |
 | Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |
+| A phone's push subscription | Until its sign-in ends (sign-out, *Sign out on all devices*, the 30-day session end), its push service says it is gone, or 60 days after the app was last opened on it |
 | Audit logs | 24 months |
 | Backups | Rolling 35 days. Purges reach backups through expiry. |
 

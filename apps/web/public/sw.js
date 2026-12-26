@@ -24,8 +24,14 @@
  *   trip is in its window and at sign-out. The page names the map's addresses
  *   in this worker's own URL (`/sw.js?tiles=…&glyphs=…`), so a worker woken by
  *   a tile request knows at once that it is one. Nothing else of the app is stored.
+ * - Notifications on the phone (docs/plans/web-push.md): a push shows the
+ *   bell's title and line, in the member's language, unless the app is in
+ *   front (D6); a tap opens the screen it is about, on this site only. The
+ *   subscription is dropped at sign-out (`forget` with `signOut`; *Clear* keeps
+ *   it), and renewed when the
+ *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -419,10 +425,15 @@ async function keepScreens(message) {
   if (gen === generation) await prune(kept);
 }
 
-async function forget() {
+/** Drops the kept screens and streets; at sign-out also the phone's notifications (not on *Clear*). */
+async function forget(message) {
   generation += 1;
   list = null;
-  await Promise.all([caches.delete(SCREENS), caches.delete(TILES)]);
+  await Promise.all([
+    caches.delete(SCREENS),
+    caches.delete(TILES),
+    message?.signOut === true ? unsubscribe() : undefined,
+  ]);
 }
 
 // ——— The map's streets where the member looked ——————————————————————
@@ -553,10 +564,101 @@ async function landing(request) {
   }
 }
 
+// ——— Notifications on the phone ———————————————————————————————————————
+
+const PRODUCT = 'Trip Organizer';
+
+/** A path on this site, or the start page: a message never sends the member elsewhere. */
+function sitePath(value) {
+  if (typeof value !== 'string' || !value.startsWith('/') || /^\/[\\/]/.test(value)) return '/';
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search : '/';
+  } catch {
+    return '/';
+  }
+}
+
+/** What the server sent (docs/plans/web-push.md, section 3.1), checked. */
+function pushMessage(data) {
+  const text = (value, max) =>
+    typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
+  return {
+    title: text(data?.title, 120) ?? PRODUCT,
+    body: text(data?.body, 400) ?? '',
+    url: sitePath(data?.url),
+    tag: text(data?.tag, 120),
+    urgent: data?.urgent === true,
+    lang: typeof data?.lang === 'string' && LOCALE.test(data.lang) ? data.lang : '',
+    dir: data?.dir === 'rtl' || data?.dir === 'ltr' ? data.dir : 'auto',
+  };
+}
+
+async function showPush(event) {
+  let data = null;
+  try {
+    data = event.data ? event.data.json() : null;
+  } catch {
+    data = null;
+  }
+  const message = pushMessage(data);
+  // The app in front has it live in the bell (D6); urgent news shows anyway.
+  if (!message.urgent) {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.some((w) => w.focused && w.visibilityState === 'visible')) return;
+  }
+  await self.registration.showNotification(message.title, {
+    body: message.body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    data: { url: message.url },
+    dir: message.dir,
+    ...(message.lang ? { lang: message.lang } : {}),
+    // A newer message about the same thing replaces the older; urgent ones ring again.
+    ...(message.tag ? { tag: message.tag, renotify: message.urgent } : {}),
+  });
+}
+
+/** Opens the screen a notification is about: in the app's open window, or a new one. */
+async function openFromNotification(path) {
+  const url = new URL(sitePath(path), self.location.origin).href;
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+  if (open) {
+    const focused = (await open.focus().catch(() => null)) ?? open;
+    const moved = await focused.navigate?.(url).catch(() => null);
+    if (moved) return;
+  }
+  await self.clients.openWindow(url);
+}
+
+async function unsubscribe() {
+  const subscription = await self.registration?.pushManager?.getSubscription().catch(() => null);
+  await subscription?.unsubscribe().catch(() => false);
+}
+
+self.addEventListener('push', (event) => event.waitUntil(showPush(event)));
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromNotification(event.notification.data?.url));
+});
+
+// The browser replaced the subscription: take a new one with the same key.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const key = event.oldSubscription?.options?.applicationServerKey;
+  if (!key) return;
+  event.waitUntil(
+    self.registration.pushManager
+      .subscribe({ userVisibleOnly: true, applicationServerKey: key })
+      .catch(() => undefined),
+  );
+});
+
 self.addEventListener('message', (event) => {
   const message = event.data;
   if (message?.type === 'keep-screens') event.waitUntil(keepScreens(message));
-  else if (message?.type === 'forget') event.waitUntil(forget());
+  else if (message?.type === 'forget') event.waitUntil(forget(message));
 });
 
 self.addEventListener('fetch', (event) => {

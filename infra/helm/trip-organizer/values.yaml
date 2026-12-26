@@ -101,6 +101,15 @@ config:
     enabled: false
     issuer: ''
     clientId: trip-organizer-web
+  # Notifications on members' phones (docs/plans/web-push.md). Empty publicKey:
+  # off. Make a pair once with `npx web-push generate-vapid-keys`; the private
+  # half goes in secrets.vapidPrivateKey. A new pair ends every phone's
+  # subscription. subject: a real mailto: or https: contact for the push services.
+  push:
+    publicKey: ''
+    subject: ''
+    # Push services beyond the browsers' own, comma-separated (rarely needed).
+    hosts: ''
 
 # Secrets. With create: true they come from these values (set them with
 # --set or a values file that is not in git); otherwise name an existing
@@ -125,6 +134,8 @@ secrets:
   s3AccessKey: ''
   s3SecretKey: ''
   keycloakClientSecret: ''
+  # Only with config.push.publicKey: the private half of the VAPID pair.
+  vapidPrivateKey: ''
   # Only with redis.enabled: URL-safe (openssl rand -hex 24).
   redisPassword: ''
   # Optional, for backups that can only read (docs/plans/security-review-2.md, S59):

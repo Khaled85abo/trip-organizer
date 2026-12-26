@@ -69,8 +69,6 @@
     "openCount": "{count, plural, one {# pendiente} many {# pendientes} other {# pendientes}}",
     "dietary": "Preferencias alimentarias",
     "notSet": "Sin indicar",
-    "emailNotifications": "Notificaciones por correo",
-    "emailNotificationsHint": "Recordatorios y cambios, también por correo",
     "travelSupport": "Ayuda en el viaje",
     "travelSupportHint": "Pide ayuda a un guía, comparte dónde estás",
     "guide": "La guía",
@@ -265,7 +263,9 @@
     "STAMP_NOT_NOW": "Un paso se puede sellar desde media hora antes de que empiece hasta dos horas después de que termine.",
     "PASSPORT_OFF": "El pasaporte está desactivado en este viaje.",
     "POSTCARDS_OFF": "Las postales están desactivadas en este viaje.",
-    "TOO_MANY_POSTCARDS": "Son muchas postales para un día. Vuelve a intentarlo mañana."
+    "TOO_MANY_POSTCARDS": "Son muchas postales para un día. Vuelve a intentarlo mañana.",
+    "PUSH_OFF": "Las notificaciones en el teléfono aún no están configuradas en este servidor.",
+    "PUSH_SERVICE": "No se puede usar el servicio de notificaciones de este navegador. Prueba con otro navegador."
   },
   "tripNav": {
     "label": "Viaje",
@@ -926,8 +926,6 @@
     "phone": "Tu teléfono",
     "phoneHint": "Nunca se muestra a otros participantes, salvo que tú lo elijas.",
     "notifications": "Notificaciones",
-    "emailNotifications": "Escribirme por correo sobre mis viajes",
-    "emailNotificationsHint": "Recordatorios de plazos, cambios en el plan y mensajes de los organizadores. En la aplicación lo sigues viendo todo.",
     "errors": {
       "emergency": "Indica para tu contacto de emergencia un nombre y un teléfono.",
       "phone": "Usa cifras, espacios y + ( ) - en el número de teléfono."
@@ -937,7 +935,9 @@
     "levelHints": {
       "allergy": "Tengo reacción, pero no es peligrosa",
       "severe": "Una traza puede ser peligrosa"
-    }
+    },
+    "notificationsHint": "En este teléfono, por correo, de qué te enteras y las horas de silencio.",
+    "notificationsOpen": "Elegir notificaciones"
   },
   "people": {
     "inviteTitle": "Invitar a personas",
@@ -2964,5 +2964,78 @@
     "clearing": "Borrando…",
     "cleared": "Borrado. Lo que tus viajes necesitan ahora vuelve cuando tengas conexión.",
     "hint": "Un viaje se guarda desde dos días antes hasta el día siguiente, hasta {budget} MB."
+  },
+  "notificationSettings": {
+    "title": "Notificaciones",
+    "back": "Volver a tu perfil",
+    "intro": "Elige qué te llega y cómo. Todo te espera también bajo la campana de la app.",
+    "summary": {
+      "phone": "En este teléfono",
+      "email": "Correo",
+      "appOnly": "Solo en la app",
+      "quiet": "Silencio {from}–{to}"
+    },
+    "phone": {
+      "title": "En este teléfono",
+      "label": "Notificaciones en este teléfono",
+      "off": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
+      "on": "Activadas: este teléfono se entera de lo que pasa en tus viajes.",
+      "blocked": "Las notificaciones de la app están bloqueadas en el navegador. Permítelas en los ajustes del sitio del navegador y vuelve aquí.",
+      "installFirst": "En iPhone y iPad, añade primero la app a la pantalla de inicio y activa allí las notificaciones.",
+      "unsupported": "Este navegador no puede mostrar las notificaciones de la app. Chrome, Edge, Firefox y Safari sí pueden.",
+      "productionOnly": "Las notificaciones en el teléfono funcionan en la app instalada, no en desarrollo.",
+      "unavailable": "Las notificaciones en el teléfono aún no están configuradas en este servidor.",
+      "test": "Enviar una prueba",
+      "testSent": "Enviada. Debería llegar en un momento.",
+      "testFailed": "No se pudo llegar a este teléfono. Desactiva las notificaciones y vuelve a activarlas."
+    },
+    "email": {
+      "title": "Correo",
+      "label": "Notificaciones por correo",
+      "hint": "Recordatorios y cambios también por correo. Los códigos de inicio de sesión llegan siempre."
+    },
+    "groups": {
+      "title": "De qué te enteras",
+      "hint": "Para cada tipo de noticia: en este teléfono, por correo o en ambos.",
+      "push": "Teléfono",
+      "email": "Correo",
+      "phoneAlways": "Teléfono: siempre",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Seguridad y ayuda",
+        "hint": "Controles de seguridad, peticiones de ayuda y ubicaciones compartidas contigo. Siempre llegan a un teléfono con las notificaciones activadas, incluso en las horas de silencio."
+      },
+      "plan": {
+        "name": "Cambios en el plan",
+        "hint": "Un paso que se mueve o se cancela, una elección que repetir, una plaza que se libera, noticias en directo de un restaurante."
+      },
+      "reminders": {
+        "name": "Recordatorios",
+        "hint": "Pendientes que cierran pronto y un organizador que espera tu respuesta."
+      },
+      "chat": {
+        "name": "Mensajes",
+        "hint": "Un mensaje privado, o una respuesta a tu mensaje en el chat del grupo."
+      },
+      "organizer": {
+        "name": "Para organizadores",
+        "hint": "Cuando organizas: alguien quiere unirse, se retira un consentimiento, se publica un menú, una comida no estuvo bien."
+      }
+    },
+    "quiet": {
+      "title": "Horas de silencio",
+      "label": "Mantener los teléfonos en silencio",
+      "hint": "Según el reloj de este teléfono. La seguridad y la ayuda, y los cambios en un paso de las próximas 12 horas, llegan igualmente. Lo demás espera bajo la campana.",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "saveFailed": "No se pudo guardar tu cambio. Inténtalo de nuevo.",
+    "offer": {
+      "title": "Recibe las novedades del viaje en este teléfono",
+      "body": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
+      "installFirst": "En iPhone, añade primero la app a la pantalla de inicio (Compartir y luego Añadir a pantalla de inicio). Después activa allí las notificaciones.",
+      "turnOn": "Activar",
+      "notNow": "Ahora no"
+    }
   }
 }

@@ -89,10 +89,12 @@ Outside trips the bottom bar has **Home**, **Old trips**, New trip (for people w
 |---|---|---|
 | In-app notification center | Everything | P2 |
 | Email | Invitations, deadline reminders, important changes, a daily digest (opt-in) | P2 |
-| Web Push (installed PWA, iOS 16.4+ / Android / desktop) | Day-of updates, "leave now", delays, reveals | P3 |
+| Web Push (installed PWA, iOS 16.4+ / Android / desktop) | Day-of updates, "leave now", delays, reveals. **Built 2026-12-26** ([plan](plans/web-push.md)): every in-app notification also reaches the member's phones, with the bell's title and line in their language | P3 |
 | SMS (optional, via a provider) | Critical day-of messages to people without push | P5 |
 
 **Smart reminders:** "Lunch choices close in 24 h", "Leave in 15 min to reach the gathering point", "Your spa slot starts in 30 min". Members control quiet hours and channels per category.
+
+**Notification settings** (built 2026-12-26, [plan](plans/web-push.md)): a *Notifications* screen (`/profile/notifications`, from the Settings sheet and the profile page). *On this phone* turns phone notifications on from a tap, says what stops them (blocked in the browser, needs the Home Screen app on iPhone and iPad) and sends a test. *Email* turns all email on or off. *What you hear about* has five groups, each with *Phone* and *Email*: **Safety and help** (safety checks, help requests, locations shared with you; always on a phone with notifications on), **Changes to the plan**, **Reminders**, **Messages** and **For organizers**. **Quiet hours**, on from 22:00 to 07:00 by each phone's own clock, hold everything but safety and help and changes to a step in the next 12 hours; the rest waits in the bell. The bell always gets everything. A card on My Trip offers phone notifications once, from a week before a trip; *Not now* hides it for 30 days.
 
 ### Chat (P3)
 Built 2026-12-21: **Chat** has its own button, a speech bubble beside the bell at the top of every trip screen (on My Trip, next to the bell in the top-start corner), carrying the number of unread messages and moving while there are any (moved there from the Settings menu on 2026-12-22, to be easy to find). Inside, a member chooses between two conversations:
