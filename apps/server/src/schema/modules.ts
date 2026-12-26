@@ -3,6 +3,7 @@ import type { Clp } from './clp';
 import { communicationSchema } from './communication';
 import { companionsSchema } from './companions';
 import { dayOfSchema } from './dayOf';
+import { deliverySchema } from './delivery';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
 import { pushSchema } from './push';
@@ -62,4 +63,5 @@ export const schemaModules: SchemaModule[] = [
   scenesSchema,
   adminSchema,
   companionsSchema,
+  deliverySchema,
 ];

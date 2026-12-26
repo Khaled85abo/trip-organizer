@@ -1,4 +1,6 @@
 import type { Db } from 'mongodb';
+import { sendAwayPushes } from '../delivery/away';
+import { sendDueDigests } from '../delivery/digests';
 import {
   ARCHIVE_AFTER_DAYS,
   appliesTo,
@@ -421,6 +423,9 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
           fileDeletions: await retryFileDeletions(ctx.Parse, ctx.deps, now),
           sessions: await expireOldSessions(ctx.Parse, ctx.deps, now),
+          // Emails that waited (D11) and the morning push after quiet hours (D12).
+          digests: await sendDueDigests(ctx, now),
+          away: await sendAwayPushes(ctx, now),
         }
       : {}),
     ...(which !== 'core'

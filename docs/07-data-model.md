@@ -297,6 +297,8 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 - `Notification`: `user`, `trip`, `kind`, `payload`, `readAt`, `delivery` `{ email, push, urgent?, tag? }` (the last two when it went to a phone: the limits on phone notifications read them, [plan](plans/web-push.md#36-not-too-many-d7d10)).
 - `PushSubscription` (master only; built 2026-12-26, [plan](plans/web-push.md)): `user`, `session` (the `_Session`'s id: it ends with it), `endpoint` (unique: one account per phone), `p256dh`, `auth`, `timeZone` (the phone's, for quiet hours), `lastSeenAt`, `purgeAt` (60 days after last seen; MongoDB TTL). No user agent is kept.
 - `ServerKey` (master only): the VAPID key pair development makes once when none is configured (`name` unique).
+- `Delivery` (master only, D14): what one notification still has to send: `email` (to send now), `digest` (an item for a digest), `push` (`{ message, phones }`); `priority` (0 safety, 1 urgent, 2 the rest), `status` (`pending`, `sending`, `sent`, `failed`), `attempts`, `sendAfter`, `leaseUntil`, `claim`; deleted a week on.
+- `EmailDigest` (master only, D11): `user`, `trip`, `kind` (`changes`, `todos`, `organizer`), `items` (`[{ text, detail?, link, at }]`), `status` (`open`, `sending`, `sent`, `dropped`, `failed`), `openKey` (unique while open), `firstAt`, `sendAfter`, `sentAt`; deleted after 30 days.
 
 ## Content, money & memories
 

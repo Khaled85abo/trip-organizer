@@ -123,13 +123,33 @@
       "body": "{name} skriver: ”{message}”",
       "button": "Öppna vykortet",
       "note": "Den som har länken kan öppna vykortet, och inget annat från resan. Den fungerar i 30 dagar."
+    },
+    "changesDigest": {
+      "subject": "{trip}: ändringar i planen",
+      "heading": "Planen har ändrats",
+      "body": "Sedan vårt senaste mejl:",
+      "button": "Öppna resan"
+    },
+    "todosDigest": {
+      "subject": "{trip}: ditt svar behövs",
+      "heading": "Ditt svar behövs",
+      "body": "De här stänger snart:",
+      "button": "Öppna att göra"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: nytt för arrangörer",
+      "heading": "Nytt för dig som arrangör",
+      "body": "Den senaste timmen:",
+      "button": "Öppna resan"
     }
   },
   "changes": {
     "startAt": "ny tid",
     "endAt": "ny sluttid",
     "location": "ny plats",
-    "title": "nytt namn"
+    "title": "nytt namn",
+    "pickup": "ny upphämtning",
+    "dropoff": "ny avlämning"
   },
   "help": {
     "lost": "de har gått vilse",
@@ -205,6 +225,10 @@
       "delayed": "Försenad",
       "arrived": "Framme",
       "info": "Ny uppdatering"
+    },
+    "away": {
+      "title": "Medan du var borta",
+      "body": "Nyheter om din resa väntar under klockan."
     }
   }
 }

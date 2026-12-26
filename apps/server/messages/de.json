@@ -123,13 +123,33 @@
       "body": "{name} schreibt: „{message}“",
       "button": "Postkarte öffnen",
       "note": "Wer diesen Link hat, kann die Postkarte öffnen, aber sonst nichts von der Reise. Er funktioniert 30 Tage lang."
+    },
+    "changesDigest": {
+      "subject": "{trip}: Änderungen am Plan",
+      "heading": "Der Plan hat sich geändert",
+      "body": "Seit unserer letzten E-Mail:",
+      "button": "Reise öffnen"
+    },
+    "todosDigest": {
+      "subject": "{trip}: deine Antworten werden gebraucht",
+      "heading": "Deine Antworten werden gebraucht",
+      "body": "Diese schließen bald:",
+      "button": "Aufgaben öffnen"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: Neues für Organisatoren",
+      "heading": "Neues für dich als Organisator",
+      "body": "In der letzten Stunde:",
+      "button": "Reise öffnen"
     }
   },
   "changes": {
     "startAt": "neue Zeit",
     "endAt": "neues Ende",
     "location": "neuer Ort",
-    "title": "neuer Name"
+    "title": "neuer Name",
+    "pickup": "neuer Abholort",
+    "dropoff": "neuer Ausstiegsort"
   },
   "help": {
     "lost": "hat sich verlaufen",
@@ -205,6 +225,10 @@
       "delayed": "Verspätet",
       "arrived": "Angekommen",
       "info": "Neue Info"
+    },
+    "away": {
+      "title": "Während du weg warst",
+      "body": "Neuigkeiten zu deiner Reise warten unter der Glocke."
     }
   }
 }

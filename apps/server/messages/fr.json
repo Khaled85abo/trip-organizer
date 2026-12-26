@@ -123,13 +123,33 @@
       "body": "{name} a écrit : « {message} »",
       "button": "Ouvrir la carte postale",
       "note": "Toute personne disposant de ce lien peut ouvrir la carte, et rien d’autre du voyage. Il fonctionne pendant 30 jours."
+    },
+    "changesDigest": {
+      "subject": "{trip} : changements au programme",
+      "heading": "Le programme a changé",
+      "body": "Depuis notre dernier e-mail :",
+      "button": "Ouvrir le voyage"
+    },
+    "todosDigest": {
+      "subject": "{trip} : vos réponses sont attendues",
+      "heading": "Vos réponses sont attendues",
+      "body": "Ces questions ferment bientôt :",
+      "button": "Ouvrir vos tâches"
+    },
+    "organizerDigest": {
+      "subject": "{trip} : nouvelles pour les organisateurs",
+      "heading": "Des nouvelles pour vous, organisateur",
+      "body": "Au cours de la dernière heure :",
+      "button": "Ouvrir le voyage"
     }
   },
   "changes": {
     "startAt": "nouvel horaire",
     "endAt": "nouvelle heure de fin",
     "location": "nouveau lieu",
-    "title": "nouveau nom"
+    "title": "nouveau nom",
+    "pickup": "nouveau lieu de prise en charge",
+    "dropoff": "nouveau lieu de dépose"
   },
   "help": {
     "lost": "ne trouve plus le groupe",
@@ -205,6 +225,10 @@
       "delayed": "En retard",
       "arrived": "Sur place",
       "info": "Nouvelle information"
+    },
+    "away": {
+      "title": "Pendant votre absence",
+      "body": "Des nouvelles de votre voyage vous attendent sous la cloche."
     }
   }
 }

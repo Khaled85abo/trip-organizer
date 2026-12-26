@@ -393,7 +393,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                   <span className="text-sm text-text-muted">
                     {c.fields
                       .filter((f) =>
-                        ['startAt', 'endAt', 'location', 'title', 'config'].includes(f),
+                        ['startAt', 'endAt', 'location', 'route', 'title', 'config'].includes(f),
                       )
                       .map((f) => t(`fields.${f as 'startAt'}`))
                       .join(', ')}

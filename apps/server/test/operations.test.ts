@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { csvCell } from '../src/cloud/dashboard/dashboard';
+import { sendDueDigests } from '../src/delivery/digests';
 import {
   advanceTripStatuses,
   applyDeadlineFallbacks,
@@ -34,6 +35,7 @@ let annaRow: string;
 let benRow: string;
 
 const hours = (n: number) => new Date(Date.now() + n * 3600_000);
+const minutes = (n: number) => new Date(Date.now() + n * 60_000);
 
 beforeAll(async () => {
   t = await startTestServer();
@@ -211,12 +213,16 @@ describe('dashboard', () => {
   it('nudges those who have not answered, at most once an hour', async () => {
     const before = t.mailer.outbox.length;
     expect(await t.ok('nudge', { actionId: menuActionId }, owner.session)).toEqual({ nudged: 2 });
+    // By email in the to-dos digest, a few minutes on (docs/plans/web-push.md, D11).
+    expect(t.mailer.outbox.length).toBe(before);
+    await sendDueDigests(jobs, minutes(16));
     expect(
       t.mailer.outbox
         .slice(before)
         .map((m) => m.to)
         .sort(),
     ).toEqual(['ben@example.test', 'olivia@example.test']);
+    expect(t.mailer.outbox.at(-1)!.subject).toBe('Archipelago kick-off: your answers are needed');
     expectReason(
       await t.call('nudge', { actionId: menuActionId }, owner.session),
       'NUDGED_RECENTLY',
@@ -270,9 +276,10 @@ describe('worker', () => {
     expect((await sendDueReminders(jobs, hours(1))).sent).toBe(0);
     const before = t.mailer.outbox.length;
     const first = await sendDueReminders(jobs, hours(7));
+    await sendDueDigests(jobs, minutes(16));
     const recipients = t.mailer.outbox
       .slice(before)
-      .filter((m) => /Reminder/.test(m.subject))
+      .filter((m) => /your answers are needed/.test(m.subject) && /Safety/.test(m.text))
       .map((m) => m.to);
     expect(recipients).toEqual(expect.arrayContaining(['ben@example.test', 'olivia@example.test']));
     expect(recipients).not.toContain('anna@example.test');

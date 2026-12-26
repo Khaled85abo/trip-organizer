@@ -24,15 +24,39 @@ import type { CloudDeps, ParseSdk } from './types';
  */
 export type ChangeKind = 'created' | 'updated' | 'deleted' | 'cancelled' | 'partner_status';
 
-/** Fields members see. A change to one of these is worth telling them about. */
-export const trackedFields = ['title', 'startAt', 'endAt', 'location', 'status', 'config'] as const;
+/**
+ * Fields members see. A change to one of these is worth telling them about.
+ * `route` is a transport step's pickup and drop-off (`config.from`, `config.to`):
+ * moving the bus pickup on the day must be told like moving the step
+ * (docs/plans/web-push.md, D13).
+ */
+export const trackedFields = [
+  'title',
+  'startAt',
+  'endAt',
+  'location',
+  'route',
+  'status',
+  'config',
+] as const;
 /** Changes worth an email, not just a glow in the app. */
-const importantFields = new Set(['startAt', 'endAt', 'location']);
+const importantFields = new Set(['startAt', 'endAt', 'location', 'route']);
+
+type Place = { name?: string; address?: string } | undefined;
+
+/** A transport step's pickup and drop-off; nothing for other steps. */
+function routeOf(activity: ParseObject): { from?: Place; to?: Place } | undefined {
+  if (activity.get('type') !== 'transport') return undefined;
+  const config = (activity.get('config') ?? {}) as { from?: Place; to?: Place };
+  return { from: config.from, to: config.to };
+}
 
 type Snapshot = Partial<Record<(typeof trackedFields)[number], unknown>>;
 
 export function snapshotOf(activity: ParseObject): Snapshot {
-  return Object.fromEntries(trackedFields.map((f) => [f, activity.get(f)]));
+  return Object.fromEntries(
+    trackedFields.map((f) => [f, f === 'route' ? routeOf(activity) : activity.get(f)]),
+  );
 }
 
 const same = (a: unknown, b: unknown) =>
@@ -164,6 +188,17 @@ function describeDiff(
   if (diff.location) {
     const place = (diff.location[1] as { name?: string } | undefined)?.name;
     parts.push(place ? `${l.location} ${place}` : l.location);
+  }
+  if (diff.route) {
+    const [before, after] = diff.route as [
+      { from?: Place; to?: Place }?,
+      { from?: Place; to?: Place }?,
+    ];
+    const name = (p: Place) => p?.name || p?.address;
+    if (JSON.stringify(before?.from) !== JSON.stringify(after?.from))
+      parts.push(name(after?.from) ? `${l.pickup} ${name(after?.from)}` : l.pickup);
+    if (JSON.stringify(before?.to) !== JSON.stringify(after?.to))
+      parts.push(name(after?.to) ? `${l.dropoff} ${name(after?.to)}` : l.dropoff);
   }
   if (diff.endAt && !diff.startAt) parts.push(l.endAt);
   if (diff.title) parts.push(l.title);

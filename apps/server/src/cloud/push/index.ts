@@ -95,7 +95,7 @@ export function registerPush(Parse: ParseSdk, deps: CloudDeps) {
     if (!phone) return { sent: false };
     const locale = toLanguage(user.get('locale'));
     const m = serverMessages[locale].push;
-    const [outcome] = await deliverPush(Parse, deps, [
+    const report = await deliverPush(Parse, deps, [
       {
         phones: [phone],
         message: {
@@ -110,7 +110,7 @@ export function registerPush(Parse: ParseSdk, deps: CloudDeps) {
         },
       },
     ]);
-    return { sent: outcome === 'sent' };
+    return { sent: report.sent > 0 };
   });
 
   // Signing out on this device ends this device's phone notifications at once.

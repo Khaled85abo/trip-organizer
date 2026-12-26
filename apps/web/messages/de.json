@@ -1033,6 +1033,7 @@
       "startAt": "neue Zeit",
       "endAt": "neues Ende",
       "location": "neuer Ort",
+      "route": "neuer Abhol- oder Ausstiegsort",
       "title": "neuer Name",
       "config": "neue Details"
     },

@@ -445,3 +445,51 @@ export function quietHoursEnd(
 
 /** How long after quiet hours end a step may start and still wake the phone at night. */
 export const QUIET_WAKE_MARGIN_MINUTES = 60;
+
+// --- Email that can wait (docs/plans/web-push.md, section 8.1, D11) -----------
+
+/** The digests an email can wait for, instead of going at once. */
+export type DigestKind = 'changes' | 'todos' | 'organizer';
+
+/**
+ * Whether a notification's email can wait for a digest (D11), and which: plan
+ * changes further than 12 hours away (a cancellation further than 48), to-dos
+ * (reminders and nudges), and organizers' paperwork. Urgent news, safety and
+ * help, and what a member must act on now are emailed at once.
+ */
+export function emailDigest(
+  kind: NotificationKind,
+  payload: NotificationPayload,
+  timing: Timing,
+): DigestKind | null {
+  switch (kind) {
+    case 'activity_changed':
+      return timing.urgent ? null : 'changes';
+    case 'activity_cancelled':
+      return timing.urgent || timing.soon ? null : 'changes';
+    case 'action_reminder':
+    case 'nudge':
+      return 'todos';
+    case 'invite_needs_approval':
+    case 'consent_withdrawn':
+    case 'menu_published':
+      return 'organizer';
+    case 'chat_private':
+      return payload.side === 'organizers' ? 'organizer' : null;
+    default:
+      return null;
+  }
+}
+
+/** How long each digest gathers before it is sent (D11). */
+export const DIGEST_TIMING = {
+  /** Changes: 30 minutes after the last one, at most 2 hours after the first, every 3 hours at most. */
+  changes: { quietMinutes: 30, maxMinutes: 120, everyMinutes: 180 },
+  /** Reminders and nudges arriving close together: one email. */
+  todos: { quietMinutes: 15, maxMinutes: 15, everyMinutes: 0 },
+  /** Organizers: one summary an hour. */
+  organizer: { quietMinutes: 60, maxMinutes: 60, everyMinutes: 60 },
+} as const;
+
+/** At most this many items in one digest; the rest wait in the bell. */
+export const DIGEST_MAX_ITEMS = 40;

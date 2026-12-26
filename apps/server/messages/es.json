@@ -123,13 +123,33 @@
       "body": "{name} escribe: «{message}»",
       "button": "Abrir la postal",
       "note": "Cualquiera con este enlace puede abrir la postal, y nada más del viaje. Funciona durante 30 días."
+    },
+    "changesDigest": {
+      "subject": "{trip}: cambios en el plan",
+      "heading": "El plan ha cambiado",
+      "body": "Desde nuestro último correo:",
+      "button": "Abrir el viaje"
+    },
+    "todosDigest": {
+      "subject": "{trip}: necesitamos tus respuestas",
+      "heading": "Necesitamos tus respuestas",
+      "body": "Esto cierra pronto:",
+      "button": "Abrir tus pendientes"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: novedades para organizadores",
+      "heading": "Novedades para ti como organizador",
+      "body": "En la última hora:",
+      "button": "Abrir el viaje"
     }
   },
   "changes": {
     "startAt": "nueva hora",
     "endAt": "nueva hora de fin",
     "location": "nuevo lugar",
-    "title": "nuevo nombre"
+    "title": "nuevo nombre",
+    "pickup": "nuevo punto de recogida",
+    "dropoff": "nuevo punto de llegada"
   },
   "help": {
     "lost": "se ha perdido",
@@ -205,6 +225,10 @@
       "delayed": "Con retraso",
       "arrived": "Ha llegado",
       "info": "Novedad"
+    },
+    "away": {
+      "title": "Mientras no estabas",
+      "body": "Las novedades de tu viaje te esperan bajo la campana."
     }
   }
 }

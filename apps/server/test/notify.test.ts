@@ -37,6 +37,8 @@ describe('notify', () => {
       users: users as InstanceType<typeof Parse.User>[],
       trip: Parse.Object.extend('Trip').createWithoutData(tripId),
       kind: 'activity_cancelled',
+      // Within 48 hours: emailed at once, not gathered for a digest (D11).
+      soon: true,
       payload: { activity: 'Lunch', trip: 'Kick-off', tripId },
       email: {
         kind: 'activityCancelled',

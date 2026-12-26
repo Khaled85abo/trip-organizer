@@ -1,6 +1,9 @@
 import {
   ALWAYS_URGENT,
+  emailDigest,
   notificationGroup,
+  quietHoursEnd,
+  quietHoursOf,
   pickText,
   pushAllowed,
   pushBudget,
@@ -10,12 +13,13 @@ import {
   type NotificationPrefs,
   type TranslatableText,
 } from '@trip-organizer/shared';
-import { emailLocale, renderEmail, type EmailKind, type EmailLocale } from '../email/templates';
-import { mapLimit, master, type ParseObject, type ParseUser } from './context';
+import { enqueueDeliveries, type DeliverySpec } from '../delivery/queue';
+import { emailLocale, type EmailKind, type EmailLocale } from '../email/templates';
+import { master, type ParseObject, type ParseUser } from './context';
 import {
-  deliverPush,
   livePhones,
   phonesToWake,
+  pushLine,
   pushMessage,
   pushTag,
   recentPushes,
@@ -59,9 +63,6 @@ export interface NotifyInput {
   /** When the step starts (or started): at night only an early one wakes the phone. */
   startsAt?: Date;
 }
-
-/** Emails sent at once for one notification. */
-const EMAILS_AT_ONCE = 5;
 
 export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInput) {
   const ids = [...new Set(input.users.filter(Boolean).map((u) => u!.id!))];
@@ -118,6 +119,9 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
       })
     : new Map<string, never[]>();
 
+  const digestKind = emailDigest(input.kind, plain, { urgent, soon: input.soon });
+  const priority: 0 | 1 | 2 = safety ? 0 : urgent ? 1 : 2;
+
   const outgoing = users.map((user) => {
     const locale = emailLocale(user.get('locale'));
     const payload = Object.fromEntries(
@@ -134,27 +138,33 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
       { kind: input.kind, tag, variant, urgent, safety, budget },
       now,
     );
-    const wake = allowed
-      ? phonesToWake(
-          phones.get(user.id!) ?? [],
-          prefs,
-          { safety, urgent, startsAt: input.startsAt },
-          now,
-        )
-      : [];
+    const mine = allowed ? (phones.get(user.id!) ?? []) : [];
+    const wake = phonesToWake(mine, prefs, { safety, urgent, startsAt: input.startsAt }, now);
+    // Held back only by quiet hours: one morning push when they end, if still unread (D12).
+    const heldUntil =
+      mine.length && !wake.length
+        ? Math.min(
+            ...mine.map(
+              (p) =>
+                quietHoursEnd(quietHoursOf(prefs), p.timeZone, now)?.getTime() ?? now.getTime(),
+            ),
+          )
+        : undefined;
 
     const notification = new Parse.Object('Notification');
     notification.set({
       user,
       kind: input.kind,
       payload,
-      // What went to a phone is recorded for the limits (D8–D10).
+      // What went to a phone is recorded for the limits (D8–D10); what waits, for D11 and D12.
       delivery: {
         email: sendEmail,
+        ...(sendEmail && digestKind ? { digest: digestKind } : {}),
         push: wake.length > 0,
         ...(wake.length
           ? { urgent, budget, ...(tag ? { tag } : {}), ...(variant ? { variant } : {}) }
           : {}),
+        ...(heldUntil !== undefined ? { held: 'quiet', heldUntil } : {}),
       },
       ...(input.trip ? { trip: input.trip } : {}),
     });
@@ -175,13 +185,33 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
     );
   });
 
-  const toPhones = deliverPush(
-    Parse,
-    deps,
-    outgoing
-      .filter((o) => o.wake.length && o.notification.id)
-      .map((o) => ({
-        phones: o.wake,
+  // The sending itself happens in the background (D14): the request answers now.
+  const email = input.email;
+  const specs: DeliverySpec[] = [];
+  for (const o of outgoing) {
+    if (!o.notification.id) continue;
+    const to = o.user.get('email') as string;
+    const link = email ? `${deps.config.WEB_URL}/${o.locale}${email.path}` : '';
+    const params = email && o.sendEmail ? email.params(o.locale) : undefined;
+    const spec: DeliverySpec = {
+      user: o.user,
+      notification: o.notification,
+      priority,
+      ...(input.trip ? { trip: input.trip } : {}),
+    };
+    if (email && params && digestKind && input.trip)
+      spec.digest = {
+        kind: digestKind,
+        locale: o.locale,
+        to,
+        text: pushLine(input.kind, o.payload, o.locale),
+        ...(params.changes ? { detail: params.changes } : {}),
+        link,
+      };
+    else if (email && params)
+      spec.email = { to, kind: email.kind, locale: o.locale, themeId: theme, link, params };
+    if (o.wake.length)
+      spec.push = {
         message: pushMessage({
           kind: input.kind,
           payload: o.payload,
@@ -189,41 +219,13 @@ export async function notify(Parse: ParseSdk, deps: CloudDeps, input: NotifyInpu
           locale: o.locale,
           urgent,
         }),
-      })),
-  ).catch((err: unknown) => {
-    deps.logger.warn(
-      { err: (err as Error).message, kind: input.kind },
-      'Phone notification failed',
-    );
+        phones: o.wake.map((p) => p.row.id!),
+      };
+    if (spec.email || spec.digest || spec.push) specs.push(spec);
+  }
+  await enqueueDeliveries(Parse, deps, specs).catch((err: unknown) => {
+    deps.logger.warn({ err: (err as Error).message, kind: input.kind }, 'Delivery not queued');
   });
-
-  const email = input.email;
-  const byEmail = email
-    ? mapLimit(
-        outgoing.filter((o) => o.sendEmail && o.notification.id),
-        EMAILS_AT_ONCE,
-        async ({ user, locale }) => {
-          try {
-            await deps.mailer.send(
-              renderEmail({
-                kind: email.kind,
-                to: user.get('email') as string,
-                locale,
-                themeId: theme,
-                link: `${deps.config.WEB_URL}/${locale}${email.path}`,
-                params: email.params(locale),
-              }),
-            );
-          } catch (err) {
-            deps.logger.warn(
-              { err: (err as Error).message, kind: input.kind },
-              'Notification failed',
-            );
-          }
-        },
-      )
-    : undefined;
-  await Promise.all([toPhones, byEmail]);
 }
 
 export function registerNotifications(Parse: ParseSdk) {

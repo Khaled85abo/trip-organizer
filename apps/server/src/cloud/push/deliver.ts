@@ -16,7 +16,7 @@ import { serverMessages } from '../../i18n/messages';
 import { mapLimit, master, type ParseObject, type ParseUser } from '../context';
 import type { CloudDeps, ParseSdk } from '../types';
 import { vapidKeys } from './keys';
-import { sendPush, type PushOutcome } from './send';
+import { sendPush } from './send';
 
 /**
  * Phone notifications for `notify()` (docs/plans/web-push.md, section 3.3):
@@ -69,10 +69,37 @@ export async function livePhones(
         .find(master)),
     );
   }
-  if (!rows.length) return byUser;
+  for (const phone of await alive(Parse, rows, now)) {
+    const userId = (phone.row.get('user') as ParseUser).id!;
+    byUser.set(userId, [...(byUser.get(userId) ?? []), phone]);
+  }
+  return byUser;
+}
 
+/** These phones (PushSubscription ids), if their session is still alive: a retry after sign-out sends nothing. */
+export async function phonesByIds(
+  Parse: ParseSdk,
+  ids: string[],
+  now: Date = new Date(),
+): Promise<Phone[]> {
+  const rows: ParseObject[] = [];
+  for (let i = 0; i < ids.length; i += 1000) {
+    const chunk = ids.slice(i, i + 1000);
+    rows.push(
+      ...(await new Parse.Query('PushSubscription')
+        .containedIn('objectId', chunk)
+        .limit(chunk.length)
+        .find(master)),
+    );
+  }
+  return alive(Parse, rows, now);
+}
+
+/** The phones whose session still exists and has not expired; the others are deleted. */
+async function alive(Parse: ParseSdk, rows: ParseObject[], now: Date): Promise<Phone[]> {
+  if (!rows.length) return [];
   const sessionIds = [...new Set(rows.map((r) => r.get('session') as string))];
-  const alive = new Set<string>();
+  const live = new Set<string>();
   for (let i = 0; i < sessionIds.length; i += 1000) {
     const chunk = sessionIds.slice(i, i + 1000);
     const sessions = await new Parse.Query(Parse.Session)
@@ -81,21 +108,12 @@ export async function livePhones(
       .find(master);
     for (const s of sessions) {
       const expiresAt = s.get('expiresAt') as Date | undefined;
-      if (!expiresAt || expiresAt.getTime() > now.getTime()) alive.add(s.id!);
+      if (!expiresAt || expiresAt.getTime() > now.getTime()) live.add(s.id!);
     }
   }
-
-  const ended: ParseObject[] = [];
-  for (const row of rows) {
-    if (!alive.has(row.get('session') as string)) {
-      ended.push(row);
-      continue;
-    }
-    const userId = (row.get('user') as ParseUser).id!;
-    byUser.set(userId, [...(byUser.get(userId) ?? []), phoneOf(row)]);
-  }
+  const ended = rows.filter((r) => !live.has(r.get('session') as string));
   if (ended.length) await Parse.Object.destroyAll(ended, master).catch(() => undefined);
-  return byUser;
+  return rows.filter((r) => live.has(r.get('session') as string)).map(phoneOf);
 }
 
 /**
@@ -264,20 +282,38 @@ export async function deliverPush(
   Parse: ParseSdk,
   deps: CloudDeps,
   sends: { phones: Phone[]; message: PushMessage }[],
-): Promise<PushOutcome[]> {
+): Promise<PushReport> {
+  const report: PushReport = { sent: 0, gone: 0, failed: [] };
   const jobs = sends.flatMap((s) => s.phones.map((phone) => ({ phone, message: s.message })));
-  if (!jobs.length) return [];
+  if (!jobs.length) return report;
   const keys = await vapidKeys(Parse, deps).catch((err: unknown) => {
     deps.logger.warn({ err: (err as Error).message }, 'No key for phone notifications');
     return null;
   });
-  if (!keys) return [];
+  // No key: nothing can be sent now or later; not a failure to retry.
+  if (!keys) return report;
   const gone: ParseObject[] = [];
-  const outcomes = await mapLimit(jobs, SENDS_AT_ONCE, async ({ phone, message }) => {
-    const outcome = await sendPush(deps, keys, phone, message);
-    if (outcome === 'gone') gone.push(phone.row);
-    return outcome;
+  await mapLimit(jobs, SENDS_AT_ONCE, async ({ phone, message }) => {
+    const result = await sendPush(deps, keys, phone, message);
+    if (result.outcome === 'sent') report.sent += 1;
+    else if (result.outcome === 'gone') {
+      report.gone += 1;
+      gone.push(phone.row);
+    } else {
+      report.failed.push(phone.row.id!);
+      if (result.retryAfterMs)
+        report.retryAfterMs = Math.max(report.retryAfterMs ?? 0, result.retryAfterMs);
+    }
   });
   if (gone.length) await Parse.Object.destroyAll(gone, master).catch(() => undefined);
-  return outcomes;
+  return report;
+}
+
+/** What sending gave: counts, the phones to try again, and how long to wait first. */
+export interface PushReport {
+  sent: number;
+  gone: number;
+  /** PushSubscription ids whose push service failed: try them again later. */
+  failed: string[];
+  retryAfterMs?: number;
 }

@@ -1033,6 +1033,7 @@
       "startAt": "uusi aika",
       "endAt": "uusi päättymisaika",
       "location": "uusi paikka",
+      "route": "uusi nouto- tai jättöpaikka",
       "title": "uusi nimi",
       "config": "uudet tiedot"
     },

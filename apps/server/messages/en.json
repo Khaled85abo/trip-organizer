@@ -123,13 +123,33 @@
       "body": "{name} wrote: “{message}”",
       "button": "Open the postcard",
       "note": "Anyone with this link can open the postcard, and nothing else of the trip. It works for 30 days."
+    },
+    "changesDigest": {
+      "subject": "{trip}: changes to the plan",
+      "heading": "The plan changed",
+      "body": "Since our last email:",
+      "button": "Open the trip"
+    },
+    "todosDigest": {
+      "subject": "{trip}: your answers are needed",
+      "heading": "Your answers are needed",
+      "body": "These close soon:",
+      "button": "Open your to-dos"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: news for organizers",
+      "heading": "News for you as organizer",
+      "body": "In the last hour:",
+      "button": "Open the trip"
     }
   },
   "changes": {
     "startAt": "new time",
     "endAt": "new end time",
     "location": "new place",
-    "title": "new name"
+    "title": "new name",
+    "pickup": "new pickup",
+    "dropoff": "new drop-off"
   },
   "help": {
     "lost": "they are lost",
@@ -205,6 +225,10 @@
       "delayed": "Running late",
       "arrived": "Arrived",
       "info": "New update"
+    },
+    "away": {
+      "title": "While you were away",
+      "body": "Updates on your trip are waiting under the bell."
     }
   }
 }

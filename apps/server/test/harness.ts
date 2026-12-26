@@ -57,6 +57,9 @@ export async function startTestServer(
     LOG_LEVEL: 'silent',
     // The tests sign their users in with Keycloak tokens from a local key pair.
     AUTH_KEYCLOAK: 'on',
+    // Notifications are sent by the request itself, through the same queue the
+    // worker uses, so a test sees them at once; test/delivery.test.ts runs the worker's way.
+    NOTIFY_DELIVERY: 'inline',
     ...options.env,
   });
   const mailer = memoryMailer();

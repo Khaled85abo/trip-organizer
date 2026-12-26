@@ -123,13 +123,33 @@
       "body": "{name} yazdı: “{message}”",
       "button": "Kartpostalı aç",
       "note": "Bu bağlantıya sahip olan herkes kartpostalı açabilir, geziden başka hiçbir şeyi göremez. Bağlantı 30 gün geçerlidir."
+    },
+    "changesDigest": {
+      "subject": "{trip}: plandaki değişiklikler",
+      "heading": "Plan değişti",
+      "body": "Son e-postamızdan bu yana:",
+      "button": "Geziyi açın"
+    },
+    "todosDigest": {
+      "subject": "{trip}: yanıtlarınız bekleniyor",
+      "heading": "Yanıtlarınız bekleniyor",
+      "body": "Bunlar yakında kapanıyor:",
+      "button": "Yapılacaklarınızı açın"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: organizatörler için haberler",
+      "heading": "Organizatör olarak sizin için haberler",
+      "body": "Son bir saatte:",
+      "button": "Geziyi açın"
     }
   },
   "changes": {
     "startAt": "yeni saat",
     "endAt": "yeni bitiş saati",
     "location": "yeni yer",
-    "title": "yeni ad"
+    "title": "yeni ad",
+    "pickup": "yeni alış noktası",
+    "dropoff": "yeni bırakış noktası"
   },
   "help": {
     "lost": "kayboldu",
@@ -205,6 +225,10 @@
       "delayed": "Gecikiyor",
       "arrived": "Vardı",
       "info": "Yeni güncelleme"
+    },
+    "away": {
+      "title": "Siz yokken",
+      "body": "Gezinizle ilgili haberler zil simgesinin altında bekliyor."
     }
   }
 }

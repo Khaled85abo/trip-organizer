@@ -1,6 +1,6 @@
 # Plan · Notifications on the phone (Web Push) and notification settings
 
-Status: **built** (2026-12-26), steps 1–5 ([section 5](#5-build-order)). The user confirmed decisions D1–D6 and then D7–D10 (not too many on the phone) as recommended (2026-12-26, [section 4](#4-decisions)). What remains is a real push on real phones and browsers ([section 6](#6-checks)): Chrome under automation refuses to register with Google's push service. This is the rest of Phase 3.6 of the [roadmap](../09-roadmap.md) after the [offline plan](offline.md), and the *Notifications* sections of [04 · Features](../04-features.md#notifications-p2--p3) and [06 · Architecture](../06-architecture.md#notifications).
+Status: **built** (2026-12-26), steps 1–7 ([section 5](#5-build-order)); D11–D14 confirmed and built ([section 8](#8-next-email-and-sending-d11d14)). The user confirmed decisions D1–D6 and then D7–D10 (not too many on the phone) as recommended (2026-12-26, [section 4](#4-decisions)). What remains is a real push on real phones and browsers ([section 6](#6-checks)): Chrome under automation refuses to register with Google's push service. This is the rest of Phase 3.6 of the [roadmap](../09-roadmap.md) after the [offline plan](offline.md), and the *Notifications* sections of [04 · Features](../04-features.md#notifications-p2--p3) and [06 · Architecture](../06-architecture.md#notifications).
 
 ## 1. Goal
 
@@ -117,6 +117,10 @@ The Notifications screen says so under *What you hear about*.
 | D8 | The same thing again | **Once per 10 minutes** per conversation, step, check (same kind) | Every time; once until the app is opened | **confirmed** |
 | D9 | How many a day | **At most 6 ordinary ones in 24 hours**; safety and urgent changes beyond that | 3; 10; no limit | **confirmed** |
 | D10 | Bursts | **2 minutes between ordinary ones** | 5 minutes; none | **confirmed** |
+| D11 | Fewer emails | **Gather what can wait** (changes more than 12 h away, reminders, nudges, organizers' news) into digests; urgent news by email at once ([8.1](#81-d11--fewer-emails)) | A daily digest only; as now | **confirmed** |
+| D12 | What quiet hours held | **One "While you were away" push** when they end, for what is still unread ([8.2](#82-d12--while-you-were-away)) | Each held one at the end; nothing | **confirmed** |
+| D13 | Pickup and drop-off | **Count a transport step's `from` and `to` like its place** ([8.3](#83-d13--pickup-and-drop-off-changes)) | Also operator, vehicle, booking; as now | **confirmed** |
+| D14 | Where sending happens | **A delivery queue the worker sends**, every 2 s, safety first ([8.4](#84-d14--sending-in-the-background)) | After the response in-process; inline for small trips | **confirmed** |
 
 ## 5. Build order
 
@@ -147,10 +151,84 @@ Three read-only reviewers (server, web and service worker, the overload policy a
 - **Web and service worker:** D6 never shows nothing on Apple's push service (silently instead), only app screens count as *in front*, the test always shows; a tap navigates before focusing (one window action per tap); a slow first install says *try again* rather than *unsupported*; `PushRefresh` runs once per sign-in; one settings hook for the whole screen, so every refused save is said, and no refetch between queued saves; focus goes to the reason when the browser says no; times save when the member leaves the field.
 - **Policy:** the refinements in section 3.6.
 
-**Left for the user to decide** (not built):
+**Left for the user to decide** (not built; planned in [section 8](#8-next-email-and-sending-d11d14) as D11–D14):
 
 - **Email can still flood.** Each important plan change emails everyone it concerns (an organizer re-planning 15 steps a week before: up to 30 emails each); reminders and nudges send one email per to-do; organizers get an email per member's line and join request. Proposal: changes further than 12 hours away gathered into one email per member after 30–60 minutes without edits; one reminder email per member per run listing what closes; an hourly summary for organizers.
 - **Held back means not sent later.** What quiet hours or the limits hold back stays in the bell (and email) only. Proposal: one *While you were away* push when quiet hours end, when anything worth a phone waited.
 - **Pickup and drop-off changes** (a transport step's `from` and `to`) are not counted as important changes, so they notify nobody; nor is a gathering's meeting point.
 - **Large trips:** `notify()` sends inside the request; with a thousand members the organizer may wait for the sending. Proposal: hand delivery to the worker, for email too (as S40 suggested).
 - **Known soft spots:** two notifications at the same moment can both pass D8/D10; recent pushes are read through the `{user, readAt}` index (Parse refuses an index on `_created_at`).
+
+## 8. Next: email and sending (D11–D14)
+
+Planned 2026-12-26 from the review (section 7), at the user's request; confirmed as recommended and **built** the same day ([8.5](#85-built)). Each decision says what happens today, the choices, and a recommendation. Same rule as D7–D10: members who get too much stop reading, and then miss what matters (section 3.6).
+
+### 8.1 D11 · Fewer emails
+
+**Today.** Email has none of the phone's limits:
+
+- **Plan changes:** each change to a step's time or place emails everyone the step concerns, at once (`cloud/changes.ts`). An organizer re-planning 15 steps a week before sends each member 15 to 30 emails.
+- **Reminders:** one email per required to-do, a day before its deadline (`cloud/reminders.ts`, the worker). An opt-in dinner with a menu sends two in the same minute.
+- **Nudges:** one email per to-do nudged, each to-do once an hour (`cloud/dashboard/dashboard.ts`). Nudging eight to-dos sends a member eight emails.
+- **Organizers:** an email for each member's private line after 15 quiet minutes, for each join request to approve, each consent withdrawn and each menu published. On a 300-person event day, 30 to 60 emails per organizer.
+
+**Choices.**
+
+| | What | For | Against |
+|---|---|---|---|
+| **A (recommended)** | **Gather what can wait:** changes to steps more than 12 hours away, sent as one email per member and trip 30 minutes after the last such change (at most one every 3 hours); reminders falling within the same hour in one email (*2 things close tomorrow*); nudges to the same member within 10 minutes in one; for organizers, one summary an hour of join requests, consents, menus and members' lines. Urgent changes (12 hours), cancellations within 48 hours, safety checks and help requests keep their own email at once | Far fewer emails, nothing important later than half an hour | New email kinds in ten languages; a queue |
+| B | One daily digest only (docs/04 once planned an opt-in digest) | Fewest emails | A change for tomorrow morning can arrive tomorrow morning |
+| C | As now; members switch groups off | Nothing to build | The flood the review found stays |
+
+**How (A).** An `EmailDigest` queue (master only): the member, the trip, the kind (`plan`, `reminders`, `nudges`, `organizer`), the notifications it gathers, `sendAfter`. `notify()` adds to an open digest instead of emailing when the kind can wait; the worker sends due digests, claimed with a lease as reminders are. Each digest lists its items in the member's language, each linking to its screen; the group's email switch still decides. Three email kinds, `changesDigest`, `remindersDigest` and `organizerDigest`, in ten languages.
+
+### 8.2 D12 · While you were away
+
+**Today.** What quiet hours hold back never reaches the phone later; it waits in the bell (and comes by email where it does). A reminder that falls at 06:00, with quiet hours until 07:00, never buzzes.
+
+**Choices.**
+
+| | What | For | Against |
+|---|---|---|---|
+| **A (recommended)** | **One push when quiet hours end**, if anything worth a phone was held by them and is still unread: *While you were away · 3 updates on Old Damascus days* (or, for one, its own title and line), opening the trip. Only what quiet hours held: what the limits held (D8–D10) stays in the bell, since those limits are there so the phone is not flooded. Within 12 hours; counts as one ordinary push | The morning starts with one calm summary, nothing lost | A job and two texts in ten languages |
+| B | Each held notification sent when quiet hours end | Simple | A burst at 07:00: the flood again |
+| C | As now | Nothing to build | Morning reminders never reach the phone |
+
+**How (A).** `notify()` records `delivery.held: 'quiet'` and `heldUntil` (the earliest end of quiet hours among the member's phones, `quietHoursEnd`). The worker's minute job gathers each member's due, unread held notifications, sends one push to their phones (no longer quiet), and marks them sent. Texts `push.away.title` and `push.away.body` in the server catalogues.
+
+### 8.3 D13 · Pickup and drop-off changes
+
+**Today.** A change counts as important (a notice, an email, the phone within 12 hours) when it touches the step's start, end or place (`importantFields` in `cloud/changes.ts`). A transport step's pickup and drop-off (`from` and `to`) live in its settings, which the change log records only as "settings changed": moving the bus pickup on the day tells nobody. (A gathering's meeting place is the step's own place, already counted.)
+
+**Choices.**
+
+| | What | For | Against |
+|---|---|---|---|
+| **A (recommended)** | **A transport step's `from` and `to` count like its place:** those the step concerns hear *Bus to the harbour: new pickup Stureplan*, with the same rules as a moved step (D7, D3, D11) | The change that strands people on the day is told | Two change words (*new pickup*, *new drop-off*) in ten languages |
+| B | Also the operator, vehicle and booking reference | Complete | Noise: a new booking reference is not worth a notice |
+| C | As now; organizers write in the chat | Nothing to build | Easy to forget |
+
+**How (A).** The snapshot the change log compares gains `route` (`from` and `to` of a transport step), counted as important; the email and the bell describe it (`changes.pickup`, `changes.dropoff`); the Journey's "what's new" glow already covers settings.
+
+### 8.4 D14 · Sending in the background
+
+**Today.** `notify()` sends emails and pushes inside the request that caused them: 10 pushes and 5 emails at a time, each up to 5 seconds. On a 1000-member trip a safety check or a change takes about 30 seconds to answer, and minutes if a push service is slow; the organizer waits, and may see an error for a change that was saved.
+
+**Choices.**
+
+| | What | For | Against |
+|---|---|---|---|
+| **A (recommended)** | **A delivery queue the worker sends:** `notify()` saves the in-app notifications (the bell is live at once) and queues their delivery; a delivery loop in the worker, every 2 seconds and apart from the minute jobs, claims it with a lease, sends email and pushes, retries a failed send twice, honours a push service's *Retry-After*, safety checks and help requests first. D11's digests and D12's morning push run in the same place | Requests answer at once; phones still hear within seconds; survives restarts | The worker must run (it already must, for reminders); a few seconds' delay |
+| B | Send after answering, in the same server process | Quick to build | Lost if the server restarts mid-way; still loads the server |
+| C | Inline for small audiences (under 50), queued for larger | No delay on small trips | Two paths to keep right |
+
+**Build order:** D14 first (the queue where D11's digests and D12's morning push run), then D12, D11 and D13. **Checks:** server tests for each (a delivery claimed once by two workers, retried, safety first; a digest gathering 15 changes into one email and an urgent change still sent at once; one morning push for three held notifications and none for read ones; a pickup change noticed, a booking reference not), and the worker's loop in a test with a fake clock.
+
+### 8.5 Built
+
+- **D14** (`apps/server/src/delivery/queue.ts`, class `Delivery`): `notify()` saves the in-app notifications, decides each member's email (now, or for a digest) and phones (now, or held for the morning), and queues it. The worker's delivery loop (every 2 seconds, core workers only) claims due rows in batches with a lease (`claim`, `leaseUntil`; a stopped worker's rows are taken over), safety checks and help requests first, sends what is left of each (an email already sent is not sent again for a failed push), and tries again after 30 s, 60 s or the push service's `Retry-After`, three tries in all. `NOTIFY_DELIVERY=inline` sends through the same code in the request (tests, a single process without the worker). `testPush` stays direct: the member is waiting for it.
+- **D12** (`delivery/away.ts`): `delivery.held: 'quiet'` and `heldUntil` (the earliest end of quiet hours among the member's phones) on what quiet hours held; the worker's minute job sends one push per member once they are over, in the notification's own words for one, *While you were away* for several, skipping what was read; recorded once, on the newest, as one ordinary push; older than 12 hours is dropped.
+- **D11** (`delivery/digests.ts`, class `EmailDigest`, `emailDigest` and `DIGEST_TIMING` in shared): changes further than 12 hours away (a cancellation further than 48), reminders and nudges, and organizers' news (join requests, consent withdrawn, menus, members' lines) wait in one open digest per member, trip and kind; sent by the worker's minute job as one email listing each item with its own link (`changesDigest`, `todosDigest`, `organizerDigest`); a digest whose member has since turned that email off is dropped.
+- **D13** (`cloud/changes.ts`): a transport step's `from` and `to` are tracked as `route` and count as important; the email and the digest say *new pickup …* or *new drop-off …*; the Journey's *What's new* says *new pickup or drop-off*. A booking reference does not count.
+- **Checks** (the full suites were not run): `test/delivery.test.ts` (new, 7, run the worker's way: queued not sent; two workers at once send each row once; Retry-After honoured and the email not sent twice; three tries; a stopped worker's row taken over; three far-off changes in one email and an urgent one at once; every 3 hours; dropped when email is off; one morning push, then one *While you were away* for two, a read one skipped; a pickup change told, a booking reference not), shared 15, and the notifying areas' tests (265 in 20 files, plus 45 in 5), four of which now find their email in a digest (a nudge, a reminder, a join request, a member's line to the organizers).
+- **Known cost:** with phones on a big trip, `notify()` still reads each member's recent phone notifications in the request (ten members a query) to apply D8–D10.

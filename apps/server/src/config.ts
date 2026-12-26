@@ -212,6 +212,13 @@ const envSchema = z.object({
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean),
     ),
+  /**
+   * Who sends notifications' emails and pushes (docs/plans/web-push.md, D14):
+   * `worker` (the background worker, every 2 seconds; requests answer at once)
+   * or `inline` (the request itself, through the same queue: tests and a
+   * single-process setup without the worker).
+   */
+  NOTIFY_DELIVERY: z.enum(['worker', 'inline']).default('worker'),
   /** A folder of PMTiles map extracts the server serves at /tiles (development; production uses object storage or a CDN). */
   MAP_TILES_DIR: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

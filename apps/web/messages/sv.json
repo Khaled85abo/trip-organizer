@@ -1033,6 +1033,7 @@
       "startAt": "ny tid",
       "endAt": "ny sluttid",
       "location": "ny plats",
+      "route": "ny upphämtning eller avlämning",
       "title": "nytt namn",
       "config": "nya detaljer"
     },

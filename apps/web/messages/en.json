@@ -1033,6 +1033,7 @@
       "startAt": "new time",
       "endAt": "new end time",
       "location": "new place",
+      "route": "new pickup or drop-off",
       "title": "new name",
       "config": "new details"
     },

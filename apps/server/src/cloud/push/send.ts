@@ -59,13 +59,27 @@ export interface PushTarget {
 /** `sent`; `gone`: the phone no longer takes messages here, forget it; `failed`: try another time. */
 export type PushOutcome = 'sent' | 'gone' | 'failed';
 
+/** A failure may say when to try again (a push service's `Retry-After`, in ms). */
+export interface PushResult {
+  outcome: PushOutcome;
+  retryAfterMs?: number;
+}
+
+/** A `Retry-After` header (seconds or a date) in milliseconds, at most 10 minutes. */
+function retryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - Date.now();
+  return Number.isFinite(ms) && ms > 0 ? Math.min(ms, 10 * 60_000) : undefined;
+}
+
 export async function sendPush(
   deps: Pick<CloudDeps, 'fetch' | 'logger' | 'config'>,
   keys: VapidKeys,
   target: PushTarget,
   message: PushMessage,
-): Promise<PushOutcome> {
-  if (!pushHostAllowed(target.endpoint, deps.config.PUSH_HOSTS)) return 'gone';
+): Promise<PushResult> {
+  if (!pushHostAllowed(target.endpoint, deps.config.PUSH_HOSTS)) return { outcome: 'gone' };
   const host = new URL(target.endpoint).hostname;
   const payload: PushMessage = {
     ...message,
@@ -90,7 +104,7 @@ export async function sendPush(
     // The server's own pair was checked when loaded (keys.ts), so what fails
     // here is the phone's keys: nothing will ever reach it.
     deps.logger.warn({ err: (err as Error).message, host }, 'Push subscription unusable');
-    return 'gone';
+    return { outcome: 'gone' };
   }
   const headers = Object.fromEntries(
     Object.entries(request.headers as Record<string, string | number>)
@@ -107,12 +121,13 @@ export async function sendPush(
     });
     // An answer's body is never read: release the connection.
     await response.body?.cancel().catch(() => undefined);
-    if (response.status === 404 || response.status === 410) return 'gone';
-    if (response.ok) return 'sent';
+    if (response.status === 404 || response.status === 410) return { outcome: 'gone' };
+    if (response.ok) return { outcome: 'sent' };
     deps.logger.warn({ status: response.status, host }, 'Push refused');
-    return 'failed';
+    const later = retryAfter(response.headers.get('retry-after'));
+    return { outcome: 'failed', ...(later ? { retryAfterMs: later } : {}) };
   } catch (err) {
     deps.logger.warn({ err: (err as Error).message, host }, 'Push failed');
-    return 'failed';
+    return { outcome: 'failed' };
   }
 }

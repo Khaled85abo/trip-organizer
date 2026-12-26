@@ -123,13 +123,33 @@
       "body": "{name} kirjoittaa: ”{message}”",
       "button": "Avaa postikortti",
       "note": "Kuka tahansa, jolla on tämä linkki, voi avata postikortin mutta ei mitään muuta matkasta. Linkki toimii 30 päivää."
+    },
+    "changesDigest": {
+      "subject": "{trip}: muutoksia suunnitelmaan",
+      "heading": "Suunnitelma muuttui",
+      "body": "Edellisen viestimme jälkeen:",
+      "button": "Avaa matka"
+    },
+    "todosDigest": {
+      "subject": "{trip}: vastaustasi tarvitaan",
+      "heading": "Vastaustasi tarvitaan",
+      "body": "Nämä sulkeutuvat pian:",
+      "button": "Avaa tehtäväsi"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: uutisia järjestäjille",
+      "heading": "Uutisia sinulle järjestäjänä",
+      "body": "Viimeisen tunnin aikana:",
+      "button": "Avaa matka"
     }
   },
   "changes": {
     "startAt": "uusi aika",
     "endAt": "uusi päättymisaika",
     "location": "uusi paikka",
-    "title": "uusi nimi"
+    "title": "uusi nimi",
+    "pickup": "uusi noutopaikka",
+    "dropoff": "uusi jättöpaikka"
   },
   "help": {
     "lost": "on eksynyt",
@@ -205,6 +225,10 @@
       "delayed": "Myöhässä",
       "arrived": "Saapunut",
       "info": "Uusi päivitys"
+    },
+    "away": {
+      "title": "Sillä aikaa kun olit poissa",
+      "body": "Matkasi uutiset odottavat kellon alla."
     }
   }
 }

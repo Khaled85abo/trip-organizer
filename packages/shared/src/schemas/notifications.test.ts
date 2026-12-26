@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_QUIET_HOURS,
+  emailDigest,
   inQuietHours,
   notificationGroup,
   notificationGroups,
@@ -300,5 +301,30 @@ describe('not too many on the phone (D7–D10)', () => {
       quietHoursEnd(quiet, 'Europe/Stockholm', new Date('2027-06-19T03:00:00Z'))?.toISOString(),
     ).toBe('2027-06-19T05:00:00.000Z');
     expect(quietHoursEnd(quiet, 'Europe/Stockholm', new Date('2027-06-19T10:00:00Z'))).toBeNull();
+  });
+});
+
+describe('emails that can wait (D11)', () => {
+  it('gathers what can wait, and keeps urgent news, safety and what needs acting on at once', () => {
+    const later = { urgent: false };
+    expect(emailDigest('activity_changed', {}, later)).toBe('changes');
+    expect(emailDigest('activity_changed', {}, { urgent: true })).toBeNull();
+    expect(emailDigest('activity_cancelled', {}, later)).toBe('changes');
+    expect(emailDigest('activity_cancelled', {}, { urgent: false, soon: true })).toBeNull();
+    expect(emailDigest('action_reminder', {}, later)).toBe('todos');
+    expect(emailDigest('nudge', {}, later)).toBe('todos');
+    expect(emailDigest('invite_needs_approval', {}, later)).toBe('organizer');
+    expect(emailDigest('menu_published', {}, later)).toBe('organizer');
+    expect(emailDigest('chat_private', { side: 'organizers' }, later)).toBe('organizer');
+    // An organizer writing to the member: the member hears at once.
+    expect(emailDigest('chat_private', { side: 'member' }, later)).toBeNull();
+    for (const kind of [
+      'safety_check',
+      'help_requested',
+      'choose_again',
+      'ride_changed',
+      'invite_approved',
+    ] as const)
+      expect(emailDigest(kind, {}, later)).toBeNull();
   });
 });

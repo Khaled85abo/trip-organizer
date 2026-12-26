@@ -1033,6 +1033,7 @@
       "startAt": "nouvel horaire",
       "endAt": "nouvelle heure de fin",
       "location": "nouveau lieu",
+      "route": "nouveau lieu de prise en charge ou de dépose",
       "title": "nouveau nom",
       "config": "nouveaux détails"
     },

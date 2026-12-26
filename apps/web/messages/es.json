@@ -1033,6 +1033,7 @@
       "startAt": "nueva hora",
       "endAt": "nueva hora de fin",
       "location": "nuevo lugar",
+      "route": "nuevo punto de recogida o llegada",
       "title": "nuevo nombre",
       "config": "nuevos detalles"
     },

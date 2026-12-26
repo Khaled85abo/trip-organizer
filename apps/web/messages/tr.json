@@ -1033,6 +1033,7 @@
       "startAt": "yeni saat",
       "endAt": "yeni bitiş saati",
       "location": "yeni yer",
+      "route": "yeni alış veya bırakış noktası",
       "title": "yeni ad",
       "config": "yeni ayrıntılar"
     },

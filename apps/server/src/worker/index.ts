@@ -7,6 +7,7 @@ import { smtpMailer } from '../email/mailer';
 import { createFileStore } from '../files/store';
 import { createLogger } from '../logger';
 import type { ParseSdk } from '../cloud/types';
+import { runDeliveries } from '../delivery/queue';
 import { runAllJobs } from './jobs';
 
 /**
@@ -52,12 +53,27 @@ async function tick() {
   if (!stopping) timer = setTimeout(tick, 60_000);
 }
 let timer = setTimeout(tick, 2_000);
+
+// Notifications' emails and pushes (docs/plans/web-push.md, D14): every 2 seconds,
+// apart from the minute's jobs, so a safety check never waits behind a backup.
+async function deliver() {
+  try {
+    const sent = await runDeliveries(ctx);
+    if (sent) logger.debug({ sent }, 'Deliveries sent');
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Deliveries failed');
+  }
+  if (!stopping) deliveryTimer = setTimeout(deliver, 2_000);
+}
+// A media-only worker (video work) leaves them to the core workers.
+let deliveryTimer = config.WORKER_JOBS === 'media' ? undefined : setTimeout(deliver, 1_000);
 logger.info('Worker started');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     stopping = true;
     clearTimeout(timer);
+    clearTimeout(deliveryTimer);
     void Promise.allSettled([mongo.close(), files.close()]).finally(() => process.exit(0));
   });
 }
