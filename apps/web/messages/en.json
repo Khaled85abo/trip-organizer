@@ -72,7 +72,7 @@
     "travelSupport": "Travel support",
     "travelSupportHint": "Ask a guide for help, share where you are",
     "guide": "The guide",
-    "guideHint": "How everything works, as a short story",
+    "guideHint": "How everything works, step by step",
     "shareLocation": "Share my location",
     "shareLocationHint": "With your guides or other members",
     "leaveTrip": "Leave this trip",
@@ -839,7 +839,7 @@
     "revoked": "This invitation was withdrawn by the organizer.",
     "used": "This invitation has already been used. If it was you, find the trip under Your trips.",
     "newHere": "New here?",
-    "seeHow": "See how it works, in a short story",
+    "seeHow": "See how it works, step by step",
     "useInvitedAddress": "Sign in with the address the invitation was sent to ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Without sharing, the organizers do not see your needs. Talk to them directly about meals and anything else you need.",
     "withdrawNote": "You can change this at any time under To-dos on this trip.",
     "guideIntro": "Curious what comes next?",
-    "guideLink": "The guide tells it as a short story",
+    "guideLink": "The guide shows it step by step",
     "safety": "The app helps you communicate your needs. For severe allergies, always confirm with the staff on site as well.",
     "continue": "Continue to the trip"
   },
@@ -2625,70 +2625,59 @@
   },
   "guide": {
     "title": "The guide",
-    "tagline": "How your trip works, shown on the real screens.",
-    "metaDescription": "A story for members, a handbook for organizers, and short guides for group guides and partners.",
-    "who": "Who are you on this trip?",
+    "tagline": "How everything works, step by step, on the app’s real screens.",
+    "metaDescription": "Step-by-step help for members, organizers, group guides and partners, on the app’s real screens.",
     "language": "Language",
     "toApp": "Open the app",
     "howThisWorks": "How this works (opens the guide)",
     "play": "Play the clip",
     "pause": "Pause the clip",
     "onThisScreen": "On this screen",
-    "yourTurn": "Your turn",
     "goodToKnow": "Good to know",
-    "chapterOf": "Chapter {n} of {total}",
-    "stepOf": "Step {n} of {total}",
-    "minutes": "{n} min",
+    "important": "Important",
     "next": "Next",
     "previous": "Previous",
-    "more": "More of the guide",
-    "start": "Start reading",
     "search": "Search the guide",
     "searchEmpty": "Nothing found. Try another word.",
-    "books": {
-      "story": {
-        "title": "I'm going on a trip",
-        "subtitle": "Ahmed's weekend on Sandhamn",
-        "short": "The story",
-        "body": "Follow Ahmed from the invitation to the memories: eleven short chapters on the real screens.",
-        "meta": "{count} chapters · {minutes} min",
-        "end": "Back to the story"
+    "searchResults": "{count, plural, one {# result} other {# results}}",
+    "chooseRole": "Choose your role",
+    "common": "Common tasks",
+    "exampleNote": "The screens show an invented example trip. Its people, messages and photos are not real.",
+    "topicCount": "{count, plural, one {# topic} other {# topics}}",
+    "onThisPage": "On this page",
+    "whereToFind": "Where to find it",
+    "topicsNav": "All topics",
+    "related": "Related topics",
+    "updated": "Updated {date}",
+    "breadcrumb": "You are here",
+    "roles": {
+      "member": {
+        "title": "For members",
+        "body": "Join a trip, share your needs, make your choices and follow each day."
       },
       "organizer": {
-        "title": "I'm organizing",
-        "subtitle": "Sara's first trip",
-        "short": "The handbook",
-        "body": "Plan a trip in nine steps, from the first idea to the memories, as Sara does.",
-        "meta": "{count} steps · {minutes} min",
-        "end": "Back to the handbook"
+        "title": "For organizers",
+        "body": "Plan the trip, invite people, follow the answers and lead the days."
       },
       "group-guide": {
-        "title": "I'm a group guide",
-        "subtitle": "Jonas on the pier",
-        "short": "For group guides",
-        "body": "What a group guide sees beyond a member, and how to help someone who is lost.",
-        "meta": "{minutes} min",
-        "end": "Back to the guide"
+        "title": "For group guides",
+        "body": "Answer requests for help and keep the group together on the day."
       },
       "partner": {
-        "title": "I'm a partner",
-        "subtitle": "Lena's kitchen",
-        "short": "For partners",
-        "body": "For restaurants and others: what your link shows, and what you can do with it.",
-        "meta": "{minutes} min",
-        "end": "Back to the guide"
+        "title": "For partners",
+        "body": "For restaurants, bus companies and others who received a link."
       }
     },
-    "quick": {
-      "title": "In a hurry?",
-      "body": "The whole story in three steps.",
-      "join": "Join with the code from your email",
-      "joinBody": "Open the invitation, tap Join the trip, type the six digits.",
-      "needs": "Tell us your needs once",
-      "needsBody": "Your allergies and diet, shared the way you choose.",
-      "day": "On the day, open My trip",
-      "dayBody": "It opens on what is happening now, and what comes next.",
-      "read": "Read the chapter"
+    "sections": {
+      "start": "Get started",
+      "before": "Before the trip",
+      "during": "During the trip",
+      "health": "Health and safety",
+      "after": "After the trip",
+      "more": "More",
+      "setUp": "Set up the trip",
+      "people": "People and partners",
+      "departure": "Before departure"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2740,8 +2729,24 @@
       },
       "partner-scopes": {
         "title": "What a restaurant’s link can do",
-        "preset": "The restaurant preset, as Sara used it",
+        "preset": "The preset for a restaurant",
         "namesOff": "Off: guests are numbers. On, it shows first names of guests who agreed, behind a PIN."
+      },
+      "permissions": {
+        "title": "Who can do what",
+        "yes": "Yes",
+        "no": "No",
+        "task": "Task",
+        "plan": "See the plan, the map and the group chat",
+        "choices": "Make own choices and share own needs",
+        "help": "Receive requests for help",
+        "safety": "Run a safety check",
+        "edit": "Change the plan and the trip’s settings",
+        "invite": "Invite people and give roles",
+        "partners": "Create links for partners",
+        "needs": "See the needs members share",
+        "messages": "Answer private messages to the organizers",
+        "own": "Hand over or delete the trip"
       }
     }
   },

@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'Att göra och sista svarstider',
+  summary: 'Se vad arrangörerna behöver från dig, och när.',
+};
+
+<Ui k="tripNav.todo" /> samlar allt du behöver svara på: val, anmälningar, frågor och regler att
+bekräfta. Ringen visar hur långt du har kommit.
+
+<Screen
+  id="todo"
+  alt="Att göra: en ring som visar 1 av 6 klart, 5 saker kvar före resan; vad du delar på den här resan; och frågan om T-shirtstorlek, som stänger måndag 7 juni."
+>
+  <Spot at="ring">Hur mycket som är klart, och hur mycket som är kvar</Spot>
+  <Spot at="shirt">En fråga till hela resan, med tidpunkten när den stänger</Spot>
+</Screen>
+
+## Svara på en uppgift
+
+1. Öppna <Ui k="tripNav.todo" /> och börja med den som stänger först.
+2. Svara och spara. Du kan ändra ditt svar tills den stänger.
+
+Samma uppgifter visas som kort överst i <Ui k="nav.myTrip" />. Tryck på ett kort för att svara direkt.
+
+<Screen
+  id="journey-week-before"
+  alt="Min resa en vecka före: kort högst upp för Hur reser du? och lunchvalet, flikarna Dag 1 och Dag 2, och första punkten, Samling vid Strömkajen, om 1 vecka."
+/>
+
+## Om du inte svarar
+
+Du får en påminnelse dagen innan ett val stänger. Har du inte valt då får du arrangörernas standardval, om de har angett ett. Det står vid frågan vilket det är.
+
+<Diagram id="choice-life" />
+
+<GoodToKnow>
+
+Missat sista dagen? Fråga en arrangör i chatten. De kan fortfarande hjälpa dig fram till att steget börjar.
+
+</GoodToKnow>

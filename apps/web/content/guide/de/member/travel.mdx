@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Anreise auswählen',
+  summary: 'Mit der Gruppe, im gemeinsamen Auto oder mit eigenem Ticket.',
+};
+
+Für jede Fahrt legen die Organisatoren fest, welche Möglichkeiten es gibt. Du wählst eine davon vor Ablauf der Frist.
+
+<Screen
+  id="travel-options"
+  alt="Wie reist du? Gruppenfahrt (Fähre, Kick-off charter, von Strömkajen nach Sandhamn), Fahrgemeinschaft oder Eigenes Ticket, mit der Frist und dem, was du bekommst, wenn du nicht wählst."
+>
+  <Spot at="group">Mit der Gruppe, im gebuchten Verkehrsmittel</Spot>
+  <Spot at="rideshare">Im Auto von Teilnehmenden, am Steuer oder als Mitfahrt</Spot>
+  <Spot at="own">Mit eigenem Ticket; bei der Buchung hilft die Gruppenleitung</Spot>
+</Screen>
+
+1. Öffne die Station mit der Fahrt.
+2. Wähle, wie du reist.
+3. Tippe auf <Ui k="travel.confirm" />.
+
+## Ein Auto teilen
+
+- Du fährst selbst? Wähle <Ui k="travel.iDrive" /> und gib an, wie viele Plätze frei sind und wo du losfährst.
+- Du suchst eine Mitfahrt? Wähle <Ui k="travel.iNeedSeat" /> und steig bei einem Auto mit freiem Platz ein. Gibt es noch keins, sehen die Fahrenden, dass du suchst.
+
+Bietet jemand später weniger Plätze an, muss die Person, die zuletzt dazukam, neu wählen und erfährt es sofort.
+
+## Mit eigenem Ticket reisen
+
+Lies den Hinweis der Organisatoren, was du buchen sollst, und füge dein Ticket der Station hinzu, damit du es am Tag selbst zur Hand hast. Brauchst du Hilfe, tippe auf <Ui k="travel.askGuide" />.

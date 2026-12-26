@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowDown, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowDown, Check, Minus, RotateCcw, X } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Bubble } from '@/components/art/Bubble';
 import { artTone, type ArtKind } from '@/components/art/kinds';
@@ -12,7 +12,8 @@ import { cx } from '@/lib/cx';
  * and mirror in RTL. Each is a figure with a title; the words carry the
  * meaning, the pictures are decorative.
  */
-type DiagramId = 'allergy-flow' | 'choice-life' | 'roles' | 'trip-life' | 'partner-scopes';
+type DiagramId =
+  'allergy-flow' | 'choice-life' | 'roles' | 'permissions' | 'trip-life' | 'partner-scopes';
 
 export async function Diagram({ id }: { id: DiagramId }) {
   const t = await getTranslations('guide.diagrams');
@@ -20,6 +21,7 @@ export async function Diagram({ id }: { id: DiagramId }) {
     'allergy-flow': <AllergyFlow />,
     'choice-life': <ChoiceLife />,
     roles: <Roles />,
+    permissions: <Permissions />,
     'trip-life': <TripLife />,
     'partner-scopes': <PartnerScopes />,
   }[id];
@@ -77,7 +79,7 @@ function Down() {
   return <ArrowDown aria-hidden className="mx-auto size-5 text-text-muted" />;
 }
 
-/** D2: Ahmed's profile, his choice for this trip, and who sees what. */
+/** D2: a member's profile, their choice for this trip, and who sees what. */
 async function AllergyFlow() {
   const t = await getTranslations('guide.diagrams.allergy-flow');
   return (
@@ -151,6 +153,88 @@ async function Roles() {
           {t(`${key}Body`)}
         </Box>
       ))}
+    </div>
+  );
+}
+
+const permissionRoles = [
+  { role: 'member', art: 'people' },
+  { role: 'helper', art: 'binoculars' },
+  { role: 'co_organizer', art: 'calendar' },
+  { role: 'owner', art: 'sparkles' },
+] as const;
+
+/** What each role can do, and from which role on (docs/02-roles-and-permissions.md). */
+const permissions = [
+  { task: 'plan', from: 0 },
+  { task: 'choices', from: 0 },
+  { task: 'help', from: 1 },
+  { task: 'safety', from: 1 },
+  { task: 'edit', from: 2 },
+  { task: 'invite', from: 2 },
+  { task: 'partners', from: 2 },
+  { task: 'needs', from: 2 },
+  { task: 'messages', from: 2 },
+  { task: 'own', from: 3 },
+] as const;
+
+/** D6: who can do what. On a phone the columns are pictures, named above the table. */
+async function Permissions() {
+  const t = await getTranslations('guide.diagrams.permissions');
+  const roleName = await getTranslations('trips.role');
+  return (
+    <div className="flex flex-col gap-4">
+      <ul aria-hidden className="grid grid-cols-2 gap-2 sm:hidden">
+        {permissionRoles.map(({ role, art }) => (
+          <li key={role} className="flex items-center gap-2 text-sm font-bold text-text">
+            <Art kind={art} className="size-8!" />
+            <span className="min-w-0 hyphens-auto">{roleName(role)}</span>
+          </li>
+        ))}
+      </ul>
+      <table className="w-full border-collapse text-start">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-2 text-start align-bottom">
+              <span className="sr-only">{t('task')}</span>
+            </th>
+            {permissionRoles.map(({ role, art }) => (
+              <th
+                key={role}
+                scope="col"
+                className="w-10 px-0.5 pb-2 text-center align-bottom text-sm font-bold leading-tight text-text sm:w-28 sm:px-1"
+              >
+                <Art kind={art} className="mx-auto size-8! sm:size-10!" />
+                <span className="sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:hyphens-auto">
+                  {roleName(role)}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {permissions.map(({ task, from }) => (
+            <tr key={task} className="border-t border-border/70">
+              <th
+                scope="row"
+                className="py-2.5 pe-2 text-start text-sm font-semibold leading-snug text-text sm:text-base"
+              >
+                {t(task)}
+              </th>
+              {permissionRoles.map(({ role }, i) => (
+                <td key={role} className="px-0.5 py-2.5 text-center align-middle">
+                  {i >= from ? (
+                    <Check aria-hidden className="mx-auto size-5 text-success" strokeWidth={3} />
+                  ) : (
+                    <Minus aria-hidden className="mx-auto size-4 text-text-muted" />
+                  )}
+                  <span className="sr-only">{t(i >= from ? 'yes' : 'no')}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

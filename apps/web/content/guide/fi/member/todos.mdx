@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'Tehtävät ja määräajat',
+  summary: 'Katso, mitä järjestäjät tarvitsevat sinulta ja mihin mennessä.',
+};
+
+<Ui k="tripNav.todo" /> kokoaa kaiken, mihin sinun pitää vastata: valinnat, ilmoittautumiset,
+kysymykset ja vahvistettavat säännöt. Rengas näyttää, kuinka pitkällä olet.
+
+<Screen
+  id="todo"
+  alt="Tehtäväsi: rengas näyttää 1/6 valmiina, 5 asiaa jäljellä ennen matkaa; mitä jaat tällä matkalla; ja T-paitakokoa koskeva kysymys, joka sulkeutuu maanantaina 7. kesäkuuta."
+>
+  <Spot at="ring">Kuinka paljon on tehty ja kuinka paljon on jäljellä</Spot>
+  <Spot at="shirt">Kysymys koko matkalle ja hetki, jolloin se sulkeutuu</Spot>
+</Screen>
+
+## Vastaa tehtävään
+
+1. Avaa <Ui k="tripNav.todo" /> ja aloita siitä, joka sulkeutuu ensin.
+2. Vastaa ja tallenna. Voit muuttaa vastaustasi, kunnes tehtävä sulkeutuu.
+
+Samat tehtävät näkyvät kortteina näytön <Ui k="nav.myTrip" /> yläosassa. Napauta korttia, niin kysymys avautuu siinä.
+
+<Screen
+  id="journey-week-before"
+  alt="Matkani viikkoa ennen: yläosassa kortit kysymyksille Miten matkustat? ja lounasvalinnalle, välilehdet Päivä 1 ja Päivä 2 sekä ensimmäinen kohta, Kokoontuminen Strömkajenilla, viikon päästä."
+/>
+
+## Jos et vastaa
+
+Saat muistutuksen päivää ennen kuin valinta sulkeutuu. Jos et ole silloin valinnut, saat järjestäjien oletusvalinnan, jos he ovat asettaneet sellaisen. Kysymyksen yhteydessä kerrotaan, mikä se on.
+
+<Diagram id="choice-life" />
+
+<GoodToKnow>
+
+Myöhästyitkö määräajasta? Kysy järjestäjältä keskustelussa. Hän voi vielä auttaa, kunnes vaihe alkaa.
+
+</GoodToKnow>

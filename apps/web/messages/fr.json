@@ -72,7 +72,7 @@
     "travelSupport": "Aide en voyage",
     "travelSupportHint": "Demander de l’aide à un guide, partager votre position",
     "guide": "Le guide",
-    "guideHint": "Comment tout fonctionne, en une courte histoire",
+    "guideHint": "Comment tout fonctionne, étape par étape",
     "shareLocation": "Partager ma position",
     "shareLocationHint": "Avec vos guides ou d’autres participants",
     "leaveTrip": "Quitter ce voyage",
@@ -839,7 +839,7 @@
     "revoked": "L’organisateur a retiré cette invitation.",
     "used": "Cette invitation a déjà été utilisée. Si c’était vous, retrouvez le voyage dans Vos voyages.",
     "newHere": "Première visite ?",
-    "seeHow": "Découvrez comment ça marche, en une courte histoire",
+    "seeHow": "Découvrez comment ça marche, étape par étape",
     "useInvitedAddress": "Connectez-vous avec l’adresse à laquelle l’invitation a été envoyée ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Sans partage, les organisateurs ne voient pas vos besoins. Parlez-leur directement des repas et de tout ce dont vous avez besoin.",
     "withdrawNote": "Vous pouvez changer cela à tout moment dans À faire, dans ce voyage.",
     "guideIntro": "Envie de connaître la suite ?",
-    "guideLink": "Le guide la raconte en une courte histoire",
+    "guideLink": "Le guide la montre étape par étape",
     "safety": "L’application vous aide à communiquer vos besoins. En cas d’allergie sévère, confirmez toujours aussi auprès du personnel sur place.",
     "continue": "Continuer vers le voyage"
   },
@@ -2545,70 +2545,59 @@
   },
   "guide": {
     "title": "Le guide",
-    "tagline": "Comment fonctionne votre voyage, sur les vrais écrans.",
-    "metaDescription": "Une histoire pour les participants, un manuel pour les organisateurs, et de courts guides pour les guides de groupe et les partenaires.",
-    "who": "Qui êtes-vous dans ce voyage ?",
+    "tagline": "Comment tout fonctionne, étape par étape, sur les vrais écrans de l’application.",
+    "metaDescription": "Une aide étape par étape pour les participants, les organisateurs, les guides de groupe et les partenaires, sur les vrais écrans de l’application.",
     "language": "Langue",
     "toApp": "Ouvrir l’application",
     "howThisWorks": "Comment ça marche (ouvre le guide)",
     "play": "Lire l’extrait",
     "pause": "Mettre l’extrait en pause",
     "onThisScreen": "Sur cet écran",
-    "yourTurn": "À vous",
     "goodToKnow": "Bon à savoir",
-    "chapterOf": "Chapitre {n} sur {total}",
-    "stepOf": "Étape {n} sur {total}",
-    "minutes": "{n} min",
+    "important": "Important",
     "next": "Suivant",
     "previous": "Précédent",
-    "more": "Plus du guide",
-    "start": "Commencer la lecture",
     "search": "Rechercher dans le guide",
     "searchEmpty": "Rien trouvé. Essayez un autre mot.",
-    "books": {
-      "story": {
-        "title": "Je pars en voyage",
-        "subtitle": "Le week-end d’Ahmed à Sandhamn",
-        "short": "L’histoire",
-        "body": "Suivez Ahmed de l’invitation aux souvenirs : onze courts chapitres sur les vrais écrans.",
-        "meta": "{count} chapitres · {minutes} min",
-        "end": "Retour à l’histoire"
+    "searchResults": "{count, plural, one {# résultat} many {# résultats} other {# résultats}}",
+    "chooseRole": "Choisissez votre rôle",
+    "common": "Tâches courantes",
+    "exampleNote": "Les écrans montrent un voyage d’exemple inventé. Les personnes, les messages et les photos ne sont pas réels.",
+    "topicCount": "{count, plural, one {# sujet} many {# sujets} other {# sujets}}",
+    "onThisPage": "Sur cette page",
+    "whereToFind": "Où le trouver",
+    "topicsNav": "Tous les sujets",
+    "related": "Sujets liés",
+    "updated": "Mis à jour le {date}",
+    "breadcrumb": "Vous êtes ici",
+    "roles": {
+      "member": {
+        "title": "Pour les participants",
+        "body": "Rejoindre un voyage, indiquer vos besoins, faire vos choix et suivre chaque jour."
       },
       "organizer": {
-        "title": "J’organise",
-        "subtitle": "Le premier voyage de Sara",
-        "short": "Le manuel",
-        "body": "Planifiez un voyage en neuf étapes, de la première idée aux souvenirs, comme Sara.",
-        "meta": "{count} étapes · {minutes} min",
-        "end": "Retour au manuel"
+        "title": "Pour les organisateurs",
+        "body": "Planifier le voyage, inviter, suivre les réponses et mener les journées."
       },
       "group-guide": {
-        "title": "Je suis guide de groupe",
-        "subtitle": "Jonas sur le quai",
-        "short": "Pour les guides de groupe",
-        "body": "Ce qu’un guide de groupe voit en plus d’un participant, et comment aider quelqu’un qui a perdu le groupe.",
-        "meta": "{minutes} min",
-        "end": "Retour au guide"
+        "title": "Pour les guides de groupe",
+        "body": "Répondre aux demandes d’aide et garder le groupe ensemble sur place."
       },
       "partner": {
-        "title": "Je suis partenaire",
-        "subtitle": "La cuisine de Lena",
-        "short": "Pour les partenaires",
-        "body": "Pour les restaurants et les autres : ce que montre votre lien, et ce que vous pouvez en faire.",
-        "meta": "{minutes} min",
-        "end": "Retour au guide"
+        "title": "Pour les partenaires",
+        "body": "Pour les restaurants, les autocaristes et tous ceux qui ont reçu un lien."
       }
     },
-    "quick": {
-      "title": "Pressé ?",
-      "body": "Toute l’histoire en trois étapes.",
-      "join": "Rejoignez avec le code reçu par e-mail",
-      "joinBody": "Ouvrez l’invitation, touchez Rejoindre le voyage, saisissez les six chiffres.",
-      "needs": "Dites-nous une fois vos besoins",
-      "needsBody": "Vos allergies et votre régime, partagés comme vous le choisissez.",
-      "day": "Le jour J, ouvrez Mon voyage",
-      "dayBody": "Il s’ouvre sur ce qui se passe maintenant, et sur la suite.",
-      "read": "Lire le chapitre"
+    "sections": {
+      "start": "Pour commencer",
+      "before": "Avant le voyage",
+      "during": "Pendant le voyage",
+      "health": "Santé et sécurité",
+      "after": "Après le voyage",
+      "more": "Plus",
+      "setUp": "Préparer le voyage",
+      "people": "Personnes et partenaires",
+      "departure": "Avant le départ"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2660,8 +2649,24 @@
       },
       "partner-scopes": {
         "title": "Ce que permet le lien d’un restaurant",
-        "preset": "Le préréglage restaurant, tel que Sara l’a utilisé",
+        "preset": "Le préréglage pour un restaurant",
         "namesOff": "Désactivé : les invités sont des numéros. Activé, il montre les prénoms des invités qui l’ont accepté, derrière un code PIN."
+      },
+      "permissions": {
+        "title": "Qui peut faire quoi",
+        "yes": "Oui",
+        "no": "Non",
+        "task": "Tâche",
+        "plan": "Voir le programme, la carte et la discussion du groupe",
+        "choices": "Faire ses propres choix et partager ses besoins",
+        "help": "Recevoir les demandes d’aide",
+        "safety": "Lancer une vérification de sécurité",
+        "edit": "Modifier le programme et les réglages du voyage",
+        "invite": "Inviter des personnes et donner des rôles",
+        "partners": "Créer des liens pour les partenaires",
+        "needs": "Voir les besoins que les participants partagent",
+        "messages": "Répondre aux messages privés adressés aux organisateurs",
+        "own": "Transmettre ou supprimer le voyage"
       }
     }
   },

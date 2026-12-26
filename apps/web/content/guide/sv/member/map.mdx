@@ -1,0 +1,38 @@
+export const meta = {
+  title: 'Använd kartan och hitta gruppen',
+  summary: 'Vägbeskrivningar, din position och en kompass som inte behöver täckning.',
+};
+
+<Ui k="tripNav.map" /> visar dagens stopp i ordning, sammanbundna så som gruppen reser.
+
+<Screen
+  id="map-morning"
+  alt="Kartan för dag 1: samlingen vid Strömkajen som en blank bubbla med rutten, ett kort med Vägbeskrivning, och runda knappar för att visa var jag är och be en guide om hjälp."
+>
+  <Spot at="directions">Vägbeskrivning i din egen kartapp</Spot>
+  <Spot at="locate">Visar var du är</Spot>
+  <Spot at="help">Be en guide om hjälp, om du behöver</Spot>
+</Screen>
+
+## Följ kompassen
+
+1. Öppna <Ui k="nav.settings" /> och sedan <Ui k="find.title" />.
+2. Tryck på <Ui k="find.start" /> och tillåt position och rörelsesensorer.
+3. Gå dit pilen pekar. Inom 20 meter står det <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Hitta gruppen: kompassen med en stor pil mot mötesplatsen vid Strömkajen, 330 meter bort."
+/>
+
+Kompassen pekar mot mötesplatsen, nästa steg eller en guide som delar sin plats med dig. Den fungerar utan karta och utan täckning.
+
+## Dela var du är
+
+Öppna <Ui k="nav.settings" /> och sedan <Ui k="nav.shareLocation" />. Välj vem som ser dig (dina guider, alla eller personer du väljer) och hur länge. Delningen slutar av sig själv, och en rad överst låter dig avbryta när som helst.
+
+<GoodToKnow>
+
+Bara din senaste position sparas, och den raderas när du slutar dela. Den uppdateras bara medan appen är öppen.
+
+</GoodToKnow>

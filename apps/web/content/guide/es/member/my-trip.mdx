@@ -1,0 +1,46 @@
+export const meta = {
+  title: 'Sigue el día',
+  summary: 'Mi viaje se abre en lo que pasa ahora y muestra lo que viene después.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Mi viaje el viernes por la mañana: el punto de encuentro en Strömkajen está destacado con Ahora mismo, el barco a Sandhamn a las 9:00 espera encima, una insignia del tiempo marca 17 grados, y las pestañas Día 1 y Día 2."
+>
+  <Spot at="badge">El tiempo donde está la etapa, a su hora</Spot>
+  <Spot at="tabs">Una página por día: desliza para pasar al siguiente</Spot>
+</Screen>
+
+El día es un camino. La etapa del centro muestra su hora, su lugar y lo que te toca a ti. Lo que viene está encima y lo que ya pasó, debajo. Toca una etapa para ver todos los detalles.
+
+- Desliza, o toca un día, para ver otro día.
+- Toca <Ui k="journey.jumpToNow" /> para volver al presente.
+- Toca el tiempo para ver el día hora a hora.
+
+<Clip
+  id="swipe-days"
+  alt="Un dedo desliza Mi viaje del viernes al sábado, donde el desayuno pasa a primer plano y las pestañas de los días se mueven, y luego vuelve al viernes."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="El tiempo del día en Strömkajen, hora a hora, con el amanecer y la hora del punto de encuentro marcados."
+/>
+
+## La tarjeta de la mañana y de la noche
+
+Por la noche, una tarjeta arriba resume el día siguiente: la primera etapa, una hora para el despertador y qué tener listo. Por la mañana dice qué ponerte y qué te pide el día. Toca <Ui k="dayCard.gotIt" /> para plegarla.
+
+<Screen
+  id="day-card"
+  alt="Mi viaje la noche anterior: una tarjeta para mañana con la primera y la última etapa, una hora sugerida para el despertador, las temperaturas, qué tener listo y Guardar para la pantalla de bloqueo."
+/>
+
+## Ten el día en la pantalla de bloqueo
+
+Toca <Ui k="dayCard.savePicture" />, o abre <Ui k="todayPicture.tile" /> en <Ui k="nav.settings" />. Guarda la imagen y ponla de fondo. Así ves las horas del día sin abrir la aplicación. Si el plan cambia, la aplicación ofrece una imagen nueva.
+
+<Screen
+  id="today-picture"
+  alt="Tu día en la pantalla de bloqueo: vista previa de una imagen con las etapas del viernes, sus horas y lugares."
+/>

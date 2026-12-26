@@ -1,0 +1,38 @@
+export const meta = {
+  title: 'Utiliser la carte et retrouver le groupe',
+  summary: 'Des itinéraires, votre position et une boussole qui se passe de réseau.',
+};
+
+<Ui k="tripNav.map" /> montre les étapes du jour dans l’ordre, reliées comme le groupe se déplace.
+
+<Screen
+  id="map-morning"
+  alt="La carte du jour 1 : le rendez-vous à Strömkajen dans une bulle brillante avec l’itinéraire, une carte avec Itinéraire, et des boutons ronds pour montrer où je suis et demander à un guide."
+>
+  <Spot at="directions">L’itinéraire dans votre propre application de cartes</Spot>
+  <Spot at="locate">Montre où vous êtes</Spot>
+  <Spot at="help">Demander à un guide, si besoin</Spot>
+</Screen>
+
+## Suivre la boussole
+
+1. Ouvrez <Ui k="nav.settings" />, puis <Ui k="find.title" />.
+2. Touchez <Ui k="find.start" /> et autorisez la position et les capteurs de mouvement.
+3. Marchez dans le sens de la flèche. À moins de 20 mètres, elle indique <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Retrouver le groupe : la boussole avec une grande flèche vers le point de rendez-vous à Strömkajen, à 330 mètres."
+/>
+
+La boussole montre le point de rendez-vous, la prochaine étape ou un guide qui partage sa position avec vous. Elle fonctionne sans carte et sans réseau.
+
+## Partager votre position
+
+Ouvrez <Ui k="nav.settings" />, puis <Ui k="nav.shareLocation" />. Choisissez qui vous voit (vos guides, tout le monde ou certaines personnes) et pendant combien de temps. Le partage s’arrête tout seul, et une barre en haut permet de l’arrêter à tout moment.
+
+<GoodToKnow>
+
+Seule votre dernière position est conservée, et elle est supprimée dès que vous arrêtez. Elle n’est mise à jour que lorsque l’application est ouverte.
+
+</GoodToKnow>

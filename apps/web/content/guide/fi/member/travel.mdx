@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Valitse, miten matkustat',
+  summary: 'Ryhmän mukana, yhteisessä autossa tai omalla lipulla.',
+};
+
+Järjestäjät päättävät jokaisesta siirtymästä, mitkä tavat ovat valittavissa. Sinä valitset niistä yhden ennen määräaikaa.
+
+<Screen
+  id="travel-options"
+  alt="Miten matkustat? Ryhmäkuljetus (lautta, Kick-off charter, Strömkajenilta Sandhamniin), Kimppakyyti tai Oma lippu, sekä määräaika ja se, mitä saat, jos et valitse."
+>
+  <Spot at="group">Ryhmän mukana järjestäjän varaamalla kyydillä</Spot>
+  <Spot at="rideshare">Osallistujan autossa, kuljettajana tai matkustajana</Spot>
+  <Spot at="own">Omalla lipulla; opas auttaa varauksessa</Spot>
+</Screen>
+
+1. Avaa siirtymän vaihe.
+2. Valitse, miten matkustat.
+3. Napauta <Ui k="travel.confirm" />.
+
+## Jaa auto
+
+- Ajatko itse? Valitse <Ui k="travel.iDrive" /> ja kerro, montako paikkaa on vapaana ja mistä lähdet.
+- Tarvitsetko kyydin? Valitse <Ui k="travel.iNeedSeat" /> ja liity autoon, jossa on tilaa. Jos sellaista ei vielä ole, kuljettajat näkevät, että etsit kyytiä.
+
+Jos kuljettaja myöhemmin vähentää paikkoja, viimeksi liittyneen pitää valita uudelleen, ja hän saa tiedon heti.
+
+## Matkusta omalla lipulla
+
+Lue järjestäjien ohje siitä, mitä varata, ja lisää lippusi vaiheeseen, niin se on päivän tullen käsillä. Jos tarvitset apua, napauta <Ui k="travel.askGuide" />.

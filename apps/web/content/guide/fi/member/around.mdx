@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Sovellus yhdellä silmäyksellä',
+  summary: 'Viisi välilehteä, kello ja keskustelu: mistä mikin löytyy.',
+};
+
+Matkan sisällä alareunan palkki vie sinut kaikkialle.
+
+- <Ui k="nav.home" />: kaikki matkasi.
+- <Ui k="nav.myTrip" />: ohjelma, avattuna siihen, mitä tapahtuu nyt.
+- <Ui k="tripNav.map" />: päivän pysähdykset, reittiohjeet ja apu.
+- <Ui k="tripNav.todo" />: mihin sinun pitää vielä vastata. Numero kertoo, montako on jäljellä.
+- <Ui k="nav.settings" />: profiilisi ja kaikki muu matkasta.
+
+Kello ja keskustelu ovat matkan jokaisen näytön yläreunassa. Numero niissä kertoo, että on jotain uutta.
+
+## Kaikki asetuksissa
+
+Napauta <Ui k="nav.settings" />, niin pääset asiakirjoihin, kuviin, kuka on kuka -sivulle, pakkauslistaan, passiin ja hätäkorttiin. Omat asetuksesi ovat niiden alla.
+
+<Screen
+  id="settings-sheet"
+  alt="Asetukset: ylhäällä Ahmed Haddadin profiilikortti ja sen alla Tämä matka, jossa on ruudut päiväohjelmalle, kuville ja videoille, asiakirjoille, kuka on kuka -sivulle, esteettömyydelle ja terveydelle, hätätilanteelle, allergiakortille ja lukitusnäytölle."
+>
+  <Spot at="profile">Matkaprofiilisi: ruokavalio, allergiat, esteettömyys, hätäyhteyshenkilö</Spot>
+  <Spot at="trip">Kaikki muu tästä matkasta, jokaiselle asialle oma ruutu</Spot>
+</Screen>
+
+## Yhdistä nimet kasvoihin
+
+<Ui k="tripNav.directory" /> näyttää kortin jokaisesta matkalla olevasta. Lisää omaasi kuva ja rivi
+itsestäsi ja valitse, näkevätkö muut puhelinnumerosi ja sähköpostisi.
+
+## Pidä liput ja paperit yhdessä
+
+<Ui k="tripNav.documents" /> sisältää matkan liput, passit ja vakuutuspaperit. Lisää omasi tai avaa
+ne, jotka järjestäjät ovat lisänneet sinulle. Koodi näkyy QR-koodina, valmiina luettavaksi.

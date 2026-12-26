@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Einer Reise beitreten',
+  summary: 'Einladung öffnen, mit einem Code anmelden und die App griffbereit haben.',
+};
+
+Du brauchst die Einladung, die dir der Organisator per E-Mail geschickt hat. Du musst kein Passwort wählen und nichts aus einem App-Store laden.
+
+## Einladung öffnen
+
+1. Öffne die E-Mail und tippe auf den Knopf.
+2. Prüfe Name, Datum und Ort der Reise und tippe auf <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="Die Einladungs-E-Mail: Sara Berg hat dich zu Kick-off auf Sandhamn eingeladen, 11.–12. Juni 2027, mit einem orangefarbenen Knopf, der die Einladung öffnet."
+>
+  <Spot at="join">Öffnet die Reise mit deiner persönlichen Einladung</Spot>
+</Screen>
+
+## Mit einem Code anmelden
+
+1. Gib die Adresse ein, an die die Einladung ging, und tippe auf <Ui k="signIn.sendCode" />.
+2. Suche den sechsstelligen Code in deinen E-Mails und gib ihn ein. Mit der letzten Ziffer bist du angemeldet.
+3. Beim ersten Mal gibst du deinen Namen so ein, wie ihn die anderen auf der Reise sehen sollen.
+
+<Screen
+  id="sign-in-code"
+  alt="Schau in dein Postfach: Ein 6-stelliger Code wurde an die eingeladene Adresse geschickt. Ein Feld für den Code aus der E-Mail und ein Knopf Reise beitreten."
+>
+  <Spot at="code">Der Code aus der E-Mail. Nach sechs Ziffern meldet er dich von selbst an</Spot>
+</Screen>
+
+<GoodToKnow>
+
+Ein Code gilt einmal und zehn Minuten lang. Eine Einladung gilt 30 Tage; danach bitte den Organisator, sie erneut zu senden.
+
+</GoodToKnow>
+
+## App zum Startbildschirm hinzufügen
+
+Tippe auf dem Telefon auf <Ui k="pwa.install" />, wenn die App es anbietet, oder später in <Ui k="nav.settings" />. Sie öffnet sich dann im Vollbild wie jede andere App. Auf einem iPhone ist das auch für Benachrichtigungen nötig.
+
+## Deine Reisen finden
+
+<Ui k="nav.home" /> zeigt die Reisen, auf denen du gerade bist oder bald sein wirst. Am Tag nach
+ihrem Ende wandert eine Reise zu <Ui k="nav.oldTrips" />.
+
+<Screen
+  id="trip-list"
+  alt="Deine Reisen: die Karte von Kick-off auf Sandhamn, 11.–12. Juni 2027, markiert als Teilnehmer."
+>
+  <Spot at="trip">Jede Reise, bei der du dabei bist, mit deiner Rolle</Spot>
+</Screen>

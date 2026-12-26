@@ -1,15 +1,16 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Lightbulb, Pointer } from 'lucide-react';
+import { CircleAlert, Lightbulb } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { clipInfo, clipSources } from '@/lib/guide/clips';
 import { shotAnchor, shotInfo, shotSrc } from '@/lib/guide/shots';
+import { cx } from '@/lib/cx';
 import { ClipPlayer } from './ClipPlayer';
 import { ShotFigure, type ShotSpot } from './ShotFigure';
 
 /**
- * The pieces a chapter is written with (content/guide/<locale>/…mdx). Server
+ * The pieces a topic is written with (content/guide/<locale>/…mdx). Server
  * components: they read the capture manifest and the app's own messages, so
- * a chapter's words and pictures stay in step with the app.
+ * a topic's words and pictures stay in step with the app.
  */
 
 /** A numbered part of a `<Screen>`: `<Spot at="gluten">Tick what you can't eat</Spot>`. */
@@ -83,31 +84,45 @@ export async function Clip({ id, alt, caption }: { id: string; alt: string; capt
   );
 }
 
-/** "Your turn": what the reader does, in at most three steps (an ordered list inside). */
-export async function YourTurn({ children }: { children: ReactNode }) {
-  const t = await getTranslations('guide');
-  return (
-    <section className="guide-your-turn my-8" aria-label={t('yourTurn')}>
-      <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-primary">
-        <Pointer aria-hidden className="size-4" />
-        {t('yourTurn')}
-      </p>
-      <div className="guide-your-turn-body">{children}</div>
-    </section>
-  );
-}
-
 /** "Good to know": a calm note, such as what the kitchen sees. */
 export async function GoodToKnow({ children }: { children: ReactNode }) {
   const t = await getTranslations('guide');
   return (
-    <aside className="guide-good-to-know my-8" aria-label={t('goodToKnow')}>
-      <span aria-hidden className="guide-good-to-know-icon">
-        <Lightbulb className="size-4" />
+    <Note className="guide-note-good" title={t('goodToKnow')} icon={<Lightbulb />}>
+      {children}
+    </Note>
+  );
+}
+
+/** "Important": what the reader must not miss, such as when an answer cannot be changed. */
+export async function Important({ children }: { children: ReactNode }) {
+  const t = await getTranslations('guide');
+  return (
+    <Note className="guide-note-important" title={t('important')} icon={<CircleAlert />}>
+      {children}
+    </Note>
+  );
+}
+
+function Note({
+  title,
+  icon,
+  className,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <aside className={cx('guide-note', className)} aria-label={title}>
+      <span aria-hidden className="guide-note-icon">
+        {icon}
       </span>
       <div className="min-w-0">
-        <p className="font-bold text-text">{t('goodToKnow')}</p>
-        <div className="text-text">{children}</div>
+        <p className="font-extrabold text-text">{title}</p>
+        <div className="guide-note-body">{children}</div>
       </div>
     </aside>
   );

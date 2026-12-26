@@ -11,7 +11,7 @@
  * fiction, and paintings instead of photos. The trip runs Friday 11 and
  * Saturday 12 June 2027; Nora (invited in English) and Vera (in Swedish)
  * never join, for the invitation pages. The capture sets the browser's clock to the moment
- * each chapter tells.
+ * each topic shows.
  *
  * Each run starts over: it deletes the personas' accounts and every object of
  * their trips with the master key, then builds the trip again. Development
@@ -270,6 +270,8 @@ async function upload(who: Session, tripId: string, file: string, purpose: 'cove
 
 const at = (date: string, time: string) => zonedDateTimeToUtc(date, time, TZ).toISOString();
 const t = translatable;
+/** Facilities a step has (docs/04-features.md, access and health). */
+const offers = (kinds: string[]) => kinds.map((kind) => ({ kind, status: 'yes' }));
 
 const DAY1 = '2027-06-11';
 const DAY2 = '2027-06-12';
@@ -307,6 +309,10 @@ async function main() {
         memberPods: true,
         retentionDays: 30,
         currency: 'SEK',
+        groupSupport: [
+          { kind: 'firstAid', status: 'yes' },
+          { kind: 'water', status: 'yes' },
+        ],
         contacts: [
           { name: 'Sara Berg', phone: phones.sara, role: 'Organizer' },
           { name: 'Jonas Ek', phone: phones.jonas, role: 'Group guide' },
@@ -333,6 +339,11 @@ async function main() {
   ids.gathering = await save({
     type: 'gathering',
     title: t(words.gathering),
+    facilities: {
+      items: offers(['stepFree', 'toilet', 'seating', 'parking']),
+      terrain: 'flat',
+      walkMeters: 200,
+    },
     startAt: at(DAY1, '08:30'),
     location: { ...places.stromkajen, directionsNote: 'By the blue ticket booth' },
     config: {
@@ -343,6 +354,7 @@ async function main() {
   ids.boat = await save({
     type: 'transport',
     title: t(words.boat),
+    facilities: { items: offers(['toilet', 'seating', 'shelter', 'firstAid']), terrain: 'flat' },
     startAt: at(DAY1, '09:00'),
     endAt: at(DAY1, '11:00'),
     choiceDeadline: at('2027-06-09', '18:00'),
@@ -378,6 +390,10 @@ async function main() {
   ids.lunch = await save({
     type: 'meal',
     title: t(words.lunch),
+    facilities: {
+      items: offers(['stepFree', 'toilet', 'accessibleToilet', 'seating', 'water']),
+      terrain: 'flat',
+    },
     startAt: at(DAY1, '12:30'),
     endAt: at(DAY1, '14:00'),
     choiceDeadline: at('2027-06-10', '18:00'),
@@ -444,6 +460,7 @@ async function main() {
   ids.freeTime = await save({
     type: 'free_time',
     title: t(words.freeTime),
+    facilities: { items: offers(['toilet', 'water']), terrain: 'steep' },
     startAt: at(DAY1, '14:30'),
     endAt: at(DAY1, '17:30'),
     art: 'kayak',
@@ -476,6 +493,10 @@ async function main() {
   ids.spa = await save({
     type: 'ticketed',
     title: t(words.spa),
+    facilities: {
+      items: offers(['stepFree', 'elevator', 'toilet', 'accessibleToilet', 'seating']),
+      terrain: 'flat',
+    },
     startAt: at(DAY1, '15:00'),
     endAt: at(DAY1, '17:00'),
     participation: 'opt_in',
@@ -497,6 +518,7 @@ async function main() {
   ids.dinner = await save({
     type: 'meal',
     title: t(words.dinner),
+    facilities: { items: offers(['stepFree', 'toilet', 'seating', 'shelter']), terrain: 'flat' },
     startAt: at(DAY1, '19:00'),
     location: places.restaurant,
     art: 'dinner',
@@ -566,9 +588,9 @@ async function main() {
     sara,
   );
 
-  console.log('Cover photo and weather scenes…');
-  const coverUpload = await upload(sara, tripId, join(PLATES, 'clear-day-summer.webp'), 'cover');
-  await call('setTripCover', { tripId, uploadId: coverUpload, useAccent: false }, sara);
+  console.log('Weather scenes…');
+  // No cover photo: the pages keep the theme's calm background, and the capture sets one
+  // only while it photographs the trip's settings (e2e/guide/shots.ts).
   await seedScenes(sara.session, tripId).catch((err: Error) =>
     console.warn(
       `  Scenes skipped: ${err.message} (npm run weather:plates -w @trip-organizer/web)`,

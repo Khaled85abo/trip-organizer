@@ -1,0 +1,49 @@
+export const meta = {
+  title: 'Indiquer vos besoins',
+  summary:
+    'Saisissez une fois votre régime, vos allergies et vos besoins d’accès, et décidez qui les voit.',
+};
+
+Votre profil de voyage vous appartient et sert pour tous vos voyages. Un voyage ne le voit que si vous êtes d’accord.
+
+## Remplir votre profil de voyage
+
+1. Ouvrez <Ui k="nav.settings" /> et touchez votre nom.
+2. Cochez ce que vous ne pouvez pas manger et indiquez à quel point c’est grave. Choisissez <Ui k="allergens.severity.severe" /> si une trace peut être dangereuse.
+3. Ajoutez ce qui compte aussi : boissons, déplacements, médicaments, contact d’urgence.
+
+<Screen
+  id="profile-allergy"
+  alt="Les allergies du profil de voyage : Gluten est coché et marqué Allergie sévère, avec la question Votre allergie (Gluten) est-elle grave ? et un interrupteur pour le stylo d’adrénaline."
+>
+  <Spot at="gluten">Les 14 allergènes que les restaurants doivent déclarer par la loi</Spot>
+  <Spot at="severe">
+    La gravité : une allergie, ou une allergie sévère où une trace est dangereuse
+  </Spot>
+</Screen>
+
+## Décider ce que ce voyage voit
+
+Quand vous rejoignez un voyage, <Ui k="consent.title" /> vous demande ce que vous voulez partager. Chaque interrupteur précise qui voit quoi.
+
+<Screen
+  id="consent"
+  alt="Ce que vous partagez pour ce voyage : des interrupteurs pour partager mes besoins avec les organisateurs, laisser les partenaires voir mes besoins sans mon nom, montrer mon prénom aux partenaires (désactivé) et partager mon contact d’urgence."
+>
+  <Spot at="organizers">
+    Les organisateurs voient vos besoins, pour adapter les repas et les trajets
+  </Spot>
+  <Spot at="partners">Les restaurants et autres partenaires les voient aussi, sans votre nom</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Changer d’avis
+
+Ouvrez <Ui k="tripNav.todo" /> et touchez <Ui k="todo.review" /> à côté de <Ui k="consent.title" />. Si vous arrêtez de partager, les organisateurs ne voient plus vos besoins : parlez-leur alors directement des repas.
+
+<GoodToKnow>
+
+Les informations de santé sont supprimées du voyage après sa fin : au bout de 30 jours, sauf si les organisateurs ont choisi un autre délai, et jamais au-delà de 90. Votre propre profil, lui, reste.
+
+</GoodToKnow>

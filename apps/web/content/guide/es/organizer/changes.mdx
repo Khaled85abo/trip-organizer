@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Cambia el plan durante el viaje',
+  summary: 'Mueve una etapa y la aplicación avisa a quienes afecta.',
+};
+
+1. Abre la etapa en <Ui k="tripNav.plan" />.
+2. Cambia la hora o el lugar, o cancélala, y guarda.
+
+Eso es todo. El plan se actualiza para todos a la vez y no hace falta enviar ningún mensaje.
+
+<Screen
+  id="notifications"
+  alt="Las notificaciones de un participante tras el cambio: Cambio en el plan, Barco de vuelta ha cambiado."
+/>
+
+## A quién se avisa, y cómo
+
+- Una hora nueva, un lugar nuevo, otro punto de salida o de llegada o una cancelación se anuncian a los participantes afectados.
+- Si la etapa empieza en las próximas 12 horas, se avisa a los teléfonos y sale un correo al momento. Con una cancelación ocurre desde 48 horas antes.
+- Si falta más tiempo, los cambios se reúnen en un solo correo, para que puedas ajustar varias etapas sin agobiar a nadie.
+- De noche, los teléfonos solo suenan por una etapa que empieza pronto.
+- Los colaboradores ven el cambio en su propia página.
+
+Los cambios en una descripción o una nota no se anuncian. Si son importantes, escríbelos en el chat.
+
+## Novedades de los colaboradores
+
+Un restaurante o un conductor puede avisar de un retraso o decir que ya está listo. Los participantes lo ven en la etapa.

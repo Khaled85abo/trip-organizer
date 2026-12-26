@@ -72,7 +72,7 @@
     "travelSupport": "Resehjälp",
     "travelSupportHint": "Be en guide om hjälp, dela var du är",
     "guide": "Guiden",
-    "guideHint": "Hur allt fungerar, som en kort berättelse",
+    "guideHint": "Så fungerar allt, steg för steg",
     "shareLocation": "Dela min plats",
     "shareLocationHint": "Med dina guider eller andra medlemmar",
     "leaveTrip": "Lämna resan",
@@ -839,7 +839,7 @@
     "revoked": "Arrangören har dragit tillbaka inbjudan.",
     "used": "Inbjudan har redan använts. Om det var du hittar du resan under Dina resor.",
     "newHere": "Ny här?",
-    "seeHow": "Se hur det fungerar, i en kort berättelse",
+    "seeHow": "Se hur det fungerar, steg för steg",
     "useInvitedAddress": "Logga in med adressen inbjudan skickades till ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Utan delning ser arrangörerna inte dina behov. Prata direkt med dem om måltider och annat du behöver.",
     "withdrawNote": "Du kan ändra detta när som helst under Att göra på resan.",
     "guideIntro": "Nyfiken på vad som händer sedan?",
-    "guideLink": "Guiden berättar det som en kort historia",
+    "guideLink": "Guiden visar det steg för steg",
     "safety": "Appen hjälper dig att berätta om dina behov. Vid svåra allergier, bekräfta alltid också med personalen på plats.",
     "continue": "Fortsätt till resan"
   },
@@ -2625,70 +2625,59 @@
   },
   "guide": {
     "title": "Guiden",
-    "tagline": "Så fungerar din resa, visat på de riktiga skärmarna.",
-    "metaDescription": "En berättelse för deltagare, en handbok för arrangörer och korta guider för gruppledare och partner.",
-    "who": "Vem är du på den här resan?",
+    "tagline": "Så fungerar allt, steg för steg, på appens riktiga skärmar.",
+    "metaDescription": "Hjälp steg för steg för deltagare, arrangörer, gruppguider och partner, på appens riktiga skärmar.",
     "language": "Språk",
     "toApp": "Öppna appen",
     "howThisWorks": "Så fungerar det (öppnar guiden)",
     "play": "Spela klippet",
     "pause": "Pausa klippet",
     "onThisScreen": "På den här skärmen",
-    "yourTurn": "Din tur",
     "goodToKnow": "Bra att veta",
-    "chapterOf": "Kapitel {n} av {total}",
-    "stepOf": "Steg {n} av {total}",
-    "minutes": "{n} min",
+    "important": "Viktigt",
     "next": "Nästa",
     "previous": "Föregående",
-    "more": "Mer av guiden",
-    "start": "Börja läsa",
     "search": "Sök i guiden",
     "searchEmpty": "Inget hittades. Prova ett annat ord.",
-    "books": {
-      "story": {
-        "title": "Jag ska på resa",
-        "subtitle": "Ahmeds helg på Sandhamn",
-        "short": "Berättelsen",
-        "body": "Följ Ahmed från inbjudan till minnena: elva korta kapitel på de riktiga skärmarna.",
-        "meta": "{count} kapitel · {minutes} min",
-        "end": "Tillbaka till berättelsen"
+    "searchResults": "{count, plural, one {# träff} other {# träffar}}",
+    "chooseRole": "Välj din roll",
+    "common": "Vanliga uppgifter",
+    "exampleNote": "Skärmarna visar en påhittad exempelresa. Personerna, meddelandena och bilderna är inte verkliga.",
+    "topicCount": "{count, plural, one {# ämne} other {# ämnen}}",
+    "onThisPage": "På den här sidan",
+    "whereToFind": "Här hittar du det",
+    "topicsNav": "Alla ämnen",
+    "related": "Läs också",
+    "updated": "Uppdaterad {date}",
+    "breadcrumb": "Du är här",
+    "roles": {
+      "member": {
+        "title": "För deltagare",
+        "body": "Gå med i en resa, berätta vad du behöver, gör dina val och följ varje dag."
       },
       "organizer": {
-        "title": "Jag arrangerar",
-        "subtitle": "Saras första resa",
-        "short": "Handboken",
-        "body": "Planera en resa i nio steg, från första idén till minnena, som Sara gör.",
-        "meta": "{count} steg · {minutes} min",
-        "end": "Tillbaka till handboken"
+        "title": "För arrangörer",
+        "body": "Planera resan, bjud in, följ svaren och led dagarna."
       },
       "group-guide": {
-        "title": "Jag är gruppledare",
-        "subtitle": "Jonas på bryggan",
-        "short": "För gruppledare",
-        "body": "Vad en gruppledare ser utöver en deltagare, och hur du hjälper någon som gått vilse.",
-        "meta": "{minutes} min",
-        "end": "Tillbaka till guiden"
+        "title": "För gruppguider",
+        "body": "Svara på hjälpförfrågningar och håll ihop gruppen på plats."
       },
       "partner": {
-        "title": "Jag är partner",
-        "subtitle": "Lenas kök",
-        "short": "För partner",
-        "body": "För restauranger och andra: vad din länk visar och vad du kan göra med den.",
-        "meta": "{minutes} min",
-        "end": "Tillbaka till guiden"
+        "title": "För partner",
+        "body": "För restauranger, bussbolag och andra som har fått en länk."
       }
     },
-    "quick": {
-      "title": "Har du bråttom?",
-      "body": "Hela berättelsen i tre steg.",
-      "join": "Gå med med koden från mejlet",
-      "joinBody": "Öppna inbjudan, tryck Gå med i resan och skriv de sex siffrorna.",
-      "needs": "Berätta om dina behov en gång",
-      "needsBody": "Dina allergier och din kost, delade som du själv väljer.",
-      "day": "På resdagen, öppna Min resa",
-      "dayBody": "Den öppnar på det som händer nu, och det som kommer sedan.",
-      "read": "Läs kapitlet"
+    "sections": {
+      "start": "Kom igång",
+      "before": "Före resan",
+      "during": "Under resan",
+      "health": "Hälsa och säkerhet",
+      "after": "Efter resan",
+      "more": "Mer",
+      "setUp": "Skapa resan",
+      "people": "Personer och partner",
+      "departure": "Före avresan"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2740,8 +2729,24 @@
       },
       "partner-scopes": {
         "title": "Vad en restaurangs länk kan göra",
-        "preset": "Restaurangens förval, som Sara använde det",
+        "preset": "Förvalet för en restaurang",
         "namesOff": "Av: gästerna är nummer. På visar den förnamn för gäster som sagt ja, bakom en PIN-kod."
+      },
+      "permissions": {
+        "title": "Vem kan göra vad",
+        "yes": "Ja",
+        "no": "Nej",
+        "task": "Uppgift",
+        "plan": "Se planen, kartan och gruppchatten",
+        "choices": "Göra egna val och dela egna behov",
+        "help": "Ta emot hjälpförfrågningar",
+        "safety": "Göra en säkerhetskoll",
+        "edit": "Ändra planen och resans inställningar",
+        "invite": "Bjuda in och ge roller",
+        "partners": "Skapa länkar till partner",
+        "needs": "Se de behov som deltagarna delar",
+        "messages": "Svara på privata meddelanden till arrangörerna",
+        "own": "Lämna över eller radera resan"
       }
     }
   },

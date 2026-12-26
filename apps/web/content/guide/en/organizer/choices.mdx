@@ -1,28 +1,25 @@
 export const meta = {
   title: 'Choices and deadlines',
-  tagline: 'Ask once, at the right moment',
+  summary: 'Ask once, set when it closes, and decide what happens if no one answers.',
 };
-
-Lunch at Krog Ankaret has a menu, so members choose. Sara sets when choices close, so nothing changes minutes before it is served, and what members get if they do not choose.
 
 <Screen
   id="editor-meal"
   alt="Editing the lunch: what members get if they do not choose (roasted root vegetables, lingonberry sorbet, without alcohol), and When choices close, with 30 min before, 1 hour before, 3 hours before, The evening before at 18:00, Pick a time or No deadline."
 />
 
-The editor says the result in a plain sentence, so there is no doubt. Members get a reminder the day before; at the deadline, those who did not choose get the default, and the kitchen counts it like any other choice.
+1. Open a meal, a journey or a sign-up in <Ui k="tripNav.plan" />.
+2. Under <Ui k="plan.choicesClose.title" />, choose a deadline, such as the evening before.
+3. Set a default for members who do not choose.
 
 <Diagram id="choice-life" />
 
-<YourTurn>
+## Ask the whole trip a question
 
-1. Open a meal, a travel step or a sign-up, and set <Ui k="plan.choicesClose.title" />.
-2. Choose what members get if they do not choose.
-3. For a question to the whole trip, such as T-shirt sizes, add one with its own deadline.
-
-</YourTurn>
+For something that belongs to no step, such as T-shirt sizes, use <Ui k="plan.path.tripQuestions" /> and give the question its own deadline.
 
 <GoodToKnow>
-  A choice without a deadline gets a hint in the plan, so a forgotten one does not surprise the
-  kitchen.
+
+Set the deadline early enough for the kitchen or the bus company. After it, members can no longer change their choice themselves.
+
 </GoodToKnow>

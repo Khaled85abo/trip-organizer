@@ -1,40 +1,51 @@
 export const meta = {
-  title: 'Rakenna suunnitelma',
-  tagline: 'Vaihe vaiheelta, päivä päivältä',
+  title: 'Rakenna ohjelma',
+  summary: 'Lisää vaiheita päivä kerrallaan. Osallistujat näkevät jokaisen muutoksen heti.',
 };
 
-Matka on rivi vaiheita: kokoontumispaikka, vene, lounas, vapaa-aika. Sara lisää ne vaihegalleriasta: yli 80 vaihelajia kahdeksassa ryhmässä, raitiovaunusta ja köysiradasta piknikiin, linnaan tai golfkierrokseen. Jokaisella on oma kuvansa, haku tuntee niille muitakin sanoja (”maanalainen” löytää metron), ja matkan omat vaiheet tulevat ensin, jotta hän voi käyttää niitä uudelleen.
+Matka on sarja vaiheita, kuten tapaamispaikka, vene, lounas tai vapaa-aika. Lisää ne avaamalla <Ui k="tripNav.plan" />.
+
+<Screen
+  id="plan-path"
+  alt="Suunnittelu reittinä: keskellä lounas aikoineen, paikkoineen, vihjeineen ja muokkauspainikkeineen, yläpuolella vapaa iltapäivä ja välilehdet päiville 1 ja 2."
+/>
+
+## Lisää vaihe
+
+1. Napauta plusmerkkiä päivän viimeisen vaiheen jälkeen tai listassa <Ui k="plan.add" />.
+2. Valitse vaiheen tyyppi. Niitä on yli 80, ja haku tuntee niille muitakin sanoja.
+3. Täytä aika, paikka ja se, mitä osallistujien pitää tietää, ja tallenna.
 
 <Screen
   id="step-gallery"
   alt="Lisää vaihe: hakukenttä, ryhmät kuten Perille pääsy, Ruoka ja juoma, Elämykset, Ulkoilu ja Hyvinvointi, tällä matkalla jo olevat vaiheet sekä lajit kuten Kokoontumispaikka, Bussi, Juna ja Lautta."
 />
 
-Sara suunnittelee haluamallaan tavalla näkymän <Ui k="tripNav.plan" /> yläosan valitsimella. <Ui k="plan.style.path" /> on juuri se polku, jonka osallistujat näkevät, yksi sivu päivää kohden, ja päivän viimeisen vaiheen jälkeen on plusmerkki: sen napautus avaa gallerian kyseiselle päivälle. <Ui k="plan.style.list" /> näyttää päivät allekkain. Kummassakin vaihe asettuu paikalleen aikansa mukaan, joten kahden muun välissä alkava vaihe sijoittuu niiden väliin.
+Vaihe asettuu paikalleen päivään aikansa mukaan.
 
-Suunnitelma näyttää jokaisen päivän matkan aikavyöhykkeellä. Vaiheen napautus avaa sen; sen vieressä olevasta valikosta sen voi monistaa, kopioida toiseen päivään tai perua. Hienovaraiset vihjeet näyttävät, mitä osallistujilta jäisi puuttumaan, kuten paikan, jonka palveluita ei ole kuvattu.
+## Valitse, miten suunnittelet
+
+<Ui k="plan.style.path" /> näyttää polun niin kuin osallistujat sen näkevät.
+<Ui k="plan.style.list" /> näyttää päivät allekkain. Vaihda niiden välillä yläreunasta.
 
 <Screen
   id="plan"
   alt="Suunnittele matka, perjantai 11. kesäkuuta: Kokoontuminen Strömkajenilla klo 8.30, Vene Sandhamniin klo 9.00 ja Turvallisesti vesillä klo 11.15, kussakin vihje kuvata esteettömyys osallistujille, sekä Lisää vaihe -painike."
 />
 
-Jokaisella vaihelajilla on oma muokkaimensa. Veneeseen Sara kytkee päälle tavat, joilla osallistujat voivat matkustaa: ryhmän mukana, kimppakyydillä tai omalla lipulla, kukin oman ohjeensa kera.
+## Käytä uudelleen, kopioi tai peru
+
+Vaiheen valikosta voit monistaa sen, kopioida sen toiselle päivälle tai perua sen. Peruttu vaihe näkyy edelleen peruttuna, jotta kukaan ei jää odottamaan sitä.
+
+## Järjestä siirtymä
+
+Valitse kuljetukselle avoimet tavat: ryhmän mukana, kimppakyyti tai oma lippu. Kerro, mistä lähdetään ja minne saavutaan, sillä osallistujat saavat tiedon, kun ne muuttuvat.
 
 <Screen
   id="editor-transport"
   alt="Veneen muokkaus: Matkustustavat, kytkimet Ryhmäkuljetukselle, Kimppakyydeille ja Omalle lipulle sekä ohje kuljettajille ja matkustajille."
 />
 
-<YourTurn>
+## Kuvaa esteettömyys ja palvelut
 
-1. Napauta näkymässä <Ui k="tripNav.plan" /> päivän lopussa olevaa plusmerkkiä (listassa <Ui k="plan.add" />) ja valitse vaihelaji.
-2. Täytä aika ja paikka (hae tai napauta karttaa) sekä se, mitä osallistujien pitää tietää.
-3. Monista vaihe tai kopioi se toiseen päivään sen valikosta.
-
-</YourTurn>
-
-<GoodToKnow>
-  Osallistujat näkevät muutokset heti, ja ne, joita muutos koskee, saavat viestin. Uusi aika, uusi
-  paikka tai peruutus ei koskaan tapahdu hiljaa.
-</GoodToKnow>
+Kerro jokaisesta vaiheesta, mitä siellä on: vessat, esteetön kulku, istumapaikat, ensiapu. Osallistujat, jotka tarvitsevat niitä, näkevät ne ensimmäisinä.

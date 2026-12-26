@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Indica tus necesidades',
+  summary:
+    'Escribe una vez tu dieta, tus alergias y lo que necesitas para moverte, y decide quién lo ve.',
+};
+
+Tu perfil de viaje es tuyo y sirve para todos tus viajes. Un viaje solo lo ve si tú aceptas.
+
+## Rellena tu perfil de viaje
+
+1. Abre <Ui k="nav.settings" /> y toca tu nombre.
+2. Marca lo que no puedes comer e indica su gravedad. Elige <Ui k="allergens.severity.severe" /> si una traza puede ser peligrosa.
+3. Añade lo demás que importa: bebidas, movilidad, medicinas, un contacto de emergencia.
+
+<Screen
+  id="profile-allergy"
+  alt="Las alergias del perfil de viaje: Gluten está marcado como Alergia grave, con la pregunta ¿Qué gravedad tiene tu alergia (Gluten)? y un interruptor para el autoinyector de adrenalina."
+>
+  <Spot at="gluten">Los 14 alérgenos que los restaurantes deben declarar por ley</Spot>
+  <Spot at="severe">La gravedad: una alergia, o una grave en la que una traza es peligrosa</Spot>
+</Screen>
+
+## Decide qué ve este viaje
+
+Al unirte, <Ui k="consent.title" /> te pregunta qué quieres compartir. Cada interruptor dice quién ve qué.
+
+<Screen
+  id="consent"
+  alt="Lo que compartes en este viaje: interruptores para compartir mis necesidades con los organizadores, dejar que los colaboradores vean mis necesidades sin mi nombre, mostrar mi nombre de pila a los colaboradores (desactivado) y compartir mi contacto de emergencia."
+>
+  <Spot at="organizers">
+    Los organizadores ven tus necesidades, para que las comidas y el transporte te vayan bien
+  </Spot>
+  <Spot at="partners">Los restaurantes y otros colaboradores también las ven, sin tu nombre</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Cambia de idea
+
+Abre <Ui k="tripNav.todo" /> y toca <Ui k="todo.review" /> junto a <Ui k="consent.title" />. Si dejas de compartir, los organizadores ya no ven tus necesidades; habla con ellos directamente sobre las comidas.
+
+<GoodToKnow>
+
+Los datos de salud se borran del viaje cuando termina: a los 30 días, salvo que los organizadores elijan otro plazo, y nunca después de 90. Tu propio perfil sigue contigo.
+
+</GoodToKnow>

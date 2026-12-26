@@ -1,0 +1,44 @@
+export const meta = {
+  title: 'Share your needs',
+  summary: 'Enter your diet, allergies and access needs once, and decide who sees them.',
+};
+
+Your travel profile belongs to you and is reused on every trip. Each trip sees it only if you agree.
+
+## Fill in your travel profile
+
+1. Open <Ui k="nav.settings" /> and tap your name.
+2. Tick what you cannot eat, and say how serious it is. Choose <Ui k="allergens.severity.severe" /> if a trace can be dangerous.
+3. Add what else matters: drinks, getting around, medicine, an emergency contact.
+
+<Screen
+  id="profile-allergy"
+  alt="The allergies in the travel profile: Gluten is ticked and marked Severe allergy, with the question How serious is your Gluten allergy? and a switch for an adrenaline pen."
+>
+  <Spot at="gluten">The 14 allergens restaurants must declare by law</Spot>
+  <Spot at="severe">How serious: an allergy, or a severe one where a trace is dangerous</Spot>
+</Screen>
+
+## Decide what this trip sees
+
+When you join, <Ui k="consent.title" /> asks what you want to share. Each switch says who sees what.
+
+<Screen
+  id="consent"
+  alt="What you share on this trip: switches to share my needs with the organizers, to let partners see my needs without my name, to show my first name to partners (off), and to share my emergency contact."
+>
+  <Spot at="organizers">The organizers see your needs, so meals and transport fit you</Spot>
+  <Spot at="partners">Restaurants and other partners see them too, without your name</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Change your mind
+
+Open <Ui k="tripNav.todo" /> and tap <Ui k="todo.review" /> beside <Ui k="consent.title" />. If you stop sharing, the organizers no longer see your needs, so talk to them directly about meals.
+
+<GoodToKnow>
+
+Health details are deleted from the trip after it ends: 30 days later unless the organizers set another time, and never more than 90. Your own profile stays with you.
+
+</GoodToKnow>

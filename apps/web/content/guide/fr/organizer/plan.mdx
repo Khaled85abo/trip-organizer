@@ -1,40 +1,52 @@
 export const meta = {
   title: 'Construire le programme',
-  tagline: 'Étape par étape, jour après jour',
+  summary: 'Ajoutez des étapes jour par jour. Les participants voient chaque changement aussitôt.',
 };
 
-Un voyage est une suite d’étapes : un point de rendez-vous, un bateau, un déjeuner, du temps libre. Sara les ajoute depuis la galerie d’étapes : plus de 80 types d’étapes en huit groupes, du tramway ou du téléphérique au pique-nique, au château ou à une partie de golf. Chacune a sa propre illustration, la recherche connaît d’autres mots pour elles (« souterrain » trouve le métro), et les étapes du voyage passent en premier pour qu’elle puisse les réutiliser.
+Un voyage est une suite d’étapes : un rendez-vous, un bateau, un déjeuner ou du temps libre. Ouvrez <Ui k="tripNav.plan" /> pour les ajouter.
+
+<Screen
+  id="plan-path"
+  alt="Le programme sous forme de parcours : le déjeuner au centre avec son heure, son lieu, une indication et un bouton pour modifier, l’après-midi libre au-dessus et les onglets Jour 1 et Jour 2."
+/>
+
+## Ajouter une étape
+
+1. Touchez le plus après la dernière étape du jour, ou <Ui k="plan.add" /> dans la liste.
+2. Choisissez un type d’étape. Il y en a plus de 80, et la recherche comprend d’autres mots pour les désigner.
+3. Indiquez l’heure, le lieu et ce que les participants doivent savoir, puis enregistrez.
 
 <Screen
   id="step-gallery"
   alt="Ajouter une étape : un champ de recherche, des groupes comme Se déplacer, Manger et boire, Expériences, Plein air et Bien-être, les étapes déjà dans ce voyage, et des types comme Point de rendez-vous, Bus, Train et Ferry."
 />
 
-Sara planifie comme elle l’aime, avec l’interrupteur en haut de <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> est le parcours même que voient les participants, une page par jour, avec un plus après la dernière étape du jour : un geste dessus ouvre la galerie pour ce jour. <Ui k="plan.style.list" /> montre les jours les uns sous les autres. Dans les deux cas, une étape prend sa place selon son heure : une étape qui commence entre deux autres se place entre elles.
+L’étape prend sa place dans la journée d’après son heure.
 
-Le programme montre chaque jour dans le fuseau horaire du voyage. Un geste sur une étape l’ouvre ; le menu à côté permet de la dupliquer, de la copier vers un autre jour ou de l’annuler. Des indications discrètes montrent ce qui manquerait aux participants, comme un lieu sans ses équipements.
+## Choisir votre façon de planifier
+
+<Ui k="plan.style.path" /> montre le chemin tel que les participants le voient.
+<Ui k="plan.style.list" /> montre les jours les uns sous les autres. Passez de l’un à l’autre en
+haut.
 
 <Screen
   id="plan"
   alt="Planifier le voyage, vendredi 11 juin : Rendez-vous à Strömkajen à 8:30, Bateau pour Sandhamn à 9:00 et La sécurité sur l’eau à 11:15, chacune avec une indication pour décrire l’accès aux participants, et un bouton Ajouter une étape."
 />
 
-Chaque type d’étape a son propre éditeur. Pour le bateau, Sara active les façons de voyager des participants : avec le groupe, en covoiturage ou avec leur propre billet, chacune avec une note.
+## Réutiliser, copier ou annuler
+
+Le menu d’une étape permet de la dupliquer, de la copier vers un autre jour ou de l’annuler. Une étape annulée reste visible comme telle, pour que personne ne l’attende.
+
+## Préparer un trajet
+
+Pour un transport, choisissez les possibilités ouvertes : avec le groupe, en voiture partagée ou avec son propre billet. Indiquez le départ et l’arrivée, car les participants sont prévenus s’ils changent.
 
 <Screen
   id="editor-transport"
   alt="Modification du bateau : Façons de voyager, avec des interrupteurs pour Transport de groupe, Covoiturage et Billet individuel, et une note pour les conducteurs et les passagers."
 />
 
-<YourTurn>
+## Décrire l’accès et les équipements
 
-1. Dans <Ui k="tripNav.plan" />, touchez le plus à la fin d’une journée (en liste, <Ui k="plan.add" />) et choisissez un type d’étape.
-2. Indiquez l’heure et le lieu (recherche ou geste sur la carte), et ce que les participants doivent savoir.
-3. Utilisez le menu d’une étape pour la dupliquer ou la copier vers un autre jour.
-
-</YourTurn>
-
-<GoodToKnow>
-  Les participants voient les changements tout de suite, et ceux qu’un changement concerne reçoivent
-  un message. Un nouvel horaire, un nouveau lieu ou une annulation ne passent jamais inaperçus.
-</GoodToKnow>
+Pour chaque étape, indiquez ce qu’il y a : toilettes, accès sans marches, sièges, premiers secours. Les participants qui en ont besoin le voient en premier.

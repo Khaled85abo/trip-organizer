@@ -1,0 +1,49 @@
+export const meta = {
+  title: 'Mitteilen, was du brauchst',
+  summary:
+    'Ernährung, Allergien und Barrierefreiheit einmal angeben und entscheiden, wer sie sieht.',
+};
+
+Dein Reiseprofil gehört dir und gilt für alle deine Reisen. Eine Reise sieht es nur, wenn du zustimmst.
+
+## Reiseprofil ausfüllen
+
+1. Öffne <Ui k="nav.settings" /> und tippe auf deinen Namen.
+2. Kreuze an, was du nicht essen kannst, und gib an, wie ernst es ist. Wähle <Ui k="allergens.severity.severe" />, wenn schon Spuren gefährlich sein können.
+3. Ergänze, was sonst wichtig ist: Getränke, Mobilität, Medikamente, ein Notfallkontakt.
+
+<Screen
+  id="profile-allergy"
+  alt="Die Allergien im Reiseprofil: Gluten ist angekreuzt und als schwere Allergie markiert, mit der Frage Wie schwer ist deine Allergie (Gluten)? und einem Schalter für einen Adrenalin-Pen."
+>
+  <Spot at="gluten">Die 14 Allergene, die Restaurants gesetzlich angeben müssen</Spot>
+  <Spot at="severe">
+    Wie schwer: eine Allergie oder eine schwere, bei der eine Spur gefährlich ist
+  </Spot>
+</Screen>
+
+## Entscheiden, was diese Reise sieht
+
+Beim Beitritt fragt <Ui k="consent.title" />, was du teilen möchtest. An jedem Schalter steht, wer was sieht.
+
+<Screen
+  id="consent"
+  alt="Was du auf dieser Reise teilst: Schalter, um meine Bedürfnisse mit den Organisatoren zu teilen, Partner meine Bedürfnisse ohne Namen sehen zu lassen, Partnern meinen Vornamen zu zeigen (aus) und meinen Notfallkontakt zu teilen."
+>
+  <Spot at="organizers">
+    Die Organisatoren sehen, was du brauchst, damit Essen und Transport zu dir passen
+  </Spot>
+  <Spot at="partners">Restaurants und andere Partner sehen es auch, aber ohne deinen Namen</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Die Entscheidung ändern
+
+Öffne <Ui k="tripNav.todo" /> und tippe neben <Ui k="consent.title" /> auf <Ui k="todo.review" />. Wenn du nicht mehr teilst, sehen die Organisatoren deine Angaben nicht mehr. Sprich dann direkt mit ihnen über das Essen.
+
+<GoodToKnow>
+
+Gesundheitsangaben werden nach der Reise gelöscht: nach 30 Tagen, wenn die Organisatoren nichts anderes festlegen, und nie später als nach 90. Dein eigenes Profil bleibt dir erhalten.
+
+</GoodToKnow>

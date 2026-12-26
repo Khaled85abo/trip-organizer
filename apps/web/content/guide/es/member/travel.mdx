@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Elige cómo viajas',
+  summary: 'Con el grupo, en coche compartido o con tu propio billete.',
+};
+
+Para cada trayecto, los organizadores deciden qué opciones hay. Tú eliges una antes de que termine el plazo.
+
+<Screen
+  id="travel-options"
+  alt="¿Cómo vas a viajar? Transporte del grupo (ferri, Kick-off charter, de Strömkajen a Sandhamn), Coche compartido o Billete propio, con el plazo y lo que tendrás si no eliges."
+>
+  <Spot at="group">Con el grupo, en el transporte que reservó el organizador</Spot>
+  <Spot at="rideshare">En el coche de un participante, al volante o como pasajero</Spot>
+  <Spot at="own">Con tu propio billete y un guía que te ayuda a reservar</Spot>
+</Screen>
+
+1. Abre la etapa del trayecto.
+2. Elige cómo viajas.
+3. Toca <Ui k="travel.confirm" />.
+
+## Comparte coche
+
+- ¿Conduces? Elige <Ui k="travel.iDrive" /> e indica cuántas plazas libres hay y de dónde sales.
+- ¿Buscas plaza? Elige <Ui k="travel.iNeedSeat" /> y únete a un coche con sitio. Si aún no hay ninguno, quienes conducen ven que la buscas.
+
+Si más tarde alguien ofrece menos plazas, la última persona en unirse tiene que elegir de nuevo y lo sabe al momento.
+
+## Usa tu propio billete
+
+Lee la nota de los organizadores sobre qué reservar y añade tu billete a la etapa para tenerlo a mano ese día. Si necesitas ayuda, toca <Ui k="travel.askGuide" />.

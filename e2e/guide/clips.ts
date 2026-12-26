@@ -217,7 +217,7 @@ const pick = (c: ShotContext, w: Words) => w[c.locale];
 export const clips: Clip[] = [
   {
     id: 'swipe-days',
-    for: 'story/trip-morning',
+    for: 'member/my-trip',
     as: 'ahmed',
     at: TRIP_MORNING,
     open: async (page, c) => {
@@ -237,7 +237,7 @@ export const clips: Clip[] = [
   },
   {
     id: 'choose-lunch',
-    for: 'story/choosing-lunch',
+    for: 'member/meals',
     as: 'ahmed',
     at: WEEK_BEFORE,
     prepare: async (c) => {
@@ -282,7 +282,7 @@ export const clips: Clip[] = [
   },
   {
     id: 'join-pod',
-    for: 'story/free-afternoon',
+    for: 'member/free-time',
     as: 'ahmed',
     at: FREE_AFTERNOON,
     prepare: async (c) => {

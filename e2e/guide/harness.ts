@@ -28,6 +28,13 @@ const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
 const SHOTS_DIR = join(ROOT, 'apps/web/public/guide/shots');
 export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
+/**
+ * Languages are captured by several processes at once (scripts/capture-guide.mjs):
+ * each writes its part of the manifest here, and the script merges them.
+ */
+const PART = process.env.GUIDE_PART;
+export const PARTS_DIR = join(ROOT, 'e2e/guide/.parts');
+const MANIFEST_OUT = PART ? join(PARTS_DIR, `${PART}.json`) : MANIFEST;
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
 
@@ -150,6 +157,50 @@ export async function waitForNotifications(email: string, count: number) {
   throw new Error(`${email} did not get ${count} notification(s)`);
 }
 
+/** Creates or deletes the trip's own rows a story needs and no Cloud function can make at another date. */
+export async function masterRows(
+  className: string,
+  where: Record<string, unknown>,
+  create: Record<string, unknown>[],
+) {
+  const headers = {
+    'X-Parse-Application-Id': APP_ID,
+    'X-Parse-Master-Key': MASTER_KEY,
+    'Content-Type': 'application/json',
+  };
+  const query = encodeURIComponent(JSON.stringify(where));
+  const found = await fetch(
+    `${PARSE}/classes/${className}?where=${query}&limit=200&keys=objectId`,
+    {
+      headers,
+    },
+  );
+  const { results = [] } = (await found.json()) as { results?: { objectId: string }[] };
+  for (const { objectId } of results)
+    await fetch(`${PARSE}/classes/${className}/${objectId}`, { method: 'DELETE', headers });
+  for (const row of create) {
+    const res = await fetch(`${PARSE}/classes/${className}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(row),
+    });
+    if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+  }
+}
+
+export const pointer = (className: string, objectId: string) => ({
+  __type: 'Pointer',
+  className,
+  objectId,
+});
+
+export async function userIdOf(email: string): Promise<string> {
+  const res = await fetch(`${PARSE}/users/me`, {
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+  });
+  return ((await res.json()) as { objectId: string }).objectId;
+}
+
 /** Removes a persona's notifications, so a shot shows only the one it sends. */
 export async function clearNotifications(email: string) {
   const { headers, ids } = await notificationsOf(email);
@@ -178,7 +229,11 @@ export async function setLanguage(email: string, locale: Locale) {
 }
 
 /** The persona's browser session, made once per seed through the development sign-in. */
-async function storageFor(browser: Browser, email: string, seededAt: string): Promise<string> {
+export async function storageFor(
+  browser: Browser,
+  email: string,
+  seededAt: string,
+): Promise<string> {
   const file = join(AUTH_DIR, `guide-${email.split('@')[0]}.json`);
   if (existsSync(file) && statSync(file).mtime > new Date(seededAt)) return file;
   mkdirSync(AUTH_DIR, { recursive: true });
@@ -193,6 +248,25 @@ async function storageFor(browser: Browser, email: string, seededAt: string): Pr
   await context.storageState({ path: file });
   await context.close();
   return file;
+}
+
+/** The trip's cover for its settings page: the painting's skyline, pastel. Null removes it. */
+export async function setCover(email: string, tripId: string, on: boolean) {
+  if (!on) return api(email, 'setTripCover', { tripId, uploadId: null });
+  const picture = await sharp(join(ROOT, 'apps/web/public/weather/temporary/clear-day-summer.webp'))
+    .extract({ left: 0, top: 120, width: 1290, height: 860 })
+    .webp({ quality: 90 })
+    .toBuffer();
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(picture)], { type: 'image/webp' }), 'cover.webp');
+  const res = await fetch(`${new URL(PARSE).origin}/uploads?tripId=${tripId}&purpose=cover`, {
+    method: 'POST',
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+    body: form,
+  });
+  const { uploadId, error } = (await res.json()) as { uploadId?: string; error?: string };
+  if (!uploadId) throw new Error(`cover: ${error ?? res.status}`);
+  return api(email, 'setTripCover', { tripId, uploadId, useAccent: false });
 }
 
 export type Device = 'phone' | 'desktop';
@@ -220,10 +294,20 @@ export interface ShotContext extends Variant {
   api: <T = unknown>(who: CastKey, fn: string, params: unknown) => Promise<T>;
 }
 
+/**
+ * When a shot can be taken, in order. Shots of `before` and `after` only read
+ * the trip (or change it the same way every time), so languages are captured
+ * side by side; `serial` ones change what other screens show and run alone.
+ */
+export const stages = ['before', 'after', 'serial', 'archived'] as const;
+export type Stage = (typeof stages)[number];
+
 export interface Shot {
   id: string;
   /** Where the guide shows it, for people reading the list. */
   for: string;
+  /** Before Ahmed's choices unless given. */
+  stage?: Stage;
   /** Signed out when omitted. */
   as?: CastKey;
   device?: Device;
@@ -345,7 +429,9 @@ interface ManifestEntry {
 type Manifest = Record<string, ManifestEntry>;
 
 function readManifest(): Manifest {
-  return existsSync(MANIFEST) ? (JSON.parse(readFileSync(MANIFEST, 'utf8')) as Manifest) : {};
+  return existsSync(MANIFEST_OUT)
+    ? (JSON.parse(readFileSync(MANIFEST_OUT, 'utf8')) as Manifest)
+    : {};
 }
 
 /** Takes the shot for one variant and records it with its anchors. */
@@ -396,6 +482,6 @@ export async function captureShot(page: Page, shot: Shot, c: ShotContext) {
   const sorted = Object.fromEntries(
     Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
   );
-  mkdirSync(dirname(MANIFEST), { recursive: true });
-  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
+  mkdirSync(dirname(MANIFEST_OUT), { recursive: true });
+  writeFileSync(MANIFEST_OUT, `${JSON.stringify(sorted, null, 2)}\n`);
 }

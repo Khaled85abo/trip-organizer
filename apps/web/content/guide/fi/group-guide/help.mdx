@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Vastaa avunpyyntöön',
+  summary: 'Katso, kuka tarvitsee apua ja missä, ja mene hänen luokseen.',
+};
+
+Saat ilmoituksen heti, kun osallistuja pyytää apua, myös hiljaisina tunteina. Pyyntö näkyy näytöllä <Ui k="tripNav.map" />.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonaksen kartta: 1 henkilö tarvitsee apua. Ahmed on eksynyt, nähty 5 sekuntia sitten, Metsässä, punaisen mökin lähellä, sekä Näytä kartalla, Reittiohjeet ja Hoidettu."
+>
+  <Spot at="show">Osallistujan sijainti kartalla</Spot>
+  <Spot at="sorted">Kun kaikki ovat taas yhdessä</Spot>
+</Screen>
+
+1. Napauta pyyntöä, niin näet, kuka pyytää, mitä hän tarvitsee ja mitä hän kirjoitti.
+2. Napauta <Ui k="help.showOnMap" /> tai <Ui k="help.directions" />, tai soita.
+3. Kerro muille oppaille, että sinä menet, jotta kaikki eivät jätä ryhmää.
+4. Napauta <Ui k="help.sorted" />, kun olette taas yhdessä.
+
+Tämän osallistuja näkee pyytäessään apua:
+
+<Screen
+  id="help-sheet"
+  alt="Pyydä oppaalta apua: menee Saralle ja Jonakselle. Olen eksynyt, Apua lipun kanssa tai Jotain muuta; Jaa sijaintini 15, 30, 60 tai 120 minuutiksi; ja viesti."
+/>
+
+<GoodToKnow>
+
+Sijainti on ajan tasalla vain, kun osallistujan sovellus on auki. Tarkista, milloin hänet on viimeksi nähty.
+
+</GoodToKnow>

@@ -1,28 +1,25 @@
 export const meta = {
   title: 'Choix et dates limites',
-  tagline: 'Demander une fois, au bon moment',
+  summary: 'Demandez une fois, fixez la fin et décidez ce qui se passe sans réponse.',
 };
-
-Le déjeuner au Krog Ankaret a un menu, donc les participants choisissent. Sara fixe la fin des choix, pour que rien ne change quelques minutes avant le service, et ce que reçoivent ceux qui ne choisissent pas.
 
 <Screen
   id="editor-meal"
   alt="Modification du déjeuner : ce que reçoivent ceux qui ne choisissent pas (légumes racines rôtis, sorbet aux airelles, sans alcool), et Fin des choix, avec 30 min avant, 1 heure avant, 3 heures avant, La veille, 18:00, Choisir une heure ou Pas de date limite."
 />
 
-L’éditeur énonce le résultat en une phrase simple, pour qu’il n’y ait aucun doute. Les participants reçoivent un rappel la veille ; à la date limite, ceux qui n’ont pas choisi reçoivent le choix par défaut, et la cuisine le compte comme n’importe quel autre choix.
+1. Ouvrez un repas, un trajet ou une inscription dans <Ui k="tripNav.plan" />.
+2. Sous <Ui k="plan.choicesClose.title" />, fixez une date limite, par exemple la veille au soir.
+3. Prévoyez un choix par défaut pour les participants qui ne choisissent pas.
 
 <Diagram id="choice-life" />
 
-<YourTurn>
+## Poser une question à tout le voyage
 
-1. Ouvrez un repas, une étape de trajet ou une inscription, et réglez <Ui k="plan.choicesClose.title" />.
-2. Choisissez ce que reçoivent les participants qui ne choisissent pas.
-3. Pour une question à tout le voyage, comme les tailles de t-shirt, ajoutez-en une avec sa propre date limite.
-
-</YourTurn>
+Pour ce qui ne dépend d’aucune étape, comme les tailles de T-shirt, utilisez <Ui k="plan.path.tripQuestions" /> et donnez à la question sa propre date limite.
 
 <GoodToKnow>
-  Un choix sans date limite reçoit une indication dans le programme, pour qu’un oubli ne surprenne
-  pas la cuisine.
+
+Fixez la date limite assez tôt pour la cuisine ou l’autocariste. Ensuite, les participants ne peuvent plus modifier eux-mêmes leur choix.
+
 </GoodToKnow>

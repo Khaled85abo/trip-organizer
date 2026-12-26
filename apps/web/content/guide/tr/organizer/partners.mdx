@@ -1,34 +1,35 @@
 export const meta = {
-  title: 'İş ortaklarını dahil edin',
-  tagline: 'Restoran tam olarak ihtiyaç duyduğunu görür',
+  title: 'İş ortaklarıyla çalışma',
+  summary: 'Restorana ya da otobüs şirketine tam ihtiyaç duyduklarını içeren bir bağlantı verin.',
 };
 
-Restoranın misafir sayısına, yemeklere ve alerjilere ihtiyacı var. Sara Krog Ankaret’i iş ortağı olarak ekliyor ve iki yemeği için bir bağlantı oluşturuyor. Bağlantının hesabı ya da şifresi yok ve yalnızca izinlerinin verdiğini gösteriyor.
+İş ortağının hesabı yoktur. Yalnızca seçtiğiniz durakları ve bilgileri gösteren bir bağlantı açar.
 
 <Screen
   id="partners"
   alt="İş ortakları: Krog Ankaret, restoran, ilgili kişi Lena; Krog Ankaret’te öğle yemeği ve İskelede akşam yemeği için bir bağlantı, son açılış, bitiş ve izinleri: saat ve yer, misafir sayısı, ihtiyaçlar ve alerjiler, seçimler ve sayılar, menüyü yayımlama, güncelleme paylaşma."
 />
 
+1. <Ui k="nav.settings" /> sekmesini, sonra <Ui k="tripNav.partners" /> bölümünü açıp
+   <Ui k="partners.add" /> düğmesine dokunun.
+2. İş ortağının türünü seçin, iletişim bilgilerini ve dilini girin.
+3. <Ui k="partners.newLink" /> düğmesine dokunun, durakları seçin ve bağlantının ne gösterdiğini
+   kontrol edin.
+4. E-postayla gönderin ya da hemen kopyalayın: bağlantı yalnızca bir kez gösterilir.
+
 <Diagram id="partner-scopes" />
 
-Lena bağlantıyı mutfakta açıyor; sayıyı, yemekleri ve misafir numarasına göre ihtiyaçları görüyor. Sara isimleri açmadıkça asla bir isim görmüyor; açsa bile yalnızca izin veren misafirlerinkini.
+Bir restoran şunu görür:
 
 <Screen
   id="kitchen"
   alt="Krog Ankaret’in mutfak sayfası: Sandhamn’da ekip buluşması, Mutfak sayfasını yazdır, organizatör ve bağlantının geçerlilik tarihi, 9 misafirle Krog Ankaret’te öğle yemeği ve sayılarıyla yemekler."
 />
 
-<YourTurn>
+## Adları paylaşırsanız
 
-1. <Ui k="tripNav.partners" /> sayfasında <Ui k="partners.add" /> düğmesine dokunun ve türü seçin,
-   örneğin bir restoran.
-2. Hizmet ettikleri duraklar için bir bağlantı oluşturun; tür uygun izinleri ayarlar.
-3. Bağlantıyı e-postayla gönderin. Yalnızca bir kez gösterilir: kaybolursa yenisini oluşturun.
+İş ortakları ad değil, misafir numarası görür. <Ui k="partners.scopes.names:read" /> seçeneğini açarsanız yalnızca kabul eden misafirlerin adı görünür ve bağlantı PIN ister. PIN’i bağlantıyla birlikte değil, telefonda verin.
 
-</YourTurn>
+## Bağlantıyı değiştirin ya da kapatın
 
-<GoodToKnow>
-  Bir bağlantı üzerinden yapılan her görüntüleme ve değişiklik kaydedilir. Bağlantı son durağından
-  bir hafta sonra ya da siz kapattığınızda hemen çalışmayı bırakır.
-</GoodToKnow>
+Bağlantının menüsünü kullanın. Bağlantı son durağından yedi gün sonra çalışmaz olur. Her ziyaret ve her değişiklik kaydedilir. Beş yanlış PIN’den sonra bağlantı kilitlenir ve size haber verilir.

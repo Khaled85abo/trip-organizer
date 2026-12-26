@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Choose your meals',
+  summary: 'Find the dishes that suit you and confirm your choice.',
+};
+
+1. Open the meal from <Ui k="nav.myTrip" /> or <Ui k="tripNav.todo" />.
+2. Tap <Ui k="meal.filterSuits" /> to see only the dishes that fit your profile.
+3. Pick a dish for each course and, if asked, your drink.
+4. Tap <Ui k="meal.confirm" />.
+
+<Screen
+  id="dish-picker"
+  alt="Choose your meal at Krog Ankaret, closes Thursday 10 June: the filter Suits me is on, showing grilled salmon, roasted root vegetables and chicken with walnut pesto, each with its diet labels."
+>
+  <Spot at="suits">Shows only the dishes that fit your profile</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="A finger taps Suits me, picks the grilled salmon and the lingonberry sorbet, then Confirm choice, and a green check pops up: Your choice is saved!"
+/>
+
+## Understand the warnings
+
+Under <Ui k="meal.filterAll" /> every dish is shown. A dish that clashes with your profile says why in red.
+
+<Screen
+  id="dish-conflict"
+  alt="The fish soup with bread, with a red line: Contains Gluten. You listed: Severe allergy."
+>
+  <Spot at="conflict">A dish that clashes with your profile says why, in red</Spot>
+</Screen>
+
+## Change your choice
+
+Open the meal again and tap <Ui k="meal.change" />. This works until choices close.
+
+<Important>
+
+The kitchen sees your choice and your needs together, but the app does not replace a conversation. With a severe allergy, always confirm with the staff on site.
+
+</Important>

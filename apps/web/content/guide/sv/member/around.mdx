@@ -1,0 +1,35 @@
+export const meta = {
+  title: 'Appen i korthet',
+  summary: 'Fem flikar, klockan och chatten: här finns allt.',
+};
+
+Inne i en resa når du allt från raden längst ner.
+
+- <Ui k="nav.home" />: alla dina resor.
+- <Ui k="nav.myTrip" />: planen, öppnad på det som händer nu.
+- <Ui k="tripNav.map" />: dagens stopp, vägbeskrivningar och hjälp.
+- <Ui k="tripNav.todo" />: det du har kvar att svara på. Siffran visar hur många.
+- <Ui k="nav.settings" />: din profil och allt annat på resan.
+
+Klockan och chatten finns överst på varje skärm. En siffra på dem betyder att det finns något nytt.
+
+## Allt under Inställningar
+
+Tryck på <Ui k="nav.settings" /> för att nå dokument, foton, vem är vem, packlistan, resepasset och nödkortet. Dina egna inställningar finns nedanför.
+
+<Screen
+  id="settings-sheet"
+  alt="Inställningar: Ahmed Haddads profilkort och under det Den här resan, med rutor för bland annat dag för dag, foton och videor, dokument, vem är vem, tillgänglighet och hälsa, nödläge, allergikort och låsskärm."
+>
+  <Spot at="profile">Din reseprofil: kost, allergier, tillgänglighet, nödkontakt</Spot>
+  <Spot at="trip">Allt annat på den här resan, en ruta var</Spot>
+</Screen>
+
+## Koppla namn till ansikten
+
+<Ui k="tripNav.directory" /> visar ett kort för varje person på resan. Lägg till en bild och en rad
+om dig själv på ditt kort och välj om andra ska se ditt telefonnummer och din e-postadress.
+
+## Samla biljetter och papper
+
+I <Ui k="tripNav.documents" /> finns resans biljetter, pass och försäkringspapper. Lägg till egna eller öppna dem som arrangörerna har lagt till åt dig. En kod visas som QR-kod, redo att skannas.

@@ -7,6 +7,7 @@ import {
   readState,
   settle,
   shotContext,
+  storageFor,
   type Locale,
   type Mode,
   type Shot,
@@ -15,14 +16,23 @@ import { clips, FINGER_SCRIPT, recordClip, recordManifest } from './clips';
 import { shots } from './shots';
 
 const only = process.env.GUIDE_SHOTS?.split(',').filter(Boolean);
+const stage = process.env.GUIDE_STAGE;
 const wantedLocales = (process.env.GUIDE_LOCALES?.split(',') ?? locales) as Locale[];
 const wantedModes = (process.env.GUIDE_MODES?.split(',') ?? modes) as Mode[];
+
+/** The personas' browser sessions, made once before the languages are captured side by side. */
+test('sign in the cast', async ({ browser }) => {
+  const state = readState();
+  for (const who of ['sara', 'ahmed', 'jonas'] as const)
+    await storageFor(browser, state.cast[who]!.email, state.createdAt);
+});
 
 test('capture the guide', async ({ browser }) => {
   const state = readState();
   const failed: string[] = [];
   for (const shot of shots) {
     if (only && !only.includes(shot.id)) continue;
+    if (stage && (shot.stage ?? 'before') !== stage) continue;
     const first = shotContext(state, { locale: wantedLocales[0]!, mode: wantedModes[0]! });
     try {
       await shot.once?.(first);
@@ -68,7 +78,7 @@ const onlyClips = process.env.GUIDE_CLIPS?.split(',').filter(Boolean);
 
 test('record the clips', async ({ browser }) => {
   test.skip(onlyClips?.includes('none') ?? false, 'GUIDE_CLIPS=none');
-  test.skip(Boolean(only) && !onlyClips, 'only some shots were asked for');
+  test.skip(Boolean(only || stage) && !onlyClips, 'only some shots were asked for');
   const state = readState();
   const failed: string[] = [];
   for (const clip of clips) {
@@ -106,4 +116,11 @@ test('record the clips', async ({ browser }) => {
     }
   }
   if (failed.length) throw new Error(`${failed.length} clips failed:\n${failed.join('\n')}`);
+});
+
+/** The last captures archive the trip; this opens it again for the next run. */
+test('reopen the trip', async () => {
+  test.skip(Boolean(only || stage) && stage !== 'reopen', 'the trip stays as it is');
+  const c = shotContext(readState(), { locale: 'en', mode: 'light' });
+  await c.api('sara', 'setTripArchived', { tripId: c.state.tripId, archived: false });
 });

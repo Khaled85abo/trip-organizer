@@ -89,6 +89,23 @@ Two requests from the trip admin, built in the main session (no agents).
 
 **Not done:** the guide's "Build the plan" text is updated, but its captures still show the list planner (the plan shots set `to_planner=list`) and the old gallery. Re-run `npm run guide:seed && npm run guide:capture` when the screens settle. No drag and drop on the path.
 
+### The guide, rewritten (2026-12-26)
+
+The first guide (2026-12-15, above) was a story for members and a handbook for organizers. Since then came chat, eight more languages, offline use, the day companions and phone notifications. At the user's request (*update the guide for all the user roles … as professional as possible, even if you need to change it completely*) it is now task-based help. [Plan](docs/plans/guide.md) rewritten to match.
+
+| Part | What exists |
+|---|---|
+| Content | 41 topics (member 20, organizer 15, group guide 3, partner 3) in ten languages, written against the code: `content/guide/<locale>/<role>/<topic>.mdx`. New: the app at a glance, packing, map and compass, notifications, chat, no signal, allergy card and meal check, safety check, passport and postcards, account, questions and answers; for organizers the readiness check, chat, help, the safety check, personal data. |
+| Frame | A start with search (titles, headings and words; forgiving about accents and Arabic/Persian letter forms), roles and common tasks; a page per role; topic pages with the way in the app, "On this page", the role's topics beside it on wide screens, related topics, previous and next. Notes *Good to know* and *Important*; a new table, *Who can do what*. The ten languages are behind one button. Dark mode: the title's card is solid and the painting dimmed. |
+| Screens | 54 screens × 10 languages × light and dark and 3 clips, all taken again from a seed with chat, weather, packing, the passport, a safety check and the rest. `npm run guide:capture` now runs `scripts/capture-guide.mjs`: stages in order, languages side by side. |
+| Ways in | Links from the app point to the matching topics; "as a short story" became "step by step" in ten languages; the old addresses redirect. Service worker v11 keeps nine topics ahead, in the reader's language. |
+
+**Checks (only what changed; the full suites were not run):** `guide:check` (41 topics × 10 languages), `i18n:check`, web typecheck, ESLint, Prettier and logical CSS on the touched files; unit: `lib/guide` (topics, search), `components/guide`, `messages`, and the worker's (`workerPush`, `workerScreens`, `workerTiles`); browser: `e2e/tests/guide.spec.ts` (7, with axe). Every page opened in all ten languages at 390 px, and in some at 768 and 1280 px: no overflow, no console errors, no missing pictures. Production build, and the guide read and searched offline in it.
+
+**Open:** a native read-through of the nine translations; the three printables, "Try it", links in the emails.
+
+**Found on the way (not changed):** in dark mode with a light cover photo, page titles over the cover (Chat, Access & health) are hard to read; the readiness check calls a step by another word than the rest of the app in German, Turkish, Spanish, Arabic and Russian (`planChecker.open`).
+
 ### Test status (last full run 2026-12-04)
 
 | Suite | Command | Result |
@@ -685,3 +702,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-26 | The push review (three read-only agents) fixed: Parse's 1000-row cap, malformed or unusable VAPID keys, deleted steps, who hears plan changes and restaurant news, bursts, allowances, night-time waking, Safari's rule against pushes that show nothing, the test push, taps, settings saves ([plan, section 7](docs/plans/web-push.md#7-review-2026-12-26)). Email batching and a *While you were away* push left for the user. Checks: shared 14, server push 18 plus the touched areas (209 in 15 files), web 37 plus worker and messages; the full suites were not run. |
 | 2026-12-26 | Planned D11–D14 ([plan, section 8](docs/plans/web-push.md#8-next-email-and-sending-d11d14)), at the user's request, each with a recommendation: digests for email that can wait, one *While you were away* push when quiet hours end, pickup and drop-off changes counted as important, and delivery through a worker queue. Docs only; to confirm. |
 | 2026-12-26 | Built D11–D14 ([plan, section 8](docs/plans/web-push.md#8-next-email-and-sending-d11d14)), confirmed by the user: notifications sent by the worker through a queue (requests answer at once), email digests for what can wait, one morning push for what quiet hours held, pickup and drop-off changes told. Checks: `delivery.test.ts` (new, 7, the worker's way), shared 15, the notifying areas (265 in 20 files and 45 in 5), web messages and notifications (40); the full suites were not run. |
+| 2026-12-26 | The guide rewritten for every role ([plan](docs/plans/guide.md)): 41 task-based topics in ten languages in place of the story and the handbook, search, menu paths in the app's own words, a table of who can do what, 54 screens per language taken again, old addresses redirected, nine topics kept offline in the reader's language. Checks: guide and i18n checks, typecheck, unit (guide, messages, worker), 7 browser tests with axe, a production build read offline; the full suites were not run. |

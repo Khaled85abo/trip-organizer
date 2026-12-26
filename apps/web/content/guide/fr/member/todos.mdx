@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'À faire et dates limites',
+  summary: 'Voyez ce que les organisateurs attendent de vous, et pour quand.',
+};
+
+<Ui k="tripNav.todo" /> rassemble tout ce qui attend une réponse : choix, inscriptions, questions et
+règles à confirmer. L’anneau montre où vous en êtes.
+
+<Screen
+  id="todo"
+  alt="Vos tâches à faire : un anneau indiquant 1 sur 6 faites, encore 5 choses avant le voyage ; ce que vous partagez pour ce voyage ; et la question de la taille du t-shirt, qui se termine le lundi 7 juin."
+>
+  <Spot at="ring">Ce qui est fait, et ce qui reste</Spot>
+  <Spot at="shirt">Une question pour tout le voyage, avec le moment où elle se termine</Spot>
+</Screen>
+
+## Répondre
+
+1. Ouvrez <Ui k="tripNav.todo" /> et commencez par ce qui se termine en premier.
+2. Répondez et enregistrez. Vous pouvez modifier votre réponse jusqu’à la date limite.
+
+Les mêmes demandes apparaissent sous forme de cartes en haut de <Ui k="nav.myTrip" />. Touchez-en une pour répondre sur place.
+
+<Screen
+  id="journey-week-before"
+  alt="Mon voyage une semaine avant : en haut, des cartes pour Comment voyagez-vous ? et le choix du déjeuner, les onglets Jour 1 et Jour 2, et la première étape, Rendez-vous à Strömkajen, dans 1 semaine."
+/>
+
+## Si vous ne répondez pas
+
+Vous recevez un rappel la veille de la fin d’un choix. Si vous n’avez toujours pas choisi, le choix par défaut des organisateurs s’applique, s’ils en ont prévu un. La question indique lequel.
+
+<Diagram id="choice-life" />
+
+<GoodToKnow>
+
+Date limite dépassée ? Écrivez à un organisateur dans la discussion. Il peut encore vous aider jusqu’au début de l’étape.
+
+</GoodToKnow>

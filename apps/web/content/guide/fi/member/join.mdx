@@ -1,0 +1,55 @@
+export const meta = {
+  title: 'Matkalle liittyminen',
+  summary: 'Avaa kutsu, kirjaudu koodilla ja pidä sovellus napautuksen päässä.',
+};
+
+Tarvitset kutsun, jonka järjestäjä on lähettänyt sähköpostiisi. Salasanaa ei tarvitse keksiä eikä mitään ladata sovelluskaupasta.
+
+## Avaa kutsu
+
+1. Avaa sähköposti ja napauta sen painiketta.
+2. Tarkista matkan nimi, päivät ja paikka ja napauta <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="Kutsusähköposti: Sara Berg kutsui sinut matkalle Kick-off Sandhamnissa, 11.–12.6.2027, ja oranssi painike kutsun avaamiseen."
+>
+  <Spot at="join">Avaa matkan henkilökohtaisella kutsullasi</Spot>
+</Screen>
+
+## Kirjaudu koodilla
+
+1. Kirjoita osoite, johon kutsu lähetettiin, ja napauta <Ui k="signIn.sendCode" />.
+2. Etsi kuusinumeroinen koodi sähköpostistasi ja kirjoita se. Viimeinen numero kirjaa sinut sisään.
+3. Kirjoita ensimmäisellä kerralla nimesi niin kuin muiden pitäisi se nähdä.
+
+<Screen
+  id="sign-in-code"
+  alt="Tarkista sähköpostisi: kuusinumeroinen koodi lähetettiin kutsuttuun osoitteeseen. Kenttä sähköpostin koodille ja Liity matkalle -painike."
+>
+  <Spot at="code">
+    Koodi sähköpostista. Se kirjaa sinut sisään itsestään kuuden numeron jälkeen
+  </Spot>
+</Screen>
+
+<GoodToKnow>
+
+Koodi toimii kerran ja on voimassa kymmenen minuuttia. Kutsu on voimassa 30 päivää. Pyydä sen jälkeen järjestäjää lähettämään se uudelleen.
+
+</GoodToKnow>
+
+## Lisää sovellus aloitusnäyttöön
+
+Napauta puhelimessa <Ui k="pwa.install" />, kun sovellus ehdottaa sitä, tai myöhemmin kohdassa <Ui k="nav.settings" />. Sovellus avautuu silloin koko näytölle kuten muutkin. iPhonessa tämä tarvitaan myös ilmoituksia varten.
+
+## Löydä matkasi
+
+<Ui k="nav.home" /> näyttää nykyiset ja lähestyvät matkasi. Matka siirtyy kohtaan
+<Ui k="nav.oldTrips" /> päättymistään seuraavana päivänä.
+
+<Screen
+  id="trip-list"
+  alt="Matkasi: matkan Kick-off Sandhamnissa kortti, 11.–12.6.2027, merkintänä Osallistuja."
+>
+  <Spot at="trip">Jokainen matka, jolla olet mukana, ja roolisi</Spot>
+</Screen>

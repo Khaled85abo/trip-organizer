@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Yardım isteğini yanıtlama',
+  summary: 'Kimin nerede yardıma ihtiyacı olduğunu görün ve yanına gidin.',
+};
+
+Bir katılımcı yardım istediğinde, sessiz saatlerde bile hemen bildirim alırsınız. İstek <Ui k="tripNav.map" /> ekranında görünür.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas’ın haritası: 1 kişinin yardıma ihtiyacı var. Ahmed kayboldu, 5 saniye önce görüldü, Ormanda, kırmızı bir kulübenin yakınında; Haritada göster, Yol tarifi ve Halledildi düğmeleriyle."
+>
+  <Spot at="show">Katılımcının haritadaki konumu</Spot>
+  <Spot at="sorted">Herkes yeniden bir araya geldiğinde</Spot>
+</Screen>
+
+1. Kim olduğunu, neye ihtiyacı olduğunu ve mesajını görmek için isteğe dokunun.
+2. <Ui k="help.showOnMap" /> ya da <Ui k="help.directions" /> düğmesine dokunun veya arayın.
+3. Herkes gruptan ayrılmasın diye diğer rehberlere sizin gittiğinizi söyleyin.
+4. Yeniden bir araya gelince <Ui k="help.sorted" /> düğmesine dokunun.
+
+Katılımcı yardım isterken bunu görür:
+
+<Screen
+  id="help-sheet"
+  alt="Bir rehberden yardım isteyin: Sara ve Jonas’a gönderilir. Kayboldum, Biletle ilgili yardım veya Başka bir şey; Konumumu 15, 30, 60 ya da 120 dakika paylaş; ve bir mesaj."
+/>
+
+<GoodToKnow>
+
+Konum yalnızca katılımcı uygulamayı açık tuttuğu sürece günceldir. En son ne zaman görüldüğünü kontrol edin.
+
+</GoodToKnow>

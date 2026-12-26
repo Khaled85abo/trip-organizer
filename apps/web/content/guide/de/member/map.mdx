@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'Karte nutzen und die Gruppe finden',
+  summary: 'Wegbeschreibungen, dein Standort und ein Kompass, der kein Netz braucht.',
+};
+
+<Ui k="tripNav.map" /> zeigt die Stationen des Tages in ihrer Reihenfolge, verbunden durch den Weg
+der Gruppe.
+
+<Screen
+  id="map-morning"
+  alt="Die Karte von Tag 1: der Treffpunkt an der Strömkajen als glänzende Blase mit der Route, eine Karte mit Route anzeigen und runde Knöpfe, um meinen Standort zu zeigen und die Gruppenleitung zu fragen."
+>
+  <Spot at="directions">Die Route in deiner eigenen Karten-App</Spot>
+  <Spot at="locate">Zeigt, wo du bist</Spot>
+  <Spot at="help">Die Gruppenleitung fragen, wenn du sie brauchst</Spot>
+</Screen>
+
+## Dem Kompass folgen
+
+1. Öffne <Ui k="nav.settings" /> und dann <Ui k="find.title" />.
+2. Tippe auf <Ui k="find.start" /> und erlaube Standort und Bewegungssensoren.
+3. Geh dorthin, wohin der Pfeil zeigt. Ab 20 Metern steht dort <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Gruppe finden: der Kompass mit einem großen Pfeil zum Treffpunkt am Strömkajen, 330 Meter entfernt."
+/>
+
+Der Kompass zeigt zum Treffpunkt, zur nächsten Station oder zu einer Gruppenleitung, die ihren Standort mit dir teilt. Er funktioniert ohne Karte und ohne Netz.
+
+## Deinen Standort teilen
+
+Öffne <Ui k="nav.settings" /> und dann <Ui k="nav.shareLocation" />. Wähle, wer dich sieht (die Gruppenleitungen, alle oder bestimmte Personen) und wie lange. Das Teilen endet von selbst, und über eine Leiste oben kannst du es jederzeit beenden.
+
+<GoodToKnow>
+
+Nur dein letzter Standort wird gespeichert, und er wird gelöscht, sobald du das Teilen beendest. Er wird nur aktualisiert, solange die App geöffnet ist.
+
+</GoodToKnow>

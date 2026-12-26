@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Elige tus comidas',
+  summary: 'Encuentra los platos que te van bien y confirma tu elección.',
+};
+
+1. Abre la comida desde <Ui k="nav.myTrip" /> o <Ui k="tripNav.todo" />.
+2. Toca <Ui k="meal.filterSuits" /> para ver solo los platos que encajan con tu perfil.
+3. Elige un plato para cada parte del menú y, si se pide, tu bebida.
+4. Toca <Ui k="meal.confirm" />.
+
+<Screen
+  id="dish-picker"
+  alt="Elige tu comida en Krog Ankaret, el plazo termina el jueves 10 de junio: el filtro Aptos para mí está activado y muestra salmón a la parrilla, verduras de raíz asadas y pollo con pesto de nueces, cada uno con sus etiquetas de dieta."
+>
+  <Spot at="suits">Muestra solo los platos que encajan con tu perfil</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="Un dedo toca Aptos para mí, elige el salmón a la parrilla y el sorbete de arándano rojo, luego Confirmar elección, y aparece una marca verde: ¡Tu elección está guardada!"
+/>
+
+## Entiende los avisos
+
+En <Ui k="meal.filterAll" /> se ven todos los platos. Si uno choca con tu perfil, explica por qué en rojo.
+
+<Screen
+  id="dish-conflict"
+  alt="La sopa de pescado con pan, con una línea roja: Contiene Gluten. Indicaste: Alergia grave."
+>
+  <Spot at="conflict">Un plato que choca con tu perfil dice por qué, en rojo</Spot>
+</Screen>
+
+## Cambia lo que elegiste
+
+Abre de nuevo la comida y toca <Ui k="meal.change" />. Puedes hacerlo hasta que termine el plazo.
+
+<Important>
+
+La cocina ve juntas tu elección y tus necesidades, pero la aplicación no sustituye una conversación. Con una alergia grave, confirma siempre con el personal del lugar.
+
+</Important>

@@ -8,7 +8,7 @@
  *   npm run i18n:translate -- fi --mark      a person wrote or fixed the words: record them as current
  *
  * Covers the app's messages, the server's emails and notices, the sign-in
- * pages' own lines and the guide's chapters. Claude translates with the brief
+ * pages' own lines and the guide's topics. Claude translates with the brief
  * (scripts/i18n/brief.md), the language's notes (scripts/i18n/notes/<code>.md)
  * and the glossary (scripts/i18n/glossary.json, whose missing column it drafts
  * first). Every answer is checked like `npm run i18n:check` checks a person's
@@ -343,7 +343,7 @@ function mdxFiles(dir: string): string[] {
   });
 }
 
-/** A chapter's tags and their attributes, without the words a translation changes (alt, caption). */
+/** A topic's tags and their attributes, without the words a translation changes (alt, caption). */
 function structure(source: string): string[] {
   return [...source.matchAll(/<\/?([A-Z]\w*)\b([^>]*?)\/?>/gs)].map((m) =>
     `${m[0].startsWith('</') ? '/' : ''}${m[1]} ${(m[2] ?? '')
@@ -353,12 +353,12 @@ function structure(source: string): string[] {
   );
 }
 
-/** The meta block: a title and a tagline as plain strings, nothing that runs. */
+/** The meta block: a title and a summary as plain strings, nothing that runs. */
 const META =
-  /^export const meta = \{\s*title: (['"])(?:\\.|(?!\1)[^\\\n])*\1,\s*tagline: (['"])(?:\\.|(?!\2)[^\\\n])*\2,?\s*\};?$/m;
+  /^export const meta = \{\s*title:\s*(['"])(?:\\.|(?!\1)[^\\\n])*\1,\s*summary:\s*(['"])(?:\\.|(?!\2)[^\\\n])*\2,?\s*\};?$/m;
 
 /**
- * A chapter's code, which no translation may change: import and export lines,
+ * A topic's code, which no translation may change: import and export lines,
  * `{…}` expressions and lowercase HTML tags with their attributes. MDX runs as
  * code when the site is built, so a model's answer must not add any
  * (docs/plans/security-review-2.md, S54).
@@ -372,9 +372,9 @@ function code(source: string): string[] {
   ];
 }
 
-async function checkChapter(text: string, english: string): Promise<string[]> {
+async function checkTopic(text: string, english: string): Promise<string[]> {
   const problems: string[] = [];
-  if (!META.test(text)) problems.push('has no meta with a title and a tagline as plain strings');
+  if (!META.test(text)) problems.push('has no meta with a title and a summary as plain strings');
   if (JSON.stringify(structure(text)) !== JSON.stringify(structure(english)))
     problems.push(
       'uses other components or attributes than English (only alt and caption may change)',
@@ -389,7 +389,7 @@ async function checkChapter(text: string, english: string): Promise<string[]> {
   return problems;
 }
 
-const chapterSchema = {
+const topicSchema = {
   type: 'object',
   properties: { mdx: { type: 'string' } },
   required: ['mdx'],
@@ -398,47 +398,49 @@ const chapterSchema = {
 
 async function translateGuide(lang: Language, sources: Sources, glossary: Glossary) {
   const seen = (sources.guide ??= {});
-  const chapters = mdxFiles(join(GUIDE, 'en')).map((f) => relative(join(GUIDE, 'en'), f));
-  const work = chapters.filter((chapter) => {
-    const target = join(GUIDE, lang, chapter);
-    const english = readFileSync(join(GUIDE, 'en', chapter), 'utf8');
-    return !existsSync(target) || (seen[chapter] && seen[chapter] !== sourceHash(english));
+  const topics = mdxFiles(join(GUIDE, 'en')).map((f) => relative(join(GUIDE, 'en'), f));
+  const work = topics.filter((topic) => {
+    const target = join(GUIDE, lang, topic);
+    const english = readFileSync(join(GUIDE, 'en', topic), 'utf8');
+    return !existsSync(target) || (seen[topic] && seen[topic] !== sourceHash(english));
   });
+  // A topic that is gone leaves no trace.
+  for (const topic of Object.keys(seen)) if (!topics.includes(topic)) delete seen[topic];
   if (mark) {
-    for (const chapter of chapters)
-      if (existsSync(join(GUIDE, lang, chapter)))
-        seen[chapter] = sourceHash(readFileSync(join(GUIDE, 'en', chapter), 'utf8'));
+    for (const topic of topics)
+      if (existsSync(join(GUIDE, lang, topic)))
+        seen[topic] = sourceHash(readFileSync(join(GUIDE, 'en', topic), 'utf8'));
     return;
   }
   if (!work.length) return console.log(`${lang}: the guide up to date`);
-  console.log(`${lang}: the guide, ${work.length} chapter(s) to translate`);
+  console.log(`${lang}: the guide, ${work.length} topic(s) to translate`);
   if (dryRun) return;
 
   const system = systemPrompt(lang, glossary);
   const instructions = [
-    'Translate this chapter of the illustrated guide (MDX).',
-    'Translate the prose, the list items, the meta title and tagline, and every alt text and caption.',
+    'Translate this topic of the illustrated guide (MDX).',
+    'Translate the prose, the list items, the meta title and summary, and every alt text.',
     'Keep everything else exactly: the components and their attributes (id, at, k…), <Ui k="…" /> as it is (it shows the app’s own label), Markdown structure, blank lines.',
     'Labels the app shows, written in quotes or bold, use the app’s words in this language.',
   ].join('\n');
   await pool(
-    work.map((chapter) => async () => {
-      const english = readFileSync(join(GUIDE, 'en', chapter), 'utf8');
-      const target = join(GUIDE, lang, chapter);
+    work.map((topic) => async () => {
+      const english = readFileSync(join(GUIDE, 'en', topic), 'utf8');
+      const target = join(GUIDE, lang, topic);
       const previous = existsSync(target) ? readFileSync(target, 'utf8') : null;
-      let prompt = `${instructions}\n\n${previous ? `The previous translation, to keep where English still says the same:\n\n${previous}\n\n` : ''}The English chapter:\n\n${english}`;
+      let prompt = `${instructions}\n\n${previous ? `The previous translation, to keep where English still says the same:\n\n${previous}\n\n` : ''}The English topic:\n\n${english}`;
       for (let attempt = 0; attempt < 2; attempt++) {
-        const { mdx } = await ask<{ mdx: string }>(system, prompt, chapterSchema);
-        const problems = await checkChapter(mdx, english);
+        const { mdx } = await ask<{ mdx: string }>(system, prompt, topicSchema);
+        const problems = await checkTopic(mdx, english);
         if (!problems.length) {
           mkdirSync(dirname(target), { recursive: true });
           writeFileSync(target, mdx.endsWith('\n') ? mdx : `${mdx}\n`);
-          seen[chapter] = sourceHash(english);
+          seen[topic] = sourceHash(english);
           saveSources(lang, sources);
           return;
         }
         prompt += `\n\nYour translation had these problems; fix them:\n- ${problems.join('\n- ')}`;
-        if (attempt === 1) console.warn(`  ${lang}/${chapter} left out: ${problems.join('; ')}`);
+        if (attempt === 1) console.warn(`  ${lang}/${topic} left out: ${problems.join('; ')}`);
       }
     }),
   );

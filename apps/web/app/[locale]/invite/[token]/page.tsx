@@ -123,10 +123,10 @@ export default async function InvitePage({
           </div>
         </article>
         {usable ? (
-          // The guide's story, for people who have never used the app (docs/plans/guide.md, 6).
+          // The guide's way in, for people who have never used the app (docs/plans/guide.md, 6).
           <p className="mt-4 text-center text-sm text-text-muted">
             {t('newHere')}{' '}
-            <Link href="/guide/story" className="font-bold text-primary underline">
+            <Link href="/guide/member/join" className="font-bold text-primary underline">
               {t('seeHow')}
             </Link>
           </p>

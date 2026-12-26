@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Invita y asigna roles',
+  summary: 'Envía invitaciones, aprueba solicitudes y reparte el trabajo.',
+};
+
+1. Pega las direcciones de correo o importa un archivo CSV.
+2. En <Ui k="people.role" />, elige participante, guía de grupo o coorganizador.
+3. Envía las invitaciones. La lista muestra quién se ha unido.
+
+<Screen
+  id="people"
+  alt="Personas: Invitar a personas con un cuadro para direcciones de correo, Importar un archivo CSV, Invitar como Participante y Enviar invitaciones; debajo, las 9 personas del viaje con sus roles."
+/>
+
+Puedes reenviar una invitación o retirarla. Una invitación vale 30 días.
+
+## Aprueba otra dirección
+
+Quien entra con una dirección distinta de la invitada espera en <Ui k="people.approvalsTitle" />. Aprueba solo si sabes quién es.
+
+## Elige el rol adecuado
+
+<Diagram id="roles" />
+
+<Diagram id="permissions" />
+
+Con el menú junto a una persona puedes cambiar su rol o quitarla. Al quitarla se borran sus respuestas, fotos y documentos en el viaje.
+
+## Cede el viaje
+
+Un viaje pertenece a una sola persona. Elige <Ui k="people.handOver" /> para pasárselo a otra. Tú sigues como coorganizador.

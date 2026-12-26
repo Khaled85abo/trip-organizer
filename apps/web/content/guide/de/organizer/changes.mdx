@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Den Plan unterwegs ändern',
+  summary: 'Verschiebe eine Station, und die App sagt es allen, die es betrifft.',
+};
+
+1. Öffne die Station in <Ui k="tripNav.plan" />.
+2. Ändere Zeit oder Ort oder sage sie ab, und speichere.
+
+Das ist alles. Der Plan ist sofort für alle aktuell, eine eigene Nachricht ist nicht nötig.
+
+<Screen
+  id="notifications"
+  alt="Die Benachrichtigungen einer teilnehmenden Person nach der Änderung: Planänderung, Boot nach Hause hat sich geändert."
+/>
+
+## Wer es erfährt, und wie
+
+- Eine neue Zeit, ein neuer Ort, ein anderer Abfahrts- oder Ankunftsort oder eine Absage wird den Teilnehmenden gemeldet, die es betrifft.
+- Beginnt die Station in den nächsten 12 Stunden, werden die Telefone benachrichtigt und sofort eine E-Mail verschickt. Bei einer Absage gilt das ab 48 Stunden vorher.
+- Liegt sie weiter in der Zukunft, werden Änderungen in einer E-Mail gesammelt. So kannst du mehrere Stationen anpassen, ohne jemanden zu überhäufen.
+- Nachts melden sich Telefone nur bei einer Station, die bald beginnt.
+- Partner sehen die Änderung auf ihrer eigenen Seite.
+
+Änderungen an einer Beschreibung oder Notiz werden nicht gemeldet. Sind sie wichtig, schreib sie in den Chat.
+
+## Updates von Partnern
+
+Ein Restaurant oder ein Fahrer kann eine Verspätung melden oder sagen, dass alles bereit ist. Teilnehmende sehen es an der Station.

@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Valitse ateriasi',
+  summary: 'Löydä sinulle sopivat ruoat ja vahvista valintasi.',
+};
+
+1. Avaa ateria näytöltä <Ui k="nav.myTrip" /> tai <Ui k="tripNav.todo" />.
+2. Napauta <Ui k="meal.filterSuits" />, niin näet vain profiiliisi sopivat ruoat.
+3. Valitse ruoka jokaiselle ruokalajille ja juoma, jos sitä kysytään.
+4. Napauta <Ui k="meal.confirm" />.
+
+<Screen
+  id="dish-picker"
+  alt="Valitse ateriasi Krog Ankaretissa, sulkeutuu torstaina 10. kesäkuuta: Sopii minulle -suodatin on päällä, ja näkyvissä ovat grillattu lohi, paahdetut juurekset ja kana saksanpähkinäpeston kanssa ruokavaliomerkintöineen."
+>
+  <Spot at="suits">Näyttää vain profiiliisi sopivat annokset</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="Sormi napauttaa Sopii minulle, valitsee grillatun lohen ja puolukkasorbetin, sitten Vahvista valinta, ja vihreä rasti ilmestyy: Valintasi on tallennettu!"
+/>
+
+## Ymmärrä varoitukset
+
+Kohdassa <Ui k="meal.filterAll" /> näkyvät kaikki ruoat. Jos ruoka ei sovi profiiliisi, syy lukee punaisella.
+
+<Screen
+  id="dish-conflict"
+  alt="Kalakeitto ja leipä punaisella rivillä: Sisältää: Gluteeni. Ilmoitit: Vakava allergia."
+>
+  <Spot at="conflict">Profiilisi kanssa ristiriidassa oleva annos kertoo syyn punaisella</Spot>
+</Screen>
+
+## Muuta valintaasi
+
+Avaa ateria uudelleen ja napauta <Ui k="meal.change" />. Se onnistuu, kunnes valinnat sulkeutuvat.
+
+<Important>
+
+Keittiö näkee valintasi ja tarpeesi yhdessä, mutta sovellus ei korvaa keskustelua. Jos sinulla on vakava allergia, varmista asia aina myös henkilökunnalta paikan päällä.
+
+</Important>

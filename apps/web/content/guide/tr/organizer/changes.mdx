@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Gezi sırasında planı değiştirme',
+  summary: 'Bir durağı taşıyın, uygulama etkilenenlere haber versin.',
+};
+
+1. Durağı <Ui k="tripNav.plan" /> içinde açın.
+2. Saatini ya da yerini değiştirin veya iptal edin, sonra kaydedin.
+
+Hepsi bu. Plan herkes için aynı anda güncellenir, ayrıca mesaj göndermeniz gerekmez.
+
+<Screen
+  id="notifications"
+  alt="Değişiklikten sonra bir katılımcının bildirimleri: Plan güncellendi, Değişiklik var: Dönüş teknesi."
+/>
+
+## Kime, nasıl haber verilir?
+
+- Yeni bir saat, yeni bir yer, farklı bir kalkış ya da varış yeri veya iptal, ilgili katılımcılara duyurulur.
+- Durak 12 saat içinde başlıyorsa telefonlara bildirim gider ve hemen e-posta gönderilir. İptallerde bu, 48 saat kala başlar.
+- Daha ilerideyse değişiklikler tek bir e-postada toplanır; böylece kimseyi mesaja boğmadan birkaç durağı düzenleyebilirsiniz.
+- Geceleri telefonlar yalnızca yakında başlayan bir durak için uyarır.
+- İş ortakları değişikliği kendi sayfalarında görür.
+
+Açıklama ya da nottaki değişiklikler duyurulmaz. Önemliyse sohbete yazın.
+
+## İş ortaklarından güncellemeler
+
+Bir restoran ya da sürücü gecikme bildirebilir veya hazır olduğunu söyleyebilir. Katılımcılar bunu durakta görür.

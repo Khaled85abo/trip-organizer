@@ -72,7 +72,7 @@
     "travelSupport": "Seyahat desteği",
     "travelSupportHint": "Bir rehberden yardım isteyin, konumunuzu paylaşın",
     "guide": "Kılavuz",
-    "guideHint": "Her şey nasıl işler, kısa bir hikâye olarak",
+    "guideHint": "Her şey nasıl işler, adım adım",
     "shareLocation": "Konumumu paylaş",
     "shareLocationHint": "Rehberlerinizle veya diğer katılımcılarla",
     "leaveTrip": "Bu geziden ayrıl",
@@ -839,7 +839,7 @@
     "revoked": "Bu davet organizatör tarafından geri çekildi.",
     "used": "Bu davet zaten kullanıldı. Kullanan sizseniz geziyi Gezileriniz bölümünde bulun.",
     "newHere": "Yeni misiniz?",
-    "seeHow": "Nasıl çalıştığını kısa bir hikâyede görün",
+    "seeHow": "Nasıl çalıştığını adım adım görün",
     "useInvitedAddress": "Davetin gönderildiği adresle giriş yapın ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Paylaşmazsanız organizatörler ihtiyaçlarınızı görmez. Yemekler ve ihtiyacınız olan diğer her şey için onlarla doğrudan konuşun.",
     "withdrawNote": "Bunu istediğiniz zaman bu gezinin Yapılacaklar bölümünden değiştirebilirsiniz.",
     "guideIntro": "Sırada ne olduğunu merak mı ediyorsunuz?",
-    "guideLink": "Kılavuz bunu kısa bir hikâye olarak anlatıyor",
+    "guideLink": "Kılavuz bunu adım adım gösteriyor",
     "safety": "Uygulama ihtiyaçlarınızı iletmenize yardım eder. Ciddi alerjilerde her zaman yerindeki personelle de teyit edin.",
     "continue": "Geziye devam et"
   },
@@ -2545,70 +2545,59 @@
   },
   "guide": {
     "title": "Kılavuz",
-    "tagline": "Geziniz nasıl işler, gerçek ekranlarla gösteriliyor.",
-    "metaDescription": "Katılımcılar için bir hikâye, organizatörler için bir el kitabı, grup rehberleri ve iş ortakları için kısa kılavuzlar.",
-    "who": "Bu gezide kimsiniz?",
+    "tagline": "Her şey nasıl işler: uygulamanın gerçek ekranlarında, adım adım.",
+    "metaDescription": "Katılımcılar, organizatörler, grup rehberleri ve iş ortakları için uygulamanın gerçek ekranlarında adım adım yardım.",
     "language": "Dil",
     "toApp": "Uygulamayı aç",
     "howThisWorks": "Nasıl çalışır (kılavuzu açar)",
     "play": "Klibi oynat",
     "pause": "Klibi duraklat",
     "onThisScreen": "Bu ekranda",
-    "yourTurn": "Sıra sizde",
     "goodToKnow": "Bilmekte fayda var",
-    "chapterOf": "Bölüm {n} / {total}",
-    "stepOf": "Adım {n} / {total}",
-    "minutes": "{n} dk",
+    "important": "Önemli",
     "next": "İleri",
     "previous": "Geri",
-    "more": "Kılavuzdan daha fazlası",
-    "start": "Okumaya başla",
     "search": "Kılavuzda ara",
     "searchEmpty": "Bir şey bulunamadı. Başka bir kelime deneyin.",
-    "books": {
-      "story": {
-        "title": "Geziye gidiyorum",
-        "subtitle": "Ahmed’in Sandhamn hafta sonu",
-        "short": "Hikâye",
-        "body": "Davetten anılara kadar Ahmed’i izleyin: gerçek ekranlarda on bir kısa bölüm.",
-        "meta": "{count} bölüm · {minutes} dk",
-        "end": "Hikâyeye dön"
+    "searchResults": "{count, plural, one {# sonuç} other {# sonuç}}",
+    "chooseRole": "Rolünüzü seçin",
+    "common": "Sık yapılan işler",
+    "exampleNote": "Ekranlarda uydurma bir örnek gezi görünür. Kişiler, mesajlar ve fotoğraflar gerçek değildir.",
+    "topicCount": "{count, plural, one {# konu} other {# konu}}",
+    "onThisPage": "Bu sayfada",
+    "whereToFind": "Nerede bulunur",
+    "topicsNav": "Tüm konular",
+    "related": "İlgili konular",
+    "updated": "Güncelleme: {date}",
+    "breadcrumb": "Buradasınız",
+    "roles": {
+      "member": {
+        "title": "Katılımcılar için",
+        "body": "Bir geziye katılın, ihtiyaçlarınızı paylaşın, seçimlerinizi yapın ve her günü izleyin."
       },
       "organizer": {
-        "title": "Organize ediyorum",
-        "subtitle": "Sara’nın ilk gezisi",
-        "short": "El kitabı",
-        "body": "İlk fikirden anılara kadar dokuz adımda bir gezi planlayın, tıpkı Sara gibi.",
-        "meta": "{count} adım · {minutes} dk",
-        "end": "El kitabına dön"
+        "title": "Organizatörler için",
+        "body": "Geziyi planlayın, kişileri davet edin, yanıtları izleyin ve günleri yönetin."
       },
       "group-guide": {
-        "title": "Grup rehberiyim",
-        "subtitle": "İskeledeki Jonas",
-        "short": "Grup rehberleri için",
-        "body": "Bir grup rehberinin katılımcılardan fazla neler gördüğü ve kaybolan birine nasıl yardım edileceği.",
-        "meta": "{minutes} dk",
-        "end": "Kılavuza dön"
+        "title": "Grup rehberleri için",
+        "body": "Yardım isteklerini yanıtlayın ve o gün grubu bir arada tutun."
       },
       "partner": {
-        "title": "İş ortağıyım",
-        "subtitle": "Lena’nın mutfağı",
-        "short": "İş ortakları için",
-        "body": "Restoranlar ve diğerleri için: bağlantınızın ne gösterdiği ve onunla neler yapabileceğiniz.",
-        "meta": "{minutes} dk",
-        "end": "Kılavuza dön"
+        "title": "İş ortakları için",
+        "body": "Bağlantı alan restoranlar, otobüs şirketleri ve diğerleri için."
       }
     },
-    "quick": {
-      "title": "Acele mi ediyorsunuz?",
-      "body": "Tüm hikâye üç adımda.",
-      "join": "E-postadaki kodla katılın",
-      "joinBody": "Daveti açın, Geziye katıl’a dokunun, altı haneyi yazın.",
-      "needs": "İhtiyaçlarınızı bir kez söyleyin",
-      "needsBody": "Alerjileriniz ve beslenmeniz, seçtiğiniz şekilde paylaşılır.",
-      "day": "O gün Gezim’i açın",
-      "dayBody": "Şu an olan ve sırada gelen şeyle açılır.",
-      "read": "Bölümü oku"
+    "sections": {
+      "start": "Başlarken",
+      "before": "Geziden önce",
+      "during": "Gezi sırasında",
+      "health": "Sağlık ve güvenlik",
+      "after": "Geziden sonra",
+      "more": "Diğer",
+      "setUp": "Geziyi hazırlayın",
+      "people": "Kişiler ve iş ortakları",
+      "departure": "Yola çıkmadan önce"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2660,8 +2649,24 @@
       },
       "partner-scopes": {
         "title": "Bir restoranın bağlantısı neler yapabilir",
-        "preset": "Sara’nın kullandığı haliyle restoran hazır ayarı",
+        "preset": "Restoran için hazır ayar",
         "namesOff": "Kapalı: misafirler numaradır. Açık: izin veren misafirlerin adlarını PIN arkasında gösterir."
+      },
+      "permissions": {
+        "title": "Kim ne yapabilir",
+        "yes": "Evet",
+        "no": "Hayır",
+        "task": "İş",
+        "plan": "Planı, haritayı ve grup sohbetini görme",
+        "choices": "Kendi seçimlerini yapma ve ihtiyaçlarını paylaşma",
+        "help": "Yardım isteklerini alma",
+        "safety": "Güvenlik kontrolü yapma",
+        "edit": "Planı ve gezi ayarlarını değiştirme",
+        "invite": "Kişileri davet etme ve rol verme",
+        "partners": "İş ortakları için bağlantı oluşturma",
+        "needs": "Katılımcıların paylaştığı ihtiyaçları görme",
+        "messages": "Organizatörlere gelen özel mesajları yanıtlama",
+        "own": "Geziyi devretme veya silme"
       }
     }
   },

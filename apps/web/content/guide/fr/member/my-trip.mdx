@@ -1,0 +1,46 @@
+export const meta = {
+  title: 'Suivre la journée',
+  summary: 'Mon voyage s’ouvre sur ce qui se passe maintenant et montre la suite.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Mon voyage le vendredi matin : le point de rendez-vous à Strömkajen est au premier plan avec En ce moment, le bateau pour Sandhamn à 9:00 attend au-dessus, un badge météo indique 17 degrés, et les onglets Jour 1 et Jour 2."
+>
+  <Spot at="badge">La météo à l’endroit de l’étape, à son heure</Spot>
+  <Spot at="tabs">Une page par jour : faites glisser pour le suivant</Spot>
+</Screen>
+
+La journée est un chemin. L’étape au centre montre son heure, son lieu et ce qui vous concerne. La suite est au-dessus, ce qui est terminé au-dessous. Touchez une étape pour voir tous ses détails.
+
+- Balayez, ou touchez un jour, pour voir une autre journée.
+- Touchez <Ui k="journey.jumpToNow" /> pour revenir au présent.
+- Touchez la météo pour voir la journée heure par heure.
+
+<Clip
+  id="swipe-days"
+  alt="Un doigt fait glisser Mon voyage du vendredi au samedi, où le petit-déjeuner passe au premier plan et les onglets des jours suivent, puis revient au vendredi."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="La météo du jour à Strömkajen, heure par heure, avec le lever du soleil et l’heure du rendez-vous signalés."
+/>
+
+## La carte du matin et du soir
+
+Le soir, une carte en haut résume le lendemain : la première étape, une heure de réveil proposée et ce qu’il faut préparer. Le matin, elle dit comment s’habiller et ce que la journée demande. Touchez <Ui k="dayCard.gotIt" /> pour la replier.
+
+<Screen
+  id="day-card"
+  alt="Mon voyage la veille au soir : une carte pour demain avec la première et la dernière étape, une heure de réveil proposée, les températures, ce qu’il faut préparer et Enregistrer pour l’écran verrouillé."
+/>
+
+## Garder la journée sur l’écran verrouillé
+
+Touchez <Ui k="dayCard.savePicture" />, ou ouvrez <Ui k="todayPicture.tile" /> dans <Ui k="nav.settings" />. Enregistrez l’image et choisissez-la comme fond d’écran. Vous voyez alors les heures du jour sans ouvrir l’application. Si le programme change, l’application propose une nouvelle image.
+
+<Screen
+  id="today-picture"
+  alt="Votre journée sur l’écran verrouillé : l’aperçu d’une image avec les étapes du vendredi, leurs heures et leurs lieux."
+/>

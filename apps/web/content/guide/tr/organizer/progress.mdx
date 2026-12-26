@@ -1,34 +1,27 @@
 export const meta = {
-  title: 'Yanıtların gelişini izleyin',
-  tagline: 'Kim yanıtladı ve mutfağın neyi bilmesi gerekiyor',
+  title: 'Yanıtları izleme',
+  summary: 'Kimlerin yanıtladığını görün, kalanlara hatırlatın ve grubun ihtiyaçlarını okuyun.',
 };
-
-Geziden bir hafta önce Sara <Ui k="tripNav.dashboard" /> sayfasını açıyor. Üstte: katılan herkes, kaç kişinin ihtiyaçlarını paylaştığı ve kaç kişinin beslenme ya da başka bir ihtiyacı olduğu. Altta, her soru kaç kişinin yanıtladığı ve kimin yanıtlamadığıyla birlikte.
 
 <Screen
   id="dashboard"
-  alt="Yanıtlar ve ihtiyaçlar: 9 / 9 katılıyor, 9 kişiden 8’i ihtiyaçlarını paylaşıyor, 7’sinin beslenme veya başka ihtiyacı var; 9 kişiden 8’inin yanıtladığı tişört sorusu, henüz yanıtlamayan Sara Berg ve 1 kişiye hatırlatma düğmesi."
+  alt="Yanıtlar: 9 kişiden 7’sinin yanıtladığı tişört sorusu, eksik adlar, son tarih ve hatırlatma düğmesi; altında tekne seçimleri."
 />
 
-Herkese e-posta göndermek yerine, yanıt vermeyen tek kişiye tek dokunuşla hatırlatıyor. Aynı sayfada beslenme özeti, kişilerin paylaşmayı seçtiği ihtiyaçlar ve acil durum kişileri ve her durak için yazdırılacak ya da indirilecek bir liste var.
+- Her soruyu kaç kişinin yanıtladığını ve kimlerin eksik olduğunu görün.
+- Eksik olanlara tek dokunuşla, en fazla saatte bir kez hatırlatın.
+- Bir durağın listesini yazdırın ya da indirin.
 
-<Ui k="tripNav.facilities" /> sayfası, her durağın sunduğu tuvalet ya da basamaksız erişim gibi
-olanakları grubun ihtiyaçlarının yanında gösteriyor.
+## Grubun ihtiyaçlarını okuyun
+
+Aynı sayfada beslenme özeti ve paylaşmayı kabul eden katılımcıların ihtiyaçları bulunur. Biri paylaşmıyorsa onunla doğrudan konuşun.
+
+## Herkes için erişimi kontrol edin
+
+<Ui k="tripNav.facilities" />, her durağın sunduklarını grubun ihtiyaçlarıyla karşılaştırır ve her
+zaman yanınızda olanları listeler.
 
 <Screen
   id="facilities"
-  alt="Erişim ve sağlık: grubun her zaman yanında olanlar ve 11 Haziran Cuma’nın her durağı için tuvalet, basamaksız erişim, oturma yerleri ve ilk yardım gibi takip edilecek olanaklar."
+  alt="Erişim ve sağlık: her zaman grupla olan ilk yardım çantası ve içme suyu; durak durak basamaksız erişim, oturma yeri ve tuvalet gibi olanaklar."
 />
-
-<YourTurn>
-
-1. Kimin hâlâ yanıtlaması gereken bir şey olduğunu görmek için <Ui k="tripNav.dashboard" /> sayfasını açın.
-2. Herkese e-posta göndermek yerine onlara tek dokunuşla hatırlatın.
-3. Bir iş ortağı kâğıt üzerinde isterse bir durağın listesini yazdırın veya indirin.
-
-</YourTurn>
-
-<GoodToKnow>
-  Sağlık bilgileri yalnızca bunları sizinle paylaşmayı kabul eden katılımcılar için görünür ve her
-  okunuşu kaydedilir.
-</GoodToKnow>

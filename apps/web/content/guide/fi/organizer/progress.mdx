@@ -1,33 +1,27 @@
 export const meta = {
-  title: 'Katso, miten se täyttyy',
-  tagline: 'Kuka on vastannut ja mitä keittiön pitää tietää',
+  title: 'Seuraa vastauksia',
+  summary: 'Katso, ketkä ovat vastanneet, muistuta muita ja lue ryhmän tarpeet.',
 };
-
-Viikkoa ennen matkaa Sara avaa näkymän <Ui k="tripNav.dashboard" />. Ylhäällä: kaikki matkustavat, montako jakaa tarpeensa ja monellako on ruokavalio- tai muita tarpeita. Alla jokainen kysymys, montako on vastannut ja kuka ei.
 
 <Screen
   id="dashboard"
-  alt="Vastaukset ja tarpeet: 9/9 matkustaa, 8/9 jakaa tarpeensa, 7 ruokavalio- tai muita tarpeita; T-paitakysymykseen 8/9 vastannut, ei vielä Sara Berg, ja painike 1 henkilön muistuttamiseen."
+  alt="Vastaukset: T-paitakysymykseen on vastannut 7 yhdeksästä, näkyvissä ovat puuttuvat nimet, määräaika ja muistutuspainike; alla veneen valinnat."
 />
 
-Sähköpostin sijaan kaikille hän muistuttaa yhdellä napautuksella sitä yhtä, joka ei ole vastannut. Samalla sivulla ovat ruokavalioyhteenveto, tarpeet ja hätäyhteyshenkilöt, jotka ihmiset ovat valinneet jakaa, sekä vaihekohtainen lista tulostettavaksi tai ladattavaksi.
+- Katso, kuinka moni on vastannut kuhunkin kysymykseen ja keneltä vastaus puuttuu.
+- Muistuta puuttuvia yhdellä napautuksella, enintään kerran tunnissa.
+- Tulosta tai lataa vaiheen luettelo.
 
-Sivu <Ui k="tripNav.facilities" /> näyttää, mitä kukin vaihe tarjoaa, kuten WC:t tai esteettömän kulun, ryhmän tarpeiden rinnalla.
+## Lue ryhmän tarpeet
+
+Samalla sivulla ovat yhteenveto ruokavalioista ja niiden osallistujien tarpeet, jotka ovat suostuneet jakamaan ne. Jos joku ei jaa, puhu hänen kanssaan suoraan.
+
+## Tarkista esteettömyys kaikille
+
+<Ui k="tripNav.facilities" /> vertaa kunkin vaiheen tarjontaa ryhmän tarpeisiin ja luettelee, mikä
+kulkee aina mukananne.
 
 <Screen
   id="facilities"
-  alt="Esteettömyys ja terveys: mitä ryhmällä on aina mukana sekä vaihe vaiheelta seurattavat palvelut, kuten WC, esteetön kulku, istumapaikat ja ensiapu, perjantain 11. kesäkuuta jokaiselle vaiheelle."
+  alt="Esteettömyys ja terveys: ensiapulaukku ja juomavesi kulkevat aina ryhmän mukana, ja palvelut näkyvät vaihe vaiheelta, kuten esteetön kulku, istumapaikat ja vessat."
 />
-
-<YourTurn>
-
-1. Avaa <Ui k="tripNav.dashboard" /> nähdäksesi, kenellä on vielä vastattavaa.
-2. Muistuta heitä yhdellä napautuksella sähköpostin sijaan kaikille.
-3. Tulosta tai lataa vaiheen lista, kun kumppani tarvitsee sen paperilla.
-
-</YourTurn>
-
-<GoodToKnow>
-  Terveystiedot näkyvät vain niiltä osallistujilta, jotka ovat suostuneet jakamaan ne sinulle, ja
-  jokainen lukukerta kirjataan.
-</GoodToKnow>

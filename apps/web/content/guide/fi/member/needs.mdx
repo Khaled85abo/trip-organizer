@@ -1,0 +1,48 @@
+export const meta = {
+  title: 'Kerro tarpeistasi',
+  summary: 'Kirjaa ruokavalio, allergiat ja esteettömyystarpeet kerran ja päätä, kuka ne näkee.',
+};
+
+Matkaprofiili on sinun, ja se kulkee mukana kaikilla matkoillasi. Matka näkee sen vain, jos suostut siihen.
+
+## Täytä matkaprofiili
+
+1. Avaa <Ui k="nav.settings" /> ja napauta nimeäsi.
+2. Merkitse, mitä et voi syödä ja kuinka vakavaa se on. Valitse <Ui k="allergens.severity.severe" />, jos jäämäkin voi olla vaarallinen.
+3. Lisää muu tärkeä: juomat, liikkuminen, lääkkeet, hätäyhteyshenkilö.
+
+<Screen
+  id="profile-allergy"
+  alt="Matkaprofiilin allergiat: Gluteeni on rastitettu ja merkitty vakavaksi allergiaksi, kysymys Kuinka vakava allergiasi on: Gluteeni? ja kytkin adrenaliinikynälle. Allergeenien vieressä näkyy englanninkielinen nimi."
+>
+  <Spot at="gluten">14 allergeenia, jotka ravintoloiden on lain mukaan ilmoitettava</Spot>
+  <Spot at="severe">
+    Kuinka vakava: allergia vai vakava allergia, jossa pienikin määrä on vaarallinen
+  </Spot>
+</Screen>
+
+## Päätä, mitä tämä matka näkee
+
+Kun liityt, <Ui k="consent.title" /> kysyy, mitä haluat jakaa. Jokaisen kytkimen kohdalla lukee, kuka näkee mitä.
+
+<Screen
+  id="consent"
+  alt="Mitä jaat tällä matkalla: kytkimet tarpeiden jakamiseen järjestäjille, kumppanien oikeuteen nähdä tarpeet ilman nimeä, etunimen näyttämiseen kumppaneille (pois päältä) ja hätäyhteyshenkilön jakamiseen."
+>
+  <Spot at="organizers">
+    Järjestäjät näkevät tarpeesi, jotta ruoat ja kuljetukset sopivat sinulle
+  </Spot>
+  <Spot at="partners">Myös ravintolat ja muut kumppanit näkevät ne, ilman nimeäsi</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Muuta mieltäsi
+
+Avaa <Ui k="tripNav.todo" /> ja napauta <Ui k="todo.review" /> kohdan <Ui k="consent.title" /> vieressä. Jos lopetat jakamisen, järjestäjät eivät enää näe tarpeitasi, joten puhu heidän kanssaan ruoasta suoraan.
+
+<GoodToKnow>
+
+Terveystiedot poistetaan matkalta sen päätyttyä: 30 päivän kuluttua, elleivät järjestäjät ole valinneet toista aikaa, ja viimeistään 90 päivän kuluttua. Oma profiilisi säilyy sinulla.
+
+</GoodToKnow>

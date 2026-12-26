@@ -72,7 +72,7 @@
     "travelSupport": "Matka-apu",
     "travelSupportHint": "Pyydä oppaalta apua, jaa sijaintisi",
     "guide": "Käyttöopas",
-    "guideHint": "Miten kaikki toimii, lyhyenä tarinana",
+    "guideHint": "Miten kaikki toimii, vaihe vaiheelta",
     "shareLocation": "Jaa sijaintini",
     "shareLocationHint": "Oppaillesi tai muille osallistujille",
     "leaveTrip": "Poistu tältä matkalta",
@@ -839,7 +839,7 @@
     "revoked": "Järjestäjä on perunut tämän kutsun.",
     "used": "Tämä kutsu on jo käytetty. Jos se olit sinä, löydät matkan kohdasta Matkasi.",
     "newHere": "Uusi täällä?",
-    "seeHow": "Katso lyhyenä tarinana, miten kaikki toimii",
+    "seeHow": "Katso vaihe vaiheelta, miten kaikki toimii",
     "useInvitedAddress": "Kirjaudu osoitteella, johon kutsu lähetettiin ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Jos et jaa, järjestäjät eivät näe tarpeitasi. Puhu heidän kanssaan suoraan aterioista ja kaikesta muusta, mitä tarvitset.",
     "withdrawNote": "Voit muuttaa tätä milloin tahansa tämän matkan kohdassa Tehtävät.",
     "guideIntro": "Mitä seuraavaksi?",
-    "guideLink": "Käyttöopas kertoo sen lyhyenä tarinana",
+    "guideLink": "Käyttöopas näyttää sen vaihe vaiheelta",
     "safety": "Sovellus auttaa sinua kertomaan tarpeistasi. Vakavissa allergioissa varmista asia aina myös paikan henkilökunnalta.",
     "continue": "Jatka matkalle"
   },
@@ -2545,70 +2545,59 @@
   },
   "guide": {
     "title": "Käyttöopas",
-    "tagline": "Miten matkasi toimii, näytettynä oikeilla näkymillä.",
-    "metaDescription": "Tarina osallistujille, käsikirja järjestäjille sekä lyhyet oppaat ryhmäoppaille ja kumppaneille.",
-    "who": "Kuka olet tällä matkalla?",
+    "tagline": "Miten kaikki toimii, vaihe vaiheelta, sovelluksen oikeilla näkymillä.",
+    "metaDescription": "Vaiheittaiset ohjeet osallistujille, järjestäjille, ryhmäoppaille ja kumppaneille, sovelluksen oikeilla näkymillä.",
     "language": "Kieli",
     "toApp": "Avaa sovellus",
     "howThisWorks": "Miten tämä toimii (avaa käyttöoppaan)",
     "play": "Toista leike",
     "pause": "Keskeytä leike",
     "onThisScreen": "Tässä näkymässä",
-    "yourTurn": "Sinun vuorosi",
     "goodToKnow": "Hyvä tietää",
-    "chapterOf": "Luku {n}/{total}",
-    "stepOf": "Vaihe {n}/{total}",
-    "minutes": "{n} min",
+    "important": "Tärkeää",
     "next": "Seuraava",
     "previous": "Edellinen",
-    "more": "Lisää käyttöoppaasta",
-    "start": "Aloita lukeminen",
     "search": "Hae käyttöoppaasta",
     "searchEmpty": "Mitään ei löytynyt. Kokeile toista sanaa.",
-    "books": {
-      "story": {
-        "title": "Olen lähdössä matkalle",
-        "subtitle": "Ahmedin viikonloppu Sandhamnissa",
-        "short": "Tarina",
-        "body": "Seuraa Ahmedia kutsusta muistoihin: yksitoista lyhyttä lukua oikeilla näkymillä.",
-        "meta": "{count} lukua · {minutes} min",
-        "end": "Takaisin tarinaan"
+    "searchResults": "{count, plural, one {# tulos} other {# tulosta}}",
+    "chooseRole": "Valitse roolisi",
+    "common": "Yleisimmät tehtävät",
+    "exampleNote": "Näkymissä on keksitty esimerkkimatka. Sen ihmiset, viestit ja kuvat eivät ole oikeita.",
+    "topicCount": "{count, plural, one {# aihe} other {# aihetta}}",
+    "onThisPage": "Tällä sivulla",
+    "whereToFind": "Mistä se löytyy",
+    "topicsNav": "Kaikki aiheet",
+    "related": "Lue myös",
+    "updated": "Päivitetty {date}",
+    "breadcrumb": "Olet tässä",
+    "roles": {
+      "member": {
+        "title": "Osallistujille",
+        "body": "Liity matkalle, kerro tarpeesi, tee valintasi ja seuraa jokaista päivää."
       },
       "organizer": {
-        "title": "Järjestän matkaa",
-        "subtitle": "Saran ensimmäinen matka",
-        "short": "Käsikirja",
-        "body": "Suunnittele matka yhdeksässä vaiheessa ensimmäisestä ideasta muistoihin, kuten Sara tekee.",
-        "meta": "{count} vaihetta · {minutes} min",
-        "end": "Takaisin käsikirjaan"
+        "title": "Järjestäjille",
+        "body": "Suunnittele matka, kutsu ihmiset, seuraa vastauksia ja johda päiviä."
       },
       "group-guide": {
-        "title": "Olen ryhmäopas",
-        "subtitle": "Jonas laiturilla",
-        "short": "Ryhmäoppaille",
-        "body": "Mitä ryhmäopas näkee osallistujan lisäksi ja miten autat eksynyttä.",
-        "meta": "{minutes} min",
-        "end": "Takaisin käyttöoppaaseen"
+        "title": "Ryhmäoppaille",
+        "body": "Vastaa avunpyyntöihin ja pidä ryhmä koossa päivän aikana."
       },
       "partner": {
-        "title": "Olen kumppani",
-        "subtitle": "Lenan keittiö",
-        "short": "Kumppaneille",
-        "body": "Ravintoloille ja muille: mitä linkkisi näyttää ja mitä voit tehdä sillä.",
-        "meta": "{minutes} min",
-        "end": "Takaisin käyttöoppaaseen"
+        "title": "Kumppaneille",
+        "body": "Ravintoloille, bussiyhtiöille ja muille, jotka ovat saaneet linkin."
       }
     },
-    "quick": {
-      "title": "Kiire?",
-      "body": "Koko tarina kolmessa vaiheessa.",
-      "join": "Liity sähköpostisi koodilla",
-      "joinBody": "Avaa kutsu, napauta Liity matkalle ja kirjoita kuusi numeroa.",
-      "needs": "Kerro tarpeesi kerran",
-      "needsBody": "Allergiasi ja ruokavaliosi, jaettuina niin kuin itse valitset.",
-      "day": "Matkapäivänä avaa Matkani",
-      "dayBody": "Se avautuu siihen, mitä tapahtuu nyt ja mitä seuraavaksi.",
-      "read": "Lue luku"
+    "sections": {
+      "start": "Alkuun",
+      "before": "Ennen matkaa",
+      "during": "Matkan aikana",
+      "health": "Terveys ja turvallisuus",
+      "after": "Matkan jälkeen",
+      "more": "Lisää",
+      "setUp": "Matkan luominen",
+      "people": "Ihmiset ja kumppanit",
+      "departure": "Ennen lähtöä"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2660,8 +2649,24 @@
       },
       "partner-scopes": {
         "title": "Mitä ravintolan linkki voi tehdä",
-        "preset": "Ravintolan esiasetus, niin kuin Sara sitä käytti",
+        "preset": "Ravintolan esiasetus",
         "namesOff": "Pois: vieraat ovat numeroita. Päällä se näyttää suostumuksen antaneiden vieraiden etunimet PIN-koodin takana."
+      },
+      "permissions": {
+        "title": "Kuka voi tehdä mitä",
+        "yes": "Kyllä",
+        "no": "Ei",
+        "task": "Tehtävä",
+        "plan": "Nähdä suunnitelman, kartan ja ryhmäkeskustelun",
+        "choices": "Tehdä omat valinnat ja jakaa omat tarpeet",
+        "help": "Saada avunpyynnöt",
+        "safety": "Tehdä turvatarkistuksen",
+        "edit": "Muuttaa suunnitelmaa ja matkan asetuksia",
+        "invite": "Kutsua ihmisiä ja antaa rooleja",
+        "partners": "Luoda linkkejä kumppaneille",
+        "needs": "Nähdä osallistujien jakamat tarpeet",
+        "messages": "Vastata järjestäjille lähetettyihin yksityisviesteihin",
+        "own": "Luovuttaa tai poistaa matkan"
       }
     }
   },

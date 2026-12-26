@@ -164,7 +164,7 @@ describe('the worker’s phone notifications', () => {
     expect(background.shown).toHaveLength(1);
     // Nor a page without the bell: the guide, a partner's page.
     const guide = start([
-      window({ url: `${ORIGIN}/en/guide/story`, focused: true, visibilityState: 'visible' }),
+      window({ url: `${ORIGIN}/en/guide/member`, focused: true, visibilityState: 'visible' }),
     ]);
     await guide.push({ ...message, urgent: false });
     expect(guide.shown).toHaveLength(1);

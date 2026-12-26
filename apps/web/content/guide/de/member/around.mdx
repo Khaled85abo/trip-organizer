@@ -1,0 +1,38 @@
+export const meta = {
+  title: 'Die App im Überblick',
+  summary: 'Fünf Reiter, die Glocke und der Chat: So findest du alles.',
+};
+
+In einer Reise bringt dich die Leiste am unteren Rand überallhin.
+
+- <Ui k="nav.home" />: alle deine Reisen.
+- <Ui k="nav.myTrip" />: der Plan, geöffnet bei dem, was gerade passiert.
+- <Ui k="tripNav.map" />: die Stationen des Tages, Wegbeschreibungen und Hilfe.
+- <Ui k="tripNav.todo" />: was du noch beantworten musst. Die Zahl zeigt, wie viel offen ist.
+- <Ui k="nav.settings" />: dein Profil und alles Weitere zur Reise.
+
+Glocke und Chat stehen oben auf jedem Bildschirm der Reise. Eine Zahl daran bedeutet: Es gibt Neues.
+
+## Alles in den Einstellungen
+
+Tippe auf <Ui k="nav.settings" />, um zu Dokumenten, Fotos, Wer ist wer, Packliste, Reisepass und Notfallkarte zu kommen. Deine eigenen Einstellungen stehen darunter.
+
+<Screen
+  id="settings-sheet"
+  alt="Die Einstellungen: oben die Profilkarte von Ahmed Haddad, darunter Diese Reise mit Kacheln für Tag für Tag, Fotos & Videos, Dokumente, Wer ist wer, Zugang & Gesundheit, Notfall, Allergiekarte und Sperrbildschirm."
+>
+  <Spot at="profile">Dein Reiseprofil: Ernährung, Allergien, Barrierefreiheit, Notfallkontakt</Spot>
+  <Spot at="trip">Alles Weitere zu dieser Reise, je eine Kachel</Spot>
+</Screen>
+
+## Gesichter und Namen verbinden
+
+<Ui k="tripNav.directory" /> zeigt eine Karte für jede Person auf der Reise. Ergänze deine um ein
+Foto und einen Satz über dich und entscheide, ob andere deine Telefonnummer und deine E-Mail-Adresse
+sehen.
+
+## Tickets und Unterlagen sammeln
+
+<Ui k="tripNav.documents" /> enthält die Tickets, Pässe und Versicherungsunterlagen der Reise. Füge
+eigene hinzu oder öffne die, die die Organisatoren für dich abgelegt haben. Ein Code erscheint als
+QR-Code, bereit zum Scannen.

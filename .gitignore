@@ -23,3 +23,5 @@ e2e/visual/__screenshots__/win32/
 e2e/guide/.state.json
 # Parse Server writes its own log files here in development; they never belong in git.
 apps/server/logs/
+# Parts of the capture manifest while languages run side by side (scripts/capture-guide.mjs).
+e2e/guide/.parts/

@@ -1,0 +1,38 @@
+export const meta = {
+  title: 'Use the map and find the group',
+  summary: 'Directions, your position, and a compass that needs no signal.',
+};
+
+<Ui k="tripNav.map" /> shows the day’s stops in order, joined by the way the group travels.
+
+<Screen
+  id="map-morning"
+  alt="The map of day 1: the meeting point at Strömkajen as a glossy bubble with the route, a card with Get directions, and round buttons to show where I am and to ask a guide."
+>
+  <Spot at="directions">Directions in your own maps app</Spot>
+  <Spot at="locate">Shows where you are</Spot>
+  <Spot at="help">Ask a guide, if you need one</Spot>
+</Screen>
+
+## Follow the compass
+
+1. Open <Ui k="nav.settings" />, then <Ui k="find.title" />.
+2. Tap <Ui k="find.start" /> and allow your position and motion sensors.
+3. Walk where the arrow points. Within 20 metres it says <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Find the group: the compass with a large arrow pointing to the meeting point at Strömkajen, 330 metres away."
+/>
+
+The compass points to the meeting point, the next step, or a guide who shares their position with you. It works without a map and without signal.
+
+## Share where you are
+
+Open <Ui k="nav.settings" />, then <Ui k="nav.shareLocation" />. Choose who sees you (your guides, everyone, or people you pick) and for how long. Sharing stops by itself, and a bar at the top lets you stop at any time.
+
+<GoodToKnow>
+
+Only your latest position is kept, and it is deleted when you stop. It is updated only while the app is open.
+
+</GoodToKnow>

@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Dem Tag folgen',
+  summary:
+    'Meine Reise öffnet sich bei dem, was gerade passiert, und zeigt, was als Nächstes kommt.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Meine Reise am Freitagmorgen: Der Treffpunkt an der Strömkajen steht im Fokus mit Läuft gerade, darüber wartet das Boot nach Sandhamn um 9:00, ein Wetter-Abzeichen zeigt 17 Grad, und die Reiter Tag 1 und Tag 2."
+>
+  <Spot at="badge">Das Wetter am Ort der Station, zu ihrer Zeit</Spot>
+  <Spot at="tabs">Eine Seite pro Tag: zum nächsten wischen</Spot>
+</Screen>
+
+Der Tag ist ein Weg. Die Station im Fokus zeigt Zeit, Ort und was für dich gilt. Was noch kommt, liegt darüber, Erledigtes darunter. Tippe auf eine Station, um alle Einzelheiten zu sehen.
+
+- Wische oder tippe auf einen Tag, um einen anderen Tag zu sehen.
+- Tippe auf <Ui k="journey.jumpToNow" />, um zur Gegenwart zurückzukehren.
+- Tippe auf das Wetter, um den Tag Stunde für Stunde zu sehen.
+
+<Clip
+  id="swipe-days"
+  alt="Ein Finger wischt Meine Reise von Freitag zu Samstag, wo das Frühstück in den Fokus rückt und die Tagesreiter mitlaufen, und dann zurück zum Freitag."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="Das Wetter des Tages an der Strömkajen, Stunde für Stunde, mit Sonnenaufgang und der Stunde des Treffpunkts markiert."
+/>
+
+## Karte am Morgen und am Abend
+
+Am Abend fasst eine Karte ganz oben den nächsten Tag zusammen: die erste Station, einen Vorschlag für den Wecker und was bereitliegen soll. Am Morgen sagt sie, was du anziehen solltest und was der Tag verlangt. Tippe auf <Ui k="dayCard.gotIt" />, um sie einzuklappen.
+
+<Screen
+  id="day-card"
+  alt="Meine Reise am Vorabend: eine Karte für morgen mit der ersten und letzten Station, einem Weckvorschlag, den Temperaturen, was bereitliegen soll, und Für den Sperrbildschirm speichern."
+/>
+
+## Den Tag auf dem Sperrbildschirm haben
+
+Tippe auf <Ui k="dayCard.savePicture" /> oder öffne <Ui k="todayPicture.tile" /> in <Ui k="nav.settings" />. Speichere das Bild und lege es als Hintergrund fest. So siehst du die Zeiten des Tages, ohne die App zu öffnen. Ändert sich der Plan, bietet die App ein neues Bild an.
+
+<Screen
+  id="today-picture"
+  alt="Dein Tag auf dem Sperrbildschirm: Vorschau eines Bildes mit den Stationen vom Freitag, ihren Zeiten und Orten."
+/>

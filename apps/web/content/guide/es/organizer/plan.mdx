@@ -1,40 +1,51 @@
 export const meta = {
-  title: 'Construir el plan',
-  tagline: 'Etapa a etapa, día a día',
+  title: 'Construye el plan',
+  summary: 'Añade etapas día a día. Los participantes ven cada cambio al momento.',
 };
 
-Un viaje es una fila de etapas: un punto de encuentro, un barco, el almuerzo, tiempo libre. Sara las añade desde la galería de etapas: más de 80 tipos de etapa en ocho grupos, del tranvía o el teleférico al pícnic, un castillo o una vuelta de golf. Cada una tiene su propia ilustración, la búsqueda conoce otras palabras para ellas («subterráneo» encuentra el metro), y las etapas del propio viaje salen primero para que pueda reutilizarlas.
+Un viaje es una serie de etapas: un punto de encuentro, un barco, un almuerzo o tiempo libre. Abre <Ui k="tripNav.plan" /> para añadirlas.
+
+<Screen
+  id="plan-path"
+  alt="El plan como recorrido: el almuerzo en el centro con su hora, su lugar, una indicación y un botón para editar, la tarde libre encima y las pestañas Día 1 y Día 2."
+/>
+
+## Añade una etapa
+
+1. Toca el signo más tras la última etapa del día, o <Ui k="plan.add" /> en la lista.
+2. Elige un tipo de etapa. Hay más de 80, y la búsqueda conoce otras palabras para nombrarlas.
+3. Rellena la hora, el lugar y lo que los participantes deben saber, y guarda.
 
 <Screen
   id="step-gallery"
   alt="Añadir una etapa: un campo de búsqueda, grupos como Cómo llegar, Comer y beber, Experiencias, Al aire libre y Bienestar, las etapas que ya están en este viaje y tipos como Punto de encuentro, Autobús, Tren y Ferri."
 />
 
-Sara planea como le gusta, con el interruptor de arriba en <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> es el mismo recorrido que ven los participantes, una página por día, con un más después de la última etapa del día: un toque abre la galería para ese día. <Ui k="plan.style.list" /> muestra los días uno debajo de otro. De cualquier forma, una etapa ocupa su lugar según su hora, así que una que empieza entre otras dos queda entre ellas.
+La etapa ocupa su sitio en el día según su hora.
 
-El plan muestra cada día en la zona horaria del viaje. Un toque en una etapa la abre; el menú de al lado permite duplicarla, copiarla a otro día o cancelarla. Unas indicaciones discretas muestran lo que echarían en falta los participantes, como un lugar sin sus servicios.
+## Elige cómo planificar
+
+<Ui k="plan.style.path" /> muestra el camino tal como lo ven los participantes.
+<Ui k="plan.style.list" /> muestra los días uno debajo de otro. Cambia entre ambos arriba.
 
 <Screen
   id="plan"
   alt="Planear el viaje, viernes 11 de junio: Nos vemos en Strömkajen a las 8:30, Barco a Sandhamn a las 9:00 y Seguridad en el agua a las 11:15, cada una con una indicación para describir el acceso a los participantes, y un botón Añadir una etapa."
 />
 
-Cada tipo de etapa tiene su propio editor. Para el barco, Sara activa las formas de viajar de los participantes: con el grupo, compartiendo coche o con billete propio, cada una con una nota.
+## Reutiliza, copia o cancela
+
+Con el menú de una etapa puedes duplicarla, copiarla a otro día o cancelarla. Una etapa cancelada sigue visible como tal, para que nadie la espere.
+
+## Prepara un trayecto
+
+Para el transporte, elige qué opciones hay: con el grupo, coche compartido o billete propio. Indica de dónde sale y adónde llega, porque se avisa a los participantes si cambia.
 
 <Screen
   id="editor-transport"
   alt="Editando el barco: Formas de viajar, con interruptores para Transporte del grupo, Coche compartido y Billete propio, y una nota para conductores y pasajeros."
 />
 
-<YourTurn>
+## Describe el acceso y los servicios
 
-1. En <Ui k="tripNav.plan" />, toca el más al final de un día (en la lista, <Ui k="plan.add" />) y elige un tipo de etapa.
-2. Indica la hora y el lugar (busca o toca el mapa), y lo que deben saber los participantes.
-3. Usa el menú de una etapa para duplicarla o copiarla a otro día.
-
-</YourTurn>
-
-<GoodToKnow>
-  Los participantes ven los cambios al momento, y a quienes les afecta un cambio reciben un mensaje.
-  Una hora nueva, un lugar nuevo o una cancelación nunca pasan en silencio.
-</GoodToKnow>
+En cada etapa, indica qué hay: aseos, acceso sin escalones, asientos, primeros auxilios. Los participantes que lo necesitan lo ven primero.

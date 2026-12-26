@@ -1,33 +1,33 @@
 export const meta = {
-  title: 'Ota kumppanit mukaan',
-  tagline: 'Ravintola näkee juuri sen, mitä tarvitsee',
+  title: 'Työskentele kumppanien kanssa',
+  summary: 'Anna ravintolalle tai bussiyhtiölle linkki, jossa on juuri se, mitä he tarvitsevat.',
 };
 
-Ravintola tarvitsee vieraiden määrän, annokset ja allergiat. Sara lisää Krog Ankaretin kumppaniksi ja tekee linkin sen kahdelle aterialle. Linkissä ei ole tiliä eikä salasanaa, ja se näyttää vain sen, mitä sen oikeudet sallivat.
+Kumppanilla ei ole tiliä. Hän avaa linkin, joka näyttää vain valitsemasi vaiheet ja tiedot.
 
 <Screen
   id="partners"
   alt="Kumppanit: Krog Ankaret, ravintola, yhteyshenkilö Lena, linkki aterioille Lounas Krog Ankaretissa ja Päivällinen laiturilla, viimeksi avattu, vanhenemispäivä ja oikeudet: aika ja paikka, vieraiden määrä, tarpeet ja allergiat, valinnat ja määrät, ruokalistan julkaisu, päivitysten lähettäminen."
 />
 
+1. Avaa <Ui k="nav.settings" /> ja sitten <Ui k="tripNav.partners" /> ja napauta <Ui k="partners.add" />.
+2. Valitse kumppanin tyyppi ja kirjoita yhteystiedot ja kieli.
+3. Napauta <Ui k="partners.newLink" />, valitse vaiheet ja tarkista, mitä linkki näyttää.
+4. Lähetä se sähköpostilla tai kopioi se heti: linkki näytetään vain kerran.
+
 <Diagram id="partner-scopes" />
 
-Lena avaa linkin keittiössä ja näkee määrän, annokset ja tarpeet vierasnumeroittain, ei koskaan nimeä, ellei Sara ota nimiä käyttöön, ja silloinkin vain niiden vieraiden osalta, jotka ovat sallineet sen.
+Tämän ravintola näkee:
 
 <Screen
   id="kitchen"
   alt="Krog Ankaretin keittiösivu: Kick-off Sandhamnissa, Tulosta keittiölista, järjestäjä ja linkin voimassaolo, sekä Lounas Krog Ankaretissa, 9 vierasta ja annokset määrineen."
 />
 
-<YourTurn>
+## Jos jaat nimiä
 
-1. Napauta näkymässä <Ui k="tripNav.partners" /> <Ui k="partners.add" /> ja valitse laji, kuten ravintola.
-2. Tee linkki vaiheille, joissa he palvelevat; laji asettaa järkevät oikeudet.
-3. Lähetä linkki sähköpostilla. Se näytetään kerran: tee uusi, jos se katoaa.
+Kumppanit näkevät vieraiden numerot, eivät nimiä. Jos otat käyttöön kohdan <Ui k="partners.scopes.names:read" />, näkyvät vain suostuneiden vieraiden nimet, ja linkki vaatii PIN-koodin. Kerro PIN-koodi puhelimessa, älä linkin mukana.
 
-</YourTurn>
+## Korvaa linkki tai ota se pois käytöstä
 
-<GoodToKnow>
-  Jokainen katselu ja muutos linkin kautta kirjataan. Linkki lakkaa toimimasta viikko viimeisen
-  vaiheen jälkeen, tai heti, kun suljet sen.
-</GoodToKnow>
+Käytä linkin valikkoa. Linkki lakkaa toimimasta seitsemän päivän kuluttua viimeisestä vaiheestaan. Jokainen käynti ja muutos kirjataan. Viiden väärän PIN-koodin jälkeen linkki lukitaan ja saat siitä tiedon.

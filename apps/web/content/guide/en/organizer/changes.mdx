@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Change the plan during the trip',
+  summary: 'Move a step, and the app tells the people it affects.',
+};
+
+1. Open the step in <Ui k="tripNav.plan" />.
+2. Change the time or the place, or cancel it, and save.
+
+That is all. The plan is updated for everyone at once, and there is no need for a separate message.
+
+<Screen
+  id="notifications"
+  alt="A member's notifications after the change: Plan update, Boat home has changed."
+/>
+
+## Who is told, and how
+
+- A new time, a new place, a new pickup or drop-off, or a cancellation is announced to the members it concerns.
+- If the step starts within 12 hours, phones are notified and an email goes out at once. A cancellation does the same from 48 hours before.
+- If it is further away, changes are gathered into one email, so you can adjust several steps without flooding anyone.
+- At night, phones wake only for a step that starts soon.
+- Partners see the change on their own page.
+
+Changes to a description or a note are not announced. If they matter, write in the chat.
+
+## Updates from partners
+
+A restaurant or a driver can report a delay or say that they are ready. Members see it on the step.

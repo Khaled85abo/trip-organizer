@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Mahlzeiten auswählen',
+  summary: 'Finde die Gerichte, die zu dir passen, und bestätige deine Auswahl.',
+};
+
+1. Öffne die Mahlzeit in <Ui k="nav.myTrip" /> oder <Ui k="tripNav.todo" />.
+2. Tippe auf <Ui k="meal.filterSuits" />, um nur Gerichte zu sehen, die zu deinem Profil passen.
+3. Wähle für jeden Gang ein Gericht und, falls gefragt, dein Getränk.
+4. Tippe auf <Ui k="meal.confirm" />.
+
+<Screen
+  id="dish-picker"
+  alt="Wähle dein Essen im Krog Ankaret, Auswahl endet Donnerstag, 10. Juni: Der Filter Passt zu mir ist an und zeigt gegrillten Lachs, geröstetes Wurzelgemüse und Hähnchen mit Walnusspesto, jeweils mit ihren Ernährungshinweisen."
+>
+  <Spot at="suits">Zeigt nur die Gerichte, die zu deinem Profil passen</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="Ein Finger tippt auf Passt zu mir, wählt den gegrillten Lachs und das Preiselbeersorbet, dann Auswahl bestätigen, und ein grüner Haken erscheint: Deine Auswahl ist gespeichert!"
+/>
+
+## Warnungen verstehen
+
+Unter <Ui k="meal.filterAll" /> siehst du jedes Gericht. Passt eines nicht zu deinem Profil, steht der Grund in Rot dabei.
+
+<Screen
+  id="dish-conflict"
+  alt="Die Fischsuppe mit Brot, mit einer roten Zeile: Enthält Gluten. Deine Angabe: Schwere Allergie."
+>
+  <Spot at="conflict">Ein Gericht, das nicht zu deinem Profil passt, sagt in Rot, warum</Spot>
+</Screen>
+
+## Auswahl ändern
+
+Öffne die Mahlzeit noch einmal und tippe auf <Ui k="meal.change" />. Das geht, bis die Auswahl endet.
+
+<Important>
+
+Die Küche sieht deine Auswahl zusammen mit deinen Angaben, aber die App ersetzt kein Gespräch. Kläre eine schwere Allergie immer auch vor Ort mit dem Personal.
+
+</Important>

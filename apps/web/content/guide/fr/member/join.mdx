@@ -1,0 +1,54 @@
+export const meta = {
+  title: 'Rejoindre un voyage',
+  summary:
+    'Ouvrez votre invitation, connectez-vous avec un code et gardez l’application à portée de main.',
+};
+
+Il vous faut l’invitation envoyée par e-mail par l’organisateur. Aucun mot de passe à choisir, rien à télécharger dans une boutique d’applications.
+
+## Ouvrir l’invitation
+
+1. Ouvrez l’e-mail et touchez son bouton.
+2. Vérifiez le nom, les dates et le lieu du voyage, puis touchez <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="L’e-mail d’invitation : Sara Berg vous invite à Kick-off à Sandhamn, 11–12 juin 2027, avec un bouton orange pour ouvrir l’invitation."
+>
+  <Spot at="join">Ouvre le voyage avec votre invitation personnelle</Spot>
+</Screen>
+
+## Se connecter avec un code
+
+1. Saisissez l’adresse à laquelle l’invitation a été envoyée et touchez <Ui k="signIn.sendCode" />.
+2. Trouvez le code à six chiffres dans vos e-mails et saisissez-le. Le dernier chiffre vous connecte.
+3. La première fois, indiquez votre nom tel que les autres doivent le voir.
+
+<Screen
+  id="sign-in-code"
+  alt="Consultez vos e-mails : un code à six chiffres a été envoyé à l’adresse invitée. Un champ pour le code reçu par e-mail et un bouton Rejoindre le voyage."
+>
+  <Spot at="code">Le code de l’e-mail. Il vous connecte tout seul au sixième chiffre</Spot>
+</Screen>
+
+<GoodToKnow>
+
+Un code sert une seule fois, pendant dix minutes. Une invitation est valable 30 jours ; ensuite, demandez à l’organisateur de la renvoyer.
+
+</GoodToKnow>
+
+## Ajouter l’application à l’écran d’accueil
+
+Sur votre téléphone, touchez <Ui k="pwa.install" /> quand l’application le propose, ou plus tard dans <Ui k="nav.settings" />. Elle s’ouvre alors en plein écran, comme toute autre application. Sur un iPhone, c’est aussi nécessaire pour les notifications.
+
+## Retrouver vos voyages
+
+<Ui k="nav.home" /> montre vos voyages en cours ou à venir. Le lendemain de sa fin, un voyage passe
+dans <Ui k="nav.oldTrips" />.
+
+<Screen
+  id="trip-list"
+  alt="Vos voyages : la carte de Kick-off à Sandhamn, 11–12 juin 2027, marquée Participant."
+>
+  <Spot at="trip">Chaque voyage dont vous faites partie, avec votre rôle</Spot>
+</Screen>

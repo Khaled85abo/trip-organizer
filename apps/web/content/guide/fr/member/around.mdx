@@ -1,0 +1,44 @@
+export const meta = {
+  title: 'L’application en un coup d’œil',
+  summary: 'Cinq onglets, la cloche et la discussion : où tout se trouve.',
+};
+
+Dans un voyage, la barre du bas mène partout.
+
+- <Ui k="nav.home" />
+   : tous vos voyages.
+- <Ui k="nav.myTrip" />
+   : le programme, ouvert sur ce qui se passe maintenant.
+- <Ui k="tripNav.map" />
+   : les étapes du jour, les itinéraires et l’aide.
+- <Ui k="tripNav.todo" />
+   : ce qu’il vous reste à répondre. Le nombre indique combien.
+- <Ui k="nav.settings" />
+   : votre profil et tout le reste du voyage.
+
+La cloche et la discussion sont en haut de chaque écran du voyage. Un nombre indique qu’il y a du nouveau.
+
+## Tout dans les paramètres
+
+Touchez <Ui k="nav.settings" /> pour ouvrir les documents, les photos, qui est qui, la liste de bagages, le passeport et la carte d’urgence. Vos propres réglages se trouvent dessous.
+
+<Screen
+  id="settings-sheet"
+  alt="Les paramètres : la carte de profil d’Ahmed Haddad, puis Ce voyage avec des tuiles pour le jour par jour, les photos et vidéos, les documents, qui est qui, l’accès et la santé, l’urgence, la carte d’allergies et l’écran verrouillé."
+>
+  <Spot at="profile">
+    Votre profil de voyage : régime, allergies, accessibilité, contact d’urgence
+  </Spot>
+  <Spot at="trip">Tout le reste de ce voyage, une tuile par sujet</Spot>
+</Screen>
+
+## Mettre un visage sur un nom
+
+<Ui k="tripNav.directory" /> montre une carte par personne du voyage. Ajoutez à la vôtre une photo
+et une ligne sur vous, et choisissez si les autres peuvent voir votre téléphone et votre e-mail.
+
+## Garder billets et papiers ensemble
+
+<Ui k="tripNav.documents" /> contient les billets, les laissez-passer et les papiers d’assurance du
+voyage. Ajoutez les vôtres ou ouvrez ceux que les organisateurs ont ajoutés pour vous. Un code
+s’affiche en QR code, prêt à être scanné.

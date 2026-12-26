@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Join a trip',
+  summary: 'Open your invitation, sign in with a code, and keep the app one tap away.',
+};
+
+You need the invitation email from your organizer. There is no password to choose and nothing to download from an app store.
+
+## Open your invitation
+
+1. Open the email and tap its button.
+2. Check the trip’s name, dates and place, then tap <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="The invitation email: Sara Berg invited you to Kick-off on Sandhamn, 11–12 June 2027, with an orange button to open the invitation."
+>
+  <Spot at="join">Opens the trip with your personal invitation</Spot>
+</Screen>
+
+## Sign in with a code
+
+1. Enter the address the invitation was sent to, and tap <Ui k="signIn.sendCode" />.
+2. Find the six-digit code in your email and type it in. The last digit signs you in.
+3. The first time, enter your name as the others on the trip should see it.
+
+<Screen
+  id="sign-in-code"
+  alt="Check your email: a six-digit code was sent to the invited address. A field for the code from the email and a Join the trip button."
+>
+  <Spot at="code">The code from the email. It signs you in by itself after six digits</Spot>
+</Screen>
+
+<GoodToKnow>
+
+A code works once, for ten minutes. An invitation works for 30 days; after that, ask the organizer to send it again.
+
+</GoodToKnow>
+
+## Add the app to your home screen
+
+On your phone, tap <Ui k="pwa.install" /> when the app offers it, or later in <Ui k="nav.settings" />. It then opens full screen like any other app. On an iPhone this is also needed for notifications.
+
+## Find your trips
+
+<Ui k="nav.home" /> lists the trips you are on now or soon. A trip moves to <Ui k="nav.oldTrips" />
+the day after it ends.
+
+<Screen
+  id="trip-list"
+  alt="Your trips: the card of Kick-off on Sandhamn, 11–12 June 2027, marked Member."
+>
+  <Spot at="trip">Every trip you are part of, with your role</Spot>
+</Screen>

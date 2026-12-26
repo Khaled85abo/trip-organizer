@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Nasıl gideceğinizi seçme',
+  summary: 'Grupla, paylaşılan bir arabayla ya da kendi biletinizle.',
+};
+
+Her yolculuk için hangi seçeneklerin açık olduğuna organizatörler karar verir. Siz son tarihten önce birini seçersiniz.
+
+<Screen
+  id="travel-options"
+  alt="Nasıl gideceksiniz? Grup ulaşımı (feribot, Kick-off charter, Strömkajen’den Sandhamn’a), Ortak araç veya Kendi bileti; son tarih ve seçim yapmazsanız alacağınız seçenekle."
+>
+  <Spot at="group">Grupla, organizatörün ayırttığı araçla</Spot>
+  <Spot at="rideshare">Bir katılımcının arabasında, sürücü ya da yolcu olarak</Spot>
+  <Spot at="own">Kendi biletinizle; ayırtmanıza bir rehber yardım eder</Spot>
+</Screen>
+
+1. Yolculuk durağını açın.
+2. Nasıl gideceğinizi seçin.
+3. <Ui k="travel.confirm" /> düğmesine dokunun.
+
+## Araba paylaşın
+
+- Araba mı kullanıyorsunuz? <Ui k="travel.iDrive" /> seçeneğini seçin, kaç yerin boş olduğunu ve nereden çıkacağınızı yazın.
+- Yer mi arıyorsunuz? <Ui k="travel.iNeedSeat" /> seçeneğini seçin, sonra boş yeri olan bir arabaya katılın. Henüz yoksa sürücüler aradığınızı görür.
+
+Bir sürücü sonradan yer sayısını azaltırsa en son katılan kişinin yeniden seçmesi gerekir ve bunu hemen öğrenir.
+
+## Kendi biletinizi kullanın
+
+Organizatörlerin ne ayırtmanız gerektiğiyle ilgili notunu okuyun ve o gün elinizin altında olması için biletinizi durağa ekleyin. Yardım gerekirse <Ui k="travel.askGuide" /> düğmesine dokunun.

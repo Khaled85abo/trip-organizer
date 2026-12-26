@@ -4,8 +4,9 @@
  *
  * - An offline page when a page cannot load, and Next.js's hashed static
  *   files from the cache.
- * - The guide (docs/plans/guide.md, 6): public pages, kept as they are read
- *   (and the story ahead of time), their pictures once seen.
+ * - The guide (docs/plans/guide.md, 6): public pages, kept as they are read,
+ *   their pictures once seen; what helps without signal ahead of time, in the
+ *   language of the page that installs the worker.
  * - The member's screens of the trips in their window (offline plan, step 3,
  *   D1): the page says which (lib/offline/screens.ts, a `keep-screens`
  *   message); the worker fetches them ahead with the files they load, serves
@@ -31,7 +32,7 @@
  *   it), and renewed when the
  *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -63,7 +64,7 @@ const REFRESH_MS = 60 * 60_000;
 const MAX_TRIPS = 10;
 const MAX_SCREENS = 60;
 
-// Any language's guide, as it is read (the story ahead of time comes in English and Swedish).
+// Any language's guide, as it is read.
 const GUIDE_PAGE = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide(\/|$)/;
 const GUIDE_PICTURE = /^\/(guide\/shots|weather\/temporary)\//;
 const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
@@ -120,32 +121,39 @@ function mapKind(url) {
   return null;
 }
 
-const STORY = [
+/** The guide's pages kept ahead of time: the way in, and what a member may need without signal. */
+const GUIDE_AHEAD = [
   '',
-  '/invitation',
-  '/six-digits',
-  '/tell-them-once',
-  '/things-that-need-you',
-  '/choosing-lunch',
-  '/getting-there',
-  '/trip-morning',
-  '/free-afternoon',
-  '/plan-changes',
-  '/lost',
-  '/memories',
+  '/member',
+  '/member/my-trip',
+  '/member/map',
+  '/member/offline',
+  '/member/help',
+  '/member/safety',
+  '/member/allergy-card',
+  '/group-guide/help',
 ];
+
+/** The language of the page that installs this worker, from its address. */
+async function openLocale() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of windows) {
+    const first = new URL(client.url).pathname.split('/')[1];
+    if (LOCALE.test(first)) return first;
+  }
+  return 'en';
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const shell = await caches.open(SHELL);
       await shell.addAll([OFFLINE, '/icons/icon-192.png']);
-      // The story ahead of time, in both languages. A page that fails does not stop the install.
+      // A page of the guide that fails does not stop the install.
       const guide = await caches.open(GUIDE);
+      const locale = await openLocale();
       await Promise.all(
-        ['en', 'sv'].flatMap((locale) =>
-          STORY.map((slug) => guide.add(`/${locale}/guide/story${slug}`).catch(() => {})),
-        ),
+        GUIDE_AHEAD.map((page) => guide.add(`/${locale}/guide${page}`).catch(() => {})),
       );
       await self.skipWaiting();
     })(),

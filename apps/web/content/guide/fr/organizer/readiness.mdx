@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Vérifier le programme avant le départ',
+  summary:
+    'L’application compare votre programme à la réalité et signale ce qui mérite un coup d’œil.',
+};
+
+<Ui k="planChecker.title" /> se trouve en haut de <Ui k="tripNav.dashboard" />. Vous y lisez
+<Ui k="planChecker.ready" />, ou la liste des points à revoir.
+
+<Screen
+  id="readiness"
+  alt="La vérification avant le départ avec 3 points à regarder : un terrain en pente pour une personne qui marche lentement, et des choix manquants pour le bateau et le déjeuner, chacun avec Ouvrir l’étape et C’est bon."
+/>
+
+## Ce qui est vérifié
+
+- Le temps : étapes qui se chevauchent, trop peu de temps pour marcher d’un lieu à l’autre, étapes en plein air qui finissent après le coucher du soleil.
+- Les dates : jours fériés et jours où magasins et sites ferment tôt.
+- Les personnes : longues marches, escaliers ou absence d’accès sans marches quand quelqu’un du voyage en a besoin.
+- Les choix : réponses qui manquent encore peu avant une date limite.
+
+Pour chaque point, touchez <Ui k="planChecker.open" /> pour modifier le programme, ou <Ui k="planChecker.fine" /> pour l’écarter. Un point écarté ne revient que si l’étape change.
+
+<GoodToKnow>
+
+La vérification vous aide, mais elle ne connaît ni les horaires d’ouverture ni la circulation locale. Confirmez les heures importantes auprès du lieu.
+
+</GoodToKnow>
+
+## Demander au groupe d’apporter des choses
+
+Dans <Ui k="packing.title" />, ajoutez ce dont le groupe a besoin en un seul exemplaire, comme une trousse de secours. Les participants choisissent ce qu’ils apportent, et vous voyez qui a pris quoi.

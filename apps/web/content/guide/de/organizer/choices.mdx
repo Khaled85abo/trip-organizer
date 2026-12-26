@@ -1,28 +1,25 @@
 export const meta = {
   title: 'Auswahl und Fristen',
-  tagline: 'Einmal fragen, im richtigen Moment',
+  summary: 'Einmal fragen, das Ende festlegen und bestimmen, was ohne Antwort gilt.',
 };
-
-Das Mittagessen im Krog Ankaret hat ein Menü, also wählen die Teilnehmenden. Sara legt fest, wann die Auswahl endet, damit sich nichts wenige Minuten vor dem Servieren ändert, und was bekommt, wer nicht wählt.
 
 <Screen
   id="editor-meal"
   alt="Das Mittagessen bearbeiten: was bekommt, wer nicht wählt (geröstetes Wurzelgemüse, Preiselbeersorbet, ohne Alkohol), und Wann die Auswahl endet, mit 30 Min. vorher, 1 Stunde vorher, 3 Stunden vorher, Am Vorabend, 18:00, Zeit wählen oder Keine Frist."
 />
 
-Der Editor sagt das Ergebnis in einem einfachen Satz, damit kein Zweifel bleibt. Teilnehmende bekommen am Vortag eine Erinnerung; zur Frist bekommen alle, die nicht gewählt haben, die Standardauswahl, und die Küche zählt sie wie jede andere Auswahl.
+1. Öffne eine Mahlzeit, eine Fahrt oder eine Anmeldung in <Ui k="tripNav.plan" />.
+2. Lege unter <Ui k="plan.choicesClose.title" /> eine Frist fest, zum Beispiel den Vorabend.
+3. Bestimme eine Vorgabe für alle, die nicht wählen.
 
 <Diagram id="choice-life" />
 
-<YourTurn>
+## Die ganze Reise etwas fragen
 
-1. Öffne eine Mahlzeit, eine Anreise oder eine Anmeldung und stelle <Ui k="plan.choicesClose.title" /> ein.
-2. Wähle, was Teilnehmende bekommen, wenn sie nicht wählen.
-3. Für eine Frage an die ganze Reise, etwa T-Shirt-Größen, füge eine mit eigener Frist hinzu.
-
-</YourTurn>
+Für Fragen, die zu keiner Station gehören, etwa T-Shirt-Größen, nutzt du <Ui k="plan.path.tripQuestions" /> und gibst der Frage eine eigene Frist.
 
 <GoodToKnow>
-  Eine Auswahl ohne Frist bekommt im Plan einen Hinweis, damit eine vergessene die Küche nicht
-  überrascht.
+
+Setze die Frist früh genug für die Küche oder das Busunternehmen. Danach können Teilnehmende ihre Auswahl nicht mehr selbst ändern.
+
 </GoodToKnow>

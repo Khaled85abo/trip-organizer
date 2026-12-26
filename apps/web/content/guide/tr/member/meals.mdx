@@ -1,0 +1,43 @@
+export const meta = {
+  title: 'Yemeklerinizi seçme',
+  summary: 'Size uygun yemekleri bulun ve seçiminizi onaylayın.',
+};
+
+1. Yemeği <Ui k="nav.myTrip" /> ya da <Ui k="tripNav.todo" /> içinden açın.
+2. Yalnızca profilinize uyan yemekleri görmek için <Ui k="meal.filterSuits" /> filtresine dokunun.
+3. Her servis için bir yemek ve soruluyorsa içeceğinizi seçin.
+4. <Ui k="meal.confirm" /> düğmesine dokunun.
+
+<Screen
+  id="dish-picker"
+  alt="Krog Ankaret’te yemeğinizi seçin, 10 Haziran Perşembe kapanıyor: Bana uygun filtresi açık; ızgara somon, fırında kök sebzeler ve ceviz pestolu tavuk, her biri beslenme etiketleriyle."
+>
+  <Spot at="suits">Yalnızca profilinize uyan yemekleri gösterir</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="Bir parmak Bana uygun’a dokunuyor, ızgara somonu ve kırmızı yaban mersini sorbesini seçiyor, ardından Seçimi onayla’ya dokunuyor ve yeşil bir onay beliriyor: Seçiminiz kaydedildi!"
+/>
+
+## Uyarıları anlayın
+
+<Ui k="meal.filterAll" /> altında bütün yemekler görünür. Profilinizle çakışan bir yemeğin nedeni
+kırmızıyla yazılır.
+
+<Screen
+  id="dish-conflict"
+  alt="Ekmekli balık çorbası, kırmızı bir satırla: İçerir: Gluten. Belirttiğiniz: Ciddi alerji."
+>
+  <Spot at="conflict">Profilinize uymayan bir yemek nedenini kırmızıyla söyler</Spot>
+</Screen>
+
+## Seçiminizi değiştirin
+
+Yemeği yeniden açıp <Ui k="meal.change" /> düğmesine dokunun. Bu, seçimler kapanana kadar mümkündür.
+
+<Important>
+
+Mutfak seçiminizi ve ihtiyaçlarınızı birlikte görür, ama uygulama bir konuşmanın yerini tutmaz. Ciddi bir alerjiniz varsa her zaman oradaki personelle de teyit edin.
+
+</Important>

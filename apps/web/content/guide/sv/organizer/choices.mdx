@@ -1,27 +1,25 @@
 export const meta = {
-  title: 'Val och sista dagar',
-  tagline: 'Fråga en gång, i rätt stund',
+  title: 'Val och sista svarstider',
+  summary: 'Fråga en gång, bestäm när det stänger och vad som händer om någon inte svarar.',
 };
-
-Lunchen på Krog Ankaret har en meny, så deltagarna väljer. Sara bestämmer när valen stänger, så att inget ändras några minuter innan maten serveras, och vad deltagarna får om de inte väljer.
 
 <Screen
   id="editor-meal"
   alt="Redigera lunchen: vad deltagarna får om de inte väljer (rostade rotfrukter, lingonsorbet, utan alkohol), och När valen stänger, med 30 min före, 1 timme före, 3 timmar före, Kvällen före kl. 18:00, Välj en tid eller Ingen sista tid."
 />
 
-Redigeraren säger resultatet i en enkel mening, så att inget är oklart. Deltagarna får en påminnelse dagen innan; när tiden gått ut får de som inte valt standardvalet, och köket räknar det som vilket val som helst.
+1. Öppna en måltid, en resväg eller en anmälan i <Ui k="tripNav.plan" />.
+2. Välj en sista tid under <Ui k="plan.choicesClose.title" />, till exempel kvällen före.
+3. Ange ett standardval för deltagare som inte väljer.
 
 <Diagram id="choice-life" />
 
-<YourTurn>
+## Ställ en fråga till hela resan
 
-1. Öppna en måltid, ett resesteg eller en anmälan, och ställ in <Ui k="plan.choicesClose.title" />.
-2. Välj vad deltagarna får om de inte väljer.
-3. För en fråga till hela resan, som T-shirtstorlekar, lägg till en med egen sista tid.
-
-</YourTurn>
+För sådant som inte hör till ett steg, till exempel T-shirtstorlekar, använder du <Ui k="plan.path.tripQuestions" /> och ger frågan en egen sista svarstid.
 
 <GoodToKnow>
-  Ett val utan sista tid får ett tips i planen, så att ett glömt val inte överraskar köket.
+
+Sätt tiden tillräckligt tidigt för köket eller bussbolaget. Efter den kan deltagarna inte längre ändra sitt val själva.
+
 </GoodToKnow>

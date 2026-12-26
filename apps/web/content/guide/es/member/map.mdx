@@ -1,0 +1,38 @@
+export const meta = {
+  title: 'Usa el mapa y encuentra al grupo',
+  summary: 'Cómo llegar, tu posición y una brújula que no necesita cobertura.',
+};
+
+<Ui k="tripNav.map" /> muestra las paradas del día en orden, unidas tal como se mueve el grupo.
+
+<Screen
+  id="map-morning"
+  alt="El mapa del día 1: el punto de encuentro en Strömkajen en una burbuja brillante con la ruta, una tarjeta con Cómo llegar y botones redondos para mostrar dónde estoy y preguntar a un guía."
+>
+  <Spot at="directions">Las indicaciones en tu propia aplicación de mapas</Spot>
+  <Spot at="locate">Muestra dónde estás</Spot>
+  <Spot at="help">Pregunta a un guía, si lo necesitas</Spot>
+</Screen>
+
+## Sigue la brújula
+
+1. Abre <Ui k="nav.settings" /> y luego <Ui k="find.title" />.
+2. Toca <Ui k="find.start" /> y permite la ubicación y los sensores de movimiento.
+3. Camina hacia donde apunta la flecha. A menos de 20 metros dice <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Encontrar al grupo: la brújula con una flecha grande hacia el punto de encuentro en Strömkajen, a 330 metros."
+/>
+
+La brújula apunta al punto de encuentro, a la siguiente etapa o a un guía que comparte su ubicación contigo. Funciona sin mapa y sin cobertura.
+
+## Comparte dónde estás
+
+Abre <Ui k="nav.settings" /> y luego <Ui k="nav.shareLocation" />. Elige quién te ve (tus guías, todos o las personas que decidas) y durante cuánto tiempo. Se detiene sola, y una barra arriba te deja pararla cuando quieras.
+
+<GoodToKnow>
+
+Solo se guarda tu última posición, y se borra cuando dejas de compartir. Se actualiza solo mientras la aplicación está abierta.
+
+</GoodToKnow>

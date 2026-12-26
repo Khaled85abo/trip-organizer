@@ -3,13 +3,14 @@ import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { movedPages } from './lib/guide/topics';
 import { mapOrigins, resolveMapSources } from './lib/offline/mapSources';
 
 // One `.env` at the repository root serves every app in development.
 loadEnvConfig(resolve(import.meta.dirname, '../..'));
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
-// The guide's chapters are MDX (content/guide, docs/plans/guide.md 7).
+// The guide's topics are MDX (content/guide, docs/plans/guide.md 7).
 const withMDX = createMDX({ extension: /\.mdx$/ });
 
 const nextConfig: NextConfig = {
@@ -28,6 +29,14 @@ const nextConfig: NextConfig = {
     // opens once the connection is back, instead of falling back to a full
     // page load that ends on the offline page and drops what was shown.
     useOffline: true,
+  },
+  // The guide's first addresses, in old emails and saved pages (lib/guide/topics.ts).
+  async redirects() {
+    return Object.entries(movedPages).map(([from, to]) => ({
+      source: `/:locale/guide/${from}`,
+      destination: `/:locale/guide/${to}`,
+      permanent: true,
+    }));
   },
   // Security headers, including the nonce-based CSP, are set per request in proxy.ts,
   // which skips files. The service worker gets its own: never cached, only same-origin code,

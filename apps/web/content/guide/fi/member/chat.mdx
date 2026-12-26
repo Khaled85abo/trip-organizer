@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Keskustele ryhmän kanssa',
+  summary: 'Kirjoita kaikille tai yksityisesti järjestäjille.',
+};
+
+Napauta kellon vieressä olevaa keskustelukuvaketta millä tahansa matkan näytöllä.
+
+<Screen
+  id="chat-hub"
+  alt="Keskustelu, jossa on kaksi ketjua: Kaikki matkalla olevat, 3 lukematonta viestiä, ja Vain järjestäjät."
+>
+  <Spot at="group">Täällä lukevat ja kirjoittavat kaikki matkalla olevat</Spot>
+  <Spot at="organizers">Yksityinen ketju: sitä lukevat vain sinä ja järjestäjät</Spot>
+</Screen>
+
+## Kirjoita viesti
+
+1. Valitse keskustelu.
+2. Kirjoita viesti ja lähetä se.
+
+Viestin vieressä olevasta valikosta voit reagoida, vastata tai kopioida. Omissa viesteissäsi voit valita myös <Ui k="chat.actions.edit" /> tai <Ui k="chat.actions.delete" />. Muokatun viestin aiemmat versiot säilyvät, joten kaikki näkevät, mikä muuttui.
+
+<Screen
+  id="chat-group"
+  alt="Ryhmän keskustelu: järjestäjän kiinnitetty tervetulotoivotus, kysymys polkupyöristä ja vastaus, jolla on kaksi kiitosreaktiota."
+/>
+
+## Kirjoita vain järjestäjille
+
+Valitse <Ui k="chat.organizers.title" />, jos et halua kysyä asiaa ryhmän edessä, esimerkiksi huoneestasi tai terveydestäsi. Muut osallistujat ja ryhmäoppaat eivät voi lukea sitä.
+
+<GoodToKnow>
+
+Saat ilmoituksen, kun joku vastaa sinulle tai kirjoittaa sinulle yksityisesti. Muut ryhmän viestit vain kasvattavat keskustelukuvakkeen numeroa.
+
+</GoodToKnow>

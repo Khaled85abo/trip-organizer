@@ -180,7 +180,7 @@ const sourcesPath = (lang) => join(ROOT, 'scripts/i18n/sources', `${lang}.json`)
 
 /**
  * For each translated key, a fingerprint of the English it was translated
- * from: `{ web: { key: hash }, server: {…}, keycloak: {…}, guide: { chapter: hash } }`.
+ * from: `{ web: { key: hash }, server: {…}, keycloak: {…}, guide: { topic: hash } }`.
  * A key whose English has changed since is stale and gets translated again.
  */
 export function loadSources(lang) {

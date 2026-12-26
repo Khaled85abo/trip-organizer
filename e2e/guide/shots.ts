@@ -1,11 +1,17 @@
+import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import {
   clearNotifications,
+  masterRows,
+  pointer,
   reveal,
+  setCover,
   setLanguage,
   settle,
+  userIdOf,
   waitForNotifications,
   WEB,
+  type CastKey,
   type Shot,
   type ShotContext,
 } from './harness';
@@ -17,7 +23,7 @@ async function listPlanner(page: Page) {
 }
 
 /**
- * The guide's shot list, in story order (docs/plans/guide.md, 3.2 and 4.1).
+ * The guide's shot list, in story order (docs/plans/guide.md, 5.1).
  * Times are the story's moments in Stockholm time: the trip runs Friday 11
  * and Saturday 12 June 2027 (scripts/seed-guide.ts).
  */
@@ -25,6 +31,8 @@ export const WEEK_BEFORE = '2027-06-03T10:00:00+02:00';
 export const TRIP_MORNING = '2027-06-11T08:42:00+02:00';
 export const FREE_AFTERNOON = '2027-06-11T14:20:00+02:00';
 export const LOST = '2027-06-11T16:10:00+02:00';
+export const EVENING_BEFORE = '2027-06-10T19:00:00+02:00';
+export const AFTER_LUNCH = '2027-06-11T14:10:00+02:00';
 export const DAY_TWO = '2027-06-12T13:30:00+02:00';
 export const MONTHS_LATER = '2027-12-08T19:00:00+01:00';
 
@@ -33,12 +41,6 @@ const pick = (c: ShotContext, w: Words) => w[c.locale];
 
 /** My Trip as members see it, with the weather the app finds for the step in focus. */
 const myTrip = (c: ShotContext) => c.url(`/trips/${c.state.tripId}`);
-
-async function showText(page: Page, text: string) {
-  const found = page.getByText(text, { exact: true });
-  await expect(found.first()).toBeVisible({ timeout: 15_000 });
-  return found;
-}
 
 /** Where Ahmed gets lost: the forest path south-west of the harbour. */
 const AHMED_LOST = { latitude: 59.2836, longitude: 18.9047 };
@@ -90,11 +92,96 @@ async function openKitchen(page: Page, c: ShotContext) {
   await expect(page.getByText(c.m('partnerView.print'), { exact: true })).toBeVisible();
 }
 
+/** What Ahmed has answered once the trip is near: the boat, lunch, his shirt size, no spa. */
+async function ahmedsChoices(c: ShotContext) {
+  const { ids } = c.state;
+  await c.api('ahmed', 'saveChoice', { activityId: ids.boat, value: { way: 'group' } });
+  await c.api('ahmed', 'saveChoice', {
+    activityId: ids.lunch,
+    value: { dishes: { main: 'salmon', dessert: 'sorbet' }, alcohol: 'no' },
+  });
+  await c.api('ahmed', 'completeAction', {
+    actionId: ids.shirt,
+    value: { answers: { size: 'o3' } },
+  });
+  await c.api('ahmed', 'completeAction', { actionId: ids.spaRsvp, value: { answer: 'no' } });
+}
+
+/** Months later the trip is archived (the capture's last test opens it again). */
+const archive = (c: ShotContext) =>
+  c.api<void>('sara', 'setTripArchived', { tripId: c.state.tripId, archived: true });
+
+/**
+ * The chat in the variant's language: the group's few messages (Sara's welcome
+ * pinned) and Johan's private line to the organizers. Sent again per language.
+ */
+let chatIn: string | null = null;
+async function chatFor(c: ShotContext) {
+  if (chatIn === c.locale) return;
+  const trip = { trip: pointer('Trip', c.state.tripId) };
+  for (const className of ['Message', 'ChatRead', 'Thread']) await masterRows(className, trip, []);
+  const send = (who: CastKey, w: Words, to: { kind: 'trip' } | { kind: 'organizers' }, more = {}) =>
+    c.api<{ messageId: string }>(who, 'sendChatMessage', {
+      tripId: c.state.tripId,
+      to,
+      text: pick(c, w),
+      clientId: randomUUID(),
+      ...more,
+    });
+  const welcome = await send('sara', words.chatWelcome, { kind: 'trip' });
+  await c.api('sara', 'pinChatMessage', { messageId: welcome.messageId, pinned: true });
+  const question = await send('maja', words.chatQuestion, { kind: 'trip' });
+  const answer = await send(
+    'sara',
+    words.chatAnswer,
+    { kind: 'trip' },
+    { replyToId: question.messageId },
+  );
+  for (const who of ['maja', 'erik'] as const)
+    await c.api(who, 'reactToChatMessage', {
+      messageId: answer.messageId,
+      reaction: 'thanks',
+      on: true,
+    });
+  await send('johan', words.chatPrivate, { kind: 'organizers' });
+  chatIn = c.locale;
+}
+
+/** An open safety check in the variant's language, answered by some; Ahmed has not. */
+let safetyIn: string | null = null;
+let safetyId: string | null = null;
+async function safetyFor(c: ShotContext) {
+  if (safetyIn === c.locale) return;
+  if (safetyId) await whenAllowed(() => c.api('sara', 'closeSafetyCheck', { checkId: safetyId }));
+  safetyId = null;
+  const { checkId } = await whenAllowed(() =>
+    c.api<{ checkId: string }>('sara', 'startSafetyCheck', {
+      tripId: c.state.tripId,
+      message: pick(c, words.safetyMessage),
+    }),
+  );
+  safetyId = checkId;
+  for (const who of ['maja', 'erik', 'lina', 'omar', 'jonas'] as const)
+    await c.api(who, 'answerSafetyCheck', { checkId, answer: 'safe' });
+  safetyIn = c.locale;
+}
+
+/** The server lets an organizer start or close only a few safety checks a minute. */
+async function whenAllowed<T>(call: () => Promise<T>): Promise<T> {
+  for (let tries = 1; ; tries += 1)
+    try {
+      return await call();
+    } catch (err) {
+      if (tries > 8 || !/Too many/.test((err as Error).message)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+    }
+}
+
 export const shots: Shot[] = [
-  // ── Story 1 · An invitation from Sara ────────────────────────────────────
+  // ── An invitation from Sara ────────────────────────────────────
   {
     id: 'invite-email',
-    for: 'story/invitation',
+    for: 'member/join',
     at: WEEK_BEFORE,
     open: async (page, c) => {
       await page.goto(
@@ -105,23 +192,10 @@ export const shots: Shot[] = [
       join: (page) => page.locator('a[href*="/invite/"]'),
     },
   },
-  {
-    id: 'invite-page',
-    for: 'story/invitation',
-    at: WEEK_BEFORE,
-    open: async (page, c) => {
-      await page.goto(c.url(`/invite/${c.state.pendingInvitations[c.locale].token}`));
-      await expect(page.getByRole('button', { name: c.m('invite.join') })).toBeVisible();
-    },
-    anchors: {
-      join: (page, c) => page.getByRole('button', { name: c.m('invite.join') }),
-      privacy: (page, c) => page.getByText(c.m('invite.privacy')),
-    },
-  },
-  // ── Story 2 · Six digits ─────────────────────────────────────────────────
+  // ── Six digits ─────────────────────────────────────────────────
   {
     id: 'sign-in-code',
-    for: 'story/six-digits',
+    for: 'member/join',
     at: WEEK_BEFORE,
     open: async (page, c) => {
       const invitation = c.state.pendingInvitations[c.locale];
@@ -139,7 +213,7 @@ export const shots: Shot[] = [
   },
   {
     id: 'trip-list',
-    for: 'story/six-digits',
+    for: 'member/join',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -150,10 +224,10 @@ export const shots: Shot[] = [
       trip: (page, c) => page.getByText(pick(c, words.tripTitle)).first(),
     },
   },
-  // ── Story 3 · Tell them once ─────────────────────────────────────────────
+  // ── Tell them once ─────────────────────────────────────────────
   {
     id: 'consent',
-    for: 'story/tell-them-once',
+    for: 'member/needs',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -167,7 +241,7 @@ export const shots: Shot[] = [
   },
   {
     id: 'profile-allergy',
-    for: 'story/tell-them-once',
+    for: 'member/needs',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -179,10 +253,10 @@ export const shots: Shot[] = [
       severe: (page, c) => page.getByText(c.m('allergens.severity.severe'), { exact: true }),
     },
   },
-  // ── Story 4 · Things that need you ───────────────────────────────────────
+  // ── Things that need you ───────────────────────────────────────
   {
     id: 'todo',
-    for: 'story/things-that-need-you',
+    for: 'member/todos',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -200,7 +274,7 @@ export const shots: Shot[] = [
   },
   {
     id: 'journey-week-before',
-    for: 'story/things-that-need-you',
+    for: 'member/todos',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -208,10 +282,10 @@ export const shots: Shot[] = [
       await expect(page.getByText(pick(c, words.boat)).first()).toBeVisible();
     },
   },
-  // ── Story 5 · Choosing lunch ─────────────────────────────────────────────
+  // ── Choosing lunch ─────────────────────────────────────────────
   {
     id: 'dish-picker',
-    for: 'story/choosing-lunch',
+    for: 'member/meals',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -223,36 +297,10 @@ export const shots: Shot[] = [
       suits: (page, c) => page.getByRole('button', { name: c.m('meal.filterSuits') }),
     },
   },
-  {
-    id: 'dish-saved',
-    for: 'story/choosing-lunch',
-    as: 'ahmed',
-    at: WEEK_BEFORE,
-    prepare: async (c) => {
-      await c.api('ahmed', 'saveChoice', {
-        activityId: c.state.ids.lunch,
-        value: { dishes: { main: 'roots', dessert: 'sorbet' }, alcohol: 'no' },
-      });
-    },
-    open: async (page, c) => {
-      await page.goto(c.url(`/trips/${c.state.tripId}/activity/${c.state.ids.lunch}`));
-      await page
-        .getByRole('button', { name: c.m('meal.change') })
-        .first()
-        .click();
-      await page
-        .getByRole('radio', {
-          name: pick(c, words.salmon),
-        })
-        .check({ force: true });
-      await page.getByRole('button', { name: c.m('meal.confirm') }).click();
-      await reveal(await showText(page, c.m('meal.savedTitle')), 260);
-    },
-  },
-  // ── Story 6 · How will you get there? ────────────────────────────────────
+  // ── How will you get there? ────────────────────────────────────
   {
     id: 'travel-options',
-    for: 'story/getting-there',
+    for: 'member/travel',
     as: 'ahmed',
     at: WEEK_BEFORE,
     open: async (page, c) => {
@@ -267,9 +315,11 @@ export const shots: Shot[] = [
   },
   {
     id: 'dish-conflict',
-    for: 'story/choosing-lunch',
+    for: 'member/meals',
+    stage: 'after',
     as: 'ahmed',
     at: WEEK_BEFORE,
+    once: ahmedsChoices,
     open: async (page, c) => {
       await page.goto(c.url(`/trips/${c.state.tripId}/activity/${c.state.ids.lunch}`));
       await page
@@ -289,39 +339,27 @@ export const shots: Shot[] = [
         ),
     },
   },
-  // ── Story 7 · The morning of the trip ────────────────────────────────────
+  // ── The morning of the trip ────────────────────────────────────
   {
     id: 'journey-morning',
-    for: 'story/trip-morning',
+    for: 'member/my-trip',
+    stage: 'after',
     as: 'ahmed',
     at: TRIP_MORNING,
-    once: async (c) => {
-      // Ahmed's choices from chapters 5 and 6, whatever the run captured before.
-      await c.api('ahmed', 'saveChoice', {
-        activityId: c.state.ids.boat,
-        value: { way: 'group' },
-      });
-      await c.api('ahmed', 'completeAction', {
-        actionId: c.state.ids.shirt,
-        value: { answers: { size: 'o3' } },
-      });
-      await c.api('ahmed', 'completeAction', {
-        actionId: c.state.ids.spaRsvp,
-        value: { answer: 'no' },
-      });
-    },
+    once: ahmedsChoices,
     open: async (page, c) => {
       await page.goto(myTrip(c));
       await expect(page.getByText(pick(c, words.gathering)).first()).toBeVisible();
     },
     anchors: {
       badge: (page) => page.locator('.weather-badge'),
-      tabs: (page, c) => page.getByText(c.m('map.day', { n: 2 })).first(),
+      tabs: (page, c) => page.getByText(c.m('journey.dayShort', { n: 2 })).first(),
     },
   },
   {
     id: 'weather-hours',
-    for: 'story/trip-morning',
+    for: 'member/my-trip',
+    stage: 'after',
     as: 'ahmed',
     at: TRIP_MORNING,
     open: async (page, c) => {
@@ -335,7 +373,8 @@ export const shots: Shot[] = [
   },
   {
     id: 'map-morning',
-    for: 'story/trip-morning',
+    for: 'member/my-trip',
+    stage: 'after',
     as: 'ahmed',
     at: TRIP_MORNING,
     open: async (page, c) => {
@@ -351,10 +390,11 @@ export const shots: Shot[] = [
       help: (page, c) => page.getByRole('button', { name: c.m('help.ask') }),
     },
   },
-  // ── Story 8 · A free afternoon ───────────────────────────────────────────
+  // ── A free afternoon ───────────────────────────────────────────
   {
     id: 'pods',
-    for: 'story/free-afternoon',
+    for: 'member/free-time',
+    stage: 'after',
     as: 'ahmed',
     at: FREE_AFTERNOON,
     prepare: async (c) => {
@@ -367,14 +407,12 @@ export const shots: Shot[] = [
     anchors: {
       join: (page, c) => page.getByRole('button', { name: c.m('pods.join') }),
     },
-    after: async (c) => {
-      await c.api('ahmed', 'joinPod', { podId: c.state.ids.pod });
-    },
   },
-  // ── Story 9 · The plan changes ───────────────────────────────────────────
+  // ── The plan changes ───────────────────────────────────────────
   {
     id: 'notifications',
-    for: 'story/plan-changes',
+    for: 'member/notifications',
+    stage: 'serial',
     as: 'ahmed',
     // The real clock: the notification is dated by the server ("just now", not "6 months ago").
     at: null,
@@ -402,20 +440,11 @@ export const shots: Shot[] = [
       ).toBeVisible();
     },
   },
-  {
-    id: 'journey-day-two',
-    for: 'story/plan-changes',
-    as: 'ahmed',
-    at: DAY_TWO,
-    open: async (page, c) => {
-      await page.goto(myTrip(c));
-      await expect(page.getByText(pick(c, words.boatHome)).first()).toBeVisible();
-    },
-  },
-  // ── Story 10 · Lost on Sandhamn ──────────────────────────────────────────
+  // ── Lost on Sandhamn ──────────────────────────────────────────
   {
     id: 'help-sheet',
-    for: 'story/lost',
+    for: 'member/help',
+    stage: 'after',
     as: 'ahmed',
     at: LOST,
     geo: AHMED_LOST,
@@ -435,7 +464,8 @@ export const shots: Shot[] = [
   },
   {
     id: 'help-sharing',
-    for: 'story/lost',
+    for: 'member/help',
+    stage: 'serial',
     as: 'ahmed',
     at: null,
     geo: AHMED_LOST,
@@ -450,7 +480,8 @@ export const shots: Shot[] = [
   },
   {
     id: 'guide-map-help',
-    for: 'group-guide',
+    for: 'group-guide/help',
+    stage: 'serial',
     as: 'jonas',
     at: null,
     geo: { latitude: 59.2879, longitude: 18.9106 },
@@ -476,7 +507,8 @@ export const shots: Shot[] = [
   },
   {
     id: 'emergency',
-    for: 'story/lost',
+    for: 'member/help',
+    stage: 'after',
     as: 'ahmed',
     at: LOST,
     open: async (page, c) => {
@@ -486,7 +518,7 @@ export const shots: Shot[] = [
   // ── The partner: Lena's kitchen ──────────────────────────────────────────
   {
     id: 'kitchen',
-    for: 'partner',
+    for: 'partner/guests',
     // The real clock: "Updated just now", as the kitchen sees it.
     at: null,
     open: async (page, c) => openKitchen(page, c),
@@ -498,7 +530,7 @@ export const shots: Shot[] = [
   },
   {
     id: 'kitchen-guests',
-    for: 'partner',
+    for: 'partner/guests',
     at: null,
     open: async (page, c) => {
       await openKitchen(page, c);
@@ -595,7 +627,7 @@ export const shots: Shot[] = [
   },
   {
     id: 'people',
-    for: 'organizer/invite',
+    for: 'organizer/people',
     as: 'sara',
     device: 'desktop',
     at: WEEK_BEFORE,
@@ -621,14 +653,26 @@ export const shots: Shot[] = [
     at: WEEK_BEFORE,
     open: async (page, c) => {
       await page.goto(c.url(`/trips/${c.state.tripId}/dashboard`));
+      const answers = page.locator('#answers');
+      await expect(answers).toBeVisible();
+      await page.waitForTimeout(800);
+      await reveal(answers, 110);
     },
   },
   {
     id: 'trip-settings',
     for: 'organizer/look',
+    // Alone: the cover shows behind every page of the trip.
+    stage: 'serial',
     as: 'sara',
     device: 'desktop',
     at: WEEK_BEFORE,
+    once: async (c) => {
+      await setCover(c.state.cast.sara!.email, c.state.tripId, true);
+    },
+    after: async (c) => {
+      await setCover(c.state.cast.sara!.email, c.state.tripId, false);
+    },
     open: async (page, c) => {
       await page.goto(c.url(`/trips/${c.state.tripId}/settings`));
       await reveal(page.getByText(c.m('settings.cover.title'), { exact: true }).first(), 90);
@@ -644,15 +688,347 @@ export const shots: Shot[] = [
       await page.goto(c.url(`/trips/${c.state.tripId}/facilities`));
     },
   },
-  // ── Story 11 · Memories (archives the trip, then reopens it) ─────────────
+  // ── The app at a glance, and the day's companions ────────────────────────
+  {
+    id: 'settings-sheet',
+    for: 'member/around',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    open: async (page, c) => {
+      await page.goto(myTrip(c));
+      await expect(page.getByText(pick(c, words.boat)).first()).toBeVisible();
+      await page
+        .getByRole('button', { name: c.m('nav.settings'), exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    },
+    anchors: {
+      profile: (page, c) => page.getByRole('dialog').getByText(c.state.cast.ahmed!.name),
+      trip: (page, c) => page.getByRole('dialog').getByText(c.m('nav.thisTrip'), { exact: true }),
+    },
+  },
+  {
+    id: 'packing',
+    for: 'member/packing',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/packing`));
+      await expect(page.getByText(c.m('packing.groups.steps'), { exact: true })).toBeVisible();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    id: 'notification-settings',
+    for: 'member/notifications',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    open: async (page, c) => {
+      await page.goto(c.url('/profile/notifications'));
+      const groups = page.getByText(c.m('notificationSettings.groups.title'), { exact: true });
+      await expect(groups).toBeVisible();
+      await reveal(groups, 90);
+    },
+  },
+  {
+    id: 'day-card',
+    for: 'member/my-trip',
+    stage: 'after',
+    as: 'ahmed',
+    at: EVENING_BEFORE,
+    open: async (page, c) => {
+      await page.goto(myTrip(c));
+      await expect(page.getByText(c.m('dayCard.eveningEyebrow'), { exact: true })).toBeVisible();
+      // The weather arrives after the card: its circle is empty until then.
+      await expect(page.locator('button.weather-badge')).toBeVisible();
+    },
+  },
+  {
+    id: 'today-picture',
+    for: 'member/my-trip',
+    stage: 'after',
+    as: 'ahmed',
+    at: TRIP_MORNING,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/today`));
+      await expect(page.getByRole('button', { name: c.m('todayPicture.save') })).toBeVisible();
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    id: 'find-compass',
+    for: 'member/map',
+    stage: 'after',
+    as: 'ahmed',
+    at: '2027-06-11T08:20:00+02:00',
+    // Ten minutes' walk from the meeting point, by the Royal Opera.
+    geo: { latitude: 59.3297, longitude: 18.0704 },
+    open: async (page, c) => {
+      // Automated Chrome refuses the motion sensors: allowed here, as a member would.
+      await page.addInitScript(() => {
+        (
+          DeviceOrientationEvent as unknown as { requestPermission: () => Promise<string> }
+        ).requestPermission = () => Promise.resolve('granted');
+      });
+      await page.goto(c.url(`/trips/${c.state.tripId}/find`));
+      await page.getByRole('button', { name: c.m('find.start') }).click();
+      await page.waitForTimeout(500);
+      // The browser has no compass: the phone faces north-east.
+      await page.evaluate(() => {
+        const name =
+          'ondeviceorientationabsolute' in window
+            ? 'deviceorientationabsolute'
+            : 'deviceorientation';
+        for (let i = 0; i < 30; i++)
+          window.dispatchEvent(
+            new DeviceOrientationEvent(name, { alpha: 315, beta: 40, gamma: 0, absolute: true }),
+          );
+      });
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    id: 'beacon',
+    for: 'group-guide/group',
+    stage: 'after',
+    as: 'jonas',
+    at: TRIP_MORNING,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/find`));
+      await page.getByText(c.m('find.beacon'), { exact: true }).click();
+      await page.getByRole('button', { name: c.m('find.beaconStart') }).click();
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    id: 'offline-notice',
+    for: 'member/offline',
+    stage: 'after',
+    as: 'ahmed',
+    at: TRIP_MORNING,
+    open: async (page, c) => {
+      await page.goto(myTrip(c));
+      await expect(page.getByText(pick(c, words.gathering)).first()).toBeVisible();
+      await settle(page, 1200);
+      await page.context().setOffline(true);
+      await expect(page.getByText(c.m('connection.offlineTitle')).first()).toBeVisible();
+    },
+  },
+  {
+    id: 'allergy-card',
+    for: 'member/allergy-card',
+    stage: 'after',
+    as: 'ahmed',
+    at: TRIP_MORNING,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/allergy-card`));
+      await expect(page.getByRole('button', { name: c.m('allergyCard.fullScreen') })).toBeVisible();
+    },
+  },
+  {
+    id: 'meal-check',
+    for: 'member/allergy-card',
+    stage: 'after',
+    as: 'ahmed',
+    at: AFTER_LUNCH,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/activity/${c.state.ids.lunch}`));
+      const question = page.getByText(c.m('mealCheck.question'), { exact: true });
+      await expect(question).toBeVisible();
+      await reveal(question, 260);
+    },
+  },
+  {
+    id: 'passport',
+    for: 'member/passport',
+    stage: 'after',
+    as: 'ahmed',
+    at: DAY_TWO,
+    once: async (c) => {
+      // Stamps are given at the time of the step, which is in 2027: written directly.
+      const user = await userIdOf(c.state.cast.ahmed!.email);
+      const { ids, tripId } = c.state;
+      const stamp = (activity: string, art: string, title: Words, at: string, more = {}) => ({
+        user: pointer('_User', user),
+        trip: pointer('Trip', tripId),
+        activity: pointer('Activity', activity),
+        art,
+        title: translatable(title),
+        tripTitle: translatable(words.tripTitle),
+        country: 'SE',
+        destination: 'Sandhamn',
+        source: 'here',
+        at: { __type: 'Date', iso: new Date(at).toISOString() },
+        ACL: { [user]: { read: true } },
+        ...more,
+      });
+      await masterRows('PassportStamp', { user: pointer('_User', user) }, [
+        stamp(ids.gathering!, 'pin', words.gathering, '2027-06-11T08:40:00+02:00', {
+          place: 'Strömkajen',
+          rare: 'first',
+        }),
+        stamp(ids.boat!, 'ferry', words.boat, '2027-06-11T09:20:00+02:00', { place: 'Strömkajen' }),
+        stamp(ids.lunch!, 'meal', words.lunch, '2027-06-11T12:40:00+02:00', {
+          place: 'Krog Ankaret',
+        }),
+        stamp(ids.freeTime!, 'kayak', words.freeTime, '2027-06-11T15:00:00+02:00'),
+        stamp(ids.dinner!, 'dinner', words.dinner, '2027-06-11T19:10:00+02:00', {
+          place: 'Krog Ankaret',
+        }),
+      ]);
+    },
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/passport`));
+      await expect(page.getByRole('heading', { name: c.m('passport.title') })).toBeVisible();
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    id: 'postcard',
+    for: 'member/passport',
+    stage: 'after',
+    as: 'ahmed',
+    at: DAY_TWO,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/activity/${c.state.ids.freeTime}`));
+      await page.getByRole('button', { name: c.m('postcards.send') }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog
+        .getByLabel(c.m('postcards.messageLabel'))
+        .first()
+        .fill(pick(c, words.postcardMessage));
+      await dialog.getByRole('heading').first().click();
+      await page.waitForTimeout(800);
+    },
+  },
+  // ── Chat (its messages are written in each language) ─────────────────────
+  {
+    id: 'chat-hub',
+    for: 'member/chat',
+    stage: 'serial',
+    as: 'ahmed',
+    at: null,
+    prepare: chatFor,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/chat`));
+      await expect(page.getByText(c.m('chat.group.title'), { exact: true })).toBeVisible();
+    },
+    anchors: {
+      group: (page, c) => page.getByText(c.m('chat.group.title'), { exact: true }),
+      organizers: (page, c) => page.getByText(c.m('chat.organizers.title'), { exact: true }),
+    },
+  },
+  {
+    id: 'chat-group',
+    for: 'member/chat',
+    stage: 'serial',
+    as: 'ahmed',
+    at: null,
+    prepare: chatFor,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/chat/group`));
+      await expect(page.getByText(pick(c, words.chatQuestion)).first()).toBeVisible();
+    },
+  },
+  {
+    id: 'chat-organizer',
+    for: 'organizer/chat',
+    stage: 'serial',
+    as: 'sara',
+    device: 'desktop',
+    at: null,
+    prepare: chatFor,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/chat`));
+      await expect(page.getByText(pick(c, words.chatPrivate)).first()).toBeVisible();
+    },
+  },
+  // ── Safety check ─────────────────────────────────────────────────────────
+  {
+    id: 'safety-question',
+    for: 'member/safety',
+    stage: 'serial',
+    as: 'ahmed',
+    at: null,
+    prepare: safetyFor,
+    open: async (page, c) => {
+      await page.goto(myTrip(c));
+      await expect(page.getByText(c.m('safety.question'), { exact: true })).toBeVisible();
+    },
+  },
+  {
+    id: 'safety-list',
+    for: 'organizer/safety',
+    stage: 'serial',
+    as: 'sara',
+    device: 'desktop',
+    at: null,
+    prepare: safetyFor,
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/safety`));
+      await expect(page.getByRole('button', { name: c.m('safety.closeCheck') })).toBeVisible();
+    },
+    after: async (c) => {
+      if (safetyId)
+        await whenAllowed(() => c.api('sara', 'closeSafetyCheck', { checkId: safetyId }));
+      safetyId = null;
+      safetyIn = null;
+    },
+  },
+  // ── Organizers: the path planner and the readiness check ─────────────────
+  {
+    id: 'plan-path',
+    for: 'organizer/plan',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    open: async (page, c) => {
+      await page.context().addCookies([{ name: 'to_planner', value: 'path', url: WEB }]);
+      await page.goto(c.url(`/trips/${c.state.tripId}/plan`));
+      await expect(page.getByText(c.m('plan.style.path'), { exact: true }).first()).toBeVisible();
+      await page.waitForTimeout(1200);
+      // The day opens on the plus after its last step: move down to lunch.
+      await page
+        .getByText(pick(c, words.lunch))
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    id: 'readiness',
+    for: 'organizer/readiness',
+    as: 'sara',
+    device: 'desktop',
+    // Three days before: the choices that close soon count too.
+    at: '2027-06-08T10:00:00+02:00',
+    open: async (page, c) => {
+      await page.goto(c.url(`/trips/${c.state.tripId}/dashboard`));
+      const meter = page.getByText(c.m('planChecker.title'), { exact: true }).first();
+      await expect(meter).toBeVisible();
+      await page.waitForTimeout(1200);
+      await reveal(meter, 110);
+    },
+  },
+  {
+    id: 'partner-updates',
+    for: 'partner/updates',
+    at: null,
+    open: async (page, c) => {
+      await openKitchen(page, c);
+      await reveal(page.getByText(c.m('partnerView.statusTitle'), { exact: true }), 200);
+    },
+  },
+  // ── Memories (archives the trip, then reopens it) ─────────────
   {
     id: 'memories-trip',
-    for: 'story/memories',
+    for: 'member/photos',
+    stage: 'archived',
     as: 'ahmed',
     at: MONTHS_LATER,
-    once: async (c) => {
-      await c.api('sara', 'setTripArchived', { tripId: c.state.tripId, archived: true });
-    },
+    once: archive,
     open: async (page, c) => {
       await page.goto(myTrip(c));
       await expect(page.getByText(c.m('memories.archivedTitle')).first()).toBeVisible();
@@ -660,25 +1036,14 @@ export const shots: Shot[] = [
   },
   {
     id: 'photos',
-    for: 'story/memories',
+    for: 'member/photos',
+    stage: 'archived',
     as: 'ahmed',
     at: MONTHS_LATER,
+    once: archive,
     open: async (page, c) => {
       await page.goto(c.url(`/trips/${c.state.tripId}/photos`));
       await page.waitForTimeout(1500);
-    },
-  },
-  {
-    id: 'trip-list-memories',
-    for: 'story/memories',
-    as: 'ahmed',
-    at: MONTHS_LATER,
-    open: async (page, c) => {
-      // Old trips, the bottom bar's tab for trips that are over.
-      await page.goto(c.url('/trips/past'));
-    },
-    after: async (c) => {
-      await c.api('sara', 'setTripArchived', { tripId: c.state.tripId, archived: false });
     },
   },
 ];

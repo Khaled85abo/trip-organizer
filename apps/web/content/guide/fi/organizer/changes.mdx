@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Muuta ohjelmaa matkan aikana',
+  summary: 'Siirrä vaihetta, niin sovellus kertoo siitä niille, joita se koskee.',
+};
+
+1. Avaa vaihe kohdassa <Ui k="tripNav.plan" />.
+2. Muuta aikaa tai paikkaa tai peru vaihe ja tallenna.
+
+Siinä kaikki. Ohjelma päivittyy kaikille yhtä aikaa, eikä erillistä viestiä tarvita.
+
+<Screen
+  id="notifications"
+  alt="Osallistujan ilmoitukset muutoksen jälkeen: Suunnitelma päivittyi, Vene kotiin on muuttunut."
+/>
+
+## Kuka saa tiedon ja miten
+
+- Uusi aika, uusi paikka, muuttunut lähtö- tai saapumispaikka tai peruutus kerrotaan niille osallistujille, joita se koskee.
+- Jos vaihe alkaa 12 tunnin sisällä, puhelimiin tulee ilmoitus ja sähköposti lähtee heti. Peruutuksissa näin tapahtuu 48 tuntia ennen.
+- Jos vaihe on kauempana, muutokset kootaan yhteen sähköpostiin, joten voit säätää useita vaiheita hukuttamatta ketään viesteihin.
+- Yöllä puhelimet ilmoittavat vain pian alkavasta vaiheesta.
+- Kumppanit näkevät muutoksen omalla sivullaan.
+
+Kuvauksen tai huomautuksen muutoksista ei ilmoiteta. Jos ne ovat tärkeitä, kirjoita keskusteluun.
+
+## Kumppanien päivitykset
+
+Ravintola tai kuljettaja voi ilmoittaa myöhästymisestä tai kertoa olevansa valmis. Osallistujat näkevät sen vaiheessa.

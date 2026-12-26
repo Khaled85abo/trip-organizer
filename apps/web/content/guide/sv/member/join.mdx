@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Gå med i en resa',
+  summary: 'Öppna inbjudan, logga in med en kod och ha appen ett tryck bort.',
+};
+
+Du behöver inbjudan som arrangören har mejlat till dig. Du väljer inget lösenord och laddar inte ner något från en appbutik.
+
+## Öppna inbjudan
+
+1. Öppna mejlet och tryck på knappen.
+2. Kontrollera resans namn, datum och plats och tryck på <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="Inbjudningsmejlet: Sara Berg har bjudit in dig till Kickoff på Sandhamn, 11–12 juni 2027, med en orange knapp som öppnar inbjudan."
+>
+  <Spot at="join">Öppnar resan med din personliga inbjudan</Spot>
+</Screen>
+
+## Logga in med en kod
+
+1. Skriv adressen som inbjudan skickades till och tryck på <Ui k="signIn.sendCode" />.
+2. Leta upp koden med sex siffror i din e-post och skriv in den. Den sista siffran loggar in dig.
+3. Första gången skriver du ditt namn så som de andra på resan ska se det.
+
+<Screen
+  id="sign-in-code"
+  alt="Kolla din mejl: en sexsiffrig kod har skickats till den inbjudna adressen. Ett fält för koden från mejlet och knappen Gå med i resan."
+>
+  <Spot at="code">Koden från mejlet. Den loggar in dig av sig själv efter sex siffror</Spot>
+</Screen>
+
+<GoodToKnow>
+
+En kod fungerar en gång, i tio minuter. En inbjudan gäller i 30 dagar. Be sedan arrangören att skicka den igen.
+
+</GoodToKnow>
+
+## Lägg appen på hemskärmen
+
+Tryck på <Ui k="pwa.install" /> på telefonen när appen föreslår det, eller senare i <Ui k="nav.settings" />. Appen öppnas då i helskärm som vilken app som helst. På en iPhone behövs det också för aviseringar.
+
+## Hitta dina resor
+
+<Ui k="nav.home" /> visar resorna du är på nu eller snart ska på. En resa flyttas till
+<Ui k="nav.oldTrips" /> dagen efter att den har slutat.
+
+<Screen
+  id="trip-list"
+  alt="Dina resor: kortet för Kickoff på Sandhamn, 11–12 juni 2027, märkt Deltagare."
+>
+  <Spot at="trip">Alla resor du är med på, med din roll</Spot>
+</Screen>

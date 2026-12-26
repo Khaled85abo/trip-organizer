@@ -1,0 +1,48 @@
+export const meta = {
+  title: 'Günü izleme',
+  summary: 'Gezim ekranı şu an olanla açılır ve sırada ne olduğunu gösterir.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Cuma sabahı Gezim: Strömkajen’deki buluşma noktası Şu anda etiketiyle odakta, üstünde saat 9:00’daki Sandhamn teknesi bekliyor, hava rozeti 17 derece gösteriyor ve 1. gün ile 2. gün sekmeleri."
+>
+  <Spot at="badge">Durağın olduğu yerde, o saatteki hava</Spot>
+  <Spot at="tabs">Her gün bir sayfa: sonrakine kaydırın</Spot>
+</Screen>
+
+Gün bir yoldur. Odaktaki durak saatini, yerini ve sizinle ilgili kısmını gösterir. Sıradakiler üstte, bitenler alttadır. Bütün ayrıntılar için bir durağa dokunun.
+
+- Başka bir günü görmek için kaydırın ya da bir güne dokunun.
+- Şimdiye dönmek için <Ui k="journey.jumpToNow" /> düğmesine dokunun.
+- Günü saat saat görmek için havaya dokunun.
+
+<Clip
+  id="swipe-days"
+  alt="Bir parmak Gezim’i cumadan cumartesiye kaydırıyor; kahvaltı odağa geliyor ve gün sekmeleri kayıyor, sonra cumaya geri dönüyor."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="Strömkajen’de günün havası saat saat; gün doğumu ve buluşma saati işaretli."
+/>
+
+## Sabah ve akşam kartı
+
+Akşam, üstteki bir kart yarını özetler: ilk durak, önerilen bir alarm ve hazır tutulacaklar. Sabah ne giyeceğinizi ve günün sizden ne istediğini söyler. Katlamak için <Ui k="dayCard.gotIt" /> düğmesine dokunun.
+
+<Screen
+  id="day-card"
+  alt="Bir önceki akşam Gezim ekranı: yarın için ilk ve son durağı, alarm önerisini, sıcaklıkları, hazır tutulacakları ve Kilit ekranı için kaydet düğmesini gösteren bir kart."
+/>
+
+## Günü kilit ekranınızda tutun
+
+<Ui k="dayCard.savePicture" /> düğmesine dokunun ya da <Ui k="nav.settings" /> içinde
+<Ui k="todayPicture.tile" /> kutusunu açın. Resmi kaydedip duvar kâğıdı yapın. Böylece günün
+saatlerini uygulamayı açmadan görürsünüz. Plan değişirse uygulama yeni bir resim önerir.
+
+<Screen
+  id="today-picture"
+  alt="Kilit ekranındaki gününüz: cuma gününün duraklarını saatleri ve yerleriyle listeleyen bir resmin önizlemesi."
+/>

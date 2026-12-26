@@ -1,33 +1,33 @@
 export const meta = {
-  title: 'Ta in partner',
-  tagline: 'Restaurangen ser precis det den behöver',
+  title: 'Samarbeta med partner',
+  summary: 'Ge restaurangen eller bussbolaget en länk med precis det de behöver.',
 };
 
-Restaurangen behöver antalet gäster, rätterna och allergierna. Sara lägger till Krog Ankaret som partner och gör en länk för dess två måltider. Länken har inget konto och inget lösenord, och visar bara det dess behörigheter tillåter.
+En partner har inget konto. De öppnar en länk som bara visar de steg och uppgifter du väljer.
 
 <Screen
   id="partners"
   alt="Partner: Krog Ankaret, restaurang, kontakt Lena, med en länk för Lunch på Krog Ankaret och Middag på bryggan, senast öppnad, giltighet, och dess behörigheter: tid och plats, antal gäster, behov och allergier, val och antal, publicera menyn, skicka uppdateringar."
 />
 
+1. Öppna <Ui k="nav.settings" /> och sedan <Ui k="tripNav.partners" /> och tryck på <Ui k="partners.add" />.
+2. Välj sorts partner och ange kontaktuppgifter och språk.
+3. Tryck på <Ui k="partners.newLink" />, välj stegen och kontrollera vad länken visar.
+4. Skicka den med e-post eller kopiera den direkt: länken visas bara en gång.
+
 <Diagram id="partner-scopes" />
 
-Lena öppnar länken i köket och ser antalet, rätterna och behoven per gästnummer, aldrig ett namn om inte Sara slår på namn, och då bara för gäster som sagt ja.
+Så här ser det ut för en restaurang:
 
 <Screen
   id="kitchen"
   alt="Köksidan för Krog Ankaret: Kickoff på Sandhamn, Skriv ut köksblad, arrangören och hur länge länken gäller, och Lunch på Krog Ankaret med 9 gäster och rätterna med antal."
 />
 
-<YourTurn>
+## Om du delar namn
 
-1. Under <Ui k="tripNav.partners" />, tryck <Ui k="partners.add" /> och välj slag, till exempel restaurang.
-2. Gör en länk för stegen de serverar; slaget ger rimliga behörigheter.
-3. Skicka länken med e-post. Den visas en gång: gör en ny om den kommer bort.
+Partner ser gästnummer, inte namn. Slår du på <Ui k="partners.scopes.names:read" /> visas bara namnen på gäster som har sagt ja, och länken kräver en PIN-kod. Lämna PIN-koden per telefon, inte tillsammans med länken.
 
-</YourTurn>
+## Byt ut eller stäng av en länk
 
-<GoodToKnow>
-  Varje visning och varje ändring genom en länk loggas. En länk slutar fungera en vecka efter sitt
-  sista steg, eller direkt när du stänger av den.
-</GoodToKnow>
+Använd menyn på länken. En länk slutar fungera sju dagar efter sitt sista steg. Varje besök och varje ändring loggas. Efter fem felaktiga PIN-koder låses länken och du får veta det.

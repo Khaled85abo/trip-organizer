@@ -1,0 +1,40 @@
+export const meta = {
+  title: 'Uygulamaya genel bakış',
+  summary: 'Beş sekme, zil ve sohbet: her şey nerede?',
+};
+
+Bir gezinin içinde alttaki çubuk sizi her yere götürür.
+
+- <Ui k="nav.home" />: bütün gezileriniz.
+- <Ui k="nav.myTrip" />: şu an olanla açılan plan.
+- <Ui k="tripNav.map" />: günün durakları, yol tarifleri ve yardım.
+- <Ui k="tripNav.todo" />: yanıtlamanız gerekenler. Sayı, kaç tane kaldığını gösterir.
+- <Ui k="nav.settings" />: profiliniz ve geziyle ilgili diğer her şey.
+
+Zil ve sohbet, gezinin her ekranında üsttedir. Üzerlerindeki sayı yeni bir şey olduğunu gösterir.
+
+## Her şey Ayarlar’da
+
+Belgelere, fotoğraflara, kim kimdir listesine, bavul listesine, pasaporta ve acil durum kartına ulaşmak için <Ui k="nav.settings" /> sekmesine dokunun. Kendi ayarlarınız bunların altındadır.
+
+<Screen
+  id="settings-sheet"
+  alt="Ayarlar: üstte Ahmed Haddad’ın profil kartı, altında Bu gezi bölümü; gün gün plan, fotoğraf ve video, belgeler, kim kimdir, erişim ve sağlık, acil durum, alerji kartı ve kilit ekranı için kutular."
+>
+  <Spot at="profile">
+    Seyahat profiliniz: beslenme, alerjiler, erişilebilirlik, acil durum kişisi
+  </Spot>
+  <Spot at="trip">Bu geziyle ilgili diğer her şey, her biri bir kutuda</Spot>
+</Screen>
+
+## Adları yüzlerle eşleştirin
+
+<Ui k="tripNav.directory" />, gezideki her kişi için bir kart gösterir. Kendi kartınıza bir fotoğraf
+ve kendinizle ilgili bir cümle ekleyin; telefonunuzu ve e-postanızı başkalarının görüp görmeyeceğini
+seçin.
+
+## Biletleri ve belgeleri bir arada tutun
+
+<Ui k="tripNav.documents" /> gezinin biletlerini, geçiş kartlarını ve sigorta belgelerini içerir.
+Kendinizinkileri ekleyin ya da organizatörlerin sizin için eklediklerini açın. Bir kod, okutulmaya
+hazır QR kodu olarak gösterilir.

@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Answer a request for help',
+  summary: 'See who needs help and where, and get to them.',
+};
+
+You are notified at once when a member asks for help, also during quiet hours. The request shows on your <Ui k="tripNav.map" />.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas's map: 1 person needs help. Ahmed is lost, seen 5 seconds ago, In the forest, near a red cottage, with Show on map, Directions and Sorted."
+>
+  <Spot at="show">The member's position on the map</Spot>
+  <Spot at="sorted">When everyone is back together</Spot>
+</Screen>
+
+1. Tap the request to see who it is, what they need and their message.
+2. Tap <Ui k="help.showOnMap" /> or <Ui k="help.directions" />, or call them.
+3. Tell the other guides that you are going, so that not everyone leaves the group.
+4. Tap <Ui k="help.sorted" /> when you are back together.
+
+This is what the member sees when they ask:
+
+<Screen
+  id="help-sheet"
+  alt="Ask a guide for help: goes to Sara and Jonas. I'm lost, Help with a ticket or Something else; Share where I am for 15, 30, 60 or 120 minutes; and a message."
+/>
+
+<GoodToKnow>
+
+The position is current only while the member keeps the app open. Check when they were last seen.
+
+</GoodToKnow>

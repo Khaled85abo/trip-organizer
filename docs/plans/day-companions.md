@@ -129,5 +129,4 @@ Two read-only reviewers (server, web) read the finished code. Fixed from their f
 - **Later by decision:** the camera allergen spotter (D2), the travel advice watch and guardians (D10), opening hours (D11), printed postcards (no payment decision).
 - **Web Push** (roadmap 3.6) was built on 2026-12-26 ([plan](web-push.md)): the safety check now reaches phones with the app closed, through quiet hours. The evening card still shows only in the app (D4); sending it as a push is not built.
 - **Native review** of the allergy card's sentences and the new texts in the eight unreviewed languages (as for the rest of the app).
-- **The guide** does not describe the new screens yet.
 - **Not measured on real phones:** the compass on iOS and Android (heading and permission), the beacon's brightness, the lock-screen picture's size on several phones.

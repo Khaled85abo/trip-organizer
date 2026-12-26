@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Bjud in och ge roller',
+  summary: 'Skicka inbjudningar, godkänn förfrågningar och dela på arbetet.',
+};
+
+1. Klistra in e-postadresserna eller importera en CSV-fil.
+2. Välj deltagare, gruppguide eller medarrangör under <Ui k="people.role" />.
+3. Skicka inbjudningarna. Listan visar vilka som har gått med.
+
+<Screen
+  id="people"
+  alt="Deltagare: Bjud in med en ruta för e-postadresser, Importera en CSV-fil, Bjud in som Deltagare och Skicka inbjudningar; nedanför de 9 personerna på resan med sina roller."
+/>
+
+Du kan skicka en inbjudan igen eller dra tillbaka den. En inbjudan gäller i 30 dagar.
+
+## Godkänn en annan adress
+
+Den som loggar in med en annan adress än den du bjöd in väntar under <Ui k="people.approvalsTitle" />. Godkänn bara om du vet vem det är.
+
+## Välj rätt roll
+
+<Diagram id="roles" />
+
+<Diagram id="permissions" />
+
+Använd menyn vid en person för att ändra rollen eller ta bort personen. Då raderas personens svar, foton och dokument på resan.
+
+## Lämna över resan
+
+En resa har en ägare. Välj <Ui k="people.handOver" /> för att göra någon annan till ägare. Du är kvar som medarrangör.

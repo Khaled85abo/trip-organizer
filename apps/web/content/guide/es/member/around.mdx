@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'La aplicación de un vistazo',
+  summary: 'Cinco pestañas, la campana y el chat: dónde está todo.',
+};
+
+Dentro de un viaje, la barra de abajo te lleva a todas partes.
+
+- <Ui k="nav.home" />: todos tus viajes.
+- <Ui k="nav.myTrip" />: el plan, abierto en lo que pasa ahora.
+- <Ui k="tripNav.map" />: las paradas del día, cómo llegar y la ayuda.
+- <Ui k="tripNav.todo" />: lo que te queda por responder. El número indica cuánto falta.
+- <Ui k="nav.settings" />: tu perfil y todo lo demás del viaje.
+
+La campana y el chat están arriba en todas las pantallas del viaje. Un número indica que hay algo nuevo.
+
+## Todo en los ajustes
+
+Toca <Ui k="nav.settings" /> para llegar a los documentos, las fotos, quién es quién, la lista de equipaje, el pasaporte y la tarjeta de emergencia. Tus propios ajustes están debajo.
+
+<Screen
+  id="settings-sheet"
+  alt="Los ajustes: la tarjeta de perfil de Ahmed Haddad y debajo Este viaje, con casillas para el día a día, las fotos y vídeos, los documentos, quién es quién, acceso y salud, emergencia, la tarjeta de alergias y la pantalla de bloqueo."
+>
+  <Spot at="profile">
+    Tu perfil de viaje: dieta, alergias, accesibilidad y contacto de emergencia
+  </Spot>
+  <Spot at="trip">Todo lo demás de este viaje, una casilla para cada cosa</Spot>
+</Screen>
+
+## Pon cara a los nombres
+
+<Ui k="tripNav.directory" /> muestra una tarjeta por cada persona del viaje. Añade a la tuya una
+foto y una línea sobre ti, y elige si los demás pueden ver tu teléfono y tu correo.
+
+## Guarda juntos billetes y papeles
+
+<Ui k="tripNav.documents" /> reúne los billetes, los pases y los papeles del seguro. Añade los tuyos
+o abre los que los organizadores han puesto para ti. Un código se muestra como código QR, listo para
+escanear.

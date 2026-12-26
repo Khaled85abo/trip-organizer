@@ -1,0 +1,44 @@
+export const meta = {
+  title: 'Berätta om dina behov',
+  summary: 'Fyll i kost, allergier och tillgänglighet en gång och bestäm vem som ser det.',
+};
+
+Reseprofilen är din och används på alla dina resor. En resa ser den bara om du säger ja.
+
+## Fyll i reseprofilen
+
+1. Öppna <Ui k="nav.settings" /> och tryck på ditt namn.
+2. Kryssa för det du inte kan äta och ange hur allvarligt det är. Välj <Ui k="allergens.severity.severe" /> om ett spår kan vara farligt.
+3. Lägg till annat som spelar roll: dryck, hur du tar dig fram, mediciner, en nödkontakt.
+
+<Screen
+  id="profile-allergy"
+  alt="Allergierna i reseprofilen: Gluten är ikryssat och markerat Svår allergi, med frågan Hur allvarlig är din allergi mot Gluten? och ett reglage för adrenalinpenna."
+>
+  <Spot at="gluten">De 14 allergener som restauranger enligt lag måste ange</Spot>
+  <Spot at="severe">Hur allvarligt: en allergi, eller en svår där redan spår är farliga</Spot>
+</Screen>
+
+## Bestäm vad resan får se
+
+När du går med frågar <Ui k="consent.title" /> vad du vill dela. Vid varje reglage står vem som ser vad.
+
+<Screen
+  id="consent"
+  alt="Vad du delar på den här resan: reglage för att dela mina behov med arrangörerna, låta partner se mina behov utan mitt namn, visa mitt förnamn för partner (av), och dela min nödkontakt."
+>
+  <Spot at="organizers">Arrangörerna ser dina behov, så att mat och transporter passar dig</Spot>
+  <Spot at="partners">Restauranger och andra partner ser dem också, utan ditt namn</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Ändra dig
+
+Öppna <Ui k="tripNav.todo" /> och tryck på <Ui k="todo.review" /> vid <Ui k="consent.title" />. Om du slutar dela ser arrangörerna inte längre dina behov, så prata med dem direkt om maten.
+
+<GoodToKnow>
+
+Hälsouppgifter raderas från resan efter att den har slutat: efter 30 dagar om arrangörerna inte har valt något annat, och aldrig senare än 90. Din egen profil har du kvar.
+
+</GoodToKnow>

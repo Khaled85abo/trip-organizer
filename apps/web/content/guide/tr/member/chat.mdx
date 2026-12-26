@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Grupla sohbet etme',
+  summary: 'Herkese ya da yalnızca organizatörlere yazın.',
+};
+
+Gezinin herhangi bir ekranında zilin yanındaki sohbet simgesine dokunun.
+
+<Screen
+  id="chat-hub"
+  alt="İki konuşmalı sohbet: 3 okunmamış mesajla Gezideki herkes ve Yalnızca organizatörler."
+>
+  <Spot at="group">Gezideki herkes burada okur ve yazar</Spot>
+  <Spot at="organizers">Özel hat: yalnızca siz ve organizatörler okur</Spot>
+</Screen>
+
+## Mesaj yazın
+
+1. Bir konuşma seçin.
+2. Mesajınızı yazıp gönderin.
+
+Tepki vermek, yanıtlamak ya da kopyalamak için mesajın yanındaki menüye dokunun. Kendi mesajlarınızda <Ui k="chat.actions.edit" /> ve <Ui k="chat.actions.delete" /> seçenekleri de vardır. Düzenlenen mesajın önceki hâlleri saklanır; neyin değiştiğini herkes görebilir.
+
+<Screen
+  id="chat-group"
+  alt="Grup sohbeti: organizatörün sabitlenmiş karşılama mesajı, bisikletlerle ilgili bir soru ve iki teşekkür tepkisi alan yanıt."
+/>
+
+## Yalnızca organizatörlere yazın
+
+Grubun önünde sormak istemediğiniz şeyler için, örneğin odanız ya da sağlığınız hakkında, <Ui k="chat.organizers.title" /> konuşmasını seçin. Diğer katılımcılar ve grup rehberleri bunu okuyamaz.
+
+<GoodToKnow>
+
+Biri size yanıt verdiğinde ya da özel yazdığında bildirim alırsınız. Gruptaki diğer mesajlar yalnızca sohbet simgesindeki sayıyı artırır.
+
+</GoodToKnow>

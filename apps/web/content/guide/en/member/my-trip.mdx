@@ -1,0 +1,46 @@
+export const meta = {
+  title: 'Follow the day',
+  summary: 'My trip opens on what is happening now and shows what comes next.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="My trip on Friday morning: the meeting point at Strömkajen is in focus with Now, the boat to Sandhamn at 9:00 waits above it, a weather badge shows 17 degrees, and the Day 1 and Day 2 tabs."
+>
+  <Spot at="badge">The weather where the step is, at its time</Spot>
+  <Spot at="tabs">One page per day: swipe to the next</Spot>
+</Screen>
+
+The day is a path. The step in focus shows its time, its place and your part in it. What comes next is above it, and what is done is below. Tap a step for all its details.
+
+- Swipe, or tap a day, to see another day.
+- Tap <Ui k="journey.jumpToNow" /> to return to the present.
+- Tap the weather to see the day hour by hour.
+
+<Clip
+  id="swipe-days"
+  alt="A finger swipes My trip from Friday to Saturday, where breakfast comes into focus and the day tabs move along, then back to Friday."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="The day's weather at Strömkajen, hour by hour, with sunrise and the hour of the meeting point marked."
+/>
+
+## Morning and evening card
+
+In the evening, a card at the top sums up tomorrow: the first step, a suggested alarm, and what to have ready. In the morning, it says what to wear and what the day asks of you. Tap <Ui k="dayCard.gotIt" /> to fold it away.
+
+<Screen
+  id="day-card"
+  alt="My trip the evening before: a card for tomorrow with the first and last step, an alarm suggestion, the temperatures, what to have ready, and Save for the lock screen."
+/>
+
+## Keep the day on your lock screen
+
+Tap <Ui k="dayCard.savePicture" />, or open <Ui k="todayPicture.tile" /> in <Ui k="nav.settings" />. Save the picture and set it as your wallpaper. You then see the day’s times without opening the app. If the plan changes, the app offers a new picture.
+
+<Screen
+  id="today-picture"
+  alt="Your day on the lock screen: a preview of a picture that lists Friday’s steps with their times and places."
+/>

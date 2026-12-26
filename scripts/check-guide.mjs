@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
  * Keeps the guide true (docs/plans/guide.md, 7 and 9). Fails when:
- * - a chapter exists in one language and not another, or is missing from content/guide/index.ts;
- * - a language's chapter uses other screens, parts, diagrams or labels than the English one;
+ * - a topic exists in one language and not another, or is missing from content/guide/index.ts;
+ * - a language's topic uses other screens, parts, diagrams, notes or labels than the English one,
+ *   or has another number of headings (their links are shared);
+ * - a topic is not in lib/guide/topics.ts;
  * - a screen was not captured (lib/guide/shots.json), or a part names an anchor it does not have;
  * - a clip was not recorded (lib/guide/clips.json), or a language misses its video or poster;
  * - a captured picture is missing for a language or colour mode;
@@ -16,7 +18,7 @@ import { join, relative } from 'node:path';
 
 const WEB = new URL('../apps/web/', import.meta.url).pathname;
 const CONTENT = join(WEB, 'content/guide');
-// Every language with a folder of chapters; English first. A language without
+// Every language with a folder of topics; English first. A language without
 // one shows the English guide (content/guide/index.ts) and is not checked here.
 const LOCALES = [
   'en',
@@ -26,7 +28,14 @@ const LOCALES = [
     .sort(),
 ];
 const MODES = ['light', 'dark'];
-const DIAGRAMS = new Set(['allergy-flow', 'choice-life', 'roles', 'trip-life', 'partner-scopes']);
+const DIAGRAMS = new Set([
+  'allergy-flow',
+  'choice-life',
+  'roles',
+  'permissions',
+  'trip-life',
+  'partner-scopes',
+]);
 
 const problems = [];
 const shots = JSON.parse(readFileSync(join(WEB, 'lib/guide/shots.json'), 'utf8'));
@@ -36,6 +45,7 @@ const messages = Object.fromEntries(
   LOCALES.map((l) => [l, JSON.parse(readFileSync(join(WEB, `messages/${l}.json`), 'utf8'))]),
 );
 const index = readFileSync(join(CONTENT, 'index.ts'), 'utf8');
+const topics = readFileSync(join(WEB, 'lib/guide/topics.ts'), 'utf8');
 
 function mdxFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -48,7 +58,7 @@ function mdxFiles(dir) {
 const hasMessage = (locale, key) =>
   typeof key.split('.').reduce((o, part) => o?.[part], messages[locale]) === 'string';
 
-/** What a chapter uses, in order. */
+/** What a topic uses, in order. */
 function parse(source) {
   const all = (re) => [...source.matchAll(re)].map((m) => m[1]);
   const screens = [...source.matchAll(/<Screen\b([\s\S]*?)(\/>|>)/g)].map((m) => ({
@@ -65,7 +75,9 @@ function parse(source) {
     spots: all(/<Spot\s+at="([^"]+)"/g),
     diagrams: all(/<Diagram\s+id="([^"]+)"/g),
     labels: all(/<Ui\s+k="([^"]+)"/g),
-    meta: /export const meta = \{[\s\S]*?title:[\s\S]*?tagline:/.test(source),
+    meta: /export const meta = \{[\s\S]*?title:[\s\S]*?summary:/.test(source),
+    headings: all(/^## (.+)$/gm),
+    notes: all(/<(GoodToKnow|Important)>/g),
     // Spots in the order of their screens, for the anchor check.
     blocks: [...source.matchAll(/<Screen\b[\s\S]*?\bid="([^"]+)"[\s\S]*?(?:\/>|<\/Screen>)/g)].map(
       (m) => ({ id: m[1], spots: [...m[0].matchAll(/<Spot\s+at="([^"]+)"/g)].map((s) => s[1]) }),
@@ -85,20 +97,29 @@ const byLocale = Object.fromEntries(
   }),
 );
 
-const chapters = new Set(LOCALES.flatMap((l) => [...byLocale[l].keys()]));
+const files = new Set(LOCALES.flatMap((l) => [...byLocale[l].keys()]));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-for (const chapter of [...chapters].sort()) {
+for (const file of files) {
+  const slug = file.replace(/^.*\/|\.mdx$/g, '');
+  if (!new RegExp(`^ {8}'?${slug}'?: \\{`, 'm').test(topics))
+    problems.push(`${file}: not listed in lib/guide/topics.ts`);
+}
+
+for (const file of [...files].sort()) {
   for (const locale of LOCALES) {
-    const doc = byLocale[locale].get(chapter);
-    const where = `${locale}/${chapter}`;
+    const doc = byLocale[locale].get(file);
+    const where = `${locale}/${file}`;
     if (!doc) {
       problems.push(`${where}: missing (another language has it)`);
       continue;
     }
-    if (!index.includes(`'./${locale}/${chapter}'`))
+    if (!index.includes(`'./${locale}/${file}'`))
       problems.push(`${where}: not listed in content/guide/index.ts`);
-    if (!doc.meta) problems.push(`${where}: no meta with a title and a tagline`);
+    // A heading is a plain line: its words are read for "On this page" and the search.
+    for (const heading of doc.headings)
+      if (/[<{]/.test(heading)) problems.push(`${where}: "${heading}" must be plain text`);
+    if (!doc.meta) problems.push(`${where}: no meta with a title and a summary`);
     for (const { id, alt } of doc.screens) {
       if (!id) problems.push(`${where}: a <Screen> without an id`);
       else if (!shots[id])
@@ -132,11 +153,11 @@ for (const chapter of [...chapters].sort()) {
     for (const key of doc.labels)
       if (!hasMessage(locale, key)) problems.push(`${where}: no message "${key}"`);
   }
-  const a = byLocale.en.get(chapter);
+  const a = byLocale.en.get(file);
   for (const locale of LOCALES.slice(1)) {
-    const b = byLocale[locale].get(chapter);
+    const b = byLocale[locale].get(file);
     if (!a || !b) continue;
-    const where = `${locale}/${chapter}`;
+    const where = `${locale}/${file}`;
     if (
       !same(
         a.screens.map((s) => s.id),
@@ -153,6 +174,9 @@ for (const chapter of [...chapters].sort()) {
       problems.push(`${where}: plays other clips than English`);
     if (!same(a.spots, b.spots)) problems.push(`${where}: numbers other parts than English`);
     if (!same(a.diagrams, b.diagrams)) problems.push(`${where}: uses other diagrams than English`);
+    if (!same(a.notes, b.notes)) problems.push(`${where}: has other notes than English`);
+    if (a.headings.length !== b.headings.length)
+      problems.push(`${where}: has ${b.headings.length} headings, English ${a.headings.length}`);
     if (!same([...a.labels].sort(), [...b.labels].sort()))
       problems.push(`${where}: names other labels than English`);
   }
@@ -165,5 +189,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Guide: ${chapters.size} chapters in ${LOCALES.join(', ')}, every screen, clip, part and label in place.`,
+  `Guide: ${files.size} topics in ${LOCALES.join(', ')}, every screen, clip, part and label in place.`,
 );

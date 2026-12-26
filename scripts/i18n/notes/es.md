@@ -14,4 +14,4 @@
 - Plural forms one, many and other; "many" is for round millions and reads
   like "other".
 - The partner page and its emails (`partnerView.*`, `email.partnerLink`, the guide's
-  partner chapter) speak to a business: use usted there (Abra, su menú).
+  partner topics) speak to a business: use usted there (Abra, su menú).

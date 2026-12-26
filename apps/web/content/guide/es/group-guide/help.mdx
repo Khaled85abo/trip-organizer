@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Responde a una petición de ayuda',
+  summary: 'Mira quién necesita ayuda y dónde, y ve hasta allí.',
+};
+
+Recibes un aviso en cuanto un participante pide ayuda, también en las horas de silencio. La petición aparece en <Ui k="tripNav.map" />.
+
+<Screen
+  id="guide-map-help"
+  alt="El mapa de Jonas: 1 persona necesita ayuda. Ahmed se ha perdido, visto hace 5 segundos, En el bosque, cerca de una cabaña roja, con Ver en el mapa, Cómo llegar y Resuelto."
+>
+  <Spot at="show">La posición del participante en el mapa</Spot>
+  <Spot at="sorted">Cuando todos vuelven a estar juntos</Spot>
+</Screen>
+
+1. Toca la petición para ver quién es, qué necesita y su mensaje.
+2. Toca <Ui k="help.showOnMap" /> o <Ui k="help.directions" />, o llama.
+3. Di a los demás guías que vas tú, para que no dejen todos al grupo.
+4. Toca <Ui k="help.sorted" /> cuando la persona esté de vuelta.
+
+Esto es lo que ve el participante al pedir ayuda:
+
+<Screen
+  id="help-sheet"
+  alt="Pedir ayuda a un guía: se envía a Sara y Jonas. Me he perdido, Ayuda con un billete u Otra cosa; Compartir dónde estoy durante 15, 30, 60 o 120 minutos; y un mensaje."
+/>
+
+<GoodToKnow>
+
+La posición solo está al día mientras el participante tiene la aplicación abierta. Comprueba de cuándo es.
+
+</GoodToKnow>

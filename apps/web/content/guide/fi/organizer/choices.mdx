@@ -1,27 +1,25 @@
 export const meta = {
   title: 'Valinnat ja määräajat',
-  tagline: 'Kysy kerran, oikealla hetkellä',
+  summary: 'Kysy kerran, päätä milloin sulkeutuu ja mitä tapahtuu, jos joku ei vastaa.',
 };
-
-Lounaalla Krog Ankaretissa on ruokalista, joten osallistujat valitsevat. Sara asettaa, milloin valinnat sulkeutuvat, jotta mikään ei muutu minuutteja ennen tarjoilua, ja mitä osallistujat saavat, jos eivät valitse.
 
 <Screen
   id="editor-meal"
   alt="Lounaan muokkaus: mitä osallistujat saavat, jos eivät valitse (paahdetut juurekset, puolukkasorbetti, ilman alkoholia), sekä Milloin valinnat sulkeutuvat vaihtoehtoineen 30 min ennen, 1 tunti ennen, 3 tuntia ennen, Edellisenä iltana klo 18.00, Valitse aika tai Ei määräaikaa."
 />
 
-Muokkain kertoo lopputuloksen selkeällä lauseella, joten epäselvyyttä ei jää. Osallistujat saavat muistutuksen edellisenä päivänä; määräaikana valitsematta jättäneet saavat oletuksen, ja keittiö laskee sen kuten minkä tahansa muun valinnan.
+1. Avaa ateria, siirtymä tai ilmoittautuminen kohdassa <Ui k="tripNav.plan" />.
+2. Valitse määräaika kohdassa <Ui k="plan.choicesClose.title" />, esimerkiksi edellinen ilta.
+3. Aseta oletus niille osallistujille, jotka eivät valitse.
 
 <Diagram id="choice-life" />
 
-<YourTurn>
+## Kysy jotain koko matkalta
 
-1. Avaa ateria, matkustusvaihe tai ilmoittautuminen ja aseta <Ui k="plan.choicesClose.title" />.
-2. Valitse, mitä osallistujat saavat, jos eivät valitse.
-3. Lisää koko matkalle oma kysymys, kuten T-paitakoot, omalla määräajallaan.
-
-</YourTurn>
+Jos asia ei kuulu mihinkään vaiheeseen, kuten T-paitojen koot, käytä kohtaa <Ui k="plan.path.tripQuestions" /> ja anna kysymykselle oma määräaika.
 
 <GoodToKnow>
-  Valinta ilman määräaikaa saa suunnitelmassa vihjeen, jotta unohtunut valinta ei yllätä keittiötä.
+
+Aseta määräaika riittävän aikaiseksi keittiölle tai bussiyhtiölle. Sen jälkeen osallistujat eivät voi enää itse muuttaa valintaansa.
+
 </GoodToKnow>

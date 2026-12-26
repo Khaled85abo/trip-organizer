@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Svara när någon ber om hjälp',
+  summary: 'Se vem som behöver hjälp och var, och ta dig dit.',
+};
+
+Du får en avisering direkt när en deltagare ber om hjälp, även under tysta timmar. Ärendet syns i <Ui k="tripNav.map" />.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas karta: 1 person behöver hjälp. Ahmed har gått vilse, sågs för 5 sekunder sedan, I skogen, nära en röd stuga, med Visa på kartan, Vägbeskrivning och Löst."
+>
+  <Spot at="show">Deltagarens position på kartan</Spot>
+  <Spot at="sorted">När alla är samlade igen</Spot>
+</Screen>
+
+1. Tryck på ärendet för att se vem det är, vad personen behöver och meddelandet.
+2. Tryck på <Ui k="help.showOnMap" /> eller <Ui k="help.directions" />, eller ring.
+3. Säg till de andra guiderna att du går, så att inte alla lämnar gruppen.
+4. Tryck på <Ui k="help.sorted" /> när ni är tillbaka.
+
+Det här ser deltagaren när hen ber om hjälp:
+
+<Screen
+  id="help-sheet"
+  alt="Be en guide om hjälp: går till Sara och Jonas. Jag har gått vilse, Hjälp med en biljett eller Något annat; Dela var jag är i 15, 30, 60 eller 120 minuter; och ett meddelande."
+/>
+
+<GoodToKnow>
+
+Positionen stämmer bara medan deltagaren har appen öppen. Kontrollera när hen senast syntes.
+
+</GoodToKnow>

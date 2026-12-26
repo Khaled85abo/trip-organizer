@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'Chatta med gruppen',
+  summary: 'Skriv till alla, eller privat till arrangörerna.',
+};
+
+Tryck på chattikonen bredvid klockan på vilken skärm som helst i resan.
+
+<Screen
+  id="chat-hub"
+  alt="Chatten med två konversationer: Alla på resan, med 3 olästa meddelanden, och Bara arrangörerna."
+>
+  <Spot at="group">Alla på resan läser och skriver här</Spot>
+  <Spot at="organizers">En privat tråd: bara du och arrangörerna läser den</Spot>
+</Screen>
+
+## Skriv ett meddelande
+
+1. Välj en konversation.
+2. Skriv ditt meddelande och skicka det.
+
+Tryck på menyn vid ett meddelande för att reagera, svara eller kopiera. På dina egna meddelanden kan du också välja <Ui k="chat.actions.edit" /> eller <Ui k="chat.actions.delete" />. Ett redigerat meddelande behåller sina tidigare versioner, så att alla kan se vad som har ändrats.
+
+<Screen
+  id="chat-group"
+  alt="Gruppchatten: en fäst välkomsthälsning från arrangören, en fråga om cyklar och arrangörens svar med två tackreaktioner."
+/>
+
+## Skriv bara till arrangörerna
+
+Välj <Ui k="chat.organizers.title" /> för sådant du hellre inte tar upp inför gruppen, till exempel en fråga om ditt rum eller din hälsa. Andra deltagare och gruppguider kan inte läsa det.
+
+<GoodToKnow>
+
+Du får en avisering när någon svarar dig eller skriver privat till dig. Andra meddelanden i gruppen räknas bara upp vid chattikonen.
+
+</GoodToKnow>

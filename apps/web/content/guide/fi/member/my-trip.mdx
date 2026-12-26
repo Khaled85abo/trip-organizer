@@ -1,0 +1,46 @@
+export const meta = {
+  title: 'Seuraa päivää',
+  summary: 'Matkani avautuu siihen, mitä tapahtuu nyt, ja näyttää, mitä on tulossa.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Matkani perjantaiaamuna: kokoontumispaikka Strömkajenilla on keskiössä merkinnällä Nyt, vene Sandhamniin klo 9.00 odottaa sen yläpuolella, säämerkki näyttää 17 astetta, ja näkyvissä ovat välilehdet Päivä 1 ja Päivä 2."
+>
+  <Spot at="badge">Sää vaiheen paikassa sen aikaan</Spot>
+  <Spot at="tabs">Yksi sivu päivää kohden: pyyhkäise seuraavaan</Spot>
+</Screen>
+
+Päivä on polku. Keskellä oleva vaihe näyttää ajan, paikan ja oman osuutesi. Tulevat ovat sen yläpuolella ja menneet alapuolella. Napauta vaihetta, niin näet kaikki tiedot.
+
+- Pyyhkäise tai napauta päivää, niin näet toisen päivän.
+- Napauta <Ui k="journey.jumpToNow" />, niin palaat nykyhetkeen.
+- Napauta säätä, niin näet päivän tunti tunnilta.
+
+<Clip
+  id="swipe-days"
+  alt="Sormi pyyhkäisee Matkani-näkymän perjantaista lauantaihin, jolloin aamiainen tulee keskiöön ja päivien välilehdet siirtyvät, ja sitten takaisin perjantaihin."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="Päivän sää Strömkajenilla tunneittain, auringonnousu ja kokoontumisen tunti merkittyinä."
+/>
+
+## Aamun ja illan kortti
+
+Illalla kortti näytön yläosassa kokoaa huomisen: ensimmäisen vaiheen, herätysehdotuksen ja sen, mitä laittaa valmiiksi. Aamulla se kertoo, mitä pukea ja mitä päivä vaatii. Napauta <Ui k="dayCard.gotIt" />, niin kortti taittuu pois.
+
+<Screen
+  id="day-card"
+  alt="Matkani edellisenä iltana: kortti huomisesta, jossa ovat ensimmäinen ja viimeinen vaihe, herätysehdotus, lämpötilat, valmiiksi laitettavat asiat ja Tallenna lukitusnäytölle."
+/>
+
+## Pidä päivä lukitusnäytöllä
+
+Napauta <Ui k="dayCard.savePicture" /> tai avaa <Ui k="todayPicture.tile" /> kohdassa <Ui k="nav.settings" />. Tallenna kuva ja aseta se taustakuvaksi. Näet päivän ajat avaamatta sovellusta. Jos ohjelma muuttuu, sovellus tarjoaa uuden kuvan.
+
+<Screen
+  id="today-picture"
+  alt="Päiväsi lukitusnäytöllä: esikatselu kuvasta, jossa ovat perjantain vaiheet aikoineen ja paikkoineen."
+/>

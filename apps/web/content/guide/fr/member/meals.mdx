@@ -1,0 +1,42 @@
+export const meta = {
+  title: 'Choisir vos repas',
+  summary: 'Trouvez les plats qui vous conviennent et confirmez votre choix.',
+};
+
+1. Ouvrez le repas depuis <Ui k="nav.myTrip" /> ou <Ui k="tripNav.todo" />.
+2. Touchez <Ui k="meal.filterSuits" /> pour ne voir que les plats adaptés à votre profil.
+3. Choisissez un plat pour chaque service et, si c’est demandé, votre boisson.
+4. Touchez <Ui k="meal.confirm" />.
+
+<Screen
+  id="dish-picker"
+  alt="Choisissez votre repas au Krog Ankaret, fin des choix le jeudi 10 juin : le filtre Pour moi est activé et montre le saumon grillé, les légumes racines rôtis et le poulet au pesto de noix, chacun avec ses régimes."
+>
+  <Spot at="suits">Ne montre que les plats qui correspondent à votre profil</Spot>
+</Screen>
+
+<Clip
+  id="choose-lunch"
+  alt="Un doigt touche Pour moi, choisit le saumon grillé et le sorbet aux airelles, puis Confirmer le choix, et une coche verte apparaît : Votre choix est enregistré !"
+/>
+
+## Comprendre les avertissements
+
+Sous <Ui k="meal.filterAll" />, tous les plats s’affichent. Un plat incompatible avec votre profil indique pourquoi, en rouge.
+
+<Screen
+  id="dish-conflict"
+  alt="La soupe de poisson et pain, avec une ligne rouge : Contient : Gluten. Vous avez indiqué : Allergie sévère."
+>
+  <Spot at="conflict">Un plat qui ne convient pas à votre profil dit pourquoi, en rouge</Spot>
+</Screen>
+
+## Changer votre choix
+
+Rouvrez le repas et touchez <Ui k="meal.change" />. C’est possible jusqu’à la fin des choix.
+
+<Important>
+
+La cuisine voit votre choix et vos besoins ensemble, mais l’application ne remplace pas une conversation. En cas d’allergie sévère, vérifiez toujours avec le personnel sur place.
+
+</Important>

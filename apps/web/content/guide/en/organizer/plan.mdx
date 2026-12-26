@@ -1,40 +1,51 @@
 export const meta = {
   title: 'Build the plan',
-  tagline: 'Step by step, day by day',
+  summary: 'Add steps day by day. Members see each change at once.',
 };
 
-A trip is a row of steps: a meeting point, a boat, lunch, free time. Sara adds them from the step gallery: more than 80 kinds of step in eight groups, from a tram or a cable car to a picnic, a castle or a round of golf. Each has its own illustration, the search knows other words for them (“subway” finds the metro), and the trip's own steps come first so she can reuse them.
+A trip is a series of steps, such as a meeting point, a boat, a lunch or free time. Open <Ui k="tripNav.plan" /> to add them.
+
+<Screen
+  id="plan-path"
+  alt="The path planner: lunch in focus with its time, place, a hint and an Edit button, the free afternoon above it, and the Day 1 and Day 2 tabs."
+/>
+
+## Add a step
+
+1. Tap the plus after the day’s last step, or <Ui k="plan.add" /> in the list.
+2. Pick a kind of step. There are more than 80, and the search knows other words for them.
+3. Fill in the time, the place and what members need to know, then save.
 
 <Screen
   id="step-gallery"
   alt="Add a step: a search field, groups such as Getting there, Food and drink, Experiences, Outdoors and Wellbeing, the steps already in this trip, and kinds such as Meeting point, Bus, Train and Ferry."
 />
 
-Sara plans in the way she likes, with the switch at the top of <Ui k="tripNav.plan" />. <Ui k="plan.style.path" /> is the very path members see, one page per day, with a plus after the day's last step: a tap on it opens the gallery for that day. <Ui k="plan.style.list" /> shows the days one under the other. Either way, a step takes its place by its time, so a step that starts between two others lands between them.
+The step takes its place in the day by its time.
 
-The plan shows each day in the trip's time zone. A tap on a step opens it; the menu beside it can duplicate it, copy it to another day or cancel it. Gentle hints show what members would miss, such as a place without its facilities.
+## Choose how you plan
+
+<Ui k="plan.style.path" /> shows the path as members see it. <Ui k="plan.style.list" /> shows the
+days one below the other. Switch between them at the top.
 
 <Screen
   id="plan"
   alt="Plan the trip, Friday 11 June: We meet at Strömkajen at 8:30, Boat to Sandhamn at 9:00 and Safety on the water at 11:15, each with a hint to describe access for members, and an Add a step button."
 />
 
-Every kind of step has its own editor. For the boat, Sara switches on the ways members can travel: with the group, sharing rides, or on their own ticket, each with a note.
+## Reuse, copy or cancel
+
+Use the menu on a step to duplicate it, copy it to another day or cancel it. Cancelling keeps the step visible as cancelled, so nobody waits for it.
+
+## Set up a journey
+
+For transport, choose which ways are open: with the group, shared rides or own tickets. Enter where it leaves from and arrives, because members are told when these change.
 
 <Screen
   id="editor-transport"
   alt="Editing the boat: Ways to travel, with switches for Group transport, Shared rides and Own ticket, and a note for drivers and passengers."
 />
 
-<YourTurn>
+## Describe access and facilities
 
-1. In <Ui k="tripNav.plan" />, tap the plus at the end of a day (in the list, <Ui k="plan.add" />) and pick a kind of step.
-2. Fill in the time and the place (search or tap the map), and what members should know.
-3. Use the menu on a step to duplicate it or copy it to another day.
-
-</YourTurn>
-
-<GoodToKnow>
-  Members see changes at once, and those a change affects get a message. A new time, a new place or
-  a cancellation are never silent.
-</GoodToKnow>
+On each step, say what is there: toilets, step-free access, seats, first aid. Members with those needs see them first.

@@ -1,0 +1,46 @@
+export const meta = {
+  title: 'Följ dagen',
+  summary: 'Min resa öppnas på det som händer nu och visar vad som kommer sedan.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Min resa på fredagsmorgonen: samlingen vid Strömkajen är i fokus med Nu, båten till Sandhamn kl. 9:00 väntar ovanför, ett vädermärke visar 17 grader, och flikarna Dag 1 och Dag 2."
+>
+  <Spot at="badge">Vädret där steget är, vid dess tid</Spot>
+  <Spot at="tabs">En sida per dag: svep till nästa</Spot>
+</Screen>
+
+Dagen är en väg. Steget i fokus visar tid, plats och din del i det. Det som kommer sedan ligger ovanför och det som är klart nedanför. Tryck på ett steg för att se alla detaljer.
+
+- Svep, eller tryck på en dag, för att se en annan dag.
+- Tryck på <Ui k="journey.jumpToNow" /> för att komma tillbaka till nuet.
+- Tryck på vädret för att se dagen timme för timme.
+
+<Clip
+  id="swipe-days"
+  alt="Ett finger sveper Min resa från fredag till lördag, där frukosten kommer i fokus och dagflikarna följer med, och sedan tillbaka till fredag."
+/>
+
+<Screen
+  id="weather-hours"
+  alt="Dagens väder vid Strömkajen, timme för timme, med soluppgången och timmen för samlingen markerade."
+/>
+
+## Kort för morgon och kväll
+
+På kvällen sammanfattar ett kort överst morgondagen: det första steget, ett förslag på väckning och vad du ska ha redo. På morgonen säger det vad du ska ha på dig och vad dagen kräver. Tryck på <Ui k="dayCard.gotIt" /> för att fälla ihop det.
+
+<Screen
+  id="day-card"
+  alt="Min resa kvällen före: ett kort om morgondagen med första och sista steget, förslag på väckning, temperaturen, vad du ska ha redo och Spara till låsskärmen."
+/>
+
+## Ha dagen på låsskärmen
+
+Tryck på <Ui k="dayCard.savePicture" /> eller öppna <Ui k="todayPicture.tile" /> i <Ui k="nav.settings" />. Spara bilden och välj den som bakgrund. Då ser du dagens tider utan att öppna appen. Ändras planen erbjuder appen en ny bild.
+
+<Screen
+  id="today-picture"
+  alt="Din dag på låsskärmen: förhandsvisning av en bild med fredagens steg, tider och platser."
+/>

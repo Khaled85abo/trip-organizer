@@ -72,7 +72,7 @@
     "travelSupport": "Ayuda en el viaje",
     "travelSupportHint": "Pide ayuda a un guía, comparte dónde estás",
     "guide": "La guía",
-    "guideHint": "Cómo funciona todo, en una historia breve",
+    "guideHint": "Cómo funciona todo, paso a paso",
     "shareLocation": "Compartir mi ubicación",
     "shareLocationHint": "Con tus guías u otros participantes",
     "leaveTrip": "Salir de este viaje",
@@ -839,7 +839,7 @@
     "revoked": "El organizador ha retirado esta invitación.",
     "used": "Esta invitación ya se ha usado. Si fuiste tú, encontrarás el viaje en Tus viajes.",
     "newHere": "¿Primera vez aquí?",
-    "seeHow": "Mira cómo funciona, en una historia breve",
+    "seeHow": "Mira cómo funciona, paso a paso",
     "useInvitedAddress": "Inicia sesión con la dirección a la que se envió la invitación ({email})."
   },
   "consent": {
@@ -863,7 +863,7 @@
     "declineNote": "Si no compartes, los organizadores no ven tus necesidades. Habla con ellos directamente sobre las comidas y todo lo que necesites.",
     "withdrawNote": "Puedes cambiarlo cuando quieras en Pendientes, dentro de este viaje.",
     "guideIntro": "¿Te preguntas qué viene después?",
-    "guideLink": "La guía lo cuenta en una historia breve",
+    "guideLink": "La guía lo muestra paso a paso",
     "safety": "La aplicación te ayuda a comunicar tus necesidades. Si tienes una alergia grave, confírmalo siempre también con el personal del lugar.",
     "continue": "Continuar al viaje"
   },
@@ -2545,70 +2545,59 @@
   },
   "guide": {
     "title": "La guía",
-    "tagline": "Cómo funciona tu viaje, en las pantallas reales.",
-    "metaDescription": "Una historia para los participantes, un manual para los organizadores y guías breves para guías de grupo y colaboradores.",
-    "who": "¿Quién eres en este viaje?",
+    "tagline": "Cómo funciona todo, paso a paso, en las pantallas reales de la app.",
+    "metaDescription": "Ayuda paso a paso para participantes, organizadores, guías de grupo y colaboradores, en las pantallas reales de la app.",
     "language": "Idioma",
     "toApp": "Abrir la aplicación",
     "howThisWorks": "Cómo funciona (abre la guía)",
     "play": "Reproducir el clip",
     "pause": "Pausar el clip",
     "onThisScreen": "En esta pantalla",
-    "yourTurn": "Te toca",
     "goodToKnow": "Conviene saber",
-    "chapterOf": "Capítulo {n} de {total}",
-    "stepOf": "Paso {n} de {total}",
-    "minutes": "{n} min",
+    "important": "Importante",
     "next": "Siguiente",
     "previous": "Anterior",
-    "more": "Más de la guía",
-    "start": "Empezar a leer",
     "search": "Buscar en la guía",
     "searchEmpty": "No se ha encontrado nada. Prueba otra palabra.",
-    "books": {
-      "story": {
-        "title": "Me voy de viaje",
-        "subtitle": "El fin de semana de Ahmed en Sandhamn",
-        "short": "La historia",
-        "body": "Acompaña a Ahmed de la invitación a los recuerdos: once capítulos breves en las pantallas reales.",
-        "meta": "{count} capítulos · {minutes} min",
-        "end": "Volver a la historia"
+    "searchResults": "{count, plural, one {# resultado} many {# resultados} other {# resultados}}",
+    "chooseRole": "Elige tu papel",
+    "common": "Tareas habituales",
+    "exampleNote": "Las pantallas muestran un viaje de ejemplo inventado. Las personas, los mensajes y las fotos no son reales.",
+    "topicCount": "{count, plural, one {# tema} many {# temas} other {# temas}}",
+    "onThisPage": "En esta página",
+    "whereToFind": "Dónde encontrarlo",
+    "topicsNav": "Todos los temas",
+    "related": "Temas relacionados",
+    "updated": "Actualizado el {date}",
+    "breadcrumb": "Estás aquí",
+    "roles": {
+      "member": {
+        "title": "Para participantes",
+        "body": "Únete a un viaje, comparte tus necesidades, elige y sigue cada día."
       },
       "organizer": {
-        "title": "Yo organizo",
-        "subtitle": "El primer viaje de Sara",
-        "short": "El manual",
-        "body": "Planea un viaje en nueve pasos, de la primera idea a los recuerdos, como hace Sara.",
-        "meta": "{count} pasos · {minutes} min",
-        "end": "Volver al manual"
+        "title": "Para organizadores",
+        "body": "Planea el viaje, invita, sigue las respuestas y dirige los días."
       },
       "group-guide": {
-        "title": "Soy guía de grupo",
-        "subtitle": "Jonas en el muelle",
-        "short": "Para guías de grupo",
-        "body": "Lo que ve un guía de grupo además de lo que ve un participante, y cómo ayudar a quien se pierde.",
-        "meta": "{minutes} min",
-        "end": "Volver a la guía"
+        "title": "Para guías de grupo",
+        "body": "Responde a quien pide ayuda y mantén unido al grupo durante el día."
       },
       "partner": {
-        "title": "Soy colaborador",
-        "subtitle": "La cocina de Lena",
-        "short": "Para colaboradores",
-        "body": "Para restaurantes y otros: qué muestra su enlace y qué puede hacer con él.",
-        "meta": "{minutes} min",
-        "end": "Volver a la guía"
+        "title": "Para colaboradores",
+        "body": "Para restaurantes, empresas de autobuses y otros que han recibido un enlace."
       }
     },
-    "quick": {
-      "title": "¿Tienes prisa?",
-      "body": "Toda la historia en tres pasos.",
-      "join": "Únete con el código de tu correo",
-      "joinBody": "Abre la invitación, toca Unirme al viaje y escribe las seis cifras.",
-      "needs": "Dinos tus necesidades una vez",
-      "needsBody": "Tus alergias y tu dieta, compartidas como tú elijas.",
-      "day": "Ese día, abre Mi viaje",
-      "dayBody": "Se abre en lo que está pasando ahora y en lo que viene después.",
-      "read": "Leer el capítulo"
+    "sections": {
+      "start": "Primeros pasos",
+      "before": "Antes del viaje",
+      "during": "Durante el viaje",
+      "health": "Salud y seguridad",
+      "after": "Después del viaje",
+      "more": "Más",
+      "setUp": "Prepara el viaje",
+      "people": "Personas y colaboradores",
+      "departure": "Antes de salir"
     },
     "diagrams": {
       "allergy-flow": {
@@ -2660,8 +2649,24 @@
       },
       "partner-scopes": {
         "title": "Qué puede hacer el enlace de un restaurante",
-        "preset": "El ajuste para restaurantes, tal como lo usó Sara",
+        "preset": "El ajuste para un restaurante",
         "namesOff": "Desactivado: los invitados son números. Activado, muestra los nombres de pila de quienes lo aceptaron, tras un PIN."
+      },
+      "permissions": {
+        "title": "Quién puede hacer qué",
+        "yes": "Sí",
+        "no": "No",
+        "task": "Tarea",
+        "plan": "Ver el plan, el mapa y el chat del grupo",
+        "choices": "Hacer sus elecciones y compartir sus necesidades",
+        "help": "Recibir peticiones de ayuda",
+        "safety": "Hacer un control de seguridad",
+        "edit": "Cambiar el plan y los ajustes del viaje",
+        "invite": "Invitar a personas y dar papeles",
+        "partners": "Crear enlaces para colaboradores",
+        "needs": "Ver las necesidades que comparten los participantes",
+        "messages": "Responder a los mensajes privados a los organizadores",
+        "own": "Traspasar o eliminar el viaje"
       }
     }
   },

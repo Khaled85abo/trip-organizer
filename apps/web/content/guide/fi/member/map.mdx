@@ -1,0 +1,39 @@
+export const meta = {
+  title: 'Käytä karttaa ja löydä ryhmä',
+  summary: 'Reittiohjeet, sijaintisi ja kompassi, joka ei tarvitse kenttää.',
+};
+
+<Ui k="tripNav.map" /> näyttää päivän pysähdykset järjestyksessä, yhdistettyinä niin kuin ryhmä
+kulkee.
+
+<Screen
+  id="map-morning"
+  alt="Päivän 1 kartta: kokoontumispaikka Strömkajenilla kiiltävänä kuplana reitteineen, kortti Reittiohjeet-painikkeella ja pyöreät painikkeet oman sijainnin näyttämiseen ja oppaalta kysymiseen."
+>
+  <Spot at="directions">Reittiohjeet omassa karttasovelluksessasi</Spot>
+  <Spot at="locate">Näyttää, missä olet</Spot>
+  <Spot at="help">Kysy oppaalta, jos tarvitset</Spot>
+</Screen>
+
+## Seuraa kompassia
+
+1. Avaa <Ui k="nav.settings" /> ja sitten <Ui k="find.title" />.
+2. Napauta <Ui k="find.start" /> ja salli sijainti ja liikeanturit.
+3. Kävele nuolen suuntaan. Alle 20 metrin päässä lukee <Ui k="find.arrived" />.
+
+<Screen
+  id="find-compass"
+  alt="Löydä ryhmä: kompassi, jonka suuri nuoli osoittaa Strömkajenin tapaamispaikkaan 330 metrin päässä."
+/>
+
+Kompassi osoittaa tapaamispaikkaan, seuraavaan vaiheeseen tai oppaaseen, joka jakaa sijaintinsa kanssasi. Se toimii ilman karttaa ja ilman kenttää.
+
+## Jaa sijaintisi
+
+Avaa <Ui k="nav.settings" /> ja sitten <Ui k="nav.shareLocation" />. Valitse, kuka näkee sinut (oppaat, kaikki tai valitsemasi ihmiset) ja kuinka kauan. Jakaminen päättyy itsestään, ja yläreunan palkista voit lopettaa sen milloin tahansa.
+
+<GoodToKnow>
+
+Vain viimeisin sijaintisi säilytetään, ja se poistetaan, kun lopetat jakamisen. Se päivittyy vain sovelluksen ollessa auki.
+
+</GoodToKnow>

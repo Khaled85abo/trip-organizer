@@ -1,0 +1,40 @@
+export const meta = {
+  title: 'Haritayı kullanma ve grubu bulma',
+  summary: 'Yol tarifleri, konumunuz ve çekim gerektirmeyen bir pusula.',
+};
+
+<Ui k="tripNav.map" />, günün duraklarını grubun gidiş sırasıyla birbirine bağlayarak gösterir.
+
+<Screen
+  id="map-morning"
+  alt="1. günün haritası: güzergâhla birlikte parlak bir baloncuk içinde Strömkajen’deki buluşma noktası, Yol tarifi al düğmeli bir kart ve konumumu gösteren ve rehbere soran yuvarlak düğmeler."
+>
+  <Spot at="directions">Kendi harita uygulamanızda yol tarifi</Spot>
+  <Spot at="locate">Nerede olduğunuzu gösterir</Spot>
+  <Spot at="help">Gerekirse bir rehbere sorun</Spot>
+</Screen>
+
+## Pusulayı izleyin
+
+1. <Ui k="nav.settings" /> sekmesini, sonra <Ui k="find.title" /> kutusunu açın.
+2. <Ui k="find.start" /> düğmesine dokunun, konuma ve hareket algılayıcılarına izin verin.
+3. Okun gösterdiği yöne yürüyün. 20 metreden yakında <Ui k="find.arrived" /> yazar.
+
+<Screen
+  id="find-compass"
+  alt="Grubu bul: 330 metre ötedeki Strömkajen buluşma noktasını gösteren büyük oklu pusula."
+/>
+
+Pusula buluşma noktasını, sıradaki durağı ya da konumunu sizinle paylaşan bir rehberi gösterir. Harita ve çekim olmadan da çalışır.
+
+## Nerede olduğunuzu paylaşın
+
+<Ui k="nav.settings" /> sekmesini, sonra <Ui k="nav.shareLocation" /> seçeneğini açın. Sizi kimin
+(rehberleriniz, herkes ya da seçtiğiniz kişiler) ve ne kadar süre göreceğini seçin. Paylaşım
+kendiliğinden biter; üstteki çubukla istediğiniz an durdurabilirsiniz.
+
+<GoodToKnow>
+
+Yalnızca son konumunuz tutulur ve durdurduğunuzda silinir. Konum yalnızca uygulama açıkken güncellenir.
+
+</GoodToKnow>

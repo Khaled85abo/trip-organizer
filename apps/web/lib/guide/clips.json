@@ -2,19 +2,19 @@
   "choose-lunch": {
     "width": 780,
     "height": 1688,
-    "seconds": 8.2,
-    "for": "story/choosing-lunch"
+    "seconds": 8.4,
+    "for": "member/meals"
   },
   "join-pod": {
     "width": 780,
     "height": 1688,
     "seconds": 3.9,
-    "for": "story/free-afternoon"
+    "for": "member/free-time"
   },
   "swipe-days": {
     "width": 780,
     "height": 1688,
     "seconds": 7,
-    "for": "story/trip-morning"
+    "for": "member/my-trip"
   }
 }

@@ -1,0 +1,36 @@
+export const meta = {
+  title: 'The app at a glance',
+  summary: 'Five tabs, the bell and the chat: where everything is.',
+};
+
+Inside a trip, the bar at the bottom takes you everywhere.
+
+- <Ui k="nav.home" />: all your trips.
+- <Ui k="nav.myTrip" />: the plan, opened on what is happening now.
+- <Ui k="tripNav.map" />: the day’s stops, directions and help.
+- <Ui k="tripNav.todo" />: what you still need to answer. The number shows how many are left.
+- <Ui k="nav.settings" />: your profile and everything else on the trip.
+
+The bell and the chat are at the top of every trip screen. A number on them means something new.
+
+## Everything in Settings
+
+Tap <Ui k="nav.settings" /> to reach documents, photos, who’s who, the packing list, the passport and the emergency card. Your own settings are below them.
+
+<Screen
+  id="settings-sheet"
+  alt="The Settings sheet: the profile card of Ahmed Haddad, then This trip with tiles for Day by day, Photos & videos, Documents, Who’s who, Access & health, Emergency, Allergy card and Lock screen."
+>
+  <Spot at="profile">Your travel profile: diet, allergies, access needs, emergency contact</Spot>
+  <Spot at="trip">Everything else on this trip, one tile each</Spot>
+</Screen>
+
+## Put names to faces
+
+<Ui k="tripNav.directory" /> shows a card for each person on the trip. Add a photo and a line about
+yourself to yours, and choose whether others may see your phone number and email.
+
+## Keep tickets and papers together
+
+<Ui k="tripNav.documents" /> holds the tickets, passes and insurance papers of the trip. Add your
+own, or open the ones the organizers added for you. A code is shown as a QR code, ready to scan.
