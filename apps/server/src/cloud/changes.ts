@@ -1,6 +1,18 @@
-import { pickText, type Language, type TranslatableText } from '@trip-organizer/shared';
+import {
+  pickText,
+  touchesNextHours,
+  type Language,
+  type TranslatableText,
+} from '@trip-organizer/shared';
 import { formatDateTime } from '../email/templates';
-import { master, tripAcl, travellingMembers, type ParseObject, type ParseUser } from './context';
+import {
+  master,
+  stepAudience,
+  tripAcl,
+  travellingMembers,
+  type ParseObject,
+  type ParseUser,
+} from './context';
 import { notify } from './notify';
 import { serverMessages } from '../i18n/messages';
 import type { CloudDeps, ParseSdk } from './types';
@@ -12,15 +24,39 @@ import type { CloudDeps, ParseSdk } from './types';
  */
 export type ChangeKind = 'created' | 'updated' | 'deleted' | 'cancelled' | 'partner_status';
 
-/** Fields members see. A change to one of these is worth telling them about. */
-export const trackedFields = ['title', 'startAt', 'endAt', 'location', 'status', 'config'] as const;
+/**
+ * Fields members see. A change to one of these is worth telling them about.
+ * `route` is a transport step's pickup and drop-off (`config.from`, `config.to`):
+ * moving the bus pickup on the day must be told like moving the step
+ * (docs/plans/web-push.md, D13).
+ */
+export const trackedFields = [
+  'title',
+  'startAt',
+  'endAt',
+  'location',
+  'route',
+  'status',
+  'config',
+] as const;
 /** Changes worth an email, not just a glow in the app. */
-const importantFields = new Set(['startAt', 'endAt', 'location']);
+const importantFields = new Set(['startAt', 'endAt', 'location', 'route']);
+
+type Place = { name?: string; address?: string } | undefined;
+
+/** A transport step's pickup and drop-off; nothing for other steps. */
+function routeOf(activity: ParseObject): { from?: Place; to?: Place } | undefined {
+  if (activity.get('type') !== 'transport') return undefined;
+  const config = (activity.get('config') ?? {}) as { from?: Place; to?: Place };
+  return { from: config.from, to: config.to };
+}
 
 type Snapshot = Partial<Record<(typeof trackedFields)[number], unknown>>;
 
 export function snapshotOf(activity: ParseObject): Snapshot {
-  return Object.fromEntries(trackedFields.map((f) => [f, activity.get(f)]));
+  return Object.fromEntries(
+    trackedFields.map((f) => [f, f === 'route' ? routeOf(activity) : activity.get(f)]),
+  );
 }
 
 const same = (a: unknown, b: unknown) =>
@@ -49,6 +85,11 @@ export async function recordChange(
     kind: ChangeKind;
     diff?: Record<string, [unknown, unknown]>;
     activityTitle: TranslatableText;
+    /**
+     * Who is told, when worked out before the step changed (a deletion takes
+     * its RSVP with it); otherwise the step's audience now.
+     */
+    audience?: ParseObject[];
   },
 ) {
   const { trip, kind, diff = {} } = input;
@@ -76,18 +117,37 @@ export async function recordChange(
     Object.keys(diff).some((f) => importantFields.has(f));
   if (!important) return;
 
-  const members = await travellingMembers(Parse, trip);
+  // Only those the step concerns: for an opt-in step, everyone but those who said no.
+  const members =
+    input.audience ??
+    (input.activity
+      ? await stepAudience(Parse, trip, input.activity, 'notDeclined')
+      : await travellingMembers(Parse, trip));
   const users = members
     .map((m) => m.get('user') as ParseUser | undefined)
     .filter((u) => u && u.id !== input.actor?.id);
   const tripTitle = trip.get('title') as TranslatableText;
   const timeZone = trip.get('timeZone') as string;
   const cancelled = kind === 'cancelled' || kind === 'deleted';
+  // Before and after the change: a step tonight moved to next week is news tonight.
+  const span = (i: 0 | 1) => ({
+    startAt: (diff.startAt?.[i] ?? input.activity?.get('startAt')) as Date | undefined,
+    endAt: (diff.endAt?.[i] ?? input.activity?.get('endAt')) as Date | undefined,
+  });
+  const spans = [span(0), span(1)];
+  // The earliest start still ahead or under way: at night only an early step wakes the phone.
+  const now = new Date();
+  const ahead = spans
+    .filter((s) => s.startAt && new Date(s.endAt ?? s.startAt).getTime() >= now.getTime())
+    .map((s) => new Date(s.startAt!).getTime());
 
   await notify(Parse, deps, {
     users,
     trip,
     kind: cancelled ? 'activity_cancelled' : 'activity_changed',
+    urgent: touchesNextHours(spans, now),
+    soon: touchesNextHours(spans, now, 48),
+    ...(ahead.length ? { startsAt: new Date(Math.min(...ahead)) } : {}),
     payload: {
       activity: input.activityTitle,
       trip: tripTitle,
@@ -128,6 +188,17 @@ function describeDiff(
   if (diff.location) {
     const place = (diff.location[1] as { name?: string } | undefined)?.name;
     parts.push(place ? `${l.location} ${place}` : l.location);
+  }
+  if (diff.route) {
+    const [before, after] = diff.route as [
+      { from?: Place; to?: Place }?,
+      { from?: Place; to?: Place }?,
+    ];
+    const name = (p: Place) => p?.name || p?.address;
+    if (JSON.stringify(before?.from) !== JSON.stringify(after?.from))
+      parts.push(name(after?.from) ? `${l.pickup} ${name(after?.from)}` : l.pickup);
+    if (JSON.stringify(before?.to) !== JSON.stringify(after?.to))
+      parts.push(name(after?.to) ? `${l.dropoff} ${name(after?.to)}` : l.dropoff);
   }
   if (diff.endAt && !diff.startAt) parts.push(l.endAt);
   if (diff.title) parts.push(l.title);

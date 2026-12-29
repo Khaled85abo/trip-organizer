@@ -53,6 +53,15 @@ describe('with files in MongoDB', () => {
       });
       expect(signedIn.status).toBe(404);
     }
+    // Parse also takes a doubled slash; the refusal must too (security-review-2.md, S48).
+    const origin = new URL(t.server.serverURL).origin;
+    for (const route of ['/parse//files', '/parse///files', '/PARSE//Files']) {
+      const res = await fetch(`${origin}${route}/${t.appId}/secret.txt`, {
+        headers: { 'X-Parse-Application-Id': t.appId, 'X-Parse-Session-Token': anna.session },
+      });
+      expect(res.status, route).toBe(404);
+      expect(await res.json(), route).toEqual({ error: 'NOT_FOUND' });
+    }
   });
 
   it('members read what a file is, never where it is stored', async () => {

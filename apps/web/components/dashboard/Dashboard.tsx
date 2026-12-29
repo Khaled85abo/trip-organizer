@@ -39,6 +39,10 @@ import { Link } from '@/i18n/navigation';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
+import { MealChecksSection } from '@/components/companions/MealChecksSection';
+import { MoodSection } from '@/components/quietHelpers/MoodSection';
+import { SittingOutSection } from '@/components/quietHelpers/SittingOutSection';
+import { ReadinessMeter } from '@/components/plan/ReadinessMeter';
 import { ltr } from '@/lib/text/bidi';
 
 interface Completion {
@@ -103,7 +107,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
   if (isPending) return <Skeleton className="h-96" />;
-  if (error || !data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
   const names = new Map(data.members.map((m) => [m.id, m.displayName || '—']));
 
   const nudge = async (actionId: string) => {
@@ -197,6 +202,21 @@ export function Dashboard({ tripId }: { tripId: string }) {
       </section>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
+
+      {timeline ? (
+        <ReadinessMeter
+          timeline={timeline}
+          actions={data.actions.map((a) => ({
+            id: a.id,
+            activityId: a.activityId,
+            kind: a.kind,
+            deadline: a.deadline,
+            closedAt: a.closedAt,
+            audience: a.audience,
+            done: a.done,
+          }))}
+        />
+      ) : null}
 
       <section aria-labelledby="answers" className="flex flex-col gap-3">
         <SectionHeading id="answers" as="h2" title={t('actionsTitle')} hint={t('actionsHint')} />
@@ -357,6 +377,10 @@ export function Dashboard({ tripId }: { tripId: string }) {
           </dl>
         </div>
       </section>
+
+      <SittingOutSection tripId={tripId} timeZone={timeline?.trip.timeZone} />
+      {timeline ? <MoodSection trip={timeline.trip} /> : null}
+      {timeline ? <MealChecksSection tripId={tripId} timeline={timeline} /> : null}
 
       <section aria-labelledby="members" className="flex flex-col gap-3">
         <SectionHeading id="members" as="h2" title={t('membersTitle')} />

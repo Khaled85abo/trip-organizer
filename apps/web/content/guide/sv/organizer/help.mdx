@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Hjälpförfrågningar och måltidskollar',
+  summary: 'Agera när någon behöver hjälp eller en måltid blev fel.',
+};
+
+## Svara när någon ber om hjälp
+
+Arrangörer och gruppguider aviseras direkt, dag som natt. Öppna <Ui k="tripNav.map" /> och tryck på ärendet för att se vem det är, vad personen behöver och var hen är, om platsen delas.
+
+<Screen
+  id="guide-map-help"
+  alt="Jonas karta: 1 person behöver hjälp. Ahmed har gått vilse, sågs för 5 sekunder sedan, I skogen, nära en röd stuga, med Visa på kartan, Vägbeskrivning och Löst."
+>
+  <Spot at="show">Deltagarens position på kartan</Spot>
+  <Spot at="sorted">När alla är samlade igen</Spot>
+</Screen>
+
+1. Använd <Ui k="help.showOnMap" /> eller <Ui k="help.directions" /> för att ta dig dit, eller ring.
+2. Kom överens med de andra guiderna om vem som går.
+3. Tryck på <Ui k="help.sorted" /> när det är löst.
+
+## Följ upp en måltidskoll
+
+Efter en måltid får deltagare med specialkost frågan om den blev rätt. Du får veta när den inte blev det. Läs svaren under <Ui k="mealCheck.dashboardTitle" /> i <Ui k="tripNav.dashboard" /> och kontakta sedan deltagaren och köket.
+
+<Important>
+
+Får någon en allergisk reaktion ska du först ringa nödnumret. Deltagarens nödkontakt finns i <Ui k="tripNav.dashboard" />, om deltagaren har valt att dela den.
+
+</Important>

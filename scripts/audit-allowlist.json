@@ -1,5 +1,5 @@
 {
-  "//": "High and critical advisories in production dependencies that do not reach this app, each with why (docs/plans/security-review.md, S10). scripts/audit.mjs fails CI on any other. Remove an entry once the fixed version is in.",
+  "//": "High and critical advisories in production dependencies that do not reach this app, each with why (docs/plans/security-review.md, S10). scripts/audit.mjs fails CI on any other. Remove an entry once the fixed version is in. The images' scan (Trivy) accepts the same ones in .trivyignore: keep the two in step.",
   "advisories": [
     {
       "url": "https://github.com/advisories/GHSA-7mx3-vvmw-hjmv",

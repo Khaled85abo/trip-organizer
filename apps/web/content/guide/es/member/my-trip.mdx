@@ -1,0 +1,67 @@
+export const meta = {
+  title: 'Sigue el día',
+  summary: 'Mi viaje se abre en lo que pasa ahora y muestra lo que viene después.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Mi viaje el viernes por la mañana: el punto de encuentro en Strömkajen está destacado con Ahora mismo, el barco a Sandhamn a las 9:00 espera encima, una insignia del tiempo marca 17 grados, y las pestañas Día 1 y Día 2."
+>
+  <Spot at="badge">El tiempo donde está la etapa, a su hora</Spot>
+  <Spot at="tabs">Una página por día: desliza para pasar al siguiente</Spot>
+</Screen>
+
+El día es un camino. La etapa del centro muestra su hora, su lugar y lo que te toca a ti. Lo que viene está encima y lo que ya pasó, debajo. Toca una etapa para ver todos los detalles.
+
+- Desliza, o toca un día, para ver otro día.
+- Toca <Ui k="journey.jumpToNow" /> para volver al presente.
+- Toca el tiempo para ver el día hora a hora.
+
+<Screen
+  id="weather-hours"
+  alt="El tiempo del día en Strömkajen, hora a hora, con el amanecer y la hora del punto de encuentro marcados."
+/>
+
+## La tarjeta de la mañana y de la noche
+
+Por la noche, una tarjeta arriba resume el día siguiente: la primera etapa, una hora para el despertador y qué tener listo. Por la mañana dice qué ponerte y qué te pide el día. Toca <Ui k="dayCard.gotIt" /> para plegarla.
+
+<Screen
+  id="day-card"
+  alt="Mi viaje la noche anterior: una tarjeta para mañana con la primera y la última etapa, una hora sugerida para el despertador, las temperaturas, qué tener listo y Guardar para la pantalla de bloqueo."
+/>
+
+## Ten el día en la pantalla de bloqueo
+
+Toca <Ui k="dayCard.savePicture" />, o abre <Ui k="todayPicture.tile" /> en <Ui k="nav.settings" />. Guarda la imagen y ponla de fondo. Así ves las horas del día sin abrir la aplicación. Si el plan cambia, la aplicación ofrece una imagen nueva.
+
+<Screen
+  id="today-picture"
+  alt="Tu día en la pantalla de bloqueo: vista previa de una imagen con las etapas del viernes, sus horas y lugares."
+/>
+
+## Lee sobre un lugar
+
+Algunas etapas tienen una tarjeta llamada <Ui k="placeStory.title" />: unas líneas sobre el sitio donde estás, a menudo con una imagen. El texto se guarda en tu móvil, así que puedes leerlo sin cobertura.
+
+## Sáltate una etapa
+
+¿No te encuentras bien o necesitas descansar? Abre la etapa y toca <Ui k="sitOut.link" />. Elige solo esta etapa o también el resto del día. Los organizadores se enteran, y solo ellos leen el motivo. Si cambias de idea, vuelve a abrir la etapa y toca <Ui k="sitOut.back" />.
+
+<Screen
+  id="sit-out"
+  alt="¿Te saltas esta etapa? en la tarde libre: una elección entre solo esta etapa y todo lo que sigue ese día, un campo para el motivo, que solo leen los organizadores, y el botón Saltármela."
+/>
+
+## Ver menos cosas a la vez
+
+Activa <Ui k="simple.setting" /> en <Ui k="nav.settings" />. <Ui k="nav.myTrip" /> muestra entonces tres bloques grandes: lo que pasa ahora, lo que viene después y ayuda. Toca <Ui k="simple.read" /> para escucharlos, si tu móvil tiene una voz en tu idioma. <Ui k="simple.showAll" /> devuelve el recorrido entero.
+
+<Screen
+  id="simple-view"
+  alt="La vista sencilla el viernes por la mañana: Ahora, el barco a Sandhamn hasta las 11:00, y Después, seguridad en el agua a las 11:15, con el botón que muestra el camino."
+/>
+
+## Cuenta los días
+
+Si los organizadores lo han activado, <Ui k="nav.myTrip" /> tiene un calendario en los últimos días antes de salir. Cada día puedes abrir una puerta más. Detrás hay unas palabras de los organizadores o algo sobre el viaje, y las puertas abiertas van descubriendo la foto del viaje.

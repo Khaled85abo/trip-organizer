@@ -8,8 +8,9 @@ import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useAppPathname } from '@/lib/navigation/place';
 import { useTimeline } from '@/lib/parse/timeline';
 import { useCanStartTrips } from '@/lib/parse/trips';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
@@ -21,6 +22,8 @@ export type NavContext =
       kind: 'trip';
       tripId: string;
       organizer: boolean;
+      /** Organizers and group guides (helpers): they can run a safety check. */
+      guide?: boolean;
       /** The trip is over: the to-dos tab gives way to its photos and videos. */
       memories?: boolean;
     };
@@ -48,13 +51,13 @@ export function BottomNav({
 }: {
   nav: NavContext;
   user: { name: string; email: string | null };
-  /** The sign-out server action, bound to the locale. */
-  signOut: () => Promise<void>;
+  /** The sign-out server action, bound to the locale (`everywhere` in the form: every device). */
+  signOut: (formData: FormData) => Promise<void>;
   previewTheme: ThemeId | null;
   showThemePreview: boolean;
 }) {
   const t = useTranslations();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const [open, setOpen] = useState(false);
   const scene = useWeatherScene();
   const weather = scene?.active ? scene.state : null;
@@ -73,7 +76,22 @@ export function BottomNav({
         'photos',
         'documents',
         'directory',
+        'name-game',
         'facilities',
+        'allergy-card',
+        'today',
+        'find',
+        'packing',
+        'safety',
+        'passport',
+        'postcards',
+        'questions',
+        'medicine',
+        'our-map',
+        'prayer',
+        'screens',
+        'phones',
+        'capsule',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -230,12 +248,25 @@ export function BottomNav({
               >
                 {t('tripNav.partners')}
               </SheetLink>
+              <SheetLink href={`${base}/screens`} icon="photos" onNavigate={() => setOpen(false)}>
+                {t('screens.title')}
+              </SheetLink>
+              <SheetLink
+                href={`${base}/phones`}
+                icon="achievements"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('inSync.title')}
+              </SheetLink>
               <SheetLink
                 href={`${base}/settings`}
                 icon="settings"
                 onNavigate={() => setOpen(false)}
               >
                 {t('nav.tripSettings')}
+              </SheetLink>
+              <SheetLink href={`${base}/safety`} icon="safety" onNavigate={() => setOpen(false)}>
+                {t('safety.title')}
               </SheetLink>
             </SheetSection>
           ) : null}
@@ -249,7 +280,22 @@ export function BottomNav({
                     ['documents', 'boarding-pass', t('tripNav.documents')],
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
+                    ['our-map', 'favorites', t('ourMap.title')],
+                    ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
+                    ['allergy-card', 'allergies', t('allergyCard.title')],
+                    ['today', 'battery', t('todayPicture.tile')],
+                    ['find', 'directions', t('find.title')],
+                    ['packing', 'baggage', t('packing.title')],
+                    ['medicine', 'notifications', t('medicine.title')],
+                    ['prayer', 'schedule', t('prayer.title')],
+                    ['passport', 'achievements', t('passport.title')],
+                    ['postcards', 'photos', t('postcards.mine')],
+                    ['capsule', 'old-trips', t('capsule.title')],
+                    // Group guides who are not organizers reach the safety check here.
+                    ...(nav.guide && !nav.organizer
+                      ? ([['safety', 'safety', t('safety.title')]] as const)
+                      : []),
                   ] as const
                 ).map(([path, icon, label]) => (
                   <Link

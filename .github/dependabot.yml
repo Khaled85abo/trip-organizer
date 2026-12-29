@@ -1,0 +1,15 @@
+# Updates for what is pinned by commit or digest (docs/plans/security-review-2.md,
+# S53 and S55): the CI actions, the Dockerfiles' base image and the local
+# stack. The Helm chart's images (values.yaml) are pinned by digest too and
+# updated by hand: Dependabot does not read Helm values.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: [/apps/server, /apps/web]
+    schedule: { interval: weekly }
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule: { interval: weekly }

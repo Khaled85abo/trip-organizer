@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Yola çıkmadan planı kontrol etme',
+  summary: 'Uygulama planınızı gerçek koşullarla karşılaştırır ve bakılması gerekenleri listeler.',
+};
+
+<Ui k="planChecker.title" />, <Ui k="tripNav.dashboard" /> bölümünün en üstündedir. Orada
+<Ui k="planChecker.ready" /> yazar ya da gözden geçirilecekler listelenir.
+
+<Screen
+  id="readiness"
+  alt="Yola çıkmadan önceki kontrol, bakılacak 3 şeyle: yavaş yürüyen bir katılımcı için dik zemin ve tekne ile öğle yemeği için eksik seçimler; her birinde Adımı aç ve Sorun değil."
+/>
+
+## Neler kontrol edilir?
+
+- Zaman: çakışan duraklar, yerler arasında yürümek için yetersiz süre ve gün batımından sonra biten açık hava durakları.
+- Tarihler: resmî tatiller, dükkânların ve gezilecek yerlerin erken kapandığı günler.
+- Kişiler: gezide ihtiyacı olan biri varken uzun yürüyüşler, merdivenler ya da basamaksız erişimin olmaması.
+- Seçimler: son tarihe az kala hâlâ eksik yanıtlar.
+
+Her birinde planı değiştirmek için <Ui k="planChecker.open" />, geçmek için <Ui k="planChecker.fine" /> düğmesine dokunun. Geçtiğiniz bir madde yalnızca durak değişirse geri gelir.
+
+<GoodToKnow>
+
+Kontrol size yardımcı olur, ama açılış saatlerini ya da yerel trafiği bilmez. Önemli saatleri yerin kendisiyle teyit edin.
+
+</GoodToKnow>
+
+## Gruptan bir şeyler getirmesini isteyin
+
+<Ui k="packing.title" /> içine gruba bir tane yetecek şeyleri ekleyin, örneğin bir ilk yardım
+çantası. Katılımcılar ne getireceklerini seçer, siz de kimin neyi üstlendiğini görürsünüz.

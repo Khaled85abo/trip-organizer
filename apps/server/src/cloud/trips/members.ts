@@ -10,6 +10,7 @@ import {
 import { z } from 'zod';
 import {
   audit,
+  findAll,
   master,
   organizerAccess,
   requireUser,
@@ -30,7 +31,8 @@ import type { CloudDeps, ParseSdk } from '../types';
  * that is theirs on the trip: membership, private row (needs, contacts),
  * answers, choices, pod places and the pods they started, their photos and
  * personal documents, help requests and shared locations, their chat messages
- * and their line to the organizers; and takes them out
+ * and their line to the organizers, their meal checks, safety answers,
+ * postcards and passport stamps (what they claimed to bring is freed); and takes them out
  * of every ACL of the trip (docs/plans/security-review.md, S7).
  */
 
@@ -52,6 +54,11 @@ const TRIP_CLASSES = [
   'HelpRequest',
   'LocationShare',
   'ChatRead',
+  'MealCheck',
+  'SafetyAnswer',
+  'StepSkip',
+  'MoodAnswer',
+  'MealKeep',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -123,7 +130,8 @@ async function revokeGuideAccess(
   user: ParseUser,
 ) {
   await scrubAcls(Parse, trip, user, (className, row) => {
-    if (className === 'HelpRequest') return (row.get('tripMember') as ParseObject).id !== member.id;
+    if (className === 'HelpRequest' || className === 'SafetyAnswer')
+      return (row.get('tripMember') as ParseObject).id !== member.id;
     if (className === 'LocationShare') {
       const audience = (row.get('audience') ?? {}) as { members?: string[] };
       return (
@@ -144,8 +152,9 @@ export async function purgeMember(
 ) {
   const user = member.get('user') as ParseUser | undefined;
   const role = member.get('role') as TripMemberRole;
+  // Every row, not only the first thousand: removal deletes all that is theirs.
   const by = (className: string, field: string) =>
-    new Parse.Query(className).equalTo(field, member).limit(1000).find(master);
+    findAll(new Parse.Query(className).equalTo(field, member));
   const destroy = async (rows: ParseObject[]) => {
     if (rows.length) await Parse.Object.destroyAll(rows, master);
   };
@@ -217,6 +226,33 @@ export async function purgeMember(
   }
   if (sharedWith.length) await Parse.Object.saveAll(sharedWith, master);
 
+  // The day's companions (docs/plans/day-companions.md): their meal checks and
+  // safety answers; what they claimed to bring goes back to the group; and, as
+  // theirs, their postcards (whose links stop) and their passport stamps.
+  await destroy(await by('MealCheck', 'tripMember'));
+  await destroy(await by('SafetyAnswer', 'tripMember'));
+  await destroy(await by('StepSkip', 'tripMember'));
+  await destroy(await by('MoodAnswer', 'tripMember'));
+  // The advent calendar's doors with their face (docs/plans/quiet-helpers.md, section 7).
+  await destroy(await by('TripDoor', 'tripMember'));
+  // The places they put on the group's map (docs/plans/shared-moments.md, section 3).
+  await destroy(await by('MapPin', 'tripMember'));
+  await destroy(await by('MealKeep', 'tripMember'));
+  // What they put in the time capsule, sealed or not.
+  await destroy(await by('CapsuleNote', 'tripMember'));
+  const claimed = await by('PackingItem', 'claimedBy');
+  for (const item of claimed) {
+    item.unset('claimedBy');
+    item.unset('claimedName');
+  }
+  if (claimed.length) await Parse.Object.saveAll(claimed, master);
+  if (user) {
+    for (const className of ['Postcard', 'PassportStamp'])
+      await destroy(
+        await findAll(new Parse.Query(className).equalTo('trip', trip).equalTo('user', user)),
+      );
+  }
+
   // Chat: what they wrote, their line to the organizers, their reactions.
   await purgeMemberChat(Parse, trip, member);
 
@@ -228,12 +264,12 @@ export async function purgeMember(
 
   if (user) {
     const email = ((user.get('email') as string | undefined) ?? '').toLowerCase();
-    const uploads = await new Parse.Query('Upload')
-      .equalTo('trip', trip)
-      .equalTo('uploader', user)
-      .equalTo('status', 'pending')
-      .limit(1000)
-      .find(master);
+    const uploads = await findAll(
+      new Parse.Query('Upload')
+        .equalTo('trip', trip)
+        .equalTo('uploader', user)
+        .equalTo('status', 'pending'),
+    );
     await deleteStoredFiles(
       deps,
       uploads.map((u) => u.get('file') as StoredFile),

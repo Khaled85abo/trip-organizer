@@ -3,6 +3,7 @@ import { tripThemeIds } from '../themes/registry';
 import { modePreferenceSchema, timeZoneSchema, translatableTextSchema } from './common';
 import { destinationKinds, geoPointSchema } from './geo';
 import { groupSupportSchema } from './facilities';
+import { doorCounts } from './quietHelpers';
 
 export const tripStatuses = ['draft', 'planning', 'live', 'wrapped', 'archived'] as const;
 export type TripStatus = (typeof tripStatuses)[number];
@@ -66,8 +67,13 @@ export const createTripInputSchema = z
   });
 export type CreateTripInput = z.infer<typeof createTripInputSchema>;
 
-/** Fields a member may change on their own `TripMember` row. */
-export const memberEditableTripMemberFields = ['rsvp', 'funFacts', 'lastSeenAt'] as const;
+/**
+ * Fields a member may change on their own `TripMember` row over REST. Fun facts
+ * go through `saveMyCard`, which knows the prompts and their length; over REST
+ * any number of answers fitted, megabytes per member, sent to everyone on the
+ * trip (docs/plans/security-review-2.md, S30).
+ */
+export const memberEditableTripMemberFields = ['rsvp', 'lastSeenAt'] as const;
 export const rsvpValues = ['pending', 'yes', 'no', 'maybe'] as const;
 
 const phoneSchema = z
@@ -88,6 +94,16 @@ export type TripContact = z.infer<typeof tripContactSchema>;
 export const tripSettingsSchema = z.strictObject({
   gamification: z.boolean().default(false),
   memberPods: z.boolean().default(true),
+  /** The trip passport (docs/plans/day-companions.md, D12): on unless a formal trip turns it off. */
+  passport: z.boolean().default(true),
+  /** Painted postcards to people at home: on unless the organizer (a teacher) turns them off. */
+  postcards: z.boolean().default(true),
+  /** Our map (docs/plans/shared-moments.md, section 3): members put places on the trip's map. */
+  ourMap: z.boolean().default(true),
+  /** The name game on who's who (docs/plans/quiet-helpers.md, section 4). */
+  nameGame: z.boolean().default(true),
+  /** The advent calendar: how many of the last days before departure have a door; 0 is off (D9). */
+  doors: z.union([z.literal(0), ...doorCounts.map((n) => z.literal(n))]).default(0),
   /** Days after the trip ends before health snapshots are purged (Q9: default 30, 0–90). */
   retentionDays: z.number().int().min(0).max(90).default(30),
   currency: z

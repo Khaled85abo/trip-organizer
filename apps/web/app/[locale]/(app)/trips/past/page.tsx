@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeFrame } from '@/components/layout/HomeFrame';
+import { Anniversaries } from '@/components/moments/Anniversaries';
 import { TripList } from '@/components/trip/TripList';
 import { searchQuery } from '@/lib/trip/findTrips';
 
@@ -32,6 +33,7 @@ export default async function OldTripsPage({
           <h1 className="font-display text-4xl">{t('old.title')}</h1>
           <p className="text-text-muted">{t('memoriesHint')}</p>
         </div>
+        <Anniversaries />
         {/* Keyed by the search, so the bottom bar's Old trips (no search) starts afresh. */}
         <TripList key={searchQuery(q)} view="ended" initialQuery={searchQuery(q)} />
       </div>

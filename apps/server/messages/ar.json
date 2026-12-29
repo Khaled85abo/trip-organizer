@@ -109,13 +109,61 @@
       "button": "افتح صفحة المجموعة",
       "note": "هذا الرابط مخصّص لك وحدك. يبقى صالحًا حتى {expires}.",
       "pin": "ستحتاج أيضًا إلى رمز PIN يعطيك إياه المنظم عبر الهاتف."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: هل أنت بأمان؟",
+      "heading": "هل أنت بأمان؟",
+      "body": "بدأ {name} فحص سلامة للرحلة. {message} افتح التطبيق وأجب: أنا بأمان، أو أحتاج إلى مساعدة.",
+      "button": "أجب الآن",
+      "note": "لا يرى إجابتك إلا منظمو الرحلة ومرشدوها."
+    },
+    "postcard": {
+      "subject": "أرسل إليك {name} بطاقة بريدية من {city}",
+      "heading": "بطاقة بريدية من {city}",
+      "body": "كتب {name}: «{message}»",
+      "button": "افتح البطاقة",
+      "note": "يستطيع كل من لديه هذا الرابط فتح البطاقة، ولا شيء آخر من الرحلة. يعمل الرابط 30 يومًا."
+    },
+    "changesDigest": {
+      "subject": "{trip}: تغييرات في الخطة",
+      "heading": "تغيّرت الخطة",
+      "body": "منذ رسالتنا الأخيرة:",
+      "button": "افتح الرحلة"
+    },
+    "todosDigest": {
+      "subject": "{trip}: نحتاج إلى إجاباتك",
+      "heading": "نحتاج إلى إجاباتك",
+      "body": "تُغلق هذه قريبًا:",
+      "button": "افتح مهامك"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: أخبار للمنظمين",
+      "heading": "أخبار لك بصفتك منظمًا",
+      "body": "خلال الساعة الأخيرة:",
+      "button": "افتح الرحلة"
+    },
+    "anniversary": {
+      "subject": "قبل سنة: {trip}",
+      "heading": "قبل سنة",
+      "body": "قبل سنة عدت من {trip}. البرنامج والصور والأشخاص ما زالوا هناك متى رغبت في العودة إلى الذكريات.",
+      "button": "عودة إلى الذكريات",
+      "note": "تصل هذه الرسالة مرة واحدة لكل رحلة. يمكنك إيقافها من الإشعارات في التطبيق: الذكريات."
+    },
+    "anniversaryCapsule": {
+      "subject": "كبسولة الزمن من {trip} مفتوحة",
+      "heading": "قبل سنة",
+      "body": "قبل سنة عدت من {trip}. يمكن الآن، للمرة الأولى، قراءة ما كتبتموه في كبسولة الزمن.",
+      "button": "افتح كبسولة الزمن",
+      "note": "تصل هذه الرسالة مرة واحدة لكل رحلة. يمكنك إيقافها من الإشعارات في التطبيق: الذكريات."
     }
   },
   "changes": {
     "startAt": "موعد جديد",
     "endAt": "وقت انتهاء جديد",
     "location": "مكان جديد",
-    "title": "اسم جديد"
+    "title": "اسم جديد",
+    "pickup": "مكان انطلاق جديد",
+    "dropoff": "مكان وصول جديد"
   },
   "help": {
     "lost": "ضلّ الطريق",
@@ -134,5 +182,78 @@
     "allergies": "الحساسية",
     "intolerances": "عدم التحمّل",
     "accessibility": "إمكانية الوصول"
+  },
+  "push": {
+    "generic": "هناك تحديث في رحلتك.",
+    "test": {
+      "title": "الإشعارات مفعّلة",
+      "body": "سيصل إلى هذا الهاتف الآن ما يجري في رحلاتك."
+    },
+    "titles": {
+      "invite_needs_approval": "شخص يريد الانضمام",
+      "invite_approved": "تم قبولك",
+      "action_reminder": "تذكير",
+      "nudge": "نحتاج إلى إجابتك",
+      "activity_changed": "تحديث في الخطة",
+      "activity_cancelled": "أُلغي",
+      "choose_again": "يُرجى الاختيار من جديد",
+      "consent_withdrawn": "سُحبت الموافقة",
+      "menu_published": "نُشرت قائمة الطعام",
+      "partner_status": "تحديث مباشر",
+      "pod_promoted": "حصلت على مكان",
+      "ride_changed": "تحديث في التنقل",
+      "help_requested": "شخص يحتاج إلى مساعدة",
+      "location_shared": "تمت مشاركة موقع",
+      "chat_private": "رسالة جديدة",
+      "chat_reply": "ردّ جديد",
+      "meal_issue": "وجبة لم تكن صحيحة",
+      "safety_check": "هل أنت بأمان؟",
+      "sits_out": "غياب عن محطة",
+      "mood_check": "كيف حالك؟",
+      "wants_talk": "أحد الأعضاء يود التحدث",
+      "anniversary": "قبل سنة"
+    },
+    "lines": {
+      "invite_needs_approval": "يريد {name} الانضمام إلى {trip}. وافق أو ارفض.",
+      "invite_approved": "تم قبولك: {trip}.",
+      "action_reminder": "تذكير: يُغلق «{action}» قريبًا.",
+      "nudge": "{organizer} ينتظر إجابتك: {action}.",
+      "activity_changed": "تغيّر «{activity}».",
+      "activity_cancelled": "أُلغي «{activity}».",
+      "choose_again": "لم يعد اختيارك في «{activity}» متاحًا. يُرجى الاختيار من جديد.",
+      "consent_withdrawn": "لم يعد {name} يشارك احتياجاته في {trip}.",
+      "menu_published": "نشر {partner} قائمة الطعام لـ«{activity}».",
+      "pod_promoted": "توفّر مكان: أنت الآن في {pod}.",
+      "ride_changed": "لم يعد لدى {driver} مقعد لك إلى «{activity}». يُرجى اختيار طريقة التنقل من جديد.",
+      "location_shared": "يشارك {name} موقعه معك. اضغط لتراه على الخريطة.",
+      "chat_reply": "ردّ {name} على رسالتك في محادثة المجموعة.",
+      "meal_issue": "قال أحد الأعضاء إن وجبته في {activity} لم تكن صحيحة. انقر للاطلاع.",
+      "safety_check": "يسأل {name}: هل أنت بأمان؟ انقر للإجابة.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "قُفل رابط {partner} بعد محاولات PIN خاطئة كثيرة.",
+      "help_lost": "{name} يحتاج إلى مساعدة: ضلّ الطريق. اضغط للاطلاع.",
+      "help_ticket": "{name} يحتاج إلى مساعدة: بشأن تذكرة. اضغط للاطلاع.",
+      "help_other": "{name} يحتاج إلى مساعدة: لأمر آخر. اضغط للاطلاع.",
+      "chat_to_organizers": "كتب {name} إلى المنظمين.",
+      "chat_to_you": "كتب إليك {name}.",
+      "sits_out_step": "{name}: لن يكون هناك حضور في {activity}.",
+      "sits_out_day": "{name}: لا حضور لبقية اليوم، ابتداءً من {activity}.",
+      "sits_out_back": "{name}: الحضور مؤكد من جديد في {activity}.",
+      "mood_check": "{name}: سؤال عن حالك اليوم.",
+      "wants_talk": "{name}: رغبة في التحدث مع أحد المنظمين.",
+      "anniversary": "قبل سنة كنت في {trip}. ألقِ نظرة على الذكريات.",
+      "anniversary_capsule": "قبل سنة كنت في {trip}. كبسولة الزمن مفتوحة الآن."
+    },
+    "status": {
+      "ready": "جاهز لكم",
+      "on_time": "في الموعد",
+      "delayed": "متأخر",
+      "arrived": "وصل",
+      "info": "تحديث جديد"
+    },
+    "away": {
+      "title": "بينما كنت بعيدًا",
+      "body": "تنتظرك تحت الجرس أخبار عن رحلتك."
+    }
   }
 }

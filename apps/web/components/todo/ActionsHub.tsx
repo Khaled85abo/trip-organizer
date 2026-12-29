@@ -61,6 +61,7 @@ function tripPoint(timeline: Timeline): Point {
     choice: null,
     pod: null,
     joined: true,
+    skipped: false,
     changed: false,
     badge: null,
   };
@@ -82,7 +83,13 @@ export function ActionsHub({ tripId }: { tripId: string }) {
   const [celebrate, setCelebrate] = useState(false);
 
   const consentDone = Boolean(data?.consent?.givenAt);
-  const progress = data ? actionProgress(data.actions, data.responses) : { done: 0, total: 0 };
+  // A step sat out asks nothing of the member, so it does not count here either.
+  const progress = data
+    ? actionProgress(
+        data.actions.filter((a) => !a.activityId || !data.skips?.includes(a.activityId)),
+        data.responses,
+      )
+    : { done: 0, total: 0 };
   const done = progress.done + (consentDone ? 1 : 0);
   const total = progress.total + 1;
   const complete = Boolean(data) && done === total;

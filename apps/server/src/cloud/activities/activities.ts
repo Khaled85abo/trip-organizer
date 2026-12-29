@@ -9,6 +9,7 @@ import {
   ticketedConfigSchema,
   transportConfigSchema,
   travelChoiceSchema,
+  utcToZonedDate,
   validateMealChoice,
   validateTravelChoice,
   type ModuleType,
@@ -18,14 +19,17 @@ import {
 import { diffSnapshots, recordChange, snapshotOf } from '../changes';
 import {
   assertWritable,
+  findAll,
   master,
   organizerAccess,
   type ParseObject,
   type ParseUser,
   requireUser,
+  stepAudience,
   tripAcl,
 } from '../context';
 import { invalid, parseInput } from '../errors';
+import { removePlaceStory } from '../moments/placeStories';
 import { notify } from '../notify';
 import { cancelReminders, scheduleActionReminder } from '../reminders';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -173,6 +177,9 @@ export async function invalidateStaleChoices(
   });
 }
 
+/** The most an activity may weigh, as JSON (S46). The parse limit for a request is 512 KB. */
+const MAX_ACTIVITY_BYTES = 256 * 1024;
+
 export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('saveActivity', async (request) => {
     const user = requireUser(Parse, request.user);
@@ -182,6 +189,8 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     let activity: ParseObject;
     let before: ReturnType<typeof snapshotOf> | null = null;
+    let dayBefore: string | null = null;
+    const timeZone = trip.get('timeZone') as string;
     if (input.activityId) {
       const found = await new Parse.Query('Activity')
         .get(input.activityId, master)
@@ -191,6 +200,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       if (found.get('type') !== input.type) throw invalid('type: An activity keeps its type.');
       activity = found;
       before = snapshotOf(activity);
+      dayBefore = utcToZonedDate(activity.get('startAt') as Date, timeZone);
     } else {
       activity = new Parse.Object('Activity');
       activity.set({ trip, type: input.type, createdBy: user });
@@ -218,10 +228,20 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       'choiceDeadline',
       input.choiceDeadline ? new Date(input.choiceDeadline) : undefined,
     );
+    // Every member downloads the whole activity (and LiveQuery sends it on each
+    // change): a menu of long dishes in ten languages reached megabytes (S46).
+    const size = Buffer.byteLength(JSON.stringify(input));
+    if (size > MAX_ACTIVITY_BYTES) throw invalid('config: The activity is too large to save');
     await activity.save(null, master);
 
     await syncModuleActions(Parse, activity);
     if (before) await invalidateStaleChoices(Parse, deps, activity);
+    // *Not today* was about that day: on another day everyone is back in (quiet-helpers.md, 2).
+    if (dayBefore && dayBefore !== utcToZonedDate(new Date(input.startAt), timeZone))
+      await Parse.Object.destroyAll(
+        await findAll(new Parse.Query('StepSkip').equalTo('activity', activity)),
+        master,
+      );
 
     const cancelled = input.status === 'cancelled' && before?.status !== 'cancelled';
     await recordChange(Parse, deps, {
@@ -247,16 +267,27 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       user,
     );
     assertWritable(trip);
+    // Who hears about it, worked out while the step's RSVP still exists.
+    const audience = await stepAudience(Parse, trip, activity, 'notDeclined');
 
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
-    for (const className of ['Choice', 'PodMember', 'Pod']) {
+    // Meal checks go with their meal; passport stamps and postcards keep what the step was.
+    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck', 'StepSkip', 'MealKeep']) {
       const rows = await new Parse.Query(className)
         .equalTo('activity', activity)
         .limit(10_000)
         .find(master);
       await Parse.Object.destroyAll(rows, master);
     }
+    await removePlaceStory(Parse, deps, activity);
+    // An answered question stays; it is no longer about a step.
+    const questions = await new Parse.Query('TripQuestion')
+      .equalTo('activity', activity)
+      .limit(1000)
+      .find(master);
+    for (const question of questions) question.unset('activity');
+    await Parse.Object.saveAll(questions, master);
     await cancelReminders(Parse, 'activity', activity);
 
     // Partner links lose the activity; a link with nothing left is revoked.
@@ -274,12 +305,16 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     const title = activity.get('title') as TranslatableText;
     await activity.destroy(master);
+    // The step keeps its times in memory after destroy: a deletion this evening
+    // is as urgent as a cancellation (the change log leaves its pointer out).
     await recordChange(Parse, deps, {
       trip,
+      activity,
       actor: user,
       actorName: member.get('displayName') as string,
       kind: 'deleted',
       activityTitle: title,
+      audience,
     });
     return { deleted: true };
   });

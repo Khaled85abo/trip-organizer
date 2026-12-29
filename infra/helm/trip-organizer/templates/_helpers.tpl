@@ -99,6 +99,8 @@ so the password must be URL-safe (hex, for example).
   value: {{ .Values.config.videoMaxMinutes | quote }}
 - name: UPLOAD_TMP_DIR
   value: /tmp
+- name: UPLOAD_TMP_BUDGET_MB
+  value: {{ .Values.server.uploadTmpBudgetMb | quote }}
 {{- with .Values.config.geocoderUrl }}
 - name: GEOCODER_URL
   value: {{ . | quote }}
@@ -109,6 +111,17 @@ so the password must be URL-safe (hex, for example).
 {{- end }}
 {{- with .Values.config.mapTilesUrl }}
 - name: MAP_TILES_URL
+  value: {{ . | quote }}
+{{- end }}
+{{- with .Values.config.push.publicKey }}
+- name: VAPID_PUBLIC_KEY
+  value: {{ . | quote }}
+- name: VAPID_SUBJECT
+  value: {{ required "config.push.subject is required with config.push.publicKey: a mailto: or https: contact" $.Values.config.push.subject | quote }}
+{{ include "trip.secretEnv" (dict "root" $ "name" "VAPID_PRIVATE_KEY" "key" "vapidPrivateKey") }}
+{{- end }}
+{{- with .Values.config.push.hosts }}
+- name: PUSH_HOSTS
   value: {{ . | quote }}
 {{- end }}
 - name: AUTH_KEYCLOAK
@@ -141,8 +154,9 @@ so the password must be URL-safe (hex, for example).
 {{ include "trip.secretEnv" (dict "root" . "name" "S3_SECRET_KEY" "key" "s3SecretKey") }}
 {{- end }}
 {{- if .Values.redis.enabled }}
+{{ include "trip.secretEnv" (dict "root" . "name" "REDIS_PASSWORD" "key" "redisPassword") }}
 - name: LIVEQUERY_REDIS_URL
-  value: {{ printf "redis://%s-redis:6379" (include "trip.fullname" .) | quote }}
+  value: {{ printf "redis://:$(REDIS_PASSWORD)@%s-redis:6379" (include "trip.fullname" .) | quote }}
 {{- end }}
 {{- end -}}
 

@@ -5,10 +5,10 @@ dist/
 storybook-static/
 coverage/
 *.tsbuildinfo
-.env
-.env.local
-.env.*.local
-!.env.example
+# Every .env, at any depth (docs/plans/security-review-2.md, S56).
+**/.env
+**/.env.*
+!**/.env.example
 .DS_Store
 test-results/
 playwright-report/
@@ -19,7 +19,9 @@ apps/web/public/vendor/
 # Visual baselines are per platform. CI (Linux) baselines are committed; local ones are not.
 e2e/visual/__screenshots__/darwin/
 e2e/visual/__screenshots__/win32/
-# The guide seed's ids for the capture (scripts/seed-guide.ts).
+# The guide seed's ids for the recording (scripts/seed-guide.ts).
 e2e/guide/.state.json
+# What the last guide recording heard, before cleaning (e2e/guide/record.spec.ts).
+e2e/guide/.recordings/
 # Parse Server writes its own log files here in development; they never belong in git.
 apps/server/logs/

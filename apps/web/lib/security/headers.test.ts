@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, originOf, securityHeaders } from './headers';
+import { contentSecurityPolicy, isLiveScreenPath, originOf, securityHeaders } from './headers';
 
 const base = {
   nonce: 'abc123',
@@ -80,10 +80,41 @@ describe('content security policy', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
+  it('lets the app itself frame the guide’s live screens, and gives them no server', () => {
+    const live = contentSecurityPolicy({ ...base, liveScreen: true });
+    expect(live).toContain("frame-ancestors 'self'");
+    expect(live).toMatch(/connect-src 'self'(;|$)/);
+    expect(securityHeaders({ csp: live, https: true, liveScreen: true })['X-Frame-Options']).toBe(
+      'SAMEORIGIN',
+    );
+    expect(securityHeaders({ csp, https: true })['X-Frame-Options']).toBe('DENY');
+  });
+
+  it('knows a live screen by its whole address', () => {
+    for (const path of ['/en/guide-screen/packing/packing', '/pt-BR/guide-screen/chat-group/x-1'])
+      expect(isLiveScreenPath(path), path).toBe(true);
+    for (const path of [
+      '/en/guide/member/packing',
+      '/en/trips/guide-screen/packing/packing',
+      '/en/guide-screen',
+      '/en/guide-screen/packing',
+      '/en/guide-screen/packing/packing/more',
+      '/guide-screen/packing/packing',
+      '/en/guide-screen/../trips',
+    ])
+      expect(isLiveScreenPath(path), path).toBe(false);
+  });
+
   it('relaxes only what development needs', () => {
     const dev = contentSecurityPolicy({ ...base, dev: true });
     expect(dev).toContain("'unsafe-eval'");
     expect(dev).not.toContain('upgrade-insecure-requests');
+  });
+
+  it('leaves Keycloak out when its sign-in is off (security-review-2.md, S61)', () => {
+    const csp = contentSecurityPolicy({ ...base, keycloakIssuer: null });
+    expect(csp).not.toContain('id.trips.example');
+    expect(csp).toContain("form-action 'self';");
   });
 
   it('survives an unparseable URL rather than crashing', () => {

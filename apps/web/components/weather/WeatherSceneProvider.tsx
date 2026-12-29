@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useSearchParams, useSelectedLayoutSegment } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useNow } from 'next-intl';
 import {
   createContext,
@@ -12,19 +12,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  lightAt,
-  plateFor,
-  seasonAt,
-  windLeanDeg,
-  type GeoPoint,
-  type SceneState,
-} from '@trip-organizer/shared';
+import type { GeoPoint, SceneState } from '@trip-organizer/shared';
 import { isDev } from '@/lib/env';
 import { useFileUrls } from '@/lib/files/urls';
+import { useTripSegment } from '@/lib/navigation/place';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity, type TripInfo } from '@/lib/parse/timeline';
+import { useSimpleView } from '@/lib/simple/useSimpleView';
+import { calmState } from '@/lib/weather/calm';
 import { parseWeatherOverride } from '@/lib/weather/override';
 import { stepWeather, type StepWeather, type TripWeatherAnswer } from '@/lib/weather/stepWeather';
 
@@ -37,13 +34,17 @@ import { stepWeather, type StepWeather, type TripWeatherAnswer } from '@/lib/wea
  */
 export const tripWeatherKey = (tripId: string) => ['trip', tripId, 'weather'] as const;
 
+export const fetchTripWeather = (tripId: string, sessionToken: string) =>
+  cloud<TripWeatherAnswer>('tripWeather', { tripId }, sessionToken);
+
 /** The trip's weather, refreshed every half hour while open; the last answer stays on poor signal. */
 export function useTripWeather(tripId: string, enabled = true) {
   const { sessionToken } = useParseSession();
   return useQuery({
     queryKey: tripWeatherKey(tripId),
-    queryFn: () => cloud<TripWeatherAnswer>('tripWeather', { tripId }, sessionToken),
+    queryFn: () => fetchTripWeather(tripId, sessionToken),
     enabled,
+    gcTime: KEPT_GC_TIME,
     staleTime: 15 * 60_000,
     refetchInterval: 30 * 60_000,
     placeholderData: keepPreviousData,
@@ -88,8 +89,10 @@ export function WeatherSceneProvider({
   tripId: string;
   children: ReactNode;
 }) {
-  const segment = useSelectedLayoutSegment();
-  const onJourney = segment === null;
+  const segment = useTripSegment();
+  // The simple view keeps a still, plain My Trip (docs/plans/quiet-helpers.md, section 6).
+  const [simple] = useSimpleView();
+  const onJourney = segment === null && !simple;
   const search = useSearchParams();
   const now = useNow({ updateInterval: 5 * 60_000 });
   const { data: timeline } = useTimeline(tripId);
@@ -137,21 +140,7 @@ export function WeatherSceneProvider({
   const calm = useMemo((): SceneState | null => {
     const place = destination ?? timeline?.activities.find((a) => a.location?.geo)?.location?.geo;
     if (!trip || !place) return null;
-    const at = step ? new Date(step.startAt) : now;
-    const light = lightAt(at, place);
-    const season = seasonAt(at, trip.timeZone, place.lat);
-    return {
-      condition: 'partly-cloudy',
-      light,
-      season,
-      intensity: null,
-      glow: false,
-      windMs: 3,
-      leanDeg: windLeanDeg(3),
-      tempC: 0,
-      source: 'forecast',
-      plate: plateFor({ condition: 'partly-cloudy', light, season }),
-    };
+    return calmState(step ? new Date(step.startAt) : now, place, trip.timeZone);
   }, [destination, now, step, timeline?.activities, trip]);
 
   const state = override ?? weather?.state ?? calm;

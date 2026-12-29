@@ -1,0 +1,67 @@
+export const meta = {
+  title: 'Follow the day',
+  summary: 'My trip opens on what is happening now and shows what comes next.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="My trip on Friday morning: the meeting point at Strömkajen is in focus with Now, the boat to Sandhamn at 9:00 waits above it, a weather badge shows 17 degrees, and the Day 1 and Day 2 tabs."
+>
+  <Spot at="badge">The weather where the step is, at its time</Spot>
+  <Spot at="tabs">One page per day: swipe to the next</Spot>
+</Screen>
+
+The day is a path. The step in focus shows its time, its place and your part in it. What comes next is above it, and what is done is below. Tap a step for all its details.
+
+- Swipe, or tap a day, to see another day.
+- Tap <Ui k="journey.jumpToNow" /> to return to the present.
+- Tap the weather to see the day hour by hour.
+
+<Screen
+  id="weather-hours"
+  alt="The day's weather at Strömkajen, hour by hour, with sunrise and the hour of the meeting point marked."
+/>
+
+## Morning and evening card
+
+In the evening, a card at the top sums up tomorrow: the first step, a suggested alarm, and what to have ready. In the morning, it says what to wear and what the day asks of you. Tap <Ui k="dayCard.gotIt" /> to fold it away.
+
+<Screen
+  id="day-card"
+  alt="My trip the evening before: a card for tomorrow with the first and last step, an alarm suggestion, the temperatures, what to have ready, and Save for the lock screen."
+/>
+
+## Keep the day on your lock screen
+
+Tap <Ui k="dayCard.savePicture" />, or open <Ui k="todayPicture.tile" /> in <Ui k="nav.settings" />. Save the picture and set it as your wallpaper. You then see the day’s times without opening the app. If the plan changes, the app offers a new picture.
+
+<Screen
+  id="today-picture"
+  alt="Your day on the lock screen: a preview of a picture that lists Friday’s steps with their times and places."
+/>
+
+## Read about a place
+
+Some steps have a card called <Ui k="placeStory.title" />: a few lines about where you are, often with a picture. The text is kept on your phone, so you can read it without signal.
+
+## Sit a step out
+
+Not up to it, or need a rest? Open the step and tap <Ui k="sitOut.link" />. Choose only this step, or the rest of the day too. The organizers are told, and only they read your reason. If you change your mind, open the step again and tap <Ui k="sitOut.back" />.
+
+<Screen
+  id="sit-out"
+  alt="Sit this one out? on the free afternoon: a choice between only this step and everything after it that day, a field for the reason that only the organizers read, and the button Sit it out."
+/>
+
+## See less at a time
+
+Turn on <Ui k="simple.setting" /> in <Ui k="nav.settings" />. <Ui k="nav.myTrip" /> then has three large blocks: what is on now, what comes next, and help. Tap <Ui k="simple.read" /> to hear them, if your phone has a voice for your language. <Ui k="simple.showAll" /> brings the whole path back.
+
+<Screen
+  id="simple-view"
+  alt="The simple view on Friday morning: Now, the boat to Sandhamn until 11:00, and Next, Safety on the water at 11:15 with Show me the way."
+/>
+
+## Count the days
+
+If the organizers have turned it on, <Ui k="nav.myTrip" /> has a calendar in the last days before you leave. You can open one more door each day. Behind it is a note from the organizers or something about the trip, and the doors you open uncover the trip’s photo.

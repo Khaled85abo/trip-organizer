@@ -214,6 +214,22 @@ describe('TripMember', () => {
     expectForbidden(res);
   });
 
+  it('takes fun facts only through saveMyCard (security-review-2.md, S30)', async () => {
+    const res = await t.api('PUT', `/classes/TripMember/${memberRow}`, {
+      session: member.session,
+      body: { funFacts: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, 'x'])) },
+    });
+    expectForbidden(res);
+  });
+
+  it("refuses an organizer editing a member's row over REST", async () => {
+    const res = await t.api('PUT', `/classes/TripMember/${memberRow}`, {
+      session: owner.session,
+      body: { rsvp: 'no' },
+    });
+    expectForbidden(res);
+  });
+
   it('validates RSVP values', async () => {
     const res = await t.api('PUT', `/classes/TripMember/${memberRow}`, {
       session: member.session,

@@ -19,19 +19,31 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
+import { useSimpleView } from '@/lib/simple/useSimpleView';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
+import { DayCard } from '@/components/day/DayCard';
+import { AdventCalendar } from '@/components/quietHelpers/AdventCalendar';
+import { MedicineCard } from '@/components/quietHelpers/MedicineCard';
+import { MoodCard } from '@/components/quietHelpers/MoodCard';
+import { SimpleView } from '@/components/quietHelpers/SimpleView';
+import { CapsuleCard } from '@/components/moments/CapsuleCard';
+import { PrayerCard } from '@/components/prayer/PrayerCard';
+import { PushOffer } from '@/components/notifications/PushOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
 const IDLE_MS = 5_000;
 
 export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: string }) {
   const t = useTranslations('journey');
-  const { data, isPending, error } = useTimeline(tripId);
+  const { data, isPending } = useTimeline(tripId);
+  const [simple] = useSimpleView();
   if (isPending) return <Skeleton className="h-[60dvh] rounded-card" />;
-  if (error || !data) return <EmptyState title={t('loadError')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={t('loadError')} />;
+  if (simple) return <SimpleView timeline={data} requested={focus} />;
   if (!data.activities.length) {
     return (
       <EmptyState
@@ -47,11 +59,25 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
       </EmptyState>
     );
   }
-  return <JourneyView timeline={data} requested={focus} />;
+  return (
+    <>
+      <div className="mb-3 flex flex-col gap-3 empty:hidden">
+        <MedicineCard timeline={data} />
+        <PrayerCard timeline={data} />
+        <AdventCalendar timeline={data} />
+        <DayCard timeline={data} />
+        <MoodCard tripId={tripId} memberId={data.me.memberId} />
+        <CapsuleCard trip={data.trip} />
+        <PushOffer trip={data.trip} />
+      </div>
+      <JourneyView timeline={data} requested={focus} />
+    </>
+  );
 }
 
 function stateLabel(point: Point, t: ReturnType<typeof useTranslations<'journey'>>) {
   if (point.badge === 'cancelled') return t('state.cancelled');
+  if (point.skipped) return t('state.skipped');
   if (point.open.length) return t('state.action', { count: point.open.length });
   if (point.badge === 'done') return t('state.done');
   return '';
@@ -199,7 +225,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
           minute: '2-digit',
           timeZone: tz,
         });
-    const muted = point.phase === 'past' || point.badge === 'cancelled';
+    const muted = point.phase === 'past' || point.badge === 'cancelled' || point.skipped;
     const look: PointLook = {
       label: [
         title,
@@ -382,7 +408,7 @@ function JourneyView({ timeline, requested }: { timeline: Timeline; requested?: 
                   <span className="text-sm text-text-muted">
                     {c.fields
                       .filter((f) =>
-                        ['startAt', 'endAt', 'location', 'title', 'config'].includes(f),
+                        ['startAt', 'endAt', 'location', 'route', 'title', 'config'].includes(f),
                       )
                       .map((f) => t(`fields.${f as 'startAt'}`))
                       .join(', ')}
@@ -446,6 +472,12 @@ export function PhasePill({ point }: { point: Point }) {
     return (
       <span className="rounded-pill bg-danger px-3 py-1 text-[0.8125rem] font-bold text-on-danger shadow-card">
         {t('cancelled')}
+      </span>
+    );
+  if (point.skipped)
+    return (
+      <span className="glass rounded-pill px-3 py-1 text-[0.8125rem] font-semibold text-text-muted">
+        {t('state.skipped')}
       </span>
     );
   if (point.phase === 'past')

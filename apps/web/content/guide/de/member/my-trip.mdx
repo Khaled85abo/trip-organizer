@@ -1,0 +1,68 @@
+export const meta = {
+  title: 'Dem Tag folgen',
+  summary:
+    'Meine Reise öffnet sich bei dem, was gerade passiert, und zeigt, was als Nächstes kommt.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Meine Reise am Freitagmorgen: Der Treffpunkt an der Strömkajen steht im Fokus mit Läuft gerade, darüber wartet das Boot nach Sandhamn um 9:00, ein Wetter-Abzeichen zeigt 17 Grad, und die Reiter Tag 1 und Tag 2."
+>
+  <Spot at="badge">Das Wetter am Ort der Station, zu ihrer Zeit</Spot>
+  <Spot at="tabs">Eine Seite pro Tag: zum nächsten wischen</Spot>
+</Screen>
+
+Der Tag ist ein Weg. Die Station im Fokus zeigt Zeit, Ort und was für dich gilt. Was noch kommt, liegt darüber, Erledigtes darunter. Tippe auf eine Station, um alle Einzelheiten zu sehen.
+
+- Wische oder tippe auf einen Tag, um einen anderen Tag zu sehen.
+- Tippe auf <Ui k="journey.jumpToNow" />, um zur Gegenwart zurückzukehren.
+- Tippe auf das Wetter, um den Tag Stunde für Stunde zu sehen.
+
+<Screen
+  id="weather-hours"
+  alt="Das Wetter des Tages an der Strömkajen, Stunde für Stunde, mit Sonnenaufgang und der Stunde des Treffpunkts markiert."
+/>
+
+## Karte am Morgen und am Abend
+
+Am Abend fasst eine Karte ganz oben den nächsten Tag zusammen: die erste Station, einen Vorschlag für den Wecker und was bereitliegen soll. Am Morgen sagt sie, was du anziehen solltest und was der Tag verlangt. Tippe auf <Ui k="dayCard.gotIt" />, um sie einzuklappen.
+
+<Screen
+  id="day-card"
+  alt="Meine Reise am Vorabend: eine Karte für morgen mit der ersten und letzten Station, einem Weckvorschlag, den Temperaturen, was bereitliegen soll, und Für den Sperrbildschirm speichern."
+/>
+
+## Den Tag auf dem Sperrbildschirm haben
+
+Tippe auf <Ui k="dayCard.savePicture" /> oder öffne <Ui k="todayPicture.tile" /> in <Ui k="nav.settings" />. Speichere das Bild und lege es als Hintergrund fest. So siehst du die Zeiten des Tages, ohne die App zu öffnen. Ändert sich der Plan, bietet die App ein neues Bild an.
+
+<Screen
+  id="today-picture"
+  alt="Dein Tag auf dem Sperrbildschirm: Vorschau eines Bildes mit den Stationen vom Freitag, ihren Zeiten und Orten."
+/>
+
+## Etwas über einen Ort lesen
+
+Manche Stationen haben eine Karte mit dem Titel <Ui k="placeStory.title" />: ein paar Zeilen über den Ort, an dem du bist, oft mit einem Bild. Der Text bleibt auf deinem Handy, du kannst ihn also auch ohne Empfang lesen.
+
+## Eine Station auslassen
+
+Nicht fit, oder brauchst du eine Pause? Öffne die Station und tippe auf <Ui k="sitOut.link" />. Wähle nur diese Station oder auch den Rest des Tages. Das Orgateam erfährt davon, und nur dort wird dein Grund gelesen. Wenn du es dir anders überlegst, öffne die Station noch einmal und tippe auf <Ui k="sitOut.back" />.
+
+<Screen
+  id="sit-out"
+  alt="Hier aussetzen? beim freien Nachmittag: die Wahl zwischen nur diesem Punkt und allem danach an diesem Tag, ein Feld für den Grund, den nur das Orgateam liest, und die Schaltfläche Aussetzen."
+/>
+
+## Weniger auf einmal sehen
+
+Schalte <Ui k="simple.setting" /> in <Ui k="nav.settings" /> ein. <Ui k="nav.myTrip" /> zeigt dann drei große Blöcke: was gerade läuft, was danach kommt und Hilfe. Tippe auf <Ui k="simple.read" />, um sie zu hören, wenn dein Handy eine Stimme für deine Sprache hat. <Ui k="simple.showAll" /> bringt den ganzen Weg zurück.
+
+<Screen
+  id="simple-view"
+  alt="Die einfache Ansicht am Freitagmorgen: Jetzt das Boot nach Sandhamn bis 11:00 Uhr und danach Sicherheit auf dem Wasser um 11:15 Uhr, mit der Schaltfläche, die den Weg zeigt."
+/>
+
+## Die Tage zählen
+
+Wenn das Orgateam ihn eingeschaltet hat, hat <Ui k="nav.myTrip" /> in den letzten Tagen vor der Abreise einen Kalender. Jeden Tag kannst du ein neues Türchen öffnen. Dahinter stehen ein paar Worte vom Orgateam oder etwas über die Reise, und die offenen Türchen geben nach und nach das Bild der Reise frei.

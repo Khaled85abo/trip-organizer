@@ -284,6 +284,17 @@ describe('limits', () => {
     expect(tooLong.code).toBe(142);
   });
 
+  it('keeps to the days around the trip (security-review-2.md, S43)', async () => {
+    const tripId = await tripFrom(1);
+    const before = callsTo(ARCHIVE).length;
+    const res = await weather(tripId, owner, { from: '1901-01-01', to: '1901-01-20' });
+    // Pulled to a week before the trip at the earliest; no archive call for 1901.
+    const dates = res.places[0]!.days.map((d) => d.date);
+    expect(dates[0]! >= addDays(today(), -6)).toBe(true);
+    expect(callsTo(ARCHIVE).filter((u) => u.search.includes('1901')).length).toBe(0);
+    expect(callsTo(ARCHIVE).length - before).toBeLessThanOrEqual(1);
+  });
+
   it('allows 60 calls a minute', async () => {
     const tripId = await tripFrom(1);
     const statuses: number[] = [];

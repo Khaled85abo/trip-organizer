@@ -3,10 +3,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Backpack,
+  CloudCheck,
   ExternalLink,
   FileText,
   Gift,
   Pencil,
+  Pin,
   Plane,
   Plus,
   QrCode,
@@ -16,7 +18,7 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useNow, useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import QRCodeLib from 'qrcode';
 import { documentKinds, pickText, type DocumentKind } from '@trip-organizer/shared';
@@ -30,11 +32,15 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
-import { useFileUrls } from '@/lib/files/urls';
+import { useFileUrls, type FileUrl } from '@/lib/files/urls';
+import { inKeepWindow, keepDocument } from '@/lib/offline/keep';
+import { setPinned, usePins } from '@/lib/offline/pins';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { documentsKey, useDocuments, type DocumentItem } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type Timeline } from '@/lib/parse/timeline';
+import { useConnection } from '@/lib/pwa/connection';
+import { useScreenAwake } from '@/lib/pwa/screenAwake';
 
 /** Fixed tile colours per kind, like the fact icons: the label carries the meaning. */
 const kindStyle: Record<DocumentKind, { Icon: LucideIcon; tile: string }> = {
@@ -129,23 +135,70 @@ export function DocumentsVault({ tripId }: { tripId: string }) {
           onClose={() => setEditing(null)}
         />
       ) : null}
-      {qr?.qrPayload ? (
-        <Dialog
-          open
-          onOpenChange={(o) => !o && setQr(null)}
-          title={qr.title}
-          closeLabel={t('close')}
-        >
-          <div className="flex flex-col items-center gap-3 rounded-control bg-[#FFFFFF] p-5 text-[#000000]">
-            <QrCodeSvg payload={qr.qrPayload} label={t('qrLabel', { title: qr.title })} />
-            <p className="select-all break-all text-center font-mono text-lg font-bold">
-              {qr.qrPayload}
-            </p>
-          </div>
-          <p className="mt-3 text-center text-sm text-text-muted">{t('qrHint')}</p>
-        </Dialog>
-      ) : null}
+      {qr?.qrPayload ? <QrDialog doc={qr} onClose={() => setQr(null)} /> : null}
     </div>
+  );
+}
+
+/**
+ * A ticket's code, large, black on white, with its text to read out. The
+ * screen stays on while it is open (a browser cannot raise its brightness).
+ */
+export function QrDialog({ doc, onClose }: { doc: DocumentItem; onClose: () => void }) {
+  const t = useTranslations('documents');
+  useScreenAwake(true);
+  if (!doc.qrPayload) return null;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={doc.title} closeLabel={t('close')}>
+      <div className="flex flex-col items-center gap-3 rounded-control bg-[#FFFFFF] p-5 text-[#000000]">
+        <QrCodeSvg payload={doc.qrPayload} label={t('qrLabel', { title: doc.title })} />
+        <p className="select-all break-all text-center font-mono text-lg font-bold">
+          {doc.qrPayload}
+        </p>
+      </div>
+      <p className="mt-3 text-center text-sm text-text-muted">{t('qrHint')}</p>
+    </Dialog>
+  );
+}
+
+/**
+ * A kept document opened without a connection: in the app, not a new tab,
+ * which an installed app opens outside itself, away from its kept copy
+ * (docs/plans/offline.md, step 4). A picture as it is; a PDF in a frame.
+ */
+function KeptFileViewer({
+  doc,
+  file,
+  onClose,
+}: {
+  doc: DocumentItem;
+  file: FileUrl;
+  onClose: () => void;
+}) {
+  const t = useTranslations('documents');
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={doc.title}
+      closeLabel={t('close')}
+      size="xl"
+    >
+      {file.contentType === 'application/pdf' ? (
+        <iframe
+          src={file.url}
+          title={doc.title}
+          className="h-[70dvh] w-full rounded-control bg-[#FFFFFF]"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- the kept copy of the member's own file
+        <img
+          src={file.url}
+          alt={doc.title}
+          className="mx-auto max-h-[70dvh] w-auto rounded-control"
+        />
+      )}
+    </Dialog>
   );
 }
 
@@ -181,12 +234,24 @@ export function DocumentRow({
 }) {
   const t = useTranslations('documents');
   const locale = useLocale();
+  const { userId } = useParseSession();
+  const pins = usePins(userId);
+  const now = useNow({ updateInterval: 60_000 });
+  const { online } = useConnection();
+  const [viewing, setViewing] = useState(false);
   const { data: urls } = useFileUrls('Document', doc.file ? doc.id : null, 'full');
   const { Icon, tile } = kindStyle[doc.kind] ?? kindStyle.other;
   const activity = doc.activityId
     ? timeline.activities.find((a) => a.id === doc.activityId)
     : undefined;
-  const url = urls?.[0]?.url;
+  const file = urls?.[0];
+  const url = file?.url;
+  // The member's own and the group's documents can stay on the phone (docs/plans/offline.md, D3).
+  const keepable =
+    (!doc.memberId || doc.memberId === timeline.me.memberId) && Boolean(doc.file || doc.qrPayload);
+  const pinned = pins.has(doc.id);
+  const available =
+    keepable && inKeepWindow(timeline.trip, now) && keepDocument(doc, timeline, now, pins);
   return (
     <li className="card flex items-center gap-3 p-3 sm:p-4">
       <span
@@ -203,6 +268,12 @@ export function DocumentRow({
             .join(' · ')}
         </p>
         {doc.note ? <p className="mt-0.5 line-clamp-2 text-sm">{doc.note}</p> : null}
+        {available ? (
+          <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-text-muted">
+            <CloudCheck aria-hidden className="size-3.5 text-success" strokeWidth={2.4} />
+            {t('availableOffline')}
+          </p>
+        ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {doc.qrPayload ? (
@@ -212,7 +283,22 @@ export function DocumentRow({
             onClick={onQr}
           />
         ) : null}
-        {url ? (
+        {keepable ? (
+          <IconButton
+            label={t('keepOffline', { title: doc.title })}
+            aria-pressed={pinned}
+            icon={<Pin className={cx('size-5', pinned && 'fill-current')} />}
+            onClick={() => setPinned(userId, doc.id, !pinned)}
+            className={pinned ? 'text-primary' : undefined}
+          />
+        ) : null}
+        {file && !online ? (
+          <IconButton
+            label={t('openFile', { title: doc.title })}
+            icon={<ExternalLink className="size-5" />}
+            onClick={() => setViewing(true)}
+          />
+        ) : url ? (
           <a
             href={url}
             target="_blank"
@@ -232,6 +318,9 @@ export function DocumentRow({
           />
         ) : null}
       </div>
+      {viewing && file ? (
+        <KeptFileViewer doc={doc} file={file} onClose={() => setViewing(false)} />
+      ) : null}
     </li>
   );
 }

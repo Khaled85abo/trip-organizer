@@ -4,6 +4,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
+  doorCounts,
   groupSupportKinds,
   updateTripInputSchema,
   utcToZonedDate,
@@ -12,6 +13,7 @@ import {
   type TripThemeId,
 } from '@trip-organizer/shared';
 import { cleanFacilities, FacilitiesEditor } from '@/components/facilities/FacilitiesEditor';
+import { DoorsEditor } from '@/components/quietHelpers/DoorsEditor';
 import { ArchiveSettings } from '@/components/memories/ArchiveSettings';
 import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
@@ -69,6 +71,7 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
   );
   const [mode, setMode] = useState<ModePreference>(trip.mode);
   const tf = useTranslations('facilities');
+  const td = useTranslations('doors');
   const [settings, setSettings] = useState(trip.settings);
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -302,6 +305,30 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
         />
       </SettingsSection>
 
+      <SettingsSection id="settings-doors" title={td('title')} hint={td('hint')}>
+        <Field
+          label={td('howMany')}
+          hint={settings.doors === trip.settings.doors ? undefined : td('saveFirst')}
+        >
+          <Select
+            value={settings.doors}
+            onChange={(e) => {
+              const doors = doorCounts.find((n) => n === Number(e.target.value)) ?? 0;
+              setSettings((s) => ({ ...s, doors }));
+            }}
+            className="max-w-xs"
+          >
+            <option value={0}>{td('off')}</option>
+            {doorCounts.map((n) => (
+              <option key={n} value={n}>
+                {td('days', { count: n })}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {trip.settings.doors ? <DoorsEditor trip={trip} /> : null}
+      </SettingsSection>
+
       <SettingsSection id="settings-privacy" title={t('privacy')}>
         <Field label={t('retention')} hint={t('retentionHint')}>
           <TextInput
@@ -323,6 +350,30 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
           description={t('memberPodsHint')}
           checked={settings.memberPods}
           onChange={(memberPods) => setSettings((s) => ({ ...s, memberPods }))}
+        />
+        <Switch
+          label={t('passport')}
+          description={t('passportHint')}
+          checked={settings.passport}
+          onChange={(passport) => setSettings((s) => ({ ...s, passport }))}
+        />
+        <Switch
+          label={t('postcards')}
+          description={t('postcardsHint')}
+          checked={settings.postcards}
+          onChange={(postcards) => setSettings((s) => ({ ...s, postcards }))}
+        />
+        <Switch
+          label={t('ourMap')}
+          description={t('ourMapHint')}
+          checked={settings.ourMap}
+          onChange={(ourMap) => setSettings((s) => ({ ...s, ourMap }))}
+        />
+        <Switch
+          label={t('nameGame')}
+          description={t('nameGameHint')}
+          checked={settings.nameGame}
+          onChange={(nameGame) => setSettings((s) => ({ ...s, nameGame }))}
         />
       </SettingsSection>
 

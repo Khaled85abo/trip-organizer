@@ -31,8 +31,10 @@ export interface Point {
   responses: Map<string, MyResponse>;
   choice: MyChoice | null;
   pod: PodView | null;
-  /** Taking part: always, unless opt-in and not (yet) a yes. */
+  /** Taking part: always, unless opt-in and not (yet) a yes, or sat out. */
   joined: boolean;
+  /** Sat out today (docs/plans/quiet-helpers.md, section 2): it asks nothing of the member. */
+  skipped: boolean;
   changed: boolean;
   badge: PointBadge;
 }
@@ -49,13 +51,15 @@ export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[]
   const joined = joinedOptInActivities(timeline.actions, timeline.responses);
   const responses = new Map(timeline.responses.map((r) => [r.actionId, r]));
   const changed = new Set(timeline.changes.map((c) => c.activityId).filter(Boolean));
+  const skips = new Set(timeline.skips);
   const t = now.getTime();
   const sorted = [...timeline.activities].sort((a, b) => a.startAt.localeCompare(b.startAt));
   let nextAssigned = false;
 
   return sorted.map((activity) => {
+    const skipped = skips.has(activity.id);
     const actions = timeline.actions
-      .filter((a) => a.activityId === activity.id && appliesTo(a, joined))
+      .filter((a) => !skipped && a.activityId === activity.id && appliesTo(a, joined))
       .sort((a, b) => Number(b.source === 'module') - Number(a.source === 'module'));
     const open = actions.filter((a) => a.required && !a.closedAt && !responses.has(a.id));
     const start = Date.parse(activity.startAt);
@@ -93,7 +97,8 @@ export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[]
             p.activityId === activity.id &&
             p.members.some((m) => m.memberId === timeline.me.memberId),
         ) ?? null,
-      joined: activity.participation !== 'opt_in' || joined.has(activity.id),
+      joined: !skipped && (activity.participation !== 'opt_in' || joined.has(activity.id)),
+      skipped,
       changed: changed.has(activity.id),
       badge,
     };

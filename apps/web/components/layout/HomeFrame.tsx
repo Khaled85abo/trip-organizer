@@ -1,29 +1,22 @@
 import type { ReactNode } from 'react';
 import { auth } from '@/auth';
 import { readAppearance } from '@/lib/appearance/server';
-import { ThemeScope } from '@/lib/theme/ThemeScope';
-import { AppShell } from './AppShell';
+import { HomeShell } from './HomeShell';
 
-/** Screens outside a trip use the neutral Home theme. Development can preview a trip theme here. */
+/** The frame of the screens outside a trip, for the signed-in member. */
 export async function HomeFrame({ children }: { children: ReactNode }) {
   const session = await auth();
   const { mode, previewTheme } = await readAppearance();
-  const shell = (
-    <AppShell
-      userName={session?.user?.name ?? session?.user?.email ?? ''}
-      userEmail={session?.user?.email ?? null}
+  return (
+    <HomeShell
+      user={{
+        name: session?.user?.name ?? session?.user?.email ?? '',
+        email: session?.user?.email ?? null,
+      }}
+      mode={mode}
       previewTheme={previewTheme}
-      nav={{ kind: 'home' }}
-      themeId={previewTheme ?? 'home'}
     >
       {children}
-    </AppShell>
-  );
-  return previewTheme && previewTheme !== 'home' ? (
-    <ThemeScope themeId={previewTheme} mode={mode} className="min-h-dvh">
-      {shell}
-    </ThemeScope>
-  ) : (
-    shell
+    </HomeShell>
   );
 }

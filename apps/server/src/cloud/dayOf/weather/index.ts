@@ -48,7 +48,8 @@ function datesFrom(from: string, to: string): string[] {
   return Array.from({ length: n + 1 }, (_, i) => addDays(from, i));
 }
 
-export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
+/** Reads a place's weather for some days, from the cache or the provider. */
+export function weatherReader(Parse: ParseSdk, deps: CloudDeps) {
   const readCache = async (keys: string[]) => {
     const rows = await new Parse.Query('WeatherCache')
       .containedIn('key', keys)
@@ -238,6 +239,15 @@ export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
     return { key: placeKey(at), place: at, days };
   };
 
+  return placeWeather;
+}
+
+export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
+  const placeWeather = weatherReader(Parse, deps);
+
+  /** Days before and after the trip a window may reach. */
+  const WINDOW_MARGIN_DAYS = 7;
+
   Parse.Cloud.define('tripWeather', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(tripWeatherInputSchema, request.params);
@@ -249,8 +259,16 @@ export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
       return { enabled: false, timeZone, today, places: [] };
     }
 
-    const from = input.from ?? utcToZonedDate(trip.get('startDate') as Date, timeZone);
-    const lastDay = input.to ?? utcToZonedDate(trip.get('endDate') as Date, timeZone);
+    // Around the trip only: any window used to be taken, and each new one in the
+    // past costs a call per place to the weather archive, enough for one member
+    // to use up the provider's quota (docs/plans/security-review-2.md, S43).
+    const tripFrom = utcToZonedDate(trip.get('startDate') as Date, timeZone);
+    const tripTo = utcToZonedDate(trip.get('endDate') as Date, timeZone);
+    const earliest = addDays(tripFrom, -WINDOW_MARGIN_DAYS);
+    const latest = addDays(tripTo, WINDOW_MARGIN_DAYS);
+    const clamp = (date: string) => (date < earliest ? earliest : date > latest ? latest : date);
+    const from = clamp(input.from ?? tripFrom);
+    const lastDay = clamp(input.to ?? tripTo);
     const to = daysBetween(from, lastDay) > 30 ? addDays(from, 30) : lastDay;
     const dates = to >= from ? datesFrom(from, to) : [];
 

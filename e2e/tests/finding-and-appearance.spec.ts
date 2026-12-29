@@ -170,7 +170,7 @@ test('Settings shows the colour mode, and the travel profile asks about drinks',
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   const mode = sheet.getByRole('radiogroup', { name: 'Colour mode' });
   await expect(mode).toBeVisible();
-  await expect(sheet.getByRole('radiogroup', { name: 'Language' })).toBeVisible();
+  await expect(sheet.getByRole('combobox', { name: 'Language' })).toBeVisible();
   await mode.getByRole('radio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   await expect(sheet.getByRole('switch', { name: 'Reduce motion' })).toHaveAttribute(

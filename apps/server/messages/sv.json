@@ -109,13 +109,61 @@
       "button": "Öppna gruppvyn",
       "note": "Länken är bara till för dig. Den fungerar till och med {expires}.",
       "pin": "Du behöver också en PIN-kod, som arrangören ger dig per telefon."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: är du i säkerhet?",
+      "heading": "Är du i säkerhet?",
+      "body": "{name} har startat en säkerhetskoll för resan. {message} Öppna appen och svara: Jag är i säkerhet, eller Jag behöver hjälp.",
+      "button": "Svara nu",
+      "note": "Bara resans arrangörer och guider ser ditt svar."
+    },
+    "postcard": {
+      "subject": "{name} har skickat ett vykort från {city}",
+      "heading": "Ett vykort från {city}",
+      "body": "{name} skriver: ”{message}”",
+      "button": "Öppna vykortet",
+      "note": "Den som har länken kan öppna vykortet, och inget annat från resan. Den fungerar i 30 dagar."
+    },
+    "changesDigest": {
+      "subject": "{trip}: ändringar i planen",
+      "heading": "Planen har ändrats",
+      "body": "Sedan vårt senaste mejl:",
+      "button": "Öppna resan"
+    },
+    "todosDigest": {
+      "subject": "{trip}: ditt svar behövs",
+      "heading": "Ditt svar behövs",
+      "body": "De här stänger snart:",
+      "button": "Öppna att göra"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: nytt för arrangörer",
+      "heading": "Nytt för dig som arrangör",
+      "body": "Den senaste timmen:",
+      "button": "Öppna resan"
+    },
+    "anniversary": {
+      "subject": "För ett år sedan: {trip}",
+      "heading": "För ett år sedan",
+      "body": "För ett år sedan kom du hem från {trip}. Planen, bilderna och människorna finns kvar när du har lust att titta tillbaka.",
+      "button": "Titta tillbaka",
+      "note": "Det här kommer en gång per resa. Du kan stänga av det under Aviseringar i appen: Minnen."
+    },
+    "anniversaryCapsule": {
+      "subject": "Tidskapseln från {trip} är öppen",
+      "heading": "För ett år sedan",
+      "body": "För ett år sedan kom du hem från {trip}. Lapparna ni lade i tidskapseln går nu att läsa, för första gången.",
+      "button": "Öppna tidskapseln",
+      "note": "Det här kommer en gång per resa. Du kan stänga av det under Aviseringar i appen: Minnen."
     }
   },
   "changes": {
     "startAt": "ny tid",
     "endAt": "ny sluttid",
     "location": "ny plats",
-    "title": "nytt namn"
+    "title": "nytt namn",
+    "pickup": "ny upphämtning",
+    "dropoff": "ny avlämning"
   },
   "help": {
     "lost": "de har gått vilse",
@@ -134,5 +182,78 @@
     "allergies": "Allergier",
     "intolerances": "Intoleranser",
     "accessibility": "Tillgänglighet"
+  },
+  "push": {
+    "generic": "Det finns en uppdatering om din resa.",
+    "test": {
+      "title": "Aviseringarna är på",
+      "body": "Den här telefonen får nu veta vad som händer på dina resor."
+    },
+    "titles": {
+      "invite_needs_approval": "Någon vill vara med",
+      "invite_approved": "Du är med",
+      "action_reminder": "Påminnelse",
+      "nudge": "Ditt svar behövs",
+      "activity_changed": "Ändring i planen",
+      "activity_cancelled": "Inställt",
+      "choose_again": "Välj igen",
+      "consent_withdrawn": "Samtycke återkallat",
+      "menu_published": "Menyn är publicerad",
+      "partner_status": "Direktuppdatering",
+      "pod_promoted": "Du fick en plats",
+      "ride_changed": "Reseuppdatering",
+      "help_requested": "Någon behöver hjälp",
+      "location_shared": "Plats delad",
+      "chat_private": "Nytt meddelande",
+      "chat_reply": "Nytt svar",
+      "meal_issue": "En måltid blev inte rätt",
+      "safety_check": "Är du i säkerhet?",
+      "sits_out": "Står över",
+      "mood_check": "Hur är läget?",
+      "wants_talk": "Någon vill prata",
+      "anniversary": "För ett år sedan"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} vill vara med på {trip}. Godkänn eller avböj.",
+      "invite_approved": "Du är med: {trip}.",
+      "action_reminder": "Påminnelse: {action} stänger snart.",
+      "nudge": "{organizer} väntar på ditt svar: {action}.",
+      "activity_changed": "{activity} har ändrats.",
+      "activity_cancelled": "{activity} är inställd.",
+      "choose_again": "Ditt val för {activity} finns inte längre. Välj igen.",
+      "consent_withdrawn": "{name} delar inte längre sina behov på {trip}.",
+      "menu_published": "{partner} har publicerat menyn för {activity}.",
+      "pod_promoted": "En plats blev ledig: du är med i {pod}.",
+      "ride_changed": "{driver} har inte längre plats för dig till {activity}. Välj hur du reser igen.",
+      "location_shared": "{name} delar sin plats med dig. Tryck för att se på kartan.",
+      "chat_reply": "{name} svarade på ditt meddelande i gruppchatten.",
+      "meal_issue": "En deltagare sa att måltiden vid {activity} inte blev rätt. Tryck för att se.",
+      "safety_check": "{name} frågar: är du i säkerhet? Tryck för att svara.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Länken till {partner} är spärrad efter för många felaktiga PIN-koder.",
+      "help_lost": "{name} behöver hjälp: har gått vilse. Tryck för att se.",
+      "help_ticket": "{name} behöver hjälp: med en biljett. Tryck för att se.",
+      "help_other": "{name} behöver hjälp: med något annat. Tryck för att se.",
+      "chat_to_organizers": "{name} skrev till arrangörerna.",
+      "chat_to_you": "{name} skrev till dig.",
+      "sits_out_step": "{name} står över {activity}.",
+      "sits_out_day": "{name} står över resten av dagen, från {activity}.",
+      "sits_out_back": "{name} kommer ändå: {activity}.",
+      "mood_check": "{name} undrar hur du mår.",
+      "wants_talk": "{name} vill gärna prata med en arrangör.",
+      "anniversary": "För ett år sedan var du på {trip}. Ta en titt tillbaka.",
+      "anniversary_capsule": "För ett år sedan var du på {trip}. Tidskapseln är öppen."
+    },
+    "status": {
+      "ready": "Klart för er",
+      "on_time": "Enligt tidtabell",
+      "delayed": "Försenad",
+      "arrived": "Framme",
+      "info": "Ny uppdatering"
+    },
+    "away": {
+      "title": "Medan du var borta",
+      "body": "Nyheter om din resa väntar under klockan."
+    }
   }
 }

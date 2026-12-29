@@ -1,0 +1,8 @@
+# False alarms of the secret scan in git's history, each by commit, file, rule and line
+# (.gitleaks.toml). Nothing else is let through: a new finding still fails CI.
+# Random message ids of the guide's invented chat; recordings name them since (e2e/guide/compose.ts).
+9f54c4755303146d3b0d74d19e38ba1f33bd8c19:apps/web/content/guide-screens/recording.json:generic-api-key:89
+9f54c4755303146d3b0d74d19e38ba1f33bd8c19:apps/web/content/guide-screens/recording.json:generic-api-key:90
+# Made-up public keys in the test of phone notifications.
+23301276fff63ea7c719c7f64658980c65cf0b84:apps/web/lib/pwa/push.test.ts:generic-api-key:21
+23301276fff63ea7c719c7f64658980c65cf0b84:apps/web/lib/pwa/push.test.ts:generic-api-key:23

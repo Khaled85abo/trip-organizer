@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { funFactPrompts, isOrganizerRole, type FunFactPrompt } from '@trip-organizer/shared';
 import { ModuleArt } from '@/components/art/ModuleArt';
 import { UploadButton } from '@/components/files/UploadButton';
+import { KnownFaces } from '@/components/quietHelpers/NameGame';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -16,7 +17,9 @@ import { Field, Switch, TextArea, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { useNameGame } from '@/lib/nameGame/useNameGame';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { directoryKey, useDirectory, type MemberCard } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
@@ -75,6 +78,8 @@ export function Directory({ tripId }: { tripId: string }) {
         </section>
       ) : null}
 
+      <NameGameCard tripId={tripId} />
+
       {others.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {others.map((card) => (
@@ -94,6 +99,29 @@ export function Directory({ tripId }: { tripId: string }) {
         <CardForm tripId={tripId} card={me} onClose={() => setEditing(false)} />
       ) : null}
     </div>
+  );
+}
+
+/** The way into the name game, once there are faces enough to play it. */
+function NameGameCard({ tripId }: { tripId: string }) {
+  const t = useTranslations('nameGame');
+  const game = useNameGame(tripId);
+  if (!game?.on || !game.faces.length) return null;
+  return (
+    <section
+      aria-labelledby="name-game"
+      className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <h3 id="name-game" className="text-lg font-extrabold">
+          {t('title')}
+        </h3>
+        <KnownFaces known={game.known} total={game.faces.length} />
+      </div>
+      <Button asChild variant="secondary" className="w-full sm:w-auto">
+        <Link href={`/trips/${tripId}/name-game`}>{t('play')}</Link>
+      </Button>
+    </section>
   );
 }
 

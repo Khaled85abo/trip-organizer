@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Choose how you travel',
+  summary: 'With the group, in a shared car or on your own ticket.',
+};
+
+For each journey the organizers decide which ways are open. You choose one before the deadline.
+
+<Screen
+  id="travel-options"
+  alt="How will you travel? Group transport (ferry, Kick-off charter, Strömkajen to Sandhamn), Shared ride, or Own ticket, with the deadline and what you get if you do not choose."
+>
+  <Spot at="group">With the group, on the transport the organizer booked</Spot>
+  <Spot at="rideshare">In a member’s car, as driver or passenger</Spot>
+  <Spot at="own">On your own ticket, with a guide to help you book</Spot>
+</Screen>
+
+1. Open the travel step.
+2. Choose how you travel.
+3. Tap <Ui k="travel.confirm" />.
+
+## Share a car
+
+- Driving? Choose <Ui k="travel.iDrive" />, and say how many seats are free and where you leave from.
+- Need a lift? Choose <Ui k="travel.iNeedSeat" />, then join a car with a free seat. If none is free yet, drivers see that you are looking.
+
+If a driver later offers fewer seats, the last person to join is asked to choose again, and is told at once.
+
+## Use your own ticket
+
+Read the organizers’ note on what to book, and add your ticket to the step so it is at hand on the day. If you need help, tap <Ui k="travel.askGuide" />.

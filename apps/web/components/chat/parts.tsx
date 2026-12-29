@@ -102,15 +102,18 @@ export function MessageText({ text, className }: { text: string; className?: str
     <p dir="auto" className={cx('whitespace-pre-wrap [overflow-wrap:anywhere]', className)}>
       {parts.map((part, i): ReactNode =>
         i % 2 === 1 ? (
-          <a
-            key={i}
-            href={part}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="font-semibold underline underline-offset-2"
-          >
-            {part}
-          </a>
+          // Isolated, left to right: an address reads as the address it opens,
+          // whatever text is around it (docs/plans/security-review-2.md, S47).
+          <bdi key={i} dir="ltr">
+            <a
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="font-semibold underline underline-offset-2"
+            >
+              {part}
+            </a>
+          </bdi>
         ) : (
           <Fragment key={i}>{part}</Fragment>
         ),

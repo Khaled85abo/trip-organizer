@@ -19,11 +19,14 @@ import {
   master,
   organizerAccess,
   requireUser,
+  skippedSteps,
+  skippersOf,
   travellingMembers,
   type ParseObject,
   type ParseUser,
 } from '../context';
 import { invalid, parseInput } from '../errors';
+import { mealsToKeep } from '../moments/mealKeeps';
 import { notify } from '../notify';
 import { serverMessages } from '../../i18n/messages';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -53,10 +56,11 @@ function actionState(action: ParseObject): ActionState {
 
 /** Per member: which of the trip's actions apply to them and which they answered. */
 async function completion(Parse: ParseSdk, trip: ParseObject) {
-  const [members, actions, responses] = await Promise.all([
+  const [members, actions, responses, skips] = await Promise.all([
     travellingMembers(Parse, trip),
     new Parse.Query('Action').equalTo('trip', trip).include('activity').limit(1000).find(master),
     new Parse.Query('ActionResponse').equalTo('trip', trip).limit(50_000).find(master),
+    skippedSteps(Parse, trip),
   ]);
   const states = actions.map(actionState);
   const byMember = new Map<string, ResponseState[]>();
@@ -77,6 +81,8 @@ async function completion(Parse: ParseSdk, trip: ParseObject) {
     for (const member of members) {
       const mine = byMember.get(member.id!) ?? [];
       if (!appliesTo(state, joinedOptInActivities(states, mine))) continue;
+      // Sitting the step out: it asks nothing of them.
+      if (skips.has(member.id!, state.activityId)) continue;
       audience += 1;
       if (!mine.some((r) => r.actionId === state.id)) missing.push(member.id!);
     }
@@ -217,8 +223,10 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
     const entry = perAction.find((a) => a.action.id === action.id);
     const missing = new Set(entry?.summary.missing ?? []);
     if (!missing.size) return { nudged: 0 };
+    // Everyone missing, not Parse's default first 100 (S40).
     const rows = await new Parse.Query('TripMember')
       .containedIn('objectId', [...missing])
+      .limit(missing.size)
       .find(master);
     const tripTitle = trip.get('title') as TranslatableText;
     const activity = entry?.activity;
@@ -259,7 +267,7 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
     if (!activity) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Activity not found.');
     const { trip } = await organizerAccess(Parse, (activity.get('trip') as ParseObject).id!, user);
     const members = await travellingMembers(Parse, trip);
-    const [privateRows, choices, rsvp] = await Promise.all([
+    const [privateRows, choices, rsvp, sitsOut] = await Promise.all([
       new Parse.Query('TripMemberPrivate')
         .containedIn('tripMember', members)
         .limit(1000)
@@ -269,6 +277,7 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
         .equalTo('activity', activity)
         .equalTo('moduleKey', 'rsvp')
         .first(master),
+      skippersOf(Parse, activity),
     ]);
     const rsvps = rsvp
       ? await new Parse.Query('ActionResponse').equalTo('action', rsvp).limit(10_000).find(master)
@@ -308,7 +317,7 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
           memberId: m.id!,
           guestNumber: (m.get('guestNumber') as number | undefined) ?? null,
           name: (m.get('displayName') as string) ?? '',
-          attending: optIn ? rsvpOf.get(m.id!) === 'yes' : true,
+          attending: !sitsOut.has(m.id!) && (optIn ? rsvpOf.get(m.id!) === 'yes' : true),
           rsvp: optIn ? (rsvpOf.get(m.id!) ?? null) : null,
           dishes: Object.values(value.dishes ?? {}).map((id) => dishName.get(id) ?? null),
           alcohol: value.alcohol ?? null,
@@ -335,6 +344,12 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
         title: activity.get('title') as TranslatableText,
         startAt: (activity.get('startAt') as Date).toISOString(),
         location: activity.get('location') ?? null,
+        // A number, also for organizers: who asked may say what they believe.
+        keptForLater: await mealsToKeep(
+          Parse,
+          activity,
+          new Set(rows.filter((r) => r.attending).map((r) => r.memberId)),
+        ),
       },
       trip: {
         title: trip.get('title') as TranslatableText,

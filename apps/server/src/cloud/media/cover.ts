@@ -1,6 +1,6 @@
 import { setTripCoverInputSchema, type StoredFile } from '@trip-organizer/shared';
 import { claimUpload, deleteStoredFiles } from '../files/files';
-import { organizerAccess, requireUser, master } from '../context';
+import { assertWritable, organizerAccess, requireUser, master } from '../context';
 import { parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
 
@@ -14,6 +14,7 @@ export function registerCover(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(setTripCoverInputSchema, request.params);
     const { trip } = await organizerAccess(Parse, input.tripId, user);
+    assertWritable(trip);
     const previous = trip.get('coverImage') as StoredFile | undefined;
     let cover = previous;
     if (input.uploadId) {

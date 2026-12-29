@@ -20,6 +20,7 @@ interface Report {
     title: TranslatableText;
     startAt: string;
     location: { name?: string } | null;
+    keptForLater: number | null;
   };
   trip: { title: TranslatableText; timeZone: string };
   rows: {
@@ -54,7 +55,8 @@ export function ActivityReport({ tripId, activityId }: { tripId: string; activit
     queryFn: () => cloud<Report>('getActivityReport', { activityId }, sessionToken),
   });
   if (isPending) return <Skeleton className="h-96" />;
-  if (error || !data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
+  // A failed refresh keeps what was loaded (offline, say): only nothing at all is an error.
+  if (!data) return <EmptyState title={tr(errorKey(error) as 'errors.GENERIC')} />;
   const attending = data.rows.filter((r) => r.attending);
 
   return (
@@ -84,6 +86,9 @@ export function ActivityReport({ tripId, activityId }: { tripId: string; activit
           {data.activity.location?.name ? ` · ${data.activity.location.name}` : ''}
         </p>
         <p className="mt-1 font-semibold">{t('attending', { count: attending.length })}</p>
+        {data.activity.keptForLater ? (
+          <p>{t('keptForLater', { count: data.activity.keptForLater })}</p>
+        ) : null}
       </header>
       <Notice tone="info" className="no-print">
         {t('privacy')}

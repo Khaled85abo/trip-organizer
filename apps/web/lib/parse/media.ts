@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { DocumentKind, FunFactPrompt, FileInfo, TripMemberRole } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession } from './ParseSessionProvider';
 
@@ -130,27 +131,34 @@ export function useDocuments(tripId: string) {
   );
   return useQuery({
     queryKey: key,
-    queryFn: async (): Promise<DocumentItem[]> => {
-      const Parse = await loadParse();
-      const rows = await new Parse.Query('Document')
-        .equalTo('trip', tripPointer(Parse, tripId))
-        .ascending('title')
-        .limit(1000)
-        .find({ sessionToken });
-      return rows.map((d) => ({
-        id: d.id!,
-        kind: d.get('kind'),
-        title: d.get('title'),
-        note: d.get('note') ?? null,
-        memberId: id(d.get('tripMember')),
-        activityId: id(d.get('activity')),
-        createdById: id(d.get('createdBy')),
-        qrPayload: d.get('qrPayload') ?? null,
-        file: fileMeta(d.get('fileInfo')),
-        updatedAt: (d.updatedAt ?? new Date()).toISOString(),
-      }));
-    },
+    queryFn: () => fetchDocuments(tripId, sessionToken),
+    gcTime: KEPT_GC_TIME,
   });
+}
+
+/** The trip's documents the member may see; ACLs decide (an organizer sees members' too). */
+export async function fetchDocuments(
+  tripId: string,
+  sessionToken: string,
+): Promise<DocumentItem[]> {
+  const Parse = await loadParse();
+  const rows = await new Parse.Query('Document')
+    .equalTo('trip', tripPointer(Parse, tripId))
+    .ascending('title')
+    .limit(1000)
+    .find({ sessionToken });
+  return rows.map((d) => ({
+    id: d.id!,
+    kind: d.get('kind'),
+    title: d.get('title'),
+    note: d.get('note') ?? null,
+    memberId: id(d.get('tripMember')),
+    activityId: id(d.get('activity')),
+    createdById: id(d.get('createdBy')),
+    qrPayload: d.get('qrPayload') ?? null,
+    file: fileMeta(d.get('fileInfo')),
+    updatedAt: (d.updatedAt ?? new Date()).toISOString(),
+  }));
 }
 
 export function useDirectory(tripId: string) {
@@ -164,6 +172,7 @@ export function useDirectory(tripId: string) {
   );
   return useQuery({
     queryKey: key,
+    gcTime: KEPT_GC_TIME,
     queryFn: async (): Promise<MemberCard[]> => {
       const Parse = await loadParse();
       const rows = await new Parse.Query('TripMember')

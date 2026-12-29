@@ -2,10 +2,12 @@
 
 import * as Popover from '@radix-ui/react-popover';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { notificationKinds, notificationPath, type NotificationKind } from '@trip-organizer/shared';
 import { AppIcon, type AppIconState } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { notificationValues } from '@/lib/notifications/values';
 import { useCloud } from '@/lib/parse/cloud';
 import {
   notificationsKey,
@@ -14,25 +16,8 @@ import {
 } from '@/lib/parse/notifications';
 import { usePortalContainer } from '@/lib/theme/usePortalContainer';
 
-const kinds = [
-  'invite_needs_approval',
-  'invite_approved',
-  'action_reminder',
-  'nudge',
-  'activity_changed',
-  'activity_cancelled',
-  'choose_again',
-  'consent_withdrawn',
-  'menu_published',
-  'partner_status',
-  'pod_promoted',
-  'ride_changed',
-  'help_requested',
-  'location_shared',
-  'chat_private',
-  'chat_reply',
-] as const;
-type Kind = (typeof kinds)[number];
+const kinds = notificationKinds;
+type Kind = NotificationKind;
 
 /**
  * design/'s notification rows: an icon from the library for what the news is
@@ -56,36 +41,16 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   location_shared: { icon: 'map' },
   chat_private: { icon: 'support', state: 'attention' },
   chat_reply: { icon: 'support' },
+  meal_issue: { icon: 'allergies', state: 'attention' },
+  safety_check: { icon: 'safety', state: 'attention' },
+  sits_out: { icon: 'activities' },
+  mood_check: { icon: 'support' },
+  wants_talk: { icon: 'support', state: 'attention' },
+  anniversary: { icon: 'old-trips' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
-function hrefFor(n: NotificationItem): string | null {
-  const trip = n.payload.tripId ?? n.tripId;
-  if (!trip) return null;
-  const activity = n.payload.activityId;
-  switch (n.kind as Kind) {
-    case 'invite_needs_approval':
-      return `/trips/${trip}/people`;
-    case 'consent_withdrawn':
-      return `/trips/${trip}/dashboard`;
-    case 'invite_approved':
-      return `/trips/${trip}/welcome`;
-    case 'menu_published':
-      return `/trips/${trip}/plan`;
-    case 'location_shared':
-      return `/trips/${trip}/map${n.payload.shareId ? `?person=${n.payload.shareId}` : ''}`;
-    case 'help_requested':
-      return `/trips/${trip}/map${n.payload.requestId ? `?help=${n.payload.requestId}` : ''}`;
-    case 'chat_private':
-      return n.payload.side === 'organizers' && n.payload.memberId
-        ? `/trips/${trip}/chat/organizers/${n.payload.memberId}`
-        : `/trips/${trip}/chat/organizers`;
-    case 'chat_reply':
-      return `/trips/${trip}/chat/group${n.payload.messageId ? `?m=${n.payload.messageId}` : ''}`;
-    default:
-      return activity ? `/trips/${trip}?focus=${activity}` : `/trips/${trip}`;
-  }
-}
+const hrefFor = (n: NotificationItem) => notificationPath(n);
 
 /** The in-app notification centre (docs/04-features.md#notifications-p2--p3). */
 export function NotificationBell({
@@ -120,18 +85,7 @@ export function NotificationBell({
           ),
       });
     }
-    return t(`kinds.${kind}`, {
-      name: p.name ?? '',
-      trip: p.trip ?? '',
-      activity: p.activity ?? '',
-      action: p.action ?? '',
-      organizer: p.organizer ?? '',
-      partner: p.partner ?? '',
-      pod: p.pod ?? '',
-      driver: p.driver ?? '',
-      helpKind: p.helpKind ?? 'other',
-      side: p.side ?? 'member',
-    });
+    return t(`kinds.${kind}`, notificationValues(n.payload));
   };
 
   return (

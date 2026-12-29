@@ -6,6 +6,7 @@ import {
   type StoredFile,
   type UploadPurpose,
 } from '@trip-organizer/shared';
+import Parse from 'parse/node';
 import { z } from 'zod';
 import { urlExpiry } from '../../files/store';
 import { fileInfoFields } from '../../schema/files';
@@ -110,13 +111,65 @@ export function downloadName(name: string | undefined, type: string, fallback = 
   return ext ? `${stem}.${ext}` : stem;
 }
 
-/** Deletes files from storage. Never fails the operation that removed them. */
+/**
+ * Deletes files from storage. Never fails the operation that removed them:
+ * what storage does not confirm is queued (`FileDeletion`) for the worker to
+ * try again, so no file outlives its row unnoticed (S32).
+ */
 export async function deleteStoredFiles(deps: CloudDeps, files: (StoredFile | undefined)[]) {
   const keys = storageKeys(files);
   if (!keys.length) return;
-  await deps.files.delete(keys).catch((err: Error) => {
-    deps.logger.warn({ err: err.message, count: keys.length }, 'Could not delete stored files');
+  const failed = await deps.files.delete(keys).catch(() => keys);
+  if (!failed.length) return;
+  deps.logger.warn({ count: failed.length }, 'Could not delete stored files; queued to retry');
+  await queueFileDeletions(failed).catch((err: Error) => {
+    deps.logger.error({ err: err.message, count: failed.length }, 'Could not queue file deletions');
   });
+}
+
+async function queueFileDeletions(keys: string[], attempts = 0) {
+  const nextAt = new Date(Date.now() + 3600_000 * 2 ** Math.min(attempts, 6));
+  const rows = keys.map((key) => {
+    const row = new Parse.Object('FileDeletion');
+    row.set({ key, attempts, nextAt });
+    row.setACL(new Parse.ACL());
+    return row;
+  });
+  await Parse.Object.saveAll(rows, master);
+}
+
+/** Tries queued file deletions again, backing off; gives up after 10 tries (worker job). */
+export async function retryFileDeletions(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  now = new Date(),
+): Promise<number> {
+  const due = await new Parse.Query('FileDeletion')
+    .lessThanOrEqualTo('nextAt', now)
+    .limit(1000)
+    .find(master);
+  if (!due.length) return 0;
+  const failed = new Set(
+    await deps.files
+      .delete(due.map((row) => row.get('key') as string))
+      .catch(() => due.map((row) => row.get('key') as string)),
+  );
+  for (const row of due) {
+    const attempts = ((row.get('attempts') as number | undefined) ?? 0) + 1;
+    if (!failed.has(row.get('key') as string) || attempts >= 10) {
+      if (failed.has(row.get('key') as string)) {
+        deps.logger.error({ attempts }, 'Gave up deleting a stored file');
+      }
+      await row.destroy(master);
+    } else {
+      row.set({
+        attempts,
+        nextAt: new Date(now.getTime() + 3600_000 * 2 ** Math.min(attempts, 6)),
+      });
+      await row.save(null, master);
+    }
+  }
+  return due.length - failed.size;
 }
 
 /**
@@ -145,7 +198,11 @@ export async function claimUpload(
     claimedAt: new Date(),
     ...(input.claimedBy ? { claimedBy: input.claimedBy } : {}),
   });
+  // Two claims at once both saw `pending` and put the same file on two objects;
+  // deleting one then broke the other. The count is atomic: only the first wins (S50).
+  upload.increment('claims');
   await upload.save(null, master);
+  if ((upload.get('claims') as number) > 1) throw refuse();
   return upload.get('file') as StoredFile;
 }
 

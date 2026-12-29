@@ -12,6 +12,11 @@ export interface Mailer {
   send(message: MailMessage): Promise<void>;
 }
 
+/** Text with every email address replaced. */
+export function redactAddresses(text: string): string {
+  return text.replace(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/g, '<address>');
+}
+
 /** SMTP through nodemailer. Mailpit catches every message in development. */
 export function smtpMailer(smtpUrl: string, from: string, logger: Logger): Mailer {
   const transport = nodemailer.createTransport(smtpUrl);
@@ -20,8 +25,19 @@ export function smtpMailer(smtpUrl: string, from: string, logger: Logger): Maile
       try {
         await transport.sendMail({ from, ...message });
       } catch (err) {
-        // Never log the message body: it can hold invitation links.
-        logger.error({ err: (err as Error).message, subject: message.subject }, 'Email failed');
+        // Never log the message, its subject (sign-in codes, trip titles) or an
+        // address: SMTP errors usually quote the recipient
+        // (docs/plans/security-review-2.md, S51).
+        const e = err as Error & { code?: string; responseCode?: number; command?: string };
+        logger.error(
+          {
+            code: e.code,
+            responseCode: e.responseCode,
+            command: e.command,
+            err: redactAddresses(e.message ?? ''),
+          },
+          'Email failed',
+        );
         throw new Error('Email could not be sent');
       }
     },

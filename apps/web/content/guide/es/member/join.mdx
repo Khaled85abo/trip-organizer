@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Unirte a un viaje',
+  summary: 'Abre tu invitación, entra con un código y ten la aplicación a un toque.',
+};
+
+Necesitas la invitación que el organizador te envió por correo. No hay contraseña que elegir ni nada que descargar de una tienda de aplicaciones.
+
+## Abre tu invitación
+
+1. Abre el correo y toca su botón.
+2. Comprueba el nombre, las fechas y el lugar del viaje y toca <Ui k="invite.join" />.
+
+<Screen
+  id="invite-email"
+  alt="El correo de invitación: Sara Berg te ha invitado a Kick-off en Sandhamn, 11–12 de junio de 2027, con un botón naranja para abrir la invitación."
+>
+  <Spot at="join">Abre el viaje con tu invitación personal</Spot>
+</Screen>
+
+## Entra con un código
+
+1. Escribe la dirección a la que se envió la invitación y toca <Ui k="signIn.sendCode" />.
+2. Busca el código de seis cifras en tu correo y escríbelo. Con la última cifra ya has entrado.
+3. La primera vez, escribe tu nombre tal como deben verlo los demás.
+
+<Screen
+  id="sign-in-code"
+  alt="Revisa tu correo: se ha enviado un código de 6 dígitos a la dirección invitada. Un campo para el código del correo y un botón Unirme al viaje."
+>
+  <Spot at="code">El código del correo. Inicia la sesión solo, tras la sexta cifra</Spot>
+</Screen>
+
+<GoodToKnow>
+
+Un código sirve una sola vez, durante diez minutos. Una invitación vale 30 días; después, pide al organizador que te la envíe de nuevo.
+
+</GoodToKnow>
+
+## Añade la aplicación a la pantalla de inicio
+
+En el teléfono, toca <Ui k="pwa.install" /> cuando la aplicación lo ofrezca, o más tarde en <Ui k="nav.settings" />. Se abrirá a pantalla completa como cualquier otra. En un iPhone también hace falta para las notificaciones.
+
+## Encuentra tus viajes
+
+<Ui k="nav.home" /> muestra los viajes de ahora y los próximos. Un viaje pasa a
+<Ui k="nav.oldTrips" /> al día siguiente de terminar.
+
+<Screen
+  id="trip-list"
+  alt="Tus viajes: la tarjeta de Kick-off en Sandhamn, 11–12 de junio de 2027, marcada como Participante."
+>
+  <Spot at="trip">Cada viaje del que formas parte, con tu rol</Spot>
+</Screen>

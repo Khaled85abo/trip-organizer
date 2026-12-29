@@ -23,7 +23,11 @@ spec:
       containers:
         - name: redis
           image: {{ .Values.redis.image }}
-          args: ["--save", "", "--appendonly", "no"]
+          # A password, so only pods holding the Secret can publish LiveQuery
+          # events or touch the rate limits (docs/plans/security-review-2.md, S62).
+          args: ["--save", "", "--appendonly", "no", "--requirepass", "$(REDIS_PASSWORD)"]
+          env:
+            {{- include "trip.secretEnv" (dict "root" . "name" "REDIS_PASSWORD" "key" "redisPassword") | nindent 12 }}
           ports:
             - name: redis
               containerPort: 6379

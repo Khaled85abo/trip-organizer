@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Välj hur du reser',
+  summary: 'Med gruppen, i en delad bil eller med egen biljett.',
+};
+
+För varje resväg bestämmer arrangörerna vilka sätt som går att välja. Du väljer ett före sista svarstid.
+
+<Screen
+  id="travel-options"
+  alt="Hur reser du? Gruppresa (färja, Kick-off charter, Strömkajen till Sandhamn), Samåkning eller Egen biljett, med sista dag och vad du får om du inte väljer."
+>
+  <Spot at="group">Med gruppen, med det färdmedel arrangören har bokat</Spot>
+  <Spot at="rideshare">I en deltagares bil, som förare eller passagerare</Spot>
+  <Spot at="own">Med egen biljett, och en guide som hjälper dig att boka</Spot>
+</Screen>
+
+1. Öppna steget med resan.
+2. Välj hur du reser.
+3. Tryck på <Ui k="travel.confirm" />.
+
+## Dela bil
+
+- Kör du? Välj <Ui k="travel.iDrive" /> och ange hur många platser som är lediga och varifrån du åker.
+- Behöver du skjuts? Välj <Ui k="travel.iNeedSeat" /> och gå med i en bil med en ledig plats. Finns ingen än ser förarna att du letar.
+
+Om en förare senare har färre platser får den som gick med sist välja på nytt, och får veta det direkt.
+
+## Åk med egen biljett
+
+Läs arrangörernas anvisning om vad du ska boka och lägg till biljetten på steget, så har du den nära till hands. Behöver du hjälp trycker du på <Ui k="travel.askGuide" />.

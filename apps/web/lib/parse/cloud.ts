@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { isBusinessError } from '@trip-organizer/shared';
+import { isConnectionError } from '@/lib/pwa/connection';
 import { loadParse } from './client';
 import { useParseSession } from './ParseSessionProvider';
 
@@ -26,7 +27,7 @@ export function errorKey(error: unknown): string {
   const { code, message } = (error ?? {}) as { code?: number; message?: string };
   if (code === 142 && isBusinessError(message)) return `errors.${message}`;
   if (code === 209) return 'errors.SESSION_EXPIRED';
-  if (code === 155 || code === 100) return 'errors.NETWORK';
+  if (code === 155 || isConnectionError(error)) return 'errors.NETWORK';
   if (code === 119) return 'errors.FORBIDDEN';
   if (code === 142) return 'errors.INVALID';
   return 'errors.GENERIC';

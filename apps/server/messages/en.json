@@ -109,13 +109,61 @@
       "button": "Open the group view",
       "note": "This link is meant for you only. It works until {expires}.",
       "pin": "You also need a PIN, which the organizer gives you by phone."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: are you safe?",
+      "heading": "Are you safe?",
+      "body": "{name} started a safety check for the trip. {message} Open the app and answer: I’m safe, or I need help.",
+      "button": "Answer now",
+      "note": "Only the trip’s organizers and guides see your answer."
+    },
+    "postcard": {
+      "subject": "{name} sent you a postcard from {city}",
+      "heading": "A postcard from {city}",
+      "body": "{name} wrote: “{message}”",
+      "button": "Open the postcard",
+      "note": "Anyone with this link can open the postcard, and nothing else of the trip. It works for 30 days."
+    },
+    "changesDigest": {
+      "subject": "{trip}: changes to the plan",
+      "heading": "The plan changed",
+      "body": "Since our last email:",
+      "button": "Open the trip"
+    },
+    "todosDigest": {
+      "subject": "{trip}: your answers are needed",
+      "heading": "Your answers are needed",
+      "body": "These close soon:",
+      "button": "Open your to-dos"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: news for organizers",
+      "heading": "News for you as organizer",
+      "body": "In the last hour:",
+      "button": "Open the trip"
+    },
+    "anniversary": {
+      "subject": "One year ago: {trip}",
+      "heading": "One year ago",
+      "body": "A year ago you came home from {trip}. The plan, the photos and the people are still there when you feel like looking back.",
+      "button": "Look back",
+      "note": "This comes once for a trip. You can turn it off under Notifications in the app: Memories."
+    },
+    "anniversaryCapsule": {
+      "subject": "The time capsule from {trip} is open",
+      "heading": "One year ago",
+      "body": "A year ago you came home from {trip}. The notes you all put in the time capsule can be read now, for the first time.",
+      "button": "Open the time capsule",
+      "note": "This comes once for a trip. You can turn it off under Notifications in the app: Memories."
     }
   },
   "changes": {
     "startAt": "new time",
     "endAt": "new end time",
     "location": "new place",
-    "title": "new name"
+    "title": "new name",
+    "pickup": "new pickup",
+    "dropoff": "new drop-off"
   },
   "help": {
     "lost": "they are lost",
@@ -134,5 +182,78 @@
     "allergies": "Allergies",
     "intolerances": "Intolerances",
     "accessibility": "Accessibility"
+  },
+  "push": {
+    "generic": "There is an update on your trip.",
+    "test": {
+      "title": "Notifications are on",
+      "body": "This phone will now hear about your trips."
+    },
+    "titles": {
+      "invite_needs_approval": "Someone wants to join",
+      "invite_approved": "You are in",
+      "action_reminder": "Reminder",
+      "nudge": "Your answer is needed",
+      "activity_changed": "Plan update",
+      "activity_cancelled": "Cancelled",
+      "choose_again": "Please choose again",
+      "consent_withdrawn": "Consent withdrawn",
+      "menu_published": "Menu published",
+      "partner_status": "Live update",
+      "pod_promoted": "You got a place",
+      "ride_changed": "Travel update",
+      "help_requested": "Someone needs help",
+      "location_shared": "Location shared",
+      "chat_private": "New message",
+      "chat_reply": "New reply",
+      "meal_issue": "A meal was not right",
+      "safety_check": "Are you safe?",
+      "sits_out": "Sitting out",
+      "mood_check": "How are you holding up?",
+      "wants_talk": "Someone wants to talk",
+      "anniversary": "One year ago"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
+      "invite_approved": "You are in: {trip}.",
+      "action_reminder": "Reminder: {action} closes soon.",
+      "nudge": "{organizer} is waiting for your answer: {action}.",
+      "activity_changed": "{activity} has changed.",
+      "activity_cancelled": "{activity} is cancelled.",
+      "choose_again": "Your choice for {activity} is no longer offered. Please choose again.",
+      "consent_withdrawn": "{name} no longer shares their needs on {trip}.",
+      "menu_published": "{partner} published the menu for {activity}.",
+      "pod_promoted": "A place opened up: you are in {pod}.",
+      "ride_changed": "{driver} no longer has a seat for you on {activity}. Please choose how you travel again.",
+      "location_shared": "{name} is sharing their location with you. Tap to see them on the map.",
+      "chat_reply": "{name} replied to your message in the group chat.",
+      "meal_issue": "A member said their meal at {activity} was not right. Tap to see.",
+      "safety_check": "{name} is asking: are you safe? Tap to answer.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "The link for {partner} is locked after too many wrong PINs.",
+      "help_lost": "{name} needs help: they are lost. Tap to see.",
+      "help_ticket": "{name} needs help: a ticket. Tap to see.",
+      "help_other": "{name} needs help: something else. Tap to see.",
+      "chat_to_organizers": "{name} wrote to the organizers.",
+      "chat_to_you": "{name} wrote to you.",
+      "sits_out_step": "{name} sits out {activity}.",
+      "sits_out_day": "{name} sits out the rest of the day, from {activity}.",
+      "sits_out_back": "{name} is coming after all: {activity}.",
+      "mood_check": "{name} is asking how you are holding up.",
+      "wants_talk": "{name} would like to talk to an organizer.",
+      "anniversary": "A year ago you were on {trip}. Have a look back.",
+      "anniversary_capsule": "A year ago you were on {trip}. The time capsule is open."
+    },
+    "status": {
+      "ready": "Ready for you",
+      "on_time": "On time",
+      "delayed": "Running late",
+      "arrived": "Arrived",
+      "info": "New update"
+    },
+    "away": {
+      "title": "While you were away",
+      "body": "Updates on your trip are waiting under the bell."
+    }
   }
 }

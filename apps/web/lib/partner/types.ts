@@ -32,16 +32,20 @@ export interface PartnerActivity {
   menu?: { menuMode: string; askDrinks: boolean; courses: Course[] };
   slots?: { id: string; startAt: string; capacity: number; label?: string; booked?: number }[];
   headcount?: number;
+  /** Meals to keep for later: a count only. */
+  keptForLater?: number;
   dishCounts?: { courseId: string; dishId: string; count: number }[];
   notChosen?: number;
   alcoholFree?: number;
   guests?: GuestNeeds[];
   needsNotShared?: number;
+  /** Guests who said their meal was not right: a count only. */
+  mealIssues?: number;
 }
 
 export type ChangeItem =
   | { activityId: string; kind: 'time' | 'place' | 'status' | 'menu' | 'added' }
-  | { activityId: string; kind: 'headcount'; from: number; to: number }
+  | { activityId: string; kind: 'headcount' | 'kept'; from: number; to: number }
   | { activityId: string; kind: 'dish'; dish: string; from: number; to: number }
   | { activityId: string; kind: 'guest_added' | 'guest_changed' | 'guest_removed'; guest: number };
 

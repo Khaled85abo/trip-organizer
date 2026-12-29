@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { exifTakenAt } from './exif';
+import { createGate } from './gate';
 import {
   uploadRules,
   type StoredFile,
@@ -25,7 +26,28 @@ export class UploadRefused extends Error {
 
 const imageFormats = new Set(['jpeg', 'png', 'webp', 'avif', 'heif', 'gif']);
 /** Decompression-bomb guard: refuse anything over 60 megapixels. */
-const MAX_PIXELS = 60_000_000;
+export const MAX_PIXELS = 60_000_000;
+
+// One libvips thread per image and no operation cache: memory follows the
+// images being processed, which `imageGate` bounds.
+sharp.concurrency(1);
+sharp.cache(false);
+
+/**
+ * Images decoded at once in this process, weighed by their pixels: a photo at
+ * the 60-megapixel cap takes about 500 MB to process, and four in parallel
+ * killed the server (docs/plans/security-review-2.md, S25). Small photos still
+ * go two at a time.
+ */
+export const imageGate = createGate({ maxJobs: 2, capacity: 64_000_000 });
+
+/** An image's pixel count from its header alone (first page), for `imageGate`. */
+export async function imagePixels(bytes: Buffer): Promise<number> {
+  const meta = await sharp(bytes, { limitInputPixels: false })
+    .metadata()
+    .catch(() => null);
+  return meta?.width && meta.height ? meta.width * (meta.pageHeight ?? meta.height) : 1_000_000;
+}
 
 export interface ProcessedUpload {
   main: { data: Buffer; contentType: string; ext: string };
@@ -95,11 +117,13 @@ export async function processUpload(
   // Memories are kept for decades: a full-resolution JPEG (the format most
   // likely to open in 20 years), turned upright, with every metadata block
   // dropped, as sharp does unless asked to keep them. Only the date survives,
-  // read above and stored on its own.
+  // read above and stored on its own. The standard encoder: mozjpeg made files
+  // a little smaller but took 17 s of CPU for a 60-megapixel photo, against
+  // under one second (security-review-2.md, S25).
   const original = rule.keepOriginal
     ? await input()
         .rotate()
-        .jpeg({ quality: 92, chromaSubsampling: '4:4:4', mozjpeg: true })
+        .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
         .toBuffer()
         .catch(() => {
           throw new UploadRefused('UNSUPPORTED_TYPE', 415);

@@ -14,7 +14,11 @@ import type { JobContext } from './jobs';
  * original is still there, at its recorded size, for as long as the trip
  * exists. They can run in their own worker (WORKER_JOBS=media) with more CPU.
  */
-const LEASE_MS = 30 * 60_000;
+/**
+ * Longer than ffmpeg may run on one video (4 hours, files/video.ts): a shorter
+ * lease let a second media worker take a video still being converted (S49).
+ */
+const LEASE_MS = 4 * 3600_000 + 15 * 60_000;
 const MAX_ATTEMPTS = 3;
 const VERIFY_EVERY_DAYS = 30;
 const DAY = 24 * 3600_000;
@@ -29,7 +33,10 @@ export async function transcodeVideos({ Parse, deps, db }: JobContext, now = new
       $or: [{ leaseUntil: { $exists: false } }, { leaseUntil: { $lt: now } }],
     },
     {
-      $set: { leaseUntil: new Date(now.getTime() + LEASE_MS), _updated_at: now },
+      $set: {
+        leaseUntil: new Date(Math.max(now.getTime(), Date.now()) + LEASE_MS),
+        _updated_at: now,
+      },
       $inc: { attempts: 1 },
     },
     { returnDocument: 'after' },

@@ -3,14 +3,14 @@
 import { useMemo, type ReactNode } from 'react';
 import { WeatherLive } from '@/components/weather/WeatherLive';
 import { WeatherScene } from '@/components/weather/WeatherScene';
-import type { GuideScene as Scene } from '@/lib/guide/chapters';
+import type { GuideScene as Scene } from '@/lib/guide/topics';
 import { cx } from '@/lib/cx';
 import { parseWeatherOverride } from '@/lib/weather/override';
 
 /**
- * A painted scene behind a chapter's title (docs/plans/guide.md, 3.3): one of
+ * A painted scene behind a page's title (docs/plans/guide.md, 3): one of
  * the weather plates with its live layer (rain, fog, snow, stars), still under
- * reduced motion. The story's weather moves with the story. Decorative.
+ * reduced motion. Decorative.
  */
 export function GuideScene({
   scene,

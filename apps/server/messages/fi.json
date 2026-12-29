@@ -109,13 +109,61 @@
       "button": "Avaa ryhmänäkymä",
       "note": "Tämä linkki on tarkoitettu vain sinulle. Se toimii {expires} asti.",
       "pin": "Tarvitset myös PIN-koodin, jonka järjestäjä antaa sinulle puhelimessa."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: oletko turvassa?",
+      "heading": "Oletko turvassa?",
+      "body": "{name} aloitti matkan turvatarkistuksen. {message} Avaa sovellus ja vastaa: Olen turvassa, tai Tarvitsen apua.",
+      "button": "Vastaa nyt",
+      "note": "Vain matkan järjestäjät ja oppaat näkevät vastauksesi."
+    },
+    "postcard": {
+      "subject": "{name} lähetti sinulle postikortin: {city}",
+      "heading": "Postikortti: {city}",
+      "body": "{name} kirjoittaa: ”{message}”",
+      "button": "Avaa postikortti",
+      "note": "Kuka tahansa, jolla on tämä linkki, voi avata postikortin mutta ei mitään muuta matkasta. Linkki toimii 30 päivää."
+    },
+    "changesDigest": {
+      "subject": "{trip}: muutoksia suunnitelmaan",
+      "heading": "Suunnitelma muuttui",
+      "body": "Edellisen viestimme jälkeen:",
+      "button": "Avaa matka"
+    },
+    "todosDigest": {
+      "subject": "{trip}: vastaustasi tarvitaan",
+      "heading": "Vastaustasi tarvitaan",
+      "body": "Nämä sulkeutuvat pian:",
+      "button": "Avaa tehtäväsi"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: uutisia järjestäjille",
+      "heading": "Uutisia sinulle järjestäjänä",
+      "body": "Viimeisen tunnin aikana:",
+      "button": "Avaa matka"
+    },
+    "anniversary": {
+      "subject": "Vuosi sitten: {trip}",
+      "heading": "Vuosi sitten",
+      "body": "Vuosi sitten palasit kotiin matkalta {trip}. Ohjelma, kuvat ja ihmiset ovat yhä tallessa, kun haluat muistella.",
+      "button": "Muistele",
+      "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
+    },
+    "anniversaryCapsule": {
+      "subject": "Matkan {trip} aikakapseli on auki",
+      "heading": "Vuosi sitten",
+      "body": "Vuosi sitten palasit kotiin matkalta {trip}. Aikakapseliin jättämänne viestit voi nyt lukea ensimmäistä kertaa.",
+      "button": "Avaa aikakapseli",
+      "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
     }
   },
   "changes": {
     "startAt": "uusi aika",
     "endAt": "uusi päättymisaika",
     "location": "uusi paikka",
-    "title": "uusi nimi"
+    "title": "uusi nimi",
+    "pickup": "uusi noutopaikka",
+    "dropoff": "uusi jättöpaikka"
   },
   "help": {
     "lost": "on eksynyt",
@@ -134,5 +182,78 @@
     "allergies": "Allergiat",
     "intolerances": "Intoleranssit",
     "accessibility": "Esteettömyys"
+  },
+  "push": {
+    "generic": "Matkallasi on päivitys.",
+    "test": {
+      "title": "Ilmoitukset ovat päällä",
+      "body": "Tämä puhelin saa nyt tiedon matkojesi tapahtumista."
+    },
+    "titles": {
+      "invite_needs_approval": "Joku haluaa liittyä",
+      "invite_approved": "Olet mukana",
+      "action_reminder": "Muistutus",
+      "nudge": "Vastaustasi tarvitaan",
+      "activity_changed": "Suunnitelma päivittyi",
+      "activity_cancelled": "Peruttu",
+      "choose_again": "Valitse uudelleen",
+      "consent_withdrawn": "Suostumus peruttu",
+      "menu_published": "Ruokalista julkaistu",
+      "partner_status": "Reaaliaikainen päivitys",
+      "pod_promoted": "Sait paikan",
+      "ride_changed": "Matkustuspäivitys",
+      "help_requested": "Joku tarvitsee apua",
+      "location_shared": "Sijainti jaettu",
+      "chat_private": "Uusi viesti",
+      "chat_reply": "Uusi vastaus",
+      "meal_issue": "Ateria ei ollut oikein",
+      "safety_check": "Oletko turvassa?",
+      "sits_out": "Jää väliin",
+      "mood_check": "Miten jaksat?",
+      "wants_talk": "Joku haluaa jutella",
+      "anniversary": "Vuosi sitten"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
+      "invite_approved": "Olet mukana: {trip}.",
+      "action_reminder": "Muistutus: {action} sulkeutuu pian.",
+      "nudge": "{organizer} odottaa vastaustasi: {action}.",
+      "activity_changed": "{activity} on muuttunut.",
+      "activity_cancelled": "{activity} on peruttu.",
+      "choose_again": "Valintaasi ei enää tarjota: {activity}. Valitse uudelleen.",
+      "consent_withdrawn": "{name} ei enää jaa tarpeitaan matkalla {trip}.",
+      "menu_published": "{partner} julkaisi ruokalistan: {activity}.",
+      "pod_promoted": "Paikka vapautui: olet mukana pienryhmässä {pod}.",
+      "ride_changed": "{driver} ei enää voi ottaa sinua kyytiin: {activity}. Valitse uudelleen, miten matkustat.",
+      "location_shared": "{name} jakaa sijaintinsa kanssasi. Napauta nähdäksesi hänet kartalla.",
+      "chat_reply": "{name} vastasi viestiisi ryhmäkeskustelussa.",
+      "meal_issue": "Osallistuja sanoi, ettei hänen ateriansa kohteessa {activity} ollut oikein. Napauta nähdäksesi.",
+      "safety_check": "{name} kysyy: oletko turvassa? Napauta vastataksesi.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Kumppanin {partner} linkki on lukittu liian monen väärän PIN-koodin jälkeen.",
+      "help_lost": "{name} tarvitsee apua: eksynyt. Napauta nähdäksesi.",
+      "help_ticket": "{name} tarvitsee apua: lippuasia. Napauta nähdäksesi.",
+      "help_other": "{name} tarvitsee apua: jokin muu. Napauta nähdäksesi.",
+      "chat_to_organizers": "{name} kirjoitti järjestäjille.",
+      "chat_to_you": "{name} kirjoitti sinulle.",
+      "sits_out_step": "{name} jättää väliin: {activity}.",
+      "sits_out_day": "{name} jättää loppupäivän väliin, alkaen: {activity}.",
+      "sits_out_back": "{name} tulee sittenkin: {activity}.",
+      "mood_check": "{name} kysyy, miten jaksat.",
+      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
+      "anniversary": "Vuosi sitten olit matkalla {trip}. Katso taaksepäin.",
+      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki."
+    },
+    "status": {
+      "ready": "Valmiina sinulle",
+      "on_time": "Aikataulussa",
+      "delayed": "Myöhässä",
+      "arrived": "Saapunut",
+      "info": "Uusi päivitys"
+    },
+    "away": {
+      "title": "Sillä aikaa kun olit poissa",
+      "body": "Matkasi uutiset odottavat kellon alla."
+    }
   }
 }

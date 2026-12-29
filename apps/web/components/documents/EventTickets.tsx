@@ -9,7 +9,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { cx } from '@/lib/cx';
 import { useDocuments, type DocumentItem } from '@/lib/parse/media';
 import type { Timeline, TimelineActivity } from '@/lib/parse/timeline';
-import { DocumentForm, DocumentRow, QrCodeSvg } from './DocumentsVault';
+import { DocumentForm, DocumentRow, QrDialog } from './DocumentsVault';
 
 /** Events whose tickets get their own section even before there is one. */
 const ticketedTypes = new Set(['transport', 'ticketed']);
@@ -171,22 +171,7 @@ export function EventTickets({
         />
       ) : null}
 
-      {qr?.qrPayload ? (
-        <Dialog
-          open
-          onOpenChange={(o) => !o && setQr(null)}
-          title={qr.title}
-          closeLabel={td('close')}
-        >
-          <div className="flex flex-col items-center gap-3 rounded-control bg-[#FFFFFF] p-5 text-[#000000]">
-            <QrCodeSvg payload={qr.qrPayload} label={td('qrLabel', { title: qr.title })} />
-            <p className="select-all break-all text-center font-mono text-lg font-bold">
-              {qr.qrPayload}
-            </p>
-          </div>
-          <p className="mt-3 text-center text-sm text-text-muted">{td('qrHint')}</p>
-        </Dialog>
-      ) : null}
+      {qr?.qrPayload ? <QrDialog doc={qr} onClose={() => setQr(null)} /> : null}
       {editingDoc ? (
         <DocumentForm
           key={editingDoc.id}

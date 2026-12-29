@@ -4,6 +4,7 @@ import { AppMark } from '@/components/art/AppMark';
 import { Bubble } from '@/components/art/Bubble';
 import { ModuleArt, type ArtKind, type BubbleTone } from '@/components/art/ModuleArt';
 import { Scenery } from '@/components/art/Scenery';
+import { ForgetKeptData } from '@/components/pwa/ForgetKeptData';
 import { Button } from '@/components/ui/Button';
 import { Link, redirect } from '@/i18n/navigation';
 import { getHappeningTripId } from '@/lib/parse/server';
@@ -30,6 +31,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
   return (
     <main id="main" className="relative flex min-h-dvh flex-col">
+      <ForgetKeptData />
       <div aria-hidden className="app-backdrop" />
       <section className="mx-auto flex w-full max-w-3xl flex-col items-start gap-5 px-6 pt-10 sm:pt-16">
         <p className="flex items-center gap-2.5 text-lg font-extrabold text-text">

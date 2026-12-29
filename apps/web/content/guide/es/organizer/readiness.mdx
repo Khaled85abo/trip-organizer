@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Revisa el plan antes de salir',
+  summary: 'La aplicación compara tu plan con la realidad y señala qué conviene mirar.',
+};
+
+<Ui k="planChecker.title" /> está arriba en <Ui k="tripNav.dashboard" />. Dice
+<Ui k="planChecker.ready" />, o enumera lo que hay que revisar.
+
+<Screen
+  id="readiness"
+  alt="La revisión antes de salir con 3 cosas que mirar: terreno empinado para una persona que camina despacio y elecciones pendientes para el barco y el almuerzo, cada una con Abrir el paso y Está bien así."
+/>
+
+## Qué se comprueba
+
+- Tiempo: etapas que se solapan, poco margen para ir andando de un sitio a otro y etapas al aire libre que acaban después de la puesta de sol.
+- Fechas: festivos y días en que tiendas y monumentos cierran pronto.
+- Personas: caminatas largas, escaleras o falta de acceso sin escalones cuando alguien del viaje lo necesita.
+- Elecciones: respuestas que aún faltan poco antes de un plazo.
+
+En cada punto, toca <Ui k="planChecker.open" /> para cambiar el plan o <Ui k="planChecker.fine" /> para descartarlo. Un punto descartado solo vuelve si la etapa cambia.
+
+<GoodToKnow>
+
+La revisión te ayuda, pero no conoce los horarios de apertura ni el tráfico local. Confirma las horas importantes con el propio lugar.
+
+</GoodToKnow>
+
+## Pide al grupo que lleve cosas
+
+En <Ui k="packing.title" />, añade lo que el grupo necesita una sola vez, como un botiquín. Los participantes eligen qué llevan y tú ves quién se encarga de cada cosa.

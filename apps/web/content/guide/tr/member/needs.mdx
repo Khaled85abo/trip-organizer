@@ -1,0 +1,79 @@
+export const meta = {
+  title: 'İhtiyaçlarınızı bildirme',
+  summary:
+    'Beslenmenizi, alerjilerinizi ve erişim ihtiyaçlarınızı bir kez girin, kimin göreceğine siz karar verin.',
+};
+
+Seyahat profiliniz size aittir ve her gezide yeniden kullanılır. Bir gezi onu yalnızca siz kabul ederseniz görür.
+
+## Seyahat profilinizi doldurun
+
+1. <Ui k="nav.settings" /> sekmesini açıp adınıza dokunun.
+2. Yiyemediklerinizi işaretleyin ve ne kadar ciddi olduğunu belirtin. Eser miktar bile tehlikeli olabiliyorsa <Ui k="allergens.severity.severe" /> seçeneğini seçin.
+3. Önemli olan diğer şeyleri ekleyin: içecekler, hareket etme, ilaçlar, acil durum kişisi.
+
+<Screen
+  id="profile-allergy"
+  alt="Seyahat profilindeki alerjiler: Gluten işaretli ve Ciddi alerji olarak belirtilmiş; Alerjiniz ne kadar ciddi? (Gluten) sorusu ve adrenalin kalemi için bir anahtar."
+>
+  <Spot at="gluten">Restoranların yasal olarak bildirmesi gereken 14 alerjen</Spot>
+  <Spot at="severe">
+    Ciddiyet: alerji mi, yoksa eser miktarının bile tehlikeli olduğu ciddi bir alerji mi
+  </Spot>
+</Screen>
+
+## Bu gezinin ne göreceğine karar verin
+
+Katıldığınızda <Ui k="consent.title" /> ekranı neyi paylaşmak istediğinizi sorar. Her anahtarda kimin neyi göreceği yazar.
+
+<Screen
+  id="consent"
+  alt="Bu gezide paylaştıklarınız: ihtiyaçlarımı organizatörlerle paylaşma, iş ortaklarının ihtiyaçlarımı ismim olmadan görmesi, ismimi iş ortaklarına gösterme (kapalı) ve acil durum kişimi paylaşma anahtarları."
+>
+  <Spot at="organizers">
+    Organizatörler ihtiyaçlarınızı görür; yemekler ve ulaşım size göre ayarlanır
+  </Spot>
+  <Spot at="partners">Restoranlar ve diğer iş ortakları da görür, ama adınız olmadan</Spot>
+</Screen>
+
+<Diagram id="allergy-flow" />
+
+## Fikrinizi değiştirin
+
+<Ui k="tripNav.todo" /> sekmesini açıp <Ui k="consent.title" /> yanındaki <Ui k="todo.review" />
+düğmesine dokunun. Paylaşmayı bırakırsanız organizatörler ihtiyaçlarınızı artık görmez; yemekler
+için onlarla doğrudan konuşun.
+
+<GoodToKnow>
+
+Sağlık bilgileri gezi bittikten sonra geziden silinir: organizatörler başka bir süre seçmediyse 30 gün sonra, en geç 90 gün sonra. Kendi profiliniz sizde kalır.
+
+</GoodToKnow>
+
+## İlacınız için hatırlatma
+
+1. <Ui k="nav.settings" />, ardından <Ui k="medicine.title" /> bölümünü açın.
+2. <Ui k="medicine.add" /> düğmesine dokunun ve ne alacağınızı kendi sözlerinizle yazın.
+3. Zamanını seçin: yemekle, evdeki saate göre ya da yerel saate göre.
+
+Vakti gelince hatırlatma <Ui k="nav.myTrip" /> ekranında görünür. Bu telefonda kalır ve gezideki hiç kimse görmez.
+
+<Important>
+
+Uygulama kapalıyken çalamaz. Kaçırmamanız gereken ilaçlar için telefonunuzda da alarm kurun.
+
+</Important>
+
+## Namaz vakitleri ve oruç
+
+Önce <Ui k="nav.settings" />, sonra <Ui k="prayer.title" /> bölümünü açın. Gezinin her günü için grubun o gün bulunduğu yerdeki vakitleri ve kıble yönünü görürsünüz.
+
+- Gezi günlerinde sade bir satır görmek için <Ui k="prayer.show" /> seçeneğini açın.
+- Sahurun ne zaman bittiğini ve iftarın ne zaman başladığını da görmek için <Ui k="prayer.fasting" /> seçeneğini açın.
+
+<Screen
+  id="prayer"
+  alt="11 Haziran Cuma günü Krog Ankaret için namaz vakitleri: imsak, güneş, öğle, ikindi, akşam ve yatsı; sıradaki namaz işaretli, altında seçenekler."
+/>
+
+Vakitler telefonunuzda hesaplanır ve seçimleriniz orada kalır. Gezideki hiç kimse bunları görmez.

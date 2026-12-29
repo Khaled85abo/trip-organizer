@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Den Plan vor der Abreise prüfen',
+  summary:
+    'Die App vergleicht deinen Plan mit der Wirklichkeit und zeigt, was du ansehen solltest.',
+};
+
+<Ui k="planChecker.title" /> steht oben in <Ui k="tripNav.dashboard" />. Dort liest du
+<Ui k="planChecker.ready" /> oder eine Liste der offenen Punkte.
+
+<Screen
+  id="readiness"
+  alt="Die Prüfung vor der Abreise mit 3 Punkten: steiles Gelände für eine Person, die langsam geht, und fehlende Auswahl für Schiff und Mittagessen, jeweils mit Programmpunkt öffnen und Passt so."
+/>
+
+## Was geprüft wird
+
+- Zeit: Stationen, die sich überschneiden, zu wenig Zeit für Fußwege und Stationen im Freien, die nach Sonnenuntergang enden.
+- Datum: Feiertage und Tage, an denen Läden und Sehenswürdigkeiten früh schließen.
+- Menschen: lange Wege, Treppen oder fehlender stufenloser Zugang, wenn jemand auf der Reise ihn braucht.
+- Auswahl: Antworten, die kurz vor einer Frist noch fehlen.
+
+Tippe bei einem Punkt auf <Ui k="planChecker.open" />, um den Plan zu ändern, oder auf <Ui k="planChecker.fine" />, um ihn auszublenden. Ein ausgeblendeter Punkt kommt nur zurück, wenn sich die Station ändert.
+
+<GoodToKnow>
+
+Die Prüfung hilft dir, kennt aber weder Öffnungszeiten noch den Verkehr vor Ort. Kläre wichtige Zeiten mit dem Ort selbst.
+
+</GoodToKnow>
+
+## Die Gruppe etwas mitbringen lassen
+
+Ergänze in <Ui k="packing.title" />, was die Gruppe einmal braucht, zum Beispiel einen Verbandskasten. Teilnehmende wählen, was sie mitbringen, und du siehst, wer was übernommen hat.

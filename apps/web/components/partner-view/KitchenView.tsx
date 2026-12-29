@@ -3,6 +3,7 @@
 import {
   BellRing,
   Check,
+  Clock,
   Mail,
   Phone,
   Printer,
@@ -190,6 +191,8 @@ function ChangeBanner({
     switch (c.kind) {
       case 'headcount':
         return t('change.headcount', { activity, from: c.from, to: c.to });
+      case 'kept':
+        return t('change.kept', { activity, from: c.from, to: c.to });
       case 'dish':
         return t('change.dish', {
           activity,
@@ -324,6 +327,13 @@ function ActivitySheet({
         </p>
       ) : null}
 
+      {activity.keptForLater ? (
+        <p className="flex w-fit items-center gap-2 rounded-control bg-surface-sunken px-4 py-3 text-lg font-semibold print:text-xl">
+          <Clock aria-hidden className="size-5" />
+          {t('keptForLater', { count: activity.keptForLater })}
+        </p>
+      ) : null}
+
       {activity.dishCounts ? (
         <section className="flex flex-col gap-2">
           {activity.dishCounts.length ? (
@@ -450,6 +460,11 @@ function ActivitySheet({
           {activity.needsNotShared ? (
             <p className="text-sm text-text-muted">
               {t('notShared', { count: activity.needsNotShared })}
+            </p>
+          ) : null}
+          {activity.mealIssues ? (
+            <p className="rounded-control bg-surface-sunken px-3 py-2 text-sm font-semibold">
+              {t('mealIssues', { count: activity.mealIssues })}
             </p>
           ) : null}
         </section>

@@ -4,6 +4,7 @@
 @import './app-icons.css';
 @import './weather.css';
 @import './guide.css';
+@import './in-sync.css';
 
 /*
  * Components use semantic tokens only (bg-surface, text-primary, rounded-card, …).

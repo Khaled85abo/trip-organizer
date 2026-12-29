@@ -18,6 +18,7 @@ import {
   assertWritable,
   audit,
   firstNameOf,
+  mapLimit,
   master,
   organizerUsers,
   requireUser,
@@ -532,11 +533,14 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
 
     const describe = async (thread: ParseObject) => {
       const lastReadAt = readAt.get(thread.id!);
+      const lastMessageAt = thread.get('lastMessageAt') as Date | undefined;
       const unreadQuery = new Parse.Query('Message')
         .equalTo('thread', thread)
         .notEqualTo('authorMember', member)
         .doesNotExist('deletedAt');
       if (lastReadAt) unreadQuery.greaterThan('createdAt', lastReadAt);
+      // Read since its last message: nothing to count (most lines, most of the time).
+      const caughtUp = !lastMessageAt || (lastReadAt && lastMessageAt <= lastReadAt);
       return {
         threadId: thread.id!,
         kind: thread.get('kind') as ChatThreadKind,
@@ -544,7 +548,7 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
         lastMessageAt: (thread.get('lastMessageAt') as Date | undefined)?.toISOString() ?? null,
         lastMessage: (thread.get('lastMessage') as Record<string, unknown> | undefined) ?? null,
         lastReadAt: lastReadAt?.toISOString() ?? null,
-        unread: await unreadQuery.count(master),
+        unread: caughtUp ? 0 : await unreadQuery.count(master),
       };
     };
     const empty = (kind: ChatThreadKind, memberId: string | null) => ({
@@ -557,7 +561,8 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
       unread: 0,
     });
 
-    const described = await Promise.all(threads.map(describe));
+    // Up to a thousand lines for organizers: a few counts at a time, not all at once (S40).
+    const described = await mapLimit(threads, 8, describe);
     const groupItem = group ? described[0]! : empty('trip', null);
     const lineItems = described.slice(group ? 1 : 0);
     return {

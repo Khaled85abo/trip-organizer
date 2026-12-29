@@ -1,26 +1,14 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { isOrganizerRole, isThemeId, type ThemeId } from '@trip-organizer/shared';
 import { auth } from '@/auth';
-import { SharingKeeper } from '@/components/help/Help';
-import { LocationShareKeeper } from '@/components/location/LocationSharing';
-import { AppShell } from '@/components/layout/AppShell';
-import { TripCover } from '@/components/trip/TripCover';
-import { TripHeader } from '@/components/trip/TripHeader';
-import { TripBackdropSwitch, TripHeaderSwitch } from '@/components/weather/TripChrome';
-import { WeatherSceneProvider } from '@/components/weather/WeatherSceneProvider';
+import { PhonesInSync } from '@/components/moments/PhonesInSync';
+import { TripFrame } from '@/components/trip/TripFrame';
 import { readAppearance } from '@/lib/appearance/server';
-import { TripFocusProvider } from '@/lib/trip/focus';
+import { isObjectId } from '@/lib/ids';
 import { getMyMembership, getTrip } from '@/lib/parse/server';
-import { ThemeScope } from '@/lib/theme/ThemeScope';
 
-/**
- * Inside a trip, the whole screen takes the trip's theme: colours, fonts,
- * scenery, ambient layer and motion personality (ADR-0003). Organizers see
- * the planning tab and tools; the server decides, the tabs only reflect it.
- * The top of the screen is the trip's cover photo, set by an organizer; a
- * trip without one shows only its theme's sky, never generated scenery.
- */
+/** The signed-in member's trip around its screens (components/trip/TripFrame.tsx). */
 export default async function TripLayout({
   children,
   params,
@@ -29,6 +17,7 @@ export default async function TripLayout({
   params: Promise<{ locale: string; tripId: string }>;
 }) {
   const { locale, tripId } = await params;
+  if (!isObjectId(tripId)) notFound();
   setRequestLocale(locale);
   const session = await auth();
   const token = session?.parseSessionToken;
@@ -38,54 +27,21 @@ export default async function TripLayout({
       ? await getMyMembership(tripId, session.user.id, token)
       : null;
   const { mode, previewTheme } = await readAppearance();
-  const t = await getTranslations('trip');
-  const themeId: ThemeId = trip && isThemeId(trip.theme.id) ? trip.theme.id : 'home';
-
-  const shell = (
-    <AppShell
-      userName={session?.user?.name ?? session?.user?.email ?? ''}
-      userEmail={session?.user?.email ?? null}
-      previewTheme={previewTheme}
-      themeId={themeId}
-      nav={
-        trip
-          ? {
-              kind: 'trip',
-              tripId,
-              organizer: Boolean(membership && isOrganizerRole(membership.role)),
-              memories: trip.status === 'wrapped' || trip.status === 'archived',
-            }
-          : { kind: 'home' }
-      }
-      header={trip ? <TripHeaderSwitch header={<TripHeader trip={trip} />} /> : undefined}
-      scenery={!trip}
-      backdrop={
-        trip ? (
-          <TripBackdropSwitch
-            backdrop={
-              trip.coverInfo ? <TripCover tripId={trip.objectId} alt={t('coverAlt')} /> : null
-            }
-          />
-        ) : undefined
-      }
-    >
-      {children}
-      {trip ? <SharingKeeper tripId={tripId} /> : null}
-      {trip ? <LocationShareKeeper tripId={tripId} /> : null}
-    </AppShell>
-  );
 
   return (
-    <ThemeScope themeId={themeId} mode={mode} accent={trip?.theme.accent} className="min-h-dvh">
-      {/* My Trip's weather scene, badge and bell (docs/plans/weather-scenes.md); idle elsewhere.
-          The day in view is shared by My Trip and the map, for this trip only. */}
-      {trip ? (
-        <TripFocusProvider key={tripId}>
-          <WeatherSceneProvider tripId={tripId}>{shell}</WeatherSceneProvider>
-        </TripFocusProvider>
-      ) : (
-        shell
-      )}
-    </ThemeScope>
+    <TripFrame
+      tripId={tripId}
+      trip={trip}
+      role={membership?.role ?? null}
+      user={{
+        name: session?.user?.name ?? session?.user?.email ?? '',
+        email: session?.user?.email ?? null,
+      }}
+      mode={mode}
+      previewTheme={previewTheme}
+    >
+      {children}
+      {trip ? <PhonesInSync tripId={tripId} /> : null}
+    </TripFrame>
   );
 }

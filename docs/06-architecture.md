@@ -247,8 +247,9 @@ A separate process (same image as the server, different command) runs jobs on a 
 `notify(recipients, event)` in Cloud Code fans out to channels based on each member's preferences:
 - **In-app:** a `Notification` object, delivered live via LiveQuery.
 - **Email:** Nodemailer over SMTP with HTML templates rendered in the trip's theme and the recipient's language. Members can turn email off; everything still arrives in the app.
-- **Web Push:** `web-push` with VAPID. Subscriptions are stored in `PushSubscription`. Expired endpoints are cleaned up.
-- Quiet hours and per-category settings apply. Critical day-of messages override quiet hours.
+- **Web Push** (built 2026-12-26, [plan](plans/web-push.md)): `web-push` encrypts each message for the phone (RFC 8291) and signs it with the server's VAPID key; the server sends it through `deps.fetch`, only over HTTPS to the browsers' own push services (`PUSH_HOSTS` adds others), without redirects, within 5 s. Subscriptions are stored in `PushSubscription` (master only) with the session that turned them on and the phone's time zone; they end with the session (`afterLogout`, *Sign out on all devices*, the 30-day end, and a check before every send), when the push service answers 404 or 410, and 60 days after the app was last opened on the phone. The message is the bell's title and line in the member's language (`push` in the server catalogues); a tap opens the screen the bell would. The service worker shows it unless the app is in front.
+- Per-group channels (`notificationGroup` in `packages/shared`: safety, plan, reminders, chat, organizer) and quiet hours by each phone's clock apply. Safety and help, and changes to a step in the next 12 hours (`urgent`), override quiet hours and go with `Urgency: high`. Only kinds worth an interruption go to a phone (`worthAPhone`), within per-member limits read from the last day's notifications (`pushAllowed`: once per thing per 10 min, 2 min apart, 6 ordinary a day; safety none). `Notification.delivery` records `{ email, push, urgent?, tag?, digest?, held? }`.
+- **Sending in the background** (D14): `notify()` queues each member's email, digest item and push as a `Delivery`; the worker's delivery loop sends them every 2 seconds, safety first, with retries. Emails that can wait go into digests (D11, `EmailDigest`); what quiet hours held goes as one push when they end (D12). See [plans/web-push.md, section 8](plans/web-push.md#8-next-email-and-sending-d11d14).
 
 ## Files
 
@@ -277,13 +278,17 @@ Photos and videos are memories members may come back to in twenty years, so they
 ## Offline & PWA
 
 - **Installable PWA** (built): `app/manifest.ts`, icons drawn from the app mark (`npm run icons:build -w @trip-organizer/web`), Apple web-app tags, and an offer to add the app to the home screen on the trip list and in the Settings sheet: the browser's own prompt where there is one (Chromium), Safari's two Share-sheet steps on iOS. Hidden once the app runs installed.
-- **Service worker** (built, `public/sw.js`, production builds only): an offline page when a page cannot load, and Next.js's hashed static files cache-first. It stores no pages and no trip data. Served with `no-cache` and its own CSP.
-- *Still to come (Phase 3.6):* the rest of this section.
-- **App shell** is precached. **Trip data** persists from the TanStack Query cache to IndexedDB.
-- **Tickets and documents** for the next 48 h are cached automatically. Members can mark others "available offline".
+- **Service worker** (built, `public/sw.js`, production builds only, v6): an offline page when a page cannot load, Next.js's hashed static files cache-first, the guide's pages and [live screens](plans/guide-live-screens.md) (nine topics whole with a trip that is near), and since step 3 of the [offline plan](plans/offline.md) the member's screens of trips in their window (below). Nothing else of the app is stored. Served with `no-cache` and its own CSP.
+- **Connection notice** (built 2026-12-25, [offline plan](plans/offline.md) step 1): `lib/pwa/connection.ts` knows whether Parse can be reached (the browser's offline event, and a check of `/health` after a failed request, a closed live socket or a screen Next.js could not fetch). TanStack Query's `onlineManager` follows it, so loading pauses offline and refreshes when back, and screens keep what they loaded. `ConnectionNotice` (in `AppShell`) says so, with the data's age, and folds into an *Offline* pill. `experimental.useOffline` keeps a tab tapped offline waiting on the open screen.
+- **Kept data** (built 2026-12-25, plan step 2): `PersistQueryClientProvider` saves to IndexedDB (`trip-organizer-offline`, one entry per account) only what `lib/offline/keep.ts` allows: the member's own view of trips from 2 days before to 1 day after. That means the trip list, timeline, their documents and the group's by time, who's who, the weather for today and the next 2 days, and route lines; never chat, photos, positions or organizer tools. It is trimmed on save and on restore, dropped by a new build or after 30 days, fetched ahead for trips in their window (`KeepAhead`), and wiped at sign-out. About 0.2 MB for a two-week trip.
+- **Kept screens** (built 2026-12-25, plan step 3). `KeepAhead` tells the worker which screens to keep (`lib/offline/screens.ts`): the trip list and, for each trip in its window, My trip, list, map, to-dos, emergency, documents, who's who, and its steps from 48 h before to 24 h after. Never organizer tools, chat or photos. The worker (cache `kept-screens`) fetches them ahead with the files they load, including the code chunks loaded on demand that Turbopack names in other chunks. It serves them network first, falling back to the copy after a failure, a server error or 6 s. Without signal, the start address `/` goes to the trip happening now. `OfflineNavigation` opens a kept screen with a page load when offline. The copies contain the session's token (D1); they are dropped when the trip's window closes and wiped at sign-out. About 6.6 MB of screens and files for a two-week trip.
+- **Kept files** (built 2026-12-25, plan step 4): `KeepAhead` keeps, in the cache `kept-files`, each trip's cover, the weather plates of its next days' steps, and the files of the documents kept by D3 (or pinned, `lib/offline/pins.ts`), fetched with CORS from signed links under stable names. Only pictures and PDFs, with `nosniff` and a sandbox CSP on pictures. `useFileUrls` falls back to them without a link. The worker answers `/__kept-file/…`. Offline, documents open in the app's viewer, and the screen stays on while a code shows. The bucket needs CORS for `GET` ([deployment](deployment.md#media-storage)).
+- *Still to come (Phase 3.6, [offline plan](plans/offline.md), D1–D4 confirmed):* the rest of this section, within the plan's storage rule: only trips close to their dates, only the member's own view, a budget, wiped at sign-out.
+- **App shell** is precached. **Trip data** persists from the TanStack Query cache to IndexedDB (built: *Kept data* above).
+- **Tickets and documents** for the next 48 h are cached automatically. Members can mark others "available offline" (built: *Kept files* above).
 - **Map tiles** for the trip area are cached when viewed.
 - **Offline writes** (check-in, choice, "running late") are queued and replayed. The server is authoritative, and changes after a deadline are rejected with a friendly explanation.
-- A clear offline indicator is shown, and stale data shows its age ("updated 12 min ago").
+- A clear offline indicator is shown, and stale data shows its age ("updated 12 min ago"): built (the connection notice above).
 
 ## Internationalization
 
@@ -295,7 +300,7 @@ Photos and videos are memories members may come back to in twenty years, so they
 ## Security headers
 
 - A **nonce-based CSP** with `connect-src` limited to the app, Parse, LiveQuery (wss), Keycloak, and map-tile origins. Tests assert the policy, following the pattern in Huge's `server/test/hardening.test.js`.
-- HSTS, `X-Content-Type-Options`, a strict `Referrer-Policy` (which matters because tokens appear in invite and partner URLs), `Permissions-Policy`, and `frame-ancestors 'none'`.
+- HSTS, `X-Content-Type-Options`, a strict `Referrer-Policy` (which matters because tokens appear in invite and partner URLs), `Permissions-Policy`, and `frame-ancestors 'none'`. Only the guide's [live screens](plans/guide-live-screens.md) may be framed, by the app itself, and they may not connect to Parse.
 - More in [08 · Privacy & security](08-privacy-and-security.md).
 
 ---

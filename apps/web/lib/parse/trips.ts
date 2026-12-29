@@ -9,6 +9,7 @@ import {
 } from '@trip-organizer/shared';
 import { loadParse } from './client';
 import { cloud } from './cloud';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession, type ParseSession } from './ParseSessionProvider';
 
@@ -78,7 +79,11 @@ export function useMyTrips() {
     myTripsKey,
     [session.userId],
   );
-  return useQuery({ queryKey: myTripsKey, queryFn: () => fetchMyTrips(session) });
+  return useQuery({
+    queryKey: myTripsKey,
+    queryFn: () => fetchMyTrips(session),
+    gcTime: KEPT_GC_TIME,
+  });
 }
 
 export interface MyAccess {

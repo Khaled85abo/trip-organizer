@@ -71,6 +71,13 @@ describe('facilities', () => {
     await t.ok('setConsent', consent(false), mika.session);
 
     const summary = await t.ok('facilityNeeds', { tripId }, owner.session);
+    // Audited, like every read of what members shared (security-review-2.md, S45).
+    const audits = await t.api(
+      'GET',
+      `/classes/AuditLog?where=${encodeURIComponent(JSON.stringify({ action: 'private.read', target: 'facilities' }))}`,
+      { master: true },
+    );
+    expect(audits.body.results.length).toBeGreaterThanOrEqual(1);
     expect(summary.withNeeds).toBe(1);
     expect(summary.needs).toMatchObject({ wheelchair: 1, coldMedication: 1, restBreaks: 0 });
     expect(JSON.stringify(summary)).not.toMatch(/anna|mika/i);

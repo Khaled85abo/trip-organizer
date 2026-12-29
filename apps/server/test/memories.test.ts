@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MongoClient } from 'mongodb';
 import sharp from 'sharp';
+import { Readable } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { exifTakenAt, toIso } from '../src/files/exif';
 import { transcodeVideos, verifyMedia } from '../src/worker/mediaJobs';
@@ -255,6 +256,41 @@ describe('Download all', () => {
       expect(captions).toMatch(/Sjökrogen at dusk/);
       expect(captions).not.toMatch(/Oops/);
     }
+  });
+
+  it('lets go of the file it was reading when a download stops (security-review-2.md, S31)', async () => {
+    const store = t.server.files;
+    const get = store.get.bind(store);
+    const stalled: Readable[] = [];
+    // Every file arrives as a stream that sends a little and then stalls.
+    store.get = async (key: string) => {
+      const real = await get(key);
+      if (!real) return real;
+      const body = new Readable({ read() {} });
+      body.push(Buffer.alloc(1024));
+      stalled.push(body);
+      return { ...real, body };
+    };
+    try {
+      const { path } = await t.ok('mediaArchiveLink', { tripId }, anna.session);
+      const aborter = new AbortController();
+      const res = await fetch(`${origin()}${path}`, { signal: aborter.signal });
+      const reader = res.body!.getReader();
+      await reader.read();
+      // One archive at a time per person.
+      expect((await fetch(`${origin()}${path}`)).status).toBe(429);
+      aborter.abort();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(stalled.length).toBeGreaterThan(0);
+      expect(stalled.every((body) => body.destroyed)).toBe(true);
+    } finally {
+      store.get = get;
+    }
+    // The person may download again.
+    const { path } = await t.ok('mediaArchiveLink', { tripId }, anna.session);
+    const again = await fetch(`${origin()}${path}`);
+    expect(again.status).toBe(200);
+    await again.arrayBuffer();
   });
 
   it('refuses a changed or foreign link', async () => {

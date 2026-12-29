@@ -1,5 +1,6 @@
 import {
   askForHelpInputSchema,
+  type AskForHelpInput,
   guideRoles,
   helpRequestIdInputSchema,
   isGuideRole,
@@ -63,69 +64,82 @@ function stamp(location: SharedLocation, now: Date) {
 
 const firstName = (member: ParseObject) => firstNameOf(member);
 
+/**
+ * Opens (or updates) a member's help request and tells the guides: `askForHelp`,
+ * and the safety check's *I need help* (docs/plans/day-companions.md, section 6).
+ */
+export async function openHelpRequest(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  user: ParseUser,
+  input: AskForHelpInput,
+) {
+  const access = await tripAccess(Parse, input.tripId, user);
+  assertWritable(access.trip);
+  const activity = input.activityId
+    ? await activityOfTrip(Parse, input.tripId, input.activityId)
+    : undefined;
+  const now = new Date();
+
+  // One open request per member and kind: asking again updates it.
+  const existing = await new Parse.Query('HelpRequest')
+    .equalTo('trip', access.trip)
+    .equalTo('tripMember', access.member)
+    .equalTo('kind', input.kind)
+    .equalTo('status', 'open')
+    .first(master);
+  const help = existing ?? new Parse.Object('HelpRequest');
+  help.set({
+    trip: access.trip,
+    tripMember: access.member,
+    name: firstName(access.member),
+    kind: input.kind,
+    status: 'open',
+    purgeAt: new Date(now.getTime() + PURGE_AFTER_MS),
+  });
+  if (activity) help.set('activity', activity);
+  for (const key of ['message', 'phone'] as const) {
+    if (input[key]) help.set(key, input[key]);
+  }
+  if (input.location) {
+    help.set('location', stamp(input.location, now));
+    if (input.shareMinutes)
+      help.set('sharingUntil', new Date(now.getTime() + input.shareMinutes * 60_000));
+    else help.unset('sharingUntil');
+  }
+  help.setACL(await helpAcl(Parse, access.trip, user));
+  await help.save(null, master);
+
+  if (!existing) {
+    const guides = (await guideMembers(Parse, access.trip)).filter(
+      (g) => g.id !== access.member.id,
+    );
+    const title = access.trip.get('title') as TranslatableText;
+    await notify(Parse, deps, {
+      users: guides.map((g) => g.get('user') as ParseUser | undefined),
+      trip: access.trip,
+      kind: 'help_requested',
+      payload: { name: firstName(access.member), helpKind: input.kind, requestId: help.id },
+      email: {
+        kind: 'helpRequested',
+        path: `/trips/${access.trip.id}/map?help=${help.id}`,
+        params: (locale) => ({
+          trip: pickText(title, locale),
+          name: firstName(access.member),
+          reason: serverMessages[locale].help[input.kind],
+          message: input.message ?? '',
+        }),
+      },
+    });
+  }
+  return { requestId: help.id, sharingUntil: help.get('sharingUntil') ?? null };
+}
+
 export function registerHelp(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('askForHelp', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(askForHelpInputSchema, request.params);
-    const access = await tripAccess(Parse, input.tripId, user);
-    assertWritable(access.trip);
-    const activity = input.activityId
-      ? await activityOfTrip(Parse, input.tripId, input.activityId)
-      : undefined;
-    const now = new Date();
-
-    // One open request per member and kind: asking again updates it.
-    const existing = await new Parse.Query('HelpRequest')
-      .equalTo('trip', access.trip)
-      .equalTo('tripMember', access.member)
-      .equalTo('kind', input.kind)
-      .equalTo('status', 'open')
-      .first(master);
-    const help = existing ?? new Parse.Object('HelpRequest');
-    help.set({
-      trip: access.trip,
-      tripMember: access.member,
-      name: firstName(access.member),
-      kind: input.kind,
-      status: 'open',
-      purgeAt: new Date(now.getTime() + PURGE_AFTER_MS),
-    });
-    if (activity) help.set('activity', activity);
-    for (const key of ['message', 'phone'] as const) {
-      if (input[key]) help.set(key, input[key]);
-    }
-    if (input.location) {
-      help.set('location', stamp(input.location, now));
-      if (input.shareMinutes)
-        help.set('sharingUntil', new Date(now.getTime() + input.shareMinutes * 60_000));
-      else help.unset('sharingUntil');
-    }
-    help.setACL(await helpAcl(Parse, access.trip, user));
-    await help.save(null, master);
-
-    if (!existing) {
-      const guides = (await guideMembers(Parse, access.trip)).filter(
-        (g) => g.id !== access.member.id,
-      );
-      const title = access.trip.get('title') as TranslatableText;
-      await notify(Parse, deps, {
-        users: guides.map((g) => g.get('user') as ParseUser | undefined),
-        trip: access.trip,
-        kind: 'help_requested',
-        payload: { name: firstName(access.member), helpKind: input.kind, requestId: help.id },
-        email: {
-          kind: 'helpRequested',
-          path: `/trips/${access.trip.id}/map?help=${help.id}`,
-          params: (locale) => ({
-            trip: pickText(title, locale),
-            name: firstName(access.member),
-            reason: serverMessages[locale].help[input.kind],
-            message: input.message ?? '',
-          }),
-        },
-      });
-    }
-    return { requestId: help.id, sharingUntil: help.get('sharingUntil') ?? null };
+    return openHelpRequest(Parse, deps, user, input);
   });
 
   Parse.Cloud.define('updateHelpLocation', async (request) => {

@@ -316,6 +316,36 @@ describe('opt-in activities and slots', () => {
     );
   });
 
+  it('lets someone who holds a slot save it again (S42)', async () => {
+    await t.ok('saveChoice', { activityId: spaId, value: { slotId: 's1' } }, member.session);
+  });
+
+  it('gives the last place to one of two people booking at once (S42)', async () => {
+    const saunaId = (
+      await t.ok(
+        'saveActivity',
+        {
+          tripId,
+          type: 'ticketed',
+          title: { default: 'Sauna' },
+          startAt: future(90),
+          config: { slots: [{ id: 'one', startAt: future(91), capacity: 1 }] },
+        },
+        owner.session,
+      )
+    ).activityId;
+    const results = await Promise.all(
+      [member, other, owner].map((u) =>
+        t.call('saveChoice', { activityId: saunaId, value: { slotId: 'one' } }, u.session),
+      ),
+    );
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(results.filter((r) => r.error === 'FULL')).toHaveLength(2);
+    expect(await t.ok('slotAvailability', { activityId: saunaId }, member.session)).toEqual({
+      booked: { one: 1 },
+    });
+  });
+
   it('enforces the activity capacity on RSVPs', async () => {
     expectReason(
       await t.call(

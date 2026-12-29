@@ -3,6 +3,7 @@ import { MongoClient, type Db } from 'mongodb';
 import { keycloakEnabled, type ServerConfig } from './config';
 import type { Mailer } from './email/mailer';
 import type { FileStore } from './files/store';
+import { PARSE_BODY_LIMIT_BYTES } from './http/parseGuards';
 import { disabledKeycloakAdapter, keycloakAuthAdapter } from './auth/keycloakAdapter';
 import type { KeycloakVerifier } from './auth/keycloakVerifier';
 import { registerCloud } from './cloud';
@@ -94,6 +95,14 @@ function rateLimits() {
     ...perFunction(['acceptInvitation'], 60, 'Too many attempts. Try again in a minute.', 'user'),
     // A shared location updates at most every 15 s (the function skips faster ones).
     ...perFunction(['updateHelpLocation'], 20, 'Too many location updates.', 'user'),
+    // Starting or changing a share tells the people chosen (docs/plans/web-push.md, 3.6):
+    // nobody can loop it to make someone's phone ring.
+    ...perFunction(
+      ['shareLocation', 'updateLocationShare', 'endLocationShare'],
+      10,
+      'Too many changes to your shared location. Try again in a minute.',
+      'user',
+    ),
     ...perFunction(['askForHelp'], 10, 'Too many requests. Try again in a minute.', 'user'),
     ...perFunction(['searchPlaces'], 30, 'Too many searches. Try again in a minute.', 'user'),
     ...perFunction(
@@ -123,6 +132,89 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The day's companions (docs/plans/day-companions.md). A postcard can send
+    // an email to any address; a safety check emails every member.
+    ...perFunction(['createPostcard'], 5, 'Too many postcards at once. Wait a moment.', 'user'),
+    // Phone notifications (docs/plans/web-push.md): saved each time the app opens;
+    // a test message on request only.
+    ...perFunction(
+      ['pushConfig', 'savePushSubscription', 'deletePushSubscription'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['testPush'], 5, 'Too many test messages. Wait a moment.', 'user'),
+    ...perFunction(
+      ['startSafetyCheck', 'closeSafetyCheck'],
+      6,
+      'Too many safety checks at once. Wait a moment.',
+      'user',
+    ),
+    ...perFunction(
+      ['stampPassport', 'checkMeal', 'claimPackingItem', 'savePackingItem'],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The quiet helpers (docs/plans/quiet-helpers.md). Asking tells every member.
+    ...perFunction(['askMood'], 6, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(
+      [
+        'skipStep',
+        'answerMood',
+        'sittingOut',
+        'moodReport',
+        'saveTripQuestion',
+        'deleteTripQuestion',
+        'tripDoors',
+        'saveTripDoor',
+      ],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The shared moments (docs/plans/shared-moments.md). A story asks Wikipedia.
+    ...perFunction(
+      ['placeStoryOptions', 'savePlaceStory', 'deletePlaceStory'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['addMapPin', 'deleteMapPin', 'keepMeal'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['createBigScreen', 'connectBigScreen', 'updateBigScreen', 'deleteBigScreen'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // Phones in sync: each asks a few times to measure how far off its clock is.
+    ...perFunction(['syncMoment'], 120, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(
+      ['startSyncMoment', 'stopSyncMoment'],
+      12,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveCapsuleNote', 'deleteCapsuleNote'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The screens themselves, without an account: a hotel's may share one address.
+    ...perFunction(['openBigScreen'], 20, 'Too many requests. Try again in a minute.'),
+    ...perFunction(
+      ['bigScreenView', 'bigScreenScene'],
+      300,
+      'Too many requests. Try again in a minute.',
+    ),
+    // The recipient's page, without an account: per address, like partner pages.
+    ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];
 }
 
@@ -235,6 +327,10 @@ export async function buildParseOptions({
     liveQuery: {
       classNames: liveQueryClasses,
       ...(config.LIVEQUERY_REDIS_URL ? { redisURL: config.LIVEQUERY_REDIS_URL } : {}),
+      // A backstop: subscriptions with a `$regex` are refused (requestComplexity
+      // below and cloud/liveQuery.ts), and each regex Parse would still run
+      // blocks the server for at most this long (security-review-2.md, S23).
+      regexTimeout: 10,
     },
     // Parse Files are not used: uploads go to POST /uploads and live in the
     // app's own store (src/files/store.ts), read through `fileUrls`. Parse keeps
@@ -264,7 +360,13 @@ export async function buildParseOptions({
     enableLiveQueryClassLevelPermissionRoles: true,
     installation: { duplicateDeviceTokenActionEnforceAuth: true },
     pages: { encodePageParamHeaders: true },
+    // Bodies are limited and read in server.ts before Parse (security-review-2.md, S24);
+    // Parse's own limit says the same.
+    maxUploadSize: `${PARSE_BODY_LIMIT_BYTES / 1024}kb`,
     requestComplexity: {
+      // Nothing in the app queries with `$regex`, and a slow pattern on a live
+      // subscription stalled every save (security-review-2.md, S23).
+      allowRegex: false,
       includeDepth: 10,
       includeCount: 100,
       subqueryDepth: 10,

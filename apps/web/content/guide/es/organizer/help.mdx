@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Peticiones de ayuda y control de comidas',
+  summary: 'Actúa cuando alguien necesita ayuda o algo falló en una comida.',
+};
+
+## Responde a una petición de ayuda
+
+Los organizadores y los guías de grupo reciben el aviso al momento, de día y de noche. Abre <Ui k="tripNav.map" /> y toca la petición para ver quién es, qué necesita y dónde está, si lo comparte.
+
+<Screen
+  id="guide-map-help"
+  alt="El mapa de Jonas: 1 persona necesita ayuda. Ahmed se ha perdido, visto hace 5 segundos, En el bosque, cerca de una cabaña roja, con Ver en el mapa, Cómo llegar y Resuelto."
+>
+  <Spot at="show">La posición del participante en el mapa</Spot>
+  <Spot at="sorted">Cuando todos vuelven a estar juntos</Spot>
+</Screen>
+
+1. Usa <Ui k="help.showOnMap" /> o <Ui k="help.directions" /> para llegar, o llama.
+2. Acuerda con los demás guías quién va.
+3. Toca <Ui k="help.sorted" /> cuando esté resuelto.
+
+## Da seguimiento a un control de comida
+
+Después de una comida, se pregunta a los participantes con necesidades alimentarias si estuvo bien. Recibes un aviso cuando no fue así. Lee las respuestas en <Ui k="mealCheck.dashboardTitle" />, dentro de <Ui k="tripNav.dashboard" />, y habla con el participante y con la cocina.
+
+<Important>
+
+Si alguien tiene una reacción alérgica, llama primero al número de emergencia. El contacto de emergencia del participante está en <Ui k="tripNav.dashboard" />, si aceptó compartirlo.
+
+</Important>

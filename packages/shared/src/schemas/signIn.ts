@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { languageSchema } from './common';
+import { languageSchema, stripBidiControls } from './common';
 import { emailSchema } from './invitation';
 
 /**
@@ -35,7 +35,7 @@ export const signInWithCodeInputSchema = z.strictObject({
   locale: languageSchema.optional(),
 });
 
-export const displayNameSchema = z.string().trim().min(1).max(80);
+export const displayNameSchema = z.string().overwrite(stripBidiControls).trim().min(1).max(80);
 
 /**
  * Development only: sign in as an address without a code while no email

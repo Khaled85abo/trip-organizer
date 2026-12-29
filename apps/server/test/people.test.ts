@@ -131,7 +131,15 @@ describe('invitations', () => {
     expect(
       (await t.api('GET', '/classes/Trip', { session: stranger.session })).body.results,
     ).toEqual([]);
-    expect(t.mailer.outbox.at(-1)!.to).toBe(owner.email);
+    // The organizer hears in the app now, and by email in the hourly digest (D11).
+    const digest = (
+      await t.api('GET', `/classes/EmailDigest${where({ kind: 'organizer', to: owner.email })}`, {
+        master: true,
+      })
+    ).body.results[0] as { items: { text: string }[] };
+    expect(digest.items.map((i) => i.text)).toContain(
+      'Stranger wants to join Archipelago kick-off. Approve or decline.',
+    );
 
     const list = await t.ok('listInvitations', { tripId }, owner.session);
     const pending = list.find((i: { status: string }) => i.status === 'needs_approval');

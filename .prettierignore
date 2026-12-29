@@ -16,3 +16,6 @@ apps/web/AGENTS.md
 infra/keycloak/themes/trip-organizer/login/resources/css/tokens.css
 # Helm templates are Go templates, not YAML, until rendered.
 infra/helm/*/templates
+# Written by npm run guide:record, guide:email and guide:messages: one line per answer or view.
+apps/web/content/guide-screens/*.json
+apps/web/public/guide

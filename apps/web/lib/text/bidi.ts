@@ -33,3 +33,8 @@ export function route(places: (string | undefined)[], locale: string): string {
     .map(isolate)
     .join(arrow);
 }
+
+/** The same text for a voice: without the marks, and with a pause where the arrow stands. */
+export function spokenText(text: string): string {
+  return text.replace(/[\u2066-\u2069]/g, '').replace(/ [←→] /g, ', ');
+}

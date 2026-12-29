@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Modifier le programme pendant le voyage',
+  summary: 'Déplacez une étape : l’application prévient les personnes concernées.',
+};
+
+1. Ouvrez l’étape dans <Ui k="tripNav.plan" />.
+2. Modifiez l’heure ou le lieu, ou annulez-la, puis enregistrez.
+
+C’est tout. Le programme est à jour pour tous à la fois, inutile d’envoyer un message.
+
+<Screen
+  id="notifications"
+  alt="Les notifications d’un participant après le changement : Programme mis à jour, Bateau du retour a changé."
+/>
+
+## Qui est prévenu, et comment
+
+- Une nouvelle heure, un nouveau lieu, un autre point de départ ou d’arrivée, ou une annulation est annoncé aux participants concernés.
+- Si l’étape commence dans les 12 heures, les téléphones sont notifiés et un e-mail part aussitôt. Pour une annulation, c’est à partir de 48 heures avant.
+- Si elle est plus lointaine, les changements sont réunis dans un seul e-mail : vous pouvez ajuster plusieurs étapes sans submerger personne.
+- La nuit, les téléphones ne sonnent que pour une étape qui commence bientôt.
+- Les partenaires voient le changement sur leur propre page.
+
+Les changements d’une description ou d’une note ne sont pas annoncés. S’ils comptent, écrivez dans la discussion.
+
+## Les nouvelles des partenaires
+
+Un restaurant ou un chauffeur peut signaler un retard ou dire que tout est prêt. Les participants le voient sur l’étape.

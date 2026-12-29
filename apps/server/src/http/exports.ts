@@ -1,3 +1,4 @@
+import { pipeline } from 'node:stream/promises';
 import { Router } from 'express';
 import {
   isOrganizerRole,
@@ -38,6 +39,8 @@ export function exportRoutes({
 }): Router {
   const router = Router();
   const secret = mediaSigningSecret(config);
+  /** People downloading right now: one archive at a time each (S31). */
+  const downloading = new Set<string>();
 
   router.get('/exports/trip-media/:tripId', async (req, res) => {
     const Parse = getParse();
@@ -45,6 +48,8 @@ export function exportRoutes({
     if (!tripId.success) return res.status(404).json({ error: 'NOT_FOUND' });
     const verified = verifyExport(secret, tripId.data, req.query);
     if (typeof verified === 'string') return res.status(403).json({ error: verified });
+    if (downloading.has(verified.userId)) return res.status(429).json({ error: 'RATE_LIMITED' });
+    downloading.add(verified.userId);
     try {
       const trip = await new Parse.Query('Trip').get(tripId.data, master).catch(() => null);
       const member = trip
@@ -90,6 +95,22 @@ export function exportRoutes({
           .format(date)
           .replace(':', '.');
 
+      // Files being read: closed when the download stops. Destroying the archive
+      // alone does not reach a file that is waiting for data (S31).
+      const open = new Set<{ destroy(): void }>();
+      res.once('close', () => {
+        for (const body of open) body.destroy();
+      });
+      const track = <T extends { destroy(): void; once(e: 'close', f: () => void): unknown }>(
+        body: T | null,
+      ) => {
+        if (body) {
+          open.add(body);
+          body.once('close', () => open.delete(body));
+        }
+        return body;
+      };
+
       const captions: string[] = [`${tripTitle}`, ''];
       const entries: ZipEntry[] = visible.map((photo, i) => {
         const file = photo.get('file') as StoredFile;
@@ -108,7 +129,7 @@ export function exportRoutes({
         return {
           name: path,
           date: takenAt,
-          open: async () => (await files.get(key).catch(() => null))?.body ?? null,
+          open: async () => track((await files.get(key).catch(() => null))?.body ?? null),
         };
       });
       entries.push({
@@ -131,15 +152,19 @@ export function exportRoutes({
       );
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-      const zip = zipReadable(entries);
-      zip.on('error', (err) => {
-        logger.error({ err: (err as Error).message }, 'Media export failed');
+      // `pipeline` destroys the archive when the download stops, which closes
+      // the file being read; `pipe` only unhooked it and kept it open (S31).
+      await pipeline(zipReadable(entries), res).catch((err: Error & { code?: string }) => {
+        if (err.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+          logger.error({ err: err.message }, 'Media export failed');
+        }
         res.destroy();
       });
-      zip.pipe(res);
     } catch (err) {
       logger.error({ err: (err as Error).message }, 'Media export failed');
       if (!res.headersSent) res.status(500).json({ error: 'GENERIC' });
+    } finally {
+      downloading.delete(verified.userId);
     }
   });
 

@@ -37,7 +37,6 @@ const tripFieldsSchema = z.object({
 
 const tripMemberFieldsSchema = z.object({
   rsvp: z.enum(rsvpValues).optional(),
-  funFacts: z.record(z.string(), z.string().max(280)).optional(),
   lastSeenAt: z.date().optional(),
 });
 
@@ -56,12 +55,16 @@ export function registerTripGuards(Parse: ParseSdk) {
     const trip = request.object;
     const dirty = trip.dirtyKeys();
     assertOnlyKeys(dirty, organizerEditableTripFields, 'Trip');
-    parseInput(
+    const parsed = parseInput(
       tripFieldsSchema,
       Object.fromEntries(
         dirty.filter((k) => k in tripFieldsSchema.shape).map((k) => [k, trip.get(k)]),
       ),
     );
+    // Keep what was checked, not what was sent: extra keys inside the title,
+    // description or theme used to be stored (security-review-2.md, S46).
+    for (const [key, value] of Object.entries(parsed))
+      if (value !== undefined) trip.set(key, value);
     const start = trip.get('startDate') as Date;
     const end = trip.get('endDate') as Date;
     if (start && end && end < start) throw invalid('endDate: The trip cannot end before it starts');
@@ -71,6 +74,10 @@ export function registerTripGuards(Parse: ParseSdk) {
     syncFileInfo(request.object, 'TripMember');
     if (request.master) return;
     if (!request.original) throw forbidden('Join trips through an invitation.');
+    // Organizers may write every row (its ACL), but their changes go through
+    // Cloud functions: over REST, a row is its own member's alone (S30).
+    const owner = (request.original.get('user') as { id?: string } | undefined)?.id;
+    if (!owner || owner !== request.user?.id) throw forbidden('Only the member can change this.');
     const member = request.object;
     const dirty = member.dirtyKeys();
     assertOnlyKeys(dirty, memberEditableTripMemberFields, 'Membership');

@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Kişileri davet etme ve rol verme',
+  summary: 'Davet gönderin, istekleri onaylayın ve işi paylaşın.',
+};
+
+1. E-posta adreslerini yapıştırın ya da bir CSV dosyası içe aktarın.
+2. <Ui k="people.role" /> altında katılımcı, grup rehberi ya da yardımcı organizatör seçin.
+3. Davetleri gönderin. Liste kimlerin katıldığını gösterir.
+
+<Screen
+  id="people"
+  alt="Kişiler: e-posta adresleri için bir kutuyla Kişileri davet edin, CSV dosyası içe aktar, Şu rolle davet et: Katılımcı ve Davetleri gönder; altında rolleriyle gezideki 9 kişi."
+/>
+
+Bir daveti yeniden gönderebilir ya da geri çekebilirsiniz. Davet 30 gün geçerlidir.
+
+## Farklı bir adresi onaylayın
+
+Davet ettiğinizden başka bir adresle oturum açan kişi <Ui k="people.approvalsTitle" /> altında bekler. Yalnızca kim olduğunu biliyorsanız onaylayın.
+
+## Doğru rolü seçin
+
+<Diagram id="roles" />
+
+<Diagram id="permissions" />
+
+Rolü değiştirmek ya da kişiyi çıkarmak için yanındaki menüyü kullanın. Çıkarılan kişinin gezideki yanıtları, fotoğrafları ve belgeleri silinir.
+
+## Geziyi devredin
+
+Gezinin tek bir sahibi vardır. Başka birini sahip yapmak için <Ui k="people.handOver" /> seçeneğini seçin. Siz yardımcı organizatör olarak kalırsınız.

@@ -1,0 +1,67 @@
+export const meta = {
+  title: 'Seuraa päivää',
+  summary: 'Matkani avautuu siihen, mitä tapahtuu nyt, ja näyttää, mitä on tulossa.',
+};
+
+<Screen
+  id="journey-morning"
+  alt="Matkani perjantaiaamuna: kokoontumispaikka Strömkajenilla on keskiössä merkinnällä Nyt, vene Sandhamniin klo 9.00 odottaa sen yläpuolella, säämerkki näyttää 17 astetta, ja näkyvissä ovat välilehdet Päivä 1 ja Päivä 2."
+>
+  <Spot at="badge">Sää vaiheen paikassa sen aikaan</Spot>
+  <Spot at="tabs">Yksi sivu päivää kohden: pyyhkäise seuraavaan</Spot>
+</Screen>
+
+Päivä on polku. Keskellä oleva vaihe näyttää ajan, paikan ja oman osuutesi. Tulevat ovat sen yläpuolella ja menneet alapuolella. Napauta vaihetta, niin näet kaikki tiedot.
+
+- Pyyhkäise tai napauta päivää, niin näet toisen päivän.
+- Napauta <Ui k="journey.jumpToNow" />, niin palaat nykyhetkeen.
+- Napauta säätä, niin näet päivän tunti tunnilta.
+
+<Screen
+  id="weather-hours"
+  alt="Päivän sää Strömkajenilla tunneittain, auringonnousu ja kokoontumisen tunti merkittyinä."
+/>
+
+## Aamun ja illan kortti
+
+Illalla kortti näytön yläosassa kokoaa huomisen: ensimmäisen vaiheen, herätysehdotuksen ja sen, mitä laittaa valmiiksi. Aamulla se kertoo, mitä pukea ja mitä päivä vaatii. Napauta <Ui k="dayCard.gotIt" />, niin kortti taittuu pois.
+
+<Screen
+  id="day-card"
+  alt="Matkani edellisenä iltana: kortti huomisesta, jossa ovat ensimmäinen ja viimeinen vaihe, herätysehdotus, lämpötilat, valmiiksi laitettavat asiat ja Tallenna lukitusnäytölle."
+/>
+
+## Pidä päivä lukitusnäytöllä
+
+Napauta <Ui k="dayCard.savePicture" /> tai avaa <Ui k="todayPicture.tile" /> kohdassa <Ui k="nav.settings" />. Tallenna kuva ja aseta se taustakuvaksi. Näet päivän ajat avaamatta sovellusta. Jos ohjelma muuttuu, sovellus tarjoaa uuden kuvan.
+
+<Screen
+  id="today-picture"
+  alt="Päiväsi lukitusnäytöllä: esikatselu kuvasta, jossa ovat perjantain vaiheet aikoineen ja paikkoineen."
+/>
+
+## Lue paikasta
+
+Joissakin vaiheissa on kortti nimeltä <Ui k="placeStory.title" />: muutama rivi paikasta, jossa olet, usein kuvan kanssa. Teksti säilyy puhelimessasi, joten voit lukea sen myös ilman verkkoa.
+
+## Jätä vaihe väliin
+
+Etkö jaksa, tai tarvitsetko lepoa? Avaa vaihe ja napauta <Ui k="sitOut.link" />. Valitse vain tämä vaihe tai myös loppupäivä. Järjestäjät saavat tiedon, ja vain he lukevat syyn. Jos muutat mielesi, avaa vaihe uudelleen ja napauta <Ui k="sitOut.back" />.
+
+<Screen
+  id="sit-out"
+  alt="Jätetäänkö tämä väliin? vapaan iltapäivän kohdalla: valinta vain tämän vaiheen ja kaiken sen jälkeisen välillä, kenttä syylle, jonka vain järjestäjät lukevat, ja painike Jätä väliin."
+/>
+
+## Näe vähemmän kerralla
+
+Ota <Ui k="simple.setting" /> käyttöön kohdassa <Ui k="nav.settings" />. <Ui k="nav.myTrip" /> näyttää silloin kolme isoa osaa: mitä on meneillään, mitä seuraa ja mistä saa apua. Napauta <Ui k="simple.read" />, niin puhelin lukee ne ääneen, jos siinä on ääni kielellesi. <Ui k="simple.showAll" /> tuo koko polun takaisin.
+
+<Screen
+  id="simple-view"
+  alt="Yksinkertainen näkymä perjantaiaamuna: Nyt vene Sandhamniin klo 11.00 asti ja Seuraavaksi turvallisuus vesillä klo 11.15 sekä painike, joka näyttää tien."
+/>
+
+## Laske päiviä
+
+Jos järjestäjät ovat ottaneet sen käyttöön, <Ui k="nav.myTrip" /> näyttää kalenterin viimeisinä päivinä ennen lähtöä. Voit avata joka päivä uuden luukun. Sen takana on järjestäjien viesti tai jotain matkasta, ja avatut luukut paljastavat matkan kuvaa pala palalta.

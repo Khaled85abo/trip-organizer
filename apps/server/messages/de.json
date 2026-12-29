@@ -109,13 +109,61 @@
       "button": "Gruppenansicht öffnen",
       "note": "Dieser Link ist nur für Sie bestimmt. Er gilt bis {expires}.",
       "pin": "Sie brauchen außerdem eine PIN, die Ihnen der Organisator telefonisch gibt."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: Bist du in Sicherheit?",
+      "heading": "Bist du in Sicherheit?",
+      "body": "{name} hat einen Sicherheitscheck für die Reise gestartet. {message} Öffne die App und antworte: Ich bin in Sicherheit, oder Ich brauche Hilfe.",
+      "button": "Jetzt antworten",
+      "note": "Nur das Orgateam und die Reiseleitung sehen deine Antwort."
+    },
+    "postcard": {
+      "subject": "{name} hat dir eine Postkarte aus {city} geschickt",
+      "heading": "Eine Postkarte aus {city}",
+      "body": "{name} schreibt: „{message}“",
+      "button": "Postkarte öffnen",
+      "note": "Wer diesen Link hat, kann die Postkarte öffnen, aber sonst nichts von der Reise. Er funktioniert 30 Tage lang."
+    },
+    "changesDigest": {
+      "subject": "{trip}: Änderungen am Plan",
+      "heading": "Der Plan hat sich geändert",
+      "body": "Seit unserer letzten E-Mail:",
+      "button": "Reise öffnen"
+    },
+    "todosDigest": {
+      "subject": "{trip}: deine Antworten werden gebraucht",
+      "heading": "Deine Antworten werden gebraucht",
+      "body": "Diese schließen bald:",
+      "button": "Aufgaben öffnen"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: Neues für Organisatoren",
+      "heading": "Neues für dich als Organisator",
+      "body": "In der letzten Stunde:",
+      "button": "Reise öffnen"
+    },
+    "anniversary": {
+      "subject": "Vor einem Jahr: {trip}",
+      "heading": "Vor einem Jahr",
+      "body": "Vor einem Jahr bist du von {trip} nach Hause gekommen. Das Programm, die Fotos und die Leute sind noch da, wenn du zurückschauen magst.",
+      "button": "Zurückschauen",
+      "note": "Das kommt einmal pro Reise. Du kannst es in der App unter Benachrichtigungen ausschalten: Rückblicke."
+    },
+    "anniversaryCapsule": {
+      "subject": "Die Zeitkapsel von {trip} ist offen",
+      "heading": "Vor einem Jahr",
+      "body": "Vor einem Jahr bist du von {trip} nach Hause gekommen. Was ihr in die Zeitkapsel gelegt habt, könnt ihr jetzt zum ersten Mal lesen.",
+      "button": "Zeitkapsel öffnen",
+      "note": "Das kommt einmal pro Reise. Du kannst es in der App unter Benachrichtigungen ausschalten: Rückblicke."
     }
   },
   "changes": {
     "startAt": "neue Zeit",
     "endAt": "neues Ende",
     "location": "neuer Ort",
-    "title": "neuer Name"
+    "title": "neuer Name",
+    "pickup": "neuer Abholort",
+    "dropoff": "neuer Ausstiegsort"
   },
   "help": {
     "lost": "hat sich verlaufen",
@@ -134,5 +182,78 @@
     "allergies": "Allergien",
     "intolerances": "Unverträglichkeiten",
     "accessibility": "Barrierefreiheit"
+  },
+  "push": {
+    "generic": "Es gibt Neuigkeiten zu deiner Reise.",
+    "test": {
+      "title": "Benachrichtigungen sind an",
+      "body": "Dieses Telefon erfährt jetzt, was sich auf deinen Reisen tut."
+    },
+    "titles": {
+      "invite_needs_approval": "Jemand möchte mitmachen",
+      "invite_approved": "Du bist dabei",
+      "action_reminder": "Erinnerung",
+      "nudge": "Deine Antwort wird gebraucht",
+      "activity_changed": "Planänderung",
+      "activity_cancelled": "Abgesagt",
+      "choose_again": "Bitte wähle neu",
+      "consent_withdrawn": "Einwilligung widerrufen",
+      "menu_published": "Menü veröffentlicht",
+      "partner_status": "Live-Update",
+      "pod_promoted": "Du hast einen Platz",
+      "ride_changed": "Reiseänderung",
+      "help_requested": "Jemand braucht Hilfe",
+      "location_shared": "Standort geteilt",
+      "chat_private": "Neue Nachricht",
+      "chat_reply": "Neue Antwort",
+      "meal_issue": "Ein Essen war nicht richtig",
+      "safety_check": "Bist du in Sicherheit?",
+      "sits_out": "Setzt aus",
+      "mood_check": "Wie geht es dir?",
+      "wants_talk": "Jemand möchte reden",
+      "anniversary": "Vor einem Jahr"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} möchte bei {trip} mitmachen. Annehmen oder ablehnen.",
+      "invite_approved": "Du bist dabei: {trip}.",
+      "action_reminder": "Erinnerung: {action} endet bald.",
+      "nudge": "{organizer} wartet auf deine Antwort: {action}.",
+      "activity_changed": "{activity} hat sich geändert.",
+      "activity_cancelled": "{activity} ist abgesagt.",
+      "choose_again": "Deine Auswahl für {activity} wird nicht mehr angeboten. Bitte wähle neu.",
+      "consent_withdrawn": "{name} teilt die eigenen Bedürfnisse für {trip} nicht mehr.",
+      "menu_published": "{partner} hat das Menü für {activity} veröffentlicht.",
+      "pod_promoted": "Ein Platz ist frei geworden: Du bist in {pod}.",
+      "ride_changed": "{driver} hat keinen Platz mehr für dich bei {activity}. Bitte wähle neu, wie du reist.",
+      "location_shared": "{name} teilt den Standort mit dir. Tippe, um ihn auf der Karte zu sehen.",
+      "chat_reply": "{name} hat im Gruppenchat auf deine Nachricht geantwortet.",
+      "meal_issue": "Ein Mitglied hat gemeldet, dass sein Essen bei {activity} nicht richtig war. Tippen zum Ansehen.",
+      "safety_check": "{name} fragt: Bist du in Sicherheit? Tippen zum Antworten.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "Der Link für {partner} ist nach zu vielen falschen PINs gesperrt.",
+      "help_lost": "{name} braucht Hilfe: hat sich verlaufen. Tippe, um es zu sehen.",
+      "help_ticket": "{name} braucht Hilfe: ein Ticket. Tippe, um es zu sehen.",
+      "help_other": "{name} braucht Hilfe: etwas anderes. Tippe, um es zu sehen.",
+      "chat_to_organizers": "{name} hat den Organisatoren geschrieben.",
+      "chat_to_you": "{name} hat dir geschrieben.",
+      "sits_out_step": "{name} setzt aus: {activity}.",
+      "sits_out_day": "{name} setzt für den Rest des Tages aus, ab: {activity}.",
+      "sits_out_back": "{name} kommt doch mit: {activity}.",
+      "mood_check": "{name} fragt, wie es dir geht.",
+      "wants_talk": "{name} möchte mit dem Orgateam reden.",
+      "anniversary": "Vor einem Jahr warst du bei {trip}. Schau zurück.",
+      "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen."
+    },
+    "status": {
+      "ready": "Bereit für dich",
+      "on_time": "Pünktlich",
+      "delayed": "Verspätet",
+      "arrived": "Angekommen",
+      "info": "Neue Info"
+    },
+    "away": {
+      "title": "Während du weg warst",
+      "body": "Neuigkeiten zu deiner Reise warten unter der Glocke."
+    }
   }
 }

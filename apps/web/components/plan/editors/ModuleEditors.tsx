@@ -69,6 +69,7 @@ export function defaultConfig(type: ModuleType): Record<string, unknown> {
         courses: [],
         askDrinks: false,
         kitchenNotes: true,
+        keepForLater: false,
       };
     case 'ticketed':
       return { whatToBring: [], slots: [] };
@@ -489,6 +490,12 @@ function MealEditor({ config, onChange }: Props<MealConfig>) {
         label={t('kitchenNotes')}
         checked={config.kitchenNotes}
         onChange={(kitchenNotes) => onChange({ ...config, kitchenNotes })}
+      />
+      <Switch
+        label={t('keepForLater')}
+        description={t('keepForLaterHint')}
+        checked={config.keepForLater ?? false}
+        onChange={(keepForLater) => onChange({ ...config, keepForLater })}
       />
       {config.menuMode !== 'buffet' ? (
         <section className="flex flex-col gap-2">

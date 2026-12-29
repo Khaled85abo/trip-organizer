@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Einladen und Rollen vergeben',
+  summary: 'Einladungen verschicken, Anfragen bestätigen und die Arbeit teilen.',
+};
+
+1. Füge die E-Mail-Adressen ein oder importiere eine CSV-Datei.
+2. Wähle unter <Ui k="people.role" />, ob die Personen teilnehmen, die Gruppe leiten oder mitorganisieren.
+3. Verschicke die Einladungen. Die Liste zeigt, wer beigetreten ist.
+
+<Screen
+  id="people"
+  alt="Personen: Leute einladen mit einem Feld für E-Mail-Adressen, CSV-Datei importieren, Einladen als Teilnehmer und Einladungen senden; darunter die 9 Personen auf der Reise mit ihren Rollen."
+/>
+
+Du kannst eine Einladung erneut senden oder zurückziehen. Sie gilt 30 Tage.
+
+## Eine andere Adresse bestätigen
+
+Meldet sich jemand mit einer anderen Adresse an als der eingeladenen, wartet die Person unter <Ui k="people.approvalsTitle" />. Bestätige nur, wenn du weißt, wer es ist.
+
+## Die passende Rolle wählen
+
+<Diagram id="roles" />
+
+<Diagram id="permissions" />
+
+Über das Menü neben einer Person änderst du ihre Rolle oder entfernst sie. Beim Entfernen werden ihre Antworten, Fotos und Dokumente auf der Reise gelöscht.
+
+## Die Reise übergeben
+
+Eine Reise gehört genau einer Person. Mit <Ui k="people.handOver" /> übergibst du sie an jemand anderen. Du bleibst Mitorganisator.

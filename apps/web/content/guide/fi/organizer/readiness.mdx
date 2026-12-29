@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Tarkista ohjelma ennen lähtöä',
+  summary: 'Sovellus vertaa ohjelmaasi todellisuuteen ja kertoo, mitä kannattaa katsoa.',
+};
+
+<Ui k="planChecker.title" /> on näkymän <Ui k="tripNav.dashboard" /> yläosassa. Siinä lukee
+<Ui k="planChecker.ready" />, tai siinä luetellaan tarkistettavat kohdat.
+
+<Screen
+  id="readiness"
+  alt="Tarkistus ennen lähtöä, 3 katsottavaa asiaa: jyrkkä maasto hitaasti kävelevälle osallistujalle sekä veneen ja lounaan puuttuvat valinnat, jokaisella painikkeet Avaa vaihe ja Se on kunnossa."
+/>
+
+## Mitä tarkistetaan
+
+- Aika: päällekkäiset vaiheet, liian vähän aikaa kävellä paikasta toiseen ja ulkona olevat vaiheet, jotka päättyvät auringonlaskun jälkeen.
+- Päivät: pyhäpäivät ja päivät, jolloin kaupat ja nähtävyydet sulkeutuvat aikaisin.
+- Ihmiset: pitkät kävelymatkat, portaat tai esteettömän kulun puuttuminen, kun joku matkalla tarvitsee sitä.
+- Valinnat: vastaukset, jotka puuttuvat vielä vähän ennen määräaikaa.
+
+Napauta kohdassa <Ui k="planChecker.open" />, niin voit muuttaa ohjelmaa, tai <Ui k="planChecker.fine" />, niin kohta poistuu. Poistettu kohta palaa vain, jos vaihe muuttuu.
+
+<GoodToKnow>
+
+Tarkistus auttaa, mutta se ei tiedä aukioloaikoja eikä paikallista liikennettä. Varmista tärkeät ajat paikasta itsestään.
+
+</GoodToKnow>
+
+## Pyydä ryhmää tuomaan tavaroita
+
+Lisää kohtaan <Ui k="packing.title" /> se, mitä ryhmä tarvitsee vain yhden, kuten ensiapulaukku. Osallistujat valitsevat, mitä he tuovat, ja sinä näet, kuka ottaa minkäkin.

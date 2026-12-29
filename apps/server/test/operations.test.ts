@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { csvCell } from '../src/cloud/dashboard/dashboard';
+import { sendDueDigests } from '../src/delivery/digests';
 import {
   advanceTripStatuses,
   applyDeadlineFallbacks,
@@ -34,6 +35,7 @@ let annaRow: string;
 let benRow: string;
 
 const hours = (n: number) => new Date(Date.now() + n * 3600_000);
+const minutes = (n: number) => new Date(Date.now() + n * 60_000);
 
 beforeAll(async () => {
   t = await startTestServer();
@@ -105,6 +107,35 @@ describe('pods', () => {
     expect(pod.body.inCount).toBe(2);
     const notes = await t.api('GET', '/classes/Notification', { session: owner.session });
     expect(notes.body.results.map((n: { kind: string }) => n.kind)).toContain('pod_promoted');
+  });
+
+  it('counts every place once, and one pod per block, when people join at once (S41)', async () => {
+    const make = async (title: string) =>
+      (await t.ok('savePod', { activityId: freeTimeId, title, capacity: 3 }, owner.session)).podId;
+    const [first, second] = [await make('North'), await make('South')];
+    // Ben joins twice in parallel, and both pods at once.
+    await Promise.all([
+      t.call('joinPod', { podId: first }, ben.session),
+      t.call('joinPod', { podId: first }, ben.session),
+      t.call('joinPod', { podId: second }, ben.session),
+      t.call('joinPod', { podId: first }, ben.session),
+    ]);
+    const rows = await t.api(
+      'GET',
+      `/classes/PodMember${where({ activity: ptr('Activity', freeTimeId), tripMember: ptr('TripMember', benRow) })}`,
+      { master: true },
+    );
+    expect(rows.body.results).toHaveLength(1);
+    // Every pod's count matches its members who are in.
+    for (const id of [first, second, podId]) {
+      const pod = await t.api('GET', `/classes/Pod/${id}`, { master: true });
+      const inRows = await t.api(
+        'GET',
+        `/classes/PodMember${where({ pod: ptr('Pod', id), status: 'in' })}&count=1&limit=0`,
+        { master: true },
+      );
+      expect(pod.body.inCount ?? 0, id).toBe(inRows.body.count);
+    }
   });
 
   it('can only be edited or removed by its creator or an organizer', async () => {
@@ -182,12 +213,16 @@ describe('dashboard', () => {
   it('nudges those who have not answered, at most once an hour', async () => {
     const before = t.mailer.outbox.length;
     expect(await t.ok('nudge', { actionId: menuActionId }, owner.session)).toEqual({ nudged: 2 });
+    // By email in the to-dos digest, a few minutes on (docs/plans/web-push.md, D11).
+    expect(t.mailer.outbox.length).toBe(before);
+    await sendDueDigests(jobs, minutes(16));
     expect(
       t.mailer.outbox
         .slice(before)
         .map((m) => m.to)
         .sort(),
     ).toEqual(['ben@example.test', 'olivia@example.test']);
+    expect(t.mailer.outbox.at(-1)!.subject).toBe('Archipelago kick-off: your answers are needed');
     expectReason(
       await t.call('nudge', { actionId: menuActionId }, owner.session),
       'NUDGED_RECENTLY',
@@ -241,9 +276,10 @@ describe('worker', () => {
     expect((await sendDueReminders(jobs, hours(1))).sent).toBe(0);
     const before = t.mailer.outbox.length;
     const first = await sendDueReminders(jobs, hours(7));
+    await sendDueDigests(jobs, minutes(16));
     const recipients = t.mailer.outbox
       .slice(before)
-      .filter((m) => /Reminder/.test(m.subject))
+      .filter((m) => /your answers are needed/.test(m.subject) && /Safety/.test(m.text))
       .map((m) => m.to);
     expect(recipients).toEqual(expect.arrayContaining(['ben@example.test', 'olivia@example.test']));
     expect(recipients).not.toContain('anna@example.test');

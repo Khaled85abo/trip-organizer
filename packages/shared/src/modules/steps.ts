@@ -461,3 +461,48 @@ export type StepKindId = (typeof stepKinds)[number]['id'];
 export function stepKind(id: string): StepKind | undefined {
   return (stepKinds as readonly StepKind[]).find((k) => k.id === id);
 }
+
+const transportLooks: Record<string, StepArt> = {
+  bus: 'bus',
+  coach: 'bus',
+  train: 'train',
+  ferry: 'ferry',
+  boat: 'sailboat',
+  flight: 'plane',
+  car: 'car',
+  tram: 'tram',
+  metro: 'train',
+  taxi: 'taxi',
+  bike: 'bike',
+  walk: 'walk',
+  cableCar: 'cableCar',
+};
+
+/**
+ * A step's look when the organizer picked none: its module's own, as the web
+ * app's art draws it (apps/web/components/art/kinds.ts, `moduleArtKind`).
+ * For the server, which keeps a step's look on its passport stamp.
+ */
+export function moduleArtKindOf(type: unknown, config?: unknown): StepArt {
+  const c = (config ?? {}) as { mealKind?: string; mode?: string };
+  switch (type) {
+    case 'meal':
+      return c.mealKind === 'breakfast' || c.mealKind === 'fika'
+        ? 'coffee'
+        : c.mealKind === 'dinner'
+          ? 'dinner'
+          : 'meal';
+    case 'transport':
+      return transportLooks[c.mode ?? 'bus'] ?? 'bus';
+    case 'free_time':
+      return 'binoculars';
+    case 'gathering':
+      return 'pin';
+    case 'ticketed':
+      return 'ticket';
+    case 'briefing':
+      return 'shield';
+    default:
+      return 'sparkles';
+  }
+}

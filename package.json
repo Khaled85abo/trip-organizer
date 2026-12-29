@@ -35,8 +35,10 @@
     "seed:scenes": "tsx scripts/seed-scenes.ts",
     "seed:trips": "tsx scripts/seed-trips.ts",
     "guide:seed": "tsx scripts/seed-guide.ts",
-    "guide:capture": "playwright test --config e2e/playwright.guide.config.ts",
-    "guide:check": "node scripts/check-guide.mjs"
+    "guide:record": "npm run guide:email && playwright test --config e2e/playwright.guide.config.ts record.spec.ts",
+    "guide:email": "tsx scripts/guide-email.ts",
+    "guide:messages": "tsx scripts/guide-messages.ts",
+    "guide:check": "tsx scripts/check-guide.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -63,9 +65,10 @@
     "ws": "^8.23.1",
     "follow-redirects": "^1.16.3",
     "@fastify/busboy": "^3.2.7",
+    "node-forge": "~1.5.0",
     "parse-server": {
       "mongodb": "^7.10.0"
     }
   },
-  "//overrides": "router: 2.3.0 changed Layer.match() and breaks Parse Server 9.11 internal routing (remove once Parse supports it). ws, follow-redirects, @fastify/busboy: patched versions within the same major for advisories in Parse Server dependencies. parse-server > mongodb: Parse 9.11 pins 7.1.0, inside the advisories for 7.x before 7.10 (a timeout can hand one client another's replies); same major, so Parse's queries are unchanged (docs/plans/security-review.md, S10)."
+  "//overrides": "router: 2.3.0 changed Layer.match() and breaks Parse Server 9.11 internal routing (remove once Parse supports it). ws, follow-redirects, @fastify/busboy, node-forge: patched versions within the same major for advisories in Parse Server dependencies (node-forge: @parse/node-apn pins 1.4.2; 1.5.0 is the first without GHSA-q5xr-2c22-5qfr and GHSA-9qhm-wq3j-j774). parse-server > mongodb: Parse 9.11 pins 7.1.0, inside the advisories for 7.x before 7.10 (a timeout can hand one client another's replies); same major, so Parse's queries are unchanged (docs/plans/security-review.md, S10)."
 }

@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Check the plan before you leave',
+  summary: 'The app compares your plan with the real world and lists what to look at.',
+};
+
+<Ui k="planChecker.title" /> is at the top of <Ui k="tripNav.dashboard" />. It says
+<Ui k="planChecker.ready" />, or lists what needs a look.
+
+<Screen
+  id="readiness"
+  alt="The readiness check with 3 things to look at: steep ground for a member who walks slowly, and choices still missing for the boat and for lunch, each with Open the step and That’s fine."
+/>
+
+## What it checks
+
+- Time: steps that overlap, too little time to walk between places, and outdoor steps that end after sunset.
+- Dates: public holidays, and days when shops and sights close early.
+- People: long walks, stairs or missing step-free access when someone on the trip needs it.
+- Choices: answers still missing shortly before a deadline.
+
+For each one, tap <Ui k="planChecker.open" /> to change the plan, or <Ui k="planChecker.fine" /> to dismiss it. A dismissed point returns only if the step changes.
+
+<GoodToKnow>
+
+The check helps you, but it does not know opening hours or local traffic. Confirm important times with the place itself.
+
+</GoodToKnow>
+
+## Ask the group to bring things
+
+On the <Ui k="packing.title" />, add what the group needs once, such as a first-aid kit. Members choose what they will bring, and you see who has taken what.

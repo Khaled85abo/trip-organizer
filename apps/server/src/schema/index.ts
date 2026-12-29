@@ -70,8 +70,12 @@ const coreDefinitions: ClassDefinition[] = [
       archivedAt: { type: 'Date' },
       /** An organizer reopened an archived trip: it is archived again 14 days later. */
       reopenedAt: { type: 'Date' },
+      /** When its members were told of its first anniversary (docs/plans/shared-moments.md). */
+      rememberedAt: { type: 'Date' },
       /** The painted weather scenes My Trip shows (`SceneSet`); set only by `setTripSceneSet`. */
       sceneSet: pointer('SceneSet'),
+      /** Plan checker findings an organizer marked "That's fine" (`dismissPlanCheck`). */
+      planChecksDismissed: { type: 'Array' },
     },
     indexes: {
       owner_1: { _p_owner: 1 },
@@ -415,6 +419,13 @@ const coreUniqueIndexes: UniqueIndex[] = [
   { collection: 'Invitation', keys: { tokenHash: 1 }, name: 'unique_tokenHash' },
   { collection: 'PartnerLink', keys: { tokenHash: 1 }, name: 'unique_tokenHash' },
   { collection: 'PodMember', keys: { _p_pod: 1, _p_tripMember: 1 }, name: 'unique_pod_member' },
+  // One pod per block for each member, kept by the database: two joins at once
+  // used to put someone in two pods (docs/plans/security-review-2.md, S41).
+  {
+    collection: 'PodMember',
+    keys: { _p_activity: 1, _p_tripMember: 1 },
+    name: 'unique_activity_member',
+  },
 ];
 
 export const schemaDefinitions: ClassDefinition[] = [

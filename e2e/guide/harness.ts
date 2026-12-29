@@ -1,60 +1,33 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 import type Sharp from 'sharp';
 import { IntlMessageFormat } from 'intl-messageformat';
-import { withEnglishSafetyTerms } from '../../apps/web/lib/i18n/safetyTerms';
-import {
-  formattingLocale,
-  languages,
-  productionLocales,
-  type Language,
-} from '../../packages/shared/src/i18n/locales';
+import { liveSizes } from '../../apps/web/lib/guide/live';
 
 /**
- * The guide's capture (docs/plans/guide.md, 5.1): each shot in each language
- * and colour mode, in a fresh browser context with the clock set to the
- * story's moment, saved as WebP for `<Screen>` with the boxes of its anchors
- * for the hotspots. Clips are recorded from the same contexts (clips.ts).
+ * What the recording of the guide's live screens works with (record.spec.ts,
+ * docs/plans/guide-live-screens.md): the demo trip's people and their sessions,
+ * its server, and a browser on the guide's devices.
  */
 const require = createRequire(import.meta.url);
 const sharp = require('sharp') as typeof Sharp;
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 export const WEB = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
-const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
+export const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
-const SHOTS_DIR = join(ROOT, 'apps/web/public/guide/shots');
-export const MANIFEST = join(ROOT, 'apps/web/lib/guide/shots.json');
 const AUTH_DIR = join(ROOT, 'e2e/.auth');
 const STATE = join(ROOT, 'e2e/guide/.state.json');
-
-export const locales = productionLocales;
-export type Locale = Language;
-/** The browser's own language and region for each captured language. */
-const browserLocale: Record<Locale, string> = {
-  en: 'en-GB',
-  sv: 'sv-SE',
-  ar: 'ar',
-  fi: 'fi-FI',
-  fa: 'fa-IR',
-  fr: 'fr-FR',
-  de: 'de-DE',
-  tr: 'tr-TR',
-  es: 'es-ES',
-  ru: 'ru-RU',
-};
-export const modes = ['light', 'dark'] as const;
-export type Mode = (typeof modes)[number];
 
 export interface GuideState {
   createdAt: string;
   tripId: string;
   ids: Record<string, string>;
   partnerUrl: string;
-  pendingInvitations: Record<Locale, { token: string; messageId: string; email: string }>;
+  invitation: { token: string };
   cast: Record<string, { email: string; name: string }>;
 }
 export type CastKey =
@@ -65,28 +38,21 @@ export function readState(): GuideState {
   return JSON.parse(readFileSync(STATE, 'utf8')) as GuideState;
 }
 
-/** The app's own wording for a message key, as `<Ui k>` shows it in the guide. */
-const messageFiles = new Map<Locale, Record<string, unknown>>();
-export function message(locale: Locale, key: string, params: Record<string, string | number> = {}) {
-  if (!messageFiles.has(locale)) {
-    const read = (l: string) =>
-      JSON.parse(readFileSync(join(ROOT, `apps/web/messages/${l}.json`), 'utf8')) as Record<
-        string,
-        unknown
-      >;
-    // As the app serves them: allergens and diets with the English beside them until reviewed.
-    messageFiles.set(
-      locale,
-      withEnglishSafetyTerms(read(locale), read('en'), languages[locale].reviewed),
-    );
-  }
-  let value: unknown = messageFiles.get(locale);
-  for (const part of key.split('.')) value = (value as Record<string, unknown> | undefined)?.[part];
-  if (typeof value !== 'string') throw new Error(`No message ${key} in ${locale}`);
-  return String(new IntlMessageFormat(value, formattingLocale(locale)).format(params));
+/** The app's own wording for a message key, in the recording's English. */
+let messages: Record<string, unknown> | undefined;
+export function message(key: string, values: Record<string, string | number> = {}) {
+  messages ??= JSON.parse(readFileSync(join(ROOT, 'apps/web/messages/en.json'), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+  const text = key
+    .split('.')
+    .reduce<unknown>((o, part) => (o as Record<string, unknown> | undefined)?.[part], messages);
+  if (typeof text !== 'string') throw new Error(`No message ${key}`);
+  return String(new IntlMessageFormat(text, 'en').format(values));
 }
 
-/** A persona's Parse session, for calls the story needs between shots. */
+/** A persona's Parse session, for calls the story makes. */
 const sessions = new Map<string, string>();
 async function sessionFor(email: string): Promise<string> {
   if (!sessions.has(email)) {
@@ -115,6 +81,15 @@ export async function api<T = unknown>(email: string, fn: string, params: unknow
   const json = (await res.json()) as { result?: T; error?: string };
   if (!res.ok) throw new Error(`${fn}: ${json.error ?? res.status}`);
   return json.result as T;
+}
+
+/** A read of Parse's REST API as a persona, with what they may see. */
+export async function parseAs<T>(email: string, path: string): Promise<T> {
+  const res = await fetch(`${PARSE}${path}`, {
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+  });
+  if (!res.ok) throw new Error(`${path.split('?')[0]} as ${email}: ${res.status}`);
+  return (await res.json()) as T;
 }
 
 /** Development only: the guide's data is local, like the seed's (scripts/seed-guide.ts). */
@@ -150,7 +125,51 @@ export async function waitForNotifications(email: string, count: number) {
   throw new Error(`${email} did not get ${count} notification(s)`);
 }
 
-/** Removes a persona's notifications, so a shot shows only the one it sends. */
+/** Creates or deletes the trip's own rows a story needs and no Cloud function can make at another date. */
+export async function masterRows(
+  className: string,
+  where: Record<string, unknown>,
+  create: Record<string, unknown>[],
+) {
+  const headers = {
+    'X-Parse-Application-Id': APP_ID,
+    'X-Parse-Master-Key': MASTER_KEY,
+    'Content-Type': 'application/json',
+  };
+  const query = encodeURIComponent(JSON.stringify(where));
+  const found = await fetch(
+    `${PARSE}/classes/${className}?where=${query}&limit=200&keys=objectId`,
+    {
+      headers,
+    },
+  );
+  const { results = [] } = (await found.json()) as { results?: { objectId: string }[] };
+  for (const { objectId } of results)
+    await fetch(`${PARSE}/classes/${className}/${objectId}`, { method: 'DELETE', headers });
+  for (const row of create) {
+    const res = await fetch(`${PARSE}/classes/${className}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(row),
+    });
+    if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+  }
+}
+
+export const pointer = (className: string, objectId: string) => ({
+  __type: 'Pointer',
+  className,
+  objectId,
+});
+
+export async function userIdOf(email: string): Promise<string> {
+  const res = await fetch(`${PARSE}/users/me`, {
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+  });
+  return ((await res.json()) as { objectId: string }).objectId;
+}
+
+/** Removes a persona's notifications, so the screen shows only the one that follows. */
 export async function clearNotifications(email: string) {
   const { headers, ids } = await notificationsOf(email);
   await Promise.all(
@@ -158,134 +177,74 @@ export async function clearNotifications(email: string) {
   );
 }
 
-/**
- * The persona's saved language, as Settings saves it: notifications and
- * emails sent to them afterwards are written in it.
- */
-export async function setLanguage(email: string, locale: Locale) {
-  const headers = {
-    'X-Parse-Application-Id': APP_ID,
-    'X-Parse-Session-Token': await sessionFor(email),
-    'Content-Type': 'application/json',
-  };
-  const me = (await (await fetch(`${PARSE}/users/me`, { headers })).json()) as { objectId: string };
-  const res = await fetch(`${PARSE}/users/${me.objectId}`, {
-    method: 'PUT',
-    headers,
-    body: JSON.stringify({ locale }),
-  });
-  if (!res.ok) throw new Error(`setLanguage ${email}: ${res.status}`);
-}
-
 /** The persona's browser session, made once per seed through the development sign-in. */
-async function storageFor(browser: Browser, email: string, seededAt: string): Promise<string> {
+export async function storageFor(
+  browser: Browser,
+  email: string,
+  seededAt: string,
+): Promise<string> {
   const file = join(AUTH_DIR, `guide-${email.split('@')[0]}.json`);
   if (existsSync(file) && statSync(file).mtime > new Date(seededAt)) return file;
   mkdirSync(AUTH_DIR, { recursive: true });
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(`${WEB}/en/sign-in`);
-  await page.getByLabel(message('en', 'signIn.email')).fill(email);
-  await page
-    .getByRole('button', { name: message('en', 'signIn.dev.asAddress', { email }) })
-    .click();
+  await page.getByLabel(message('signIn.email')).fill(email);
+  await page.getByRole('button', { name: message('signIn.dev.asAddress', { email }) }).click();
   await page.waitForURL('**/en/trips**', { timeout: 30_000 });
   await context.storageState({ path: file });
   await context.close();
   return file;
 }
 
-export type Device = 'phone' | 'desktop';
-const viewports: Record<Device, { width: number; height: number }> = {
-  phone: { width: 390, height: 844 },
-  desktop: { width: 1024, height: 768 },
-};
-/** Saved widths: phones at 2×, desktops a little under. */
-const savedWidth: Record<Device, number> = { phone: 780, desktop: 1440 };
+/** The trip's cover for its settings page: the painting's skyline, pastel. Null removes it. */
+export async function setCover(email: string, tripId: string, on: boolean) {
+  if (!on) return api(email, 'setTripCover', { tripId, uploadId: null });
+  const picture = await sharp(join(ROOT, 'apps/web/public/weather/temporary/clear-day-summer.webp'))
+    .extract({ left: 0, top: 120, width: 1290, height: 860 })
+    .webp({ quality: 90 })
+    .toBuffer();
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(picture)], { type: 'image/webp' }), 'cover.webp');
+  const res = await fetch(`${new URL(PARSE).origin}/uploads?tripId=${tripId}&purpose=cover`, {
+    method: 'POST',
+    headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
+    body: form,
+  });
+  const { uploadId, error } = (await res.json()) as { uploadId?: string; error?: string };
+  if (!uploadId) throw new Error(`cover: ${error ?? res.status}`);
+  return api(email, 'setTripCover', { tripId, uploadId, useAccent: false });
+}
 
-/** Hidden in every capture: Next.js's development badge and development-only panels. */
+type Device = keyof typeof liveSizes;
+/** Hidden while recording: Next.js's development badge and development-only panels. */
 const HIDE = `nextjs-portal, [data-dev-only] { display: none !important; }
 * { caret-color: transparent !important; }`;
 
-export interface Variant {
-  locale: Locale;
-  mode: Mode;
-}
-
-export interface ShotContext extends Variant {
-  state: GuideState;
-  /** A path in the app for this variant's language. */
-  url: (path: string) => string;
-  m: (key: string, params?: Record<string, string | number>) => string;
-  api: <T = unknown>(who: CastKey, fn: string, params: unknown) => Promise<T>;
-}
-
-export interface Shot {
-  id: string;
-  /** Where the guide shows it, for people reading the list. */
-  for: string;
-  /** Signed out when omitted. */
-  as?: CastKey;
-  device?: Device;
-  /**
-   * The browser's clock: the story's moment. `null` keeps the real clock, for
-   * screens the server times (a help request's "sharing until").
-   */
-  at: string | null;
-  /** Where the phone is, for the map and sharing a location. */
-  geo?: { latitude: number; longitude: number };
-  /** Once, before the variants. */
-  once?: (c: ShotContext) => Promise<void>;
-  /** Before each variant, through the API (resets what the steps change). */
-  prepare?: (c: ShotContext) => Promise<void>;
-  /** Navigate and get the screen to the state to show. */
-  open: (page: Page, c: ShotContext) => Promise<void>;
-  /** Named boxes for the guide's hotspots. */
-  anchors?: Record<string, (page: Page, c: ShotContext) => Locator>;
-  /** Once, after the variants. */
-  after?: (c: ShotContext) => Promise<void>;
-}
-
-export function shotContext(state: GuideState, variant: Variant): ShotContext {
-  return {
-    ...variant,
-    state,
-    url: (path) => `${WEB}/${variant.locale}${path}`,
-    m: (key, params) => message(variant.locale, key, params),
-    api: (who, fn, params) => api(state.cast[who]!.email, fn, params),
-  };
-}
-
-export async function newVariantContext(
+/** A browser on one of the guide's devices, signed in as one of the demo trip's people or nobody. */
+export async function newContext(
   browser: Browser,
-  shot: Shot,
-  variant: Variant,
-  state: GuideState,
-  { motion = false }: { motion?: boolean } = {},
+  { device = 'phone' }: { device?: Device },
+  as: { person: { email: string }; state: GuideState } | null,
 ): Promise<BrowserContext> {
-  const device = shot.device ?? 'phone';
   const context = await browser.newContext({
-    viewport: viewports[device],
+    viewport: liveSizes[device],
     deviceScaleFactor: 2,
     isMobile: device === 'phone',
     hasTouch: device === 'phone',
-    locale: browserLocale[variant.locale],
+    locale: 'en-GB',
     timezoneId: 'Europe/Stockholm',
-    colorScheme: variant.mode,
-    reducedMotion: motion ? 'no-preference' : 'reduce',
-    ...(shot.as
-      ? { storageState: await storageFor(browser, state.cast[shot.as]!.email, state.createdAt) }
-      : {}),
-    ...(shot.geo ? { geolocation: shot.geo, permissions: ['geolocation'] } : {}),
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+    ...(as ? { storageState: await storageFor(browser, as.person.email, as.state.createdAt) } : {}),
   });
   await context.addCookies([
-    { name: 'to_mode', value: variant.mode, url: WEB },
-    ...(motion ? [] : [{ name: 'to_motion', value: 'reduce', url: WEB }]),
+    { name: 'to_mode', value: 'light', url: WEB },
+    { name: 'to_motion', value: 'reduce', url: WEB },
   ]);
   await context.addInitScript((css) => {
     const add = () => {
       const style = document.createElement('style');
-      style.dataset.guideCapture = '';
       style.textContent = css;
       document.head.append(style);
     };
@@ -319,83 +278,4 @@ export async function settle(page: Page, ms = 700) {
     );
   });
   await page.waitForTimeout(ms);
-}
-
-/** Scrolls the page so an element's top sits `top` pixels from the top of the view. */
-export async function reveal(locator: Locator, top = 120) {
-  await locator.first().evaluate((el, offset) => {
-    const box = el.getBoundingClientRect();
-    window.scrollBy({ top: box.top - offset, behavior: 'instant' });
-  }, top);
-}
-
-export interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-interface ManifestEntry {
-  device: Device;
-  width: number;
-  height: number;
-  for: string;
-  anchors: Partial<Record<Locale, Record<string, Box>>>;
-}
-type Manifest = Record<string, ManifestEntry>;
-
-function readManifest(): Manifest {
-  return existsSync(MANIFEST) ? (JSON.parse(readFileSync(MANIFEST, 'utf8')) as Manifest) : {};
-}
-
-/** Takes the shot for one variant and records it with its anchors. */
-export async function captureShot(page: Page, shot: Shot, c: ShotContext) {
-  const device = shot.device ?? 'phone';
-  const view = viewports[device];
-  const anchors: Record<string, Box> = {};
-  for (const [name, find] of Object.entries(shot.anchors ?? {})) {
-    const box = await find(page, c)
-      .first()
-      .boundingBox({ timeout: 3000 })
-      .catch(() => null);
-    if (!box || box.y + box.height < 0 || box.y > view.height || box.width === 0) {
-      console.warn(`  ${shot.id} (${c.locale}): anchor "${name}" is not on screen`);
-      continue;
-    }
-    const round = (n: number) => Math.round(n * 10) / 10;
-    anchors[name] = {
-      x: round((box.x / view.width) * 100),
-      y: round((box.y / view.height) * 100),
-      w: round((box.width / view.width) * 100),
-      h: round((box.height / view.height) * 100),
-    };
-  }
-  const png = await page.screenshot({ animations: 'disabled', caret: 'hide' });
-  const dir = join(SHOTS_DIR, c.locale, c.mode);
-  mkdirSync(dir, { recursive: true });
-  const width = savedWidth[device];
-  const info = await sharp(png)
-    .resize({ width })
-    .webp({ quality: 80, effort: 5 })
-    .toFile(join(dir, `${shot.id}.webp`));
-
-  const manifest = readManifest();
-  const entry: ManifestEntry = manifest[shot.id] ?? {
-    device,
-    width,
-    height: info.height,
-    for: shot.for,
-    anchors: {},
-  };
-  entry.device = device;
-  entry.width = width;
-  entry.height = info.height;
-  entry.for = shot.for;
-  if (c.mode === 'light' || !entry.anchors[c.locale]) entry.anchors[c.locale] = anchors;
-  manifest[shot.id] = entry;
-  const sorted = Object.fromEntries(
-    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
-  );
-  mkdirSync(dirname(MANIFEST), { recursive: true });
-  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
 }

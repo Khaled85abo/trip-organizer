@@ -1,6 +1,7 @@
 /**
  * The guide's demo trip (docs/plans/guide.md, 5.1): the cast of the guide's
- * story on fixed dates, so every capture of the guide reads the same.
+ * story on fixed dates, so every recording of the guide's screens reads the same
+ * (docs/plans/guide-live-screens.md).
  *
  *   npm run infra:up && npm run dev   # in one terminal
  *   npm run guide:seed                # in another
@@ -9,22 +10,22 @@
  * addresses, invented businesses (the demo seed's restaurant and hotel are
  * real places on Sandhamn), phone numbers from the ranges PTS keeps for
  * fiction, and paintings instead of photos. The trip runs Friday 11 and
- * Saturday 12 June 2027; Nora (invited in English) and Vera (in Swedish)
- * never join, for the invitation pages. The capture sets the browser's clock to the moment
- * each chapter tells.
+ * Saturday 12 June 2027; Nora is invited and never joins, for the invitation
+ * page. The recording sets the browser's clock to the moment each topic shows.
  *
  * Each run starts over: it deletes the personas' accounts and every object of
  * their trips with the master key, then builds the trip again. Development
  * only: it signs in with `devSignIn` and uses the development master key.
- * What the capture needs (ids, the partner link, a pending invitation) goes
+ * What the recording needs (ids, the partner link, a pending invitation) goes
  * to `e2e/guide/.state.json`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Language, zonedDateTimeToUtc } from '@trip-organizer/shared';
+import { zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
-import { translatable, words } from './guide-words';
+import { translatable, words } from '../apps/web/content/guide/words';
+import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
@@ -35,10 +36,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PLATES = join(ROOT, 'apps/web/public/weather/temporary');
 export const GUIDE_STATE = join(ROOT, 'e2e/guide/.state.json');
 
-if (process.env.NODE_ENV === 'production')
-  throw new Error('The guide seed is for development only.');
+assertLocalServer(PARSE);
 
-/** The cast. Ahmed is the story's hero; one invitee per language is invited and never joins (the invitation pages). */
+/** The cast. Ahmed is the story's hero; Nora is invited and never joins (the invitation page). */
 export const cast = {
   sara: { email: 'sara@kickoff.test', name: 'Sara Berg' },
   ahmed: { email: 'ahmed@kickoff.test', name: 'Ahmed Haddad' },
@@ -50,31 +50,10 @@ export const cast = {
   elin: { email: 'elin@kickoff.test', name: 'Elin Strand' },
   johan: { email: 'johan@kickoff.test', name: 'Johan Lund' },
   nora: { email: 'nora@kickoff.test', name: 'Nora Åberg' },
-  vera: { email: 'vera@kickoff.test', name: 'Vera Lind' },
-  rana: { email: 'rana@kickoff.test', name: 'Rana Haddad' },
-  aino: { email: 'aino@kickoff.test', name: 'Aino Laine' },
-  shirin: { email: 'shirin@kickoff.test', name: 'Shirin Rahimi' },
-  camille: { email: 'camille@kickoff.test', name: 'Camille Martin' },
-  lukas: { email: 'lukas@kickoff.test', name: 'Lukas Becker' },
-  elif: { email: 'elif@kickoff.test', name: 'Elif Yılmaz' },
-  lucia: { email: 'lucia@kickoff.test', name: 'Lucía García' },
-  olga: { email: 'olga@kickoff.test', name: 'Olga Ivanova' },
 } as const;
 type CastKey = keyof typeof cast;
-/** Invited in each language, never joining: their invitations are the guide's invitation pages. */
-const invitees = {
-  en: 'nora',
-  sv: 'vera',
-  ar: 'rana',
-  fi: 'aino',
-  fa: 'shirin',
-  fr: 'camille',
-  de: 'lukas',
-  tr: 'elif',
-  es: 'lucia',
-  ru: 'olga',
-} as const satisfies Record<Language, CastKey>;
-const invitedOnly = new Set<CastKey>(Object.values(invitees));
+/** Invited and never joining: their invitation is the one the guide shows. */
+const invitee: CastKey = 'nora';
 
 /** Fiction-only numbers (PTS: 070-174 06 05–99 and 08-46 50 04 00–99). */
 const phones = {
@@ -228,10 +207,7 @@ async function newestMail(email: string): Promise<string | null> {
 }
 
 /** The invitation token in the first email to an address after `mark`. */
-async function invitationToken(
-  email: string,
-  mark: string | null,
-): Promise<{ token: string; messageId: string }> {
+async function invitationToken(email: string, mark: string | null): Promise<{ token: string }> {
   for (let attempt = 0; attempt < 40; attempt++) {
     const search = (await fetch(
       `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=5`,
@@ -244,7 +220,7 @@ async function invitationToken(
         Text?: string;
       };
       const token = full.Text?.match(/\/invite\/([A-Za-z0-9_-]{43})/)?.[1];
-      if (token) return { token, messageId: message.ID };
+      if (token) return { token };
     }
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -270,6 +246,8 @@ async function upload(who: Session, tripId: string, file: string, purpose: 'cove
 
 const at = (date: string, time: string) => zonedDateTimeToUtc(date, time, TZ).toISOString();
 const t = translatable;
+/** Facilities a step has (docs/04-features.md, access and health). */
+const offers = (kinds: string[]) => kinds.map((kind) => ({ kind, status: 'yes' }));
 
 const DAY1 = '2027-06-11';
 const DAY2 = '2027-06-12';
@@ -280,8 +258,7 @@ async function main() {
 
   console.log('Signing in the cast…');
   const s = {} as Record<CastKey, Session>;
-  for (const key of Object.keys(cast) as CastKey[])
-    if (!invitedOnly.has(key)) s[key] = await signIn(key);
+  for (const key of Object.keys(cast) as CastKey[]) if (key !== invitee) s[key] = await signIn(key);
   const { sara } = s;
 
   console.log('Sara creates the trip…');
@@ -307,6 +284,10 @@ async function main() {
         memberPods: true,
         retentionDays: 30,
         currency: 'SEK',
+        groupSupport: [
+          { kind: 'firstAid', status: 'yes' },
+          { kind: 'water', status: 'yes' },
+        ],
         contacts: [
           { name: 'Sara Berg', phone: phones.sara, role: 'Organizer' },
           { name: 'Jonas Ek', phone: phones.jonas, role: 'Group guide' },
@@ -333,6 +314,11 @@ async function main() {
   ids.gathering = await save({
     type: 'gathering',
     title: t(words.gathering),
+    facilities: {
+      items: offers(['stepFree', 'toilet', 'seating', 'parking']),
+      terrain: 'flat',
+      walkMeters: 200,
+    },
     startAt: at(DAY1, '08:30'),
     location: { ...places.stromkajen, directionsNote: 'By the blue ticket booth' },
     config: {
@@ -343,6 +329,7 @@ async function main() {
   ids.boat = await save({
     type: 'transport',
     title: t(words.boat),
+    facilities: { items: offers(['toilet', 'seating', 'shelter', 'firstAid']), terrain: 'flat' },
     startAt: at(DAY1, '09:00'),
     endAt: at(DAY1, '11:00'),
     choiceDeadline: at('2027-06-09', '18:00'),
@@ -378,6 +365,10 @@ async function main() {
   ids.lunch = await save({
     type: 'meal',
     title: t(words.lunch),
+    facilities: {
+      items: offers(['stepFree', 'toilet', 'accessibleToilet', 'seating', 'water']),
+      terrain: 'flat',
+    },
     startAt: at(DAY1, '12:30'),
     endAt: at(DAY1, '14:00'),
     choiceDeadline: at('2027-06-10', '18:00'),
@@ -444,6 +435,7 @@ async function main() {
   ids.freeTime = await save({
     type: 'free_time',
     title: t(words.freeTime),
+    facilities: { items: offers(['toilet', 'water']), terrain: 'steep' },
     startAt: at(DAY1, '14:30'),
     endAt: at(DAY1, '17:30'),
     art: 'kayak',
@@ -476,6 +468,10 @@ async function main() {
   ids.spa = await save({
     type: 'ticketed',
     title: t(words.spa),
+    facilities: {
+      items: offers(['stepFree', 'elevator', 'toilet', 'accessibleToilet', 'seating']),
+      terrain: 'flat',
+    },
     startAt: at(DAY1, '15:00'),
     endAt: at(DAY1, '17:00'),
     participation: 'opt_in',
@@ -497,6 +493,7 @@ async function main() {
   ids.dinner = await save({
     type: 'meal',
     title: t(words.dinner),
+    facilities: { items: offers(['stepFree', 'toilet', 'seating', 'shelter']), terrain: 'flat' },
     startAt: at(DAY1, '19:00'),
     location: places.restaurant,
     art: 'dinner',
@@ -566,9 +563,9 @@ async function main() {
     sara,
   );
 
-  console.log('Cover photo and weather scenes…');
-  const coverUpload = await upload(sara, tripId, join(PLATES, 'clear-day-summer.webp'), 'cover');
-  await call('setTripCover', { tripId, uploadId: coverUpload, useAccent: false }, sara);
+  console.log('Weather scenes…');
+  // No cover photo: the pages keep the theme's calm background, and the recording sets one
+  // only for the trip's settings (e2e/guide/story.ts).
   await seedScenes(sara.session, tripId).catch((err: Error) =>
     console.warn(
       `  Scenes skipped: ${err.message} (npm run weather:plates -w @trip-organizer/web)`,
@@ -578,7 +575,7 @@ async function main() {
   console.log('Invitations…');
   const crew: CastKey[] = ['ahmed', 'maja', 'erik', 'lina', 'omar', 'elin', 'johan'];
   const marks = new Map<string, string | null>();
-  for (const key of [...crew, 'jonas', ...invitedOnly] as CastKey[])
+  for (const key of [...crew, 'jonas', invitee] as CastKey[])
     marks.set(key, await newestMail(cast[key].email));
   await call(
     'inviteMembers',
@@ -590,23 +587,12 @@ async function main() {
     { tripId, emails: [cast.jonas.email], role: 'helper', locale: 'en' },
     sara,
   );
-  for (const [locale, key] of Object.entries(invitees))
-    await call('inviteMembers', { tripId, emails: [cast[key].email], locale }, sara);
+  await call('inviteMembers', { tripId, emails: [cast[invitee].email], locale: 'en' }, sara);
   for (const key of [...crew, 'jonas'] as CastKey[]) {
     const { token } = await invitationToken(cast[key].email, marks.get(key) ?? null);
     await call('acceptInvitation', { token }, s[key]);
   }
-  const pendingInvitations = {} as Record<
-    Language,
-    Awaited<ReturnType<typeof invitationToken>> & { email: string }
-  >;
-  for (const [locale, key] of Object.entries(invitees) as [Language, CastKey][]) {
-    const { email } = cast[key];
-    pendingInvitations[locale] = {
-      ...(await invitationToken(email, marks.get(key) ?? null)),
-      email,
-    };
-  }
+  const invitation = await invitationToken(cast[invitee].email, marks.get(invitee) ?? null);
 
   console.log('Profiles, consent and choices…');
   const profiles: Partial<Record<CastKey, Record<string, unknown>>> = {
@@ -805,7 +791,7 @@ async function main() {
       briefingAck: actionFor(ids.briefing, 'ack') ?? '',
     },
     partnerUrl: link.url,
-    pendingInvitations,
+    invitation,
     cast,
   };
   await mkdir(dirname(GUIDE_STATE), { recursive: true });

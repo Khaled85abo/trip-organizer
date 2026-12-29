@@ -54,6 +54,8 @@ export interface EmailInput {
   params: Params;
   /** Show the PIN note (partner links). */
   withPin?: boolean;
+  /** A digest's items, listed under the body, each with its own link (D11). */
+  items?: { text: string; detail?: string; link?: string }[];
 }
 
 export function renderEmail(input: EmailInput): MailMessage {
@@ -89,6 +91,7 @@ export function renderEmail(input: EmailInput): MailMessage {
 </td></tr>
 <tr><td style="padding:24px 28px">
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc('body')}</p>
+${input.items?.length ? `<ul style="margin:0 0 20px;padding-inline-start:20px;font-size:15px;line-height:1.5">${input.items.map((item) => `<li style="margin:0 0 8px">${item.link ? `<a href="${escapeHtml(item.link)}" style="color:${c.primary};font-weight:600">${escapeHtml(item.text)}</a>` : escapeHtml(item.text)}${item.detail ? `<br><span style="color:${c['text-muted']}">${escapeHtml(item.detail)}</span>` : ''}</li>`).join('')}</ul>` : ''}
 ${input.code ? `<p dir="ltr" style="margin:0;display:inline-block;padding:14px 22px;border-radius:16px;background:${c['surface-sunken']};border:1px solid ${c.border};font-size:34px;line-height:1;font-weight:800;letter-spacing:.3em;font-variant-numeric:tabular-nums;color:${c.text}">${escapeHtml(input.code)}</p>` : ''}
 ${input.link ? `<a href="${escapeHtml(input.link)}" style="display:inline-block;background:${ctaSolid};background-image:${theme.gradients.cta};color:${c['on-cta']};text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">${esc('button')}</a>` : ''}
 ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${c['text-muted']}">${n}</p>`).join('\n')}
@@ -104,6 +107,15 @@ ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;col
     fill(s.heading ?? '', params),
     '',
     fill(s.body ?? '', params),
+    ...(input.items?.length
+      ? [
+          '',
+          ...input.items.map(
+            (item) =>
+              `- ${item.text}${item.detail ? ` (${item.detail})` : ''}${item.link ? `\n  ${item.link}` : ''}`,
+          ),
+        ]
+      : []),
     ...(input.code ? ['', input.code] : []),
     ...(input.link ? ['', `${fill(s.button ?? '', params)}: ${input.link}`] : []),
     ...(s.note ? ['', fill(s.note, params)] : []),

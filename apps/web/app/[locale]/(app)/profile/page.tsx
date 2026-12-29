@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeFrame } from '@/components/layout/HomeFrame';
-import { TravelProfileForm } from '@/components/profile/TravelProfileForm';
+import { ProfileScreen } from '@/components/profile/ProfileScreen';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -21,16 +21,9 @@ export default async function ProfilePage({
   const { locale } = await params;
   const { returnTo } = await searchParams;
   setRequestLocale(locale);
-  const t = await getTranslations('profile');
   return (
     <HomeFrame>
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <div>
-          <h1 className="font-display text-4xl">{t('title')}</h1>
-          <p className="mt-2 text-text-muted">{t('intro')}</p>
-        </div>
-        <TravelProfileForm returnTo={safeReturn(returnTo)} />
-      </div>
+      <ProfileScreen returnTo={safeReturn(returnTo)} />
     </HomeFrame>
   );
 }

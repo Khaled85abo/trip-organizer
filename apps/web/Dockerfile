@@ -4,9 +4,9 @@
 # the image is built per environment (make web-image, or the CI workflow).
 #   docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_PARSE_SERVER_URL=… .
 
-ARG NODE_VERSION=24
+# Pinned by digest (docs/plans/security-review-2.md, S55); Dependabot proposes updates.
 
-FROM node:${NODE_VERSION}-alpine AS build
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY apps/server/package.json apps/server/
@@ -38,8 +38,14 @@ RUN for v in NEXT_PUBLIC_KEYCLOAK_ISSUER NEXT_PUBLIC_FILES_ORIGIN NEXT_PUBLIC_MA
     npm run themes:build \
  && npm run build -w @trip-organizer/web
 
-FROM node:${NODE_VERSION}-alpine
-RUN apk add --no-cache tini
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+# Alpine's fixes since the base image was built, and no npm or corepack: the
+# image only runs node (docs/plans/security-review-2.md, S55).
+RUN apk upgrade --no-cache \
+ && apk add --no-cache tini \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

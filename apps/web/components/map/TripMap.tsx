@@ -8,8 +8,9 @@ import type { GeoPoint } from '@trip-organizer/shared';
 import type * as MapLibre from 'maplibre-gl';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { cx } from '@/lib/cx';
-import { publicEnv } from '@/lib/env';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { loadMap } from './loadMap';
+import { useMapSources } from './mapSources';
 import { darkPalette, isDarkBackground, lightPalette, tripMapStyle } from './mapStyle';
 
 /**
@@ -138,28 +139,27 @@ export function TripMap({
   const onPickRef = useRef(onPick);
   const firstView = useRef(view);
   const firstPadding = useRef(padding);
+  const firstSources = useRef(useMapSources());
   useEffect(() => {
     onPickRef.current = onPick;
   });
 
-  // Create the map once; MapLibre is loaded only on pages that show one.
+  // Create the map once.
   useEffect(() => {
     let cancelled = false;
     let instance: MapLibreMap | null = null;
-    void import('maplibre-gl')
+    void loadMap()
       .then((ml) => {
         if (cancelled || !container.current) return;
         const el = container.current;
-        // The worker is copied from the installed package (scripts/copy-maplibre-worker.mjs).
-        ml.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
         const dark = isDarkBackground(themeColour(el, '--color-background', '#ffffff'));
         const start = firstView.current;
         const center = start.center ?? start.fit?.[0] ?? FALLBACK_CENTER;
         instance = new ml.Map({
           container: el,
           style: tripMapStyle({
-            tilesUrl: publicEnv.mapTilesUrl,
-            glyphsUrl: publicEnv.mapGlyphsUrl,
+            tilesUrl: firstSources.current.tiles,
+            glyphsUrl: firstSources.current.glyphs,
             palette: dark ? darkPalette : lightPalette,
           }),
           center: [center.lng, center.lat],
@@ -308,7 +308,8 @@ export function TripMap({
         role="region"
         aria-label={label}
         // MapLibre's own CSS makes the container `position: relative`, so it is sized, not inset.
-        className={cx('size-full', onPick && 'cursor-crosshair')}
+        // Isolated: markers stack among themselves, never over the cards that float on the map.
+        className={cx('isolate size-full', onPick && 'cursor-crosshair')}
       />
       {api ? markers.map((m) => <MarkerHost key={m.id} api={api} marker={m} />) : null}
       {children}

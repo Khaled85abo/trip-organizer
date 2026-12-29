@@ -11,7 +11,7 @@ name: trip-organizer
 services:
   mongo:
     # Parse Server 9 supports MongoDB 7 and 8; 8 stays supported through Parse 10.
-    image: mongo:8.0
+    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
     command: ['--replSet', 'rs0', '--bind_ip_all']
     ports: ['127.0.0.1:27017:27017']
     volumes: ['mongo-data:/data/db']
@@ -28,7 +28,7 @@ services:
       start_period: 5s
 
   keycloak-db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
@@ -41,7 +41,7 @@ services:
       retries: 30
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8
+    image: quay.io/keycloak/keycloak:26.8@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     # The realm is imported on first start only; `npm run infra:reset` re-imports it.
     command: ['start-dev', '--import-realm']
     environment:
@@ -76,7 +76,7 @@ services:
   minio:
     # The official MinIO community images are no longer published (2025).
     # pgsty/minio rebuilds the same server; see PROGRESS.md and docs Q15.
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     command: ['server', '/data', '--console-address', ':9001']
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -91,11 +91,11 @@ services:
       retries: 30
 
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.34@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     ports: ['127.0.0.1:8025:8025', '127.0.0.1:1025:1025']
 
   parse-dashboard:
-    image: parseplatform/parse-dashboard:10.0.0
+    image: parseplatform/parse-dashboard:10.0.0@sha256:19cce9020708896682c820bbff6261001bb676226ec64d9865d3ead9584de93d
     ports: ['127.0.0.1:4040:4040']
     environment:
       # The dashboard runs in your browser and calls Parse on the host directly.

@@ -11,7 +11,8 @@ import {
   type TranslatableText,
   type TripConsent,
 } from '@trip-organizer/shared';
-import { master, travellingMembers, type ParseObject } from '../context';
+import { master, stepAudience, type ParseObject } from '../context';
+import { mealsToKeep } from '../moments/mealKeeps';
 import type { ParseSdk } from '../types';
 
 /**
@@ -52,27 +53,17 @@ export interface ActivityProjection {
   guests?: GuestNeeds[];
   /** Attending guests whose needs the organizer handles directly (no partner consent). */
   needsNotShared?: number;
+  /** Meals to keep for later, where the organizers offer it: a count, never who or why. */
+  keptForLater?: number;
+  /** Guests who said their meal was not right (the meal check): a count, never who or why. */
+  mealIssues?: number;
 }
 
 const firstName = (name: unknown) =>
   typeof name === 'string' && name.trim() ? name.trim().split(/\s+/)[0] : undefined;
 
-async function attendeesOf(Parse: ParseSdk, trip: ParseObject, activity: ParseObject) {
-  const travelling = await travellingMembers(Parse, trip);
-  if (activity.get('participation') !== 'opt_in') return travelling;
-  const rsvp = await new Parse.Query('Action')
-    .equalTo('activity', activity)
-    .equalTo('moduleKey', 'rsvp')
-    .first(master);
-  if (!rsvp) return travelling;
-  const yes = await new Parse.Query('ActionResponse')
-    .equalTo('action', rsvp)
-    .equalTo('value.answer', 'yes')
-    .limit(10_000)
-    .find(master);
-  const ids = new Set(yes.map((r) => (r.get('subject') as ParseObject).id));
-  return travelling.filter((m) => ids.has(m.id));
-}
+const attendeesOf = (Parse: ParseSdk, trip: ParseObject, activity: ParseObject) =>
+  stepAudience(Parse, trip, activity, 'attending');
 
 export async function projectActivity(
   Parse: ParseSdk,
@@ -119,6 +110,10 @@ export async function projectActivity(
   const attendees = await attendeesOf(Parse, trip, activity);
   if (has('headcount:read')) view.headcount = attendees.length;
   const attending = new Map(attendees.map((m) => [m.id!, m]));
+  if (meal && has('headcount:read')) {
+    const kept = await mealsToKeep(Parse, activity, new Set(attending.keys()));
+    if (kept !== null) view.keptForLater = kept;
+  }
 
   const choices = (
     await new Parse.Query('Choice').equalTo('activity', activity).limit(10_000).find(master)
@@ -209,6 +204,12 @@ export async function projectActivity(
       view.alcoholFree = alcoholFree;
     }
   }
+  if (meal && has('dietary:read')) {
+    view.mealIssues = await new Parse.Query('MealCheck')
+      .equalTo('activity', activity)
+      .equalTo('ok', false)
+      .count(master);
+  }
   return view;
 }
 
@@ -223,6 +224,7 @@ export type Digest = Record<
     place: string;
     status: string;
     headcount?: number;
+    kept?: number;
     dishes?: Record<string, number>;
     menu?: string;
     guests?: Record<string, string>;
@@ -241,6 +243,7 @@ export function digestOf(activities: ActivityProjection[]): Digest {
         place: a.location?.name ?? '',
         status: a.status,
         ...(a.headcount !== undefined ? { headcount: a.headcount } : {}),
+        ...(a.keptForLater ? { kept: a.keptForLater } : {}),
         ...(a.dishCounts
           ? {
               dishes: Object.fromEntries(
@@ -263,7 +266,7 @@ export function digestOf(activities: ActivityProjection[]): Digest {
 
 export type ChangeItem =
   | { activityId: string; kind: 'time' | 'place' | 'status' | 'menu' | 'added' }
-  | { activityId: string; kind: 'headcount'; from: number; to: number }
+  | { activityId: string; kind: 'headcount' | 'kept'; from: number; to: number }
   | { activityId: string; kind: 'dish'; dish: string; from: number; to: number }
   | { activityId: string; kind: 'guest_added' | 'guest_changed' | 'guest_removed'; guest: number };
 
@@ -286,6 +289,8 @@ export function diffDigests(before: Digest | undefined, after: Digest): ChangeIt
       then.headcount !== now.headcount
     )
       changes.push({ activityId, kind: 'headcount', from: then.headcount, to: now.headcount });
+    if ((then.kept ?? 0) !== (now.kept ?? 0))
+      changes.push({ activityId, kind: 'kept', from: then.kept ?? 0, to: now.kept ?? 0 });
     if (then.dishes && now.dishes) {
       for (const dish of new Set([...Object.keys(then.dishes), ...Object.keys(now.dishes)])) {
         const from = then.dishes[dish] ?? 0;

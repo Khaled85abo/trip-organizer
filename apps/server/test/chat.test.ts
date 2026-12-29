@@ -210,10 +210,16 @@ describe('a member’s line to the organizers', () => {
     const ownerTold = (await notifications(owner, 'chat_private')).length;
     const annaTold = (await notifications(anna, 'chat_private')).length;
 
-    // Anna wrote first (above): the organizers were told, Carl too, by email without the text.
-    const mails = t.mailer.outbox.filter((m) => m.subject.includes('wrote to the organizers'));
-    expect(mails.map((m) => m.to).sort()).toEqual(['carl@example.test', 'olivia@example.test']);
-    expect(mails.every((m) => !m.text.includes('lost my ticket'))).toBe(true);
+    // Anna wrote first (above): the organizers were told, Carl too, in their hourly
+    // email digest (docs/plans/web-push.md, D11), without the text.
+    const digests = (
+      await t.api('GET', `/classes/EmailDigest${where({ kind: 'organizer' })}`, { master: true })
+    ).body.results as { to: string; items: { text: string }[] }[];
+    const told = digests.filter((d) =>
+      d.items.some((i) => i.text === 'Anna wrote to the organizers.'),
+    );
+    expect(told.map((d) => d.to).sort()).toEqual(['carl@example.test', 'olivia@example.test']);
+    expect(JSON.stringify(told)).not.toContain('lost my ticket');
 
     // Anna again at once: nobody is told again.
     await send(anna, toOrganizers, 'It was in my bag');

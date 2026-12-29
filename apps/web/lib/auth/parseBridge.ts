@@ -1,4 +1,5 @@
 import 'server-only';
+import { visitorAddress } from '@/lib/parse/server';
 
 /**
  * The Next.js server's calls to Parse for sign-in: a verified Keycloak access
@@ -31,6 +32,9 @@ async function parseRequest(
   sessionToken?: string,
 ) {
   let res: Response;
+  // The visitor's own address, so Parse's per-address limits count them and not
+  // the web pod everyone signs in through (docs/plans/security-review-2.md, S39).
+  const visitor = await visitorAddress();
   try {
     res = await fetch(`${serverUrl()}${path}`, {
       method: 'POST',
@@ -38,6 +42,7 @@ async function parseRequest(
         'X-Parse-Application-Id': appId(),
         'Content-Type': 'application/json',
         ...(sessionToken ? { 'X-Parse-Session-Token': sessionToken } : {}),
+        ...(visitor ? { 'X-Forwarded-For': visitor } : {}),
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(PARSE_TIMEOUT_MS),
@@ -87,9 +92,14 @@ export async function parseLoginWithKeycloak({
 export async function parseMe(
   sessionToken: string,
 ): Promise<{ objectId: string; email?: string; displayName?: string } | null> {
+  const visitor = await visitorAddress();
   try {
     const res = await fetch(`${serverUrl()}/users/me`, {
-      headers: { 'X-Parse-Application-Id': appId(), 'X-Parse-Session-Token': sessionToken },
+      headers: {
+        'X-Parse-Application-Id': appId(),
+        'X-Parse-Session-Token': sessionToken,
+        ...(visitor ? { 'X-Forwarded-For': visitor } : {}),
+      },
       signal: AbortSignal.timeout(PARSE_TIMEOUT_MS),
       cache: 'no-store',
     });
@@ -114,6 +124,7 @@ export async function parseSetDisplayName(
   userId: string,
   displayName: string,
 ): Promise<boolean> {
+  const visitor = await visitorAddress();
   try {
     const res = await fetch(`${serverUrl()}/users/${encodeURIComponent(userId)}`, {
       method: 'PUT',
@@ -121,6 +132,7 @@ export async function parseSetDisplayName(
         'X-Parse-Application-Id': appId(),
         'X-Parse-Session-Token': sessionToken,
         'Content-Type': 'application/json',
+        ...(visitor ? { 'X-Forwarded-For': visitor } : {}),
       },
       body: JSON.stringify({ displayName }),
       signal: AbortSignal.timeout(PARSE_TIMEOUT_MS),

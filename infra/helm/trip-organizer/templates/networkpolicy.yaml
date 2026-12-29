@@ -1,9 +1,157 @@
+{{/* Pods of one component of this release. */}}
+{{- define "trip.np.pods" -}}
+- podSelector:
+    matchLabels: {{- include "trip.selector" (dict "root" .root "component" .component) | nindent 6 }}
+{{- end -}}
+{{/* Anywhere outside, except the blocked ranges (the cloud metadata service by default). */}}
+{{- define "trip.np.outside" -}}
+- ipBlock:
+    cidr: 0.0.0.0/0
+    {{- with .Values.networkPolicy.egress.blockedCidrs }}
+    except: {{- toYaml . | nindent 6 }}
+    {{- end }}
+- ipBlock:
+    cidr: ::/0
+    {{- with .Values.networkPolicy.egress.blockedCidrsV6 }}
+    except: {{- toYaml . | nindent 6 }}
+    {{- end }}
+{{- end -}}
+{{/* The ingress controller's pods. */}}
+{{- define "trip.np.ingressController" -}}
+- namespaceSelector: {{- toYaml .Values.networkPolicy.ingressController.namespaceSelector | nindent 4 }}
+  podSelector: {{- toYaml .Values.networkPolicy.ingressController.podSelector | nindent 4 }}
+{{- end -}}
 {{- if .Values.networkPolicy.enabled }}
 {{- $root := . }}
-# Data services accept connections only from the app's own pods
-# (docs/plans/security-review.md, S4). SeaweedFS runs its master, volume server
-# and filer in the same pod, unauthenticated: only its S3 port is reachable.
-{{- range $component := list "mongodb" "seaweedfs" "redis" }}
+{{- $np := .Values.networkPolicy }}
+{{- $release := dict "app.kubernetes.io/name" .Chart.Name "app.kubernetes.io/instance" .Release.Name }}
+# Every pod of the release takes and sends nothing unless a policy below allows
+# it (docs/plans/security-review-2.md, S36): no pod in another namespace can
+# reach the server directly (and forge visitors' addresses), and none can reach
+# the cloud metadata service. DNS is always allowed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-default
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- toYaml $release | nindent 6 }}
+  policyTypes: {{ ternary "[Ingress, Egress]" "[Ingress]" $np.egress.enabled }}
+  {{- if $np.egress.enabled }}
+  egress:
+    - ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+  {{- end }}
+---
+# The web app: browsers through the ingress controller; it calls the server and
+# Keycloak.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-web
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "trip.selector" (dict "root" . "component" "web") | nindent 6 }}
+  policyTypes: {{ ternary "[Ingress, Egress]" "[Ingress]" $np.egress.enabled }}
+  ingress:
+    - from: {{- include "trip.np.ingressController" . | nindent 8 }}
+      ports: [{ port: 3000, protocol: TCP }]
+  {{- if $np.egress.enabled }}
+  egress:
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "server") | nindent 8 }}
+      ports: [{ port: 1337, protocol: TCP }]
+    - to: {{- include "trip.np.outside" . | nindent 8 }}
+  {{- end }}
+---
+# Parse Server: browsers and the web app's server calls through the ingress
+# controller, the web pods, and the workers.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-server
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "trip.selector" (dict "root" . "component" "server") | nindent 6 }}
+  # Its egress: app-egress below.
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- include "trip.np.ingressController" . | nindent 8 }}
+        {{- range $client := list "web" "worker" "media-worker" }}
+        {{- include "trip.np.pods" (dict "root" $root "component" $client) | nindent 8 }}
+        {{- end }}
+      ports: [{ port: 1337, protocol: TCP }]
+---
+# The workers take no connections.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-workers
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/instance, operator: In, values: [{{ .Release.Name | quote }}] }
+      - { key: app.kubernetes.io/component, operator: In, values: [worker, media-worker] }
+  policyTypes: [Ingress]
+  ingress: []
+{{- if $np.egress.enabled }}
+---
+# Server and workers: the data services, each other, and the outside (mail,
+# weather, routing, tiles, Keycloak's keys, an external database or bucket).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-app-egress
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/instance, operator: In, values: [{{ .Release.Name | quote }}] }
+      - { key: app.kubernetes.io/component, operator: In, values: [server, worker, media-worker] }
+  policyTypes: [Egress]
+  egress:
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "server") | nindent 8 }}
+      ports: [{ port: 1337, protocol: TCP }]
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "mongodb") | nindent 8 }}
+      ports: [{ port: 27017, protocol: TCP }]
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "seaweedfs") | nindent 8 }}
+      ports: [{ port: 8333, protocol: TCP }]
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "redis") | nindent 8 }}
+      ports: [{ port: 6379, protocol: TCP }]
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "mailpit") | nindent 8 }}
+      ports: [{ port: 1025, protocol: TCP }]
+    - to: {{- include "trip.np.outside" . | nindent 8 }}
+---
+# The backup jobs: their data service, and the backup site.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "trip.fullname" . }}-backup-egress
+  labels: {{- include "trip.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/instance, operator: In, values: [{{ .Release.Name | quote }}] }
+      - { key: app.kubernetes.io/component, operator: In, values: [backup-database, backup-media] }
+  policyTypes: [Egress]
+  egress:
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "mongodb") | nindent 8 }}
+      ports: [{ port: 27017, protocol: TCP }]
+    - to: {{- include "trip.np.pods" (dict "root" . "component" "seaweedfs") | nindent 8 }}
+      ports: [{ port: 8333, protocol: TCP }]
+    - to: {{- include "trip.np.outside" . | nindent 8 }}
+{{- end }}
+{{- /*
+Data services accept connections only from the app's own pods
+(docs/plans/security-review.md, S4). SeaweedFS runs its master, volume server
+and filer in the same pod, unauthenticated: only its S3 port is reachable.
+*/}}
+{{- range $component := list "mongodb" "seaweedfs" "redis" "mailpit" }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -17,29 +165,26 @@ spec:
   ingress:
     - from:
         {{- range $client := list "server" "worker" "media-worker" }}
-        - podSelector:
-            matchLabels: {{- include "trip.selector" (dict "root" $root "component" $client) | nindent 14 }}
+        {{- include "trip.np.pods" (dict "root" $root "component" $client) | nindent 8 }}
         {{- end }}
         {{- if eq $component "seaweedfs" }}
         # Browsers reach the bucket through the ingress controller, with presigned links.
-        - namespaceSelector: {{- toYaml $root.Values.networkPolicy.ingressController.namespaceSelector | nindent 12 }}
-          podSelector: {{- toYaml $root.Values.networkPolicy.ingressController.podSelector | nindent 12 }}
+        {{- include "trip.np.ingressController" $root | nindent 8 }}
+        # The nightly media copy.
+        {{- include "trip.np.pods" (dict "root" $root "component" "backup-media") | nindent 8 }}
         {{- end }}
         {{- if eq $component "mongodb" }}
         # The nightly dump.
-        - podSelector:
-            matchLabels:
-              batch.kubernetes.io/cronjob-name: {{ include "trip.fullname" $root }}-backup-database
-        {{- end }}
-        {{- if eq $component "seaweedfs" }}
-        # The nightly media copy.
-        - podSelector:
-            matchLabels:
-              batch.kubernetes.io/cronjob-name: {{ include "trip.fullname" $root }}-backup-media
+        {{- include "trip.np.pods" (dict "root" $root "component" "backup-database") | nindent 8 }}
         {{- end }}
       {{- if eq $component "seaweedfs" }}
       ports:
         - port: 8333
+          protocol: TCP
+      {{- end }}
+      {{- if eq $component "mailpit" }}
+      ports:
+        - port: 1025
           protocol: TCP
       {{- end }}
 {{- end }}

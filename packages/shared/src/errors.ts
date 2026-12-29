@@ -28,6 +28,40 @@ export const businessErrors = [
   'SCENE_SET_IN_USE',
   // A chat message keeps every earlier version, so the number of edits is limited.
   'TOO_MANY_EDITS',
+  // The meal check opens when the meal starts and closes three days after it.
+  'MEAL_CHECK_CLOSED',
+  // A shared packing item someone else already brings, or one list that is full.
+  'ALREADY_CLAIMED',
+  'TOO_MANY_ITEMS',
+  // One safety check is open per trip at a time; answers only while it is open.
+  'SAFETY_CHECK_OPEN',
+  'SAFETY_CHECK_CLOSED',
+  // A passport stamp only during its step; the passport and postcards can be off for a trip.
+  'STAMP_NOT_NOW',
+  'PASSPORT_OFF',
+  'POSTCARDS_OFF',
+  'TOO_MANY_POSTCARDS',
+  // Sitting out: only a step that is not over; one *How are you holding up?* a day, answered while open.
+  'STEP_OVER',
+  'MOOD_ASKED',
+  'MOOD_CLOSED',
+  // The trip's list of questions is full.
+  'TOO_MANY_QUESTIONS',
+  // The group's map: off for this trip, or full (for the member or the trip).
+  'OUR_MAP_OFF',
+  'TOO_MANY_PINS',
+  // Keeping a meal for later: only where the organizers offer it, and before it starts.
+  'KEEP_NOT_OFFERED',
+  // Screens: as many as a trip may have; a number that is wrong, used or too old.
+  'TOO_MANY_SCREENS',
+  'MOMENT_RUNNING',
+  'CAPSULE_CLOSED',
+  'SCREEN_CODE_INVALID',
+  // The story of a place: Wikipedia did not answer, or has no article in any of our languages.
+  'STORY_UNAVAILABLE',
+  // Phone notifications: the server has no push key; a push service the server does not call.
+  'PUSH_OFF',
+  'PUSH_SERVICE',
 ] as const;
 export type BusinessError = (typeof businessErrors)[number];
 

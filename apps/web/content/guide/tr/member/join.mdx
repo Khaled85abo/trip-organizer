@@ -1,0 +1,53 @@
+export const meta = {
+  title: 'Bir geziye katılma',
+  summary: 'Davetinizi açın, bir kodla oturum açın ve uygulamayı elinizin altında tutun.',
+};
+
+Organizatörün e-postayla gönderdiği davete ihtiyacınız var. Belirleyeceğiniz bir parola ya da uygulama mağazasından indireceğiniz bir şey yok.
+
+## Davetinizi açın
+
+1. E-postayı açıp düğmesine dokunun.
+2. Gezinin adını, tarihlerini ve yerini kontrol edip <Ui k="invite.join" /> düğmesine dokunun.
+
+<Screen
+  id="invite-email"
+  alt="Davet e-postası: Sara Berg sizi Sandhamn’da ekip buluşmasına davet etti, 11–12 Haziran 2027, daveti açan turuncu bir düğmeyle."
+>
+  <Spot at="join">Geziyi size özel davetinizle açar</Spot>
+</Screen>
+
+## Kodla oturum açın
+
+1. Davetin gönderildiği adresi yazıp <Ui k="signIn.sendCode" /> düğmesine dokunun.
+2. E-postanızdaki altı haneli kodu bulup yazın. Son rakamla oturumunuz açılır.
+3. İlk seferde adınızı, gezidekilerin görmesini istediğiniz gibi yazın.
+
+<Screen
+  id="sign-in-code"
+  alt="E-postanıza bakın: davet edilen adrese 6 haneli bir kod gönderildi. E-postadaki kod için bir alan ve Geziye katıl düğmesi."
+>
+  <Spot at="code">E-postadaki kod. Altı haneden sonra sizi kendiliğinden içeri alır</Spot>
+</Screen>
+
+<GoodToKnow>
+
+Bir kod tek seferliktir ve on dakika geçerlidir. Davet 30 gün geçerlidir; sonrasında organizatörden yeniden göndermesini isteyin.
+
+</GoodToKnow>
+
+## Uygulamayı ana ekrana ekleyin
+
+Telefonunuzda uygulama önerdiğinde ya da daha sonra <Ui k="nav.settings" /> içinde <Ui k="pwa.install" /> seçeneğine dokunun. Uygulama böylece diğerleri gibi tam ekran açılır. iPhone’da bildirimler için de bu gereklidir.
+
+## Gezilerinizi bulun
+
+<Ui k="nav.home" /> şu anki ve yaklaşan gezilerinizi gösterir. Bir gezi, bittiğinin ertesi günü
+<Ui k="nav.oldTrips" /> bölümüne geçer.
+
+<Screen
+  id="trip-list"
+  alt="Gezileriniz: Sandhamn’da ekip buluşmasının kartı, 11–12 Haziran 2027, Katılımcı olarak işaretli."
+>
+  <Spot at="trip">Rolünüzle birlikte, katıldığınız her gezi</Spot>
+</Screen>

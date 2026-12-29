@@ -1,27 +1,54 @@
 export const meta = {
-  title: 'Geziye kendi görünümünü verin',
-  tagline: 'Bir kapak fotoğrafı ve boyanmış hava durumu',
+  title: 'Ayarlar ve görünüm',
+  summary: 'Kapak, hava sahneleri, acil durum kişileri ve katılımcıların neler yapabileceği.',
 };
-
-Sara gezinin ayarlarına bir kapak fotoğrafı ekliyor. Katılımcılar onu her sayfanın üstünde ve davetlerinde görür; gezi vurgu rengini de ondan alabilir.
-
-Altında hava sahneleri var: varış yerinin on iki resmi, gündüz ve gece her hava durumu için bir tane. Gezim, her duraktaki havaya uyanı gösterir. Sara bölge için zaten boyanmış bir seti kullanıyor; yeni bir tane de başlatabilirdi.
 
 <Screen
   id="trip-settings"
-  alt="Gezi ayarları: Fotoğrafı değiştir, Fotoğrafı kaldır ve Fotoğraftan bir renk kullan seçenekleriyle kapak fotoğrafı; altında Stockholm (temporary) setiyle Hava sahneleri, 12 / 12 sahne."
+  alt="Gezi ayarları: değiştirme, kaldırma ve fotoğraftan renk alma düğmeleriyle kapak fotoğrafı, altında hava sahneleri."
 />
 
-<YourTurn>
+## Kapak fotoğrafı ve hava sahneleri
 
-1. Gezinin ayarlarını açın.
-2. Bir kapak fotoğrafı ekleyin ve renginin gezinin vurgusu olup olmayacağını seçin.
-3. <Ui k="settings.scenes.title" /> altında varış yerinize yakın boyanmış bir seti kullanın ya da
-   kendinizinkini boyayın.
+- Kapak fotoğrafı gezinin üstünde ve davette görünür. Gezi, vurgu rengini ondan alabilir.
+- Hava sahneleri varış yerinin on iki resmidir. <Ui k="nav.myTrip" /> her duraktaki havaya uyan resmi gösterir. Yakındaki bir yer için yapılmış bir seti kullanın ya da kendinizinkini yaptırın.
 
-</YourTurn>
+## Acil durum bilgileri
 
-<GoodToKnow>
-  Aynı ayarlarda acil durum bilgileri, gezinin iletişim kişileri ve sağlık bilgilerinin geziden
-  sonra ne kadar saklanacağı da bulunur.
-</GoodToKnow>
+Bunları geziden önce doldurun. Acil durum numarasını, en yakın hastaneyi ve aranacak kişileri girin. Katılımcılar bunları acil durum kartlarında görür.
+
+## Katılımcılar neler yapabilir?
+
+Katılımcıların küçük grup kurup kuramayacağına, pasaportta damga toplayıp toplayamayacağına ve kartpostal gönderip gönderemeyeceğine karar verin. Okul gezilerinde kartpostalları kapatmayı düşünün.
+
+Kim kimdir sayfasındaki oyunu da buradan kapatabilirsiniz: <Ui k="settings.nameGame" />. Katılımcıların birbirine yer önerdiği <Ui k="settings.ourMap" /> için de aynısı geçerlidir.
+
+## Geziye geri sayım
+
+<Ui k="doors.title" /> bölümünde yola çıkmadan kaç gün önce başlayacağını seçip kaydedin.
+<Ui k="nav.myTrip" /> ekranında o zaman her gün için bir kapı olur ve her biri geziden bir şey
+gösterir. Kendiniz birkaç söz yazmak ya da birini tanıtmak için günün yanındaki kaleme dokunun. Önce
+o kişiye sorun.
+
+## Geziyi büyük ekranda gösterin
+
+Lobideki televizyon sırada ne olduğunu, akşam yemeğindeki projektör ise fotoğrafları gösterebilir.
+
+1. Önce <Ui k="nav.settings" />, sonra <Ui k="screens.title" /> bölümünü açıp <Ui k="screens.add" /> düğmesine dokunun.
+2. <Ui k="screens.connect" /> düğmesine dokunun. Televizyonda gördüğünüz adresi açıp numarayı yazın.
+   Bilgisayarda bağlantıyı açın.
+3. <Ui k="screens.modes.day" /> ya da <Ui k="screens.modes.photos" /> seçeneğini belirleyin.
+   İstediğiniz zaman telefonunuzdan değiştirebilirsiniz.
+
+<Screen
+  id="big-screens"
+  alt="Büyük ekranlar: Otel lobisi ekranı şu anda açık ve günün programını gösteriyor; günün programı ile fotoğraflar arasında bir seçim, Bağla ve Ekran ekle düğmeleri."
+/>
+
+Ekranda ad, ihtiyaç ya da mesaj görünmez. Gezinin ertesi günü ya da siz sonlandırınca kapanır. Bağlantıya sahip olan herkes görebilir, bu yüzden onu yalnızca ekranla ilgilenenlere verin.
+
+## Bütün telefonları birlikte ışıldatın
+
+Önce <Ui k="nav.settings" />, sonra <Ui k="inSync.title" /> bölümünü açın. Işık, dalga, geri sayım ya da kadeh kaldırma seçin, isterseniz birkaç söz ekleyin ve başlatın. Beş saniye sonra gezinin açık olduğu her telefon katılır.
+
+Kimseye bildirim gitmez, bu yüzden önce yüksek sesle herkesten geziyi açmasını isteyin. Işık asla yanıp sönmez ve bir dokunuş onu o telefonda kapatır.

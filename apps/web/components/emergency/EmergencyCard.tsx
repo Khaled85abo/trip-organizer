@@ -130,9 +130,19 @@ export function EmergencyCard({ tripId }: { tripId: string }) {
             <span className="font-mono tabular-nums">{ltr(profile.emergencyContact.phone)}</span>
           </a>
         ) : null}
-        <Button asChild variant="secondary" className="w-fit">
-          <Link href="/profile">{t('editProfile')}</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {profile &&
+          (profile.allergies.length ||
+            profile.intolerances.length ||
+            profile.dietType !== 'none') ? (
+            <Button asChild className="w-fit">
+              <Link href={`/trips/${tripId}/allergy-card`}>{t('allergyCard')}</Link>
+            </Button>
+          ) : null}
+          <Button asChild variant="secondary" className="w-fit">
+            <Link href="/profile">{t('editProfile')}</Link>
+          </Button>
+        </div>
       </section>
 
       {data.me.isOrganizer ? (

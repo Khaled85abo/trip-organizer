@@ -15,6 +15,7 @@ The app handles information people care about: allergies, health-related needs, 
 | **Location** | Map pins of activities. Optional "running late" ETA. | No continuous location tracking. A member's position is never stored, only an ETA they choose. |
 | **Trip content** | Timeline, menus, documents, photos | Visible to trip members. Followers see only what is explicitly marked. |
 | **Messages** | The group chat; a member's private line to the organizers | The group chat is visible to everyone on the trip; a private line only to that member and the organizers. Members may write about their health there, so emails about a message never carry its text. Edits keep the earlier versions visible to the same people. |
+| **Phone notifications** | A phone's push address and keys; what a notification says ([plan](plans/web-push.md)) | The address and keys are master only and end with the sign-in. A notification says what the bell says (names, step titles), never what a message says, health details, places or positions, since it can show on a lock screen. It is encrypted for the phone: the browsers' push services (Google, Apple, Mozilla, Microsoft) carry it without reading it, seeing only its size and time. The server calls no other host. |
 | **Operational** | Logs, audit trail | Tokens and health data are redacted from logs. Audit logs are kept for a fixed period. |
 
 ## Roles under GDPR
@@ -63,7 +64,12 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Photos and videos | **Kept as long as the trip exists**, with full-quality originals for download. Members can delete their own at any time; organizers can hide any. |
 | Chat messages | **Kept as long as the trip exists**, like the plan. Authors delete their own at any time (the text and its earlier versions go; a "deleted" marker stays); organizers remove anyone's, which is logged. A removed or departing member's messages and private line are deleted. |
 | Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
+| Notes in the time capsule | Kept with the trip. Nobody can read them until a year after its last day, not even their author; the author can take one back at any time, and organizers can remove one to the group once it is open. A removed or departing member's notes are deleted. |
+| Whose meal the kitchen was asked to keep, big-screen links | Purged with the health snapshots. The kitchen and the organizers only ever see a number; a big screen stops a day after the trip. |
+| Places members put on the group's map, stories of places | Kept with the trip; the author or an organizer removes a place, and a removed or departing member's places are deleted. |
+| What phones do in sync | An hour. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |
+| A phone's push subscription | Until its sign-in ends (sign-out, *Sign out on all devices*, the 30-day session end), its push service says it is gone, or 60 days after the app was last opened on it |
 | Audit logs | 24 months |
 | Backups | Rolling 35 days. Purges reach backups through expiry. |
 
@@ -90,7 +96,7 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 ### Authentication & sessions
 - Members sign in with a **6-digit code sent by email** ([ADR-0007](decisions/0007-email-code-sign-in.md)). A code works for 10 minutes and for 5 guesses, once; only the latest code for an address works. An address receives at most 5 codes an hour and 10 a day, and Parse limits each network as well. Guesses are counted atomically before they are checked. Addresses and codes are stored only as HMACs, and the records expire after a day. Requesting a code and a wrong code answer the same whether or not an account exists.
 - An account is its email inbox: whoever can read a member's email can sign in as them, as with any password reset by email.
-- Parse sessions are minted only by Cloud Code after a correct code (`/loginAs`, master key) or, with `AUTH_KEYCLOAK=on`, from verified Keycloak JWTs (JWKS, issuer, audience, expiry). Sessions roll at 24 h and are revoked on logout. The Next.js server checks a session with Parse before keeping it in its cookie.
+- Parse sessions are minted only by Cloud Code after a correct code (`/loginAs`, master key) or, with `AUTH_KEYCLOAK=on`, from verified Keycloak JWTs (JWKS, issuer, audience, expiry). Sessions roll at 24 h, end after `SESSION_MAX_DAYS` (30) however much they are used, and are revoked on logout; *Sign out on all devices* ends every session of the account. The Next.js server checks a session with Parse before keeping it in its cookie.
 - Keycloak (kept, off by default): OIDC with PKCE, the client secret only on the server, sanitized code-exchange errors (the lesson from Huge's `exchangeToken.js`). Passkeys or MFA for organizers would come back with it.
 
 ### Tokens in links (invitations, partners)
@@ -107,14 +113,14 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 
 ### Web hardening
 - A nonce-based **Content Security Policy** with an explicit `connect-src` (Parse, LiveQuery wss, Keycloak, tiles), tested in CI as in Huge's `hardening.test.js`.
-- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'`, and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
+- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` (`'self'` for the guide's [live screens](plans/guide-live-screens.md) only, which hold invented data and no session), and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
 - All input is validated with zod on the client **and** the server. Rich text is sanitized on the server.
 - Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Videos are read only as the container their first bytes announce, from local files only, with time limits. Files are private: the bytes come only through short-lived signed URLs from `fileUrls`, Parse's own file route is closed, and storage keys never reach clients (protected fields).
 - **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads: per visitor address behind the ingress (`TRUST_PROXY`) and per account for signed-in calls; in Redis when several server replicas run.
 
 ### Infrastructure
 - Data is hosted in the **EU**, self-hosted.
-- TLS everywhere, encryption at rest (disk and backups), and MongoDB auth with least-privilege users (the bundled replica set: an application user with `readWrite` and `dbAdmin` on the app's database only). NetworkPolicies let only the app's pods reach MongoDB, SeaweedFS (its S3 port only) and Redis.
+- TLS everywhere, encryption at rest (disk; backups are encrypted by rclone crypt before they leave the cluster, `backup.target.encrypt`), and MongoDB auth with least-privilege users (the bundled replica set: an application user with `readWrite` and `dbAdmin` on the app's database only, and optionally a read-only user for the dump). Every pod of the release is closed by default: the ingress controller reaches web and server, the app's pods and the backups reach MongoDB, SeaweedFS (its S3 port only) and Redis (with a password), and egress is open only to DNS, the release's own services and the outside, never the cloud metadata service ([security review 2](plans/security-review-2.md) S36).
 - Secrets live in Kubernetes Secrets or a vault, never in the repository. CI fails on high or critical advisories in production dependencies (`npm run audit:prod`, with accepted ones and why in `scripts/audit-allowlist.json`), on fixable high or critical vulnerabilities in either image (Trivy), and on secrets in the code or its history (gitleaks).
 - Structured logs (pino) with a redaction list: `authorization`, `cookie`, `token`, `pin`, `profileSnapshot`, `allergies`, `emergencyContact`, `phone`. Parse Server's own log lines carry no call inputs (see above).
 - A security review or penetration test before the first external launch (Phase 5).

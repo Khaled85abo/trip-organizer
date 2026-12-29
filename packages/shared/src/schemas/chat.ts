@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BIDI_CONTROLS } from './common';
 import { localIdSchema, objectIdSchema } from './ids';
 
 /**
@@ -47,6 +48,8 @@ export function normalizeChatText(text: string): string {
       .replace(/\r\n?/g, '\n')
       // eslint-disable-next-line no-control-regex -- removing control characters is the point
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      // Text-direction controls, which can disguise where a link goes (S47).
+      .replace(BIDI_CONTROLS, '')
       .replace(/\n{4,}/g, '\n\n\n')
       .trim()
   );

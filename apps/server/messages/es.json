@@ -109,13 +109,61 @@
       "button": "Abrir la vista del grupo",
       "note": "Este enlace es solo para usted. Funciona hasta el {expires}.",
       "pin": "También necesita un PIN, que el organizador le dará por teléfono."
+    },
+    "safetyCheck": {
+      "subject": "{trip}: ¿estás a salvo?",
+      "heading": "¿Estás a salvo?",
+      "body": "{name} ha iniciado un control de seguridad del viaje. {message} Abre la app y responde: Estoy a salvo, o Necesito ayuda.",
+      "button": "Responder ahora",
+      "note": "Solo la organización y los guías del viaje ven tu respuesta."
+    },
+    "postcard": {
+      "subject": "{name} te ha enviado una postal desde {city}",
+      "heading": "Una postal desde {city}",
+      "body": "{name} escribe: «{message}»",
+      "button": "Abrir la postal",
+      "note": "Cualquiera con este enlace puede abrir la postal, y nada más del viaje. Funciona durante 30 días."
+    },
+    "changesDigest": {
+      "subject": "{trip}: cambios en el plan",
+      "heading": "El plan ha cambiado",
+      "body": "Desde nuestro último correo:",
+      "button": "Abrir el viaje"
+    },
+    "todosDigest": {
+      "subject": "{trip}: necesitamos tus respuestas",
+      "heading": "Necesitamos tus respuestas",
+      "body": "Esto cierra pronto:",
+      "button": "Abrir tus pendientes"
+    },
+    "organizerDigest": {
+      "subject": "{trip}: novedades para organizadores",
+      "heading": "Novedades para ti como organizador",
+      "body": "En la última hora:",
+      "button": "Abrir el viaje"
+    },
+    "anniversary": {
+      "subject": "Hace un año: {trip}",
+      "heading": "Hace un año",
+      "body": "Hace un año volviste a casa de {trip}. El programa, las fotos y la gente siguen ahí para cuando quieras recordar.",
+      "button": "Recordar",
+      "note": "Llega una sola vez por viaje. Puedes desactivarlo en la aplicación, en Notificaciones: Recuerdos."
+    },
+    "anniversaryCapsule": {
+      "subject": "La cápsula del tiempo de {trip} está abierta",
+      "heading": "Hace un año",
+      "body": "Hace un año volviste a casa de {trip}. Las notas que dejasteis en la cápsula del tiempo ya se pueden leer, por primera vez.",
+      "button": "Abrir la cápsula del tiempo",
+      "note": "Llega una sola vez por viaje. Puedes desactivarlo en la aplicación, en Notificaciones: Recuerdos."
     }
   },
   "changes": {
     "startAt": "nueva hora",
     "endAt": "nueva hora de fin",
     "location": "nuevo lugar",
-    "title": "nuevo nombre"
+    "title": "nuevo nombre",
+    "pickup": "nuevo punto de recogida",
+    "dropoff": "nuevo punto de llegada"
   },
   "help": {
     "lost": "se ha perdido",
@@ -134,5 +182,78 @@
     "allergies": "Alergias",
     "intolerances": "Intolerancias",
     "accessibility": "Accesibilidad"
+  },
+  "push": {
+    "generic": "Hay una novedad en tu viaje.",
+    "test": {
+      "title": "Las notificaciones están activadas",
+      "body": "Este teléfono recibirá ahora las novedades de tus viajes."
+    },
+    "titles": {
+      "invite_needs_approval": "Alguien quiere unirse",
+      "invite_approved": "Ya estás dentro",
+      "action_reminder": "Recordatorio",
+      "nudge": "Falta tu respuesta",
+      "activity_changed": "Cambio en el plan",
+      "activity_cancelled": "Cancelado",
+      "choose_again": "Vuelve a elegir",
+      "consent_withdrawn": "Consentimiento retirado",
+      "menu_published": "Menú publicado",
+      "partner_status": "En directo",
+      "pod_promoted": "Tienes plaza",
+      "ride_changed": "Cambio en el viaje",
+      "help_requested": "Alguien necesita ayuda",
+      "location_shared": "Ubicación compartida",
+      "chat_private": "Mensaje nuevo",
+      "chat_reply": "Respuesta nueva",
+      "meal_issue": "Una comida no estaba bien",
+      "safety_check": "¿Estás a salvo?",
+      "sits_out": "No participa",
+      "mood_check": "¿Cómo vas?",
+      "wants_talk": "Alguien quiere hablar",
+      "anniversary": "Hace un año"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
+      "invite_approved": "Ya estás dentro: {trip}.",
+      "action_reminder": "Recordatorio: {action} cierra pronto.",
+      "nudge": "{organizer} espera tu respuesta: {action}.",
+      "activity_changed": "{activity} ha cambiado.",
+      "activity_cancelled": "{activity} se ha cancelado.",
+      "choose_again": "Lo que elegiste para {activity} ya no se ofrece. Vuelve a elegir.",
+      "consent_withdrawn": "{name} ya no comparte sus necesidades en {trip}.",
+      "menu_published": "{partner} ha publicado el menú de {activity}.",
+      "pod_promoted": "Se ha liberado una plaza: estás en {pod}.",
+      "ride_changed": "{driver} ya no tiene plaza para ti en {activity}. Vuelve a elegir cómo viajas.",
+      "location_shared": "{name} comparte su ubicación contigo. Toca para verla en el mapa.",
+      "chat_reply": "{name} ha respondido a tu mensaje en el chat del grupo.",
+      "meal_issue": "Un miembro dijo que su comida en {activity} no estaba bien. Toca para verlo.",
+      "safety_check": "{name} pregunta: ¿estás a salvo? Toca para responder.",
+      "partner_status": "{partner} · {activity}: {text}",
+      "partner_locked": "El enlace de {partner} se ha bloqueado tras demasiados PIN incorrectos.",
+      "help_lost": "{name} necesita ayuda: se ha perdido. Toca para verlo.",
+      "help_ticket": "{name} necesita ayuda: un billete. Toca para verlo.",
+      "help_other": "{name} necesita ayuda: otra cosa. Toca para verlo.",
+      "chat_to_organizers": "{name} ha escrito a los organizadores.",
+      "chat_to_you": "{name} te ha escrito.",
+      "sits_out_step": "{name} no participa en {activity}.",
+      "sits_out_day": "{name} no participa el resto del día, desde {activity}.",
+      "sits_out_back": "{name} viene al final: {activity}.",
+      "mood_check": "{name} pregunta cómo vas.",
+      "wants_talk": "A {name} le gustaría hablar con un organizador.",
+      "anniversary": "Hace un año estabas en {trip}. Echa la vista atrás.",
+      "anniversary_capsule": "Hace un año estabas en {trip}. La cápsula del tiempo está abierta."
+    },
+    "status": {
+      "ready": "Listo para ti",
+      "on_time": "A tiempo",
+      "delayed": "Con retraso",
+      "arrived": "Ha llegado",
+      "info": "Novedad"
+    },
+    "away": {
+      "title": "Mientras no estabas",
+      "body": "Las novedades de tu viaje te esperan bajo la campana."
+    }
   }
 }

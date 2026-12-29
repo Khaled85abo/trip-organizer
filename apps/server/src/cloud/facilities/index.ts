@@ -7,7 +7,7 @@ import {
   type TripConsent,
 } from '@trip-organizer/shared';
 import { z } from 'zod';
-import { master, organizerAccess, requireUser } from '../context';
+import { audit, master, organizerAccess, requireUser } from '../context';
 import { parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
 
@@ -45,6 +45,15 @@ export function registerFacilities(Parse: ParseSdk, _deps: CloudDeps) {
       if (mine.length) withNeeds += 1;
       for (const need of mine) needs[need] += 1;
     }
+    // Read from what members shared with the organizers: audited like every
+    // such read (docs/plans/security-review.md S9; security-review-2.md S45).
+    await audit(Parse, {
+      trip,
+      actorType: 'user',
+      actor: user.id,
+      action: 'private.read',
+      target: 'facilities',
+    });
     return { needs, withNeeds, travelling: members.length };
   });
 }

@@ -2,7 +2,6 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   expectForbidden,
-  expectReason,
   ptr,
   sampleTrip,
   startTestServer,
@@ -231,6 +230,9 @@ describe('reusing a set', () => {
 
     const far = await t.ok('sceneSets', { tripId: gothenburgTrip }, sven.session);
     expect(far.sets.map((s: { id: string }) => s.id)).toEqual([otherId, setId]);
+    // Someone else's far-away set: where, how far and how often stay theirs (S44).
+    expect(far.sets[1]).toMatchObject({ near: false, mine: false, place: null, trips: null });
+    expect(far.sets[1].distanceKm).toBeNull();
   });
 
   it('lets another organizer use it as it is, but not change it', async () => {
@@ -268,15 +270,16 @@ describe('reusing a set', () => {
 });
 
 describe('deleting a set', () => {
-  it('waits until no trip shows it, then removes it with its paintings', async () => {
-    expectReason(await t.call('deleteSceneSet', { setId }, olivia.session), 'SCENE_SET_IN_USE');
-    await t.ok('setTripSceneSet', { tripId: stockholmTrip, setId: null }, olivia.session);
-    expectReason(await t.call('deleteSceneSet', { setId }, olivia.session), 'SCENE_SET_IN_USE');
-    await t.ok('setTripSceneSet', { tripId: sandhamnTrip, setId: null }, sven.session);
-
+  it('removes it with its paintings, and the trips showing it go back to their cover', async () => {
+    // Another organizer's trip using it no longer stops its maker (security-review-2.md, S44).
+    expect((await t.call('deleteSceneSet', { setId }, sven.session)).code).toBe(119);
     const keys = (await stored()).plates.map((p: { key: string }) => p.key);
     await t.ok('deleteSceneSet', { setId }, olivia.session);
     for (const key of keys) expect(await t.server.files.get(key)).toBeNull();
+    for (const trip of [stockholmTrip, sandhamnTrip]) {
+      const row = await t.api('GET', `/classes/Trip/${trip}`, { master: true });
+      expect(row.body.sceneSet).toBeUndefined();
+    }
     expect(
       (await t.call('setTripSceneSet', { tripId: stockholmTrip, setId }, olivia.session)).code,
     ).toBe(101);

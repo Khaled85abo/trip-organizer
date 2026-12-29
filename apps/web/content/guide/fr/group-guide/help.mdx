@@ -1,0 +1,32 @@
+export const meta = {
+  title: 'Répondre à une demande d’aide',
+  summary: 'Voyez qui a besoin d’aide et où, puis allez-y.',
+};
+
+Vous êtes prévenu dès qu’un participant demande de l’aide, même pendant les heures calmes. La demande apparaît dans <Ui k="tripNav.map" />.
+
+<Screen
+  id="guide-map-help"
+  alt="La carte de Jonas : 1 personne a besoin d’aide. Ahmed ne trouve plus le groupe, vu il y a 5 secondes, Dans la forêt, près d’une maisonnette rouge, avec Voir sur la carte, Itinéraire et Réglé."
+>
+  <Spot at="show">La position du participant sur la carte</Spot>
+  <Spot at="sorted">Quand tout le monde est de nouveau réuni</Spot>
+</Screen>
+
+1. Touchez la demande pour voir qui c’est, ce qu’il lui faut et son message.
+2. Touchez <Ui k="help.showOnMap" /> ou <Ui k="help.directions" />, ou appelez.
+3. Dites aux autres guides que vous y allez, pour que tous ne quittent pas le groupe.
+4. Touchez <Ui k="help.sorted" /> quand vous êtes de nouveau ensemble.
+
+Voici ce que voit le participant quand il demande de l’aide :
+
+<Screen
+  id="help-sheet"
+  alt="Demander de l’aide à un guide : envoyé à Sara et Jonas. J’ai perdu le groupe, Aide pour un billet ou Autre chose ; Partager où je suis pendant 15, 30, 60 ou 120 minutes ; et un message."
+/>
+
+<GoodToKnow>
+
+La position n’est à jour que si le participant garde l’application ouverte. Vérifiez à quand elle remonte.
+
+</GoodToKnow>

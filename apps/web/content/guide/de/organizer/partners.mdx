@@ -1,33 +1,33 @@
 export const meta = {
-  title: 'Partner dazuholen',
-  tagline: 'Das Restaurant sieht genau, was es braucht',
+  title: 'Mit Partnern arbeiten',
+  summary: 'Gib dem Restaurant oder dem Busunternehmen einen Link mit genau dem, was sie brauchen.',
 };
 
-Das Restaurant braucht die Zahl der Gäste, die Gerichte und die Allergien. Sara fügt das Krog Ankaret als Partner hinzu und erstellt einen Link für seine beiden Mahlzeiten. Der Link braucht kein Konto und kein Passwort und zeigt nur, was seine Berechtigungen erlauben.
+Ein Partner hat kein Konto. Er öffnet einen Link, der nur die Stationen und Angaben zeigt, die du auswählst.
 
 <Screen
   id="partners"
   alt="Partner: Krog Ankaret, Restaurant, Ansprechperson Lena, mit einem Link für Mittagessen im Krog Ankaret und Abendessen auf dem Steg, zuletzt geöffnet, Ablauf und seinen Berechtigungen: Zeit und Ort, Anzahl der Gäste, Bedürfnisse und Allergien, Auswahlen und Zahlen, Menü veröffentlichen, Updates posten."
 />
 
+1. Öffne <Ui k="nav.settings" />, dann <Ui k="tripNav.partners" /> und tippe auf <Ui k="partners.add" />.
+2. Wähle die Art des Partners und gib Kontaktdaten und Sprache ein.
+3. Tippe auf <Ui k="partners.newLink" />, wähle die Stationen und prüfe, was der Link zeigt.
+4. Sende ihn per E-Mail oder kopiere ihn gleich: Der Link wird nur einmal angezeigt.
+
 <Diagram id="partner-scopes" />
 
-Lena öffnet den Link in der Küche und sieht die Zahl, die Gerichte und die Bedürfnisse pro Gastnummer, nie einen Namen, außer Sara schaltet Namen ein, und dann nur für Gäste, die es erlaubt haben.
+Das sieht ein Restaurant:
 
 <Screen
   id="kitchen"
   alt="Die Küchenseite des Krog Ankaret: Kick-off auf Sandhamn, Küchenblatt drucken, der Organisator und bis wann der Link gilt, und Mittagessen im Krog Ankaret mit 9 Gästen und den Gerichten mit ihren Zahlen."
 />
 
-<YourTurn>
+## Wenn du Namen teilst
 
-1. Tippe unter <Ui k="tripNav.partners" /> auf <Ui k="partners.add" /> und wähle die Art, etwa ein Restaurant.
-2. Erstelle einen Link für die Stationen, die der Partner betreut; die Art setzt sinnvolle Berechtigungen.
-3. Schick den Link per E-Mail. Er wird nur einmal angezeigt: Erstelle einen neuen, wenn er verloren geht.
+Partner sehen Gastnummern, keine Namen. Schaltest du <Ui k="partners.scopes.names:read" /> ein, erscheinen nur die Namen der Gäste, die zugestimmt haben, und der Link verlangt eine PIN. Gib die PIN am Telefon durch, nicht zusammen mit dem Link.
 
-</YourTurn>
+## Einen Link ersetzen oder abschalten
 
-<GoodToKnow>
-  Jeder Aufruf und jede Änderung über einen Link wird protokolliert. Ein Link funktioniert eine
-  Woche nach seiner letzten Station nicht mehr, oder sofort, wenn du ihn ausschaltest.
-</GoodToKnow>
+Nutze dafür das Menü am Link. Ein Link endet sieben Tage nach seiner letzten Station. Jeder Besuch und jede Änderung wird protokolliert. Nach fünf falschen PINs wird der Link gesperrt, und du erfährst es.

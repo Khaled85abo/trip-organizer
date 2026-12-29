@@ -37,8 +37,12 @@ secrets:
   # Keys: parseMasterKey, authSecret, filesSigningSecret, smtpUrl, databaseUri,
   # s3AccessKey, s3SecretKey, seaweedfsS3Config (with storage.mode seaweedfs).
   # databaseUri names a user with readWrite and dbAdmin on the app's database
-  # only, never a root user. With the bundled MongoDB instead: mongodbRootPassword,
-  # mongodbPassword and mongodbReplicaSetKey.
+  # only, never a root user, and asks for TLS (`tls=true`, or mongodb+srv://,
+  # which implies it): pods talk to an external database over networks the
+  # cluster does not control (docs/plans/security-review-2.md, S62). The S3
+  # endpoint below is https for the same reason. With the bundled MongoDB
+  # instead: mongodbRootPassword, mongodbPassword and mongodbReplicaSetKey.
+  # With redis.enabled: redisPassword.
   existingSecret: trip-organizer-secrets
 
 # A managed or operator-run MongoDB replica set with backups of its own.

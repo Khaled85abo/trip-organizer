@@ -12,4 +12,4 @@
 - Quotes „…“. Times as the app formats them (10:00), with "Uhr" in prose.
 - Only the forms one and other.
 - The partner page and its emails (`partnerView.*`, `email.partnerLink`, the guide's
-  partner chapter) speak to a business: use Sie there (Öffnen Sie, Ihr Menü).
+  partner topics) speak to a business: use Sie there (Öffnen Sie, Ihr Menü).

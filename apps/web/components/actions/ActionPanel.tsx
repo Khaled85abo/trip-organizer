@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox, Field, Select, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { cx } from '@/lib/cx';
+import { OutboxNote } from '@/components/pwa/OutboxNote';
+import { useSendOrQueue } from '@/lib/offline/outbox';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import {
@@ -31,18 +33,21 @@ import { Stamp } from './Stamp';
 
 /** Calls a Cloud function for an action and refreshes the timeline; errors become messages. */
 function useActionCall(tripId: string) {
-  const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
   const tr = useTranslations();
+  const sendOrQueue = useSendOrQueue();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const run = async (name: string, params: Record<string, unknown>) => {
+  // Without signal the answer waits in the outbox (docs/plans/offline.md, step 6) and goes
+  // out once the server answers; the row says *Waiting to send* meanwhile.
+  const run = async (name: 'completeAction' | 'saveChoice', params: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
     try {
-      await cloud(name, params, sessionToken);
+      const outcome = await sendOrQueue(name, params, tripId);
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(20);
-      await queryClient.invalidateQueries({ queryKey: timelineKey(tripId) });
+      if (outcome === 'sent')
+        await queryClient.invalidateQueries({ queryKey: timelineKey(tripId) });
       return true;
     } catch (err) {
       setError(tr(errorKey(err) as 'errors.GENERIC'));
@@ -219,6 +224,11 @@ export function ActionPanel({
                 }
               />
             ) : null}
+            <OutboxNote
+              tripId={tripId}
+              target={action.kind === 'choose' ? activity.id : action.id}
+              fn={action.kind === 'choose' ? 'saveChoice' : 'completeAction'}
+            />
             {response && action.kind !== 'acknowledge' && action.kind !== 'choose' ? (
               <Stamp>
                 <Check aria-hidden className="size-4" strokeWidth={3} />

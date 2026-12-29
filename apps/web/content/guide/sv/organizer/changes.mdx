@@ -1,0 +1,28 @@
+export const meta = {
+  title: 'Ändra planen under resan',
+  summary: 'Flytta ett steg, så berättar appen det för dem som berörs.',
+};
+
+1. Öppna steget i <Ui k="tripNav.plan" />.
+2. Ändra tid eller plats, eller ställ in det, och spara.
+
+Det är allt. Planen uppdateras för alla på en gång, och du behöver inte skicka något eget meddelande.
+
+<Screen
+  id="notifications"
+  alt="En deltagares aviseringar efter ändringen: Ändring i planen, Båt hem har ändrats."
+/>
+
+## Vem som får veta, och hur
+
+- En ny tid, en ny plats, ändrad upphämtning eller avlämning eller ett inställt steg meddelas till de deltagare som berörs.
+- Börjar steget inom 12 timmar aviseras telefonerna och ett mejl skickas direkt. Ett inställt steg gör detsamma från 48 timmar före.
+- Är det längre fram samlas ändringarna i ett mejl, så att du kan justera flera steg utan att översvämma någon.
+- På natten väcks telefonerna bara för ett steg som börjar snart.
+- Partner ser ändringen på sin egen sida.
+
+Ändringar i en beskrivning eller anteckning meddelas inte. Är de viktiga skriver du i chatten.
+
+## Uppdateringar från partner
+
+En restaurang eller förare kan meddela en försening eller säga att de är redo. Deltagarna ser det på steget.

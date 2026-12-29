@@ -35,7 +35,13 @@ async function loadPod(Parse: ParseSdk, podId: string) {
   return pod;
 }
 
-/** Adds a member to a pod: in if there is room, otherwise on the waitlist. */
+/**
+ * Adds a member to a pod: in if there is room, otherwise on the waitlist. The
+ * row is saved first, under the database's one-pod-per-block index, and only
+ * then counted: a join that lost a race used to count a place it never took,
+ * until the pod looked full with nobody in it (docs/plans/security-review-2.md, S41).
+ * Throws DUPLICATE_VALUE if the member already has a place in the block.
+ */
 async function addToPod(Parse: ParseSdk, pod: ParseObject, member: ParseObject) {
   const row = new Parse.Object('PodMember');
   row.set({
@@ -43,8 +49,10 @@ async function addToPod(Parse: ParseSdk, pod: ParseObject, member: ParseObject) 
     trip: pod.get('trip'),
     activity: pod.get('activity'),
     tripMember: member,
+    status: 'joining',
   });
   row.setACL(tripAcl(Parse, (pod.get('trip') as ParseObject).id!));
+  await row.save(null, master);
   const capacity = pod.get('capacity') as number | undefined;
   pod.increment('inCount');
   await pod.save(null, master);
@@ -59,7 +67,16 @@ async function addToPod(Parse: ParseSdk, pod: ParseObject, member: ParseObject) 
   } else {
     row.set({ status: 'in' });
   }
-  await row.save(null, master);
+  try {
+    await row.save(null, master);
+  } catch (err) {
+    // The row went meanwhile (another join or a leave removed it): give the place back.
+    if (row.get('status') === 'in') {
+      pod.increment('inCount', -1);
+      await pod.save(null, master);
+    }
+    throw err;
+  }
   return row;
 }
 
@@ -172,8 +189,16 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
       return { status: previous.get('status') as string };
     }
     if (previous) await removeFromPod(Parse, deps, previous);
-    const row = await addToPod(Parse, pod, access.member);
-    return { status: row.get('status') as string };
+    try {
+      const row = await addToPod(Parse, pod, access.member);
+      return { status: row.get('status') as string };
+    } catch (err) {
+      // A join at the same moment won: answer with where the member is now.
+      const code = (err as { code?: number }).code;
+      if (code !== Parse.Error.DUPLICATE_VALUE && code !== Parse.Error.OBJECT_NOT_FOUND) throw err;
+      const now = await currentRow(Parse, activity, access.member);
+      return { status: (now?.get('status') as string | undefined) ?? 'none' };
+    }
   });
 
   Parse.Cloud.define('leavePod', async (request) => {

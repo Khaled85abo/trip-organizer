@@ -1,6 +1,6 @@
 import { updateTripInputSchema, utcToZonedDate, zonedDateToUtc } from '@trip-organizer/shared';
 import { assign } from '../activities/activities';
-import { master, organizerAccess, requireUser } from '../context';
+import { assertWritable, master, organizerAccess, requireUser } from '../context';
 import { invalid, parseInput } from '../errors';
 import type { ParseSdk } from '../types';
 
@@ -13,6 +13,8 @@ export function registerUpdateTrip(Parse: ParseSdk) {
     const user = requireUser(Parse, request.user);
     const input = parseInput(updateTripInputSchema, request.params);
     const { trip } = await organizerAccess(Parse, input.tripId, user);
+    // An archived trip changes only once reopened (S20; security-review-2.md, S37).
+    assertWritable(trip);
 
     const timeZone = input.timeZone ?? (trip.get('timeZone') as string);
     const oldZone = trip.get('timeZone') as string;

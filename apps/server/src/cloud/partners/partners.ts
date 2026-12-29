@@ -9,6 +9,7 @@ import {
   partnerTokenSchema,
   pickText,
   savePartnerInputSchema,
+  touchesNextHours,
   type PartnerScope,
   type TranslatableText,
 } from '@trip-organizer/shared';
@@ -28,8 +29,9 @@ import {
   type ParseObject,
   type ParseUser,
   requireUser,
-  travellingMembers,
+  stepAudience,
 } from '../context';
+import { newBudget } from '../budget';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
 import { hashPin, verifyPin } from './pin';
@@ -43,6 +45,7 @@ import type { CloudDeps, ParseSdk } from '../types';
  * every call and write the audit log.
  */
 const DAY = 24 * 3600_000;
+const MAX_LINK_AFTER_LAST_DAYS = 30;
 const PARTNER_PAGE = (locale: string, token: string, base: string) =>
   `${base}/${locale}/p/${token}`;
 
@@ -50,28 +53,7 @@ const PARTNER_PAGE = (locale: string, token: string, base: string) =>
  * A small per-token budget on top of Parse's per-IP limits: the partner page
  * polls once a minute. PIN guessing is bounded by the link's own count, not this.
  */
-const budget = new Map<string, { count: number; resetAt: number }>();
-const BUDGET_ENTRIES = 10_000;
-function withinBudget(key: string, limit = 60, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const entry = budget.get(key);
-  if (!entry || entry.resetAt < now) {
-    budget.delete(key);
-    budget.set(key, { count: 1, resetAt: now + windowMs });
-    // Full (random tokens, say): drop finished windows, then the oldest, never
-    // everyone's budget at once.
-    if (budget.size > BUDGET_ENTRIES) {
-      for (const [k, e] of budget) if (e.resetAt < now) budget.delete(k);
-      for (const k of budget.keys()) {
-        if (budget.size <= BUDGET_ENTRIES) break;
-        budget.delete(k);
-      }
-    }
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= limit;
-}
+const withinBudget = newBudget();
 
 function linkSummary(link: ParseObject) {
   const partner = link.get('partner') as ParseObject;
@@ -168,6 +150,9 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
       ? new Date(input.expiresAt)
       : new Date(lastEnd + DEFAULT_LINK_GRACE_DAYS * DAY);
     if (expiresAt <= new Date()) throw invalid('expiresAt: The link would already have expired');
+    // At most a month after the last activity it shows: links do not outlive their use (S37).
+    if (expiresAt.getTime() > lastEnd + MAX_LINK_AFTER_LAST_DAYS * DAY)
+      throw invalid('expiresAt: At most 30 days after the last activity');
 
     const { token, hash } = newLinkToken();
     const link = new Parse.Object('PartnerLink');
@@ -307,7 +292,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
   /** Checks a partner token (and PIN) and returns the live link. Throws a stable reason otherwise. */
   async function openLink(input: { token: string; pin?: string | undefined }, ip?: string) {
     const tokenHash = hashToken(input.token);
-    if (!withinBudget(tokenHash)) {
+    if (!withinBudget(tokenHash, 60)) {
       throw new Parse.Error(Parse.Error.CONNECTION_FAILED, 'Too many requests. Try again soon.');
     }
     const link = await new Parse.Query('PartnerLink')
@@ -318,6 +303,8 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     if (!link || link.get('revokedAt') || (link.get('expiresAt') as Date) < new Date())
       throw invalid('LINK_INVALID');
     const trip = link.get('trip') as ParseObject;
+    // An archived trip is over: its links close with it (security-review-2.md, S37).
+    if (trip.get('status') === 'archived') throw invalid('LINK_INVALID');
     const pinHash = link.get('pinHash') as string | undefined;
     if (pinHash) {
       if (((link.get('failedPinAttempts') as number) ?? 0) >= MAX_PIN_ATTEMPTS)
@@ -511,11 +498,16 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         diff: { liveStatus: [null, status] },
         activityTitle: title,
       });
-      const members = await travellingMembers(Parse, trip);
+      // Only those at the step: forty phones need not hear that eight kayakers' bus is late.
+      const members = await stepAudience(Parse, trip, activity, 'attending');
       await notify(Parse, deps, {
         users: members.map((m) => m.get('user') as ParseUser),
         trip,
         kind: 'partner_status',
+        urgent: touchesNextHours([
+          { startAt: activity.get('startAt'), endAt: activity.get('endAt') },
+        ]),
+        startsAt: activity.get('startAt') as Date,
         payload: {
           partner: partnerName,
           activity: title,

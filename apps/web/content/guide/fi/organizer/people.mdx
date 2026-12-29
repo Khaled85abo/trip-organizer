@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Kutsu ihmisiä ja anna rooleja',
+  summary: 'Lähetä kutsut, hyväksy pyynnöt ja jaa työtä.',
+};
+
+1. Liitä sähköpostiosoitteet tai tuo CSV-tiedosto.
+2. Valitse kohdassa <Ui k="people.role" /> osallistuja, ryhmäopas tai kanssajärjestäjä.
+3. Lähetä kutsut. Luettelo näyttää, ketkä ovat liittyneet.
+
+<Screen
+  id="people"
+  alt="Ihmiset: Kutsu ihmisiä ja kenttä sähköpostiosoitteille, Tuo CSV-tiedosto, Kutsu roolissa Osallistuja ja Lähetä kutsut; alla matkan 9 henkilöä rooleineen."
+/>
+
+Voit lähettää kutsun uudelleen tai perua sen. Kutsu on voimassa 30 päivää.
+
+## Hyväksy toinen osoite
+
+Jos joku kirjautuu eri osoitteella kuin se, jonka kutsuit, hän odottaa kohdassa <Ui k="people.approvalsTitle" />. Hyväksy vain, jos tiedät, kuka hän on.
+
+## Valitse oikea rooli
+
+<Diagram id="roles" />
+
+<Diagram id="permissions" />
+
+Henkilön vieressä olevasta valikosta voit vaihtaa roolin tai poistaa hänet. Poistaminen poistaa hänen vastauksensa, kuvansa ja asiakirjansa matkalta.
+
+## Luovuta matka
+
+Matkalla on yksi omistaja. Valitse <Ui k="people.handOver" />, niin joku toinen saa omistajuuden. Sinä jäät kanssajärjestäjäksi.

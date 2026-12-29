@@ -6,7 +6,7 @@ Status: **Arabic, Finnish, Persian, French, German, Turkish, Spanish and Russian
 
 A member, organizer, group guide or partner can use the app from start to finish in Arabic. That covers every screen, every message and email they get, their sign-in, the guide, and what they print or download. Adding the next language should be mostly translation work.
 
-**In scope:** the app's own words (2,100 messages), the guide (22 chapters with their screens and clips), emails, change notices and help reasons the server writes, CSV column names, the Keycloak sign-in pages, and the language pickers.
+**In scope:** the app's own words (2,100 messages), the guide (41 topics; its screens are the app's own), emails, change notices and help reasons the server writes, CSV column names, the Keycloak sign-in pages, and the language pickers.
 
 **Not in scope:** text people write themselves (trip names, step descriptions, menus, chat). Each trip shows it as written. Organizers can't yet add per-language versions (section 6).
 
@@ -21,7 +21,7 @@ A member, organizer, group guide or partner can use the app from start to finish
 | Server | Email strings in Arabic, sent with `dir="rtl"` and the sign-in code kept left to right. Change notices ("new time"), help reasons and the activity CSV's column names are in Arabic. Dates use the table's `intl` locale. |
 | Right-to-left details | Phone numbers are isolated left to right wherever they are shown (`apps/web/lib/text/bidi.ts`). Without it, the Arabic emergency card showed "+46 70 174 06 10" as "10 06 174 70 46+". Routes point the way the line reads ("Sandhamn ← Strömkajen"), with each place isolated. Chat, descriptions, captions, notes and help messages take their own direction (`dir="auto"`). Typed text follows its first letter, and phone, email, address and code fields stay left to right (`styles/globals.css`). Joined Arabic letters get no letter-spacing. |
 | Search | One `fold` (`apps/web/lib/text/fold.ts`) for the trip search and the step gallery. It treats Arabic spelling variants as equal (أ إ آ ٱ → ا, ة → ه, ى → ي, marks and tatweel dropped), so "اوبر" finds "أوبر". Persian kaf and yaa are included for later. |
-| Guide | 22 Arabic chapters (`content/guide/ar/`). The demo trip (`npm run guide:seed`) carries Arabic titles and menus, and a third invitee gets her invitation in Arabic. Its screens and clips are captured in Arabic (`GUIDE_LOCALES=ar npm run guide:capture`). `npm run guide:check` compares every language with English. |
+| Guide | 22 Arabic chapters (`content/guide/ar/`). The demo trip (`npm run guide:seed`) carries Arabic titles and menus, and a third invitee gets her invitation in Arabic. Its screens were captured in Arabic; since 2026-12-26 they are the app's own ([live screens](guide-live-screens.md)). `npm run guide:check` compares every language with English. |
 | Sign-in pages | `infra/keycloak/.../messages_ar.properties` for the theme's own lines. Keycloak ships the rest in Arabic. |
 | Finnish and Persian | The same reach as Arabic: `messages/fi.json` and `fa.json` (2,103 messages), `apps/server/messages/fi.json` and `fa.json`, the sign-in pages, the offline page, the guide's 22 chapters, and a demo trip and invitee per language (Aino, Shirin) for the captured screens. |
 | Server catalogues | The emails, change notices, help reasons and CSV column names moved from TypeScript objects to `apps/server/messages/<code>.json`, so the same check and script handle them. |
@@ -33,7 +33,7 @@ A member, organizer, group guide or partner can use the app from start to finish
 | Language picker | A list instead of segments in Settings, with room for any number of languages; the guide's and the partner page's language links wrap. |
 | French, German, Turkish, Spanish, Russian | The same reach again (2026-12-25): `messages/<code>.json` (2,108 messages each), the server's emails and notices, the sign-in pages, the offline page, the guide's 22 chapters with their screens and clips, and a demo invitee per language (Camille, Lukas, Elif, Lucía, Olga). Drafted in the session, without the API, and checked by the same validators. |
 | Cyrillic fonts | Plus Jakarta Sans (Archipelago, Home) and Space Grotesk (Winter Aurora's headings) have no Russian letters. Themes have an optional `cyrillic` pair, used under `:lang(ru)`: Manrope for Archipelago and Home, Manrope and Inter for Winter Aurora (`script: 'cyrillic'` in the table, `cyrillicScriptLanguages`). Inter now loads its Cyrillic subset. Turkish letters (ğ ş ı İ) are in the Latin Extended subsets already loaded. |
-| Demo trip words | The guide trip's own texts (titles, menus, notes) live in one table, `scripts/guide-words.ts`, keyed by language: the seed stores them and the capture looks for them on screen. A language missing a column fails the type check. The seed's invitees are one per language in `invitees`. |
+| Demo trip words | The guide trip's own texts (titles, menus, notes) live in one table, `apps/web/content/guide/words.ts`, keyed by language: the seed stores them and the guide's [live screens](guide-live-screens.md) show them. A language missing a column fails the type check. |
 | Search | `fold` also treats Turkish ı as i; ё and е already matched (marks are dropped), as did ß and ss. |
 
 ## 3. Decisions (confirmed 2026-12-25)
@@ -84,7 +84,7 @@ The user confirmed every default below as proposed.
 1. **Table:** a row in `packages/shared/src/i18n/locales.ts`: `name`, `dir`, `intl`, `script`, `reviewed: false`. For a right-to-left language, add it to `rtlLanguages` if it is not there. If CLDR's defaults do not suit (another calendar or digits), give `intl` the Unicode extensions, as Persian does.
 2. **Notes (optional):** `scripts/i18n/notes/<code>.md`: how the language addresses the reader, and anything a translator should know.
 3. **Draft:** `npm run i18n:translate -- <code>`. It drafts the glossary column, then the app's messages, the server's emails and notices, the sign-in pages and the guide, checks every answer like `npm run i18n:check`, and sends a message that fails back once with its problems. `--dry-run` shows the work first; `--only web,server,keycloak,guide` narrows it.
-4. **Wire:** the guide's loaders in `content/guide/index.ts`, `capturedLocales` in `lib/guide/shots.ts`, the browser locale in `e2e/guide/harness.ts`, a column in `scripts/guide-words.ts` (the demo trip's words) and an invitee in `scripts/seed-guide.ts`, the code in `ownWords` in the Keycloak `template.ftl` and the realm's `supportedLocales`, the language's block in `public/offline.html`, and the catalogue imports in `apps/server/src/i18n/messages.ts`, Storybook's preview and `messages.test.ts` (TypeScript and the tests name what is missing). Then `npm run guide:seed && GUIDE_LOCALES=<code> npm run guide:capture`.
+4. **Wire:** the guide's loaders in `content/guide/index.ts`, a column in `apps/web/content/guide/words.ts` (the demo trip's words), the code in `ownWords` in the Keycloak `template.ftl` and the realm's `supportedLocales`, the language's block in `public/offline.html`, and the catalogue imports in `apps/server/src/i18n/messages.ts`, Storybook's preview and `messages.test.ts` (TypeScript and the tests name what is missing). Then `npm run guide:email` for the invitation shown in the guide. The guide's other screens need nothing: they are the app's own.
 5. **Fonts:** Latin, Cyrillic and Arabic-script languages are covered; check that each theme's font has the letters (section 2, Fonts and Cyrillic fonts). A Cyrillic language other than Russian (Ukrainian) gets `script: 'cyrillic'`. Other scripts, such as Ge'ez, need a font per theme.
 6. **Review:** a native speaker reads the allergy, consent and safety wording (section 6.1); then `reviewed: true`.
 
@@ -92,7 +92,7 @@ The user confirmed every default below as proposed.
 
 **What the script sends:** only the app's own words, the brief, the glossary and the notes: no trip, member or health data. It uses Claude Opus 5.5 through the Anthropic SDK (credentials: `ant auth login`, or `ANTHROPIC_API_KEY`), with structured output, and prints the tokens used. A whole language is roughly 30–40 thousand tokens of English in and as many out, plus thinking.
 
-**Effort per language:** a few minutes of the script and one capture run, then a native speaker's review. Finnish, Persian, French, German, Turkish, Spanish and Russian were drafted in the session without the API (no credentials on the machine), then checked by the same validators the script uses.
+**Effort per language:** a few minutes of the script, then a native speaker's review. No pictures are taken. Finnish, Persian, French, German, Turkish, Spanish and Russian were drafted in the session without the API (no credentials on the machine), then checked by the same validators the script uses.
 
 ### 5.1 Which languages next
 

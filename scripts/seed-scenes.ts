@@ -15,8 +15,10 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scenePlates } from '@trip-organizer/shared';
+import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
+assertLocalServer(PARSE);
 const APP_ID = process.env.PARSE_APP_ID ?? 'trip-organizer';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

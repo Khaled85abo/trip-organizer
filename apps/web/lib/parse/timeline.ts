@@ -23,6 +23,7 @@ import {
   type TripStatus,
 } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
+import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
 import { useParseSession, type ParseSession } from './ParseSessionProvider';
 
@@ -54,6 +55,8 @@ export interface TripInfo {
   settings: TripSettings;
   /** The painted weather scenes My Trip shows (docs/plans/weather-scenes.md), if any. */
   sceneSetId: string | null;
+  /** Plan checker findings organizers marked "That's fine" (docs/plans/day-companions.md, 7). */
+  planChecksDismissed?: string[];
 }
 
 export interface Me {
@@ -167,6 +170,11 @@ export interface Timeline {
   changes: ChangeEntry[];
   consent: TripConsent | null;
   profile: TravelProfile | null;
+  /**
+   * The steps the member sits out (docs/plans/quiet-helpers.md, section 2), by
+   * activity id. Missing in a copy the phone kept from before they existed.
+   */
+  skips?: string[];
 }
 
 const iso = (value: unknown) => (value instanceof Date ? value.toISOString() : null);
@@ -197,6 +205,7 @@ export function mapTrip(trip: PObject): TripInfo {
     destinationGeo: (trip.get('destination') as { geo?: GeoPoint } | undefined)?.geo ?? null,
     settings: { ...defaultTripSettings, ...(trip.get('settings') ?? {}) },
     sceneSetId: id(trip.get('sceneSet')),
+    planChecksDismissed: (trip.get('planChecksDismissed') as string[] | undefined) ?? [],
   };
 }
 
@@ -280,7 +289,7 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
   const lastSeen = meRow.get('lastSeenAt') as Date | undefined;
   const since = lastSeen && lastSeen > sinceFloor ? lastSeen : sinceFloor;
 
-  const [activities, actions, responses, choices, pods, podMembers, changes, mine, profile] =
+  const [activities, actions, responses, choices, pods, podMembers, changes, mine, profile, skips] =
     await Promise.all([
       new Parse.Query('Activity').equalTo('trip', trip).ascending('startAt').limit(500).find(opts),
       new Parse.Query('Action').equalTo('trip', trip).limit(1000).find(opts),
@@ -299,6 +308,12 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
         consent: TripConsent | null;
       }>,
       fetchMyProfile(session),
+      // Only a mark on the plan: without it the plan is still worth showing.
+      new Parse.Query('StepSkip')
+        .equalTo('tripMember', meRow)
+        .limit(500)
+        .find(opts)
+        .catch(() => [] as PObject[]),
     ]);
 
   const role = meRow.get('role') as TripMemberRole;
@@ -376,6 +391,7 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
     })),
     consent: mine.consent,
     profile,
+    skips: skips.map((s) => id(s.get('activity'))!),
   };
 }
 
@@ -394,6 +410,7 @@ export function useTimeline(tripId: string) {
   useLiveInvalidation(byTrip('Choice'), session.sessionToken, key, [tripId, 'Choice']);
   useLiveInvalidation(byTrip('Pod'), session.sessionToken, key, [tripId, 'Pod']);
   useLiveInvalidation(byTrip('PodMember'), session.sessionToken, key, [tripId, 'PodMember']);
+  useLiveInvalidation(byTrip('StepSkip'), session.sessionToken, key, [tripId, 'StepSkip']);
   useLiveInvalidation(byTrip('ChangeLog'), session.sessionToken, key, [tripId, 'ChangeLog']);
   useLiveInvalidation(
     (Parse) => new Parse.Query('Trip').equalTo('objectId', tripId),
@@ -401,7 +418,11 @@ export function useTimeline(tripId: string) {
     key,
     [tripId, 'Trip'],
   );
-  return useQuery({ queryKey: key, queryFn: () => fetchTimeline(tripId, session) });
+  return useQuery({
+    queryKey: key,
+    queryFn: () => fetchTimeline(tripId, session),
+    gcTime: KEPT_GC_TIME,
+  });
 }
 
 /** Records that the member has seen the trip as it is now ("what's new since you last looked"). */

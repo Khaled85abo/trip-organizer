@@ -1,4 +1,6 @@
 import type { Db } from 'mongodb';
+import { sendAwayPushes } from '../delivery/away';
+import { sendDueDigests } from '../delivery/digests';
 import {
   ARCHIVE_AFTER_DAYS,
   appliesTo,
@@ -21,13 +23,17 @@ import {
 import { formatDateTime } from '../email/templates';
 import {
   audit,
+  findAll,
   master,
   memberPrivateAcl,
+  skippedSteps,
   travellingMembers,
   type ParseObject,
   type ParseUser,
 } from '../cloud/context';
-import { purgeAbandonedUploads } from '../cloud/files/files';
+import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
+import { expireOldSessions } from '../cloud/users/sessions';
+import { rememberTrips } from '../cloud/moments/capsule';
 import { notify } from '../cloud/notify';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
@@ -63,10 +69,11 @@ function stateOf(action: ParseObject): ActionState {
 /** Travelling members an action applies to who have not answered it. */
 export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
   const trip = action.get('trip') as ParseObject;
-  const [members, tripActions, responses] = await Promise.all([
+  const [members, tripActions, responses, skips] = await Promise.all([
     travellingMembers(Parse, trip),
     new Parse.Query('Action').equalTo('trip', trip).limit(1000).find(master),
     new Parse.Query('ActionResponse').equalTo('trip', trip).limit(50_000).find(master),
+    skippedSteps(Parse, trip),
   ]);
   const states = tripActions.map(stateOf);
   const target = stateOf(action);
@@ -86,22 +93,34 @@ export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
     const mine = byMember.get(m.id!) ?? [];
     return (
       appliesTo(target, joinedOptInActivities(states, mine)) &&
+      // Sitting the step out (docs/plans/quiet-helpers.md): no reminder, no default choice.
+      !skips.has(m.id!, target.activityId) &&
       !mine.some((r) => r.actionId === target.id)
     );
   });
 }
 
-/** Claims one due reminder atomically, so two workers never send the same one. */
+/**
+ * Claims one due reminder atomically, so two workers never send the same one.
+ * The lease runs from the moment of the claim: measured from the start of a
+ * long tick, a late claim's lease had already run out, and a second worker
+ * sent the reminder again (docs/plans/security-review-2.md, S49).
+ */
 async function claimReminder(db: Db, now: Date) {
+  const claimedAt = new Date(Math.max(now.getTime(), Date.now()));
   return db.collection('ScheduledReminder').findOneAndUpdate(
     {
       $or: [
         { status: 'pending', sendAt: { $lte: now } },
-        { status: 'sending', leaseUntil: { $lt: now } },
+        { status: 'sending', leaseUntil: { $lt: claimedAt } },
       ],
     },
     {
-      $set: { status: 'sending', leaseUntil: new Date(now.getTime() + LEASE_MS), _updated_at: now },
+      $set: {
+        status: 'sending',
+        leaseUntil: new Date(claimedAt.getTime() + LEASE_MS),
+        _updated_at: claimedAt,
+      },
       $inc: { attempts: 1 },
     },
     { sort: { sendAt: 1 }, returnDocument: 'after' },
@@ -347,7 +366,7 @@ export async function advanceTripStatuses({ Parse }: JobContext, now = new Date(
 
 /**
  * The retention purge (docs/08-privacy-and-security.md#retention): health
- * snapshots and emergency contacts are cleared N days after the trip ends
+ * snapshots, emergency contacts and meal checks are cleared N days after the trip ends
  * (default 30, organizers choose 0–90). The member's own profile is untouched.
  */
 export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
@@ -376,6 +395,14 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
       row.unset('emergencyContact');
     }
     await Parse.Object.saveAll(rows, master);
+    // Meal checks' lines are health data too (docs/plans/day-companions.md, section 2).
+    // and so may be why someone sat a step out (docs/plans/quiet-helpers.md, section 2).
+    // Whose meal was kept may say what they believe (docs/plans/shared-moments.md, section 4);
+    // the trip's big screens went dark long ago.
+    for (const className of ['MealCheck', 'StepSkip', 'MealKeep', 'BigScreen']) {
+      const rows = await findAll(new Parse.Query(className).equalTo('trip', trip));
+      if (rows.length) await Parse.Object.destroyAll(rows, master);
+    }
     trip.set('purgedAt', now);
     await trip.save(null, master);
     await audit(Parse, {
@@ -403,7 +430,14 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           fallbacks: await applyDeadlineFallbacks(ctx, now),
           statuses: await advanceTripStatuses(ctx, now),
           purge: await purgeHealthData(ctx, now),
+          // The first anniversary, and the time capsule that opens on it.
+          anniversaries: await rememberTrips(ctx, now),
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
+          fileDeletions: await retryFileDeletions(ctx.Parse, ctx.deps, now),
+          sessions: await expireOldSessions(ctx.Parse, ctx.deps, now),
+          // Emails that waited (D11) and the morning push after quiet hours (D12).
+          digests: await sendDueDigests(ctx, now),
+          away: await sendAwayPushes(ctx, now),
         }
       : {}),
     ...(which !== 'core'

@@ -109,13 +109,61 @@
       "button": "Ouvrir la vue du groupe",
       "note": "Ce lien vous est destiné uniquement. Il est valable jusqu’au {expires}.",
       "pin": "Il vous faut aussi un code PIN, que l’organisateur vous donne par téléphone."
+    },
+    "safetyCheck": {
+      "subject": "{trip} : êtes-vous en sécurité ?",
+      "heading": "Êtes-vous en sécurité ?",
+      "body": "{name} a lancé une vérification de sécurité pour le voyage. {message} Ouvrez l’appli et répondez : Je suis en sécurité, ou J’ai besoin d’aide.",
+      "button": "Répondre maintenant",
+      "note": "Seuls l’organisation et les guides du voyage voient votre réponse."
+    },
+    "postcard": {
+      "subject": "{name} vous a envoyé une carte postale de {city}",
+      "heading": "Une carte postale de {city}",
+      "body": "{name} a écrit : « {message} »",
+      "button": "Ouvrir la carte postale",
+      "note": "Toute personne disposant de ce lien peut ouvrir la carte, et rien d’autre du voyage. Il fonctionne pendant 30 jours."
+    },
+    "changesDigest": {
+      "subject": "{trip} : changements au programme",
+      "heading": "Le programme a changé",
+      "body": "Depuis notre dernier e-mail :",
+      "button": "Ouvrir le voyage"
+    },
+    "todosDigest": {
+      "subject": "{trip} : vos réponses sont attendues",
+      "heading": "Vos réponses sont attendues",
+      "body": "Ces questions ferment bientôt :",
+      "button": "Ouvrir vos tâches"
+    },
+    "organizerDigest": {
+      "subject": "{trip} : nouvelles pour les organisateurs",
+      "heading": "Des nouvelles pour vous, organisateur",
+      "body": "Au cours de la dernière heure :",
+      "button": "Ouvrir le voyage"
+    },
+    "anniversary": {
+      "subject": "Il y a un an : {trip}",
+      "heading": "Il y a un an",
+      "body": "Il y a un an, vous rentriez de {trip}. Le programme, les photos et les personnes sont toujours là quand l’envie vous prend d’y revenir.",
+      "button": "Revoir le voyage",
+      "note": "Ce message n’arrive qu’une fois par voyage. Vous pouvez le désactiver dans l’appli, sous Notifications : Souvenirs."
+    },
+    "anniversaryCapsule": {
+      "subject": "La capsule temporelle de {trip} est ouverte",
+      "heading": "Il y a un an",
+      "body": "Il y a un an, vous rentriez de {trip}. Les mots que vous avez tous glissés dans la capsule temporelle peuvent enfin être lus.",
+      "button": "Ouvrir la capsule temporelle",
+      "note": "Ce message n’arrive qu’une fois par voyage. Vous pouvez le désactiver dans l’appli, sous Notifications : Souvenirs."
     }
   },
   "changes": {
     "startAt": "nouvel horaire",
     "endAt": "nouvelle heure de fin",
     "location": "nouveau lieu",
-    "title": "nouveau nom"
+    "title": "nouveau nom",
+    "pickup": "nouveau lieu de prise en charge",
+    "dropoff": "nouveau lieu de dépose"
   },
   "help": {
     "lost": "ne trouve plus le groupe",
@@ -134,5 +182,78 @@
     "allergies": "Allergies",
     "intolerances": "Intolérances",
     "accessibility": "Accessibilité"
+  },
+  "push": {
+    "generic": "Il y a du nouveau sur votre voyage.",
+    "test": {
+      "title": "Les notifications sont activées",
+      "body": "Ce téléphone sera désormais informé de vos voyages."
+    },
+    "titles": {
+      "invite_needs_approval": "Quelqu’un veut participer",
+      "invite_approved": "Vous participez",
+      "action_reminder": "Rappel",
+      "nudge": "Votre réponse est attendue",
+      "activity_changed": "Programme mis à jour",
+      "activity_cancelled": "Annulation",
+      "choose_again": "Veuillez choisir à nouveau",
+      "consent_withdrawn": "Consentement retiré",
+      "menu_published": "Menu publié",
+      "partner_status": "En direct",
+      "pod_promoted": "Vous avez une place",
+      "ride_changed": "Trajet mis à jour",
+      "help_requested": "Quelqu’un a besoin d’aide",
+      "location_shared": "Position partagée",
+      "chat_private": "Nouveau message",
+      "chat_reply": "Nouvelle réponse",
+      "meal_issue": "Un repas n’était pas conforme",
+      "safety_check": "Êtes-vous en sécurité ?",
+      "sits_out": "Absence à une étape",
+      "mood_check": "Comment allez-vous ?",
+      "wants_talk": "Quelqu’un souhaite parler",
+      "anniversary": "Il y a un an"
+    },
+    "lines": {
+      "invite_needs_approval": "{name} souhaite rejoindre {trip}. Acceptez ou refusez.",
+      "invite_approved": "C’est fait, vous participez : {trip}.",
+      "action_reminder": "Rappel : {action} se termine bientôt.",
+      "nudge": "{organizer} attend votre réponse : {action}.",
+      "activity_changed": "{activity} a changé.",
+      "activity_cancelled": "Annulation : {activity}.",
+      "choose_again": "Votre choix pour {activity} n’est plus proposé. Veuillez choisir à nouveau.",
+      "consent_withdrawn": "{name} ne partage plus ses besoins pour {trip}.",
+      "menu_published": "{partner} a publié le menu pour {activity}.",
+      "pod_promoted": "Une place s’est libérée : vous faites partie de {pod}.",
+      "ride_changed": "{driver} n’a plus de place pour vous pour {activity}. Choisissez à nouveau comment vous voyagez.",
+      "location_shared": "{name} partage sa position avec vous. Touchez pour voir sur la carte.",
+      "chat_reply": "{name} a répondu à votre message dans la discussion du groupe.",
+      "meal_issue": "Un membre a signalé que son repas ({activity}) n’était pas conforme. Touchez pour voir.",
+      "safety_check": "{name} demande : êtes-vous en sécurité ? Touchez pour répondre.",
+      "partner_status": "{partner} · {activity} : {text}",
+      "partner_locked": "Le lien de {partner} est bloqué après trop de codes PIN erronés.",
+      "help_lost": "{name} a besoin d’aide : ne trouve plus son chemin. Touchez pour voir.",
+      "help_ticket": "{name} a besoin d’aide : un billet. Touchez pour voir.",
+      "help_other": "{name} a besoin d’aide : autre chose. Touchez pour voir.",
+      "chat_to_organizers": "{name} a écrit aux organisateurs.",
+      "chat_to_you": "{name} vous a écrit.",
+      "sits_out_step": "{name} ne participe pas : {activity}.",
+      "sits_out_day": "{name} ne participe pas au reste de la journée, à partir de : {activity}.",
+      "sits_out_back": "{name} vient finalement : {activity}.",
+      "mood_check": "{name} demande comment vous allez.",
+      "wants_talk": "{name} souhaite parler à un organisateur.",
+      "anniversary": "Il y a un an, vous participiez à {trip}. Replongez-vous dans vos souvenirs.",
+      "anniversary_capsule": "Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte."
+    },
+    "status": {
+      "ready": "C’est prêt",
+      "on_time": "À l’heure",
+      "delayed": "En retard",
+      "arrived": "Sur place",
+      "info": "Nouvelle information"
+    },
+    "away": {
+      "title": "Pendant votre absence",
+      "body": "Des nouvelles de votre voyage vous attendent sous la cloche."
+    }
   }
 }

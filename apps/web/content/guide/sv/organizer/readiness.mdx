@@ -1,0 +1,31 @@
+export const meta = {
+  title: 'Kontrollera planen före avresan',
+  summary: 'Appen jämför planen med verkligheten och visar vad du bör titta på.',
+};
+
+<Ui k="planChecker.title" /> finns överst i <Ui k="tripNav.dashboard" />. Där står
+<Ui k="planChecker.ready" />, eller en lista med det som behöver ses över.
+
+<Screen
+  id="readiness"
+  alt="Kollen inför avresan med 3 saker att titta på: brant mark för en deltagare som går långsamt, och val som saknas för båten och lunchen, var och en med Öppna steget och Det är okej."
+/>
+
+## Det här kontrolleras
+
+- Tid: steg som överlappar, för lite tid att gå mellan platser och steg utomhus som slutar efter solnedgången.
+- Datum: helgdagar och dagar då butiker och sevärdheter stänger tidigt.
+- Människor: långa promenader och trappor, eller platser utan stegfri entré, när någon på resan behöver det.
+- Val: svar som fortfarande saknas strax före sista svarstid.
+
+Tryck på <Ui k="planChecker.open" /> vid en punkt för att ändra planen, eller <Ui k="planChecker.fine" /> för att avfärda den. En avfärdad punkt kommer bara tillbaka om steget ändras.
+
+<GoodToKnow>
+
+Kontrollen hjälper dig, men den känner inte till öppettider eller lokal trafik. Stäm av viktiga tider med platsen själv.
+
+</GoodToKnow>
+
+## Be gruppen ta med saker
+
+Lägg till det gruppen behöver en av i <Ui k="packing.title" />, till exempel en förbandslåda. Deltagarna väljer vad de tar med, och du ser vem som har tagit vad.

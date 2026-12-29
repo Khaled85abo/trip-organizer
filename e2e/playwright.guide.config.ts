@@ -1,21 +1,22 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * The guide's screens and clips (docs/plans/guide.md, 5.1), captured from the
- * running app on the guide's demo trip:
+ * The recording behind the guide's live screens
+ * (docs/plans/guide-live-screens.md), heard from the running app on the
+ * guide's demo trip:
  *
- *   npm run guide:seed && npm run guide:capture
+ *   npm run guide:seed && npm run guide:record
  *
- * One long test in story order, because some shots change the trip (Ahmed's
- * choices, a moved boat, a help request). `GUIDE_SHOTS=a,b` captures only
- * those shots, `GUIDE_LOCALES` and `GUIDE_MODES` narrow the variants.
+ * One long test in story order, because some acts change the trip (Ahmed's
+ * choices, a moved boat, a help request). `GUIDE_SCREENS=a,b` records only
+ * those screens; `GUIDE_KEEP=1` composes again from what was heard last.
  */
 export default defineConfig({
   testDir: './guide',
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60 * 60_000,
+  timeout: 15 * 60_000,
   reporter: 'list',
   expect: { timeout: 15_000 },
   use: {

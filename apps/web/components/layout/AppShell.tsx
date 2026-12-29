@@ -4,9 +4,10 @@ import type { ThemeId } from '@trip-organizer/shared';
 import { AppMark } from '@/components/art/AppMark';
 import { Scenery } from '@/components/art/Scenery';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { ConnectionNotice } from '@/components/pwa/ConnectionNotice';
 import { Avatar } from '@/components/ui/Avatar';
 import { Link } from '@/i18n/navigation';
-import { signOutEverywhere } from '@/lib/auth/actions';
+import { endSession } from '@/lib/auth/actions';
 import { cx } from '@/lib/cx';
 import { isDev } from '@/lib/env';
 import { BottomNav, type NavContext } from './BottomNav';
@@ -98,10 +99,11 @@ export async function AppShell({
       >
         {children}
       </main>
+      <ConnectionNotice />
       <BottomNav
         nav={nav}
         user={{ name: userName, email: userEmail }}
-        signOut={signOutEverywhere.bind(null, locale)}
+        signOut={endSession.bind(null, locale)}
         previewTheme={previewTheme}
         showThemePreview={isDev}
       />

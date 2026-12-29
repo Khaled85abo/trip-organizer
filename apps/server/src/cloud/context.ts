@@ -13,6 +13,65 @@ export type ParseUser = InstanceType<ParseSdk['User']>;
 
 export const master = { useMasterKey: true } as const;
 
+/**
+ * Every row a query matches, a page at a time (Parse answers at most 1000 per
+ * request): for removals that must not stop at the first page
+ * (docs/plans/security-review-2.md, S32).
+ */
+export async function findAll(
+  query: InstanceType<ParseSdk['Query']>,
+  page = 1000,
+): Promise<ParseObject[]> {
+  const rows: ParseObject[] = [];
+  for (;;) {
+    const q = query.ascending('objectId').limit(page);
+    if (rows.length) q.greaterThan('objectId', rows[rows.length - 1]!.id);
+    const found = (await q.find(master)) as ParseObject[];
+    rows.push(...found);
+    if (found.length < page) return rows;
+  }
+}
+
+/**
+ * One at a time per key, in this process: `await lock(key)` waits for the
+ * holders before it and returns the release. For write-then-check capacity
+ * (slots, RSVPs): two bookings at once could each check before the other's
+ * write was visible, and both be kept (docs/plans/security-review-2.md, S42).
+ */
+export function keyedLock() {
+  const tails = new Map<string, Promise<void>>();
+  return async (key: string): Promise<() => void> => {
+    const before = tails.get(key) ?? Promise.resolve();
+    let release!: () => void;
+    const mine = new Promise<void>((resolve) => (release = resolve));
+    const tail = before.then(() => mine);
+    tails.set(key, tail);
+    await before;
+    return () => {
+      release();
+      if (tails.get(key) === tail) tails.delete(key);
+    };
+  };
+}
+
+/** `fn` over `items`, at most `limit` at a time, results in order. */
+export async function mapLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+  return results;
+}
+
 export function requireUser(Parse: ParseSdk, user: ParseUser | undefined): ParseUser {
   if (!user) throw new Parse.Error(Parse.Error.INVALID_SESSION_TOKEN, 'Sign in first.');
   return user;
@@ -133,11 +192,68 @@ export async function travellingMembers(Parse: ParseSdk, trip: ParseObject) {
     .find(master);
 }
 
+/** The members who sit a step out (docs/plans/quiet-helpers.md, section 2), by member id. */
+export async function skippersOf(Parse: ParseSdk, activity: ParseObject): Promise<Set<string>> {
+  const rows = await findAll(new Parse.Query('StepSkip').equalTo('activity', activity));
+  return new Set(rows.map((r) => (r.get('tripMember') as ParseObject).id!));
+}
+
+/** Every step sat out on a trip: `has(memberId, activityId)`, for counting many steps at once. */
+export async function skippedSteps(Parse: ParseSdk, trip: ParseObject) {
+  const rows = await findAll(new Parse.Query('StepSkip').equalTo('trip', trip));
+  const keys = new Set(
+    rows.map(
+      (r) => `${(r.get('tripMember') as ParseObject).id}:${(r.get('activity') as ParseObject).id}`,
+    ),
+  );
+  return {
+    has: (memberId: string, activityId: string | undefined) =>
+      activityId !== undefined && keys.has(`${memberId}:${activityId}`),
+  };
+}
+
+/**
+ * Who a step's news is for: everyone travelling, or, for an opt-in step, those
+ * who said yes (`attending`: a restaurant's live news) or have not said no
+ * (`notDeclined`: changes to the plan, which may still matter to the undecided).
+ * Someone sitting the step out is not attending, and still hears of changes:
+ * a step that moves may suit them again.
+ */
+export async function stepAudience(
+  Parse: ParseSdk,
+  trip: ParseObject,
+  activity: ParseObject,
+  who: 'attending' | 'notDeclined',
+): Promise<ParseObject[]> {
+  let travelling = await travellingMembers(Parse, trip);
+  if (who === 'attending') {
+    const out = await skippersOf(Parse, activity);
+    if (out.size) travelling = travelling.filter((m) => !out.has(m.id!));
+  }
+  if (activity.get('participation') !== 'opt_in') return travelling;
+  const rsvp = await new Parse.Query('Action')
+    .equalTo('activity', activity)
+    .equalTo('moduleKey', 'rsvp')
+    .first(master);
+  if (!rsvp) return travelling;
+  const answers = await findAll(new Parse.Query('ActionResponse').equalTo('action', rsvp));
+  const answer = new Map(
+    answers.map((r) => [
+      (r.get('subject') as ParseObject).id,
+      (r.get('value') as { answer?: string } | undefined)?.answer,
+    ]),
+  );
+  return travelling.filter((m) =>
+    who === 'attending' ? answer.get(m.id) === 'yes' : answer.get(m.id) !== 'no',
+  );
+}
+
 export async function organizerUsers(Parse: ParseSdk, trip: ParseObject): Promise<ParseUser[]> {
   const rows = await new Parse.Query('TripMember')
     .equalTo('trip', trip)
     .containedIn('role', ['owner', 'co_organizer'])
     .include('user')
+    .limit(1000)
     .find(master);
   return rows.map((r) => r.get('user') as ParseUser | undefined).filter(Boolean) as ParseUser[];
 }

@@ -1,0 +1,30 @@
+export const meta = {
+  title: 'Choisir votre trajet',
+  summary: 'Avec le groupe, en voiture partagée ou avec votre propre billet.',
+};
+
+Pour chaque trajet, les organisateurs décident des possibilités ouvertes. Vous en choisissez une avant la date limite.
+
+<Screen
+  id="travel-options"
+  alt="Comment voyagez-vous ? Transport de groupe (ferry, Kick-off charter, de Strömkajen à Sandhamn), Covoiturage ou Billet individuel, avec la date limite et ce que vous aurez si vous ne choisissez pas."
+>
+  <Spot at="group">Avec le groupe, dans le transport réservé par l’organisateur</Spot>
+  <Spot at="rideshare">Dans la voiture d’un participant, au volant ou comme passager</Spot>
+  <Spot at="own">Avec votre propre billet, et un guide pour vous aider à réserver</Spot>
+</Screen>
+
+1. Ouvrez l’étape du trajet.
+2. Choisissez comment vous voyagez.
+3. Touchez <Ui k="travel.confirm" />.
+
+## Partager une voiture
+
+- Vous conduisez ? Choisissez <Ui k="travel.iDrive" />, puis indiquez le nombre de places libres et votre point de départ.
+- Vous cherchez une place ? Choisissez <Ui k="travel.iNeedSeat" />, puis rejoignez une voiture qui en a une. S’il n’y en a pas encore, les conducteurs voient que vous cherchez.
+
+Si un conducteur propose ensuite moins de places, la dernière personne arrivée doit choisir à nouveau et en est informée aussitôt.
+
+## Prendre votre propre billet
+
+Lisez l’indication des organisateurs sur ce qu’il faut réserver, puis ajoutez votre billet à l’étape pour l’avoir sous la main le jour même. Besoin d’aide ? Touchez <Ui k="travel.askGuide" />.
