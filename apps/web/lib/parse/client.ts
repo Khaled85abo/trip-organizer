@@ -26,6 +26,14 @@ export function loadParse(): Promise<Parse> {
 
 export const INVALID_SESSION_TOKEN = 209;
 
+/** Parse's "object not found": gone, never there, or not for this member. */
+const OBJECT_NOT_FOUND = 101;
+
+export const isNotFound = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  (error as { code?: number }).code === OBJECT_NOT_FOUND;
+
 export function isSessionExpired(error: unknown): boolean {
   return (
     typeof error === 'object' &&

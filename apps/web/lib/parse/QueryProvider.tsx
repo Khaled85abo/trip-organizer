@@ -15,7 +15,7 @@ import { setOutboxDefaults, setOutboxSession } from '@/lib/offline/outbox';
 import { isOutboxKey } from '@/lib/offline/outboxRules';
 import { KEEP_MAX_AGE_MS, keptPersister, restoredAt } from '@/lib/offline/store';
 import { connection, isConnectionError } from '@/lib/pwa/connection';
-import { isSessionExpired } from './client';
+import { retriesFor } from './retries';
 import { useParseSession } from './ParseSessionProvider';
 
 /** A failure for want of a connection makes the monitor check whether it is lost. */
@@ -42,14 +42,8 @@ export function QueryProvider({ children }: { children: ReactNode }) {
           // Polling is the fallback when LiveQuery cannot connect.
           refetchOnWindowFocus: true,
           retry: (count, error) => {
-            if (isSessionExpired(error)) return false;
-            // Lost connections keep trying: TanStack pauses the retries while
-            // offline, so what is on screen stays instead of turning into an error.
-            if (isConnectionError(error)) {
-              noteFailure(error);
-              return count < 6;
-            }
-            return count < 2;
+            if (isConnectionError(error)) noteFailure(error);
+            return count < retriesFor(error);
           },
         },
       },

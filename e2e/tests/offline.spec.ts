@@ -44,29 +44,50 @@ const keptFiles = (page: Page) =>
     (await (await caches.open('kept-files')).keys()).map((r) => new URL(r.url).pathname),
   );
 
+/** The kept data as it is stored: one text per account (lib/offline/store.ts). */
+const keptData = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const open = indexedDB.open('trip-organizer-offline');
+        open.onupgradeneeded = () => open.result.createObjectStore('kept');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction('kept', 'readonly').objectStore('kept').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result as string[]);
+          };
+        };
+      }),
+  );
+
+interface KeptQueries {
+  clientState: { queries: { queryKey: unknown[] }[] };
+}
+
 /** The paths of the screens the worker keeps, and the queries in the kept data. */
-const kept = (page: Page) =>
-  page.evaluate(async () => {
-    const screens = (await (await caches.open('kept-screens')).keys()).map(
-      (r) => new URL(r.url).pathname,
-    );
-    const data = await new Promise<string[]>((resolve) => {
-      const open = indexedDB.open('trip-organizer-offline');
-      open.onupgradeneeded = () => open.result.createObjectStore('kept');
-      open.onsuccess = () => {
-        const all = open.result.transaction('kept', 'readonly').objectStore('kept').getAll();
-        all.onsuccess = () =>
-          resolve(
-            (all.result as string[]).flatMap((json) =>
-              (
-                JSON.parse(json) as { clientState: { queries: { queryKey: unknown[] }[] } }
-              ).clientState.queries.map((q) => q.queryKey.join('/')),
-            ),
-          );
-      };
-    });
-    return { screens, data };
-  });
+const kept = async (page: Page) => ({
+  screens: await page.evaluate(async () =>
+    (await (await caches.open('kept-screens')).keys()).map((r) => new URL(r.url).pathname),
+  ),
+  data: (await keptData(page)).flatMap((json) =>
+    (JSON.parse(json) as KeptQueries).clientState.queries.map((q) => q.queryKey.join('/')),
+  ),
+});
+
+/**
+ * Opens the trip list, which fetches ahead, until the phone has these screens and this data.
+ * Again and again: a brand-new account's trip can be missing from it for a few seconds (Parse
+ * caches the user's roles), and then nothing would ever come.
+ */
+const keepAhead = (page: Page, wanted: string[]) =>
+  expect(async () => {
+    await page.goto('/en/trips');
+    await expect
+      .poll(async () => Object.values(await kept(page)).flat(), { timeout: 8_000 })
+      .toEqual(expect.arrayContaining(wanted));
+  }).toPass({ timeout: 60_000 });
 
 test('the installed app opens on the trip without signal, and forgets it at sign-out', async ({
   page,
@@ -110,18 +131,16 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(form).toBeHidden();
 
-  // The trip list fetches ahead; the worker keeps the trip's screens.
-  await page.goto('/en/trips');
-  await expect
-    .poll(async () => (await kept(page)).screens, { timeout: 60_000 })
-    .toEqual(expect.arrayContaining([trip, `${trip}/map`, `${trip}/todo`, '/en/trips']));
-  // The data follows within a save or two (they run at most every 2 s).
-  await expect
-    .poll(async () => (await kept(page)).data)
-    .toEqual(expect.arrayContaining(['trips/mine', `trip/${tripId}/timeline`]));
+  // The trip list fetches ahead: the worker keeps the trip's screens, the page its data.
+  await keepAhead(page, [
+    ...[trip, `${trip}/map`, `${trip}/todo`, '/en/trips'],
+    ...['trips/mine', `trip/${tripId}/timeline`],
+  ]);
   await expect
     .poll(async () => (await keptFiles(page)).some((p) => p.startsWith('/__kept-file/Document/')))
     .toBe(true);
+  // The list with the ticket, not only the one from before it: a save can be two seconds behind.
+  await expect.poll(async () => (await keptData(page)).join()).toContain('Train ticket');
   // And the guide's topics for the way, whole (docs/plans/guide-live-screens.md, 4).
   await expect
     .poll(() => page.evaluate(async () => Boolean(await caches.match('/__kept/guide-en'))), {
@@ -221,19 +240,8 @@ test('the map keeps the streets the member looked at, and forgets them at sign-o
   });
 
   // The trip list tells the worker the trip is in its window; then the member looks at the map.
-  // A brand-new account's trip can be missing from its list for a few seconds (Parse caches
-  // the user's roles), so the list is loaded again until the worker keeps the trip's map.
   const trip = `/en/trips/${tripId}`;
-  await expect
-    .poll(
-      async () => {
-        await page.goto('/en/trips');
-        await page.waitForTimeout(3_000);
-        return (await kept(page)).screens;
-      },
-      { timeout: 60_000, intervals: [1_000] },
-    )
-    .toEqual(expect.arrayContaining([`${trip}/map`]));
+  await keepAhead(page, [`${trip}/map`]);
   await page.goto(`${trip}/map`);
   const isTile = (url: string) => /\/\d{1,2}\/\d+\/\d+\.pbf$/.test(new URL(url).pathname);
   // Vector tiles are large: a phone's screen at street level needs only two or so. The tile
@@ -319,19 +327,10 @@ test('an answer given without signal waits, survives a reload, and goes out once
     title: { default: 'Coming on the boat?' },
   });
 
-  // The step's page and the trip's data are kept (a brand-new account's list can lag: reload).
+  // The step's page and the trip's data are kept.
   const trip = `/en/trips/${tripId}`;
   const step = `${trip}/activity/${activityId}`;
-  await expect
-    .poll(
-      async () => {
-        await page.goto('/en/trips');
-        await page.waitForTimeout(3_000);
-        return (await kept(page)).screens;
-      },
-      { timeout: 60_000, intervals: [1_000] },
-    )
-    .toEqual(expect.arrayContaining([step]));
+  await keepAhead(page, [step]);
   await page.goto(step);
   await expect
     .poll(async () => (await kept(page)).data)
@@ -378,16 +377,7 @@ test('Settings says what the phone keeps, and Clear gives it up until it is need
     locale: 'en',
   });
   const trip = `/en/trips/${tripId}`;
-  await expect
-    .poll(
-      async () => {
-        await page.goto('/en/trips');
-        await page.waitForTimeout(3_000);
-        return (await kept(page)).screens;
-      },
-      { timeout: 60_000, intervals: [1_000] },
-    )
-    .toEqual(expect.arrayContaining([`${trip}/map`]));
+  await keepAhead(page, [`${trip}/map`]);
   await page.goto(`${trip}/map`);
   await expect
     .poll(async () => (await keptTiles(page)).length, { timeout: 60_000 })
