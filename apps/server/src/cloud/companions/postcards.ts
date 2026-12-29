@@ -28,6 +28,7 @@ import {
   userOnlyAcl,
   type ParseObject,
 } from '../context';
+import { newBudget } from '../budget';
 import { forbidden, invalid, parseInput } from '../errors';
 import { variantKey } from '../files/files';
 import { activityOfTrip } from '../media/photos';
@@ -47,24 +48,7 @@ const POSTCARD_PAGE = (base: string, locale: string, token: string) =>
   `${base}/${locale}/postcard/${token}`;
 
 /** Guesses per token and minute: the link opens a card, never more. */
-const budget = new Map<string, { count: number; resetAt: number }>();
-function withinBudget(key: string, limit = 30, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const entry = budget.get(key);
-  if (!entry || entry.resetAt < now) {
-    if (budget.size > 5_000) {
-      for (const [k, e] of budget) if (e.resetAt < now) budget.delete(k);
-      for (const k of budget.keys()) {
-        if (budget.size <= 5_000) break;
-        if (!k.startsWith('ip:')) budget.delete(k);
-      }
-    }
-    budget.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= limit;
-}
+const withinBudget = newBudget(5_000);
 
 export function registerPostcards(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('createPostcard', async (request) => {
@@ -183,7 +167,7 @@ export function registerPostcards(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('postcardByToken', async (request) => {
     const { token } = parseInput(postcardByTokenInputSchema, request.params);
     const tokenHash = hashToken(token);
-    if (!withinBudget(`ip:${request.ip ?? ''}`, 120) || !withinBudget(tokenHash))
+    if (!withinBudget(`ip:${request.ip ?? ''}`, 120) || !withinBudget(tokenHash, 30))
       throw new Parse.Error(Parse.Error.CONNECTION_FAILED, 'Too many requests. Try again soon.');
     const card = await new Parse.Query('Postcard').equalTo('tokenHash', tokenHash).first(master);
     if (!card || (!card.get('kept') && (card.get('expiresAt') as Date) < new Date()))

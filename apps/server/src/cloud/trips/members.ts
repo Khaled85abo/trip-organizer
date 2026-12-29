@@ -58,6 +58,7 @@ const TRIP_CLASSES = [
   'SafetyAnswer',
   'StepSkip',
   'MoodAnswer',
+  'MealKeep',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -234,6 +235,11 @@ export async function purgeMember(
   await destroy(await by('MoodAnswer', 'tripMember'));
   // The advent calendar's doors with their face (docs/plans/quiet-helpers.md, section 7).
   await destroy(await by('TripDoor', 'tripMember'));
+  // The places they put on the group's map (docs/plans/shared-moments.md, section 3).
+  await destroy(await by('MapPin', 'tripMember'));
+  await destroy(await by('MealKeep', 'tripMember'));
+  // What they put in the time capsule, sealed or not.
+  await destroy(await by('CapsuleNote', 'tripMember'));
   const claimed = await by('PackingItem', 'claimedBy');
   for (const item of claimed) {
     item.unset('claimedBy');

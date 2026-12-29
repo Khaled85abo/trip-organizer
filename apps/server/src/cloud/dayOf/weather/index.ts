@@ -48,7 +48,8 @@ function datesFrom(from: string, to: string): string[] {
   return Array.from({ length: n + 1 }, (_, i) => addDays(from, i));
 }
 
-export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
+/** Reads a place's weather for some days, from the cache or the provider. */
+export function weatherReader(Parse: ParseSdk, deps: CloudDeps) {
   const readCache = async (keys: string[]) => {
     const rows = await new Parse.Query('WeatherCache')
       .containedIn('key', keys)
@@ -237,6 +238,12 @@ export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
     });
     return { key: placeKey(at), place: at, days };
   };
+
+  return placeWeather;
+}
+
+export function registerWeather(Parse: ParseSdk, deps: CloudDeps) {
+  const placeWeather = weatherReader(Parse, deps);
 
   /** Days before and after the trip a window may reach. */
   const WINDOW_MARGIN_DAYS = 7;

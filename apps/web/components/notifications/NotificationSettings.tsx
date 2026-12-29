@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   DEFAULT_QUIET_HOURS,
+  emailOnlyGroups,
   notificationGroups,
   quietHoursOf,
   wantsChannel,
@@ -34,6 +35,7 @@ export const groupIcons: Record<NotificationGroup, AppIconName> = {
   reminders: 'schedule',
   chat: 'support',
   organizer: 'profile',
+  memories: 'old-trips',
 };
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -193,7 +195,7 @@ function Groups({ control }: { control: NotificationPrefsControl }) {
                     <Check aria-hidden className="size-4 text-success" strokeWidth={3} />
                     {t('groups.phoneAlways')}
                   </span>
-                ) : (
+                ) : emailOnlyGroups.includes(group) ? null : (
                   chip('push')
                 )}
                 {group === 'safety' ? null : chip('email')}

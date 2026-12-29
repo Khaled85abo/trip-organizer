@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Clock,
   Footprints,
+  Heart,
   LifeBuoy,
   LocateFixed,
   MapPinned,
@@ -36,6 +37,7 @@ import {
   useEndShare,
   useMyShare,
 } from '@/components/location/LocationSharing';
+import { HeartPin, PinSheet } from '@/components/moments/MapPins';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -47,6 +49,7 @@ import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
+import { useMapPins } from '@/lib/parse/sharedMoments';
 import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
@@ -154,8 +157,12 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const { data: requests = [] } = useHelpRequests(tripId);
   const help = useHelpActions(tripId);
   const tl = useTranslations('location');
+  const to = useTranslations('ourMap');
   const { data: shares = [] } = useLocationShares(tripId);
   const myShare = useMyShare(tripId);
+  // Our map: the places members put here for each other, small among the day's stops.
+  const { data: pins = [] } = useMapPins(tripId);
+  const [openPin, setOpenPin] = useState<string | null>(null);
   const audienceText = useAudienceText(tripId);
   const endShare = useEndShare(tripId);
   // The map's code loads beside the trip's data, not after it. TripMap says so if it fails.
@@ -337,6 +344,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
       },
     ];
   });
+  for (const p of pins)
+    markers.push({
+      id: `pin:${p.id}`,
+      geo: p.geo,
+      z: 5,
+      node: <HeartPin label={p.text} onSelect={() => setOpenPin(p.id)} />,
+    });
   for (const r of people)
     markers.push({
       id: `person:${r.id}`,
@@ -480,6 +494,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
     return a ? pickText(a.title, locale) : null;
   };
   const sharingMine = mine.find((r) => isSharing(r, now));
+  const shownPin = pins.find((p) => p.id === openPin);
 
   return (
     <div className="-mb-36 flex flex-col">
@@ -628,6 +643,16 @@ export function MapScreen({ tripId }: { tripId: string }) {
               >
                 <LocateFixed aria-hidden className={cx('size-5', locating && 'animate-pulse')} />
               </button>
+              {timeline.trip.settings.ourMap || pins.length ? (
+                <Link
+                  href={`/trips/${tripId}/our-map`}
+                  aria-label={to('title')}
+                  title={to('title')}
+                  className="glass grid size-11 place-items-center rounded-pill text-[#E11D48] shadow-card"
+                >
+                  <Heart aria-hidden className="size-5" />
+                </Link>
+              ) : null}
               {/* An archived trip is a keepsake: no help or live locations. */}
               {timeline.trip.status !== 'archived' ? (
                 <>
@@ -745,6 +770,9 @@ export function MapScreen({ tripId }: { tripId: string }) {
           ))}
         </ul>
       </Dialog>
+      {shownPin ? (
+        <PinSheet timeline={timeline} pin={shownPin} onClose={() => setOpenPin(null)} />
+      ) : null}
       {guide ? (
         <Dialog
           open={requestsOpen}

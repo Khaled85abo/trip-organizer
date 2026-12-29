@@ -269,7 +269,15 @@
     "STEP_OVER": "Tämä vaihe on jo ohi.",
     "MOOD_ASKED": "Ryhmältä on jo kysytty tänään.",
     "MOOD_CLOSED": "Tämä kysymys on suljettu.",
-    "TOO_MANY_QUESTIONS": "Kysymyslista on täynnä. Poista ensin yksi."
+    "TOO_MANY_QUESTIONS": "Kysymyslista on täynnä. Poista ensin yksi.",
+    "STORY_UNAVAILABLE": "Wikipedia ei vastannut, tai siellä ei ole näytettävää artikkelia. Yritä minuutin päästä uudelleen tai kirjoita omin sanoin.",
+    "OUR_MAP_OFF": "Uusien paikkojen lisääminen on pois päältä tällä matkalla.",
+    "TOO_MANY_PINS": "Kartalle ei mahdu enempää paikkoja. Poista ensin yksi.",
+    "KEEP_NOT_OFFERED": "Keittiö ei säästä täällä aterioita myöhemmäksi.",
+    "TOO_MANY_SCREENS": "Matkalla on jo enimmäismäärä näyttöjä. Lopeta ensin yksi.",
+    "SCREEN_CODE_INVALID": "Numero ei toimi. Tarkista kahdeksan numeroa tai pyydä järjestäjältä uusi.",
+    "MOMENT_RUNNING": "Puhelimissa on jo jotain meneillään tai se on juuri päättynyt. Odota muutama sekunti ja yritä uudelleen.",
+    "CAPSULE_CLOSED": "Aikakapseliin ei voi nyt jättää viestejä, tai omaasi ei voi enää muuttaa."
   },
   "tripNav": {
     "label": "Matka",
@@ -327,7 +335,8 @@
       "safety_check": "{name} kysyy: oletko turvassa? Napauta vastataksesi.",
       "sits_out": "{scope, select, day {{name} jättää loppupäivän väliin, alkaen: {activity}.} back {{name} tulee sittenkin: {activity}.} other {{name} jättää väliin: {activity}.}}",
       "mood_check": "{name} kysyy, miten jaksat.",
-      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa."
+      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
+      "anniversary": "{notes, select, yes {Vuosi sitten olit matkalla {trip}. Aikakapseli on auki.} other {Vuosi sitten olit matkalla {trip}. Katso taaksepäin.}}"
     },
     "markAllRead": "Merkitse kaikki luetuiksi",
     "titles": {
@@ -351,7 +360,8 @@
       "safety_check": "Oletko turvassa?",
       "sits_out": "Jää väliin",
       "mood_check": "Miten jaksat?",
-      "wants_talk": "Joku haluaa jutella"
+      "wants_talk": "Joku haluaa jutella",
+      "anniversary": "Vuosi sitten"
     }
   },
   "wizard": {
@@ -493,7 +503,9 @@
     "postcards": "Maalatut postikortit",
     "postcardsHint": "Osallistujat voivat lähettää kaupungin maalatun maiseman postikorttina kotiväelle. Poista käytöstä koulumatkoilla.",
     "nameGame": "Nimipeli",
-    "nameGameHint": "Kuka on kuka -sivulla: kasvot ja neljä nimeä niille, jotka haluavat harjoitella. Edistyminen pysyy kunkin omassa puhelimessa."
+    "nameGameHint": "Kuka on kuka -sivulla: kasvot ja neljä nimeä niille, jotka haluavat harjoitella. Edistyminen pysyy kunkin omassa puhelimessa.",
+    "ourMap": "Meidän karttamme",
+    "ourMapHint": "Jäsenet voivat lisätä mieleisiään paikkoja matkan kartalle. Järjestäjät voivat poistaa niistä minkä tahansa."
   },
   "modules": {
     "gathering": {
@@ -696,7 +708,9 @@
       "defaultHint": "Osallistujat näkevät, mitä he saavat, jos eivät valitse. Kun valinnat sulkeutuvat, keittiö laskee sen heille.",
       "defaultDrinks": "Juomat",
       "drinksNo": "Alkoholiton",
-      "drinksYes": "Alkoholillinen"
+      "drinksYes": "Alkoholillinen",
+      "keepForLater": "Tarjoa aterian säästämistä myöhemmäksi",
+      "keepForLaterHint": "Paastoaville tai myöhässä tuleville jäsenille. Kysy ensin keittiöltä. Sinä ja keittiö näette määrän, ette nimiä."
     },
     "ticketed": {
       "venue": "Paikka",
@@ -1251,7 +1265,8 @@
     "noAlcohol": "Ei alkoholia",
     "withAlcohol": "Alkoholilla",
     "pen": "Adrenaliinikynä",
-    "notShared": "Ei jaettu"
+    "notShared": "Ei jaettu",
+    "keptForLater": "{count, plural, one {# ateria säästettäväksi myöhemmäksi} other {# ateriaa säästettäväksi myöhemmäksi}}"
   },
   "emergency": {
     "call": "Soita {number}",
@@ -1381,7 +1396,8 @@
       "dish": "{activity}: {dish} {from} → {to}",
       "guest_added": "{activity}: vieras {guest} lisätty",
       "guest_changed": "{activity}: vieras {guest} muuttunut",
-      "guest_removed": "{activity}: vieras {guest} poistettu"
+      "guest_removed": "{activity}: vieras {guest} poistettu",
+      "kept": "{activity}: säästettäviä aterioita {from} → {to}"
     },
     "editMenu": "Muokkaa ruokalistaa",
     "publishMenu": "Julkaise ruokalistasi",
@@ -1407,7 +1423,8 @@
       "LINK_INVALID": "Tämä linkki ei enää toimi. Ota yhteyttä järjestäjään.",
       "RATE_LIMITED": "Liian monta pyyntöä. Sivu päivittyy minuutin kuluttua."
     },
-    "mealIssues": "{count, plural, one {# vieras sanoi, ettei ateria ollut oikein.} other {# vierasta sanoi, ettei ateria ollut oikein.}}"
+    "mealIssues": "{count, plural, one {# vieras sanoi, ettei ateria ollut oikein.} other {# vierasta sanoi, ettei ateria ollut oikein.}}",
+    "keptForLater": "{count, plural, one {# ateria säästettäväksi myöhemmäksi} other {# ateriaa säästettäväksi myöhemmäksi}}"
   },
   "files": {
     "choose": "Valitse tiedosto",
@@ -1845,6 +1862,10 @@
       "organizer": {
         "name": "Järjestäjille",
         "hint": "Kun järjestät: joku haluaa liittyä, suostumus perutaan, ruokalista julkaistaan, ateria ei ollut oikein."
+      },
+      "memories": {
+        "name": "Muistot",
+        "hint": "Vuosi matkan jälkeen, kerran: yksi sähköposti muisteluun, ja aikakapseli avautuu. Ei koskaan puhelimeen."
       }
     },
     "quiet": {
@@ -3256,5 +3277,245 @@
     "packing": "Huomenna se alkaa. Onko kaikki pakattu?",
     "toPacking": "Pakkauslistaan",
     "wait": "Suunnitelma on vielä kesken. Katso pian uudelleen."
+  },
+  "placeStory": {
+    "title": "Paikan tarina",
+    "add": "Lisää paikan tarina",
+    "change": "Muuta",
+    "moved": "Vaihe on siirtynyt, joten tarina ei näy ryhmälle. Valitse uuden paikan tarina tai poista tarina.",
+    "incomplete": "Wikipedia oli ruuhkainen: osa kielistä tai kuva voi puuttua.",
+    "fetchRest": "Hae loput",
+    "fetching": "Haetaan tarinaa…",
+    "pictureOf": "Kuva: {place}",
+    "fromYear": "Vuodelta {year}",
+    "fromDecade": "{year}-luvulta",
+    "inLanguage": "Artikkeli on toisella kielellä: {language}.",
+    "fromWikipedia": "Wikipediasta",
+    "photoBy": "Kuva: {name}",
+    "photo": "Kuva",
+    "pickTitle": "Mikä paikka tämä on?",
+    "pickBody": "Valitse paikasta kertova artikkeli. Kaikki lukevat sen alun omalla kielellään, ja mukana on kuva, jos vapaa kuva löytyy.",
+    "ownBody": "Kerro ryhmälle omin sanoin, mikä paikka tämä on.",
+    "searchLabel": "Hae Wikipediasta nimellä",
+    "searchPlaceholder": "Paikan nimi",
+    "search": "Hae",
+    "nearby": "Lähellä tätä vaihetta",
+    "foundFor": "Löytyi haulla ”{query}”",
+    "nothingNearby": "Juuri tästä paikasta ei ole artikkelia. Kokeile hakea nimellä.",
+    "nothingFound": "Mitään ei löytynyt. Kokeile toista nimeä.",
+    "away": "{meters} m päässä",
+    "none": "Ei mikään näistä",
+    "noneHint": "Vain omat sanasi alla",
+    "noteLabel": "Omin sanoin",
+    "noteHint": "Miksi tänne mennään tai mitä kannattaa katsoa.",
+    "privacy": "Palvelimemme kysyy Wikipedialta, joka saa vain tämän vaiheen sijainnin tai hakusanasi.",
+    "save": "Näytä kaikille",
+    "remove": "Poista tarina"
+  },
+  "ourMap": {
+    "title": "Meidän karttamme",
+    "tagline": "Paikkoja, joita ryhmäläiset suosittelevat toisilleen.",
+    "off": "Uusien paikkojen lisääminen on pois päältä tällä matkalla.",
+    "add": "Lisää paikka",
+    "empty": "Ei vielä paikkoja",
+    "emptyHint": "Löysitkö hyvän kahvilan tai hienon näköalan? Lisää se kartalle muita varten.",
+    "loadError": "Karttaa ei voitu ladata.",
+    "mapLabel": "Kartta ryhmän paikoista",
+    "listLabel": "Ryhmän paikat, uusimmat ensin",
+    "way": "Näytä reitti",
+    "remove": "Poista paikka",
+    "photoOf": "Kuva: {place}",
+    "addTitle": "Paikka muille",
+    "addBody": "Napauta karttaa paikan kohdalta. Kaikki matkalla olevat näkevät sen.",
+    "pickLabel": "Kartta paikan valitsemiseen",
+    "here": "Missä olen nyt",
+    "atStep": "Matkan jonkin vaiheen kohdalla…",
+    "noPosition": "Puhelin ei kertonut sijaintiasi. Napauta sen sijaan karttaa.",
+    "textLabel": "Mikä täällä on hyvää?",
+    "textPlaceholder": "Paras kardemummapulla",
+    "addPhoto": "Lisää kuva",
+    "photoHint": "Se näkyy myös matkan kuvissa.",
+    "photoReady": "Kuvasi on valmis",
+    "save": "Lisää kartalle"
+  },
+  "prayer": {
+    "title": "Rukousajat",
+    "tagline": "Ohjelmasi paikoille, laskettuna puhelimessasi.",
+    "loadError": "Matkaa ei voitu ladata",
+    "nextLine": "{prayer} klo {time}",
+    "iftarLine": "Iftar klo {time}",
+    "suhoorLine": "Suhoor klo {time} asti",
+    "names": {
+      "fajr": "Fajr",
+      "sunrise": "Auringonnousu",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
+    "previousDay": "Edellinen päivä",
+    "nextDay": "Seuraava päivä",
+    "suhoorEnds": "suhoor päättyy",
+    "iftar": "iftar",
+    "next": "seuraava",
+    "lightNight": "Yö on täällä liian valoisa tavalliselle säännölle, joten Fajrin ja Ishan ajat saadaan jakamalla yö osiin. Paikalliset moskeijat voivat käyttää muita aikoja.",
+    "noPlace": "Ohjelmassa ei ole vielä paikkaa kartalla. Ajat näkyvät täällä heti, kun sellainen on.",
+    "choices": "Valintasi",
+    "private": "Kaikki tällä sivulla pysyy tässä puhelimessa. Kukaan ei näe, että käytät tätä, ja tiedot poistetaan, kun kirjaudut ulos.",
+    "show": "Näytä seuraava rukous Matkani-sivulla",
+    "showHint": "Hillitty rivi matkan päivinä. Puhelin ei soi.",
+    "fasting": "Paastoan",
+    "fastingHint": "Lisää suhoorin päättymisen ja iftarin alkamisen.",
+    "method": "Laskutapa",
+    "methodHint": "Maiden säännöt eroavat hieman. Lähimoskeijan ajat voivat poiketa muutaman minuutin.",
+    "usual": "Tavallinen täällä: {method}",
+    "mwl": "Muslimien maailmanliitto",
+    "lateAsr": "Myöhempi Asr",
+    "lateAsrHint": "Kun varjo on kaksi kertaa kohteensa pituinen, kuten hanafilaisessa koulukunnassa.",
+    "notKept": "Puhelin ei tallentanut valintaasi. Selain voi olla yksityisessä tilassa tai tila lopussa.",
+    "qibla": "Qiblan suunta",
+    "degrees": "{degrees}° pohjoisesta myötäpäivään",
+    "startCompass": "Käynnistä kompassi",
+    "compassDenied": "Kompassi tarvitsee liiketunnistimet. Salli ne selaimen asetuksista.",
+    "noCompass": "Tässä laitteessa mikään kompassi ei vastaa. Käytä astelukua toisen kompassin tai kartan kanssa.",
+    "holdFlat": "Pidä puhelin vaakasuorassa ja kaukana metallista, magneeteista ja autoista."
+  },
+  "keepMeal": {
+    "title": "Säästä ateriani myöhemmäksi",
+    "hint": "Kun syöt muita myöhemmin. Keittiö ja järjestäjät näkevät vain määrän, eivät kuka tai miksi."
+  },
+  "bigScreen": {
+    "now": "Nyt",
+    "next": "Seuraavaksi",
+    "allDay": "Koko päivän",
+    "startsIn": "{days, plural, one {# päivä jäljellä} other {# päivää jäljellä}}",
+    "dayDone": "Se oli tämä päivä",
+    "nothingMore": "Ohjelmassa ei ole enää mitään",
+    "planComes": "Ohjelma näkyy tässä, kun se on valmis",
+    "noPhotos": "Matkan kuvat näkyvät tässä",
+    "offline": "Ei yhteyttä: näytetään viimeksi tiedetty",
+    "connecting": "Yhdistetään…",
+    "fullScreen": "Koko näyttö",
+    "goneTitle": "Tämä näyttö on päättynyt",
+    "goneBody": "Järjestäjä voi yhdistää sen uudelleen puhelimestaan.",
+    "codeTitle": "Näytä matka tällä näytöllä",
+    "codeLabel": "Järjestäjältä saatu numero",
+    "codeHint": "Kahdeksan numeroa järjestäjän sovelluksen kohdasta Isot näytöt.",
+    "codeOpen": "Näytä"
+  },
+  "screens": {
+    "title": "Isot näytöt",
+    "tagline": "Päivä tai kuvat televisiossa tai projektorilla.",
+    "loadError": "Näyttöjä ei voitu ladata",
+    "add": "Lisää näyttö",
+    "empty": "Ei vielä näyttöjä",
+    "emptyBody": "Aulan televisio voi näyttää, mitä seuraavaksi tapahtuu. Illallisella projektori voi näyttää kuvat.",
+    "on": "Päällä nyt",
+    "lastSeen": "Viimeksi päällä {when}",
+    "neverSeen": "Ei vielä yhdistetty",
+    "more": "Lisää: {name}",
+    "rename": "Vaihda nimi",
+    "end": "Lopeta tämä näyttö",
+    "endConfirm": "Lopetetaanko ”{name}”? Se lakkaa heti näyttämästä matkaa.",
+    "shows": "Mitä se näyttää",
+    "modes": {
+      "day": "Päivä",
+      "photos": "Kuvat"
+    },
+    "connect": "Yhdistä",
+    "connectAgain": "Näyttö on nyt päällä. Uusi yhdistäminen lopettaa näytettävän, kunnes uusi numero kirjoitetaan. Jatketaanko?",
+    "connectTitle": "Yhdistä näyttö",
+    "onTv": "Televisiossa",
+    "onTvBody": "Avaa <address></address> television selaimessa ja kirjoita tämä numero:",
+    "codeUntil": "Toimii kerran, klo {time} asti.",
+    "onComputer": "Tietokoneella, johon on liitetty projektori",
+    "onComputerBody": "Lähetä linkki itsellesi ja avaa se siellä. Kaikki, joilla on linkki, näkevät näytön.",
+    "copyLink": "Kopioi linkki",
+    "name": "Missä se on?",
+    "nameHint": "Vain järjestäjät näkevät tämän, esimerkiksi ”Hotellin aula”.",
+    "privacy": "Näyttö ei näytä nimiä, tarpeita, keskusteluja, kuvatekstejä eikä piilotettuja kuvia. Se päättyy itsestään {date}.",
+    "full": "Matkalla voi olla {count}.",
+    "over": "Matka on ohi, joten sen näytöt ovat päättyneet."
+  },
+  "inSync": {
+    "title": "Puhelimet yhdessä",
+    "tagline": "Jokainen puhelin, jossa matka on auki, tekee saman samalla hetkellä",
+    "sayIt": "Mukana ovat vain puhelimet, joissa matka on auki, eikä kukaan saa viestiä. Sano ensin ääneen: ”Avatkaa matka!”",
+    "words": "Sanat näytöille",
+    "wordsHint": "Jos haluat: ”Hyvää syntymäpäivää, Omar!”",
+    "kinds": {
+      "light": {
+        "name": "Valot päälle",
+        "body": "Kaikki näytöt hehkuvat matkan värissä, voimistuen ja himmeten yhdessä. Kaunista pimeässä.",
+        "ready": "Nosta puhelimesi ylös"
+      },
+      "wave": {
+        "name": "Aalto",
+        "body": "Väri nousee ja laskee kaikilla näytöillä ja kertoo, milloin puhelimet nostetaan ja lasketaan.",
+        "ready": "Nosta puhelin, kun näyttö käskee"
+      },
+      "countdown": {
+        "name": "Lähtölaskenta",
+        "body": "Kymmenestä yhteen kaikilla näytöillä, sitten riemua sinun sanoillasi.",
+        "ready": "Laskekaa yhdessä ääneen"
+      },
+      "toast": {
+        "name": "Malja",
+        "body": "Lasit ja sinun sanasi kaikilla näytöillä, jotta kaikki nostavat omansa yhtä aikaa.",
+        "ready": "Nostakaa lasinne"
+      }
+    },
+    "start": "Aloita",
+    "startKind": "Aloita: {kind}",
+    "startsIn": "Alkaa {seconds} s kuluttua",
+    "running": "Puhelimissa nyt: {kind}",
+    "stop": "Lopeta kaikissa puhelimissa",
+    "gentle": "Valo voimistuu hitaasti eikä koskaan välky, ja napautus sulkee sen omassa puhelimessa.",
+    "up": "Puhelimet ylös!",
+    "down": "Ja alas",
+    "hooray": "Hurraa!",
+    "cheers": "Kippis!",
+    "tapToClose": "Sulje napauttamalla",
+    "close": "Sulje tässä puhelimessa",
+    "organizersOnly": "Vain järjestäjät voivat avata tämän sivun."
+  },
+  "capsule": {
+    "title": "Aikakapseli",
+    "tagline": "Viesti itsellesi tai ryhmälle, luettavaksi vuosi matkan jälkeen",
+    "yearAgo": "Vuosi sitten",
+    "openTagline": "Aikakapseli on auki",
+    "loadError": "Aikakapselia ei voitu ladata",
+    "early": "Voit kirjoittaa siihen ensimmäisestä illasta alkaen: {when}.",
+    "sealedUntil": "Kukaan ei voi lukea sitä ennen kuin {date}, eivät edes järjestäjät. Sitten se avautuu kaikille yhtä aikaa.",
+    "changeUntil": "Voit muuttaa viestejäsi {date} asti.",
+    "lastWeek": "Uusia viestejä voi jättää {date} asti. Jo jätetyt pysyvät ennallaan.",
+    "to": {
+      "me": "Itsellesi",
+      "group": "Ryhmälle"
+    },
+    "hint": {
+      "me": "Vain sinä luet sen.",
+      "group": "”Lyön vetoa, että Jonas putoaa järveen.” Kaikki matkalla olleet lukevat sen etunimesi kanssa."
+    },
+    "putIn": "Laita kapseliin",
+    "change": "Tallenna muutos",
+    "isIn": "Se on kapselissa",
+    "takeBack": "Ota takaisin",
+    "takeBackConfirm": "Otetaanko viestisi pois kapselista? Se poistetaan.",
+    "sealed": "Sinetöity. Et voi lukea sitä nyt itsekään.",
+    "nothingFromYou": "Siinä ei ole viestiä sinulta.",
+    "fromYourself": "Itseltäsi vuoden takaa",
+    "removeFrom": "Poista viesti lähettäjältä {name}",
+    "removeConfirm": "Poistetaanko viesti lähettäjältä {name} kaikilta?",
+    "nobody": "Kapseli on tyhjä",
+    "nobodyBody": "Kukaan ei jättänyt siihen viestiä. Ohjelma ja kuvat ovat yhä täällä.",
+    "photos": "Katso kuvat",
+    "moreNotes": "{count, plural, one {Lue vielä # viesti} other {Lue vielä # viestiä}}",
+    "card": {
+      "title": "Kirjoita tulevaisuuteen",
+      "body": "Jätä viesti matkan aikakapseliin. Kukaan ei voi lukea sitä ennen kuin {date}.",
+      "write": "Kirjoita viesti",
+      "notNow": "Ei nyt"
+    }
   }
 }

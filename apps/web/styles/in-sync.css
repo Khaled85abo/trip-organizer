@@ -1,0 +1,52 @@
+/*
+ * Phones in sync (docs/plans/shared-moments.md, section 6). How long each
+ * animation takes and where it begins comes from lib/sync/moment.ts, so every
+ * phone is at the same point; the light swells and fades once in two seconds
+ * and never flashes. Under reduced motion (globals.css) what is written here
+ * outside the keyframes shows: a steady glow.
+ */
+.sync-glow {
+  opacity: 0.6;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #fff 0%,
+    rgb(255 255 255 / 0.55) 45%,
+    transparent 85%
+  );
+}
+
+@keyframes sync-glow {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.sync-wave {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.85) 0,
+    var(--color-primary) 4.5rem,
+    var(--color-primary) 100%
+  );
+}
+
+@keyframes sync-wave {
+  0%,
+  100% {
+    transform: translateY(100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sync-count {
+  from {
+    transform: scale(1.35);
+    opacity: 0.4;
+  }
+}

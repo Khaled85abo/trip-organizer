@@ -29,6 +29,7 @@ import {
   tripAcl,
 } from '../context';
 import { invalid, parseInput } from '../errors';
+import { removePlaceStory } from '../moments/placeStories';
 import { notify } from '../notify';
 import { cancelReminders, scheduleActionReminder } from '../reminders';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -272,13 +273,14 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
     // Meal checks go with their meal; passport stamps and postcards keep what the step was.
-    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck', 'StepSkip']) {
+    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck', 'StepSkip', 'MealKeep']) {
       const rows = await new Parse.Query(className)
         .equalTo('activity', activity)
         .limit(10_000)
         .find(master);
       await Parse.Object.destroyAll(rows, master);
     }
+    await removePlaceStory(Parse, deps, activity);
     // An answered question stays; it is no longer about a step.
     const questions = await new Parse.Query('TripQuestion')
       .equalTo('activity', activity)

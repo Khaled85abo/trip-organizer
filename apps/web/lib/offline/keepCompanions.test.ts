@@ -13,6 +13,8 @@ describe('the day’s companions on the phone', () => {
   it('keeps shared packing items and the passport, only for trips in their window', () => {
     expect(isKeptKey(['trip', 't1', 'packingItems'])).toBe(true);
     expect(isKeptKey(['passport'])).toBe(true);
+    expect(isKeptKey(['trip', 't1', 'stories', 'sv'])).toBe(true);
+    expect(isKeptKey(['placeStoryOptions', 'a1', 'sv', ''])).toBe(false);
     expect(isKeptKey(['trip', 't1', 'mealChecks'])).toBe(false);
     const trips = [
       {

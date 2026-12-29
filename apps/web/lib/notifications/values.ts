@@ -18,5 +18,7 @@ export function notificationValues(payload: Record<string, string | number>) {
     side: p.side ?? 'member',
     // Sitting out: one step, the rest of the day, or back again.
     scope: p.scope ?? 'step',
+    // An anniversary: whether anybody wrote in the time capsule.
+    notes: p.notes ?? 'no',
   };
 }

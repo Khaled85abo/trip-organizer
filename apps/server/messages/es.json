@@ -141,6 +141,20 @@
       "heading": "Novedades para ti como organizador",
       "body": "En la última hora:",
       "button": "Abrir el viaje"
+    },
+    "anniversary": {
+      "subject": "Hace un año: {trip}",
+      "heading": "Hace un año",
+      "body": "Hace un año volviste a casa de {trip}. El programa, las fotos y la gente siguen ahí para cuando quieras recordar.",
+      "button": "Recordar",
+      "note": "Llega una sola vez por viaje. Puedes desactivarlo en la aplicación, en Notificaciones: Recuerdos."
+    },
+    "anniversaryCapsule": {
+      "subject": "La cápsula del tiempo de {trip} está abierta",
+      "heading": "Hace un año",
+      "body": "Hace un año volviste a casa de {trip}. Las notas que dejasteis en la cápsula del tiempo ya se pueden leer, por primera vez.",
+      "button": "Abrir la cápsula del tiempo",
+      "note": "Llega una sola vez por viaje. Puedes desactivarlo en la aplicación, en Notificaciones: Recuerdos."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "¿Estás a salvo?",
       "sits_out": "No participa",
       "mood_check": "¿Cómo vas?",
-      "wants_talk": "Alguien quiere hablar"
+      "wants_talk": "Alguien quiere hablar",
+      "anniversary": "Hace un año"
     },
     "lines": {
       "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} no participa el resto del día, desde {activity}.",
       "sits_out_back": "{name} viene al final: {activity}.",
       "mood_check": "{name} pregunta cómo vas.",
-      "wants_talk": "A {name} le gustaría hablar con un organizador."
+      "wants_talk": "A {name} le gustaría hablar con un organizador.",
+      "anniversary": "Hace un año estabas en {trip}. Echa la vista atrás.",
+      "anniversary_capsule": "Hace un año estabas en {trip}. La cápsula del tiempo está abierta."
     },
     "status": {
       "ready": "Listo para ti",

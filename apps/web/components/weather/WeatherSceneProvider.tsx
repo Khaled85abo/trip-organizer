@@ -12,14 +12,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  lightAt,
-  plateFor,
-  seasonAt,
-  windLeanDeg,
-  type GeoPoint,
-  type SceneState,
-} from '@trip-organizer/shared';
+import type { GeoPoint, SceneState } from '@trip-organizer/shared';
 import { isDev } from '@/lib/env';
 import { useFileUrls } from '@/lib/files/urls';
 import { useTripSegment } from '@/lib/navigation/place';
@@ -28,6 +21,7 @@ import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity, type TripInfo } from '@/lib/parse/timeline';
 import { useSimpleView } from '@/lib/simple/useSimpleView';
+import { calmState } from '@/lib/weather/calm';
 import { parseWeatherOverride } from '@/lib/weather/override';
 import { stepWeather, type StepWeather, type TripWeatherAnswer } from '@/lib/weather/stepWeather';
 
@@ -146,21 +140,7 @@ export function WeatherSceneProvider({
   const calm = useMemo((): SceneState | null => {
     const place = destination ?? timeline?.activities.find((a) => a.location?.geo)?.location?.geo;
     if (!trip || !place) return null;
-    const at = step ? new Date(step.startAt) : now;
-    const light = lightAt(at, place);
-    const season = seasonAt(at, trip.timeZone, place.lat);
-    return {
-      condition: 'partly-cloudy',
-      light,
-      season,
-      intensity: null,
-      glow: false,
-      windMs: 3,
-      leanDeg: windLeanDeg(3),
-      tempC: 0,
-      source: 'forecast',
-      plate: plateFor({ condition: 'partly-cloudy', light, season }),
-    };
+    return calmState(step ? new Date(step.startAt) : now, place, trip.timeZone);
   }, [destination, now, step, timeline?.activities, trip]);
 
   const state = override ?? weather?.state ?? calm;

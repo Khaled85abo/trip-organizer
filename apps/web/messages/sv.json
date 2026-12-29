@@ -269,7 +269,15 @@
     "STEP_OVER": "Det här steget är redan slut.",
     "MOOD_ASKED": "Gruppen har redan fått frågan i dag.",
     "MOOD_CLOSED": "Den här frågan har stängts.",
-    "TOO_MANY_QUESTIONS": "Listan med frågor är full. Ta bort en först."
+    "TOO_MANY_QUESTIONS": "Listan med frågor är full. Ta bort en först.",
+    "STORY_UNAVAILABLE": "Wikipedia svarade inte eller har ingen artikel vi kan visa. Försök igen om en minut eller skriv egna ord.",
+    "OUR_MAP_OFF": "Nya platser är avstängda för den här resan.",
+    "TOO_MANY_PINS": "Fler platser får inte rum på kartan. Ta bort en först.",
+    "KEEP_NOT_OFFERED": "Köket sparar inte måltider till senare här.",
+    "TOO_MANY_SCREENS": "Resan har så många skärmar den kan ha. Avsluta en först.",
+    "SCREEN_CODE_INVALID": "Numret fungerar inte. Kontrollera de åtta siffrorna eller be arrangören om ett nytt.",
+    "MOMENT_RUNNING": "Något visas redan på telefonerna, eller har precis slutat. Vänta några sekunder och försök igen.",
+    "CAPSULE_CLOSED": "Tidskapseln tar inte emot lappar nu, eller så går din inte längre att ändra."
   },
   "tripNav": {
     "label": "Resa",
@@ -327,7 +335,8 @@
       "safety_check": "{name} frågar: är du i säkerhet? Tryck för att svara.",
       "sits_out": "{scope, select, day {{name} står över resten av dagen, från {activity}.} back {{name} kommer ändå: {activity}.} other {{name} står över {activity}.}}",
       "mood_check": "{name} undrar hur du mår.",
-      "wants_talk": "{name} vill gärna prata med en arrangör."
+      "wants_talk": "{name} vill gärna prata med en arrangör.",
+      "anniversary": "{notes, select, yes {För ett år sedan var du på {trip}. Tidskapseln är öppen.} other {För ett år sedan var du på {trip}. Ta en titt tillbaka.}}"
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -351,7 +360,8 @@
       "safety_check": "Är du i säkerhet?",
       "sits_out": "Står över",
       "mood_check": "Hur är läget?",
-      "wants_talk": "Någon vill prata"
+      "wants_talk": "Någon vill prata",
+      "anniversary": "För ett år sedan"
     }
   },
   "wizard": {
@@ -493,7 +503,9 @@
     "postcards": "Målade vykort",
     "postcardsHint": "Deltagarna kan skicka stadens målade scen som vykort till dem där hemma. Stäng av det för skolresor.",
     "nameGame": "Namnleken",
-    "nameGameHint": "På vem är vem: ett ansikte och fyra namn, för den som vill öva. Hur det går stannar i vars och ens telefon."
+    "nameGameHint": "På vem är vem: ett ansikte och fyra namn, för den som vill öva. Hur det går stannar i vars och ens telefon.",
+    "ourMap": "Vår karta",
+    "ourMapHint": "Medlemmar kan lägga in platser de gillar på resans karta. Arrangörer kan ta bort vilken som helst."
   },
   "modules": {
     "gathering": {
@@ -696,7 +708,9 @@
       "defaultHint": "Deltagarna ser vad de får om de inte väljer. När valen stänger räknar köket med det åt dem.",
       "defaultDrinks": "Dryck",
       "drinksNo": "Alkoholfritt",
-      "drinksYes": "Med alkohol"
+      "drinksYes": "Med alkohol",
+      "keepForLater": "Erbjud att spara en måltid till senare",
+      "keepForLaterHint": "För medlemmar som fastar eller kommer sent. Fråga köket först. Du och köket ser hur många, aldrig vilka."
     },
     "ticketed": {
       "venue": "Plats",
@@ -1251,7 +1265,8 @@
     "noAlcohol": "Ingen alkohol",
     "withAlcohol": "Med alkohol",
     "pen": "Adrenalinpenna",
-    "notShared": "Delas inte"
+    "notShared": "Delas inte",
+    "keptForLater": "{count, plural, one {# måltid att spara till senare} other {# måltider att spara till senare}}"
   },
   "emergency": {
     "call": "Ring {number}",
@@ -1381,7 +1396,8 @@
       "dish": "{activity}: {dish} {from} → {to}",
       "guest_added": "{activity}: gäst {guest} tillagd",
       "guest_changed": "{activity}: gäst {guest} ändrad",
-      "guest_removed": "{activity}: gäst {guest} borttagen"
+      "guest_removed": "{activity}: gäst {guest} borttagen",
+      "kept": "{activity}: måltider att spara {from} → {to}"
     },
     "editMenu": "Redigera menyn",
     "publishMenu": "Publicera er meny",
@@ -1407,7 +1423,8 @@
       "LINK_INVALID": "Länken fungerar inte längre. Kontakta arrangören.",
       "RATE_LIMITED": "För många förfrågningar. Sidan uppdateras om en minut."
     },
-    "mealIssues": "{count, plural, one {# gäst sa att måltiden inte blev rätt.} other {# gäster sa att måltiden inte blev rätt.}}"
+    "mealIssues": "{count, plural, one {# gäst sa att måltiden inte blev rätt.} other {# gäster sa att måltiden inte blev rätt.}}",
+    "keptForLater": "{count, plural, one {# måltid att spara till senare} other {# måltider att spara till senare}}"
   },
   "files": {
     "choose": "Välj en fil",
@@ -1845,6 +1862,10 @@
       "organizer": {
         "name": "För arrangörer",
         "hint": "När du arrangerar: någon vill vara med, ett samtycke återkallas, en meny publiceras, en måltid blev inte rätt."
+      },
+      "memories": {
+        "name": "Minnen",
+        "hint": "Ett år efter en resa, en enda gång: ett mejl att titta tillbaka med, och tidskapseln öppnas. Aldrig på telefonen."
       }
     },
     "quiet": {
@@ -3256,5 +3277,245 @@
     "packing": "I morgon börjar det. Är allt packat?",
     "toPacking": "Till packlistan",
     "wait": "Planen håller på att ta form. Titta snart igen."
+  },
+  "placeStory": {
+    "title": "Platsens historia",
+    "add": "Lägg till platsens historia",
+    "change": "Ändra",
+    "moved": "Steget har flyttats, så historien visas inte för gruppen. Välj den nya platsens historia eller ta bort den.",
+    "incomplete": "Wikipedia var upptaget: vissa språk eller bilden kan saknas.",
+    "fetchRest": "Hämta resten",
+    "fetching": "Hämtar historien…",
+    "pictureOf": "Bild: {place}",
+    "fromYear": "Från {year}",
+    "fromDecade": "Från {year}-talet",
+    "inLanguage": "Artikeln är på ett annat språk: {language}.",
+    "fromWikipedia": "Från Wikipedia",
+    "photoBy": "Foto: {name}",
+    "photo": "Foto",
+    "pickTitle": "Vad är det här för plats?",
+    "pickBody": "Välj artikeln om platsen. Alla läser början på sitt eget språk, med en bild när det finns en fri.",
+    "ownBody": "Berätta för gruppen vad det här är för plats, med egna ord.",
+    "searchLabel": "Sök på Wikipedia efter namn",
+    "searchPlaceholder": "Platsens namn",
+    "search": "Sök",
+    "nearby": "I närheten av steget",
+    "foundFor": "Hittat för ”{query}”",
+    "nothingNearby": "Ingen artikel om en plats just här. Prova att söka på namnet.",
+    "nothingFound": "Inget hittades. Prova ett annat namn.",
+    "away": "{meters} m bort",
+    "none": "Ingen av dem",
+    "noneHint": "Bara dina egna ord nedan",
+    "noteLabel": "Med egna ord",
+    "noteHint": "Varför ni ska hit, eller vad man ska titta efter.",
+    "privacy": "Vår server frågar Wikipedia, som bara får stegets position eller orden du söker på.",
+    "save": "Visa för alla",
+    "remove": "Ta bort historien"
+  },
+  "ourMap": {
+    "title": "Vår karta",
+    "tagline": "Platser som gruppen tipsar varandra om.",
+    "off": "Nya platser är avstängda för den här resan.",
+    "add": "Lägg till en plats",
+    "empty": "Inga platser än",
+    "emptyHint": "Hittat ett bra kafé eller en fin utsikt? Lägg in det på kartan åt de andra.",
+    "loadError": "Kartan kunde inte laddas.",
+    "mapLabel": "Karta med gruppens platser",
+    "listLabel": "Gruppens platser, nyaste först",
+    "way": "Visa vägen",
+    "remove": "Ta bort platsen",
+    "photoOf": "Foto: {place}",
+    "addTitle": "En plats att tipsa om",
+    "addBody": "Tryck på kartan där platsen ligger. Alla på resan kan se den.",
+    "pickLabel": "Karta för att välja platsen",
+    "here": "Där jag är nu",
+    "atStep": "Vid ett av resans steg…",
+    "noPosition": "Telefonen kunde inte säga var du är. Tryck på kartan i stället.",
+    "textLabel": "Vad är bra här?",
+    "textPlaceholder": "Bästa kardemummabullen",
+    "addPhoto": "Lägg till ett foto",
+    "photoHint": "Det syns också bland resans foton.",
+    "photoReady": "Fotot är klart",
+    "save": "Lägg in på kartan"
+  },
+  "prayer": {
+    "title": "Bönetider",
+    "tagline": "För platserna i din plan, uträknade på din telefon.",
+    "loadError": "Resan kunde inte läsas in",
+    "nextLine": "{prayer} kl. {time}",
+    "iftarLine": "Iftar kl. {time}",
+    "suhoorLine": "Suhoor till {time}",
+    "names": {
+      "fajr": "Fajr",
+      "sunrise": "Soluppgång",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
+    "previousDay": "Dagen före",
+    "nextDay": "Nästa dag",
+    "suhoorEnds": "suhoor slutar",
+    "iftar": "iftar",
+    "next": "nästa",
+    "lightNight": "Natten är för ljus här för den vanliga regeln, så tiderna för Fajr och Isha kommer av att natten delas upp. Moskéer på platsen kan använda andra tider.",
+    "noPlace": "Planen har ingen plats på kartan än. Så fort den har det visas tiderna här.",
+    "choices": "Dina val",
+    "private": "Allt här stannar på den här telefonen. Ingen ser att du använder det, och det raderas när du loggar ut.",
+    "show": "Visa nästa bön på Min resa",
+    "showHint": "En lugn rad under resans dagar. Telefonen ringer inte.",
+    "fasting": "Jag fastar",
+    "fastingHint": "Lägger till när suhoor slutar och iftar börjar.",
+    "method": "Beräkningssätt",
+    "methodHint": "Länder har lite olika regler. En moské i närheten kan skilja sig med några minuter.",
+    "usual": "Vanligt här: {method}",
+    "mwl": "Muslimska världsförbundet",
+    "lateAsr": "Senare Asr",
+    "lateAsrHint": "När en skugga är dubbelt så lång som det som kastar den, som i den hanafitiska skolan.",
+    "notKept": "Telefonen sparade inte ditt val. Den kan vara i privat läge eller full.",
+    "qibla": "Riktning mot qibla",
+    "degrees": "{degrees}° medurs från norr",
+    "startCompass": "Starta kompassen",
+    "compassDenied": "Kompassen behöver rörelsesensorerna. Tillåt dem i webbläsarens inställningar.",
+    "noCompass": "Ingen kompass svarar på den här enheten. Använd gradtalet med en annan kompass eller en karta.",
+    "holdFlat": "Håll telefonen plant och borta från metall, magneter och bilar."
+  },
+  "keepMeal": {
+    "title": "Spara min måltid till senare",
+    "hint": "För dig som äter senare än gruppen. Köket och arrangörerna ser ett antal, aldrig vem eller varför."
+  },
+  "bigScreen": {
+    "now": "Nu",
+    "next": "Härnäst",
+    "allDay": "Hela dagen",
+    "startsIn": "{days, plural, one {# dag kvar} other {# dagar kvar}}",
+    "dayDone": "Det var allt för i dag",
+    "nothingMore": "Inget mer i planen",
+    "planComes": "Planen visas här när den är klar",
+    "noPhotos": "Resans bilder visas här",
+    "offline": "Ingen anslutning: visar det senast kända",
+    "connecting": "Ansluter …",
+    "fullScreen": "Helskärm",
+    "goneTitle": "Den här skärmen är avslutad",
+    "goneBody": "En arrangör kan ansluta den igen från sin telefon.",
+    "codeTitle": "Visa resan på den här skärmen",
+    "codeLabel": "Numret från arrangören",
+    "codeHint": "Åtta siffror, från Storbildsskärmar i arrangörens app.",
+    "codeOpen": "Visa"
+  },
+  "screens": {
+    "title": "Storbildsskärmar",
+    "tagline": "Dagen eller bilderna på en tv eller projektor.",
+    "loadError": "Skärmarna kunde inte läsas in",
+    "add": "Lägg till en skärm",
+    "empty": "Inga skärmar än",
+    "emptyBody": "En tv i lobbyn kan visa vad som händer härnäst. En projektor vid middagen kan visa bilderna.",
+    "on": "På nu",
+    "lastSeen": "Senast på {when}",
+    "neverSeen": "Inte ansluten än",
+    "more": "Mer för {name}",
+    "rename": "Ändra namnet",
+    "end": "Avsluta skärmen",
+    "endConfirm": "Avsluta ”{name}”? Den slutar visa resan direkt.",
+    "shows": "Vad den visar",
+    "modes": {
+      "day": "Dagen",
+      "photos": "Bilderna"
+    },
+    "connect": "Anslut",
+    "connectAgain": "Skärmen är på nu. Om du ansluter igen slutar den visa resan tills det nya numret skrivs in. Fortsätta?",
+    "connectTitle": "Anslut skärmen",
+    "onTv": "På en tv",
+    "onTvBody": "Öppna <address></address> i tv:ns webbläsare och skriv det här numret:",
+    "codeUntil": "Fungerar en gång, till {time}.",
+    "onComputer": "På en dator med projektor",
+    "onComputerBody": "Skicka länken till dig själv och öppna den där. Alla som har länken ser skärmen.",
+    "copyLink": "Kopiera länken",
+    "name": "Var står den?",
+    "nameHint": "Bara arrangörer ser det här, till exempel ”Hotellobbyn”.",
+    "privacy": "En skärm visar inga namn, behov, chatt eller bildtexter och inga dolda bilder. Den avslutas av sig själv {date}.",
+    "full": "En resa kan ha {count}.",
+    "over": "Resan är slut, så skärmarna är avslutade."
+  },
+  "inSync": {
+    "title": "Telefoner i takt",
+    "tagline": "Alla telefoner med resan öppen gör samma sak, i samma ögonblick",
+    "sayIt": "Bara telefoner med resan öppen är med, och ingen får något meddelande. Säg det högt först: ”Öppna resan!”",
+    "words": "Ord på skärmarna",
+    "wordsHint": "Om du vill: ”Grattis på födelsedagen, Omar!”",
+    "kinds": {
+      "light": {
+        "name": "Lys upp",
+        "body": "Alla skärmar lyser i resans färg och tonar upp och ner tillsammans. Fint i mörkret.",
+        "ready": "Håll upp telefonen"
+      },
+      "wave": {
+        "name": "Vågen",
+        "body": "Färgen stiger och sjunker på alla skärmar och säger när telefonerna ska upp och när de ska ner.",
+        "ready": "Lyft telefonen när skärmen säger till"
+      },
+      "countdown": {
+        "name": "Nedräkning",
+        "body": "Från tio till ett på alla skärmar, sedan jubel med dina ord.",
+        "ready": "Räkna högt tillsammans"
+      },
+      "toast": {
+        "name": "En skål",
+        "body": "Glas och dina ord på alla skärmar, så att alla höjer sina samtidigt.",
+        "ready": "Höj era glas"
+      }
+    },
+    "start": "Starta",
+    "startKind": "Starta: {kind}",
+    "startsIn": "Börjar om {seconds} s",
+    "running": "På telefonerna nu: {kind}",
+    "stop": "Stoppa på alla telefoner",
+    "gentle": "Ljuset tonar långsamt och blinkar aldrig, och ett tryck stänger det på den egna telefonen.",
+    "up": "Upp med telefonerna!",
+    "down": "Och ner",
+    "hooray": "Hurra!",
+    "cheers": "Skål!",
+    "tapToClose": "Tryck för att stänga",
+    "close": "Stäng på den här telefonen",
+    "organizersOnly": "Bara arrangörer kan öppna den här sidan."
+  },
+  "capsule": {
+    "title": "Tidskapsel",
+    "tagline": "En lapp till dig själv eller till gruppen, att läsa ett år efter resan",
+    "yearAgo": "För ett år sedan",
+    "openTagline": "Tidskapseln är öppen",
+    "loadError": "Tidskapseln kunde inte läsas in",
+    "early": "Du kan skriva i den från och med första kvällen: {when}.",
+    "sealedUntil": "Ingen kan läsa den före {date}, inte ens arrangörerna. Då öppnas den för alla på en gång.",
+    "changeUntil": "Du kan ändra dina lappar till och med {date}.",
+    "lastWeek": "Nya lappar går att lägga i till och med {date}. Det som redan ligger där får vara som det är.",
+    "to": {
+      "me": "Till dig själv",
+      "group": "Till gruppen"
+    },
+    "hint": {
+      "me": "Bara du får läsa den.",
+      "group": "”Jag slår vad om att Jonas ramlar i sjön.” Alla på resan får läsa den, med ditt förnamn."
+    },
+    "putIn": "Lägg i den",
+    "change": "Spara ändringen",
+    "isIn": "Den ligger i kapseln",
+    "takeBack": "Ta tillbaka den",
+    "takeBackConfirm": "Ta ut din lapp ur kapseln? Den raderas.",
+    "sealed": "Förseglad. Inte ens du kan läsa den nu.",
+    "nothingFromYou": "Det ligger ingen lapp från dig i den.",
+    "fromYourself": "Från dig själv, för ett år sedan",
+    "removeFrom": "Ta bort lappen från {name}",
+    "removeConfirm": "Ta bort lappen från {name} för alla?",
+    "nobody": "Kapseln är tom",
+    "nobodyBody": "Ingen lade någon lapp i den. Planen och bilderna finns kvar här.",
+    "photos": "Se bilderna",
+    "moreNotes": "{count, plural, one {Läs # lapp till} other {Läs # lappar till}}",
+    "card": {
+      "title": "Skriv till framtiden",
+      "body": "Lägg en lapp i resans tidskapsel. Ingen kan läsa den före {date}.",
+      "write": "Skriv en lapp",
+      "notNow": "Inte nu"
+    }
   }
 }

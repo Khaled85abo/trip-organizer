@@ -46,6 +46,7 @@ export type Step =
 export type View =
   | 'activity'
   | 'allergy-card'
+  | 'capsule'
   | 'chat'
   | 'chat-group'
   | 'dashboard'
@@ -58,6 +59,7 @@ export type View =
   | 'map'
   | 'new-trip'
   | 'notification-settings'
+  | 'our-map'
   | 'packing'
   | 'partner'
   | 'partners'
@@ -65,8 +67,10 @@ export type View =
   | 'people'
   | 'photos'
   | 'plan'
+  | 'prayer'
   | 'profile'
   | 'safety'
+  | 'screens'
   | 'settings'
   | 'today'
   | 'todo'
@@ -476,6 +480,8 @@ const list = {
     as: 'ahmed',
     at: STORM,
     path: '/trips/{trip}',
+    // Recorded at today's time, when there is no time capsule to ask the server about.
+    phone: { 'to_capsule:guideTrip': 'dismissed' },
     open: [{ see: text('safety.question') }],
   },
   'safety-list': {
@@ -659,6 +665,40 @@ const list = {
     at: WEEK_BEFORE,
     path: '/trips/{trip}/settings',
     scroll: { to: text('settings.cover.title'), top: 90 },
+  },
+  'big-screens': {
+    view: 'screens',
+    for: 'organizer/look',
+    as: 'sara',
+    device: 'desktop',
+    at: '2027-06-11T10:40:00+02:00',
+    path: '/trips/{trip}/screens',
+    open: [{ see: text(word('screenLobby')) }],
+  },
+
+  // ── Shared moments (docs/plans/shared-moments.md) ─────────────────────────
+  'our-map': {
+    view: 'our-map',
+    for: 'member/map',
+    as: 'ahmed',
+    at: DAY_TWO,
+    path: '/trips/{trip}/our-map',
+    open: [{ see: text(word('pinBun')) }],
+  },
+  prayer: {
+    view: 'prayer',
+    for: 'member/needs',
+    as: 'ahmed',
+    at: '2027-06-11T14:20:00+02:00',
+    path: '/trips/{trip}/prayer',
+  },
+  capsule: {
+    view: 'capsule',
+    for: 'member/photos',
+    as: 'ahmed',
+    at: '2027-06-11T21:30:00+02:00',
+    path: '/trips/{trip}/capsule',
+    open: [{ see: { field: 'capsule.to.me' } }],
   },
 
   // ── The partner: Lena's kitchen ──────────────────────────────────────────

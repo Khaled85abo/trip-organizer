@@ -18,6 +18,7 @@ import { registerPods } from './pods/pods';
 import { registerPolls } from './polls';
 import { registerProfile } from './profile/profile';
 import { registerPush } from './push';
+import { registerSharedMoments } from './moments';
 import { registerQuietHelpers } from './quietHelpers';
 import { registerScenes } from './scenes';
 import { registerArchive } from './trips/archive';
@@ -113,4 +114,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerScenes(Parse, deps);
   registerCompanions(Parse, deps);
   registerQuietHelpers(Parse, deps);
+  registerSharedMoments(Parse, deps);
 }

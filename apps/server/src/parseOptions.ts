@@ -173,6 +173,46 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The shared moments (docs/plans/shared-moments.md). A story asks Wikipedia.
+    ...perFunction(
+      ['placeStoryOptions', 'savePlaceStory', 'deletePlaceStory'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['addMapPin', 'deleteMapPin', 'keepMeal'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['createBigScreen', 'connectBigScreen', 'updateBigScreen', 'deleteBigScreen'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // Phones in sync: each asks a few times to measure how far off its clock is.
+    ...perFunction(['syncMoment'], 120, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(
+      ['startSyncMoment', 'stopSyncMoment'],
+      12,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveCapsuleNote', 'deleteCapsuleNote'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The screens themselves, without an account: a hotel's may share one address.
+    ...perFunction(['openBigScreen'], 20, 'Too many requests. Try again in a minute.'),
+    ...perFunction(
+      ['bigScreenView', 'bigScreenScene'],
+      300,
+      'Too many requests. Try again in a minute.',
+    ),
     // The recipient's page, without an account: per address, like partner pages.
     ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];

@@ -26,6 +26,7 @@ export * from './schemas/facilities';
 export * from './schemas/routes';
 export * from './schemas/companions';
 export * from './schemas/quietHelpers';
+export * from './schemas/sharedMoments';
 export * from './schemas/notifications';
 export * from './modules/configs';
 export * from './modules/registry';

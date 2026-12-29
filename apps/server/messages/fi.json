@@ -141,6 +141,20 @@
       "heading": "Uutisia sinulle järjestäjänä",
       "body": "Viimeisen tunnin aikana:",
       "button": "Avaa matka"
+    },
+    "anniversary": {
+      "subject": "Vuosi sitten: {trip}",
+      "heading": "Vuosi sitten",
+      "body": "Vuosi sitten palasit kotiin matkalta {trip}. Ohjelma, kuvat ja ihmiset ovat yhä tallessa, kun haluat muistella.",
+      "button": "Muistele",
+      "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
+    },
+    "anniversaryCapsule": {
+      "subject": "Matkan {trip} aikakapseli on auki",
+      "heading": "Vuosi sitten",
+      "body": "Vuosi sitten palasit kotiin matkalta {trip}. Aikakapseliin jättämänne viestit voi nyt lukea ensimmäistä kertaa.",
+      "button": "Avaa aikakapseli",
+      "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "Oletko turvassa?",
       "sits_out": "Jää väliin",
       "mood_check": "Miten jaksat?",
-      "wants_talk": "Joku haluaa jutella"
+      "wants_talk": "Joku haluaa jutella",
+      "anniversary": "Vuosi sitten"
     },
     "lines": {
       "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} jättää loppupäivän väliin, alkaen: {activity}.",
       "sits_out_back": "{name} tulee sittenkin: {activity}.",
       "mood_check": "{name} kysyy, miten jaksat.",
-      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa."
+      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
+      "anniversary": "Vuosi sitten olit matkalla {trip}. Katso taaksepäin.",
+      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki."
     },
     "status": {
       "ready": "Valmiina sinulle",

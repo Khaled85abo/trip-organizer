@@ -12,6 +12,7 @@ import {
   type TripConsent,
 } from '@trip-organizer/shared';
 import { master, stepAudience, type ParseObject } from '../context';
+import { mealsToKeep } from '../moments/mealKeeps';
 import type { ParseSdk } from '../types';
 
 /**
@@ -52,6 +53,8 @@ export interface ActivityProjection {
   guests?: GuestNeeds[];
   /** Attending guests whose needs the organizer handles directly (no partner consent). */
   needsNotShared?: number;
+  /** Meals to keep for later, where the organizers offer it: a count, never who or why. */
+  keptForLater?: number;
   /** Guests who said their meal was not right (the meal check): a count, never who or why. */
   mealIssues?: number;
 }
@@ -107,6 +110,10 @@ export async function projectActivity(
   const attendees = await attendeesOf(Parse, trip, activity);
   if (has('headcount:read')) view.headcount = attendees.length;
   const attending = new Map(attendees.map((m) => [m.id!, m]));
+  if (meal && has('headcount:read')) {
+    const kept = await mealsToKeep(Parse, activity, new Set(attending.keys()));
+    if (kept !== null) view.keptForLater = kept;
+  }
 
   const choices = (
     await new Parse.Query('Choice').equalTo('activity', activity).limit(10_000).find(master)
@@ -217,6 +224,7 @@ export type Digest = Record<
     place: string;
     status: string;
     headcount?: number;
+    kept?: number;
     dishes?: Record<string, number>;
     menu?: string;
     guests?: Record<string, string>;
@@ -235,6 +243,7 @@ export function digestOf(activities: ActivityProjection[]): Digest {
         place: a.location?.name ?? '',
         status: a.status,
         ...(a.headcount !== undefined ? { headcount: a.headcount } : {}),
+        ...(a.keptForLater ? { kept: a.keptForLater } : {}),
         ...(a.dishCounts
           ? {
               dishes: Object.fromEntries(
@@ -257,7 +266,7 @@ export function digestOf(activities: ActivityProjection[]): Digest {
 
 export type ChangeItem =
   | { activityId: string; kind: 'time' | 'place' | 'status' | 'menu' | 'added' }
-  | { activityId: string; kind: 'headcount'; from: number; to: number }
+  | { activityId: string; kind: 'headcount' | 'kept'; from: number; to: number }
   | { activityId: string; kind: 'dish'; dish: string; from: number; to: number }
   | { activityId: string; kind: 'guest_added' | 'guest_changed' | 'guest_removed'; guest: number };
 
@@ -280,6 +289,8 @@ export function diffDigests(before: Digest | undefined, after: Digest): ChangeIt
       then.headcount !== now.headcount
     )
       changes.push({ activityId, kind: 'headcount', from: then.headcount, to: now.headcount });
+    if ((then.kept ?? 0) !== (now.kept ?? 0))
+      changes.push({ activityId, kind: 'kept', from: then.kept ?? 0, to: now.kept ?? 0 });
     if (then.dishes && now.dishes) {
       for (const dish of new Set([...Object.keys(then.dishes), ...Object.keys(now.dishes)])) {
         const from = then.dishes[dish] ?? 0;

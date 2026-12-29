@@ -20,6 +20,7 @@ interface Report {
     title: TranslatableText;
     startAt: string;
     location: { name?: string } | null;
+    keptForLater: number | null;
   };
   trip: { title: TranslatableText; timeZone: string };
   rows: {
@@ -85,6 +86,9 @@ export function ActivityReport({ tripId, activityId }: { tripId: string; activit
           {data.activity.location?.name ? ` · ${data.activity.location.name}` : ''}
         </p>
         <p className="mt-1 font-semibold">{t('attending', { count: attending.length })}</p>
+        {data.activity.keptForLater ? (
+          <p>{t('keptForLater', { count: data.activity.keptForLater })}</p>
+        ) : null}
       </header>
       <Notice tone="info" className="no-print">
         {t('privacy')}

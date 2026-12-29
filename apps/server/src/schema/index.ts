@@ -70,6 +70,8 @@ const coreDefinitions: ClassDefinition[] = [
       archivedAt: { type: 'Date' },
       /** An organizer reopened an archived trip: it is archived again 14 days later. */
       reopenedAt: { type: 'Date' },
+      /** When its members were told of its first anniversary (docs/plans/shared-moments.md). */
+      rememberedAt: { type: 'Date' },
       /** The painted weather scenes My Trip shows (`SceneSet`); set only by `setTripSceneSet`. */
       sceneSet: pointer('SceneSet'),
       /** Plan checker findings an organizer marked "That's fine" (`dismissPlanCheck`). */

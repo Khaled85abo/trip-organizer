@@ -16,14 +16,7 @@ import { PageHero } from '@/components/ui/PageHero';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
-import {
-  ARRIVED_METERS,
-  bearingDeg,
-  displayDistance,
-  headingFrom,
-  relativeAngle,
-  smoothHeading,
-} from '@/lib/find/bearing';
+import { ARRIVED_METERS, bearingDeg, displayDistance, relativeAngle } from '@/lib/find/bearing';
 import { findTargets, type FindTarget } from '@/lib/find/targets';
 import { useModalIsolation } from '@/lib/a11y/useModalIsolation';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
@@ -32,6 +25,7 @@ import { useLocationShares } from '@/lib/parse/locationShares';
 import { useTimeline, type Timeline } from '@/lib/parse/timeline';
 import { useScreenAwake } from '@/lib/pwa/screenAwake';
 import { buildPoints } from '@/lib/trip/points';
+import { askForCompass, CompassArrow, useHeading } from './compass';
 
 /**
  * Find the group (docs/plans/day-companions.md, section 4). The compass
@@ -107,29 +101,6 @@ function usePosition(on: boolean) {
   return { position, error };
 }
 
-/** Which way the phone faces, from its compass; smoothed. Null without a compass. */
-function useHeading(on: boolean) {
-  const [heading, setHeading] = useState<number | null>(null);
-  const last = useRef<number | null>(null);
-  useEffect(() => {
-    if (!on) return;
-    const onEvent = (e: DeviceOrientationEvent) => {
-      const next = headingFrom(
-        e as DeviceOrientationEvent & { webkitCompassHeading?: number },
-        screen.orientation?.angle ?? 0,
-      );
-      if (next === null) return;
-      last.current = smoothHeading(last.current, next);
-      setHeading(last.current);
-    };
-    const name =
-      'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-    window.addEventListener(name, onEvent as EventListener);
-    return () => window.removeEventListener(name, onEvent as EventListener);
-  }, [on]);
-  return heading;
-}
-
 function CompassPanel({ timeline, step }: { timeline: Timeline; step?: string }) {
   const t = useTranslations('find');
   const locale = useLocale();
@@ -149,18 +120,7 @@ function CompassPanel({ timeline, step }: { timeline: Timeline; step?: string })
   const compass = useHeading(permission === 'on');
   useScreenAwake(permission === 'on');
 
-  const start = async () => {
-    const ask = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> })
-      .requestPermission;
-    if (ask) {
-      const answer = await ask().catch(() => 'denied');
-      if (answer !== 'granted') {
-        setPermission('denied');
-        return;
-      }
-    }
-    setPermission('on');
-  };
+  const start = async () => setPermission((await askForCompass()) ? 'on' : 'denied');
 
   if (!targets.length) {
     return (
@@ -262,37 +222,6 @@ function CompassPanel({ timeline, step }: { timeline: Timeline; step?: string })
       ) : null}
       <p className="text-center text-sm text-text-muted">{t('privacy')}</p>
     </div>
-  );
-}
-
-/** The big arrow. It turns the short way: 179° to −179° is two degrees, not a whole spin. */
-function CompassArrow({ angle, reduced }: { angle: number; reduced: boolean }) {
-  const [turned, setTurned] = useState(angle);
-  const step = relativeAngle(angle, turned);
-  if (Math.abs(step) > 0.5) setTurned(turned + step);
-  return (
-    <motion.svg
-      viewBox="0 0 100 100"
-      aria-hidden
-      className="size-44 drop-shadow-lg"
-      animate={{ rotate: turned }}
-      transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 20 }}
-    >
-      <defs>
-        <linearGradient id="arrow-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-primary)" />
-          <stop offset="1" stopColor="color-mix(in srgb, var(--color-primary) 70%, black)" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M50 6 L80 78 L50 62 L20 78 Z"
-        fill="url(#arrow-fill)"
-        stroke="white"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="M50 10 L50 62 L22 76 Z" fill="white" opacity="0.25" />
-    </motion.svg>
   );
 }
 

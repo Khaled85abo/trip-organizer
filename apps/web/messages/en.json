@@ -269,7 +269,15 @@
     "STEP_OVER": "This step is already over.",
     "MOOD_ASKED": "The group has already been asked today.",
     "MOOD_CLOSED": "This question has closed.",
-    "TOO_MANY_QUESTIONS": "The list of questions is full. Remove one first."
+    "TOO_MANY_QUESTIONS": "The list of questions is full. Remove one first.",
+    "STORY_UNAVAILABLE": "Wikipedia did not answer, or has no article we can show. Try again in a minute, or write your own words.",
+    "OUR_MAP_OFF": "New places are turned off for this trip.",
+    "TOO_MANY_PINS": "That is as many places as fit on the map. Remove one first.",
+    "KEEP_NOT_OFFERED": "The kitchen does not keep meals for later here.",
+    "TOO_MANY_SCREENS": "This trip has all the screens it can have. End one first.",
+    "SCREEN_CODE_INVALID": "That number does not work. Check the eight digits, or ask the organizer for a new one.",
+    "MOMENT_RUNNING": "Something is already on the phones, or has just ended. Wait a few seconds and try again.",
+    "CAPSULE_CLOSED": "The time capsule takes no notes now, or yours can no longer be changed."
   },
   "tripNav": {
     "label": "Trip",
@@ -327,7 +335,8 @@
       "safety_check": "{name} is asking: are you safe? Tap to answer.",
       "sits_out": "{scope, select, day {{name} sits out the rest of the day, from {activity}.} back {{name} is coming after all: {activity}.} other {{name} sits out {activity}.}}",
       "mood_check": "{name} is asking how you are holding up.",
-      "wants_talk": "{name} would like to talk to an organizer."
+      "wants_talk": "{name} would like to talk to an organizer.",
+      "anniversary": "{notes, select, yes {A year ago you were on {trip}. The time capsule is open.} other {A year ago you were on {trip}. Have a look back.}}"
     },
     "markAllRead": "Mark all as read",
     "titles": {
@@ -351,7 +360,8 @@
       "safety_check": "Are you safe?",
       "sits_out": "Sitting out",
       "mood_check": "How are you holding up?",
-      "wants_talk": "Someone wants to talk"
+      "wants_talk": "Someone wants to talk",
+      "anniversary": "One year ago"
     }
   },
   "wizard": {
@@ -493,7 +503,9 @@
     "postcards": "Painted postcards",
     "postcardsHint": "Members can send the city’s painted scene as a postcard to people at home. Turn it off for school trips.",
     "nameGame": "The name game",
-    "nameGameHint": "On who’s who: a face and four names, for those who want to practise. Each person’s progress stays on their own phone."
+    "nameGameHint": "On who’s who: a face and four names, for those who want to practise. Each person’s progress stays on their own phone.",
+    "ourMap": "Our map",
+    "ourMapHint": "Members can put places they like on the trip’s map. Organizers can remove any of them."
   },
   "modules": {
     "gathering": {
@@ -696,7 +708,9 @@
       "defaultHint": "Members see what they will get if they do not choose. When choices close, the kitchen counts it for them.",
       "defaultDrinks": "Drinks",
       "drinksNo": "Without alcohol",
-      "drinksYes": "With alcohol"
+      "drinksYes": "With alcohol",
+      "keepForLater": "Offer to keep a meal for later",
+      "keepForLaterHint": "For members who fast or arrive late. Ask the kitchen first. You and the kitchen see how many, never who."
     },
     "ticketed": {
       "venue": "Venue",
@@ -1251,7 +1265,8 @@
     "noAlcohol": "No alcohol",
     "withAlcohol": "With alcohol",
     "pen": "Adrenaline pen",
-    "notShared": "Not shared"
+    "notShared": "Not shared",
+    "keptForLater": "{count, plural, one {# meal to keep for later} other {# meals to keep for later}}"
   },
   "emergency": {
     "call": "Call {number}",
@@ -1381,7 +1396,8 @@
       "dish": "{activity}: {dish} {from} → {to}",
       "guest_added": "{activity}: guest {guest} added",
       "guest_changed": "{activity}: guest {guest} changed",
-      "guest_removed": "{activity}: guest {guest} removed"
+      "guest_removed": "{activity}: guest {guest} removed",
+      "kept": "{activity}: meals to keep for later {from} → {to}"
     },
     "editMenu": "Edit the menu",
     "publishMenu": "Publish your menu",
@@ -1407,7 +1423,8 @@
       "LINK_INVALID": "This link no longer works. Contact the organizer.",
       "RATE_LIMITED": "Too many requests. The page will refresh in a minute."
     },
-    "mealIssues": "{count, plural, one {# guest said their meal was not right.} other {# guests said their meal was not right.}}"
+    "mealIssues": "{count, plural, one {# guest said their meal was not right.} other {# guests said their meal was not right.}}",
+    "keptForLater": "{count, plural, one {# meal to keep for later} other {# meals to keep for later}}"
   },
   "files": {
     "choose": "Choose a file",
@@ -1845,6 +1862,10 @@
       "organizer": {
         "name": "For organizers",
         "hint": "When you organize: someone wants to join, consent withdrawn, a menu published, a meal that was not right."
+      },
+      "memories": {
+        "name": "Memories",
+        "hint": "A year after a trip, once: one email to look back, and the time capsule opens. Never on the phone."
       }
     },
     "quiet": {
@@ -3256,5 +3277,245 @@
     "packing": "Tomorrow it begins. Is everything packed?",
     "toPacking": "To the packing list",
     "wait": "The plan is still taking shape. Look again soon."
+  },
+  "placeStory": {
+    "title": "The story of this place",
+    "add": "Add the story of this place",
+    "change": "Change",
+    "moved": "This step has moved, so its story is hidden from the group. Pick the story of the new place, or remove it.",
+    "incomplete": "Wikipedia was busy: some languages or the picture may be missing.",
+    "fetchRest": "Fetch the rest",
+    "fetching": "Fetching the story…",
+    "pictureOf": "Picture: {place}",
+    "fromYear": "Dates from {year}",
+    "fromDecade": "Dates from the {year}s",
+    "inLanguage": "The article is in another language: {language}.",
+    "fromWikipedia": "From Wikipedia",
+    "photoBy": "Photo: {name}",
+    "photo": "Photo",
+    "pickTitle": "What is this place?",
+    "pickBody": "Pick the article about it. Everyone reads its beginning in their own language, with a picture when there is a free one.",
+    "ownBody": "Tell the group what this place is, in your own words.",
+    "searchLabel": "Search Wikipedia by name",
+    "searchPlaceholder": "Name of the place",
+    "search": "Search",
+    "nearby": "Near this step",
+    "foundFor": "Found for “{query}”",
+    "nothingNearby": "No article about a place right here. Try searching by name.",
+    "nothingFound": "Nothing found. Try another name.",
+    "away": "{meters} m away",
+    "none": "None of these",
+    "noneHint": "Only your own words below",
+    "noteLabel": "In your own words",
+    "noteHint": "Why you are going here, or what to look for.",
+    "privacy": "Wikipedia is asked by our server and gets only this step’s position, or the words you search for.",
+    "save": "Show it to everyone",
+    "remove": "Remove the story"
+  },
+  "ourMap": {
+    "title": "Our map",
+    "tagline": "Places the group recommends to each other.",
+    "off": "New places are turned off for this trip.",
+    "add": "Add a place",
+    "empty": "No places yet",
+    "emptyHint": "Found a good café or a fine view? Put it on the map for the others.",
+    "loadError": "The map could not be loaded.",
+    "mapLabel": "Map with the group’s places",
+    "listLabel": "The group’s places, newest first",
+    "way": "Show me the way",
+    "remove": "Remove this place",
+    "photoOf": "Photo: {place}",
+    "addTitle": "A place for the others",
+    "addBody": "Tap the map where it is. Everyone on the trip can see it.",
+    "pickLabel": "Map for choosing the place",
+    "here": "Where I am now",
+    "atStep": "At one of the trip’s steps…",
+    "noPosition": "Your phone did not say where you are. Tap the map instead.",
+    "textLabel": "What is good here?",
+    "textPlaceholder": "Best cardamom bun",
+    "addPhoto": "Add a photo",
+    "photoHint": "It also appears among the trip’s photos.",
+    "photoReady": "Your photo is ready",
+    "save": "Put it on the map"
+  },
+  "prayer": {
+    "title": "Prayer times",
+    "tagline": "For the places on your plan, worked out on your phone.",
+    "loadError": "The trip could not be loaded",
+    "nextLine": "{prayer} at {time}",
+    "iftarLine": "Iftar at {time}",
+    "suhoorLine": "Suhoor until {time}",
+    "names": {
+      "fajr": "Fajr",
+      "sunrise": "Sunrise",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
+    "previousDay": "The day before",
+    "nextDay": "The next day",
+    "suhoorEnds": "suhoor ends",
+    "iftar": "iftar",
+    "next": "next",
+    "lightNight": "The night here is too light for the usual rule, so the times for Fajr and Isha come from dividing the night. Local mosques may use other times.",
+    "noPlace": "The plan has no place on the map yet. As soon as it has one, the times show here.",
+    "choices": "Your choices",
+    "private": "Everything here stays on this phone. Nobody sees that you use it, and it is deleted when you sign out.",
+    "show": "Show the next prayer on My trip",
+    "showHint": "A quiet line on the days of the trip. Your phone does not ring.",
+    "fasting": "I am fasting",
+    "fastingHint": "Adds when suhoor ends and when iftar begins.",
+    "method": "Calculation method",
+    "methodHint": "Countries use slightly different rules. A mosque nearby may differ by some minutes.",
+    "usual": "Usual here: {method}",
+    "mwl": "Muslim World League",
+    "lateAsr": "Later Asr",
+    "lateAsrHint": "When a shadow is twice as long as the thing that casts it, as in the Hanafi school.",
+    "notKept": "This phone did not keep your choice. It may be in private mode or full.",
+    "qibla": "Direction of the Qibla",
+    "degrees": "{degrees}° clockwise from north",
+    "startCompass": "Start the compass",
+    "compassDenied": "The compass needs the motion sensors. Allow them in your browser’s settings.",
+    "noCompass": "No compass answers on this device. Use the degrees with another compass or a map.",
+    "holdFlat": "Hold the phone flat and away from metal, magnets and cars."
+  },
+  "keepMeal": {
+    "title": "Keep my meal for later",
+    "hint": "For when you eat later than the group. The kitchen and the organizers see a number, never who or why."
+  },
+  "bigScreen": {
+    "now": "Now",
+    "next": "Next",
+    "allDay": "All day",
+    "startsIn": "{days, plural, one {# day to go} other {# days to go}}",
+    "dayDone": "That was today",
+    "nothingMore": "Nothing more on the plan",
+    "planComes": "The plan shows here when it is ready",
+    "noPhotos": "The trip’s photos show here",
+    "offline": "No connection: showing what was last known",
+    "connecting": "Connecting…",
+    "fullScreen": "Full screen",
+    "goneTitle": "This screen has ended",
+    "goneBody": "An organizer can connect it again from their phone.",
+    "codeTitle": "Show the trip on this screen",
+    "codeLabel": "The number from the organizer",
+    "codeHint": "Eight digits, from Big screens in the organizer’s app.",
+    "codeOpen": "Show"
+  },
+  "screens": {
+    "title": "Big screens",
+    "tagline": "The day or the photos on a TV or a projector.",
+    "loadError": "The screens could not be loaded",
+    "add": "Add a screen",
+    "empty": "No screens yet",
+    "emptyBody": "A TV in the lobby can show what comes next. A projector at dinner can show the photos.",
+    "on": "On now",
+    "lastSeen": "Last on {when}",
+    "neverSeen": "Not connected yet",
+    "more": "More for {name}",
+    "rename": "Change the name",
+    "end": "End this screen",
+    "endConfirm": "End “{name}”? It stops showing the trip at once.",
+    "shows": "What it shows",
+    "modes": {
+      "day": "The day",
+      "photos": "The photos"
+    },
+    "connect": "Connect",
+    "connectAgain": "This screen is on now. Connecting it again ends what it shows until the new number is typed in. Go on?",
+    "connectTitle": "Connect the screen",
+    "onTv": "On a TV",
+    "onTvBody": "Open <address></address> in the TV’s browser and type this number:",
+    "codeUntil": "Works once, until {time}.",
+    "onComputer": "On a computer with a projector",
+    "onComputerBody": "Send yourself the link and open it there. Whoever has the link sees the screen.",
+    "copyLink": "Copy the link",
+    "name": "Where is it?",
+    "nameHint": "Only organizers see this, such as “Hotel lobby”.",
+    "privacy": "A screen shows no names, needs, chat or captions, and no hidden photos. It ends by itself on {date}.",
+    "full": "A trip can have {count}.",
+    "over": "The trip is over, so its screens have ended."
+  },
+  "inSync": {
+    "title": "Phones in sync",
+    "tagline": "Every phone with the trip open does the same, at the same moment",
+    "sayIt": "Only phones with the trip open join in, and nobody gets a message. Say it out loud first: “Open the trip!”",
+    "words": "Words on the screens",
+    "wordsHint": "If you like: “Happy birthday, Omar!”",
+    "kinds": {
+      "light": {
+        "name": "Light up",
+        "body": "Every screen glows in the trip’s colour, swelling and fading together. Lovely in the dark.",
+        "ready": "Hold your phone up high"
+      },
+      "wave": {
+        "name": "Wave",
+        "body": "Colour rises and sinks on every screen, and says when to lift the phones and when to lower them.",
+        "ready": "Lift your phone when the screen says so"
+      },
+      "countdown": {
+        "name": "Countdown",
+        "body": "Ten to one on every screen, then a cheer with your words.",
+        "ready": "Count out loud together"
+      },
+      "toast": {
+        "name": "A toast",
+        "body": "Glasses and your words on every screen, so everyone raises theirs at once.",
+        "ready": "Raise your glasses"
+      }
+    },
+    "start": "Start",
+    "startKind": "Start: {kind}",
+    "startsIn": "Starts in {seconds} s",
+    "running": "On the phones now: {kind}",
+    "stop": "Stop on every phone",
+    "gentle": "The light swells slowly and never flashes, and a tap closes it on your own phone.",
+    "up": "Phones up!",
+    "down": "And down",
+    "hooray": "Hooray!",
+    "cheers": "Cheers!",
+    "tapToClose": "Tap to close",
+    "close": "Close on this phone",
+    "organizersOnly": "Only organizers can open this page."
+  },
+  "capsule": {
+    "title": "Time capsule",
+    "tagline": "A note to yourself or to the group, to be read a year after the trip",
+    "yearAgo": "One year ago",
+    "openTagline": "The time capsule is open",
+    "loadError": "The time capsule could not be loaded",
+    "early": "You can write in it from the first evening: {when}.",
+    "sealedUntil": "Nobody can read it before {date}, not even the organizers. Then it opens for everyone at once.",
+    "changeUntil": "You can change your notes until {date}.",
+    "lastWeek": "New notes go in until {date}. What is already in stays as it is.",
+    "to": {
+      "me": "To yourself",
+      "group": "To the group"
+    },
+    "hint": {
+      "me": "Only you will read it.",
+      "group": "“I bet Jonas falls in the lake.” Everyone on the trip will read it, with your first name."
+    },
+    "putIn": "Put it in",
+    "change": "Save the change",
+    "isIn": "It is in the capsule",
+    "takeBack": "Take it back",
+    "takeBackConfirm": "Take your note out of the capsule? It is deleted.",
+    "sealed": "Sealed. Not even you can read it now.",
+    "nothingFromYou": "There is no note from you in it.",
+    "fromYourself": "From yourself, a year ago",
+    "removeFrom": "Remove the note from {name}",
+    "removeConfirm": "Remove the note from {name} for everyone?",
+    "nobody": "The capsule is empty",
+    "nobodyBody": "Nobody put a note in it. The plan and the photos are still here.",
+    "photos": "See the photos",
+    "moreNotes": "{count, plural, one {Read # more note} other {Read # more notes}}",
+    "card": {
+      "title": "Write to the future",
+      "body": "Put a note in the trip’s time capsule. Nobody can read it before {date}.",
+      "write": "Write a note",
+      "notNow": "Not now"
+    }
   }
 }

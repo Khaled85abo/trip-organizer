@@ -141,6 +141,20 @@
       "heading": "News for you as organizer",
       "body": "In the last hour:",
       "button": "Open the trip"
+    },
+    "anniversary": {
+      "subject": "One year ago: {trip}",
+      "heading": "One year ago",
+      "body": "A year ago you came home from {trip}. The plan, the photos and the people are still there when you feel like looking back.",
+      "button": "Look back",
+      "note": "This comes once for a trip. You can turn it off under Notifications in the app: Memories."
+    },
+    "anniversaryCapsule": {
+      "subject": "The time capsule from {trip} is open",
+      "heading": "One year ago",
+      "body": "A year ago you came home from {trip}. The notes you all put in the time capsule can be read now, for the first time.",
+      "button": "Open the time capsule",
+      "note": "This comes once for a trip. You can turn it off under Notifications in the app: Memories."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "Are you safe?",
       "sits_out": "Sitting out",
       "mood_check": "How are you holding up?",
-      "wants_talk": "Someone wants to talk"
+      "wants_talk": "Someone wants to talk",
+      "anniversary": "One year ago"
     },
     "lines": {
       "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} sits out the rest of the day, from {activity}.",
       "sits_out_back": "{name} is coming after all: {activity}.",
       "mood_check": "{name} is asking how you are holding up.",
-      "wants_talk": "{name} would like to talk to an organizer."
+      "wants_talk": "{name} would like to talk to an organizer.",
+      "anniversary": "A year ago you were on {trip}. Have a look back.",
+      "anniversary_capsule": "A year ago you were on {trip}. The time capsule is open."
     },
     "status": {
       "ready": "Ready for you",

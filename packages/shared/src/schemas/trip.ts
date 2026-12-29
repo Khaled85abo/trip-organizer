@@ -98,6 +98,8 @@ export const tripSettingsSchema = z.strictObject({
   passport: z.boolean().default(true),
   /** Painted postcards to people at home: on unless the organizer (a teacher) turns them off. */
   postcards: z.boolean().default(true),
+  /** Our map (docs/plans/shared-moments.md, section 3): members put places on the trip's map. */
+  ourMap: z.boolean().default(true),
   /** The name game on who's who (docs/plans/quiet-helpers.md, section 4). */
   nameGame: z.boolean().default(true),
   /** The advent calendar: how many of the last days before departure have a door; 0 is off (D9). */

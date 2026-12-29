@@ -16,6 +16,8 @@ import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
 import { EventTickets } from '@/components/documents/EventTickets';
+import { KeepMeal } from '@/components/moments/KeepMeal';
+import { PlaceStory } from '@/components/moments/PlaceStory';
 import { StepQuestions } from '@/components/quietHelpers/StepQuestions';
 import { SitOut } from '@/components/quietHelpers/SitOut';
 import { MealCheck } from '@/components/companions/MealCheck';
@@ -157,6 +159,7 @@ function ActivityView({
       ) : point.skipped ? null : (
         <YourPart point={point} timeline={timeline} />
       )}
+      <KeepMeal timeline={timeline} point={point} />
       {point.skipped ? null : (
         <SitOut timeline={timeline} point={point} laterThatDay={laterThatDay} />
       )}
@@ -185,6 +188,8 @@ function ActivityView({
           </div>
         </section>
       ) : null}
+
+      <PlaceStory timeline={timeline} activity={activity} />
 
       <FacilitiesSection
         tripId={tripId}

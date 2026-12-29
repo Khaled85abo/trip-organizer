@@ -64,6 +64,10 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Photos and videos | **Kept as long as the trip exists**, with full-quality originals for download. Members can delete their own at any time; organizers can hide any. |
 | Chat messages | **Kept as long as the trip exists**, like the plan. Authors delete their own at any time (the text and its earlier versions go; a "deleted" marker stays); organizers remove anyone's, which is logged. A removed or departing member's messages and private line are deleted. |
 | Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
+| Notes in the time capsule | Kept with the trip. Nobody can read them until a year after its last day, not even their author; the author can take one back at any time, and organizers can remove one to the group once it is open. A removed or departing member's notes are deleted. |
+| Whose meal the kitchen was asked to keep, big-screen links | Purged with the health snapshots. The kitchen and the organizers only ever see a number; a big screen stops a day after the trip. |
+| Places members put on the group's map, stories of places | Kept with the trip; the author or an organizer removes a place, and a removed or departing member's places are deleted. |
+| What phones do in sync | An hour. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |
 | A phone's push subscription | Until its sign-in ends (sign-out, *Sign out on all devices*, the 30-day session end), its push service says it is gone, or 60 days after the app was last opened on it |
 | Audit logs | 24 months |

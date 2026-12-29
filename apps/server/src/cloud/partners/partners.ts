@@ -31,6 +31,7 @@ import {
   requireUser,
   stepAudience,
 } from '../context';
+import { newBudget } from '../budget';
 import { invalid, parseInput } from '../errors';
 import { notify } from '../notify';
 import { hashPin, verifyPin } from './pin';
@@ -52,28 +53,7 @@ const PARTNER_PAGE = (locale: string, token: string, base: string) =>
  * A small per-token budget on top of Parse's per-IP limits: the partner page
  * polls once a minute. PIN guessing is bounded by the link's own count, not this.
  */
-const budget = new Map<string, { count: number; resetAt: number }>();
-const BUDGET_ENTRIES = 10_000;
-function withinBudget(key: string, limit = 60, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const entry = budget.get(key);
-  if (!entry || entry.resetAt < now) {
-    budget.delete(key);
-    budget.set(key, { count: 1, resetAt: now + windowMs });
-    // Full (random tokens, say): drop finished windows, then the oldest, never
-    // everyone's budget at once.
-    if (budget.size > BUDGET_ENTRIES) {
-      for (const [k, e] of budget) if (e.resetAt < now) budget.delete(k);
-      for (const k of budget.keys()) {
-        if (budget.size <= BUDGET_ENTRIES) break;
-        budget.delete(k);
-      }
-    }
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= limit;
-}
+const withinBudget = newBudget();
 
 function linkSummary(link: ParseObject) {
   const partner = link.get('partner') as ParseObject;
@@ -312,7 +292,7 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
   /** Checks a partner token (and PIN) and returns the live link. Throws a stable reason otherwise. */
   async function openLink(input: { token: string; pin?: string | undefined }, ip?: string) {
     const tokenHash = hashToken(input.token);
-    if (!withinBudget(tokenHash)) {
+    if (!withinBudget(tokenHash, 60)) {
       throw new Parse.Error(Parse.Error.CONNECTION_FAILED, 'Too many requests. Try again soon.');
     }
     const link = await new Parse.Query('PartnerLink')

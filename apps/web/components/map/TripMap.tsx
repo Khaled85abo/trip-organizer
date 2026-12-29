@@ -308,7 +308,8 @@ export function TripMap({
         role="region"
         aria-label={label}
         // MapLibre's own CSS makes the container `position: relative`, so it is sized, not inset.
-        className={cx('size-full', onPick && 'cursor-crosshair')}
+        // Isolated: markers stack among themselves, never over the cards that float on the map.
+        className={cx('isolate size-full', onPick && 'cursor-crosshair')}
       />
       {api ? markers.map((m) => <MarkerHost key={m.id} api={api} marker={m} />) : null}
       {children}

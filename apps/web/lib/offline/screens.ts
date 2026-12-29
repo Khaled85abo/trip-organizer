@@ -34,7 +34,9 @@ export const TRIP_SCREENS = [
   '/packing',
   '/passport',
   '/questions',
+  '/our-map',
   '/medicine',
+  '/prayer',
 ] as const;
 
 export interface KeptTripScreens {

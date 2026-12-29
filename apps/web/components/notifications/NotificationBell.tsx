@@ -46,6 +46,7 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   sits_out: { icon: 'activities' },
   mood_check: { icon: 'support' },
   wants_talk: { icon: 'support', state: 'attention' },
+  anniversary: { icon: 'old-trips' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */

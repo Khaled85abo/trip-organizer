@@ -3,6 +3,7 @@
 import {
   BellRing,
   Check,
+  Clock,
   Mail,
   Phone,
   Printer,
@@ -190,6 +191,8 @@ function ChangeBanner({
     switch (c.kind) {
       case 'headcount':
         return t('change.headcount', { activity, from: c.from, to: c.to });
+      case 'kept':
+        return t('change.kept', { activity, from: c.from, to: c.to });
       case 'dish':
         return t('change.dish', {
           activity,
@@ -321,6 +324,13 @@ function ActivitySheet({
           {t('lastStatus', {
             status: activity.liveStatus.text ?? ts(activity.liveStatus.kind as 'info'),
           })}
+        </p>
+      ) : null}
+
+      {activity.keptForLater ? (
+        <p className="flex w-fit items-center gap-2 rounded-control bg-surface-sunken px-4 py-3 text-lg font-semibold print:text-xl">
+          <Clock aria-hidden className="size-5" />
+          {t('keptForLater', { count: activity.keptForLater })}
         </p>
       ) : null}
 

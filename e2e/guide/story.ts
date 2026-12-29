@@ -127,6 +127,30 @@ async function chat(state: GuideState) {
   await send('johan', words.chatPrivate, 'organizers');
 }
 
+/** Two places members recommend, for the group's map. */
+async function placesWeLike(state: GuideState) {
+  await masterRows('MapPin', { trip: pointer('Trip', state.tripId) }, []);
+  for (const [who, w, geo] of [
+    ['erik', words.pinView, { lat: 59.2846, lng: 18.9155 }],
+    ['maja', words.pinBun, { lat: 59.2872, lng: 18.9121 }],
+  ] as const)
+    await as(state, who)('addMapPin', { tripId: state.tripId, geo, text: w.en });
+}
+
+/** A TV in the lobby that is on: it was last seen in the story's time, so it is written directly. */
+async function lobbyScreen({ cast, tripId }: GuideState) {
+  const sara = await userIdOf(cast.sara!.email);
+  await masterRows('BigScreen', { trip: pointer('Trip', tripId) }, [
+    {
+      trip: pointer('Trip', tripId),
+      name: words.screenLobby.en,
+      mode: 'day',
+      lastSeenAt: { __type: 'Date', iso: '2027-06-11T08:39:30.000Z' },
+      ACL: { [sara]: { read: true } },
+    },
+  ]);
+}
+
 let helpRequestId: string;
 let safetyCheckId: string;
 
@@ -179,6 +203,8 @@ export const acts: Act[] = [
       'today-picture',
       'sit-out',
       'simple-view',
+      'prayer',
+      'capsule',
       'map-morning',
       'find-compass',
       'beacon',
@@ -191,6 +217,12 @@ export const acts: Act[] = [
       'passport',
       'postcard',
     ],
+  },
+  {
+    name: 'a TV in the lobby',
+    begin: lobbyScreen,
+    screens: ['big-screens'],
+    end: ({ tripId }) => masterRows('BigScreen', { trip: pointer('Trip', tripId) }, []),
   },
   {
     name: 'the trip gets a cover',
@@ -251,6 +283,13 @@ export const acts: Act[] = [
     },
     screens: ['safety-question', 'safety-list'],
     end: (state) => as(state, 'sara')<void>('closeSafetyCheck', { checkId: safetyCheckId }),
+  },
+  {
+    name: 'places members like',
+    now: true,
+    begin: placesWeLike,
+    screens: ['our-map'],
+    end: ({ tripId }) => masterRows('MapPin', { trip: pointer('Trip', tripId) }, []),
   },
   {
     name: 'months later, the trip is archived',

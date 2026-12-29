@@ -19,6 +19,7 @@ import { keepingAllowed } from '@/lib/offline/store';
 import { screensToKeep, tellWorker, type ScreensActivity } from '@/lib/offline/screens';
 import { documentsKey, fetchDocuments } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
+import { fetchPlaceStories, storiesKey } from '@/lib/parse/sharedMoments';
 import { fetchTimeline, timelineKey } from '@/lib/parse/timeline';
 import { fetchMyTrips, myTripsKey, type TripSummary } from '@/lib/parse/trips';
 import { useConnection } from '@/lib/pwa/connection';
@@ -78,6 +79,12 @@ export function KeepAhead() {
           ...ahead,
         })
         .catch(() => []);
+      // The stories of its places, read on the way there, where the signal is often gone.
+      void queryClient.prefetchQuery({
+        queryKey: [...storiesKey(trip.id), locale],
+        queryFn: () => fetchPlaceStories(trip.id, locale, sessionToken),
+        ...ahead,
+      });
       // A trip without a known place has no weather (WeatherSceneProvider asks the same).
       const anyPlace =
         Boolean(timeline.trip.destinationGeo) || timeline.activities.some((a) => a.location?.geo);

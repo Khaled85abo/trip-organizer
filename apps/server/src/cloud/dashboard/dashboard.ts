@@ -26,6 +26,7 @@ import {
   type ParseUser,
 } from '../context';
 import { invalid, parseInput } from '../errors';
+import { mealsToKeep } from '../moments/mealKeeps';
 import { notify } from '../notify';
 import { serverMessages } from '../../i18n/messages';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -343,6 +344,12 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
         title: activity.get('title') as TranslatableText,
         startAt: (activity.get('startAt') as Date).toISOString(),
         location: activity.get('location') ?? null,
+        // A number, also for organizers: who asked may say what they believe.
+        keptForLater: await mealsToKeep(
+          Parse,
+          activity,
+          new Set(rows.filter((r) => r.attending).map((r) => r.memberId)),
+        ),
       },
       trip: {
         title: trip.get('title') as TranslatableText,

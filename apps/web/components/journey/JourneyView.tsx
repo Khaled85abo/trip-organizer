@@ -29,6 +29,8 @@ import { AdventCalendar } from '@/components/quietHelpers/AdventCalendar';
 import { MedicineCard } from '@/components/quietHelpers/MedicineCard';
 import { MoodCard } from '@/components/quietHelpers/MoodCard';
 import { SimpleView } from '@/components/quietHelpers/SimpleView';
+import { CapsuleCard } from '@/components/moments/CapsuleCard';
+import { PrayerCard } from '@/components/prayer/PrayerCard';
 import { PushOffer } from '@/components/notifications/PushOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
@@ -61,9 +63,11 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
     <>
       <div className="mb-3 flex flex-col gap-3 empty:hidden">
         <MedicineCard timeline={data} />
+        <PrayerCard timeline={data} />
         <AdventCalendar timeline={data} />
         <DayCard timeline={data} />
         <MoodCard tripId={tripId} memberId={data.me.memberId} />
+        <CapsuleCard trip={data.trip} />
         <PushOffer trip={data.trip} />
       </div>
       <JourneyView timeline={data} requested={focus} />

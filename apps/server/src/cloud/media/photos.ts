@@ -3,6 +3,7 @@ import {
   objectIdSchema,
   tripRoleName,
   type StoredFile,
+  type UploadPurpose,
 } from '@trip-organizer/shared';
 import { z } from 'zod';
 import { claimUpload, deleteStoredFiles } from '../files/files';
@@ -14,6 +15,7 @@ import {
   tripAcl,
   type ParseObject,
   type ParseUser,
+  type TripAccess,
 } from '../context';
 import { forbidden, parseInput } from '../errors';
 import type { CloudDeps, ParseSdk } from '../types';
@@ -51,37 +53,67 @@ async function uploadPurpose(Parse: ParseSdk, uploadId: string) {
   return upload?.get('purpose') as string | undefined;
 }
 
+/** Puts a finished upload on the trip's photo wall, as its uploader's. */
+export async function createPhoto(
+  Parse: ParseSdk,
+  {
+    access,
+    user,
+    uploadId,
+    activity,
+    caption,
+    purposes = ['photo', 'video'],
+  }: {
+    access: Pick<TripAccess, 'trip' | 'member'>;
+    user: ParseUser;
+    uploadId: string;
+    activity?: ParseObject;
+    caption?: string;
+    purposes?: UploadPurpose[];
+  },
+): Promise<ParseObject> {
+  const tripId = access.trip.id!;
+  const photo = new Parse.Object('Photo');
+  const purpose = await uploadPurpose(Parse, uploadId);
+  const file = await claimUpload(Parse, {
+    uploadId,
+    user,
+    tripId,
+    purposes,
+    claimedBy: { className: 'Photo' },
+  });
+  const video = purpose === 'video';
+  photo.set({
+    trip: access.trip,
+    uploader: access.member,
+    file,
+    hidden: false,
+    mediaType: video ? 'video' : 'photo',
+    // When it happened, for ordering memories; the upload time when the camera did not say.
+    takenAt: file.takenAt ? new Date(file.takenAt) : new Date(),
+    // Browsers that cannot play the original get a converted copy from the worker.
+    ...(video && file.needsTranscode ? { processing: 'transcode' } : {}),
+    ...(activity ? { activity } : {}),
+    ...(caption ? { caption } : {}),
+  });
+  photo.setACL(photoAcl(Parse, tripId, false));
+  await photo.save(null, master);
+  return photo;
+}
+
 export function registerPhotos(Parse: ParseSdk, deps: CloudDeps) {
   Parse.Cloud.define('addPhoto', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(addPhotoInputSchema, request.params);
     const access = await tripAccess(Parse, input.tripId, user);
     const activity = await activityOfTrip(Parse, input.tripId, input.activityId);
-    const photo = new Parse.Object('Photo');
-    const purpose = await uploadPurpose(Parse, input.uploadId);
-    const file = await claimUpload(Parse, {
-      uploadId: input.uploadId,
+    const photo = await createPhoto(Parse, {
+      access,
       user,
-      tripId: input.tripId,
-      purposes: ['photo', 'video'],
-      claimedBy: { className: 'Photo' },
+      uploadId: input.uploadId,
+      activity,
+      caption: input.caption,
     });
-    const video = purpose === 'video';
-    photo.set({
-      trip: access.trip,
-      uploader: access.member,
-      file,
-      hidden: false,
-      mediaType: video ? 'video' : 'photo',
-      // When it happened, for ordering memories; the upload time when the camera did not say.
-      takenAt: file.takenAt ? new Date(file.takenAt) : new Date(),
-      // Browsers that cannot play the original get a converted copy from the worker.
-      ...(video && file.needsTranscode ? { processing: 'transcode' } : {}),
-      ...(activity ? { activity } : {}),
-      ...(input.caption ? { caption: input.caption } : {}),
-    });
-    photo.setACL(photoAcl(Parse, input.tripId, false));
-    await photo.save(null, master);
     return { photoId: photo.id };
   });
 

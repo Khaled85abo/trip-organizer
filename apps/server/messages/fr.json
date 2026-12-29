@@ -141,6 +141,20 @@
       "heading": "Des nouvelles pour vous, organisateur",
       "body": "Au cours de la dernière heure :",
       "button": "Ouvrir le voyage"
+    },
+    "anniversary": {
+      "subject": "Il y a un an : {trip}",
+      "heading": "Il y a un an",
+      "body": "Il y a un an, vous rentriez de {trip}. Le programme, les photos et les personnes sont toujours là quand l’envie vous prend d’y revenir.",
+      "button": "Revoir le voyage",
+      "note": "Ce message n’arrive qu’une fois par voyage. Vous pouvez le désactiver dans l’appli, sous Notifications : Souvenirs."
+    },
+    "anniversaryCapsule": {
+      "subject": "La capsule temporelle de {trip} est ouverte",
+      "heading": "Il y a un an",
+      "body": "Il y a un an, vous rentriez de {trip}. Les mots que vous avez tous glissés dans la capsule temporelle peuvent enfin être lus.",
+      "button": "Ouvrir la capsule temporelle",
+      "note": "Ce message n’arrive qu’une fois par voyage. Vous pouvez le désactiver dans l’appli, sous Notifications : Souvenirs."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "Êtes-vous en sécurité ?",
       "sits_out": "Absence à une étape",
       "mood_check": "Comment allez-vous ?",
-      "wants_talk": "Quelqu’un souhaite parler"
+      "wants_talk": "Quelqu’un souhaite parler",
+      "anniversary": "Il y a un an"
     },
     "lines": {
       "invite_needs_approval": "{name} souhaite rejoindre {trip}. Acceptez ou refusez.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} ne participe pas au reste de la journée, à partir de : {activity}.",
       "sits_out_back": "{name} vient finalement : {activity}.",
       "mood_check": "{name} demande comment vous allez.",
-      "wants_talk": "{name} souhaite parler à un organisateur."
+      "wants_talk": "{name} souhaite parler à un organisateur.",
+      "anniversary": "Il y a un an, vous participiez à {trip}. Replongez-vous dans vos souvenirs.",
+      "anniversary_capsule": "Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte."
     },
     "status": {
       "ready": "C’est prêt",

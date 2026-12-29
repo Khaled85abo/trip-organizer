@@ -141,6 +141,20 @@
       "heading": "Organizatör olarak sizin için haberler",
       "body": "Son bir saatte:",
       "button": "Geziyi açın"
+    },
+    "anniversary": {
+      "subject": "Bir yıl önce: {trip}",
+      "heading": "Bir yıl önce",
+      "body": "Bir yıl önce {trip} gezisinden döndünüz. Program, fotoğraflar ve insanlar, geriye bakmak istediğinizde hâlâ orada.",
+      "button": "Geriye bak",
+      "note": "Bu ileti her gezi için bir kez gelir. Uygulamadaki Bildirimler bölümünden kapatabilirsiniz: Anılar."
+    },
+    "anniversaryCapsule": {
+      "subject": "{trip} gezisinin zaman kapsülü açıldı",
+      "heading": "Bir yıl önce",
+      "body": "Bir yıl önce {trip} gezisinden döndünüz. Zaman kapsülüne bıraktığınız notlar artık ilk kez okunabilir.",
+      "button": "Zaman kapsülünü aç",
+      "note": "Bu ileti her gezi için bir kez gelir. Uygulamadaki Bildirimler bölümünden kapatabilirsiniz: Anılar."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "Güvende misiniz?",
       "sits_out": "Katılmıyor",
       "mood_check": "Nasılsınız?",
-      "wants_talk": "Biri konuşmak istiyor"
+      "wants_talk": "Biri konuşmak istiyor",
+      "anniversary": "Bir yıl önce"
     },
     "lines": {
       "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} günün kalanına katılmıyor. İlk etkinlik: {activity}.",
       "sits_out_back": "{name} yine de geliyor: {activity}.",
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
-      "wants_talk": "{name} bir organizatörle konuşmak istiyor."
+      "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
+      "anniversary": "Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.",
+      "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı."
     },
     "status": {
       "ready": "Sizin için hazır",

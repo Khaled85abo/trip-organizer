@@ -87,6 +87,11 @@ export function BottomNav({
         'postcards',
         'questions',
         'medicine',
+        'our-map',
+        'prayer',
+        'screens',
+        'phones',
+        'capsule',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -243,6 +248,16 @@ export function BottomNav({
               >
                 {t('tripNav.partners')}
               </SheetLink>
+              <SheetLink href={`${base}/screens`} icon="photos" onNavigate={() => setOpen(false)}>
+                {t('screens.title')}
+              </SheetLink>
+              <SheetLink
+                href={`${base}/phones`}
+                icon="achievements"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('inSync.title')}
+              </SheetLink>
               <SheetLink
                 href={`${base}/settings`}
                 icon="settings"
@@ -265,6 +280,7 @@ export function BottomNav({
                     ['documents', 'boarding-pass', t('tripNav.documents')],
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
+                    ['our-map', 'favorites', t('ourMap.title')],
                     ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
                     ['allergy-card', 'allergies', t('allergyCard.title')],
@@ -272,8 +288,10 @@ export function BottomNav({
                     ['find', 'directions', t('find.title')],
                     ['packing', 'baggage', t('packing.title')],
                     ['medicine', 'notifications', t('medicine.title')],
+                    ['prayer', 'schedule', t('prayer.title')],
                     ['passport', 'achievements', t('passport.title')],
                     ['postcards', 'photos', t('postcards.mine')],
+                    ['capsule', 'old-trips', t('capsule.title')],
                     // Group guides who are not organizers reach the safety check here.
                     ...(nav.guide && !nav.organizer
                       ? ([['safety', 'safety', t('safety.title')]] as const)

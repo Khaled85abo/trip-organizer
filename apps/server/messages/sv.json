@@ -141,6 +141,20 @@
       "heading": "Nytt för dig som arrangör",
       "body": "Den senaste timmen:",
       "button": "Öppna resan"
+    },
+    "anniversary": {
+      "subject": "För ett år sedan: {trip}",
+      "heading": "För ett år sedan",
+      "body": "För ett år sedan kom du hem från {trip}. Planen, bilderna och människorna finns kvar när du har lust att titta tillbaka.",
+      "button": "Titta tillbaka",
+      "note": "Det här kommer en gång per resa. Du kan stänga av det under Aviseringar i appen: Minnen."
+    },
+    "anniversaryCapsule": {
+      "subject": "Tidskapseln från {trip} är öppen",
+      "heading": "För ett år sedan",
+      "body": "För ett år sedan kom du hem från {trip}. Lapparna ni lade i tidskapseln går nu att läsa, för första gången.",
+      "button": "Öppna tidskapseln",
+      "note": "Det här kommer en gång per resa. Du kan stänga av det under Aviseringar i appen: Minnen."
     }
   },
   "changes": {
@@ -196,7 +210,8 @@
       "safety_check": "Är du i säkerhet?",
       "sits_out": "Står över",
       "mood_check": "Hur är läget?",
-      "wants_talk": "Någon vill prata"
+      "wants_talk": "Någon vill prata",
+      "anniversary": "För ett år sedan"
     },
     "lines": {
       "invite_needs_approval": "{name} vill vara med på {trip}. Godkänn eller avböj.",
@@ -225,7 +240,9 @@
       "sits_out_day": "{name} står över resten av dagen, från {activity}.",
       "sits_out_back": "{name} kommer ändå: {activity}.",
       "mood_check": "{name} undrar hur du mår.",
-      "wants_talk": "{name} vill gärna prata med en arrangör."
+      "wants_talk": "{name} vill gärna prata med en arrangör.",
+      "anniversary": "För ett år sedan var du på {trip}. Ta en titt tillbaka.",
+      "anniversary_capsule": "För ett år sedan var du på {trip}. Tidskapseln är öppen."
     },
     "status": {
       "ready": "Klart för er",

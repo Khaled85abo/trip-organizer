@@ -1,6 +1,6 @@
 # The guide's live screens
 
-Status: **built** (2026-12-26). All 56 screens of the guide (54 at first; two more came with the [quiet helpers](quiet-helpers.md) on 2026-12-29) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
+Status: **built** (2026-12-26). All 60 screens of the guide (54 at first; two more came with the [quiet helpers](quiet-helpers.md) and four with the [shared moments](shared-moments.md), both on 2026-12-29) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
 
 ## 1. Why
 
@@ -94,7 +94,7 @@ It is not a page of the app, so it has no request to record. `npm run guide:emai
 
 ## 4. Offline
 
-The service worker (v14) keeps guide pages, live screens and their pictures as they are read: network first, the kept copy without signal.
+The service worker (v15) keeps guide pages, live screens and their pictures as they are read: network first, the kept copy without signal.
 
 **Nine topics are kept ahead, whole, with a trip that is near.** When the worker prepares a member's trip ([offline plan](offline.md)), it also keeps the nine pages a member may need on the way with their 16 live screens, code, icons and photos (`GUIDE_AHEAD`, `GUIDE_SCREENS_AHEAD`), once per language and version. That is about 1 MB to download (about 10 MB unpacked, inside the 50 MB budget; most is the app's code, which the phone has anyway). Someone who only opens the site, a restaurant for example, loads just the nine pages' text as before.
 

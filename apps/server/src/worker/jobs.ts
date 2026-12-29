@@ -33,6 +33,7 @@ import {
 } from '../cloud/context';
 import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
 import { expireOldSessions } from '../cloud/users/sessions';
+import { rememberTrips } from '../cloud/moments/capsule';
 import { notify } from '../cloud/notify';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
@@ -396,7 +397,9 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
     await Parse.Object.saveAll(rows, master);
     // Meal checks' lines are health data too (docs/plans/day-companions.md, section 2).
     // and so may be why someone sat a step out (docs/plans/quiet-helpers.md, section 2).
-    for (const className of ['MealCheck', 'StepSkip']) {
+    // Whose meal was kept may say what they believe (docs/plans/shared-moments.md, section 4);
+    // the trip's big screens went dark long ago.
+    for (const className of ['MealCheck', 'StepSkip', 'MealKeep', 'BigScreen']) {
       const rows = await findAll(new Parse.Query(className).equalTo('trip', trip));
       if (rows.length) await Parse.Object.destroyAll(rows, master);
     }
@@ -427,6 +430,8 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           fallbacks: await applyDeadlineFallbacks(ctx, now),
           statuses: await advanceTripStatuses(ctx, now),
           purge: await purgeHealthData(ctx, now),
+          // The first anniversary, and the time capsule that opens on it.
+          anniversaries: await rememberTrips(ctx, now),
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
           fileDeletions: await retryFileDeletions(ctx.Parse, ctx.deps, now),
           sessions: await expireOldSessions(ctx.Parse, ctx.deps, now),

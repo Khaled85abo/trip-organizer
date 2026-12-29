@@ -209,6 +209,8 @@ export const mealConfigSchema = z.strictObject({
   courses: menuSchema.default([]),
   askDrinks: z.boolean().default(false),
   kitchenNotes: z.boolean().default(true),
+  /** Members may ask the kitchen to keep their meal for later (docs/plans/shared-moments.md, section 4). */
+  keepForLater: z.boolean().default(false),
   /** Given to members who have not chosen when choices close; must be a valid choice. */
   defaultChoice: mealChoiceSchema.optional(),
 });

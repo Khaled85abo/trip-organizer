@@ -269,7 +269,15 @@
     "STEP_OVER": "Bu adım zaten bitti.",
     "MOOD_ASKED": "Gruba bugün zaten soruldu.",
     "MOOD_CLOSED": "Bu soru kapandı.",
-    "TOO_MANY_QUESTIONS": "Soru listesi dolu. Önce birini kaldırın."
+    "TOO_MANY_QUESTIONS": "Soru listesi dolu. Önce birini kaldırın.",
+    "STORY_UNAVAILABLE": "Vikipedi yanıt vermedi ya da gösterebileceğimiz bir makalesi yok. Bir dakika sonra yeniden deneyin ya da kendi sözlerinizle yazın.",
+    "OUR_MAP_OFF": "Bu gezide yeni yer ekleme kapalı.",
+    "TOO_MANY_PINS": "Haritaya daha fazla yer sığmıyor. Önce birini kaldırın.",
+    "KEEP_NOT_OFFERED": "Mutfak burada yemeği sonraya saklamıyor.",
+    "TOO_MANY_SCREENS": "Bu gezide olabilecek en çok ekran var. Önce birini sonlandırın.",
+    "SCREEN_CODE_INVALID": "Bu numara çalışmıyor. Sekiz rakamı kontrol edin veya organizatörden yenisini isteyin.",
+    "MOMENT_RUNNING": "Telefonlarda zaten bir şey var ya da az önce bitti. Birkaç saniye bekleyip yeniden deneyin.",
+    "CAPSULE_CLOSED": "Zaman kapsülü şu anda not almıyor ya da notunuz artık değiştirilemiyor."
   },
   "tripNav": {
     "label": "Gezi",
@@ -327,7 +335,8 @@
       "safety_check": "{name} soruyor: güvende misiniz? Yanıtlamak için dokunun.",
       "sits_out": "{scope, select, day {{name} günün kalanına katılmıyor. İlk etkinlik: {activity}.} back {{name} yine de geliyor: {activity}.} other {{name} katılmıyor: {activity}.}}",
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
-      "wants_talk": "{name} bir organizatörle konuşmak istiyor."
+      "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
+      "anniversary": "{notes, select, yes {Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.} other {Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.}}"
     },
     "markAllRead": "Tümünü okundu say",
     "titles": {
@@ -351,7 +360,8 @@
       "safety_check": "Güvende misiniz?",
       "sits_out": "Katılmıyor",
       "mood_check": "Nasılsınız?",
-      "wants_talk": "Biri konuşmak istiyor"
+      "wants_talk": "Biri konuşmak istiyor",
+      "anniversary": "Bir yıl önce"
     }
   },
   "wizard": {
@@ -493,7 +503,9 @@
     "postcards": "Boyalı kartpostallar",
     "postcardsHint": "Üyeler şehrin boyalı manzarasını evdekilere kartpostal olarak gönderebilir. Okul gezileri için kapatın.",
     "nameGame": "İsim oyunu",
-    "nameGameHint": "Kim kimdir sayfasında: alıştırma yapmak isteyenler için bir yüz ve dört isim. Herkesin ilerlemesi kendi telefonunda kalır."
+    "nameGameHint": "Kim kimdir sayfasında: alıştırma yapmak isteyenler için bir yüz ve dört isim. Herkesin ilerlemesi kendi telefonunda kalır.",
+    "ourMap": "Haritamız",
+    "ourMapHint": "Üyeler beğendikleri yerleri gezinin haritasına koyabilir. Organizatörler istediklerini kaldırabilir."
   },
   "modules": {
     "gathering": {
@@ -696,7 +708,9 @@
       "defaultHint": "Katılımcılar seçim yapmazlarsa ne alacaklarını görür. Seçimler kapandığında mutfak onlar için bunu sayar.",
       "defaultDrinks": "İçecekler",
       "drinksNo": "Alkolsüz",
-      "drinksYes": "Alkollü"
+      "drinksYes": "Alkollü",
+      "keepForLater": "Yemeği sonraya saklamayı öner",
+      "keepForLaterHint": "Oruç tutan veya geç gelen üyeler için. Önce mutfağa sorun. Siz ve mutfak yalnızca sayıyı görürsünüz, kim olduğunu görmezsiniz."
     },
     "ticketed": {
       "venue": "Mekân",
@@ -1251,7 +1265,8 @@
     "noAlcohol": "Alkolsüz",
     "withAlcohol": "Alkollü",
     "pen": "Adrenalin kalemi",
-    "notShared": "Paylaşılmadı"
+    "notShared": "Paylaşılmadı",
+    "keptForLater": "{count, plural, one {Sonraya saklanacak # yemek} other {Sonraya saklanacak # yemek}}"
   },
   "emergency": {
     "call": "{number} numarasını ara",
@@ -1381,7 +1396,8 @@
       "dish": "{activity}: {dish} {from} → {to}",
       "guest_added": "{activity}: misafir {guest} eklendi",
       "guest_changed": "{activity}: misafir {guest} değişti",
-      "guest_removed": "{activity}: misafir {guest} çıkarıldı"
+      "guest_removed": "{activity}: misafir {guest} çıkarıldı",
+      "kept": "{activity}: sonraya saklanacak yemek {from} → {to}"
     },
     "editMenu": "Menüyü düzenle",
     "publishMenu": "Menünüzü yayımlayın",
@@ -1407,7 +1423,8 @@
       "LINK_INVALID": "Bu bağlantı artık çalışmıyor. Organizatörle iletişime geçin.",
       "RATE_LIMITED": "Çok fazla istek. Sayfa bir dakika içinde yenilenecek."
     },
-    "mealIssues": "{count, plural, one {# misafir yemeğinin doğru olmadığını söyledi.} other {# misafir yemeğinin doğru olmadığını söyledi.}}"
+    "mealIssues": "{count, plural, one {# misafir yemeğinin doğru olmadığını söyledi.} other {# misafir yemeğinin doğru olmadığını söyledi.}}",
+    "keptForLater": "{count, plural, one {Sonraya saklanacak # yemek} other {Sonraya saklanacak # yemek}}"
   },
   "files": {
     "choose": "Dosya seç",
@@ -1845,6 +1862,10 @@
       "organizer": {
         "name": "Organizatörler için",
         "hint": "Organize ettiğinizde: biri katılmak istiyor, bir onay geri çekildi, bir menü yayımlandı, bir yemek doğru değildi."
+      },
+      "memories": {
+        "name": "Anılar",
+        "hint": "Bir geziden bir yıl sonra, yalnızca bir kez: geriye bakmak için bir e-posta, ve zaman kapsülü açılır. Asla telefona gelmez."
       }
     },
     "quiet": {
@@ -3256,5 +3277,245 @@
     "packing": "Yarın başlıyor. Her şey bavulda mı?",
     "toPacking": "Bavul listesine",
     "wait": "Plan hâlâ şekilleniyor. Yakında tekrar bakın."
+  },
+  "placeStory": {
+    "title": "Bu yerin hikâyesi",
+    "add": "Bu yerin hikâyesini ekle",
+    "change": "Değiştir",
+    "moved": "Bu adımın yeri değişti, bu yüzden hikâyesi gruba gösterilmiyor. Yeni yerin hikâyesini seçin ya da hikâyeyi kaldırın.",
+    "incomplete": "Vikipedi meşguldü: bazı diller ya da görsel eksik olabilir.",
+    "fetchRest": "Kalanını getir",
+    "fetching": "Hikâye getiriliyor…",
+    "pictureOf": "Görsel: {place}",
+    "fromYear": "{year} yılından",
+    "fromDecade": "{year} yılı civarından",
+    "inLanguage": "Makale başka bir dilde: {language}.",
+    "fromWikipedia": "Vikipedi’den",
+    "photoBy": "Fotoğraf: {name}",
+    "photo": "Fotoğraf",
+    "pickTitle": "Burası neresi?",
+    "pickBody": "Burayla ilgili makaleyi seçin. Herkes başını kendi dilinde okur; özgür bir görsel varsa o da görünür.",
+    "ownBody": "Buranın ne olduğunu gruba kendi sözlerinizle anlatın.",
+    "searchLabel": "Vikipedi’de adıyla ara",
+    "searchPlaceholder": "Yerin adı",
+    "search": "Ara",
+    "nearby": "Bu adımın yakınında",
+    "foundFor": "“{query}” için bulunanlar",
+    "nothingNearby": "Tam burasıyla ilgili bir makale yok. Adıyla aramayı deneyin.",
+    "nothingFound": "Bir şey bulunamadı. Başka bir ad deneyin.",
+    "away": "{meters} m uzakta",
+    "none": "Hiçbiri",
+    "noneHint": "Yalnızca aşağıdaki kendi sözleriniz",
+    "noteLabel": "Kendi sözlerinizle",
+    "noteHint": "Neden buraya gidiyorsunuz ya da neye bakmalı.",
+    "privacy": "Vikipedi’ye sunucumuz sorar; yalnızca bu adımın konumu ya da aradığınız kelimeler gönderilir.",
+    "save": "Herkese göster",
+    "remove": "Hikâyeyi kaldır"
+  },
+  "ourMap": {
+    "title": "Haritamız",
+    "tagline": "Grubun birbirine önerdiği yerler.",
+    "off": "Bu gezide yeni yer ekleme kapalı.",
+    "add": "Yer ekle",
+    "empty": "Henüz yer yok",
+    "emptyHint": "Güzel bir kafe ya da manzara mı buldunuz? Diğerleri için haritaya ekleyin.",
+    "loadError": "Harita yüklenemedi.",
+    "mapLabel": "Grubun yerlerini gösteren harita",
+    "listLabel": "Grubun yerleri, en yeniler önce",
+    "way": "Yolu göster",
+    "remove": "Bu yeri kaldır",
+    "photoOf": "Fotoğraf: {place}",
+    "addTitle": "Diğerleri için bir yer",
+    "addBody": "Haritada bulunduğu yere dokunun. Gezideki herkes görebilir.",
+    "pickLabel": "Yeri seçmek için harita",
+    "here": "Şu an bulunduğum yer",
+    "atStep": "Gezinin adımlarından birinde…",
+    "noPosition": "Telefonunuz nerede olduğunuzu bildirmedi. Bunun yerine haritaya dokunun.",
+    "textLabel": "Burada ne güzel?",
+    "textPlaceholder": "En iyi kakuleli çörek",
+    "addPhoto": "Fotoğraf ekle",
+    "photoHint": "Gezinin fotoğrafları arasında da görünür.",
+    "photoReady": "Fotoğrafınız hazır",
+    "save": "Haritaya koy"
+  },
+  "prayer": {
+    "title": "Namaz vakitleri",
+    "tagline": "Programınızdaki yerler için, telefonunuzda hesaplanır.",
+    "loadError": "Gezi yüklenemedi",
+    "nextLine": "{prayer}: {time}",
+    "iftarLine": "İftar: {time}",
+    "suhoorLine": "Sahur {time} vaktine kadar",
+    "names": {
+      "fajr": "İmsak",
+      "sunrise": "Güneş",
+      "dhuhr": "Öğle",
+      "asr": "İkindi",
+      "maghrib": "Akşam",
+      "isha": "Yatsı"
+    },
+    "previousDay": "Önceki gün",
+    "nextDay": "Sonraki gün",
+    "suhoorEnds": "sahur biter",
+    "iftar": "iftar",
+    "next": "sıradaki",
+    "lightNight": "Burada gece, alışılmış kural için fazla aydınlık; bu yüzden imsak ve yatsı geceyi bölerek bulunur. Yerel camiler başka vakitler kullanabilir.",
+    "noPlace": "Programda henüz haritada bir yer yok. Yer eklenir eklenmez vakitler burada görünür.",
+    "choices": "Seçimleriniz",
+    "private": "Buradaki her şey bu telefonda kalır. Kullandığınızı kimse görmez ve oturumu kapattığınızda silinir.",
+    "show": "Sıradaki namazı Gezim sayfasında göster",
+    "showHint": "Gezi günlerinde sakin bir satır. Telefonunuz çalmaz.",
+    "fasting": "Oruç tutuyorum",
+    "fastingHint": "Sahurun bittiği ve iftarın başladığı vakti ekler.",
+    "method": "Hesaplama yöntemi",
+    "methodHint": "Ülkelerin kuralları biraz farklıdır. Yakındaki bir cami birkaç dakika farklı olabilir.",
+    "usual": "Burada yaygın: {method}",
+    "mwl": "Dünya İslam Birliği",
+    "lateAsr": "İkindi daha geç",
+    "lateAsrHint": "Bir şeyin gölgesi boyunun iki katı olduğunda, Hanefi mezhebindeki gibi.",
+    "notKept": "Bu telefon seçiminizi saklamadı. Gizli modda veya dolu olabilir.",
+    "qibla": "Kıble yönü",
+    "degrees": "Kuzeyden saat yönünde {degrees}°",
+    "startCompass": "Pusulayı başlat",
+    "compassDenied": "Pusula hareket sensörlerine ihtiyaç duyar. Tarayıcı ayarlarından izin verin.",
+    "noCompass": "Bu cihazda yanıt veren bir pusula yok. Dereceyi başka bir pusula veya haritayla kullanın.",
+    "holdFlat": "Telefonu yatay tutun; metalden, mıknatıstan ve arabalardan uzak durun."
+  },
+  "keepMeal": {
+    "title": "Yemeğimi sonraya saklayın",
+    "hint": "Gruptan sonra yiyecekseniz. Mutfak ve organizatörler yalnızca sayıyı görür; kim olduğunu ve nedenini asla görmez."
+  },
+  "bigScreen": {
+    "now": "Şimdi",
+    "next": "Sırada",
+    "allDay": "Tüm gün",
+    "startsIn": "{days, plural, one {# gün kaldı} other {# gün kaldı}}",
+    "dayDone": "Bugünlük bu kadar",
+    "nothingMore": "Programda başka bir şey yok",
+    "planComes": "Program hazır olunca burada görünür",
+    "noPhotos": "Gezinin fotoğrafları burada görünür",
+    "offline": "Bağlantı yok: bilinen son hali gösteriliyor",
+    "connecting": "Bağlanıyor…",
+    "fullScreen": "Tam ekran",
+    "goneTitle": "Bu ekran sona erdi",
+    "goneBody": "Bir organizatör telefonundan yeniden bağlayabilir.",
+    "codeTitle": "Geziyi bu ekranda göster",
+    "codeLabel": "Organizatörden aldığınız numara",
+    "codeHint": "Organizatörün uygulamasındaki Büyük ekranlar bölümünden sekiz rakam.",
+    "codeOpen": "Göster"
+  },
+  "screens": {
+    "title": "Büyük ekranlar",
+    "tagline": "Televizyonda veya projektörde günün programı ya da fotoğraflar.",
+    "loadError": "Ekranlar yüklenemedi",
+    "add": "Ekran ekle",
+    "empty": "Henüz ekran yok",
+    "emptyBody": "Lobideki televizyon sıradakini gösterebilir. Akşam yemeğinde projektör fotoğrafları gösterebilir.",
+    "on": "Şu an açık",
+    "lastSeen": "Son açık olduğu zaman: {when}",
+    "neverSeen": "Henüz bağlanmadı",
+    "more": "{name} için diğer seçenekler",
+    "rename": "Adı değiştir",
+    "end": "Bu ekranı sonlandır",
+    "endConfirm": "“{name}” sonlandırılsın mı? Geziyi göstermeyi hemen bırakır.",
+    "shows": "Ne gösteriyor",
+    "modes": {
+      "day": "Günün programı",
+      "photos": "Fotoğraflar"
+    },
+    "connect": "Bağla",
+    "connectAgain": "Bu ekran şu an açık. Yeniden bağlamak, yeni numara yazılana kadar gösterimi durdurur. Devam edilsin mi?",
+    "connectTitle": "Ekranı bağla",
+    "onTv": "Televizyonda",
+    "onTvBody": "Televizyonun tarayıcısında <address></address> adresini açın ve bu numarayı yazın:",
+    "codeUntil": "Bir kez çalışır, son saat {time}.",
+    "onComputer": "Projektöre bağlı bir bilgisayarda",
+    "onComputerBody": "Bağlantıyı kendinize gönderip orada açın. Bağlantıya sahip olan herkes ekranı görür.",
+    "copyLink": "Bağlantıyı kopyala",
+    "name": "Nerede?",
+    "nameHint": "Bunu yalnızca organizatörler görür, örneğin “Otel lobisi”.",
+    "privacy": "Ekran ad, ihtiyaç, sohbet, fotoğraf açıklaması veya gizlenmiş fotoğraf göstermez. {date} tarihinde kendiliğinden sona erer.",
+    "full": "Bir gezide en çok {count} ekran olabilir.",
+    "over": "Gezi bitti, ekranları da sona erdi."
+  },
+  "inSync": {
+    "title": "Telefonlar aynı anda",
+    "tagline": "Gezinin açık olduğu her telefon aynı anda aynı şeyi yapar",
+    "sayIt": "Yalnızca gezinin açık olduğu telefonlar katılır ve kimseye mesaj gitmez. Önce yüksek sesle söyleyin: “Geziyi açın!”",
+    "words": "Ekranlardaki sözler",
+    "wordsHint": "İsterseniz: “İyi ki doğdun Omar!”",
+    "kinds": {
+      "light": {
+        "name": "Işıklar",
+        "body": "Bütün ekranlar gezinin renginde parlar, birlikte güçlenip söner. Karanlıkta çok güzel.",
+        "ready": "Telefonunuzu yukarı kaldırın"
+      },
+      "wave": {
+        "name": "Dalga",
+        "body": "Renk bütün ekranlarda yükselip alçalır; telefonların ne zaman kalkıp ne zaman ineceğini söyler.",
+        "ready": "Ekran söyleyince telefonunuzu kaldırın"
+      },
+      "countdown": {
+        "name": "Geri sayım",
+        "body": "Bütün ekranlarda ondan bire, ardından sizin sözlerinizle bir coşku.",
+        "ready": "Hep birlikte yüksek sesle sayın"
+      },
+      "toast": {
+        "name": "Kadeh kaldırma",
+        "body": "Bütün ekranlarda bardaklar ve sizin sözleriniz; herkes bardağını aynı anda kaldırır.",
+        "ready": "Bardaklarınızı kaldırın"
+      }
+    },
+    "start": "Başlat",
+    "startKind": "Başlat: {kind}",
+    "startsIn": "{seconds} sn içinde başlıyor",
+    "running": "Şu anda telefonlarda: {kind}",
+    "stop": "Bütün telefonlarda durdur",
+    "gentle": "Işık yavaşça güçlenir, asla yanıp sönmez; bir dokunuş onu kendi telefonunuzda kapatır.",
+    "up": "Telefonlar yukarı!",
+    "down": "Ve aşağı",
+    "hooray": "Yaşasın!",
+    "cheers": "Şerefe!",
+    "tapToClose": "Kapatmak için dokunun",
+    "close": "Bu telefonda kapat",
+    "organizersOnly": "Bu sayfayı yalnızca organizatörler açabilir."
+  },
+  "capsule": {
+    "title": "Zaman kapsülü",
+    "tagline": "Kendinize ya da gruba, geziden bir yıl sonra okunacak bir not",
+    "yearAgo": "Bir yıl önce",
+    "openTagline": "Zaman kapsülü açıldı",
+    "loadError": "Zaman kapsülü yüklenemedi",
+    "early": "İlk akşamdan itibaren yazabilirsiniz: {when}.",
+    "sealedUntil": "{date} tarihinden önce organizatörler dâhil kimse okuyamaz. O gün herkes için aynı anda açılır.",
+    "changeUntil": "Notlarınızı {date} tarihine kadar değiştirebilirsiniz.",
+    "lastWeek": "{date} tarihine kadar yeni not konabilir. İçindekiler olduğu gibi kalır.",
+    "to": {
+      "me": "Kendinize",
+      "group": "Gruba"
+    },
+    "hint": {
+      "me": "Yalnızca siz okuyacaksınız.",
+      "group": "“Bahse girerim Jonas göle düşecek.” Gezideki herkes, adınızla birlikte okuyacak."
+    },
+    "putIn": "İçine koy",
+    "change": "Değişikliği kaydet",
+    "isIn": "Kapsülün içinde",
+    "takeBack": "Geri al",
+    "takeBackConfirm": "Notunuz kapsülden çıkarılsın mı? Silinir.",
+    "sealed": "Mühürlü. Artık siz bile okuyamazsınız.",
+    "nothingFromYou": "İçinde sizden bir not yok.",
+    "fromYourself": "Bir yıl önceki sizden",
+    "removeFrom": "{name} adlı kişinin notunu kaldır",
+    "removeConfirm": "{name} adlı kişinin notu herkes için kaldırılsın mı?",
+    "nobody": "Kapsül boş",
+    "nobodyBody": "Kimse not bırakmamış. Program ve fotoğraflar hâlâ burada.",
+    "photos": "Fotoğrafları gör",
+    "moreNotes": "{count, plural, one {# not daha oku} other {# not daha oku}}",
+    "card": {
+      "title": "Geleceğe yazın",
+      "body": "Gezinin zaman kapsülüne bir not bırakın. {date} tarihinden önce kimse okuyamaz.",
+      "write": "Not yaz",
+      "notNow": "Şimdi değil"
+    }
   }
 }

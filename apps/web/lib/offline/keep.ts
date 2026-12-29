@@ -47,6 +47,12 @@ const TRIP_KINDS = new Set([
   'packingItems',
   // The questions the organizers answered for everyone (docs/plans/quiet-helpers.md, section 3).
   'questions',
+  // The stories of the steps' places, in the language they are read in; pictures need a connection.
+  'stories',
+  // Our map: the places members recommend (docs/plans/shared-moments.md, section 3).
+  'pins',
+  // The member's own meals to keep for later (section 4).
+  'mealKeeps',
 ]);
 
 /** The member's passport stamps (`['passport']`): kept for the trips in their window only. */

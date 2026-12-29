@@ -187,6 +187,22 @@ const envSchema = z.object({
    */
   HOLIDAYS_URL: z.url().optional(),
   /**
+   * Stories of places (docs/plans/shared-moments.md, section 2): the server
+   * asks Wikipedia, Wikidata and Wikimedia Commons when an organizer picks
+   * one. Only a step's position and an article's name are sent. Unset: on in
+   * development, off otherwise; the organizers' own words always work.
+   */
+  PLACE_STORIES: z.enum(['on', 'off']).optional(),
+  /**
+   * A web address or email of whoever runs this installation. Wikimedia asks
+   * its clients for one and otherwise answers only 10 requests a minute, less
+   * than one story takes: production needs it to turn stories on.
+   */
+  PLACE_STORIES_CONTACT: z
+    .string()
+    .regex(/^[\x21-\x7e]{3,200}$/, 'a web address or an email address')
+    .optional(),
+  /**
    * Web Push (VAPID, docs/plans/web-push.md). Without keys, development and
    * tests make a pair once and keep it in MongoDB (`ServerKey`); production
    * without keys sends no push. Production needs a real `mailto:` or `https:`
@@ -308,6 +324,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   ) {
     throw new Error('VAPID_SUBJECT must be a real contact address in production.');
   }
+  if (
+    config.NODE_ENV === 'production' &&
+    config.PLACE_STORIES === 'on' &&
+    !config.PLACE_STORIES_CONTACT
+  ) {
+    throw new Error('PLACE_STORIES=on needs PLACE_STORIES_CONTACT: Wikimedia asks who calls it.');
+  }
   if (config.NODE_ENV === 'development') {
     config.GEOCODER_URL ??= 'https://photon.komoot.io/api';
     config.ROUTER_URL ??=
@@ -316,6 +339,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     config.WEATHER_URL ??= 'https://api.open-meteo.com/v1/forecast';
     config.WEATHER_ARCHIVE_URL ??= 'https://archive-api.open-meteo.com/v1/archive';
     config.HOLIDAYS_URL ??= 'https://date.nager.at/api/v3';
+    config.PLACE_STORIES ??= 'on';
   }
   return config;
 }

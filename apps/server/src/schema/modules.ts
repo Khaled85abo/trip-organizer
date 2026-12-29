@@ -9,6 +9,7 @@ import { mediaSchema } from './media';
 import { pushSchema } from './push';
 import { quietHelpersSchema } from './quietHelpers';
 import { scenesSchema } from './scenes';
+import { sharedMomentsSchema } from './sharedMoments';
 import { signInSchema } from './signIn';
 
 /**
@@ -65,5 +66,6 @@ export const schemaModules: SchemaModule[] = [
   adminSchema,
   companionsSchema,
   quietHelpersSchema,
+  sharedMomentsSchema,
   deliverySchema,
 ];

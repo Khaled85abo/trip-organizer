@@ -30,6 +30,7 @@ export const notificationKinds = [
   'sits_out',
   'mood_check',
   'wants_talk',
+  'anniversary',
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
 
@@ -41,12 +42,22 @@ export function isNotificationKind(value: unknown): value is NotificationKind {
  * The groups a member sets channels for (D2). *Safety and help* always
  * reaches a phone that has notifications on and comes through quiet hours.
  */
-export const notificationGroups = ['safety', 'plan', 'reminders', 'chat', 'organizer'] as const;
+export const notificationGroups = [
+  'safety',
+  'plan',
+  'reminders',
+  'chat',
+  'organizer',
+  'memories',
+] as const;
 export type NotificationGroup = (typeof notificationGroups)[number];
 
 /** The groups with switches: every one but *Safety and help*. */
-export const switchableGroups = ['plan', 'reminders', 'chat', 'organizer'] as const;
+export const switchableGroups = ['plan', 'reminders', 'chat', 'organizer', 'memories'] as const;
 export type SwitchableGroup = (typeof switchableGroups)[number];
+
+/** The groups that never reach a phone, so the settings offer email alone. */
+export const emailOnlyGroups: readonly NotificationGroup[] = ['memories'];
 
 const groupOfKind: Record<NotificationKind, NotificationGroup> = {
   safety_check: 'safety',
@@ -70,6 +81,7 @@ const groupOfKind: Record<NotificationKind, NotificationGroup> = {
   sits_out: 'organizer',
   wants_talk: 'organizer',
   mood_check: 'reminders',
+  anniversary: 'memories',
 };
 
 export type NotificationPayload = Record<string, string | number | undefined>;
@@ -116,6 +128,8 @@ export function notificationPath(n: {
       const request = id(n.payload.requestId);
       return `/trips/${trip}/map${request ? `?help=${request}` : ''}`;
     }
+    case 'anniversary':
+      return `/trips/${trip}/capsule`;
     // Someone who wants to talk: straight to their private line.
     case 'wants_talk': {
       const member = id(n.payload.memberId);
@@ -323,6 +337,8 @@ const phoneRule: Record<NotificationKind, 'always' | 'urgent' | 'soon' | 'never'
   invite_needs_approval: 'never',
   consent_withdrawn: 'never',
   menu_published: 'never',
+  // A trip remembered can wait until the member looks.
+  anniversary: 'never',
 };
 
 /** A restaurant's live news worth a phone: it is late, or it is ready for you. */

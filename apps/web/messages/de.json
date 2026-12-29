@@ -269,7 +269,15 @@
     "STEP_OVER": "Dieser Punkt ist schon vorbei.",
     "MOOD_ASKED": "Die Gruppe wurde heute schon gefragt.",
     "MOOD_CLOSED": "Diese Frage ist geschlossen.",
-    "TOO_MANY_QUESTIONS": "Die Fragenliste ist voll. Entferne zuerst eine."
+    "TOO_MANY_QUESTIONS": "Die Fragenliste ist voll. Entferne zuerst eine.",
+    "STORY_UNAVAILABLE": "Wikipedia hat nicht geantwortet oder keinen Artikel, den wir zeigen können. Versuch es in einer Minute noch einmal oder schreib eigene Worte.",
+    "OUR_MAP_OFF": "Neue Orte sind für diese Reise ausgeschaltet.",
+    "TOO_MANY_PINS": "Mehr Orte passen nicht auf die Karte. Entferne zuerst einen.",
+    "KEEP_NOT_OFFERED": "Hier hebt die Küche kein Essen für später auf.",
+    "TOO_MANY_SCREENS": "Diese Reise hat schon alle möglichen Bildschirme. Beende zuerst einen.",
+    "SCREEN_CODE_INVALID": "Diese Nummer funktioniert nicht. Prüfe die acht Ziffern oder frag das Orgateam nach einer neuen.",
+    "MOMENT_RUNNING": "Auf den Handys läuft schon etwas oder es ist gerade zu Ende. Warte ein paar Sekunden und versuch es noch einmal.",
+    "CAPSULE_CLOSED": "Die Zeitkapsel nimmt gerade keine Nachrichten an, oder deine lässt sich nicht mehr ändern."
   },
   "tripNav": {
     "label": "Reise",
@@ -327,7 +335,8 @@
       "safety_check": "{name} fragt: Bist du in Sicherheit? Tippen zum Antworten.",
       "sits_out": "{scope, select, day {{name} setzt für den Rest des Tages aus, ab: {activity}.} back {{name} kommt doch mit: {activity}.} other {{name} setzt aus: {activity}.}}",
       "mood_check": "{name} fragt, wie es dir geht.",
-      "wants_talk": "{name} möchte mit dem Orgateam reden."
+      "wants_talk": "{name} möchte mit dem Orgateam reden.",
+      "anniversary": "{notes, select, yes {Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.} other {Vor einem Jahr warst du bei {trip}. Schau zurück.}}"
     },
     "markAllRead": "Alle als gelesen markieren",
     "titles": {
@@ -351,7 +360,8 @@
       "safety_check": "Bist du in Sicherheit?",
       "sits_out": "Setzt aus",
       "mood_check": "Wie geht es dir?",
-      "wants_talk": "Jemand möchte reden"
+      "wants_talk": "Jemand möchte reden",
+      "anniversary": "Vor einem Jahr"
     }
   },
   "wizard": {
@@ -493,7 +503,9 @@
     "postcards": "Gemalte Postkarten",
     "postcardsHint": "Mitglieder können die gemalte Szene der Stadt als Postkarte an Leute zu Hause schicken. Für Schulfahrten ausschalten.",
     "nameGame": "Das Namensspiel",
-    "nameGameHint": "Bei Wer ist wer: ein Gesicht und vier Namen, für alle, die üben möchten. Der Fortschritt bleibt auf dem eigenen Handy."
+    "nameGameHint": "Bei Wer ist wer: ein Gesicht und vier Namen, für alle, die üben möchten. Der Fortschritt bleibt auf dem eigenen Handy.",
+    "ourMap": "Unsere Karte",
+    "ourMapHint": "Mitglieder können Orte, die ihnen gefallen, auf die Karte der Reise setzen. Das Orgateam kann jeden davon entfernen."
   },
   "modules": {
     "gathering": {
@@ -696,7 +708,9 @@
       "defaultHint": "Teilnehmende sehen, was sie bekommen, wenn sie nicht wählen. Wenn die Auswahl endet, zählt die Küche das für sie.",
       "defaultDrinks": "Getränke",
       "drinksNo": "Ohne Alkohol",
-      "drinksYes": "Mit Alkohol"
+      "drinksYes": "Mit Alkohol",
+      "keepForLater": "Anbieten, ein Essen für später aufzuheben",
+      "keepForLaterHint": "Für Mitglieder, die fasten oder später kommen. Frag zuerst die Küche. Du und die Küche seht, wie viele, nie wer."
     },
     "ticketed": {
       "venue": "Ort",
@@ -1251,7 +1265,8 @@
     "noAlcohol": "Kein Alkohol",
     "withAlcohol": "Mit Alkohol",
     "pen": "Adrenalin-Pen",
-    "notShared": "Nicht geteilt"
+    "notShared": "Nicht geteilt",
+    "keptForLater": "{count, plural, one {# Essen für später aufheben} other {# Essen für später aufheben}}"
   },
   "emergency": {
     "call": "{number} anrufen",
@@ -1381,7 +1396,8 @@
       "dish": "{activity}: {dish} {from} → {to}",
       "guest_added": "{activity}: Gast {guest} hinzugefügt",
       "guest_changed": "{activity}: Gast {guest} geändert",
-      "guest_removed": "{activity}: Gast {guest} entfernt"
+      "guest_removed": "{activity}: Gast {guest} entfernt",
+      "kept": "{activity}: Essen für später {from} → {to}"
     },
     "editMenu": "Menü bearbeiten",
     "publishMenu": "Ihr Menü veröffentlichen",
@@ -1407,7 +1423,8 @@
       "LINK_INVALID": "Dieser Link funktioniert nicht mehr. Bitte wenden Sie sich an den Organisator.",
       "RATE_LIMITED": "Zu viele Anfragen. Die Seite lädt in einer Minute neu."
     },
-    "mealIssues": "{count, plural, one {# Gast hat gemeldet, dass das Essen nicht richtig war.} other {# Gäste haben gemeldet, dass das Essen nicht richtig war.}}"
+    "mealIssues": "{count, plural, one {# Gast hat gemeldet, dass das Essen nicht richtig war.} other {# Gäste haben gemeldet, dass das Essen nicht richtig war.}}",
+    "keptForLater": "{count, plural, one {# Essen für später aufheben} other {# Essen für später aufheben}}"
   },
   "files": {
     "choose": "Datei wählen",
@@ -1845,6 +1862,10 @@
       "organizer": {
         "name": "Für Organisatoren",
         "hint": "Wenn du organisierst: Jemand möchte mitmachen, eine Einwilligung wird widerrufen, ein Menü wird veröffentlicht, ein Essen war nicht in Ordnung."
+      },
+      "memories": {
+        "name": "Rückblicke",
+        "hint": "Ein Jahr nach einer Reise, ein einziges Mal: eine E-Mail zum Zurückschauen, und die Zeitkapsel öffnet sich. Nie auf dem Handy."
       }
     },
     "quiet": {
@@ -3256,5 +3277,245 @@
     "packing": "Morgen geht es los. Ist alles gepackt?",
     "toPacking": "Zur Packliste",
     "wait": "Der Plan nimmt noch Gestalt an. Schau bald wieder vorbei."
+  },
+  "placeStory": {
+    "title": "Die Geschichte dieses Ortes",
+    "add": "Geschichte dieses Ortes hinzufügen",
+    "change": "Ändern",
+    "moved": "Dieser Programmpunkt ist umgezogen, deshalb sieht die Gruppe die Geschichte nicht. Wähle die Geschichte des neuen Ortes oder entferne sie.",
+    "incomplete": "Wikipedia war ausgelastet: Einige Sprachen oder das Bild fehlen vielleicht.",
+    "fetchRest": "Rest holen",
+    "fetching": "Geschichte wird geholt …",
+    "pictureOf": "Bild: {place}",
+    "fromYear": "Aus dem Jahr {year}",
+    "fromDecade": "Aus den {year}er-Jahren",
+    "inLanguage": "Der Artikel ist in einer anderen Sprache: {language}.",
+    "fromWikipedia": "Aus Wikipedia",
+    "photoBy": "Foto: {name}",
+    "photo": "Foto",
+    "pickTitle": "Was ist das für ein Ort?",
+    "pickBody": "Wähle den Artikel dazu. Alle lesen den Anfang in ihrer Sprache, mit Bild, wenn es ein freies gibt.",
+    "ownBody": "Erzähl der Gruppe mit eigenen Worten, was das für ein Ort ist.",
+    "searchLabel": "Wikipedia nach Namen durchsuchen",
+    "searchPlaceholder": "Name des Ortes",
+    "search": "Suchen",
+    "nearby": "In der Nähe dieses Programmpunkts",
+    "foundFor": "Gefunden für „{query}“",
+    "nothingNearby": "Kein Artikel über einen Ort genau hier. Versuch es mit dem Namen.",
+    "nothingFound": "Nichts gefunden. Versuch einen anderen Namen.",
+    "away": "{meters} m entfernt",
+    "none": "Keiner davon",
+    "noneHint": "Nur deine eigenen Worte unten",
+    "noteLabel": "Mit eigenen Worten",
+    "noteHint": "Warum ihr hierher geht oder worauf man achten soll.",
+    "privacy": "Unser Server fragt Wikipedia. Dort kommen nur die Position dieses Programmpunkts oder deine Suchwörter an.",
+    "save": "Allen zeigen",
+    "remove": "Geschichte entfernen"
+  },
+  "ourMap": {
+    "title": "Unsere Karte",
+    "tagline": "Orte, die sich die Gruppe gegenseitig empfiehlt.",
+    "off": "Neue Orte sind für diese Reise ausgeschaltet.",
+    "add": "Ort hinzufügen",
+    "empty": "Noch keine Orte",
+    "emptyHint": "Ein gutes Café oder eine schöne Aussicht gefunden? Trag sie für die anderen ein.",
+    "loadError": "Die Karte konnte nicht geladen werden.",
+    "mapLabel": "Karte mit den Orten der Gruppe",
+    "listLabel": "Die Orte der Gruppe, neueste zuerst",
+    "way": "Weg zeigen",
+    "remove": "Ort entfernen",
+    "photoOf": "Foto: {place}",
+    "addTitle": "Ein Ort für die anderen",
+    "addBody": "Tippe auf die Karte, wo er liegt. Alle auf der Reise können ihn sehen.",
+    "pickLabel": "Karte zum Auswählen des Ortes",
+    "here": "Wo ich gerade bin",
+    "atStep": "Bei einem Programmpunkt der Reise …",
+    "noPosition": "Dein Handy konnte nicht sagen, wo du bist. Tippe stattdessen auf die Karte.",
+    "textLabel": "Was ist hier gut?",
+    "textPlaceholder": "Die beste Kardamomschnecke",
+    "addPhoto": "Foto hinzufügen",
+    "photoHint": "Es erscheint auch bei den Fotos der Reise.",
+    "photoReady": "Dein Foto ist bereit",
+    "save": "Auf die Karte setzen"
+  },
+  "prayer": {
+    "title": "Gebetszeiten",
+    "tagline": "Für die Orte in deinem Programm, auf deinem Handy berechnet.",
+    "loadError": "Die Reise konnte nicht geladen werden",
+    "nextLine": "{prayer} um {time}",
+    "iftarLine": "Iftar um {time}",
+    "suhoorLine": "Suhur bis {time}",
+    "names": {
+      "fajr": "Fadschr",
+      "sunrise": "Sonnenaufgang",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Ischa"
+    },
+    "previousDay": "Der Tag davor",
+    "nextDay": "Der nächste Tag",
+    "suhoorEnds": "Suhur endet",
+    "iftar": "Iftar",
+    "next": "als Nächstes",
+    "lightNight": "Die Nacht ist hier zu hell für die übliche Regel, deshalb ergeben sich Fadschr und Ischa aus einer Teilung der Nacht. Moscheen vor Ort können andere Zeiten verwenden.",
+    "noPlace": "Das Programm hat noch keinen Ort auf der Karte. Sobald es einen gibt, stehen die Zeiten hier.",
+    "choices": "Deine Auswahl",
+    "private": "Alles hier bleibt auf diesem Handy. Niemand sieht, dass du es nutzt, und beim Abmelden wird es gelöscht.",
+    "show": "Das nächste Gebet auf „Meine Reise“ zeigen",
+    "showHint": "Eine ruhige Zeile an den Reisetagen. Dein Handy klingelt nicht.",
+    "fasting": "Ich faste",
+    "fastingHint": "Zeigt auch, wann Suhur endet und Iftar beginnt.",
+    "method": "Berechnungsmethode",
+    "methodHint": "Die Regeln sind je nach Land etwas anders. Eine Moschee in der Nähe kann um ein paar Minuten abweichen.",
+    "usual": "Hier üblich: {method}",
+    "mwl": "Islamische Weltliga",
+    "lateAsr": "Späteres Asr",
+    "lateAsrHint": "Wenn der Schatten doppelt so lang ist wie der Gegenstand, wie in der hanafitischen Schule.",
+    "notKept": "Das Handy hat deine Auswahl nicht gespeichert. Vielleicht ist es im privaten Modus oder voll.",
+    "qibla": "Richtung der Qibla",
+    "degrees": "{degrees}° im Uhrzeigersinn von Norden",
+    "startCompass": "Kompass starten",
+    "compassDenied": "Der Kompass braucht die Bewegungssensoren. Erlaube sie in den Browsereinstellungen.",
+    "noCompass": "Auf diesem Gerät antwortet kein Kompass. Nutze die Gradzahl mit einem anderen Kompass oder einer Karte.",
+    "holdFlat": "Halte das Handy flach und fern von Metall, Magneten und Autos."
+  },
+  "keepMeal": {
+    "title": "Mein Essen für später aufheben",
+    "hint": "Wenn du später isst als die Gruppe. Küche und Orgateam sehen nur eine Zahl, nie wer oder warum."
+  },
+  "bigScreen": {
+    "now": "Jetzt",
+    "next": "Als Nächstes",
+    "allDay": "Ganztägig",
+    "startsIn": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
+    "dayDone": "Das war’s für heute",
+    "nothingMore": "Nichts mehr im Programm",
+    "planComes": "Das Programm erscheint hier, sobald es fertig ist",
+    "noPhotos": "Hier erscheinen die Fotos der Reise",
+    "offline": "Keine Verbindung: letzter bekannter Stand",
+    "connecting": "Verbindung wird hergestellt …",
+    "fullScreen": "Vollbild",
+    "goneTitle": "Dieser Bildschirm ist beendet",
+    "goneBody": "Jemand aus dem Orgateam kann ihn vom Handy aus neu verbinden.",
+    "codeTitle": "Die Reise auf diesem Bildschirm zeigen",
+    "codeLabel": "Die Nummer vom Orgateam",
+    "codeHint": "Acht Ziffern, unter „Große Bildschirme“ in der App des Orgateams.",
+    "codeOpen": "Zeigen"
+  },
+  "screens": {
+    "title": "Große Bildschirme",
+    "tagline": "Der Tag oder die Fotos auf einem Fernseher oder Beamer.",
+    "loadError": "Die Bildschirme konnten nicht geladen werden",
+    "add": "Bildschirm hinzufügen",
+    "empty": "Noch keine Bildschirme",
+    "emptyBody": "Ein Fernseher in der Lobby kann zeigen, was als Nächstes kommt. Ein Beamer beim Abendessen kann die Fotos zeigen.",
+    "on": "Läuft gerade",
+    "lastSeen": "Zuletzt an: {when}",
+    "neverSeen": "Noch nicht verbunden",
+    "more": "Mehr zu {name}",
+    "rename": "Namen ändern",
+    "end": "Bildschirm beenden",
+    "endConfirm": "„{name}“ beenden? Er zeigt die Reise sofort nicht mehr.",
+    "shows": "Was er zeigt",
+    "modes": {
+      "day": "Der Tag",
+      "photos": "Die Fotos"
+    },
+    "connect": "Verbinden",
+    "connectAgain": "Dieser Bildschirm läuft gerade. Neu verbinden beendet die Anzeige, bis die neue Nummer eingegeben ist. Weiter?",
+    "connectTitle": "Bildschirm verbinden",
+    "onTv": "Auf einem Fernseher",
+    "onTvBody": "Öffne <address></address> im Browser des Fernsehers und gib diese Nummer ein:",
+    "codeUntil": "Gilt einmal, bis {time}.",
+    "onComputer": "Auf einem Computer mit Beamer",
+    "onComputerBody": "Schick dir den Link selbst und öffne ihn dort. Wer den Link hat, sieht den Bildschirm.",
+    "copyLink": "Link kopieren",
+    "name": "Wo steht er?",
+    "nameHint": "Nur das Orgateam sieht das, zum Beispiel „Hotellobby“.",
+    "privacy": "Ein Bildschirm zeigt keine Namen, Bedürfnisse, Chats oder Bildtexte und keine verborgenen Fotos. Er endet von selbst am {date}.",
+    "full": "Eine Reise kann {count} haben.",
+    "over": "Die Reise ist vorbei, ihre Bildschirme sind beendet."
+  },
+  "inSync": {
+    "title": "Handys im Takt",
+    "tagline": "Alle Handys mit geöffneter Reise tun dasselbe, im selben Moment",
+    "sayIt": "Nur Handys mit geöffneter Reise machen mit, und niemand bekommt eine Nachricht. Sag es vorher laut: „Öffnet die Reise!“",
+    "words": "Worte auf den Bildschirmen",
+    "wordsHint": "Wenn du magst: „Alles Gute zum Geburtstag, Omar!“",
+    "kinds": {
+      "light": {
+        "name": "Aufleuchten",
+        "body": "Alle Bildschirme leuchten in der Farbe der Reise und werden gemeinsam heller und dunkler. Schön im Dunkeln.",
+        "ready": "Halte dein Handy hoch"
+      },
+      "wave": {
+        "name": "Welle",
+        "body": "Farbe steigt und sinkt auf allen Bildschirmen und sagt, wann die Handys hoch- und wann sie runtergehen.",
+        "ready": "Heb dein Handy, wenn der Bildschirm es sagt"
+      },
+      "countdown": {
+        "name": "Countdown",
+        "body": "Von zehn bis eins auf allen Bildschirmen, dann Jubel mit deinen Worten.",
+        "ready": "Zählt gemeinsam laut mit"
+      },
+      "toast": {
+        "name": "Ein Toast",
+        "body": "Gläser und deine Worte auf allen Bildschirmen, damit alle gleichzeitig anstoßen.",
+        "ready": "Hebt eure Gläser"
+      }
+    },
+    "start": "Starten",
+    "startKind": "Starten: {kind}",
+    "startsIn": "Beginnt in {seconds} s",
+    "running": "Gerade auf den Handys: {kind}",
+    "stop": "Auf allen Handys beenden",
+    "gentle": "Das Licht schwillt langsam an und blitzt nie, und ein Tippen schließt es auf dem eigenen Handy.",
+    "up": "Handys hoch!",
+    "down": "Und runter",
+    "hooray": "Hurra!",
+    "cheers": "Prost!",
+    "tapToClose": "Zum Schließen tippen",
+    "close": "Auf diesem Handy schließen",
+    "organizersOnly": "Nur das Orgateam kann diese Seite öffnen."
+  },
+  "capsule": {
+    "title": "Zeitkapsel",
+    "tagline": "Eine Nachricht an dich oder an die Gruppe, zu lesen ein Jahr nach der Reise",
+    "yearAgo": "Vor einem Jahr",
+    "openTagline": "Die Zeitkapsel ist offen",
+    "loadError": "Die Zeitkapsel konnte nicht geladen werden",
+    "early": "Ab dem ersten Abend kannst du hineinschreiben: {when}.",
+    "sealedUntil": "Niemand kann sie vor dem {date} lesen, nicht einmal das Orgateam. Dann öffnet sie sich für alle zugleich.",
+    "changeUntil": "Du kannst deine Nachrichten bis zum {date} ändern.",
+    "lastWeek": "Neue Nachrichten kommen bis zum {date} hinein. Was schon drin ist, bleibt, wie es ist.",
+    "to": {
+      "me": "An dich selbst",
+      "group": "An die Gruppe"
+    },
+    "hint": {
+      "me": "Nur du wirst sie lesen.",
+      "group": "„Ich wette, Jonas fällt in den See.“ Alle auf der Reise werden sie lesen, mit deinem Vornamen."
+    },
+    "putIn": "Hineinlegen",
+    "change": "Änderung speichern",
+    "isIn": "Sie ist in der Kapsel",
+    "takeBack": "Zurücknehmen",
+    "takeBackConfirm": "Deine Nachricht aus der Kapsel nehmen? Sie wird gelöscht.",
+    "sealed": "Versiegelt. Selbst du kannst sie jetzt nicht lesen.",
+    "nothingFromYou": "Es ist keine Nachricht von dir darin.",
+    "fromYourself": "Von dir selbst, vor einem Jahr",
+    "removeFrom": "Nachricht von {name} entfernen",
+    "removeConfirm": "Nachricht von {name} für alle entfernen?",
+    "nobody": "Die Kapsel ist leer",
+    "nobodyBody": "Niemand hat etwas hineingelegt. Das Programm und die Fotos sind noch hier.",
+    "photos": "Fotos ansehen",
+    "moreNotes": "{count, plural, one {# weitere Nachricht lesen} other {# weitere Nachrichten lesen}}",
+    "card": {
+      "title": "Schreib an die Zukunft",
+      "body": "Leg eine Nachricht in die Zeitkapsel der Reise. Niemand kann sie vor dem {date} lesen.",
+      "write": "Nachricht schreiben",
+      "notNow": "Nicht jetzt"
+    }
   }
 }

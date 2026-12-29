@@ -33,7 +33,7 @@
  *   it), and renewed when the
  *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v14';
+const VERSION = 'v15';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -75,9 +75,9 @@ const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const TRIP_ID = /^[A-Za-z0-9]{1,32}$/;
 const TRIPS_PAGE = /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips$/;
 const TRIP_SCREEN =
-  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|medicine|activity\/[A-Za-z0-9]{1,32}))?)$/;
+  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|our-map|medicine|prayer|activity\/[A-Za-z0-9]{1,32}))?)$/;
 const SCREEN_SUFFIX =
-  /^(?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|medicine|activity\/[A-Za-z0-9]{1,32}))?$/;
+  /^(?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|our-map|medicine|prayer|activity\/[A-Za-z0-9]{1,32}))?$/;
 /** The start address and a language's root: the server sends a signed-in member on to their trip. */
 const LANDING = /^\/(?:[a-z]{2,3}(?:-[A-Z]{2})?)?$/;
 /** Files a kept screen loads: code, styles and fonts, the icons, the map's worker. */
@@ -155,6 +155,7 @@ const GUIDE_SCREENS_AHEAD = [
   'map/guide-map-help',
   'emergency/emergency',
   'journey/safety-question',
+  'our-map/our-map',
 ];
 /** The icons in them, which only their code names, in both sizes (e2e/tests/guide.spec.ts keeps the list in step). */
 const GUIDE_ICONS_AHEAD = [

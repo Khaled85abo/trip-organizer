@@ -218,6 +218,11 @@ export function pushLine(kind: NotificationKind, payload: NotificationPayload, l
       const scope = ['day', 'back'].includes(values.scope ?? '') ? values.scope : 'step';
       return fill(m.lines[`sits_out_${scope}` as 'sits_out_step'], values);
     }
+    case 'anniversary':
+      return fill(
+        values.notes === 'yes' ? m.lines.anniversary_capsule : m.lines.anniversary,
+        values,
+      );
     case 'chat_private':
       return fill(
         values.side === 'organizers' ? m.lines.chat_to_organizers : m.lines.chat_to_you,

@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { auth } from '@/auth';
+import { PhonesInSync } from '@/components/moments/PhonesInSync';
 import { TripFrame } from '@/components/trip/TripFrame';
 import { readAppearance } from '@/lib/appearance/server';
 import { isObjectId } from '@/lib/ids';
@@ -40,6 +41,7 @@ export default async function TripLayout({
       previewTheme={previewTheme}
     >
       {children}
+      {trip ? <PhonesInSync tripId={tripId} /> : null}
     </TripFrame>
   );
 }
