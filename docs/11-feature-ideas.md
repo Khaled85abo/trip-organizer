@@ -2,7 +2,7 @@
 
 [← Index](README.md)
 
-Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md); and a sixth six (I38, I39, I41, I42, I45, I46): [plan](plans/in-good-company.md). The rest is not decided, and each idea in it waits for something: I5 for a plan and a security review of its own (hiding a step from some members touches every query), I7 for accounts with outside services, I18 for a spike on real phones, the step-free routes of I19 for a router of our own, I33–I35 for Q12, I37 for rooming, I47 for guardians and photo consent. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
+Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md); and a sixth six (I38, I39, I41, I42, I45, I46): [plan](plans/in-good-company.md). The rest is not decided, and each idea in it waits for something: I5 is [planned](plans/surprise-for-someone.md), with a security review of its own and its decisions confirmed, and waits to be built, I7 for accounts with outside services, I18 for a spike on real phones, the step-free routes of I19 for a router of our own, I33–I35 for Q12, I37 for rooming, I47 for guardians and photo consent. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
 
 **Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the 84 step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
 
@@ -17,7 +17,7 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | [I2](#i2--a-packing-list-that-knows-the-trip) | A packing list that knows the trip · **built** ([plan](plans/day-companions.md)) | Members, organizers | M |
 | [I3](#i3--know-before-you-go) | Know before you go · **built** ([plan](plans/well-prepared.md)) | Members | M |
 | [I4](#i4--the-name-game) | The name game · **built** ([plan](plans/quiet-helpers.md)) | Members | S |
-| [I5](#i5--a-surprise-for-someone) | A surprise for someone | Organizers, members | M |
+| [I5](#i5--a-surprise-for-someone) | A surprise for someone · **planned** ([plan](plans/surprise-for-someone.md)) | Organizers, members | L |
 | **For organizers** | | | |
 | [I6](#i6--the-plan-checker) | The plan checker and a readiness meter · **built** ([plan](plans/day-companions.md)) | Organizers | M |
 | [I7](#i7--live-transit-and-flight-watch) | Live transit and flight watch | Organizers, members | M–L |
@@ -124,7 +124,7 @@ A 60-second flash-card game. A who's-who photo appears with four names, and the 
 Only members who put a photo on their card appear in the game, and an organizer can turn it off for the trip.
 
 ### I5 · A surprise for someone
-**For** organizers, members · **Size** M · **Builds on** surprise mode, chat, Swish links
+**For** organizers, members · **Size** L (M before the [plan](plans/surprise-for-someone.md)) · **Builds on** surprise mode, chat, Swish links
 
 Surprise mode hides a step from all members. Birthdays, farewells, proposals and weddings need the opposite: hiding something from **one person, or a few**.
 
