@@ -191,6 +191,9 @@ async function record(browser: Browser, id: LiveScreenId, act: Act, since: strin
     place: screen.place ?? null,
     facing: screen.facing ?? null,
   });
+  await context.addInitScript((phone) => {
+    for (const [key, value] of Object.entries(phone)) localStorage.setItem(key, value);
+  }, screen.phone ?? {});
   const page = await context.newPage();
   const answers = new Map<string, unknown>();
   const failed: string[] = [];

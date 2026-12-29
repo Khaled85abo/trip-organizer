@@ -76,6 +76,7 @@ export function BottomNav({
         'photos',
         'documents',
         'directory',
+        'name-game',
         'facilities',
         'allergy-card',
         'today',
@@ -84,6 +85,8 @@ export function BottomNav({
         'safety',
         'passport',
         'postcards',
+        'questions',
+        'medicine',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -262,11 +265,13 @@ export function BottomNav({
                     ['documents', 'boarding-pass', t('tripNav.documents')],
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
+                    ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
                     ['allergy-card', 'allergies', t('allergyCard.title')],
                     ['today', 'battery', t('todayPicture.tile')],
                     ['find', 'directions', t('find.title')],
                     ['packing', 'baggage', t('packing.title')],
+                    ['medicine', 'notifications', t('medicine.title')],
                     ['passport', 'achievements', t('passport.title')],
                     ['postcards', 'photos', t('postcards.mine')],
                     // Group guides who are not organizers reach the safety check here.

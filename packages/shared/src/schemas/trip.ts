@@ -3,6 +3,7 @@ import { tripThemeIds } from '../themes/registry';
 import { modePreferenceSchema, timeZoneSchema, translatableTextSchema } from './common';
 import { destinationKinds, geoPointSchema } from './geo';
 import { groupSupportSchema } from './facilities';
+import { doorCounts } from './quietHelpers';
 
 export const tripStatuses = ['draft', 'planning', 'live', 'wrapped', 'archived'] as const;
 export type TripStatus = (typeof tripStatuses)[number];
@@ -97,6 +98,10 @@ export const tripSettingsSchema = z.strictObject({
   passport: z.boolean().default(true),
   /** Painted postcards to people at home: on unless the organizer (a teacher) turns them off. */
   postcards: z.boolean().default(true),
+  /** The name game on who's who (docs/plans/quiet-helpers.md, section 4). */
+  nameGame: z.boolean().default(true),
+  /** The advent calendar: how many of the last days before departure have a door; 0 is off (D9). */
+  doors: z.union([z.literal(0), ...doorCounts.map((n) => z.literal(n))]).default(0),
   /** Days after the trip ends before health snapshots are purged (Q9: default 30, 0–90). */
   retentionDays: z.number().int().min(0).max(90).default(30),
   currency: z

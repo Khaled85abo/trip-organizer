@@ -10,6 +10,7 @@ import type { AppIconName } from '@/components/icons/catalog';
 import { InstallRow } from '@/components/pwa/InstallApp';
 import { OnThisPhone } from '@/components/pwa/OnThisPhone';
 import { Avatar } from '@/components/ui/Avatar';
+import { Switch } from '@/components/ui/Field';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useNotificationPrefs } from '@/lib/notifications/prefs';
@@ -18,6 +19,7 @@ import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchMyProfile, useTimeline } from '@/lib/parse/timeline';
 import { usePushState } from '@/lib/pwa/usePush';
+import { useSimpleView } from '@/lib/simple/useSimpleView';
 import { useMyAccess } from '@/lib/parse/trips';
 import {
   LanguageControl,
@@ -91,6 +93,20 @@ function NotificationsRow({ onNavigate }: { onNavigate: () => void }) {
         </Row>
       </Link>
     </li>
+  );
+}
+
+/** My Trip in three large blocks, on this phone (docs/plans/quiet-helpers.md, section 6). */
+function SimpleSwitch() {
+  const t = useTranslations('simple');
+  const [simple, setSimple] = useSimpleView();
+  return (
+    <Switch
+      checked={simple}
+      onChange={setSimple}
+      label={t('setting')}
+      description={t('settingHint')}
+    />
   );
 }
 
@@ -224,6 +240,7 @@ export function SettingsYou({
           <div className="flex flex-col gap-4 ps-11">
             <ModeControl />
             <MotionSwitch />
+            <SimpleSwitch />
             {showThemePreview ? <ThemePreviewControl previewTheme={previewTheme} /> : null}
           </div>
         </li>

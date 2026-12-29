@@ -56,6 +56,8 @@ const TRIP_CLASSES = [
   'ChatRead',
   'MealCheck',
   'SafetyAnswer',
+  'StepSkip',
+  'MoodAnswer',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -228,6 +230,10 @@ export async function purgeMember(
   // theirs, their postcards (whose links stop) and their passport stamps.
   await destroy(await by('MealCheck', 'tripMember'));
   await destroy(await by('SafetyAnswer', 'tripMember'));
+  await destroy(await by('StepSkip', 'tripMember'));
+  await destroy(await by('MoodAnswer', 'tripMember'));
+  // The advent calendar's doors with their face (docs/plans/quiet-helpers.md, section 7).
+  await destroy(await by('TripDoor', 'tripMember'));
   const claimed = await by('PackingItem', 'claimedBy');
   for (const item of claimed) {
     item.unset('claimedBy');

@@ -33,7 +33,7 @@
  *   it), and renewed when the
  *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -75,9 +75,9 @@ const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const TRIP_ID = /^[A-Za-z0-9]{1,32}$/;
 const TRIPS_PAGE = /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips$/;
 const TRIP_SCREEN =
-  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|activity\/[A-Za-z0-9]{1,32}))?)$/;
+  /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips\/([A-Za-z0-9]{1,32})((?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|medicine|activity\/[A-Za-z0-9]{1,32}))?)$/;
 const SCREEN_SUFFIX =
-  /^(?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|activity\/[A-Za-z0-9]{1,32}))?$/;
+  /^(?:\/(?:list|map|todo|emergency|documents|directory|allergy-card|today|find|packing|passport|questions|medicine|activity\/[A-Za-z0-9]{1,32}))?$/;
 /** The start address and a language's root: the server sends a signed-in member on to their trip. */
 const LANDING = /^\/(?:[a-z]{2,3}(?:-[A-Z]{2})?)?$/;
 /** Files a kept screen loads: code, styles and fonts, the icons, the map's worker. */
@@ -142,6 +142,8 @@ const GUIDE_SCREENS_AHEAD = [
   'journey/day-card',
   'journey/journey-morning',
   'journey/weather-hours',
+  'activity/sit-out',
+  'journey/simple-view',
   'today/today-picture',
   'map/map-morning',
   'find/find-compass',
@@ -162,6 +164,7 @@ const GUIDE_ICONS_AHEAD = [
   'menu',
   'my-trip',
   'notifications',
+  'profile',
   'schedule',
   'settings',
   'support',

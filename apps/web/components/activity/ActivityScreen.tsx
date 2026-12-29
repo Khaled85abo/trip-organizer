@@ -16,6 +16,8 @@ import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
 import { EventTickets } from '@/components/documents/EventTickets';
+import { StepQuestions } from '@/components/quietHelpers/StepQuestions';
+import { SitOut } from '@/components/quietHelpers/SitOut';
 import { MealCheck } from '@/components/companions/MealCheck';
 import { StampButton } from '@/components/passport/StampButton';
 import { SendPostcard } from '@/components/postcards/PostcardComposer';
@@ -30,20 +32,30 @@ import { PodBoard } from './PodBoard';
 export function ActivityScreen({ tripId, activityId }: { tripId: string; activityId: string }) {
   const t = useTranslations('journey');
   const { data, isPending } = useTimeline(tripId);
-  const point = useMemo(
-    () => (data ? buildPoints(data).find((p) => p.activity.id === activityId) : undefined),
-    [data, activityId],
-  );
+  const points = useMemo(() => (data ? buildPoints(data) : []), [data]);
+  const point = points.find((p) => p.activity.id === activityId);
+  // What the member still has that day after this step: *Sit out the rest of the day*.
+  const laterThatDay =
+    point !== undefined &&
+    points.some(
+      (p) =>
+        p.day === point.day &&
+        p.joined &&
+        p.activity.status !== 'cancelled' &&
+        p.activity.startAt > point.activity.startAt,
+    );
   if (isPending) return <Skeleton className="h-96 rounded-card" />;
   if (!data || !point) return <EmptyState title={t('activityMissing')} />;
-  return <ActivityView tripId={tripId} point={point} timeline={data} />;
+  return <ActivityView tripId={tripId} point={point} timeline={data} laterThatDay={laterThatDay} />;
 }
 
 function ActivityView({
   tripId,
   point,
   timeline,
+  laterThatDay,
 }: {
+  laterThatDay: boolean;
   tripId: string;
   point: NonNullable<ReturnType<typeof buildPoints>[number]>;
   timeline: NonNullable<ReturnType<typeof useTimeline>['data']>;
@@ -53,7 +65,7 @@ function ActivityView({
   const locale = useLocale();
   const facts = useActivityFacts(point, timeline);
   const { activity } = point;
-  const muted = point.phase === 'past' || activity.status === 'cancelled';
+  const muted = point.phase === 'past' || activity.status === 'cancelled' || point.skipped;
   const showDetails = Boolean(
     activity.description || activity.location || !['gathering', 'meal'].includes(activity.type),
   );
@@ -111,6 +123,7 @@ function ActivityView({
       </header>
 
       <LiveStatusChip status={activity.liveStatus} />
+      {point.skipped ? <SitOut timeline={timeline} point={point} laterThatDay={false} /> : null}
       <MealCheck tripId={tripId} activity={activity} timeline={timeline} joined={point.joined} />
       {point.joined ? (
         <div className="flex flex-wrap items-start gap-2 empty:hidden">
@@ -141,8 +154,11 @@ function ActivityView({
             />
           </div>
         </section>
-      ) : (
+      ) : point.skipped ? null : (
         <YourPart point={point} timeline={timeline} />
+      )}
+      {point.skipped ? null : (
+        <SitOut timeline={timeline} point={point} laterThatDay={laterThatDay} />
       )}
 
       {showDetails ? (
@@ -175,6 +191,8 @@ function ActivityView({
         facilities={activity.facilities}
         profile={timeline.profile}
       />
+
+      <StepQuestions tripId={tripId} activityId={activity.id} />
 
       <OwnTicketInfo tripId={tripId} activity={activity} />
       <EventTickets tripId={tripId} activity={activity} timeline={timeline} />

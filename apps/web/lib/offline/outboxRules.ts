@@ -10,7 +10,7 @@ export const OUTBOX_KEY = ['outbox'] as const;
 
 /**
  * The writes that wait: answering a to-do, a meal, travel or slot choice, the
- * passport's *I was here* and the meal check. Check-in and *running late* join
+ * passport's *I was here*, the meal check and sitting a step out. Check-in and *running late* join
  * when those features exist; everything else needs a connection, as before.
  */
 export const outboxFunctions = [
@@ -18,6 +18,7 @@ export const outboxFunctions = [
   'saveChoice',
   'stampPassport',
   'checkMeal',
+  'skipStep',
 ] as const;
 export type OutboxFunction = (typeof outboxFunctions)[number];
 

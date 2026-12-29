@@ -91,6 +91,8 @@ export interface LiveScreen {
   facing?: number;
   /** The organizer's planner: the journey unless given. */
   planner?: 'list';
+  /** What this phone remembers, by its key in the browser's storage (`lib/storage/local.ts`). */
+  phone?: Record<string, string>;
   open?: Step[];
   /** Scrolls until this is so far from the top, or in the middle. */
   scroll?: { to: Target; top: number | 'middle' };
@@ -300,6 +302,24 @@ const list = {
       { tap: { css: 'button.weather-badge:not([aria-disabled])' } },
       { see: { css: '[role=dialog]' } },
     ],
+  },
+  'sit-out': {
+    view: 'activity',
+    for: 'member/my-trip',
+    as: 'ahmed',
+    at: '2027-06-11T14:20:00+02:00',
+    path: '/trips/{trip}/activity/{freeTime}',
+    open: [{ tap: button('sitOut.link') }, { see: { text: 'sitOut.reasonLabel', dialog: true } }],
+  },
+  'simple-view': {
+    view: 'journey',
+    for: 'member/my-trip',
+    as: 'ahmed',
+    at: '2027-06-11T09:30:00+02:00',
+    path: '/trips/{trip}',
+    // Chosen in Settings: opening them here would keep their icons for reading without signal.
+    phone: { to_simple: '1' },
+    open: [{ see: button('simple.showAll') }],
   },
   'today-picture': {
     view: 'today',

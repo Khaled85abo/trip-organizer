@@ -4,6 +4,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowDown,
+  BookOpenCheck,
   ChevronLeft,
   Copy,
   MoreHorizontal,
@@ -33,6 +34,8 @@ import {
   normalizeChatText,
   type ChatReaction,
 } from '@trip-organizer/shared';
+import { QuestionForm, type QuestionStart } from '@/components/quietHelpers/QuestionForm';
+import { QuestionSuggestions } from '@/components/quietHelpers/QuestionSuggestions';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -170,6 +173,8 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
   const [pending, setPending] = useState<Pending[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ message: ChatMessage; remove: boolean } | null>(null);
+  // Answer once (docs/plans/quiet-helpers.md, section 3): an organizer's reply, for everyone.
+  const [asQuestion, setAsQuestion] = useState<QuestionStart | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(new Set());
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -653,6 +658,26 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                         canWrite={canWrite}
                         canPin={isOrganizer && target.kind === 'trip'}
                         canRemove={isOrganizer && m.authorId !== meId}
+                        onQuestion={
+                          isOrganizer &&
+                          canWrite &&
+                          target.kind === 'organizers' &&
+                          m.authorId === meId
+                            ? () =>
+                                setAsQuestion({
+                                  // What the member last wrote before it: the likely question.
+                                  question: (
+                                    messages
+                                      .slice(0, i)
+                                      .findLast(
+                                        (x) =>
+                                          x.authorId === target.memberId && x.text && !x.deletedAt,
+                                      )?.text ?? ''
+                                  ).slice(0, 200),
+                                  answer: (m.text ?? '').slice(0, 1000),
+                                })
+                            : undefined
+                        }
                         onReact={(r) => react(m, r)}
                         onReply={() => startReply(m)}
                         onEdit={() => startEdit(m)}
@@ -703,6 +728,9 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
             }}
             className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-1 rounded-card bg-surface-raised/95 p-1.5 shadow-raised ring-1 ring-inset ring-border/40 backdrop-blur-xl"
           >
+            {target.kind === 'organizers' && inbox && !isOrganizer && !editing ? (
+              <QuestionSuggestions tripId={tripId} text={text} />
+            ) : null}
             {replyTo || editing ? (
               <div className="flex items-center gap-2 rounded-control bg-surface-sunken/70 py-1 pe-1 ps-3 text-sm">
                 {editing ? (
@@ -785,6 +813,15 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
             ) : null}
           </form>
         </div>
+      ) : null}
+
+      {asQuestion ? (
+        <QuestionForm
+          tripId={tripId}
+          start={asQuestion}
+          hint={t('questionHint')}
+          onClose={() => setAsQuestion(null)}
+        />
       ) : null}
 
       {confirm ? (
@@ -1120,6 +1157,7 @@ function MessageMenu({
   onReact,
   onReply,
   onEdit,
+  onQuestion,
   onPin,
   onDelete,
 }: {
@@ -1132,6 +1170,8 @@ function MessageMenu({
   onReact: (reaction: ChatReaction) => void;
   onReply: () => void;
   onEdit: () => void;
+  /** *Add to the trip's questions*, on an organizer's own reply on a private line. */
+  onQuestion?: () => void;
   onPin: () => void;
   onDelete: () => void;
 }) {
@@ -1165,6 +1205,13 @@ function MessageMenu({
       label: t('actions.edit'),
       icon: <Pencil className="size-4" />,
       run: onEdit,
+    });
+  if (onQuestion && m.text)
+    items.push({
+      key: 'question',
+      label: t('actions.addQuestion'),
+      icon: <BookOpenCheck className="size-4" />,
+      run: onQuestion,
     });
   if (canPin && canWrite)
     items.push({

@@ -73,7 +73,7 @@ const DETOUR = 1.3;
 const SLACK_MIN = 5;
 const LONG_WALK_M = 3000;
 /** Farther than this the group rides, so time on foot is not the question. */
-const WALKABLE_M = 3000;
+export const WALKABLE_M = 3000;
 const MIN = 60_000;
 
 export function walkMinutes(meters: number): number {

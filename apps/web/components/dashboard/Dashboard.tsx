@@ -40,6 +40,8 @@ import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
 import { MealChecksSection } from '@/components/companions/MealChecksSection';
+import { MoodSection } from '@/components/quietHelpers/MoodSection';
+import { SittingOutSection } from '@/components/quietHelpers/SittingOutSection';
 import { ReadinessMeter } from '@/components/plan/ReadinessMeter';
 import { ltr } from '@/lib/text/bidi';
 
@@ -376,6 +378,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
         </div>
       </section>
 
+      <SittingOutSection tripId={tripId} timeZone={timeline?.trip.timeZone} />
+      {timeline ? <MoodSection trip={timeline.trip} /> : null}
       {timeline ? <MealChecksSection tripId={tripId} timeline={timeline} /> : null}
 
       <section aria-labelledby="members" className="flex flex-col gap-3">

@@ -214,6 +214,10 @@ export function pushLine(kind: NotificationKind, payload: NotificationPayload, l
       const help = ['lost', 'ticket'].includes(values.helpKind ?? '') ? values.helpKind : 'other';
       return fill(m.lines[`help_${help}` as 'help_other'], values);
     }
+    case 'sits_out': {
+      const scope = ['day', 'back'].includes(values.scope ?? '') ? values.scope : 'step';
+      return fill(m.lines[`sits_out_${scope}` as 'sits_out_step'], values);
+    }
     case 'chat_private':
       return fill(
         values.side === 'organizers' ? m.lines.chat_to_organizers : m.lines.chat_to_you,
@@ -246,6 +250,10 @@ export function pushTag(kind: NotificationKind, payload: NotificationPayload): s
     case 'ride_changed':
     case 'choose_again':
       return p.activityId ? `step-${p.activityId}` : undefined;
+    // One member changing their mind is one push, not several.
+    case 'sits_out':
+    case 'wants_talk':
+      return p.memberId ? `${kind}-${p.memberId}` : undefined;
     case 'meal_issue':
       return p.activityId ? `meal-${p.activityId}` : undefined;
     default:

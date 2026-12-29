@@ -193,7 +193,10 @@
       "chat_private": "Yeni mesaj",
       "chat_reply": "Yeni yanıt",
       "meal_issue": "Bir yemek doğru değildi",
-      "safety_check": "Güvende misiniz?"
+      "safety_check": "Güvende misiniz?",
+      "sits_out": "Katılmıyor",
+      "mood_check": "Nasılsınız?",
+      "wants_talk": "Biri konuşmak istiyor"
     },
     "lines": {
       "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} yardım istiyor: bilet. Görmek için dokunun.",
       "help_other": "{name} yardım istiyor: başka bir konu. Görmek için dokunun.",
       "chat_to_organizers": "{name} organizatörlere yazdı.",
-      "chat_to_you": "{name} size yazdı."
+      "chat_to_you": "{name} size yazdı.",
+      "sits_out_step": "{name} katılmıyor: {activity}.",
+      "sits_out_day": "{name} günün kalanına katılmıyor. İlk etkinlik: {activity}.",
+      "sits_out_back": "{name} yine de geliyor: {activity}.",
+      "mood_check": "{name} nasıl olduğunuzu soruyor.",
+      "wants_talk": "{name} bir organizatörle konuşmak istiyor."
     },
     "status": {
       "ready": "Sizin için hazır",

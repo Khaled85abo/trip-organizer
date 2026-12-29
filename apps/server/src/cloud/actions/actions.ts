@@ -66,8 +66,20 @@ function assertOpen(action: ParseObject, onBehalf: boolean, now = new Date()) {
   if (action.get('closedAt') || (deadline && deadline < now)) throw refuse('DEADLINE_PASSED');
 }
 
-/** Whether a member takes part in an activity: always, unless it is opt-in and they have not said yes. */
+/**
+ * Whether a member takes part in an activity: they belong to it (`joinsStep`)
+ * and are not sitting it out today (docs/plans/quiet-helpers.md, section 2).
+ */
 export async function isParticipant(Parse: ParseSdk, activity: ParseObject, subject: ParseObject) {
+  const sitsOut = await new Parse.Query('StepSkip')
+    .equalTo('activity', activity)
+    .equalTo('tripMember', subject)
+    .first(master);
+  return !sitsOut && joinsStep(Parse, activity, subject);
+}
+
+/** Whether an activity is a member's: always, unless it is opt-in and they have not said yes. */
+export async function joinsStep(Parse: ParseSdk, activity: ParseObject, subject: ParseObject) {
   if (activity.get('participation') !== 'opt_in') return true;
   const rsvp = await new Parse.Query('Action')
     .equalTo('activity', activity)
@@ -173,6 +185,33 @@ async function releaseRiders(
       }),
     },
   });
+}
+
+/**
+ * A driver who sits the leg out does not drive: their car goes, and its
+ * passengers are asked to choose again (docs/plans/quiet-helpers.md, section 2).
+ */
+export async function stopDriving(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  activity: ParseObject,
+  member: ParseObject,
+) {
+  const mine = (await travelChoices(Parse, activity)).find(
+    (c) => (c.get('tripMember') as ParseObject).id === member.id,
+  );
+  if (!mine || !(mine.get('value') as TravelChoice).drive) return;
+  const chooseAction = await new Parse.Query('Action')
+    .equalTo('activity', activity)
+    .equalTo('moduleKey', getModule('transport').choice!.kind)
+    .first(master);
+  if (!chooseAction) return;
+  await releaseRiders(Parse, deps, { activity, driver: member, seats: 0, chooseAction });
+  const answer = await new Parse.Query('ActionResponse')
+    .equalTo('action', chooseAction)
+    .equalTo('subject', member)
+    .first(master);
+  await Parse.Object.destroyAll(answer ? [answer, mine] : [mine], master);
 }
 
 /** One capacity booking at a time per action or activity, in this process (S42). */

@@ -7,6 +7,7 @@ import { AppIcon, type AppIconState } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { notificationValues } from '@/lib/notifications/values';
 import { useCloud } from '@/lib/parse/cloud';
 import {
   notificationsKey,
@@ -42,6 +43,9 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   chat_reply: { icon: 'support' },
   meal_issue: { icon: 'allergies', state: 'attention' },
   safety_check: { icon: 'safety', state: 'attention' },
+  sits_out: { icon: 'activities' },
+  mood_check: { icon: 'support' },
+  wants_talk: { icon: 'support', state: 'attention' },
 };
 
 /** Where a notification leads: the activity in the Journey view, or the right organizer page. */
@@ -80,18 +84,7 @@ export function NotificationBell({
           ),
       });
     }
-    return t(`kinds.${kind}`, {
-      name: p.name ?? '',
-      trip: p.trip ?? '',
-      activity: p.activity ?? '',
-      action: p.action ?? '',
-      organizer: p.organizer ?? '',
-      partner: p.partner ?? '',
-      pod: p.pod ?? '',
-      driver: p.driver ?? '',
-      helpKind: p.helpKind ?? 'other',
-      side: p.side ?? 'member',
-    });
+    return t(`kinds.${kind}`, notificationValues(n.payload));
   };
 
   return (

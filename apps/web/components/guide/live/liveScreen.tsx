@@ -69,7 +69,7 @@ export function liveScreen(view: View, render: (props: LiveProps) => ReactNode) 
       <div inert className="guide-screen">
         <NextIntlClientProvider messages={messages}>
           <ReplayProvider
-            replay={{ at: screen.at, answers }}
+            replay={{ at: screen.at, answers, phone: screen.phone }}
             device={{ place: screen.place ?? null, facing: screen.facing ?? null }}
             scene={scene}
             userId={me?.userId ?? ''}

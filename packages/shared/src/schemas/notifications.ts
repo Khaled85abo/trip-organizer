@@ -27,6 +27,9 @@ export const notificationKinds = [
   'chat_reply',
   'meal_issue',
   'safety_check',
+  'sits_out',
+  'mood_check',
+  'wants_talk',
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
 
@@ -64,6 +67,9 @@ const groupOfKind: Record<NotificationKind, NotificationGroup> = {
   consent_withdrawn: 'organizer',
   menu_published: 'organizer',
   meal_issue: 'organizer',
+  sits_out: 'organizer',
+  wants_talk: 'organizer',
+  mood_check: 'reminders',
 };
 
 export type NotificationPayload = Record<string, string | number | undefined>;
@@ -96,6 +102,7 @@ export function notificationPath(n: {
       return `/trips/${trip}/people`;
     case 'consent_withdrawn':
     case 'meal_issue':
+    case 'sits_out':
       return `/trips/${trip}/dashboard`;
     case 'invite_approved':
       return `/trips/${trip}/welcome`;
@@ -108,6 +115,11 @@ export function notificationPath(n: {
     case 'help_requested': {
       const request = id(n.payload.requestId);
       return `/trips/${trip}/map${request ? `?help=${request}` : ''}`;
+    }
+    // Someone who wants to talk: straight to their private line.
+    case 'wants_talk': {
+      const member = id(n.payload.memberId);
+      return member ? `/trips/${trip}/chat/organizers/${member}` : `/trips/${trip}/dashboard`;
     }
     case 'chat_private': {
       const member = id(n.payload.memberId);
@@ -303,6 +315,10 @@ const phoneRule: Record<NotificationKind, 'always' | 'urgent' | 'soon' | 'never'
   chat_private: 'always',
   chat_reply: 'always',
   meal_issue: 'always',
+  // Someone asking to talk is worth a phone; who sits out only when the step is near; the question itself never.
+  wants_talk: 'always',
+  sits_out: 'urgent',
+  mood_check: 'never',
   invite_approved: 'never',
   invite_needs_approval: 'never',
   consent_withdrawn: 'never',
@@ -344,6 +360,7 @@ export function pushBudget(kind: NotificationKind, payload: NotificationPayload)
     case 'choose_again':
     case 'ride_changed':
     case 'meal_issue':
+    case 'wants_talk':
       return 'free';
     case 'partner_status':
       return payload.locked ? 'free' : 'general';

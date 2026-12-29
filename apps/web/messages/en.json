@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Postcards are off for this trip.",
     "TOO_MANY_POSTCARDS": "That is a lot of postcards for one day. Try again tomorrow.",
     "PUSH_OFF": "Phone notifications are not set up on this server yet.",
-    "PUSH_SERVICE": "This browser’s notification service cannot be used. Try another browser."
+    "PUSH_SERVICE": "This browser’s notification service cannot be used. Try another browser.",
+    "STEP_OVER": "This step is already over.",
+    "MOOD_ASKED": "The group has already been asked today.",
+    "MOOD_CLOSED": "This question has closed.",
+    "TOO_MANY_QUESTIONS": "The list of questions is full. Remove one first."
   },
   "tripNav": {
     "label": "Trip",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} wrote to the organizers.} other {{name} wrote to you.}}",
       "chat_reply": "{name} replied to your message in the group chat.",
       "meal_issue": "A member said their meal at {activity} was not right. Tap to see.",
-      "safety_check": "{name} is asking: are you safe? Tap to answer."
+      "safety_check": "{name} is asking: are you safe? Tap to answer.",
+      "sits_out": "{scope, select, day {{name} sits out the rest of the day, from {activity}.} back {{name} is coming after all: {activity}.} other {{name} sits out {activity}.}}",
+      "mood_check": "{name} is asking how you are holding up.",
+      "wants_talk": "{name} would like to talk to an organizer."
     },
     "markAllRead": "Mark all as read",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "New message",
       "chat_reply": "New reply",
       "meal_issue": "A meal was not right",
-      "safety_check": "Are you safe?"
+      "safety_check": "Are you safe?",
+      "sits_out": "Sitting out",
+      "mood_check": "How are you holding up?",
+      "wants_talk": "Someone wants to talk"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Trip passport",
     "passportHint": "Members collect a stamp for each step they take part in. Turn it off for formal trips.",
     "postcards": "Painted postcards",
-    "postcardsHint": "Members can send the city’s painted scene as a postcard to people at home. Turn it off for school trips."
+    "postcardsHint": "Members can send the city’s painted scene as a postcard to people at home. Turn it off for school trips.",
+    "nameGame": "The name game",
+    "nameGameHint": "On who’s who: a face and four names, for those who want to practise. Each person’s progress stays on their own phone."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {action needed} other {# actions needed}}",
       "done": "done",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "skipped": "sitting out"
     },
     "changes": {
       "created": "New: {activity}",
@@ -1414,9 +1427,6 @@
     },
     "preparing": "Preparing…"
   },
-  "themeSuggest": {},
-  "countdown": {},
-  "moments": {},
   "photos": {
     "title": "Photos & videos",
     "count": "{count, plural, =0 {Nothing yet} one {# photo or video} other {# photos and videos}}",
@@ -1598,7 +1608,8 @@
       "delete": "Delete",
       "remove": "Remove for everyone",
       "pin": "Pin for everyone",
-      "unpin": "Unpin"
+      "unpin": "Unpin",
+      "addQuestion": "Add to questions for everyone"
     },
     "deleteTitle": "Delete this message?",
     "deleteBody": "It disappears for everyone. This cannot be undone.",
@@ -1618,10 +1629,9 @@
       "hide": "edited · hide earlier versions",
       "title": "Earlier versions",
       "version": "Written {time}"
-    }
+    },
+    "questionHint": "Everyone on the trip will read this. Take out anything that shows who asked."
   },
-  "polls": {},
-  "feedback": {},
   "map": {
     "title": "Map",
     "loading": "Loading the map",
@@ -1759,7 +1769,6 @@
     "mapLabel": "Map for placing the pin",
     "use": "Use this place"
   },
-  "calendar": {},
   "pwa": {
     "title": "Keep your trip one tap away",
     "body": "Add {app} to your home screen. It opens full screen, like an app.",
@@ -3048,5 +3057,204 @@
     "clearing": "Clearing…",
     "cleared": "Cleared. What your trips need now comes back while you’re online.",
     "hint": "A trip is kept from two days before until the day after, within {budget} MB."
+  },
+  "sitOut": {
+    "link": "Sit this one out",
+    "title": "Sit this one out?",
+    "body": "The step stays in your plan, and what you chose is kept. You can come back any time before it ends.",
+    "scopeLabel": "How much?",
+    "scopeStep": "Only this step",
+    "scopeDay": "This and everything after it that day",
+    "reasonLabel": "Why? (optional, only the organizers read it)",
+    "confirm": "Sit it out",
+    "cancel": "Never mind",
+    "done": "You are sitting this one out. The organizers know.",
+    "back": "I’m coming after all",
+    "dashboardTitle": "Sitting out",
+    "dashboardHint": "Steps still to come, already left out of the numbers. Only organizers see why."
+  },
+  "mood": {
+    "question": "How are you holding up?",
+    "hint": "The organizers see how many chose each face, never who.",
+    "good": "Good",
+    "tired": "Tired",
+    "rough": "Rough day",
+    "talk": "I’d like to talk to an organizer",
+    "talkHint": "They see your name, not which face you chose.",
+    "send": "Send",
+    "thanks": "Thank you. Take care of yourself.",
+    "thanksTalk": "Thank you. The organizers know you would like to talk.",
+    "dashboardTitle": "How is everyone holding up?",
+    "dashboardHint": "One question with three faces, at most once a day. You see numbers, never whose face is which.",
+    "ask": "Ask the group",
+    "answered": "{count, plural, one {# answer} other {# answers}}",
+    "openUntil": "open until {time}",
+    "tooFew": "The numbers show once three have answered.",
+    "talkTitle": "Would like to talk",
+    "writeTo": "Write to {name}"
+  },
+  "questions": {
+    "title": "Questions and answers",
+    "tagline": "What the organizers have answered, for everyone.",
+    "loadError": "The questions could not be loaded.",
+    "search": "Search the questions",
+    "nothingFound": "No question matches that",
+    "empty": "No questions yet",
+    "emptyOrganizer": "Add what people keep asking. You can also do it from your reply in a private chat.",
+    "emptyMember": "When the organizers answer something for everyone, it appears here.",
+    "askOrganizers": "Ask the organizers",
+    "add": "Add a question",
+    "addTitle": "A question for everyone",
+    "editTitle": "Edit the question",
+    "edit": "Edit “{question}”",
+    "questionLabel": "Question",
+    "answerLabel": "Answer",
+    "stepLabel": "About a step",
+    "noStep": "The whole trip",
+    "save": "Save for everyone",
+    "remove": "Remove",
+    "aboutStep": "Questions about this step · {count}",
+    "answeredAlready": "Maybe already answered"
+  },
+  "nameGame": {
+    "title": "The name game",
+    "tagline": "A face and four names. One minute is enough.",
+    "play": "Play",
+    "start": "Start",
+    "again": "Play again",
+    "known": "You know {known} of {total} faces",
+    "clock": "Play against the clock",
+    "clockHint": "One minute. Turn it off to take as long as you like.",
+    "private": "Only you see how it goes. It stays on this phone.",
+    "who": "Who is this?",
+    "faceAlt": "A photo of someone on the trip",
+    "seconds": "{count} s",
+    "right": "Right!",
+    "wrong": "This is {name}",
+    "next": "Next",
+    "stop": "Stop",
+    "result": "{right} of {asked} right",
+    "lookAgain": "Look at these once more:",
+    "tooFew": "Not enough photos yet",
+    "tooFewBody": "The game starts when four others have a photo on their card.",
+    "off": "The name game is turned off for this trip",
+    "toDirectory": "To who’s who"
+  },
+  "medicine": {
+    "title": "Medication",
+    "tagline": "Reminders that follow the meals and the clock, wherever you are.",
+    "loadError": "The trip could not be loaded",
+    "cannotRing": "This app cannot ring while it is closed. A reminder shows on My Trip when you open it. For anything you must not miss, also set an alarm on your phone.",
+    "unreadable": "Your reminders on this phone could not be read. Do not rely on them: write them again.",
+    "startAgain": "Start again",
+    "add": "Add a reminder",
+    "editTitle": "Change the reminder",
+    "edit": "Change {name}",
+    "remove": "Remove {name}",
+    "removeConfirm": "Remove the reminder “{name}”?",
+    "today": "Today",
+    "yours": "Your reminders",
+    "empty": "No reminders yet",
+    "emptyBody": "Add one for each time of the day. They run from the trip’s first day to its last.",
+    "withMeal": "{meal} · {time} on days without it",
+    "atThere": "{time}, local time",
+    "atHome": "{time}, the time at home",
+    "homeIs": "{home} at home is {there} there",
+    "homeIsNext": "{home} at home is {there} there, the next day",
+    "homeIsBefore": "{home} at home is {there} there, the day before",
+    "sameTime": "The time there is the same as at home.",
+    "clocks": "The two clocks",
+    "homeZone": "Time zone at home",
+    "askSomeone": "The clocks differ by several hours. Ask your doctor or pharmacist how to move your medicine.",
+    "privacy": "Everything here stays on this phone. Nobody on the trip sees it, and it is deleted when you sign out.",
+    "name": "What to take",
+    "nameHint": "In your own words. It shows on My Trip, so a nickname works too.",
+    "when": "When",
+    "kinds": {
+      "meal": "With a meal",
+      "home": "Home time",
+      "there": "Local time"
+    },
+    "kindHints": {
+      "meal": "Moves when the organizers move the meal.",
+      "home": "Keeps the same hours between doses as at home.",
+      "there": "By the clock where the trip is."
+    },
+    "meal": "Which meal",
+    "time": "Time",
+    "timeWithoutMeal": "Time on days without that meal",
+    "notKept": "This phone did not keep the reminder. It may be in private mode or full.",
+    "due": "Time for your medicine",
+    "atWithStep": "{time}, with {step}",
+    "taken": "Taken",
+    "takenLabel": "{name}: taken",
+    "leave": "Not this time",
+    "leaveLabel": "{name}: not this time",
+    "left": "not this time"
+  },
+  "simple": {
+    "setting": "Simple view",
+    "settingHint": "My Trip in three large blocks: now, next and help. Only on this phone.",
+    "now": "Now",
+    "next": "Next",
+    "help": "Help",
+    "nothingNow": "Nothing right now.",
+    "nothingNext": "Nothing more is planned.",
+    "tomorrow": "Tomorrow",
+    "allDay": "All day",
+    "until": "Until {when}",
+    "leaveAt": "Leave at {time}. It is about {count, plural, one {# minute} other {# minutes}} on foot.",
+    "leaveNow": "Leave now. It is about {count, plural, one {# minute} other {# minutes}} on foot.",
+    "way": "Show me the way",
+    "more": "Tell me more",
+    "opened": "You opened",
+    "read": "Read it to me",
+    "stopReading": "Stop reading",
+    "call": "Call {name}",
+    "write": "Write to the organizers",
+    "lost": "I’m lost",
+    "emergency": "Emergency card",
+    "showAll": "Show everything"
+  },
+  "doors": {
+    "title": "The trip’s advent calendar",
+    "hint": "A door on My Trip for each of the last days before departure. Every opened door shows a piece of the cover photo.",
+    "howMany": "How long before departure",
+    "off": "Off",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "saveFirst": "Save the settings to change the doors.",
+    "fromTrip": "Filled from the trip",
+    "departure": "{date}, departure",
+    "edit": "The door of {date}",
+    "behind": "What is behind the door",
+    "kinds": {
+      "trip": "From the trip",
+      "note": "A few words",
+      "member": "A person"
+    },
+    "tripHint": "Something from the trip itself: a step to look forward to, a choice that closes soon, the weather, or the packing list.",
+    "who": "Who",
+    "choose": "Choose someone",
+    "text": "Your words",
+    "memberHint": "Something to ask them about, for example. Check with them first.",
+    "daysLeft": "{count, plural, one {# day to go} other {# days to go}}",
+    "today": "Today is the day!",
+    "openToday": "Open today’s door.",
+    "comeBack": "The next door opens tomorrow.",
+    "fold": "Fold the calendar",
+    "unfold": "Show the calendar",
+    "closed": "Closed until {date}",
+    "open": "Open the door of {date}",
+    "lookAgain": "Look behind the door of {date} again",
+    "meet": "Meet {name}",
+    "toDirectory": "To who’s who",
+    "seeYou": "See you at {time}",
+    "firstStep": "It begins with",
+    "closesSoon": "{what}: open until {when}",
+    "lookForward": "Something to look forward to",
+    "weather": "Around {temp}° when you arrive.",
+    "packing": "Tomorrow it begins. Is everything packed?",
+    "toPacking": "To the packing list",
+    "wait": "The plan is still taking shape. Look again soon."
   }
 }

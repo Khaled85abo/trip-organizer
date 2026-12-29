@@ -2,7 +2,7 @@
 
 [← Index](README.md)
 
-Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). The rest is not decided. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
+Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md). The rest is not decided. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
 
 **Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the 84 step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
 
@@ -13,15 +13,15 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | ID | Idea | Mainly for | Size |
 |---|---|---|---|
 | **Before the trip** | | | |
-| [I1](#i1--the-trips-advent-calendar) | The trip's advent calendar | Members | S–M |
+| [I1](#i1--the-trips-advent-calendar) | The trip's advent calendar · **built** ([plan](plans/quiet-helpers.md)) | Members | S–M |
 | [I2](#i2--a-packing-list-that-knows-the-trip) | A packing list that knows the trip · **built** ([plan](plans/day-companions.md)) | Members, organizers | M |
 | [I3](#i3--know-before-you-go) | Know before you go | Members | M |
-| [I4](#i4--the-name-game) | The name game | Members | S |
+| [I4](#i4--the-name-game) | The name game · **built** ([plan](plans/quiet-helpers.md)) | Members | S |
 | [I5](#i5--a-surprise-for-someone) | A surprise for someone | Organizers, members | M |
 | **For organizers** | | | |
 | [I6](#i6--the-plan-checker) | The plan checker and a readiness meter · **built** ([plan](plans/day-companions.md)) | Organizers | M |
 | [I7](#i7--live-transit-and-flight-watch) | Live transit and flight watch | Organizers, members | M–L |
-| [I8](#i8--answer-once) | Answer once | Organizers | S–M |
+| [I8](#i8--answer-once) | Answer once · **built** ([plan](plans/quiet-helpers.md)) | Organizers | S–M |
 | [I9](#i9--import-bookings) | Import bookings | Organizers | M |
 | [I10](#i10--organizer-memory) | Organizer memory | Organizers | M |
 | [I11](#i11--the-trips-footprint) | The trip's footprint | Organizers | S–M |
@@ -34,10 +34,10 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | [I17](#i17--allergy-card-in-the-local-language) | Allergy card in the local language · **built** ([plan](plans/day-companions.md)) | Members | S–M |
 | [I18](#i18--tour-radio) | Tour radio | Members, guides | L |
 | [I19](#i19--nearby-essentials-and-step-free-routes) | Nearby essentials and step-free routes | Members | M |
-| [I20](#i20--not-today) | Not today | Members, organizers, partners | S–M |
+| [I20](#i20--not-today) | Not today · **built** ([plan](plans/quiet-helpers.md)) | Members, organizers, partners | S–M |
 | [I21](#i21--safety-check) | Safety check · **built** ([plan](plans/day-companions.md)) | Organizers, members, guardians | M |
 | [I22](#i22--badges-wristbands-and-tags) | Badges, wristbands and tags | Organizers, helpers | M |
-| [I23](#i23--simple-view) | Simple view | Members | M |
+| [I23](#i23--simple-view) | Simple view · **built** ([plan](plans/quiet-helpers.md)) | Members | M |
 | **Delight and togetherness** | | | |
 | [I24](#i24--trip-passport) | Trip passport · **built** ([plan](plans/day-companions.md)) | Members | M |
 | [I25](#i25--phones-in-sync) | Phones in sync | Members, organizers | S–M |
@@ -48,7 +48,7 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | [I29](#i29--the-trip-book) | The trip book | Members, organizers | M–L |
 | [I30](#i30--anniversaries-and-a-time-capsule) | Anniversaries and a time capsule | Members | S |
 | **Personal companions, on the phone only** | | | |
-| [I31](#i31--medication-that-follows-the-clock) | Medication that follows the clock | Members | S |
+| [I31](#i31--medication-that-follows-the-clock) | Medication that follows the clock · **built** ([plan](plans/quiet-helpers.md)) | Members | S |
 | [I32](#i32--prayer-times-and-fasting) | Prayer times and fasting | Members | S–M |
 | **With AI, if Q12 says yes** | | | |
 | [I33–I35](#with-ai-if-q12-says-yes) | Ask the trip · Chat in my language · Scene studio | Members, organizers | M each |

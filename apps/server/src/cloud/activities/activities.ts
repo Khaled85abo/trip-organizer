@@ -9,6 +9,7 @@ import {
   ticketedConfigSchema,
   transportConfigSchema,
   travelChoiceSchema,
+  utcToZonedDate,
   validateMealChoice,
   validateTravelChoice,
   type ModuleType,
@@ -18,6 +19,7 @@ import {
 import { diffSnapshots, recordChange, snapshotOf } from '../changes';
 import {
   assertWritable,
+  findAll,
   master,
   organizerAccess,
   type ParseObject,
@@ -186,6 +188,8 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     let activity: ParseObject;
     let before: ReturnType<typeof snapshotOf> | null = null;
+    let dayBefore: string | null = null;
+    const timeZone = trip.get('timeZone') as string;
     if (input.activityId) {
       const found = await new Parse.Query('Activity')
         .get(input.activityId, master)
@@ -195,6 +199,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       if (found.get('type') !== input.type) throw invalid('type: An activity keeps its type.');
       activity = found;
       before = snapshotOf(activity);
+      dayBefore = utcToZonedDate(activity.get('startAt') as Date, timeZone);
     } else {
       activity = new Parse.Object('Activity');
       activity.set({ trip, type: input.type, createdBy: user });
@@ -230,6 +235,12 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     await syncModuleActions(Parse, activity);
     if (before) await invalidateStaleChoices(Parse, deps, activity);
+    // *Not today* was about that day: on another day everyone is back in (quiet-helpers.md, 2).
+    if (dayBefore && dayBefore !== utcToZonedDate(new Date(input.startAt), timeZone))
+      await Parse.Object.destroyAll(
+        await findAll(new Parse.Query('StepSkip').equalTo('activity', activity)),
+        master,
+      );
 
     const cancelled = input.status === 'cancelled' && before?.status !== 'cancelled';
     await recordChange(Parse, deps, {
@@ -261,13 +272,20 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
     // Meal checks go with their meal; passport stamps and postcards keep what the step was.
-    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck']) {
+    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck', 'StepSkip']) {
       const rows = await new Parse.Query(className)
         .equalTo('activity', activity)
         .limit(10_000)
         .find(master);
       await Parse.Object.destroyAll(rows, master);
     }
+    // An answered question stays; it is no longer about a step.
+    const questions = await new Parse.Query('TripQuestion')
+      .equalTo('activity', activity)
+      .limit(1000)
+      .find(master);
+    for (const question of questions) question.unset('activity');
+    await Parse.Object.saveAll(questions, master);
     await cancelReminders(Parse, 'activity', activity);
 
     // Partner links lose the activity; a link with nothing left is revoked.

@@ -177,6 +177,8 @@ export const acts: Act[] = [
       'journey-morning',
       'weather-hours',
       'today-picture',
+      'sit-out',
+      'simple-view',
       'map-morning',
       'find-compass',
       'beacon',

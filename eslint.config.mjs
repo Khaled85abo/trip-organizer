@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       'apps/web/next-env.d.ts',
+      // Copied from maplibre-gl before a build (scripts/copy-maplibre-worker.mjs), not ours.
+      'apps/web/public/vendor/**',
     ],
   },
   js.configs.recommended,

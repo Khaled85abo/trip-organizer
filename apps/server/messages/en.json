@@ -193,7 +193,10 @@
       "chat_private": "New message",
       "chat_reply": "New reply",
       "meal_issue": "A meal was not right",
-      "safety_check": "Are you safe?"
+      "safety_check": "Are you safe?",
+      "sits_out": "Sitting out",
+      "mood_check": "How are you holding up?",
+      "wants_talk": "Someone wants to talk"
     },
     "lines": {
       "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} needs help: a ticket. Tap to see.",
       "help_other": "{name} needs help: something else. Tap to see.",
       "chat_to_organizers": "{name} wrote to the organizers.",
-      "chat_to_you": "{name} wrote to you."
+      "chat_to_you": "{name} wrote to you.",
+      "sits_out_step": "{name} sits out {activity}.",
+      "sits_out_day": "{name} sits out the rest of the day, from {activity}.",
+      "sits_out_back": "{name} is coming after all: {activity}.",
+      "mood_check": "{name} is asking how you are holding up.",
+      "wants_talk": "{name} would like to talk to an organizer."
     },
     "status": {
       "ready": "Ready for you",

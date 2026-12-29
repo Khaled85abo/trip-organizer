@@ -26,6 +26,7 @@ import {
   findAll,
   master,
   memberPrivateAcl,
+  skippedSteps,
   travellingMembers,
   type ParseObject,
   type ParseUser,
@@ -67,10 +68,11 @@ function stateOf(action: ParseObject): ActionState {
 /** Travelling members an action applies to who have not answered it. */
 export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
   const trip = action.get('trip') as ParseObject;
-  const [members, tripActions, responses] = await Promise.all([
+  const [members, tripActions, responses, skips] = await Promise.all([
     travellingMembers(Parse, trip),
     new Parse.Query('Action').equalTo('trip', trip).limit(1000).find(master),
     new Parse.Query('ActionResponse').equalTo('trip', trip).limit(50_000).find(master),
+    skippedSteps(Parse, trip),
   ]);
   const states = tripActions.map(stateOf);
   const target = stateOf(action);
@@ -90,6 +92,8 @@ export async function membersMissing(Parse: ParseSdk, action: ParseObject) {
     const mine = byMember.get(m.id!) ?? [];
     return (
       appliesTo(target, joinedOptInActivities(states, mine)) &&
+      // Sitting the step out (docs/plans/quiet-helpers.md): no reminder, no default choice.
+      !skips.has(m.id!, target.activityId) &&
       !mine.some((r) => r.actionId === target.id)
     );
   });
@@ -391,8 +395,11 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
     }
     await Parse.Object.saveAll(rows, master);
     // Meal checks' lines are health data too (docs/plans/day-companions.md, section 2).
-    const checks = await findAll(new Parse.Query('MealCheck').equalTo('trip', trip));
-    if (checks.length) await Parse.Object.destroyAll(checks, master);
+    // and so may be why someone sat a step out (docs/plans/quiet-helpers.md, section 2).
+    for (const className of ['MealCheck', 'StepSkip']) {
+      const rows = await findAll(new Parse.Query(className).equalTo('trip', trip));
+      if (rows.length) await Parse.Object.destroyAll(rows, master);
+    }
     trip.set('purgedAt', now);
     await trip.save(null, master);
     await audit(Parse, {

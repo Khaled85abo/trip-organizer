@@ -39,6 +39,7 @@ const point = (activity: TimelineActivity, open: Partial<TimelineAction>[] = [])
     choice: null,
     pod: null,
     joined: true,
+    skipped: false,
     changed: false,
     badge: null,
   }) as Point;

@@ -1,6 +1,6 @@
 # The guide's live screens
 
-Status: **built** (2026-12-26). All 54 screens of the guide are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
+Status: **built** (2026-12-26). All 56 screens of the guide (54 at first; two more came with the [quiet helpers](quiet-helpers.md) on 2026-12-29) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
 
 ## 1. Why
 
@@ -47,7 +47,7 @@ flowchart LR
 `npm run guide:record` (`e2e/guide/record.spec.ts`) plays the trip's story once, in English, with the clock at the story's moment: a week before, the evening before, the morning, a lost member, a storm, after the trip (`e2e/guide/story.ts`). It takes about a minute and a half. Before anything is saved it is cleaned (`e2e/guide/compose.ts`):
 
 - **Words become references.** A text the app stores with translations is replaced by its key in the demo trip's table (`{ "$word": "boat" }`). The page puts the reader's language back. A text that is not in the table stops the recording, so no translatable text can stay in English unnoticed. What a person types in one language (a name, a role, a photo's caption) stays as typed, as in the app.
-- **Shared answers are kept once.** 54 screens need 112 different answers; each screen lists the ones it uses.
+- **Shared answers are kept once.** 56 screens need 122 different answers; each screen lists the ones it uses.
 - **Ids are replaced** by readable, stable ones (`guideBoat`), and the server's times by the story's. A new demo trip still moves some of them by seconds, so a full recording changes more lines than what really changed.
 - **Nothing secret is kept.** Session tokens and device ids are dropped; a signed file address or a token in an answer stops the recording.
 - **Pictures and streets** the answers point to are copied to `public/guide/media` and `public/guide/map`, once for all languages. Of the streets only the layers the app's map draws and the letters its names use are kept (`e2e/guide/streets.ts`): 0.3 MB instead of 1.3, the same picture to the pixel.
@@ -94,9 +94,9 @@ It is not a page of the app, so it has no request to record. `npm run guide:emai
 
 ## 4. Offline
 
-The service worker (v13) keeps guide pages, live screens and their pictures as they are read: network first, the kept copy without signal.
+The service worker (v14) keeps guide pages, live screens and their pictures as they are read: network first, the kept copy without signal.
 
-**Nine topics are kept ahead, whole, with a trip that is near.** When the worker prepares a member's trip ([offline plan](offline.md)), it also keeps the nine pages a member may need on the way with their 14 live screens, code, icons and photos (`GUIDE_AHEAD`, `GUIDE_SCREENS_AHEAD`), once per language and version. That is about 1 MB to download (about 10 MB unpacked, inside the 50 MB budget; most is the app's code, which the phone has anyway). Someone who only opens the site, a restaurant for example, loads just the nine pages' text as before.
+**Nine topics are kept ahead, whole, with a trip that is near.** When the worker prepares a member's trip ([offline plan](offline.md)), it also keeps the nine pages a member may need on the way with their 16 live screens, code, icons and photos (`GUIDE_AHEAD`, `GUIDE_SCREENS_AHEAD`), once per language and version. That is about 1 MB to download (about 10 MB unpacked, inside the 50 MB budget; most is the app's code, which the phone has anyway). Someone who only opens the site, a restaurant for example, loads just the nine pages' text as before.
 
 Left out on purpose: the streets behind the maps (0.3 MB for a drawing). Without signal those maps show their pins and route on plain land, as the app's own map does where nobody looked.
 

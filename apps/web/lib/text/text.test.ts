@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isolate, ltr, route } from './bidi';
+import { isolate, ltr, route, spokenText } from './bidi';
 import { fold } from './fold';
 
 describe('fold', () => {
@@ -36,5 +36,9 @@ describe('bidi', () => {
     expect(route(['Sandhamn', 'Strömkajen'], 'en')).toBe('⁨Sandhamn⁩ → ⁨Strömkajen⁩');
     expect(route(['Sandhamn', 'Strömkajen'], 'ar')).toBe('⁨Sandhamn⁩ ← ⁨Strömkajen⁩');
     expect(route(['Sandhamn', undefined], 'ar')).toBe('⁨Sandhamn⁩');
+  });
+
+  it('gives a voice the words without the marks', () => {
+    expect(spokenText(route(['Sandhamn', 'Strömkajen'], 'ar'))).toBe('Sandhamn, Strömkajen');
   });
 });

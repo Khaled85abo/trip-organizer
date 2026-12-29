@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Vykort är avstängda för den här resan.",
     "TOO_MANY_POSTCARDS": "Det är många vykort för en dag. Försök igen i morgon.",
     "PUSH_OFF": "Aviseringar på telefonen är inte inställda på den här servern än.",
-    "PUSH_SERVICE": "Webbläsarens aviseringstjänst går inte att använda. Prova en annan webbläsare."
+    "PUSH_SERVICE": "Webbläsarens aviseringstjänst går inte att använda. Prova en annan webbläsare.",
+    "STEP_OVER": "Det här steget är redan slut.",
+    "MOOD_ASKED": "Gruppen har redan fått frågan i dag.",
+    "MOOD_CLOSED": "Den här frågan har stängts.",
+    "TOO_MANY_QUESTIONS": "Listan med frågor är full. Ta bort en först."
   },
   "tripNav": {
     "label": "Resa",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} skrev till arrangörerna.} other {{name} skrev till dig.}}",
       "chat_reply": "{name} svarade på ditt meddelande i gruppchatten.",
       "meal_issue": "En deltagare sa att måltiden vid {activity} inte blev rätt. Tryck för att se.",
-      "safety_check": "{name} frågar: är du i säkerhet? Tryck för att svara."
+      "safety_check": "{name} frågar: är du i säkerhet? Tryck för att svara.",
+      "sits_out": "{scope, select, day {{name} står över resten av dagen, från {activity}.} back {{name} kommer ändå: {activity}.} other {{name} står över {activity}.}}",
+      "mood_check": "{name} undrar hur du mår.",
+      "wants_talk": "{name} vill gärna prata med en arrangör."
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "Nytt meddelande",
       "chat_reply": "Nytt svar",
       "meal_issue": "En måltid blev inte rätt",
-      "safety_check": "Är du i säkerhet?"
+      "safety_check": "Är du i säkerhet?",
+      "sits_out": "Står över",
+      "mood_check": "Hur är läget?",
+      "wants_talk": "Någon vill prata"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Resepass",
     "passportHint": "Deltagarna samlar en stämpel för varje steg de är med på. Stäng av det för formella resor.",
     "postcards": "Målade vykort",
-    "postcardsHint": "Deltagarna kan skicka stadens målade scen som vykort till dem där hemma. Stäng av det för skolresor."
+    "postcardsHint": "Deltagarna kan skicka stadens målade scen som vykort till dem där hemma. Stäng av det för skolresor.",
+    "nameGame": "Namnleken",
+    "nameGameHint": "På vem är vem: ett ansikte och fyra namn, för den som vill öva. Hur det går stannar i vars och ens telefon."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {något att göra} other {# saker att göra}}",
       "done": "klart",
-      "cancelled": "inställd"
+      "cancelled": "inställd",
+      "skipped": "står över"
     },
     "changes": {
       "created": "Nytt: {activity}",
@@ -1414,9 +1427,6 @@
     },
     "preparing": "Förbereder…"
   },
-  "themeSuggest": {},
-  "countdown": {},
-  "moments": {},
   "photos": {
     "title": "Foton & videor",
     "count": "{count, plural, =0 {Inget än} one {# foto eller video} other {# foton och videor}}",
@@ -1598,7 +1608,8 @@
       "delete": "Ta bort",
       "remove": "Ta bort för alla",
       "pin": "Fäst för alla",
-      "unpin": "Lossa"
+      "unpin": "Lossa",
+      "addQuestion": "Lägg till i frågor för alla"
     },
     "deleteTitle": "Ta bort meddelandet?",
     "deleteBody": "Det försvinner för alla. Det går inte att ångra.",
@@ -1618,10 +1629,9 @@
       "hide": "redigerat · dölj tidigare versioner",
       "title": "Tidigare versioner",
       "version": "Skrivet {time}"
-    }
+    },
+    "questionHint": "Alla på resan kommer att läsa det här. Ta bort allt som visar vem som frågade."
   },
-  "polls": {},
-  "feedback": {},
   "map": {
     "title": "Karta",
     "loading": "Laddar kartan",
@@ -1759,7 +1769,6 @@
     "mapLabel": "Karta för att sätta ut nålen",
     "use": "Använd den här platsen"
   },
-  "calendar": {},
   "pwa": {
     "title": "Ha resan ett tryck bort",
     "body": "Lägg {app} på hemskärmen. Den öppnas i helskärm, som en app.",
@@ -3048,5 +3057,204 @@
     "clearing": "Rensar…",
     "cleared": "Rensat. Det dina resor behöver nu kommer tillbaka när du är online.",
     "hint": "En resa sparas från två dagar innan till dagen efter, inom {budget} MB."
+  },
+  "sitOut": {
+    "link": "Stå över det här",
+    "title": "Stå över det här?",
+    "body": "Steget står kvar i din plan och det du valt sparas. Du kan ångra dig ända tills det är slut.",
+    "scopeLabel": "Hur mycket?",
+    "scopeStep": "Bara det här steget",
+    "scopeDay": "Det här och allt efter det den dagen",
+    "reasonLabel": "Varför? (valfritt, bara arrangörerna läser det)",
+    "confirm": "Stå över",
+    "cancel": "Strunt i det",
+    "done": "Du står över det här. Arrangörerna vet om det.",
+    "back": "Jag kommer ändå",
+    "dashboardTitle": "Står över",
+    "dashboardHint": "Kommande steg, redan borträknade i siffrorna. Bara arrangörer ser varför."
+  },
+  "mood": {
+    "question": "Hur är läget?",
+    "hint": "Arrangörerna ser hur många som valt varje ansikte, aldrig vem.",
+    "good": "Bra",
+    "tired": "Trött",
+    "rough": "Tuff dag",
+    "talk": "Jag vill gärna prata med en arrangör",
+    "talkHint": "De ser ditt namn, inte vilket ansikte du valde.",
+    "send": "Skicka",
+    "thanks": "Tack. Ta hand om dig.",
+    "thanksTalk": "Tack. Arrangörerna vet att du vill prata.",
+    "dashboardTitle": "Hur mår alla?",
+    "dashboardHint": "En fråga med tre ansikten, högst en gång om dagen. Du ser antal, aldrig vems ansikte som är vems.",
+    "ask": "Fråga gruppen",
+    "answered": "{count, plural, one {# svar} other {# svar}}",
+    "openUntil": "öppen till {time}",
+    "tooFew": "Siffrorna visas när tre har svarat.",
+    "talkTitle": "Vill gärna prata",
+    "writeTo": "Skriv till {name}"
+  },
+  "questions": {
+    "title": "Frågor och svar",
+    "tagline": "Det arrangörerna har svarat på, för alla.",
+    "loadError": "Frågorna kunde inte laddas.",
+    "search": "Sök bland frågorna",
+    "nothingFound": "Ingen fråga matchar det",
+    "empty": "Inga frågor än",
+    "emptyOrganizer": "Lägg till det folk ofta frågar. Du kan också göra det från ditt svar i en privat chatt.",
+    "emptyMember": "När arrangörerna svarar på något för alla visas det här.",
+    "askOrganizers": "Fråga arrangörerna",
+    "add": "Lägg till en fråga",
+    "addTitle": "En fråga för alla",
+    "editTitle": "Redigera frågan",
+    "edit": "Redigera ”{question}”",
+    "questionLabel": "Fråga",
+    "answerLabel": "Svar",
+    "stepLabel": "Om ett steg",
+    "noStep": "Hela resan",
+    "save": "Spara för alla",
+    "remove": "Ta bort",
+    "aboutStep": "Frågor om det här steget · {count}",
+    "answeredAlready": "Kanske redan besvarat"
+  },
+  "nameGame": {
+    "title": "Namnleken",
+    "tagline": "Ett ansikte och fyra namn. En minut räcker.",
+    "play": "Spela",
+    "start": "Börja",
+    "again": "Spela igen",
+    "known": "Du kan {known} av {total} ansikten",
+    "clock": "Spela på tid",
+    "clockHint": "En minut. Stäng av för att ta den tid du vill.",
+    "private": "Bara du ser hur det går. Det stannar i den här telefonen.",
+    "who": "Vem är det här?",
+    "faceAlt": "Ett foto av någon på resan",
+    "seconds": "{count} s",
+    "right": "Rätt!",
+    "wrong": "Det här är {name}",
+    "next": "Nästa",
+    "stop": "Sluta",
+    "result": "{right} av {asked} rätt",
+    "lookAgain": "Titta på de här en gång till:",
+    "tooFew": "Inte tillräckligt många foton än",
+    "tooFewBody": "Leken börjar när fyra andra har ett foto på sitt kort.",
+    "off": "Namnleken är avstängd för den här resan",
+    "toDirectory": "Till vem är vem"
+  },
+  "medicine": {
+    "title": "Mediciner",
+    "tagline": "Påminnelser som följer måltiderna och klockan, var du än är.",
+    "loadError": "Resan kunde inte läsas in",
+    "cannotRing": "Appen kan inte ringa när den är stängd. En påminnelse syns på Min resa när du öppnar den. Ställ också ett larm i telefonen för det du inte får missa.",
+    "unreadable": "Dina påminnelser i den här telefonen kunde inte läsas. Lita inte på dem: skriv in dem igen.",
+    "startAgain": "Börja om",
+    "add": "Lägg till en påminnelse",
+    "editTitle": "Ändra påminnelsen",
+    "edit": "Ändra {name}",
+    "remove": "Ta bort {name}",
+    "removeConfirm": "Ta bort påminnelsen ”{name}”?",
+    "today": "I dag",
+    "yours": "Dina påminnelser",
+    "empty": "Inga påminnelser än",
+    "emptyBody": "Lägg till en för varje tid på dagen. De gäller från resans första dag till den sista.",
+    "withMeal": "{meal} · {time} de dagar den inte finns",
+    "atThere": "{time}, lokal tid",
+    "atHome": "{time}, tiden hemma",
+    "homeIs": "{home} hemma är {there} där",
+    "homeIsNext": "{home} hemma är {there} där, dagen efter",
+    "homeIsBefore": "{home} hemma är {there} där, dagen innan",
+    "sameTime": "Klockan är densamma där som hemma.",
+    "clocks": "De två klockorna",
+    "homeZone": "Tidszon hemma",
+    "askSomeone": "Klockorna skiljer sig flera timmar åt. Fråga din läkare eller ditt apotek hur du ska flytta din medicin.",
+    "privacy": "Allt här stannar i den här telefonen. Ingen på resan ser det, och det raderas när du loggar ut.",
+    "name": "Vad du ska ta",
+    "nameHint": "Med dina egna ord. Det syns på Min resa, så ett smeknamn går också bra.",
+    "when": "När",
+    "kinds": {
+      "meal": "Till en måltid",
+      "home": "Tid hemma",
+      "there": "Lokal tid"
+    },
+    "kindHints": {
+      "meal": "Flyttas när arrangörerna flyttar måltiden.",
+      "home": "Behåller samma antal timmar mellan doserna som hemma.",
+      "there": "Efter klockan där resan är."
+    },
+    "meal": "Vilken måltid",
+    "time": "Tid",
+    "timeWithoutMeal": "Tid de dagar måltiden inte finns",
+    "notKept": "Telefonen sparade inte påminnelsen. Den kan vara i privat läge eller full.",
+    "due": "Dags för din medicin",
+    "atWithStep": "{time}, till {step}",
+    "taken": "Tagen",
+    "takenLabel": "{name}: tagen",
+    "leave": "Inte den här gången",
+    "leaveLabel": "{name}: inte den här gången",
+    "left": "inte den här gången"
+  },
+  "simple": {
+    "setting": "Enkel vy",
+    "settingHint": "Min resa i tre stora delar: nu, härnäst och hjälp. Bara i den här telefonen.",
+    "now": "Nu",
+    "next": "Härnäst",
+    "help": "Hjälp",
+    "nothingNow": "Inget just nu.",
+    "nothingNext": "Inget mer är planerat.",
+    "tomorrow": "I morgon",
+    "allDay": "Hela dagen",
+    "until": "Till {when}",
+    "leaveAt": "Gå kl. {time}. Det tar ungefär {count, plural, one {# minut} other {# minuter}} till fots.",
+    "leaveNow": "Gå nu. Det tar ungefär {count, plural, one {# minut} other {# minuter}} till fots.",
+    "way": "Visa vägen",
+    "more": "Berätta mer",
+    "opened": "Du öppnade",
+    "read": "Läs upp för mig",
+    "stopReading": "Sluta läsa",
+    "call": "Ring {name}",
+    "write": "Skriv till arrangörerna",
+    "lost": "Jag har gått vilse",
+    "emergency": "Nödkort",
+    "showAll": "Visa allt"
+  },
+  "doors": {
+    "title": "Resans adventskalender",
+    "hint": "En lucka på Min resa för var och en av de sista dagarna före avresan. Varje öppnad lucka visar en bit av omslagsbilden.",
+    "howMany": "Hur långt före avresan",
+    "off": "Av",
+    "days": "{count, plural, one {# dag} other {# dagar}}",
+    "saveFirst": "Spara inställningarna för att ändra luckorna.",
+    "fromTrip": "Fylls från resan",
+    "departure": "{date}, avresa",
+    "edit": "Luckan {date}",
+    "behind": "Vad som finns bakom luckan",
+    "kinds": {
+      "trip": "Från resan",
+      "note": "Några ord",
+      "member": "En person"
+    },
+    "tripHint": "Något från själva resan: ett steg att se fram emot, ett val som snart stänger, vädret eller packlistan.",
+    "who": "Vem",
+    "choose": "Välj någon",
+    "text": "Dina ord",
+    "memberHint": "Till exempel något att fråga personen om. Stäm av med personen först.",
+    "daysLeft": "{count, plural, one {# dag kvar} other {# dagar kvar}}",
+    "today": "I dag är det dags!",
+    "openToday": "Öppna dagens lucka.",
+    "comeBack": "Nästa lucka öppnas i morgon.",
+    "fold": "Fäll ihop kalendern",
+    "unfold": "Visa kalendern",
+    "closed": "Stängd till {date}",
+    "open": "Öppna luckan {date}",
+    "lookAgain": "Titta bakom luckan {date} igen",
+    "meet": "Möt {name}",
+    "toDirectory": "Till vem är vem",
+    "seeYou": "Vi ses kl. {time}",
+    "firstStep": "Det börjar med",
+    "closesSoon": "{what}: öppet till {when}",
+    "lookForward": "Något att se fram emot",
+    "weather": "Omkring {temp}° när ni kommer fram.",
+    "packing": "I morgon börjar det. Är allt packat?",
+    "toPacking": "Till packlistan",
+    "wait": "Planen håller på att ta form. Titta snart igen."
   }
 }

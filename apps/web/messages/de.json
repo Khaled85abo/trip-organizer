@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Postkarten sind für diese Reise ausgeschaltet.",
     "TOO_MANY_POSTCARDS": "Das sind viele Postkarten für einen Tag. Versuch es morgen wieder.",
     "PUSH_OFF": "Benachrichtigungen auf dem Telefon sind auf diesem Server noch nicht eingerichtet.",
-    "PUSH_SERVICE": "Der Benachrichtigungsdienst dieses Browsers kann nicht genutzt werden. Versuch einen anderen Browser."
+    "PUSH_SERVICE": "Der Benachrichtigungsdienst dieses Browsers kann nicht genutzt werden. Versuch einen anderen Browser.",
+    "STEP_OVER": "Dieser Punkt ist schon vorbei.",
+    "MOOD_ASKED": "Die Gruppe wurde heute schon gefragt.",
+    "MOOD_CLOSED": "Diese Frage ist geschlossen.",
+    "TOO_MANY_QUESTIONS": "Die Fragenliste ist voll. Entferne zuerst eine."
   },
   "tripNav": {
     "label": "Reise",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} hat den Organisatoren geschrieben.} other {{name} hat dir geschrieben.}}",
       "chat_reply": "{name} hat im Gruppenchat auf deine Nachricht geantwortet.",
       "meal_issue": "Ein Mitglied hat gemeldet, dass sein Essen bei {activity} nicht richtig war. Tippen zum Ansehen.",
-      "safety_check": "{name} fragt: Bist du in Sicherheit? Tippen zum Antworten."
+      "safety_check": "{name} fragt: Bist du in Sicherheit? Tippen zum Antworten.",
+      "sits_out": "{scope, select, day {{name} setzt für den Rest des Tages aus, ab: {activity}.} back {{name} kommt doch mit: {activity}.} other {{name} setzt aus: {activity}.}}",
+      "mood_check": "{name} fragt, wie es dir geht.",
+      "wants_talk": "{name} möchte mit dem Orgateam reden."
     },
     "markAllRead": "Alle als gelesen markieren",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "Neue Nachricht",
       "chat_reply": "Neue Antwort",
       "meal_issue": "Ein Essen war nicht richtig",
-      "safety_check": "Bist du in Sicherheit?"
+      "safety_check": "Bist du in Sicherheit?",
+      "sits_out": "Setzt aus",
+      "mood_check": "Wie geht es dir?",
+      "wants_talk": "Jemand möchte reden"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Reisepass",
     "passportHint": "Mitglieder sammeln für jeden Programmpunkt, bei dem sie dabei sind, einen Stempel. Für formelle Reisen ausschalten.",
     "postcards": "Gemalte Postkarten",
-    "postcardsHint": "Mitglieder können die gemalte Szene der Stadt als Postkarte an Leute zu Hause schicken. Für Schulfahrten ausschalten."
+    "postcardsHint": "Mitglieder können die gemalte Szene der Stadt als Postkarte an Leute zu Hause schicken. Für Schulfahrten ausschalten.",
+    "nameGame": "Das Namensspiel",
+    "nameGameHint": "Bei Wer ist wer: ein Gesicht und vier Namen, für alle, die üben möchten. Der Fortschritt bleibt auf dem eigenen Handy."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {Aktion nötig} other {# Aktionen nötig}}",
       "done": "erledigt",
-      "cancelled": "abgesagt"
+      "cancelled": "abgesagt",
+      "skipped": "setzt aus"
     },
     "changes": {
       "created": "Neu: {activity}",
@@ -1595,7 +1608,8 @@
       "delete": "Löschen",
       "remove": "Für alle entfernen",
       "pin": "Für alle anheften",
-      "unpin": "Lösen"
+      "unpin": "Lösen",
+      "addQuestion": "Zu den Fragen für alle"
     },
     "deleteTitle": "Diese Nachricht löschen?",
     "deleteBody": "Sie verschwindet für alle. Das lässt sich nicht rückgängig machen.",
@@ -1615,7 +1629,8 @@
       "hide": "bearbeitet · frühere Versionen ausblenden",
       "title": "Frühere Versionen",
       "version": "Geschrieben {time}"
-    }
+    },
+    "questionHint": "Alle auf der Reise lesen das. Nimm alles heraus, was zeigt, wer gefragt hat."
   },
   "map": {
     "title": "Karte",
@@ -1773,6 +1788,80 @@
     "back": "Du bist wieder online",
     "waiting": "{count, plural, one {# Änderung wartet aufs Senden.} other {# Änderungen warten aufs Senden.}}",
     "waitingShort": "{count, plural, one {# wartet} other {# warten}}"
+  },
+  "notificationSettings": {
+    "title": "Benachrichtigungen",
+    "back": "Zurück zu deinem Profil",
+    "intro": "Wähle, was dich erreicht und wie. Alles wartet auch unter der Glocke in der App.",
+    "summary": {
+      "phone": "Auf diesem Telefon",
+      "email": "E-Mail",
+      "appOnly": "Nur in der App",
+      "quiet": "Ruhe {from}–{to}"
+    },
+    "phone": {
+      "title": "Auf diesem Telefon",
+      "label": "Benachrichtigungen auf diesem Telefon",
+      "off": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
+      "on": "An: Dieses Telefon erfährt, was sich auf deinen Reisen tut.",
+      "blocked": "Benachrichtigungen dieser App sind im Browser blockiert. Erlaube sie in den Website-Einstellungen des Browsers und komm dann hierher zurück.",
+      "installFirst": "Auf iPhone und iPad füge die App zuerst zum Home-Bildschirm hinzu und schalte die Benachrichtigungen dann dort ein.",
+      "unsupported": "Dieser Browser kann die Benachrichtigungen der App nicht anzeigen. Chrome, Edge, Firefox und Safari können es.",
+      "productionOnly": "Benachrichtigungen auf dem Telefon funktionieren in der installierten App, nicht in der Entwicklung.",
+      "unavailable": "Benachrichtigungen auf dem Telefon sind auf diesem Server noch nicht eingerichtet.",
+      "test": "Test senden",
+      "testSent": "Gesendet. Er sollte gleich ankommen.",
+      "testFailed": "Dieses Telefon war nicht erreichbar. Schalte die Benachrichtigungen aus und wieder ein."
+    },
+    "email": {
+      "title": "E-Mail",
+      "label": "E-Mail-Benachrichtigungen",
+      "hint": "Erinnerungen und Änderungen auch per E-Mail. Anmeldecodes kommen immer."
+    },
+    "groups": {
+      "title": "Worüber du Bescheid bekommst",
+      "hint": "Für jede Art von Neuigkeit: auf diesem Telefon, per E-Mail oder beides.",
+      "phoneRule": "Damit dein Telefon es wert bleibt, hinzuhören, bekommt es nur, was dich bald braucht: Sicherheit und Hilfe, eine Änderung an einem Programmpunkt in den nächsten 12 Stunden, Erinnerungen, Nachrichten. Der Rest kommt per E-Mail und wartet unter der Glocke. Abgesehen von Sicherheit und dringenden Änderungen höchstens 6 am Tag.",
+      "push": "Telefon",
+      "email": "E-Mail",
+      "phoneAlways": "Telefon: immer",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Sicherheit und Hilfe",
+        "hint": "Sicherheitschecks, Bitten um Hilfe und mit dir geteilte Standorte. Sicherheitschecks und Bitten um Hilfe erreichen ein Telefon mit eingeschalteten Benachrichtigungen auch in den Ruhezeiten."
+      },
+      "plan": {
+        "name": "Änderungen am Plan",
+        "hint": "Ein Programmpunkt, der sich verschiebt oder abgesagt wird, eine Wahl, die du neu treffen musst, ein frei gewordener Platz, Live-Neuigkeiten von einem Restaurant."
+      },
+      "reminders": {
+        "name": "Erinnerungen",
+        "hint": "Aufgaben, die bald schließen, und ein Organisator, der auf deine Antwort wartet."
+      },
+      "chat": {
+        "name": "Nachrichten",
+        "hint": "Eine private Nachricht oder eine Antwort an dich im Gruppenchat."
+      },
+      "organizer": {
+        "name": "Für Organisatoren",
+        "hint": "Wenn du organisierst: Jemand möchte mitmachen, eine Einwilligung wird widerrufen, ein Menü wird veröffentlicht, ein Essen war nicht in Ordnung."
+      }
+    },
+    "quiet": {
+      "title": "Ruhezeiten",
+      "label": "Telefone ruhig halten",
+      "hint": "Nach der Uhr dieses Telefons. Sicherheitschecks und Bitten um Hilfe kommen trotzdem durch, ebenso eine dringende Änderung an einem Programmpunkt, der vor dem Ende der Ruhezeiten beginnt. Der Rest wartet unter der Glocke.",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "saveFailed": "Deine Änderung konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "offer": {
+      "title": "Reise-Neuigkeiten auf diesem Telefon",
+      "body": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
+      "installFirst": "Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen, dann Zum Home-Bildschirm). Schalte die Benachrichtigungen dann dort ein.",
+      "turnOn": "Einschalten",
+      "notNow": "Nicht jetzt"
+    }
   },
   "help": {
     "askShort": "Hilfe holen",
@@ -2969,78 +3058,203 @@
     "cleared": "Geleert. Was deine Reisen jetzt brauchen, kommt zurück, wenn du online bist.",
     "hint": "Eine Reise wird von zwei Tagen vorher bis zum Tag danach gespeichert, höchstens {budget} MB."
   },
-  "notificationSettings": {
-    "title": "Benachrichtigungen",
-    "back": "Zurück zu deinem Profil",
-    "intro": "Wähle, was dich erreicht und wie. Alles wartet auch unter der Glocke in der App.",
-    "summary": {
-      "phone": "Auf diesem Telefon",
-      "email": "E-Mail",
-      "appOnly": "Nur in der App",
-      "quiet": "Ruhe {from}–{to}"
+  "sitOut": {
+    "link": "Hier aussetzen",
+    "title": "Hier aussetzen?",
+    "body": "Der Punkt bleibt in deinem Plan, und was du gewählt hast, bleibt gespeichert. Du kannst jederzeit wieder dazukommen, bis er vorbei ist.",
+    "scopeLabel": "Wie lange?",
+    "scopeStep": "Nur diesen Punkt",
+    "scopeDay": "Diesen Punkt und alles danach an dem Tag",
+    "reasonLabel": "Warum? (optional, nur das Orgateam liest es)",
+    "confirm": "Aussetzen",
+    "cancel": "Doch nicht",
+    "done": "Du setzt hier aus. Das Orgateam weiß Bescheid.",
+    "back": "Ich komme doch mit",
+    "dashboardTitle": "Setzen aus",
+    "dashboardHint": "Kommende Punkte, in den Zahlen schon abgezogen. Den Grund sieht nur das Orgateam."
+  },
+  "mood": {
+    "question": "Wie geht es dir?",
+    "hint": "Das Orgateam sieht, wie oft jedes Gesicht gewählt wurde, nie von wem.",
+    "good": "Gut",
+    "tired": "Müde",
+    "rough": "Harter Tag",
+    "talk": "Ich möchte mit dem Orgateam reden",
+    "talkHint": "Es sieht deinen Namen, nicht das gewählte Gesicht.",
+    "send": "Senden",
+    "thanks": "Danke. Pass auf dich auf.",
+    "thanksTalk": "Danke. Das Orgateam weiß, dass du reden möchtest.",
+    "dashboardTitle": "Wie geht es allen?",
+    "dashboardHint": "Eine Frage mit drei Gesichtern, höchstens einmal am Tag. Du siehst Zahlen, nie wer was gewählt hat.",
+    "ask": "Gruppe fragen",
+    "answered": "{count, plural, one {# Antwort} other {# Antworten}}",
+    "openUntil": "offen bis {time}",
+    "tooFew": "Die Zahlen erscheinen ab drei Antworten.",
+    "talkTitle": "Möchten reden",
+    "writeTo": "An {name} schreiben"
+  },
+  "questions": {
+    "title": "Fragen und Antworten",
+    "tagline": "Was das Orgateam beantwortet hat, für alle.",
+    "loadError": "Die Fragen konnten nicht geladen werden.",
+    "search": "Fragen durchsuchen",
+    "nothingFound": "Keine passende Frage",
+    "empty": "Noch keine Fragen",
+    "emptyOrganizer": "Füge hinzu, was oft gefragt wird. Das geht auch aus deiner Antwort in einem privaten Chat.",
+    "emptyMember": "Wenn das Orgateam etwas für alle beantwortet, erscheint es hier.",
+    "askOrganizers": "Orgateam fragen",
+    "add": "Frage hinzufügen",
+    "addTitle": "Eine Frage für alle",
+    "editTitle": "Frage bearbeiten",
+    "edit": "„{question}“ bearbeiten",
+    "questionLabel": "Frage",
+    "answerLabel": "Antwort",
+    "stepLabel": "Zu einem Programmpunkt",
+    "noStep": "Die ganze Reise",
+    "save": "Für alle speichern",
+    "remove": "Entfernen",
+    "aboutStep": "Fragen zu diesem Programmpunkt · {count}",
+    "answeredAlready": "Vielleicht schon beantwortet"
+  },
+  "nameGame": {
+    "title": "Das Namensspiel",
+    "tagline": "Ein Gesicht und vier Namen. Eine Minute reicht.",
+    "play": "Spielen",
+    "start": "Los geht’s",
+    "again": "Noch einmal",
+    "known": "Du kennst {known} von {total} Gesichtern",
+    "clock": "Auf Zeit spielen",
+    "clockHint": "Eine Minute. Schalte es aus, um dir Zeit zu lassen.",
+    "private": "Nur du siehst, wie es läuft. Es bleibt auf diesem Handy.",
+    "who": "Wer ist das?",
+    "faceAlt": "Ein Foto von jemandem auf der Reise",
+    "seconds": "{count} s",
+    "right": "Richtig!",
+    "wrong": "Das ist {name}",
+    "next": "Weiter",
+    "stop": "Aufhören",
+    "result": "{right} von {asked} richtig",
+    "lookAgain": "Schau sie dir noch einmal an:",
+    "tooFew": "Noch nicht genug Fotos",
+    "tooFewBody": "Das Spiel beginnt, sobald vier andere ein Foto auf ihrer Karte haben.",
+    "off": "Das Namensspiel ist für diese Reise ausgeschaltet",
+    "toDirectory": "Zu Wer ist wer"
+  },
+  "medicine": {
+    "title": "Medikamente",
+    "tagline": "Erinnerungen, die den Mahlzeiten und der Uhr folgen, wo du auch bist.",
+    "loadError": "Die Reise konnte nicht geladen werden",
+    "cannotRing": "Diese App kann nicht klingeln, solange sie geschlossen ist. Eine Erinnerung steht auf Meine Reise, wenn du sie öffnest. Stell für alles, was du nicht verpassen darfst, auch einen Wecker auf dem Handy.",
+    "unreadable": "Deine Erinnerungen auf diesem Handy konnten nicht gelesen werden. Verlass dich nicht darauf: Schreib sie neu.",
+    "startAgain": "Neu anfangen",
+    "add": "Erinnerung hinzufügen",
+    "editTitle": "Erinnerung ändern",
+    "edit": "{name} ändern",
+    "remove": "{name} entfernen",
+    "removeConfirm": "Erinnerung „{name}“ entfernen?",
+    "today": "Heute",
+    "yours": "Deine Erinnerungen",
+    "empty": "Noch keine Erinnerungen",
+    "emptyBody": "Leg eine für jede Tageszeit an. Sie gelten vom ersten bis zum letzten Reisetag.",
+    "withMeal": "{meal} · {time} an Tagen ohne",
+    "atThere": "{time} Ortszeit",
+    "atHome": "{time}, Uhrzeit zu Hause",
+    "homeIs": "{home} zu Hause ist {there} dort",
+    "homeIsNext": "{home} zu Hause ist {there} dort, am nächsten Tag",
+    "homeIsBefore": "{home} zu Hause ist {there} dort, am Tag davor",
+    "sameTime": "Dort ist es genauso spät wie zu Hause.",
+    "clocks": "Die zwei Uhren",
+    "homeZone": "Zeitzone zu Hause",
+    "askSomeone": "Die Uhren liegen mehrere Stunden auseinander. Frag in deiner Arztpraxis oder Apotheke, wie du die Einnahme verschiebst.",
+    "privacy": "Alles hier bleibt auf diesem Handy. Niemand auf der Reise sieht es, und beim Abmelden wird es gelöscht.",
+    "name": "Was du nimmst",
+    "nameHint": "In deinen Worten. Es steht auf Meine Reise, ein Spitzname geht also auch.",
+    "when": "Wann",
+    "kinds": {
+      "meal": "Zum Essen",
+      "home": "Zeit zu Hause",
+      "there": "Ortszeit"
     },
-    "phone": {
-      "title": "Auf diesem Telefon",
-      "label": "Benachrichtigungen auf diesem Telefon",
-      "off": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
-      "on": "An: Dieses Telefon erfährt, was sich auf deinen Reisen tut.",
-      "blocked": "Benachrichtigungen dieser App sind im Browser blockiert. Erlaube sie in den Website-Einstellungen des Browsers und komm dann hierher zurück.",
-      "installFirst": "Auf iPhone und iPad füge die App zuerst zum Home-Bildschirm hinzu und schalte die Benachrichtigungen dann dort ein.",
-      "unsupported": "Dieser Browser kann die Benachrichtigungen der App nicht anzeigen. Chrome, Edge, Firefox und Safari können es.",
-      "productionOnly": "Benachrichtigungen auf dem Telefon funktionieren in der installierten App, nicht in der Entwicklung.",
-      "unavailable": "Benachrichtigungen auf dem Telefon sind auf diesem Server noch nicht eingerichtet.",
-      "test": "Test senden",
-      "testSent": "Gesendet. Er sollte gleich ankommen.",
-      "testFailed": "Dieses Telefon war nicht erreichbar. Schalte die Benachrichtigungen aus und wieder ein."
+    "kindHints": {
+      "meal": "Verschiebt sich, wenn das Orgateam die Mahlzeit verschiebt.",
+      "home": "Behält denselben Abstand zwischen den Einnahmen wie zu Hause.",
+      "there": "Nach der Uhr am Reiseort."
     },
-    "email": {
-      "title": "E-Mail",
-      "label": "E-Mail-Benachrichtigungen",
-      "hint": "Erinnerungen und Änderungen auch per E-Mail. Anmeldecodes kommen immer."
+    "meal": "Welche Mahlzeit",
+    "time": "Uhrzeit",
+    "timeWithoutMeal": "Uhrzeit an Tagen ohne diese Mahlzeit",
+    "notKept": "Das Handy hat die Erinnerung nicht gespeichert. Vielleicht ist es im privaten Modus oder voll.",
+    "due": "Zeit für dein Medikament",
+    "atWithStep": "{time}, zu: {step}",
+    "taken": "Genommen",
+    "takenLabel": "{name}: genommen",
+    "leave": "Diesmal nicht",
+    "leaveLabel": "{name}: diesmal nicht",
+    "left": "diesmal nicht"
+  },
+  "simple": {
+    "setting": "Einfache Ansicht",
+    "settingHint": "Meine Reise in drei großen Blöcken: jetzt, danach und Hilfe. Nur auf diesem Handy.",
+    "now": "Jetzt",
+    "next": "Danach",
+    "help": "Hilfe",
+    "nothingNow": "Gerade nichts.",
+    "nothingNext": "Es ist nichts weiter geplant.",
+    "tomorrow": "Morgen",
+    "allDay": "Ganztägig",
+    "until": "Bis {when}",
+    "leaveAt": "Geh um {time} los. Zu Fuß sind es etwa {count, plural, one {# Minute} other {# Minuten}}.",
+    "leaveNow": "Geh jetzt los. Zu Fuß sind es etwa {count, plural, one {# Minute} other {# Minuten}}.",
+    "way": "Zeig mir den Weg",
+    "more": "Mehr dazu",
+    "opened": "Du hast geöffnet",
+    "read": "Vorlesen",
+    "stopReading": "Vorlesen beenden",
+    "call": "{name} anrufen",
+    "write": "Dem Orgateam schreiben",
+    "lost": "Ich habe mich verlaufen",
+    "emergency": "Notfallkarte",
+    "showAll": "Alles zeigen"
+  },
+  "doors": {
+    "title": "Der Adventskalender der Reise",
+    "hint": "Ein Türchen auf Meine Reise für jeden der letzten Tage vor der Abreise. Jedes geöffnete Türchen zeigt ein Stück des Titelbilds.",
+    "howMany": "Wie lange vor der Abreise",
+    "off": "Aus",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "saveFirst": "Speichere die Einstellungen, um die Türchen zu ändern.",
+    "fromTrip": "Wird aus der Reise gefüllt",
+    "departure": "{date}, Abreise",
+    "edit": "Türchen: {date}",
+    "behind": "Was hinter dem Türchen steckt",
+    "kinds": {
+      "trip": "Aus der Reise",
+      "note": "Ein paar Worte",
+      "member": "Eine Person"
     },
-    "groups": {
-      "title": "Worüber du Bescheid bekommst",
-      "hint": "Für jede Art von Neuigkeit: auf diesem Telefon, per E-Mail oder beides.",
-      "phoneRule": "Damit dein Telefon es wert bleibt, hinzuhören, bekommt es nur, was dich bald braucht: Sicherheit und Hilfe, eine Änderung an einem Programmpunkt in den nächsten 12 Stunden, Erinnerungen, Nachrichten. Der Rest kommt per E-Mail und wartet unter der Glocke. Abgesehen von Sicherheit und dringenden Änderungen höchstens 6 am Tag.",
-      "push": "Telefon",
-      "email": "E-Mail",
-      "phoneAlways": "Telefon: immer",
-      "channel": "{group}: {channel}",
-      "safety": {
-        "name": "Sicherheit und Hilfe",
-        "hint": "Sicherheitschecks, Bitten um Hilfe und mit dir geteilte Standorte. Sicherheitschecks und Bitten um Hilfe erreichen ein Telefon mit eingeschalteten Benachrichtigungen auch in den Ruhezeiten."
-      },
-      "plan": {
-        "name": "Änderungen am Plan",
-        "hint": "Ein Programmpunkt, der sich verschiebt oder abgesagt wird, eine Wahl, die du neu treffen musst, ein frei gewordener Platz, Live-Neuigkeiten von einem Restaurant."
-      },
-      "reminders": {
-        "name": "Erinnerungen",
-        "hint": "Aufgaben, die bald schließen, und ein Organisator, der auf deine Antwort wartet."
-      },
-      "chat": {
-        "name": "Nachrichten",
-        "hint": "Eine private Nachricht oder eine Antwort an dich im Gruppenchat."
-      },
-      "organizer": {
-        "name": "Für Organisatoren",
-        "hint": "Wenn du organisierst: Jemand möchte mitmachen, eine Einwilligung wird widerrufen, ein Menü wird veröffentlicht, ein Essen war nicht in Ordnung."
-      }
-    },
-    "quiet": {
-      "title": "Ruhezeiten",
-      "label": "Telefone ruhig halten",
-      "hint": "Nach der Uhr dieses Telefons. Sicherheitschecks und Bitten um Hilfe kommen trotzdem durch, ebenso eine dringende Änderung an einem Programmpunkt, der vor dem Ende der Ruhezeiten beginnt. Der Rest wartet unter der Glocke.",
-      "from": "Von",
-      "to": "Bis"
-    },
-    "saveFailed": "Deine Änderung konnte nicht gespeichert werden. Versuch es noch einmal.",
-    "offer": {
-      "title": "Reise-Neuigkeiten auf diesem Telefon",
-      "body": "Änderungen, Erinnerungen und Sicherheitschecks, auch wenn die App geschlossen ist.",
-      "installFirst": "Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen, dann Zum Home-Bildschirm). Schalte die Benachrichtigungen dann dort ein.",
-      "turnOn": "Einschalten",
-      "notNow": "Nicht jetzt"
-    }
+    "tripHint": "Etwas aus der Reise selbst: ein Programmpunkt zum Freuen, eine Auswahl, die bald endet, das Wetter oder die Packliste.",
+    "who": "Wer",
+    "choose": "Wähle jemanden",
+    "text": "Deine Worte",
+    "memberHint": "Zum Beispiel, wonach man sie fragen kann. Sprich es vorher mit der Person ab.",
+    "daysLeft": "{count, plural, one {Noch # Tag} other {Noch # Tage}}",
+    "today": "Heute geht es los!",
+    "openToday": "Öffne das Türchen von heute.",
+    "comeBack": "Das nächste Türchen öffnet sich morgen.",
+    "fold": "Kalender einklappen",
+    "unfold": "Kalender zeigen",
+    "closed": "Geschlossen bis {date}",
+    "open": "Türchen öffnen: {date}",
+    "lookAgain": "Noch einmal hinter das Türchen sehen: {date}",
+    "meet": "Das ist {name}",
+    "toDirectory": "Zu Wer ist wer",
+    "seeYou": "Bis um {time}",
+    "firstStep": "Es beginnt mit",
+    "closesSoon": "{what}: offen bis {when}",
+    "lookForward": "Etwas zum Freuen",
+    "weather": "Etwa {temp}° bei der Ankunft.",
+    "packing": "Morgen geht es los. Ist alles gepackt?",
+    "toPacking": "Zur Packliste",
+    "wait": "Der Plan nimmt noch Gestalt an. Schau bald wieder vorbei."
   }
 }

@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Bu gezide kartpostallar kapalı.",
     "TOO_MANY_POSTCARDS": "Bir gün için çok fazla kartpostal. Yarın tekrar deneyin.",
     "PUSH_OFF": "Telefon bildirimleri bu sunucuda henüz ayarlanmadı.",
-    "PUSH_SERVICE": "Bu tarayıcının bildirim hizmeti kullanılamıyor. Başka bir tarayıcı deneyin."
+    "PUSH_SERVICE": "Bu tarayıcının bildirim hizmeti kullanılamıyor. Başka bir tarayıcı deneyin.",
+    "STEP_OVER": "Bu adım zaten bitti.",
+    "MOOD_ASKED": "Gruba bugün zaten soruldu.",
+    "MOOD_CLOSED": "Bu soru kapandı.",
+    "TOO_MANY_QUESTIONS": "Soru listesi dolu. Önce birini kaldırın."
   },
   "tripNav": {
     "label": "Gezi",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} organizatörlere yazdı.} other {{name} size yazdı.}}",
       "chat_reply": "{name} grup sohbetindeki mesajınıza yanıt verdi.",
       "meal_issue": "Bir üye {activity} yemeğinin doğru olmadığını söyledi. Görmek için dokunun.",
-      "safety_check": "{name} soruyor: güvende misiniz? Yanıtlamak için dokunun."
+      "safety_check": "{name} soruyor: güvende misiniz? Yanıtlamak için dokunun.",
+      "sits_out": "{scope, select, day {{name} günün kalanına katılmıyor. İlk etkinlik: {activity}.} back {{name} yine de geliyor: {activity}.} other {{name} katılmıyor: {activity}.}}",
+      "mood_check": "{name} nasıl olduğunuzu soruyor.",
+      "wants_talk": "{name} bir organizatörle konuşmak istiyor."
     },
     "markAllRead": "Tümünü okundu say",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "Yeni mesaj",
       "chat_reply": "Yeni yanıt",
       "meal_issue": "Bir yemek doğru değildi",
-      "safety_check": "Güvende misiniz?"
+      "safety_check": "Güvende misiniz?",
+      "sits_out": "Katılmıyor",
+      "mood_check": "Nasılsınız?",
+      "wants_talk": "Biri konuşmak istiyor"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Gezi pasaportu",
     "passportHint": "Üyeler katıldıkları her adım için bir damga toplar. Resmî geziler için kapatın.",
     "postcards": "Boyalı kartpostallar",
-    "postcardsHint": "Üyeler şehrin boyalı manzarasını evdekilere kartpostal olarak gönderebilir. Okul gezileri için kapatın."
+    "postcardsHint": "Üyeler şehrin boyalı manzarasını evdekilere kartpostal olarak gönderebilir. Okul gezileri için kapatın.",
+    "nameGame": "İsim oyunu",
+    "nameGameHint": "Kim kimdir sayfasında: alıştırma yapmak isteyenler için bir yüz ve dört isim. Herkesin ilerlemesi kendi telefonunda kalır."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {işlem gerekiyor} other {# işlem gerekiyor}}",
       "done": "tamam",
-      "cancelled": "iptal"
+      "cancelled": "iptal",
+      "skipped": "katılmıyorsunuz"
     },
     "changes": {
       "created": "Yeni: {activity}",
@@ -1595,7 +1608,8 @@
       "delete": "Sil",
       "remove": "Herkes için kaldır",
       "pin": "Herkes için sabitle",
-      "unpin": "Sabitlemeyi kaldır"
+      "unpin": "Sabitlemeyi kaldır",
+      "addQuestion": "Herkesin sorularına ekle"
     },
     "deleteTitle": "Bu mesaj silinsin mi?",
     "deleteBody": "Herkes için kaybolur. Bu geri alınamaz.",
@@ -1615,7 +1629,8 @@
       "hide": "düzenlendi · önceki sürümleri gizle",
       "title": "Önceki sürümler",
       "version": "Yazıldı: {time}"
-    }
+    },
+    "questionHint": "Bunu gezideki herkes okuyacak. Kimin sorduğunu gösteren her şeyi çıkarın."
   },
   "map": {
     "title": "Harita",
@@ -1773,6 +1788,80 @@
     "back": "Yeniden çevrimiçisiniz",
     "waiting": "{count, plural, one {# değişiklik gönderilmeyi bekliyor.} other {# değişiklik gönderilmeyi bekliyor.}}",
     "waitingShort": "{count, plural, one {# bekliyor} other {# bekliyor}}"
+  },
+  "notificationSettings": {
+    "title": "Bildirimler",
+    "back": "Profilinize dönün",
+    "intro": "Size neyin, nasıl ulaşacağını seçin. Her şey uygulamada zil simgesinin altında da bekler.",
+    "summary": {
+      "phone": "Bu telefonda",
+      "email": "E-posta",
+      "appOnly": "Yalnızca uygulamada",
+      "quiet": "Sessiz {from}–{to}"
+    },
+    "phone": {
+      "title": "Bu telefonda",
+      "label": "Bu telefonda bildirimler",
+      "off": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
+      "on": "Açık: bu telefon gezilerinizle ilgili haberleri alıyor.",
+      "blocked": "Bu uygulamanın bildirimleri tarayıcıda engellenmiş. Tarayıcının site ayarlarından izin verin, sonra buraya dönün.",
+      "installFirst": "iPhone ve iPad’de önce uygulamayı Ana Ekrana ekleyin, ardından bildirimleri orada açın.",
+      "unsupported": "Bu tarayıcı uygulamanın bildirimlerini gösteremiyor. Chrome, Edge, Firefox ve Safari gösterebilir.",
+      "productionOnly": "Telefon bildirimleri geliştirme ortamında değil, yüklü uygulamada çalışır.",
+      "unavailable": "Telefon bildirimleri bu sunucuda henüz ayarlanmadı.",
+      "test": "Deneme gönder",
+      "testSent": "Gönderildi. Birazdan ulaşması gerekir.",
+      "testFailed": "Bu telefona ulaşılamadı. Bildirimleri kapatıp yeniden açın."
+    },
+    "email": {
+      "title": "E-posta",
+      "label": "E-posta bildirimleri",
+      "hint": "Hatırlatmalar ve değişiklikler e-postayla da gelir. Giriş kodları her zaman gelir."
+    },
+    "groups": {
+      "title": "Nelerden haberdar olursunuz",
+      "hint": "Her haber türü için: bu telefonda, e-postayla ya da ikisiyle de.",
+      "phoneRule": "Telefonunuz dikkate değer kalsın diye ona yalnızca yakında size ihtiyaç duyan şeyler gelir: güvenlik ve yardım, önümüzdeki 12 saatteki bir adımın değişikliği, hatırlatmalar, mesajlar. Gerisi e-postayla gelir ve zil simgesinin altında bekler. Güvenlik ve acil değişiklikler dışında günde en fazla 6.",
+      "push": "Telefon",
+      "email": "E-posta",
+      "phoneAlways": "Telefon: her zaman",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Güvenlik ve yardım",
+        "hint": "Güvenlik kontrolleri, yardım istekleri ve sizinle paylaşılan konumlar. Güvenlik kontrolleri ve yardım istekleri, bildirimleri açık bir telefona sessiz saatlerde bile ulaşır."
+      },
+      "plan": {
+        "name": "Plandaki değişiklikler",
+        "hint": "Yeri değişen ya da iptal edilen bir adım, yeniden yapılacak bir seçim, açılan bir yer, bir restorandan anlık haberler."
+      },
+      "reminders": {
+        "name": "Hatırlatmalar",
+        "hint": "Yakında kapanacak yapılacaklar ve yanıtınızı bekleyen bir organizatör."
+      },
+      "chat": {
+        "name": "Mesajlar",
+        "hint": "Özel bir mesaj ya da grup sohbetinde size verilen bir yanıt."
+      },
+      "organizer": {
+        "name": "Organizatörler için",
+        "hint": "Organize ettiğinizde: biri katılmak istiyor, bir onay geri çekildi, bir menü yayımlandı, bir yemek doğru değildi."
+      }
+    },
+    "quiet": {
+      "title": "Sessiz saatler",
+      "label": "Telefonlar sessiz kalsın",
+      "hint": "Bu telefonun saatine göre. Güvenlik kontrolleri ve yardım istekleri yine de ulaşır; sessiz saatler bitmeden başlayan bir adımdaki acil değişiklik de öyle. Gerisi zil simgesinin altında bekler.",
+      "from": "Başlangıç",
+      "to": "Bitiş"
+    },
+    "saveFailed": "Değişikliğiniz kaydedilemedi. Yeniden deneyin.",
+    "offer": {
+      "title": "Gezi haberlerini bu telefonda alın",
+      "body": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
+      "installFirst": "iPhone’da önce uygulamayı Ana Ekrana ekleyin (Paylaş, ardından Ana Ekrana Ekle). Sonra bildirimleri orada açın.",
+      "turnOn": "Aç",
+      "notNow": "Şimdi değil"
+    }
   },
   "help": {
     "askShort": "Yardım al",
@@ -2969,78 +3058,203 @@
     "cleared": "Temizlendi. Gezilerinizin şimdi ihtiyaç duyduğu şeyler çevrimiçi olduğunuzda geri gelir.",
     "hint": "Bir gezi iki gün öncesinden bir gün sonrasına kadar, en fazla {budget} MB olarak saklanır."
   },
-  "notificationSettings": {
-    "title": "Bildirimler",
-    "back": "Profilinize dönün",
-    "intro": "Size neyin, nasıl ulaşacağını seçin. Her şey uygulamada zil simgesinin altında da bekler.",
-    "summary": {
-      "phone": "Bu telefonda",
-      "email": "E-posta",
-      "appOnly": "Yalnızca uygulamada",
-      "quiet": "Sessiz {from}–{to}"
+  "sitOut": {
+    "link": "Buna katılma",
+    "title": "Bu adıma katılmayacak mısınız?",
+    "body": "Adım planınızda kalır ve seçimleriniz saklanır. Bitmeden önce istediğiniz zaman geri dönebilirsiniz.",
+    "scopeLabel": "Ne kadarına?",
+    "scopeStep": "Yalnızca bu adım",
+    "scopeDay": "Bu adım ve o gün sonrasındaki her şey",
+    "reasonLabel": "Neden? (isteğe bağlı, yalnızca organizatörler okur)",
+    "confirm": "Katılma",
+    "cancel": "Vazgeç",
+    "done": "Bu adıma katılmıyorsunuz. Organizatörlerin haberi var.",
+    "back": "Yine de geliyorum",
+    "dashboardTitle": "Katılmayanlar",
+    "dashboardHint": "Yaklaşan adımlar, sayılardan düşüldü. Nedenini yalnızca organizatörler görür."
+  },
+  "mood": {
+    "question": "Nasılsınız?",
+    "hint": "Organizatörler her yüzü kaç kişinin seçtiğini görür, kimin seçtiğini görmez.",
+    "good": "İyi",
+    "tired": "Yorgun",
+    "rough": "Zor bir gün",
+    "talk": "Bir organizatörle konuşmak istiyorum",
+    "talkHint": "Adınızı görürler, hangi yüzü seçtiğinizi görmezler.",
+    "send": "Gönder",
+    "thanks": "Teşekkürler. Kendinize iyi bakın.",
+    "thanksTalk": "Teşekkürler. Organizatörler konuşmak istediğinizi biliyor.",
+    "dashboardTitle": "Herkes nasıl?",
+    "dashboardHint": "Üç yüzlü tek bir soru, günde en fazla bir kez. Sayıları görürsünüz, kimin neyi seçtiğini görmezsiniz.",
+    "ask": "Gruba sor",
+    "answered": "{count, plural, one {# yanıt} other {# yanıt}}",
+    "openUntil": "kapanış: {time}",
+    "tooFew": "Sayılar üç kişi yanıtlayınca görünür.",
+    "talkTitle": "Konuşmak isteyenler",
+    "writeTo": "Mesaj yaz: {name}"
+  },
+  "questions": {
+    "title": "Sorular ve yanıtlar",
+    "tagline": "Organizatörlerin yanıtladıkları, herkes için.",
+    "loadError": "Sorular yüklenemedi.",
+    "search": "Sorularda ara",
+    "nothingFound": "Buna uyan soru yok",
+    "empty": "Henüz soru yok",
+    "emptyOrganizer": "Sık sorulanları ekleyin. Bunu özel sohbetteki yanıtınızdan da yapabilirsiniz.",
+    "emptyMember": "Organizatörler herkes için bir şey yanıtladığında burada görünür.",
+    "askOrganizers": "Organizatörlere sor",
+    "add": "Soru ekle",
+    "addTitle": "Herkes için bir soru",
+    "editTitle": "Soruyu düzenle",
+    "edit": "Düzenle: {question}",
+    "questionLabel": "Soru",
+    "answerLabel": "Yanıt",
+    "stepLabel": "İlgili adım",
+    "noStep": "Tüm gezi",
+    "save": "Herkes için kaydet",
+    "remove": "Kaldır",
+    "aboutStep": "Bu adımla ilgili sorular · {count}",
+    "answeredAlready": "Belki zaten yanıtlandı"
+  },
+  "nameGame": {
+    "title": "İsim oyunu",
+    "tagline": "Bir yüz ve dört isim. Bir dakika yeter.",
+    "play": "Oyna",
+    "start": "Başla",
+    "again": "Tekrar oyna",
+    "known": "{total} yüzden {known} tanesini tanıyorsunuz",
+    "clock": "Süreye karşı oyna",
+    "clockHint": "Bir dakika. İstediğiniz kadar sürsün diye kapatın.",
+    "private": "Nasıl gittiğini yalnızca siz görürsünüz. Bu telefonda kalır.",
+    "who": "Bu kim?",
+    "faceAlt": "Gezideki birinin fotoğrafı",
+    "seconds": "{count} sn",
+    "right": "Doğru!",
+    "wrong": "Bu kişi {name}",
+    "next": "Sonraki",
+    "stop": "Bitir",
+    "result": "{asked} yüzden {right} doğru",
+    "lookAgain": "Bunlara bir kez daha bakın:",
+    "tooFew": "Henüz yeterince fotoğraf yok",
+    "tooFewBody": "Oyun, dört kişinin daha kartında fotoğraf olunca başlar.",
+    "off": "İsim oyunu bu gezide kapalı",
+    "toDirectory": "Kim kimdir sayfasına"
+  },
+  "medicine": {
+    "title": "İlaçlar",
+    "tagline": "Nerede olursanız olun, öğünleri ve saati izleyen hatırlatmalar.",
+    "loadError": "Gezi yüklenemedi",
+    "cannotRing": "Bu uygulama kapalıyken çalamaz. Hatırlatma, uygulamayı açtığınızda Gezim’de görünür. Kaçırmamanız gerekenler için telefonunuzda da alarm kurun.",
+    "unreadable": "Bu telefondaki hatırlatmalarınız okunamadı. Onlara güvenmeyin, yeniden yazın.",
+    "startAgain": "Baştan başla",
+    "add": "Hatırlatma ekle",
+    "editTitle": "Hatırlatmayı değiştir",
+    "edit": "{name} hatırlatmasını değiştir",
+    "remove": "{name} hatırlatmasını sil",
+    "removeConfirm": "“{name}” hatırlatması silinsin mi?",
+    "today": "Bugün",
+    "yours": "Hatırlatmalarınız",
+    "empty": "Henüz hatırlatma yok",
+    "emptyBody": "Günün her saati için bir tane ekleyin. Gezinin ilk gününden son gününe kadar geçerlidir.",
+    "withMeal": "{meal} · olmadığı günlerde {time}",
+    "atThere": "Yerel saatle {time}",
+    "atHome": "Evdeki saatle {time}",
+    "homeIs": "Evde {home}, orada {there}",
+    "homeIsNext": "Evde {home}, orada ertesi gün {there}",
+    "homeIsBefore": "Evde {home}, orada bir önceki gün {there}",
+    "sameTime": "Oradaki saat evdekiyle aynı.",
+    "clocks": "İki saat",
+    "homeZone": "Evin saat dilimi",
+    "askSomeone": "Saatler arasında birkaç saat fark var. İlacınızın saatini nasıl kaydıracağınızı doktorunuza veya eczacınıza sorun.",
+    "privacy": "Buradaki her şey bu telefonda kalır. Gezideki kimse görmez ve oturumu kapattığınızda silinir.",
+    "name": "Ne alacaksınız",
+    "nameHint": "Kendi sözlerinizle. Gezim’de görünür, bu yüzden takma ad da olur.",
+    "when": "Ne zaman",
+    "kinds": {
+      "meal": "Yemekle",
+      "home": "Evdeki saat",
+      "there": "Yerel saat"
     },
-    "phone": {
-      "title": "Bu telefonda",
-      "label": "Bu telefonda bildirimler",
-      "off": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
-      "on": "Açık: bu telefon gezilerinizle ilgili haberleri alıyor.",
-      "blocked": "Bu uygulamanın bildirimleri tarayıcıda engellenmiş. Tarayıcının site ayarlarından izin verin, sonra buraya dönün.",
-      "installFirst": "iPhone ve iPad’de önce uygulamayı Ana Ekrana ekleyin, ardından bildirimleri orada açın.",
-      "unsupported": "Bu tarayıcı uygulamanın bildirimlerini gösteremiyor. Chrome, Edge, Firefox ve Safari gösterebilir.",
-      "productionOnly": "Telefon bildirimleri geliştirme ortamında değil, yüklü uygulamada çalışır.",
-      "unavailable": "Telefon bildirimleri bu sunucuda henüz ayarlanmadı.",
-      "test": "Deneme gönder",
-      "testSent": "Gönderildi. Birazdan ulaşması gerekir.",
-      "testFailed": "Bu telefona ulaşılamadı. Bildirimleri kapatıp yeniden açın."
+    "kindHints": {
+      "meal": "Organizatörler öğünü kaydırınca o da kayar.",
+      "home": "Dozlar arasındaki süreyi evdeki gibi tutar.",
+      "there": "Gezinin olduğu yerin saatine göre."
     },
-    "email": {
-      "title": "E-posta",
-      "label": "E-posta bildirimleri",
-      "hint": "Hatırlatmalar ve değişiklikler e-postayla da gelir. Giriş kodları her zaman gelir."
+    "meal": "Hangi öğün",
+    "time": "Saat",
+    "timeWithoutMeal": "O öğünün olmadığı günlerdeki saat",
+    "notKept": "Bu telefon hatırlatmayı saklamadı. Gizli modda veya dolu olabilir.",
+    "due": "İlaç vaktiniz",
+    "atWithStep": "{time}, {step} ile",
+    "taken": "Aldım",
+    "takenLabel": "{name}: aldım",
+    "leave": "Bu sefer değil",
+    "leaveLabel": "{name}: bu sefer değil",
+    "left": "bu sefer değil"
+  },
+  "simple": {
+    "setting": "Sade görünüm",
+    "settingHint": "Gezim üç büyük bölümde: şimdi, sırada ve yardım. Yalnızca bu telefonda.",
+    "now": "Şimdi",
+    "next": "Sırada",
+    "help": "Yardım",
+    "nothingNow": "Şu anda bir şey yok.",
+    "nothingNext": "Başka bir plan yok.",
+    "tomorrow": "Yarın",
+    "allDay": "Tüm gün",
+    "until": "Bitiş: {when}",
+    "leaveAt": "Saat {time} olunca çıkın. Yürüyerek yaklaşık {count, plural, one {# dakika} other {# dakika}}.",
+    "leaveNow": "Şimdi çıkın. Yürüyerek yaklaşık {count, plural, one {# dakika} other {# dakika}}.",
+    "way": "Yolu göster",
+    "more": "Daha fazlası",
+    "opened": "Açtığınız",
+    "read": "Bana oku",
+    "stopReading": "Okumayı durdur",
+    "call": "Ara: {name}",
+    "write": "Organizatörlere yaz",
+    "lost": "Kayboldum",
+    "emergency": "Acil durum kartı",
+    "showAll": "Her şeyi göster"
+  },
+  "doors": {
+    "title": "Gezinin geri sayım takvimi",
+    "hint": "Gezim’de, yola çıkmadan önceki son günlerin her biri için bir kapı. Açılan her kapı kapak fotoğrafının bir parçasını gösterir.",
+    "howMany": "Yola çıkmadan ne kadar önce",
+    "off": "Kapalı",
+    "days": "{count, plural, one {# gün} other {# gün}}",
+    "saveFirst": "Kapıları değiştirmek için ayarları kaydedin.",
+    "fromTrip": "Geziden doldurulur",
+    "departure": "{date}, yola çıkış",
+    "edit": "Kapı: {date}",
+    "behind": "Kapının arkasında ne var",
+    "kinds": {
+      "trip": "Geziden",
+      "note": "Birkaç söz",
+      "member": "Bir kişi"
     },
-    "groups": {
-      "title": "Nelerden haberdar olursunuz",
-      "hint": "Her haber türü için: bu telefonda, e-postayla ya da ikisiyle de.",
-      "phoneRule": "Telefonunuz dikkate değer kalsın diye ona yalnızca yakında size ihtiyaç duyan şeyler gelir: güvenlik ve yardım, önümüzdeki 12 saatteki bir adımın değişikliği, hatırlatmalar, mesajlar. Gerisi e-postayla gelir ve zil simgesinin altında bekler. Güvenlik ve acil değişiklikler dışında günde en fazla 6.",
-      "push": "Telefon",
-      "email": "E-posta",
-      "phoneAlways": "Telefon: her zaman",
-      "channel": "{group}: {channel}",
-      "safety": {
-        "name": "Güvenlik ve yardım",
-        "hint": "Güvenlik kontrolleri, yardım istekleri ve sizinle paylaşılan konumlar. Güvenlik kontrolleri ve yardım istekleri, bildirimleri açık bir telefona sessiz saatlerde bile ulaşır."
-      },
-      "plan": {
-        "name": "Plandaki değişiklikler",
-        "hint": "Yeri değişen ya da iptal edilen bir adım, yeniden yapılacak bir seçim, açılan bir yer, bir restorandan anlık haberler."
-      },
-      "reminders": {
-        "name": "Hatırlatmalar",
-        "hint": "Yakında kapanacak yapılacaklar ve yanıtınızı bekleyen bir organizatör."
-      },
-      "chat": {
-        "name": "Mesajlar",
-        "hint": "Özel bir mesaj ya da grup sohbetinde size verilen bir yanıt."
-      },
-      "organizer": {
-        "name": "Organizatörler için",
-        "hint": "Organize ettiğinizde: biri katılmak istiyor, bir onay geri çekildi, bir menü yayımlandı, bir yemek doğru değildi."
-      }
-    },
-    "quiet": {
-      "title": "Sessiz saatler",
-      "label": "Telefonlar sessiz kalsın",
-      "hint": "Bu telefonun saatine göre. Güvenlik kontrolleri ve yardım istekleri yine de ulaşır; sessiz saatler bitmeden başlayan bir adımdaki acil değişiklik de öyle. Gerisi zil simgesinin altında bekler.",
-      "from": "Başlangıç",
-      "to": "Bitiş"
-    },
-    "saveFailed": "Değişikliğiniz kaydedilemedi. Yeniden deneyin.",
-    "offer": {
-      "title": "Gezi haberlerini bu telefonda alın",
-      "body": "Değişiklikler, hatırlatmalar ve güvenlik kontrolleri, uygulama kapalıyken bile.",
-      "installFirst": "iPhone’da önce uygulamayı Ana Ekrana ekleyin (Paylaş, ardından Ana Ekrana Ekle). Sonra bildirimleri orada açın.",
-      "turnOn": "Aç",
-      "notNow": "Şimdi değil"
-    }
+    "tripHint": "Gezinin kendisinden bir şey: merakla beklenen bir adım, yakında kapanacak bir seçim, hava durumu veya bavul listesi.",
+    "who": "Kim",
+    "choose": "Birini seçin",
+    "text": "Sözleriniz",
+    "memberHint": "Örneğin ona ne sorulabileceği. Önce kendisine danışın.",
+    "daysLeft": "{count, plural, one {# gün kaldı} other {# gün kaldı}}",
+    "today": "Büyük gün bugün!",
+    "openToday": "Bugünün kapısını açın.",
+    "comeBack": "Sonraki kapı yarın açılır.",
+    "fold": "Takvimi kapat",
+    "unfold": "Takvimi göster",
+    "closed": "Kapalı, açılış: {date}",
+    "open": "Kapıyı aç: {date}",
+    "lookAgain": "Kapının arkasına tekrar bak: {date}",
+    "meet": "{name} ile tanışın",
+    "toDirectory": "Kim kimdir sayfasına",
+    "seeYou": "{time} olunca görüşürüz",
+    "firstStep": "Başlangıç",
+    "closesSoon": "{what}: son gün {when}",
+    "lookForward": "Merakla beklenecek bir şey",
+    "weather": "Vardığınızda yaklaşık {temp}°.",
+    "packing": "Yarın başlıyor. Her şey bavulda mı?",
+    "toPacking": "Bavul listesine",
+    "wait": "Plan hâlâ şekilleniyor. Yakında tekrar bakın."
   }
 }

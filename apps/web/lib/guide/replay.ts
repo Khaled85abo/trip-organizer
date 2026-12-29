@@ -25,6 +25,8 @@ export interface Replay {
   /** Where the clock stands. */
   at: string;
   answers: RecordedAnswer[];
+  /** What the phone in the story remembers (`localStorage`). */
+  phone?: Record<string, string>;
 }
 
 /** The map's streets, kept with the guide (`npm run guide:record`). */
@@ -41,8 +43,8 @@ const json = (body: unknown, status = 200) =>
     headers: { 'content-type': 'application/json' },
   });
 
-function scratchStorage(): Storage {
-  const kept = new Map<string, string>();
+function scratchStorage(remembered: Record<string, string> = {}): Storage {
+  const kept = new Map<string, string>(Object.entries(remembered));
   const storage = {
     get length() {
       return kept.size;
@@ -136,8 +138,11 @@ export function installReplay(win: Window & typeof globalThis, parseUrl: string,
   win.WebSocket = NoSocket as unknown as typeof WebSocket;
   win.Date = standingClock(Date.parse(replay.at));
   Object.defineProperty(win.navigator, 'onLine', { configurable: true, get: () => true });
-  for (const name of ['localStorage', 'sessionStorage'])
-    Object.defineProperty(win, name, { configurable: true, value: scratchStorage() });
+  for (const name of ['localStorage', 'sessionStorage'] as const)
+    Object.defineProperty(win, name, {
+      configurable: true,
+      value: scratchStorage(name === 'localStorage' ? replay.phone : undefined),
+    });
   // What the app keeps for reading without signal is the reader's: not here.
   for (const name of ['caches', 'indexedDB'])
     Object.defineProperty(win, name, { configurable: true, value: undefined });

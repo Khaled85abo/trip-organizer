@@ -41,6 +41,12 @@ export const businessErrors = [
   'PASSPORT_OFF',
   'POSTCARDS_OFF',
   'TOO_MANY_POSTCARDS',
+  // Sitting out: only a step that is not over; one *How are you holding up?* a day, answered while open.
+  'STEP_OVER',
+  'MOOD_ASKED',
+  'MOOD_CLOSED',
+  // The trip's list of questions is full.
+  'TOO_MANY_QUESTIONS',
   // Phone notifications: the server has no push key; a push service the server does not call.
   'PUSH_OFF',
   'PUSH_SERVICE',

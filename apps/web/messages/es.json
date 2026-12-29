@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Las postales están desactivadas en este viaje.",
     "TOO_MANY_POSTCARDS": "Son muchas postales para un día. Vuelve a intentarlo mañana.",
     "PUSH_OFF": "Las notificaciones en el teléfono aún no están configuradas en este servidor.",
-    "PUSH_SERVICE": "No se puede usar el servicio de notificaciones de este navegador. Prueba con otro navegador."
+    "PUSH_SERVICE": "No se puede usar el servicio de notificaciones de este navegador. Prueba con otro navegador.",
+    "STEP_OVER": "Esta etapa ya ha terminado.",
+    "MOOD_ASKED": "Ya se ha preguntado hoy al grupo.",
+    "MOOD_CLOSED": "Esta pregunta ya está cerrada.",
+    "TOO_MANY_QUESTIONS": "La lista de preguntas está llena. Quita una primero."
   },
   "tripNav": {
     "label": "Viaje",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} ha escrito a los organizadores.} other {{name} te ha escrito.}}",
       "chat_reply": "{name} ha respondido a tu mensaje en el chat del grupo.",
       "meal_issue": "Un miembro dijo que su comida en {activity} no estaba bien. Toca para verlo.",
-      "safety_check": "{name} pregunta: ¿estás a salvo? Toca para responder."
+      "safety_check": "{name} pregunta: ¿estás a salvo? Toca para responder.",
+      "sits_out": "{scope, select, day {{name} no participa el resto del día, desde {activity}.} back {{name} viene al final: {activity}.} other {{name} no participa en {activity}.}}",
+      "mood_check": "{name} pregunta cómo vas.",
+      "wants_talk": "A {name} le gustaría hablar con un organizador."
     },
     "markAllRead": "Marcar todo como leído",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "Mensaje nuevo",
       "chat_reply": "Respuesta nueva",
       "meal_issue": "Una comida no estaba bien",
-      "safety_check": "¿Estás a salvo?"
+      "safety_check": "¿Estás a salvo?",
+      "sits_out": "No participa",
+      "mood_check": "¿Cómo vas?",
+      "wants_talk": "Alguien quiere hablar"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Pasaporte del viaje",
     "passportHint": "Los miembros reúnen un sello por cada paso en el que participan. Desactívalo para viajes formales.",
     "postcards": "Postales pintadas",
-    "postcardsHint": "Los miembros pueden enviar la escena pintada de la ciudad como postal a quienes están en casa. Desactívalas para viajes escolares."
+    "postcardsHint": "Los miembros pueden enviar la escena pintada de la ciudad como postal a quienes están en casa. Desactívalas para viajes escolares.",
+    "nameGame": "El juego de los nombres",
+    "nameGameHint": "En Quién es quién: una cara y cuatro nombres, para quien quiera practicar. El progreso de cada persona se queda en su móvil."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {acción pendiente} many {# acciones pendientes} other {# acciones pendientes}}",
       "done": "hecho",
-      "cancelled": "cancelada"
+      "cancelled": "cancelada",
+      "skipped": "no participas"
     },
     "changes": {
       "created": "Nueva: {activity}",
@@ -1595,7 +1608,8 @@
       "delete": "Eliminar",
       "remove": "Retirar para todos",
       "pin": "Fijar para todos",
-      "unpin": "Dejar de fijar"
+      "unpin": "Dejar de fijar",
+      "addQuestion": "Añadir a las preguntas de todos"
     },
     "deleteTitle": "¿Eliminar este mensaje?",
     "deleteBody": "Desaparece para todos. No se puede deshacer.",
@@ -1615,7 +1629,8 @@
       "hide": "editado · ocultar versiones anteriores",
       "title": "Versiones anteriores",
       "version": "Escrito {time}"
-    }
+    },
+    "questionHint": "Todo el grupo leerá esto. Quita lo que muestre quién preguntó."
   },
   "map": {
     "title": "Mapa",
@@ -1773,6 +1788,80 @@
     "back": "Conexión recuperada",
     "waiting": "{count, plural, one {# cambio pendiente de enviar.} many {# cambios pendientes de enviar.} other {# cambios pendientes de enviar.}}",
     "waitingShort": "{count, plural, one {# pendiente} many {# pendientes} other {# pendientes}}"
+  },
+  "notificationSettings": {
+    "title": "Notificaciones",
+    "back": "Volver a tu perfil",
+    "intro": "Elige qué te llega y cómo. Todo te espera también bajo la campana de la app.",
+    "summary": {
+      "phone": "En este teléfono",
+      "email": "Correo",
+      "appOnly": "Solo en la app",
+      "quiet": "Silencio {from}–{to}"
+    },
+    "phone": {
+      "title": "En este teléfono",
+      "label": "Notificaciones en este teléfono",
+      "off": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
+      "on": "Activadas: este teléfono se entera de lo que pasa en tus viajes.",
+      "blocked": "Las notificaciones de la app están bloqueadas en el navegador. Permítelas en los ajustes del sitio del navegador y vuelve aquí.",
+      "installFirst": "En iPhone y iPad, añade primero la app a la pantalla de inicio y activa allí las notificaciones.",
+      "unsupported": "Este navegador no puede mostrar las notificaciones de la app. Chrome, Edge, Firefox y Safari sí pueden.",
+      "productionOnly": "Las notificaciones en el teléfono funcionan en la app instalada, no en desarrollo.",
+      "unavailable": "Las notificaciones en el teléfono aún no están configuradas en este servidor.",
+      "test": "Enviar una prueba",
+      "testSent": "Enviada. Debería llegar en un momento.",
+      "testFailed": "No se pudo llegar a este teléfono. Desactiva las notificaciones y vuelve a activarlas."
+    },
+    "email": {
+      "title": "Correo",
+      "label": "Notificaciones por correo",
+      "hint": "Recordatorios y cambios también por correo. Los códigos de inicio de sesión llegan siempre."
+    },
+    "groups": {
+      "title": "De qué te enteras",
+      "hint": "Para cada tipo de noticia: en este teléfono, por correo o en ambos.",
+      "phoneRule": "Para que tu teléfono siga mereciendo tu atención, solo recibe lo que te necesita pronto: seguridad y ayuda, un cambio en un paso de las próximas 12 horas, recordatorios, mensajes. Lo demás llega por correo y espera bajo la campana. Salvo la seguridad y los cambios urgentes, como mucho 6 al día.",
+      "push": "Teléfono",
+      "email": "Correo",
+      "phoneAlways": "Teléfono: siempre",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Seguridad y ayuda",
+        "hint": "Controles de seguridad, peticiones de ayuda y ubicaciones compartidas contigo. Los controles de seguridad y las peticiones de ayuda llegan a un teléfono con las notificaciones activadas incluso en las horas de silencio."
+      },
+      "plan": {
+        "name": "Cambios en el plan",
+        "hint": "Un paso que se mueve o se cancela, una elección que repetir, una plaza que se libera, noticias en directo de un restaurante."
+      },
+      "reminders": {
+        "name": "Recordatorios",
+        "hint": "Pendientes que cierran pronto y un organizador que espera tu respuesta."
+      },
+      "chat": {
+        "name": "Mensajes",
+        "hint": "Un mensaje privado, o una respuesta a tu mensaje en el chat del grupo."
+      },
+      "organizer": {
+        "name": "Para organizadores",
+        "hint": "Cuando organizas: alguien quiere unirse, se retira un consentimiento, se publica un menú, una comida no estuvo bien."
+      }
+    },
+    "quiet": {
+      "title": "Horas de silencio",
+      "label": "Mantener los teléfonos en silencio",
+      "hint": "Según el reloj de este teléfono. Los controles de seguridad y las peticiones de ayuda llegan igualmente, y también un cambio urgente en un paso que empieza antes de que acaben las horas de silencio. Lo demás espera bajo la campana.",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "saveFailed": "No se pudo guardar tu cambio. Inténtalo de nuevo.",
+    "offer": {
+      "title": "Recibe las novedades del viaje en este teléfono",
+      "body": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
+      "installFirst": "En iPhone, añade primero la app a la pantalla de inicio (Compartir y luego Añadir a pantalla de inicio). Después activa allí las notificaciones.",
+      "turnOn": "Activar",
+      "notNow": "Ahora no"
+    }
   },
   "help": {
     "askShort": "Pedir ayuda",
@@ -2969,78 +3058,203 @@
     "cleared": "Borrado. Lo que tus viajes necesitan ahora vuelve cuando tengas conexión.",
     "hint": "Un viaje se guarda desde dos días antes hasta el día siguiente, hasta {budget} MB."
   },
-  "notificationSettings": {
-    "title": "Notificaciones",
-    "back": "Volver a tu perfil",
-    "intro": "Elige qué te llega y cómo. Todo te espera también bajo la campana de la app.",
-    "summary": {
-      "phone": "En este teléfono",
-      "email": "Correo",
-      "appOnly": "Solo en la app",
-      "quiet": "Silencio {from}–{to}"
+  "sitOut": {
+    "link": "Saltarme esta etapa",
+    "title": "¿Te saltas esta etapa?",
+    "body": "La etapa sigue en tu plan y se guarda lo que elegiste. Puedes volver cuando quieras antes de que termine.",
+    "scopeLabel": "¿Cuánto?",
+    "scopeStep": "Solo esta etapa",
+    "scopeDay": "Esta y todo lo que viene después ese día",
+    "reasonLabel": "¿Por qué? (opcional, solo lo leen los organizadores)",
+    "confirm": "Saltármela",
+    "cancel": "Mejor no",
+    "done": "Te saltas esta etapa. Los organizadores ya lo saben.",
+    "back": "Al final voy",
+    "dashboardTitle": "No participan",
+    "dashboardHint": "Etapas por venir, ya descontadas de los números. Solo los organizadores ven el motivo."
+  },
+  "mood": {
+    "question": "¿Cómo vas?",
+    "hint": "Los organizadores ven cuántas personas eligieron cada cara, nunca quién.",
+    "good": "Bien",
+    "tired": "Cansancio",
+    "rough": "Día difícil",
+    "talk": "Me gustaría hablar con un organizador",
+    "talkHint": "Ven tu nombre, no la cara que elegiste.",
+    "send": "Enviar",
+    "thanks": "Gracias. Cuídate.",
+    "thanksTalk": "Gracias. Los organizadores saben que quieres hablar.",
+    "dashboardTitle": "¿Cómo va todo el mundo?",
+    "dashboardHint": "Una pregunta con tres caras, como mucho una vez al día. Ves números, nunca quién eligió qué.",
+    "ask": "Preguntar al grupo",
+    "answered": "{count, plural, one {# respuesta} many {# respuestas} other {# respuestas}}",
+    "openUntil": "abierta hasta las {time}",
+    "tooFew": "Los números aparecen a partir de tres respuestas.",
+    "talkTitle": "Les gustaría hablar",
+    "writeTo": "Escribir a {name}"
+  },
+  "questions": {
+    "title": "Preguntas y respuestas",
+    "tagline": "Lo que han respondido los organizadores, para todo el grupo.",
+    "loadError": "No se pudieron cargar las preguntas.",
+    "search": "Buscar en las preguntas",
+    "nothingFound": "Ninguna pregunta coincide",
+    "empty": "Aún no hay preguntas",
+    "emptyOrganizer": "Añade lo que más se pregunta. También puedes hacerlo desde tu respuesta en un chat privado.",
+    "emptyMember": "Cuando los organizadores respondan algo para todo el grupo, aparecerá aquí.",
+    "askOrganizers": "Preguntar a los organizadores",
+    "add": "Añadir una pregunta",
+    "addTitle": "Una pregunta para todo el grupo",
+    "editTitle": "Editar la pregunta",
+    "edit": "Editar «{question}»",
+    "questionLabel": "Pregunta",
+    "answerLabel": "Respuesta",
+    "stepLabel": "Sobre una etapa",
+    "noStep": "Todo el viaje",
+    "save": "Guardar para todos",
+    "remove": "Quitar",
+    "aboutStep": "Preguntas sobre esta etapa · {count}",
+    "answeredAlready": "Quizá ya esté respondido"
+  },
+  "nameGame": {
+    "title": "El juego de los nombres",
+    "tagline": "Una cara y cuatro nombres. Con un minuto basta.",
+    "play": "Jugar",
+    "start": "Empezar",
+    "again": "Jugar otra vez",
+    "known": "Conoces {known} de {total} caras",
+    "clock": "Jugar contrarreloj",
+    "clockHint": "Un minuto. Desactívalo para tomarte el tiempo que quieras.",
+    "private": "Solo tú ves cómo te va. Se queda en este móvil.",
+    "who": "¿Quién es?",
+    "faceAlt": "Foto de alguien del viaje",
+    "seconds": "{count} s",
+    "right": "¡Correcto!",
+    "wrong": "Es {name}",
+    "next": "Siguiente",
+    "stop": "Parar",
+    "result": "{right} de {asked} correctas",
+    "lookAgain": "Míralas una vez más:",
+    "tooFew": "Aún no hay suficientes fotos",
+    "tooFewBody": "El juego empieza cuando otras cuatro personas tengan foto en su ficha.",
+    "off": "El juego de los nombres está desactivado en este viaje",
+    "toDirectory": "Ir a Quién es quién"
+  },
+  "medicine": {
+    "title": "Medicación",
+    "tagline": "Recordatorios que siguen las comidas y el reloj, estés donde estés.",
+    "loadError": "No se pudo cargar el viaje",
+    "cannotRing": "Esta aplicación no puede sonar cuando está cerrada. El recordatorio aparece en Mi viaje cuando la abres. Para lo que no puedas olvidar, pon también una alarma en el móvil.",
+    "unreadable": "No se pudieron leer los recordatorios de este móvil. No te fíes de ellos: escríbelos de nuevo.",
+    "startAgain": "Empezar de nuevo",
+    "add": "Añadir un recordatorio",
+    "editTitle": "Cambiar el recordatorio",
+    "edit": "Cambiar {name}",
+    "remove": "Quitar {name}",
+    "removeConfirm": "¿Quitar el recordatorio «{name}»?",
+    "today": "Hoy",
+    "yours": "Tus recordatorios",
+    "empty": "Aún no hay recordatorios",
+    "emptyBody": "Añade uno para cada momento del día. Valen desde el primer día del viaje hasta el último.",
+    "withMeal": "{meal} · {time} los días sin ella",
+    "atThere": "{time}, hora local",
+    "atHome": "{time}, hora de casa",
+    "homeIs": "Las {home} en casa son las {there} allí",
+    "homeIsNext": "Las {home} en casa son las {there} allí, del día siguiente",
+    "homeIsBefore": "Las {home} en casa son las {there} allí, del día anterior",
+    "sameTime": "Allí es la misma hora que en casa.",
+    "clocks": "Los dos relojes",
+    "homeZone": "Zona horaria de casa",
+    "askSomeone": "Los relojes difieren en varias horas. Pregunta en tu centro médico o farmacia cómo mover la toma.",
+    "privacy": "Todo esto se queda en este móvil. Nadie del viaje lo ve, y se borra al cerrar la sesión.",
+    "name": "Qué tomar",
+    "nameHint": "Con tus palabras. Se ve en Mi viaje, así que también vale un apodo.",
+    "when": "Cuándo",
+    "kinds": {
+      "meal": "Con comida",
+      "home": "Hora de casa",
+      "there": "Hora local"
     },
-    "phone": {
-      "title": "En este teléfono",
-      "label": "Notificaciones en este teléfono",
-      "off": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
-      "on": "Activadas: este teléfono se entera de lo que pasa en tus viajes.",
-      "blocked": "Las notificaciones de la app están bloqueadas en el navegador. Permítelas en los ajustes del sitio del navegador y vuelve aquí.",
-      "installFirst": "En iPhone y iPad, añade primero la app a la pantalla de inicio y activa allí las notificaciones.",
-      "unsupported": "Este navegador no puede mostrar las notificaciones de la app. Chrome, Edge, Firefox y Safari sí pueden.",
-      "productionOnly": "Las notificaciones en el teléfono funcionan en la app instalada, no en desarrollo.",
-      "unavailable": "Las notificaciones en el teléfono aún no están configuradas en este servidor.",
-      "test": "Enviar una prueba",
-      "testSent": "Enviada. Debería llegar en un momento.",
-      "testFailed": "No se pudo llegar a este teléfono. Desactiva las notificaciones y vuelve a activarlas."
+    "kindHints": {
+      "meal": "Se mueve cuando los organizadores mueven la comida.",
+      "home": "Mantiene las mismas horas entre tomas que en casa.",
+      "there": "Según el reloj del lugar del viaje."
     },
-    "email": {
-      "title": "Correo",
-      "label": "Notificaciones por correo",
-      "hint": "Recordatorios y cambios también por correo. Los códigos de inicio de sesión llegan siempre."
+    "meal": "Qué comida",
+    "time": "Hora",
+    "timeWithoutMeal": "Hora los días sin esa comida",
+    "notKept": "Este móvil no guardó el recordatorio. Puede que esté en modo privado o lleno.",
+    "due": "Es hora de tu medicación",
+    "atWithStep": "{time}, con {step}",
+    "taken": "Tomada",
+    "takenLabel": "{name}: tomada",
+    "leave": "Esta vez no",
+    "leaveLabel": "{name}: esta vez no",
+    "left": "esta vez no"
+  },
+  "simple": {
+    "setting": "Vista sencilla",
+    "settingHint": "Mi viaje en tres bloques grandes: ahora, después y ayuda. Solo en este móvil.",
+    "now": "Ahora",
+    "next": "Después",
+    "help": "Ayuda",
+    "nothingNow": "Nada por ahora.",
+    "nothingNext": "No hay nada más previsto.",
+    "tomorrow": "Mañana",
+    "allDay": "Todo el día",
+    "until": "Hasta: {when}",
+    "leaveAt": "Sal a las {time}. Son unos {count, plural, one {# minuto} many {# minutos} other {# minutos}} a pie.",
+    "leaveNow": "Sal ahora. Son unos {count, plural, one {# minuto} many {# minutos} other {# minutos}} a pie.",
+    "way": "Muéstrame el camino",
+    "more": "Más información",
+    "opened": "Has abierto",
+    "read": "Léemelo",
+    "stopReading": "Dejar de leer",
+    "call": "Llamar: {name}",
+    "write": "Escribir a los organizadores",
+    "lost": "Me he perdido",
+    "emergency": "Tarjeta de emergencia",
+    "showAll": "Mostrar todo"
+  },
+  "doors": {
+    "title": "El calendario de adviento del viaje",
+    "hint": "Una puerta en Mi viaje para cada uno de los últimos días antes de salir. Cada puerta abierta muestra un trozo de la foto de portada.",
+    "howMany": "Cuánto antes de la salida",
+    "off": "Desactivado",
+    "days": "{count, plural, one {# día} many {# días} other {# días}}",
+    "saveFirst": "Guarda los ajustes para cambiar las puertas.",
+    "fromTrip": "Se rellena con el viaje",
+    "departure": "{date}, salida",
+    "edit": "Puerta: {date}",
+    "behind": "Qué hay detrás de la puerta",
+    "kinds": {
+      "trip": "Del viaje",
+      "note": "Unas palabras",
+      "member": "Una persona"
     },
-    "groups": {
-      "title": "De qué te enteras",
-      "hint": "Para cada tipo de noticia: en este teléfono, por correo o en ambos.",
-      "phoneRule": "Para que tu teléfono siga mereciendo tu atención, solo recibe lo que te necesita pronto: seguridad y ayuda, un cambio en un paso de las próximas 12 horas, recordatorios, mensajes. Lo demás llega por correo y espera bajo la campana. Salvo la seguridad y los cambios urgentes, como mucho 6 al día.",
-      "push": "Teléfono",
-      "email": "Correo",
-      "phoneAlways": "Teléfono: siempre",
-      "channel": "{group}: {channel}",
-      "safety": {
-        "name": "Seguridad y ayuda",
-        "hint": "Controles de seguridad, peticiones de ayuda y ubicaciones compartidas contigo. Los controles de seguridad y las peticiones de ayuda llegan a un teléfono con las notificaciones activadas incluso en las horas de silencio."
-      },
-      "plan": {
-        "name": "Cambios en el plan",
-        "hint": "Un paso que se mueve o se cancela, una elección que repetir, una plaza que se libera, noticias en directo de un restaurante."
-      },
-      "reminders": {
-        "name": "Recordatorios",
-        "hint": "Pendientes que cierran pronto y un organizador que espera tu respuesta."
-      },
-      "chat": {
-        "name": "Mensajes",
-        "hint": "Un mensaje privado, o una respuesta a tu mensaje en el chat del grupo."
-      },
-      "organizer": {
-        "name": "Para organizadores",
-        "hint": "Cuando organizas: alguien quiere unirse, se retira un consentimiento, se publica un menú, una comida no estuvo bien."
-      }
-    },
-    "quiet": {
-      "title": "Horas de silencio",
-      "label": "Mantener los teléfonos en silencio",
-      "hint": "Según el reloj de este teléfono. Los controles de seguridad y las peticiones de ayuda llegan igualmente, y también un cambio urgente en un paso que empieza antes de que acaben las horas de silencio. Lo demás espera bajo la campana.",
-      "from": "Desde",
-      "to": "Hasta"
-    },
-    "saveFailed": "No se pudo guardar tu cambio. Inténtalo de nuevo.",
-    "offer": {
-      "title": "Recibe las novedades del viaje en este teléfono",
-      "body": "Cambios, recordatorios y controles de seguridad, incluso con la app cerrada.",
-      "installFirst": "En iPhone, añade primero la app a la pantalla de inicio (Compartir y luego Añadir a pantalla de inicio). Después activa allí las notificaciones.",
-      "turnOn": "Activar",
-      "notNow": "Ahora no"
-    }
+    "tripHint": "Algo del propio viaje: una etapa que ilusiona, una elección que se cierra pronto, el tiempo o la lista de equipaje.",
+    "who": "Quién",
+    "choose": "Elige a alguien",
+    "text": "Tus palabras",
+    "memberHint": "Por ejemplo, algo que preguntarle. Consúltalo antes con esa persona.",
+    "daysLeft": "{count, plural, one {Falta # día} many {Faltan # días} other {Faltan # días}}",
+    "today": "¡Hoy es el día!",
+    "openToday": "Abre la puerta de hoy.",
+    "comeBack": "La próxima puerta se abre mañana.",
+    "fold": "Plegar el calendario",
+    "unfold": "Mostrar el calendario",
+    "closed": "Cerrada hasta el {date}",
+    "open": "Abrir la puerta del {date}",
+    "lookAgain": "Volver a mirar tras la puerta del {date}",
+    "meet": "Conoce a {name}",
+    "toDirectory": "Ir a Quién es quién",
+    "seeYou": "Nos vemos a las {time}",
+    "firstStep": "Empieza con",
+    "closesSoon": "{what}: abierto hasta {when}",
+    "lookForward": "Algo que esperar con ganas",
+    "weather": "Unos {temp}° a la llegada.",
+    "packing": "Mañana empieza. ¿Está todo en la maleta?",
+    "toPacking": "Ir a la lista de equipaje",
+    "wait": "El plan aún está tomando forma. Vuelve pronto."
   }
 }

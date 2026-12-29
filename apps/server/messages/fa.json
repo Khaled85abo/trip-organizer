@@ -193,7 +193,10 @@
       "chat_private": "پیام تازه",
       "chat_reply": "پاسخ تازه",
       "meal_issue": "یک وعده درست نبود",
-      "safety_check": "آیا در امان هستید؟"
+      "safety_check": "آیا در امان هستید؟",
+      "sits_out": "شرکت نمی‌کند",
+      "mood_check": "حالتان چطور است؟",
+      "wants_talk": "کسی می‌خواهد صحبت کند"
     },
     "lines": {
       "invite_needs_approval": "{name} می‌خواهد به {trip} بپیوندد. تأیید یا رد کنید.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} به کمک نیاز دارد: مشکل بلیت. برای دیدن ضربه بزنید.",
       "help_other": "{name} به کمک نیاز دارد: موضوعی دیگر. برای دیدن ضربه بزنید.",
       "chat_to_organizers": "{name} به برگزارکنندگان پیام داد.",
-      "chat_to_you": "{name} به شما پیام داد."
+      "chat_to_you": "{name} به شما پیام داد.",
+      "sits_out_step": "{name} در {activity} شرکت نمی‌کند.",
+      "sits_out_day": "{name} در باقی روز شرکت نمی‌کند، از {activity} به بعد.",
+      "sits_out_back": "{name} با این حال می‌آید: {activity}.",
+      "mood_check": "{name} می‌پرسد حالتان چطور است.",
+      "wants_talk": "{name} می‌خواهد با یکی از برگزارکنندگان صحبت کند."
     },
     "status": {
       "ready": "برای شما آماده است",

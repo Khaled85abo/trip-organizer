@@ -11,7 +11,7 @@ export const guideRoles = ['member', 'organizer', 'group-guide', 'partner'] as c
 export type GuideRole = (typeof guideRoles)[number];
 
 /** When the guide's words and screens were last gone through against the app. */
-export const guideUpdated = '2026-12-26';
+export const guideUpdated = '2026-12-29';
 
 export interface GuideScene {
   weather: WeatherCondition;

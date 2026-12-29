@@ -231,3 +231,47 @@ describe('Journey points', () => {
     expect(tripLevelOpen(data).map((a) => a.id)).toEqual(['shirt']);
   });
 });
+
+describe('a step sat out (docs/plans/quiet-helpers.md, section 2)', () => {
+  const now = new Date('2027-06-18T06:00:00.000Z');
+  const data = timeline({
+    activities: [
+      activity('lunch', '2027-06-18T10:30:00.000Z', { type: 'meal' }),
+      activity('boat', '2027-06-18T14:00:00.000Z', { participation: 'opt_in' }),
+    ],
+    actions: [
+      action('menu', { activityId: 'lunch', kind: 'choose', moduleKey: 'menu' }),
+      action('rsvp', { activityId: 'boat', kind: 'rsvp', moduleKey: 'rsvp' }),
+    ],
+    responses: [
+      {
+        id: 'r',
+        actionId: 'rsvp',
+        status: 'done',
+        value: { answer: 'yes' },
+        at: '2027-06-17T10:00:00.000Z',
+      },
+    ],
+  });
+
+  it('stays in the plan, asks nothing, and is not taken part in, a yes included', () => {
+    const [lunch, boat] = buildPoints({ ...data, skips: ['lunch', 'boat'] }, now);
+    expect(lunch).toMatchObject({
+      skipped: true,
+      joined: false,
+      badge: null,
+      open: [],
+      actions: [],
+    });
+    expect(boat).toMatchObject({ skipped: true, joined: false });
+  });
+
+  it('is as before once the member is back, also with a copy from before skips existed', () => {
+    for (const skips of [[], undefined]) {
+      const [lunch, boat] = buildPoints({ ...data, skips }, now);
+      expect(lunch).toMatchObject({ skipped: false, joined: true });
+      expect(lunch!.open.map((a) => a.id)).toEqual(['menu']);
+      expect(boat!.joined).toBe(true);
+    }
+  });
+});

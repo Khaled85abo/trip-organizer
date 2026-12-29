@@ -193,7 +193,10 @@
       "chat_private": "Mensaje nuevo",
       "chat_reply": "Respuesta nueva",
       "meal_issue": "Una comida no estaba bien",
-      "safety_check": "¿Estás a salvo?"
+      "safety_check": "¿Estás a salvo?",
+      "sits_out": "No participa",
+      "mood_check": "¿Cómo vas?",
+      "wants_talk": "Alguien quiere hablar"
     },
     "lines": {
       "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} necesita ayuda: un billete. Toca para verlo.",
       "help_other": "{name} necesita ayuda: otra cosa. Toca para verlo.",
       "chat_to_organizers": "{name} ha escrito a los organizadores.",
-      "chat_to_you": "{name} te ha escrito."
+      "chat_to_you": "{name} te ha escrito.",
+      "sits_out_step": "{name} no participa en {activity}.",
+      "sits_out_day": "{name} no participa el resto del día, desde {activity}.",
+      "sits_out_back": "{name} viene al final: {activity}.",
+      "mood_check": "{name} pregunta cómo vas.",
+      "wants_talk": "A {name} le gustaría hablar con un organizador."
     },
     "status": {
       "ready": "Listo para ti",

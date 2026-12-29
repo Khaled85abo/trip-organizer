@@ -193,7 +193,10 @@
       "chat_private": "Nytt meddelande",
       "chat_reply": "Nytt svar",
       "meal_issue": "En måltid blev inte rätt",
-      "safety_check": "Är du i säkerhet?"
+      "safety_check": "Är du i säkerhet?",
+      "sits_out": "Står över",
+      "mood_check": "Hur är läget?",
+      "wants_talk": "Någon vill prata"
     },
     "lines": {
       "invite_needs_approval": "{name} vill vara med på {trip}. Godkänn eller avböj.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} behöver hjälp: med en biljett. Tryck för att se.",
       "help_other": "{name} behöver hjälp: med något annat. Tryck för att se.",
       "chat_to_organizers": "{name} skrev till arrangörerna.",
-      "chat_to_you": "{name} skrev till dig."
+      "chat_to_you": "{name} skrev till dig.",
+      "sits_out_step": "{name} står över {activity}.",
+      "sits_out_day": "{name} står över resten av dagen, från {activity}.",
+      "sits_out_back": "{name} kommer ändå: {activity}.",
+      "mood_check": "{name} undrar hur du mår.",
+      "wants_talk": "{name} vill gärna prata med en arrangör."
     },
     "status": {
       "ready": "Klart för er",

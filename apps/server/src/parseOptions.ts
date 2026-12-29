@@ -156,6 +156,23 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The quiet helpers (docs/plans/quiet-helpers.md). Asking tells every member.
+    ...perFunction(['askMood'], 6, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(
+      [
+        'skipStep',
+        'answerMood',
+        'sittingOut',
+        'moodReport',
+        'saveTripQuestion',
+        'deleteTripQuestion',
+        'tripDoors',
+        'saveTripDoor',
+      ],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
     // The recipient's page, without an account: per address, like partner pages.
     ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];

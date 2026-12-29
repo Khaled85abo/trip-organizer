@@ -192,10 +192,32 @@ export async function travellingMembers(Parse: ParseSdk, trip: ParseObject) {
     .find(master);
 }
 
+/** The members who sit a step out (docs/plans/quiet-helpers.md, section 2), by member id. */
+export async function skippersOf(Parse: ParseSdk, activity: ParseObject): Promise<Set<string>> {
+  const rows = await findAll(new Parse.Query('StepSkip').equalTo('activity', activity));
+  return new Set(rows.map((r) => (r.get('tripMember') as ParseObject).id!));
+}
+
+/** Every step sat out on a trip: `has(memberId, activityId)`, for counting many steps at once. */
+export async function skippedSteps(Parse: ParseSdk, trip: ParseObject) {
+  const rows = await findAll(new Parse.Query('StepSkip').equalTo('trip', trip));
+  const keys = new Set(
+    rows.map(
+      (r) => `${(r.get('tripMember') as ParseObject).id}:${(r.get('activity') as ParseObject).id}`,
+    ),
+  );
+  return {
+    has: (memberId: string, activityId: string | undefined) =>
+      activityId !== undefined && keys.has(`${memberId}:${activityId}`),
+  };
+}
+
 /**
  * Who a step's news is for: everyone travelling, or, for an opt-in step, those
  * who said yes (`attending`: a restaurant's live news) or have not said no
  * (`notDeclined`: changes to the plan, which may still matter to the undecided).
+ * Someone sitting the step out is not attending, and still hears of changes:
+ * a step that moves may suit them again.
  */
 export async function stepAudience(
   Parse: ParseSdk,
@@ -203,7 +225,11 @@ export async function stepAudience(
   activity: ParseObject,
   who: 'attending' | 'notDeclined',
 ): Promise<ParseObject[]> {
-  const travelling = await travellingMembers(Parse, trip);
+  let travelling = await travellingMembers(Parse, trip);
+  if (who === 'attending') {
+    const out = await skippersOf(Parse, activity);
+    if (out.size) travelling = travelling.filter((m) => !out.has(m.id!));
+  }
   if (activity.get('participation') !== 'opt_in') return travelling;
   const rsvp = await new Parse.Query('Action')
     .equalTo('activity', activity)

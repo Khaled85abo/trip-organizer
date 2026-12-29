@@ -27,6 +27,7 @@ import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { cloud } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity, type TripInfo } from '@/lib/parse/timeline';
+import { useSimpleView } from '@/lib/simple/useSimpleView';
 import { parseWeatherOverride } from '@/lib/weather/override';
 import { stepWeather, type StepWeather, type TripWeatherAnswer } from '@/lib/weather/stepWeather';
 
@@ -95,7 +96,9 @@ export function WeatherSceneProvider({
   children: ReactNode;
 }) {
   const segment = useTripSegment();
-  const onJourney = segment === null;
+  // The simple view keeps a still, plain My Trip (docs/plans/quiet-helpers.md, section 6).
+  const [simple] = useSimpleView();
+  const onJourney = segment === null && !simple;
   const search = useSearchParams();
   const now = useNow({ updateInterval: 5 * 60_000 });
   const { data: timeline } = useTimeline(tripId);

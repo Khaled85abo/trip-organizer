@@ -193,7 +193,10 @@
       "chat_private": "Uusi viesti",
       "chat_reply": "Uusi vastaus",
       "meal_issue": "Ateria ei ollut oikein",
-      "safety_check": "Oletko turvassa?"
+      "safety_check": "Oletko turvassa?",
+      "sits_out": "Jää väliin",
+      "mood_check": "Miten jaksat?",
+      "wants_talk": "Joku haluaa jutella"
     },
     "lines": {
       "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} tarvitsee apua: lippuasia. Napauta nähdäksesi.",
       "help_other": "{name} tarvitsee apua: jokin muu. Napauta nähdäksesi.",
       "chat_to_organizers": "{name} kirjoitti järjestäjille.",
-      "chat_to_you": "{name} kirjoitti sinulle."
+      "chat_to_you": "{name} kirjoitti sinulle.",
+      "sits_out_step": "{name} jättää väliin: {activity}.",
+      "sits_out_day": "{name} jättää loppupäivän väliin, alkaen: {activity}.",
+      "sits_out_back": "{name} tulee sittenkin: {activity}.",
+      "mood_check": "{name} kysyy, miten jaksat.",
+      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa."
     },
     "status": {
       "ready": "Valmiina sinulle",

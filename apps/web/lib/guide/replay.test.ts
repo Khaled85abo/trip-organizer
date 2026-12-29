@@ -11,13 +11,13 @@ const PARSE = 'http://localhost:1337/parse';
 const AT = '2027-06-03T08:00:00.000Z';
 
 /** The parts of a window the replay changes; the test's own globals stay as they are. */
-function frame(answers: { request: string; body: unknown }[]) {
+function frame(answers: { request: string; body: unknown }[], phone?: Record<string, string>) {
   const win = {
     navigator: { onLine: false },
     location: { origin: 'http://localhost:3000' },
     fetch: (url: string) => Promise.resolve(new Response(`the network: ${url}`)),
   } as unknown as Window & typeof globalThis;
-  installReplay(win, PARSE, { at: AT, answers });
+  installReplay(win, PARSE, { at: AT, answers, phone });
   return win;
 }
 
@@ -117,6 +117,12 @@ describe('a live screen’s window', () => {
     expect(win.sessionStorage.length).toBe(0);
     expect(win.caches).toBeUndefined();
     expect(win.indexedDB).toBeUndefined();
+  });
+
+  it('starts with what the phone in the story remembers', () => {
+    const win = frame([], { to_simple: '1' });
+    expect(win.localStorage.getItem('to_simple')).toBe('1');
+    expect(win.sessionStorage.length).toBe(0);
   });
 });
 

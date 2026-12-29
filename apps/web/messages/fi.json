@@ -265,7 +265,11 @@
     "POSTCARDS_OFF": "Postikortit ovat poissa käytöstä tällä matkalla.",
     "TOO_MANY_POSTCARDS": "Se on paljon postikortteja yhdelle päivälle. Yritä huomenna uudelleen.",
     "PUSH_OFF": "Puhelimen ilmoituksia ei ole vielä otettu käyttöön tällä palvelimella.",
-    "PUSH_SERVICE": "Tämän selaimen ilmoituspalvelua ei voi käyttää. Kokeile toista selainta."
+    "PUSH_SERVICE": "Tämän selaimen ilmoituspalvelua ei voi käyttää. Kokeile toista selainta.",
+    "STEP_OVER": "Tämä vaihe on jo ohi.",
+    "MOOD_ASKED": "Ryhmältä on jo kysytty tänään.",
+    "MOOD_CLOSED": "Tämä kysymys on suljettu.",
+    "TOO_MANY_QUESTIONS": "Kysymyslista on täynnä. Poista ensin yksi."
   },
   "tripNav": {
     "label": "Matka",
@@ -320,7 +324,10 @@
       "chat_private": "{side, select, organizers {{name} kirjoitti järjestäjille.} other {{name} kirjoitti sinulle.}}",
       "chat_reply": "{name} vastasi viestiisi ryhmäkeskustelussa.",
       "meal_issue": "Osallistuja sanoi, ettei hänen ateriansa kohteessa {activity} ollut oikein. Napauta nähdäksesi.",
-      "safety_check": "{name} kysyy: oletko turvassa? Napauta vastataksesi."
+      "safety_check": "{name} kysyy: oletko turvassa? Napauta vastataksesi.",
+      "sits_out": "{scope, select, day {{name} jättää loppupäivän väliin, alkaen: {activity}.} back {{name} tulee sittenkin: {activity}.} other {{name} jättää väliin: {activity}.}}",
+      "mood_check": "{name} kysyy, miten jaksat.",
+      "wants_talk": "{name} haluaisi jutella järjestäjän kanssa."
     },
     "markAllRead": "Merkitse kaikki luetuiksi",
     "titles": {
@@ -341,7 +348,10 @@
       "chat_private": "Uusi viesti",
       "chat_reply": "Uusi vastaus",
       "meal_issue": "Ateria ei ollut oikein",
-      "safety_check": "Oletko turvassa?"
+      "safety_check": "Oletko turvassa?",
+      "sits_out": "Jää väliin",
+      "mood_check": "Miten jaksat?",
+      "wants_talk": "Joku haluaa jutella"
     }
   },
   "wizard": {
@@ -481,7 +491,9 @@
     "passport": "Matkapassi",
     "passportHint": "Osallistujat keräävät leiman jokaisesta vaiheesta, johon osallistuvat. Poista käytöstä virallisilla matkoilla.",
     "postcards": "Maalatut postikortit",
-    "postcardsHint": "Osallistujat voivat lähettää kaupungin maalatun maiseman postikorttina kotiväelle. Poista käytöstä koulumatkoilla."
+    "postcardsHint": "Osallistujat voivat lähettää kaupungin maalatun maiseman postikorttina kotiväelle. Poista käytöstä koulumatkoilla.",
+    "nameGame": "Nimipeli",
+    "nameGameHint": "Kuka on kuka -sivulla: kasvot ja neljä nimeä niille, jotka haluavat harjoitella. Edistyminen pysyy kunkin omassa puhelimessa."
   },
   "modules": {
     "gathering": {
@@ -1020,7 +1032,8 @@
     "state": {
       "action": "{count, plural, one {vaatii toimia} other {# toimea tarvitaan}}",
       "done": "valmis",
-      "cancelled": "peruttu"
+      "cancelled": "peruttu",
+      "skipped": "jää väliin"
     },
     "changes": {
       "created": "Uusi: {activity}",
@@ -1595,7 +1608,8 @@
       "delete": "Poista",
       "remove": "Poista kaikilta",
       "pin": "Kiinnitä kaikille",
-      "unpin": "Irrota"
+      "unpin": "Irrota",
+      "addQuestion": "Lisää kaikkien kysymyksiin"
     },
     "deleteTitle": "Poistetaanko tämä viesti?",
     "deleteBody": "Se katoaa kaikilta. Tätä ei voi perua.",
@@ -1615,7 +1629,8 @@
       "hide": "muokattu · piilota aiemmat versiot",
       "title": "Aiemmat versiot",
       "version": "Kirjoitettu {time}"
-    }
+    },
+    "questionHint": "Kaikki matkalla lukevat tämän. Poista kaikki, mistä näkee kuka kysyi."
   },
   "map": {
     "title": "Kartta",
@@ -1773,6 +1788,80 @@
     "back": "Olet taas verkossa",
     "waiting": "{count, plural, one {# muutos odottaa lähetystä.} other {# muutosta odottaa lähetystä.}}",
     "waitingShort": "{count, plural, one {# odottaa} other {# odottaa}}"
+  },
+  "notificationSettings": {
+    "title": "Ilmoitukset",
+    "back": "Takaisin profiiliisi",
+    "intro": "Valitse, mitä sinulle tulee ja miten. Kaikki odottaa myös sovelluksen kellon alla.",
+    "summary": {
+      "phone": "Tässä puhelimessa",
+      "email": "Sähköposti",
+      "appOnly": "Vain sovelluksessa",
+      "quiet": "Hiljaista {from}–{to}"
+    },
+    "phone": {
+      "title": "Tässä puhelimessa",
+      "label": "Ilmoitukset tässä puhelimessa",
+      "off": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
+      "on": "Päällä: tämä puhelin saa tiedon matkojesi tapahtumista.",
+      "blocked": "Selain estää tämän sovelluksen ilmoitukset. Salli ne selaimen sivustoasetuksista ja palaa sitten tänne.",
+      "installFirst": "Lisää iPhonessa ja iPadissa sovellus ensin Koti-valikkoon ja ota ilmoitukset käyttöön siellä.",
+      "unsupported": "Tämä selain ei pysty näyttämään sovelluksen ilmoituksia. Chrome, Edge, Firefox ja Safari pystyvät.",
+      "productionOnly": "Puhelimen ilmoitukset toimivat asennetussa sovelluksessa, eivät kehitysympäristössä.",
+      "unavailable": "Puhelimen ilmoituksia ei ole vielä otettu käyttöön tällä palvelimella.",
+      "test": "Lähetä testi",
+      "testSent": "Lähetetty. Sen pitäisi tulla hetken kuluttua.",
+      "testFailed": "Tähän puhelimeen ei saatu yhteyttä. Kytke ilmoitukset pois ja takaisin päälle."
+    },
+    "email": {
+      "title": "Sähköposti",
+      "label": "Sähköposti-ilmoitukset",
+      "hint": "Muistutukset ja muutokset myös sähköpostilla. Kirjautumiskoodit tulevat aina."
+    },
+    "groups": {
+      "title": "Mistä kuulet",
+      "hint": "Jokaiselle uutistyypille: tähän puhelimeen, sähköpostiin tai molempiin.",
+      "phoneRule": "Jotta puhelimeen kannattaa reagoida, sinne tulee vain se, mikä tarvitsee sinua pian: turvallisuus ja apu, seuraavien 12 tunnin vaiheen muutos, muistutukset, viestit. Muut tulevat sähköpostilla ja odottavat kellon alla. Turvallisuutta ja kiireellisiä muutoksia lukuun ottamatta enintään 6 päivässä.",
+      "push": "Puhelin",
+      "email": "Sähköposti",
+      "phoneAlways": "Puhelin: aina",
+      "channel": "{group}: {channel}",
+      "safety": {
+        "name": "Turvallisuus ja apu",
+        "hint": "Turvatarkistukset, avunpyynnöt ja kanssasi jaetut sijainnit. Turvatarkistukset ja avunpyynnöt tulevat puhelimeen, jossa ilmoitukset ovat päällä, myös hiljaisina tunteina."
+      },
+      "plan": {
+        "name": "Muutokset suunnitelmaan",
+        "hint": "Siirtyvä tai peruttu vaihe, uudelleen tehtävä valinta, vapautuva paikka, ravintolan reaaliaikaiset uutiset."
+      },
+      "reminders": {
+        "name": "Muistutukset",
+        "hint": "Pian sulkeutuvat tehtävät ja järjestäjä, joka odottaa vastaustasi."
+      },
+      "chat": {
+        "name": "Viestit",
+        "hint": "Yksityisviesti tai vastaus sinulle ryhmäkeskustelussa."
+      },
+      "organizer": {
+        "name": "Järjestäjille",
+        "hint": "Kun järjestät: joku haluaa liittyä, suostumus perutaan, ruokalista julkaistaan, ateria ei ollut oikein."
+      }
+    },
+    "quiet": {
+      "title": "Hiljaiset tunnit",
+      "label": "Pidä puhelimet hiljaisina",
+      "hint": "Puhelimen kellon mukaan. Turvatarkistukset ja avunpyynnöt tulevat silti perille, samoin kiireellinen muutos vaiheeseen, joka alkaa ennen hiljaisten tuntien loppua. Muut odottavat kellon alla.",
+      "from": "Alkaen",
+      "to": "Asti"
+    },
+    "saveFailed": "Muutosta ei voitu tallentaa. Yritä uudelleen.",
+    "offer": {
+      "title": "Saa matkan uutiset tähän puhelimeen",
+      "body": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
+      "installFirst": "Lisää iPhonessa sovellus ensin Koti-valikkoon (Jaa, sitten Lisää Koti-valikkoon). Ota ilmoitukset sitten käyttöön siellä.",
+      "turnOn": "Ota käyttöön",
+      "notNow": "Ei nyt"
+    }
   },
   "help": {
     "askShort": "Pyydä apua",
@@ -2969,78 +3058,203 @@
     "cleared": "Tyhjennetty. Mitä matkasi nyt tarvitsevat, tulee takaisin, kun olet verkossa.",
     "hint": "Matka tallennetaan kaksi päivää ennen alkua ja päivän sen jälkeen, enintään {budget} Mt."
   },
-  "notificationSettings": {
-    "title": "Ilmoitukset",
-    "back": "Takaisin profiiliisi",
-    "intro": "Valitse, mitä sinulle tulee ja miten. Kaikki odottaa myös sovelluksen kellon alla.",
-    "summary": {
-      "phone": "Tässä puhelimessa",
-      "email": "Sähköposti",
-      "appOnly": "Vain sovelluksessa",
-      "quiet": "Hiljaista {from}–{to}"
+  "sitOut": {
+    "link": "Jätä tämä väliin",
+    "title": "Jätetäänkö tämä väliin?",
+    "body": "Vaihe pysyy suunnitelmassasi ja valintasi säilyvät. Voit palata mukaan milloin tahansa ennen sen loppua.",
+    "scopeLabel": "Kuinka paljon?",
+    "scopeStep": "Vain tämä vaihe",
+    "scopeDay": "Tämä ja kaikki sen jälkeen sinä päivänä",
+    "reasonLabel": "Miksi? (vapaaehtoinen, vain järjestäjät lukevat)",
+    "confirm": "Jätä väliin",
+    "cancel": "Ei sittenkään",
+    "done": "Jätät tämän väliin. Järjestäjät tietävät siitä.",
+    "back": "Tulen sittenkin",
+    "dashboardTitle": "Jäävät väliin",
+    "dashboardHint": "Tulevat vaiheet, jo poistettu luvuista. Vain järjestäjät näkevät syyn."
+  },
+  "mood": {
+    "question": "Miten jaksat?",
+    "hint": "Järjestäjät näkevät, montako kutakin ilmettä valittiin, eivät koskaan kuka.",
+    "good": "Hyvin",
+    "tired": "Väsyttää",
+    "rough": "Raskas päivä",
+    "talk": "Haluaisin jutella järjestäjän kanssa",
+    "talkHint": "He näkevät nimesi, eivät valitsemaasi ilmettä.",
+    "send": "Lähetä",
+    "thanks": "Kiitos. Pidä huolta itsestäsi.",
+    "thanksTalk": "Kiitos. Järjestäjät tietävät, että haluat jutella.",
+    "dashboardTitle": "Miten kaikki jaksavat?",
+    "dashboardHint": "Yksi kysymys ja kolme ilmettä, enintään kerran päivässä. Näet luvut, et koskaan kuka valitsi minkäkin.",
+    "ask": "Kysy ryhmältä",
+    "answered": "{count, plural, one {# vastaus} other {# vastausta}}",
+    "openUntil": "auki {time} asti",
+    "tooFew": "Luvut näkyvät, kun kolme on vastannut.",
+    "talkTitle": "Haluavat jutella",
+    "writeTo": "Kirjoita: {name}"
+  },
+  "questions": {
+    "title": "Kysymykset ja vastaukset",
+    "tagline": "Järjestäjien vastaukset, kaikille yhteisesti.",
+    "loadError": "Kysymyksiä ei voitu ladata.",
+    "search": "Hae kysymyksistä",
+    "nothingFound": "Mikään kysymys ei vastaa hakua",
+    "empty": "Ei vielä kysymyksiä",
+    "emptyOrganizer": "Lisää se, mitä usein kysytään. Voit tehdä sen myös vastauksestasi yksityisessä keskustelussa.",
+    "emptyMember": "Kun järjestäjät vastaavat johonkin kaikille, se näkyy täällä.",
+    "askOrganizers": "Kysy järjestäjiltä",
+    "add": "Lisää kysymys",
+    "addTitle": "Kysymys kaikille",
+    "editTitle": "Muokkaa kysymystä",
+    "edit": "Muokkaa: {question}",
+    "questionLabel": "Kysymys",
+    "answerLabel": "Vastaus",
+    "stepLabel": "Koskee vaihetta",
+    "noStep": "Koko matka",
+    "save": "Tallenna kaikille",
+    "remove": "Poista",
+    "aboutStep": "Kysymyksiä tästä vaiheesta · {count}",
+    "answeredAlready": "Ehkä tähän on jo vastattu"
+  },
+  "nameGame": {
+    "title": "Nimipeli",
+    "tagline": "Kasvot ja neljä nimeä. Minuutti riittää.",
+    "play": "Pelaa",
+    "start": "Aloita",
+    "again": "Pelaa uudelleen",
+    "known": "Tunnet {known}/{total} kasvoa",
+    "clock": "Pelaa aikaa vastaan",
+    "clockHint": "Yksi minuutti. Poista käytöstä, jos haluat pelata rauhassa.",
+    "private": "Vain sinä näet, miten sujuu. Tieto pysyy tässä puhelimessa.",
+    "who": "Kuka tämä on?",
+    "faceAlt": "Kuva jostakusta matkalla olevasta",
+    "seconds": "{count} s",
+    "right": "Oikein!",
+    "wrong": "Hän on {name}",
+    "next": "Seuraava",
+    "stop": "Lopeta",
+    "result": "{right}/{asked} oikein",
+    "lookAgain": "Katso näitä vielä kerran:",
+    "tooFew": "Kuvia ei ole vielä tarpeeksi",
+    "tooFewBody": "Peli alkaa, kun neljällä muulla on kuva kortissaan.",
+    "off": "Nimipeli ei ole käytössä tällä matkalla",
+    "toDirectory": "Kuka on kuka -sivulle"
+  },
+  "medicine": {
+    "title": "Lääkkeet",
+    "tagline": "Muistutukset, jotka seuraavat aterioita ja kelloa, missä ikinä oletkin.",
+    "loadError": "Matkaa ei voitu ladata",
+    "cannotRing": "Sovellus ei voi soida, kun se on suljettu. Muistutus näkyy Matkani-näkymässä, kun avaat sen. Aseta myös puhelimeen hälytys sille, mitä et saa unohtaa.",
+    "unreadable": "Tämän puhelimen muistutuksia ei voitu lukea. Älä luota niihin, vaan kirjoita ne uudelleen.",
+    "startAgain": "Aloita alusta",
+    "add": "Lisää muistutus",
+    "editTitle": "Muuta muistutusta",
+    "edit": "Muuta: {name}",
+    "remove": "Poista: {name}",
+    "removeConfirm": "Poistetaanko muistutus ”{name}”?",
+    "today": "Tänään",
+    "yours": "Muistutuksesi",
+    "empty": "Ei vielä muistutuksia",
+    "emptyBody": "Lisää yksi jokaista vuorokaudenaikaa varten. Ne ovat voimassa matkan ensimmäisestä päivästä viimeiseen.",
+    "withMeal": "{meal} · {time} päivinä, joina sitä ei ole",
+    "atThere": "{time} paikallista aikaa",
+    "atHome": "{time} kotimaan aikaa",
+    "homeIs": "{home} kotona on {there} siellä",
+    "homeIsNext": "{home} kotona on {there} siellä, seuraavana päivänä",
+    "homeIsBefore": "{home} kotona on {there} siellä, edellisenä päivänä",
+    "sameTime": "Kello on siellä sama kuin kotona.",
+    "clocks": "Kaksi kelloa",
+    "homeZone": "Kotipaikan aikavyöhyke",
+    "askSomeone": "Kellot eroavat useita tunteja. Kysy lääkäriltäsi tai apteekista, miten lääkkeen aikaa siirretään.",
+    "privacy": "Kaikki tämä pysyy tässä puhelimessa. Kukaan matkalla ei näe sitä, ja se poistetaan, kun kirjaudut ulos.",
+    "name": "Mitä otat",
+    "nameHint": "Omin sanoin. Se näkyy Matkani-näkymässä, joten peitenimikin käy.",
+    "when": "Milloin",
+    "kinds": {
+      "meal": "Aterialla",
+      "home": "Kotiaika",
+      "there": "Paikallisaika"
     },
-    "phone": {
-      "title": "Tässä puhelimessa",
-      "label": "Ilmoitukset tässä puhelimessa",
-      "off": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
-      "on": "Päällä: tämä puhelin saa tiedon matkojesi tapahtumista.",
-      "blocked": "Selain estää tämän sovelluksen ilmoitukset. Salli ne selaimen sivustoasetuksista ja palaa sitten tänne.",
-      "installFirst": "Lisää iPhonessa ja iPadissa sovellus ensin Koti-valikkoon ja ota ilmoitukset käyttöön siellä.",
-      "unsupported": "Tämä selain ei pysty näyttämään sovelluksen ilmoituksia. Chrome, Edge, Firefox ja Safari pystyvät.",
-      "productionOnly": "Puhelimen ilmoitukset toimivat asennetussa sovelluksessa, eivät kehitysympäristössä.",
-      "unavailable": "Puhelimen ilmoituksia ei ole vielä otettu käyttöön tällä palvelimella.",
-      "test": "Lähetä testi",
-      "testSent": "Lähetetty. Sen pitäisi tulla hetken kuluttua.",
-      "testFailed": "Tähän puhelimeen ei saatu yhteyttä. Kytke ilmoitukset pois ja takaisin päälle."
+    "kindHints": {
+      "meal": "Siirtyy, kun järjestäjät siirtävät ateriaa.",
+      "home": "Pitää annosten välin samana kuin kotona.",
+      "there": "Matkakohteen kellon mukaan."
     },
-    "email": {
-      "title": "Sähköposti",
-      "label": "Sähköposti-ilmoitukset",
-      "hint": "Muistutukset ja muutokset myös sähköpostilla. Kirjautumiskoodit tulevat aina."
+    "meal": "Mikä ateria",
+    "time": "Aika",
+    "timeWithoutMeal": "Aika päivinä, joina ateriaa ei ole",
+    "notKept": "Puhelin ei tallentanut muistutusta. Selain voi olla yksityisessä tilassa tai tila lopussa.",
+    "due": "On lääkkeesi aika",
+    "atWithStep": "{time}, {step}",
+    "taken": "Otettu",
+    "takenLabel": "{name}: otettu",
+    "leave": "Ei tällä kertaa",
+    "leaveLabel": "{name}: ei tällä kertaa",
+    "left": "ei tällä kertaa"
+  },
+  "simple": {
+    "setting": "Yksinkertainen näkymä",
+    "settingHint": "Matkani kolmena isona osana: nyt, seuraavaksi ja apua. Vain tässä puhelimessa.",
+    "now": "Nyt",
+    "next": "Seuraavaksi",
+    "help": "Apua",
+    "nothingNow": "Ei mitään juuri nyt.",
+    "nothingNext": "Muuta ei ole suunniteltu.",
+    "tomorrow": "Huomenna",
+    "allDay": "Koko päivän",
+    "until": "{when} asti",
+    "leaveAt": "Lähde kello {time}. Matka kestää kävellen noin {count, plural, one {# minuutin} other {# minuuttia}}.",
+    "leaveNow": "Lähde nyt. Matka kestää kävellen noin {count, plural, one {# minuutin} other {# minuuttia}}.",
+    "way": "Näytä tie",
+    "more": "Lue lisää",
+    "opened": "Avasit",
+    "read": "Lue minulle",
+    "stopReading": "Lopeta lukeminen",
+    "call": "Soita: {name}",
+    "write": "Kirjoita järjestäjille",
+    "lost": "Olen eksynyt",
+    "emergency": "Hätäkortti",
+    "showAll": "Näytä kaikki"
+  },
+  "doors": {
+    "title": "Matkan joulukalenteri",
+    "hint": "Matkani-näkymässä on luukku jokaiselle viimeiselle päivälle ennen lähtöä. Jokainen avattu luukku paljastaa palan kansikuvasta.",
+    "howMany": "Kuinka kauan ennen lähtöä",
+    "off": "Ei käytössä",
+    "days": "{count, plural, one {# päivä} other {# päivää}}",
+    "saveFirst": "Tallenna asetukset, niin luukut muuttuvat.",
+    "fromTrip": "Täytetään matkasta",
+    "departure": "{date}, lähtö",
+    "edit": "Luukku: {date}",
+    "behind": "Mitä luukun takana on",
+    "kinds": {
+      "trip": "Matkasta",
+      "note": "Muutama sana",
+      "member": "Henkilö"
     },
-    "groups": {
-      "title": "Mistä kuulet",
-      "hint": "Jokaiselle uutistyypille: tähän puhelimeen, sähköpostiin tai molempiin.",
-      "phoneRule": "Jotta puhelimeen kannattaa reagoida, sinne tulee vain se, mikä tarvitsee sinua pian: turvallisuus ja apu, seuraavien 12 tunnin vaiheen muutos, muistutukset, viestit. Muut tulevat sähköpostilla ja odottavat kellon alla. Turvallisuutta ja kiireellisiä muutoksia lukuun ottamatta enintään 6 päivässä.",
-      "push": "Puhelin",
-      "email": "Sähköposti",
-      "phoneAlways": "Puhelin: aina",
-      "channel": "{group}: {channel}",
-      "safety": {
-        "name": "Turvallisuus ja apu",
-        "hint": "Turvatarkistukset, avunpyynnöt ja kanssasi jaetut sijainnit. Turvatarkistukset ja avunpyynnöt tulevat puhelimeen, jossa ilmoitukset ovat päällä, myös hiljaisina tunteina."
-      },
-      "plan": {
-        "name": "Muutokset suunnitelmaan",
-        "hint": "Siirtyvä tai peruttu vaihe, uudelleen tehtävä valinta, vapautuva paikka, ravintolan reaaliaikaiset uutiset."
-      },
-      "reminders": {
-        "name": "Muistutukset",
-        "hint": "Pian sulkeutuvat tehtävät ja järjestäjä, joka odottaa vastaustasi."
-      },
-      "chat": {
-        "name": "Viestit",
-        "hint": "Yksityisviesti tai vastaus sinulle ryhmäkeskustelussa."
-      },
-      "organizer": {
-        "name": "Järjestäjille",
-        "hint": "Kun järjestät: joku haluaa liittyä, suostumus perutaan, ruokalista julkaistaan, ateria ei ollut oikein."
-      }
-    },
-    "quiet": {
-      "title": "Hiljaiset tunnit",
-      "label": "Pidä puhelimet hiljaisina",
-      "hint": "Puhelimen kellon mukaan. Turvatarkistukset ja avunpyynnöt tulevat silti perille, samoin kiireellinen muutos vaiheeseen, joka alkaa ennen hiljaisten tuntien loppua. Muut odottavat kellon alla.",
-      "from": "Alkaen",
-      "to": "Asti"
-    },
-    "saveFailed": "Muutosta ei voitu tallentaa. Yritä uudelleen.",
-    "offer": {
-      "title": "Saa matkan uutiset tähän puhelimeen",
-      "body": "Muutokset, muistutukset ja turvatarkistukset, myös kun sovellus on suljettu.",
-      "installFirst": "Lisää iPhonessa sovellus ensin Koti-valikkoon (Jaa, sitten Lisää Koti-valikkoon). Ota ilmoitukset sitten käyttöön siellä.",
-      "turnOn": "Ota käyttöön",
-      "notNow": "Ei nyt"
-    }
+    "tripHint": "Jotain itse matkasta: ohjelmakohta, jota odottaa, pian sulkeutuva valinta, sää tai pakkauslista.",
+    "who": "Kuka",
+    "choose": "Valitse joku",
+    "text": "Omat sanasi",
+    "memberHint": "Esimerkiksi jotain, mitä häneltä voi kysyä. Varmista ensin häneltä.",
+    "daysLeft": "{count, plural, one {# päivä jäljellä} other {# päivää jäljellä}}",
+    "today": "Tänään se alkaa!",
+    "openToday": "Avaa päivän luukku.",
+    "comeBack": "Seuraava luukku avautuu huomenna.",
+    "fold": "Pienennä kalenteri",
+    "unfold": "Näytä kalenteri",
+    "closed": "Kiinni: avautuu {date}",
+    "open": "Avaa luukku: {date}",
+    "lookAgain": "Katso uudelleen luukun taakse: {date}",
+    "meet": "Tutustu: {name}",
+    "toDirectory": "Kuka on kuka -sivulle",
+    "seeYou": "Nähdään kello {time}",
+    "firstStep": "Matka alkaa:",
+    "closesSoon": "{what}: auki {when} asti",
+    "lookForward": "Jotain, mitä odottaa",
+    "weather": "Noin {temp}° perillä.",
+    "packing": "Huomenna se alkaa. Onko kaikki pakattu?",
+    "toPacking": "Pakkauslistaan",
+    "wait": "Suunnitelma on vielä kesken. Katso pian uudelleen."
   }
 }

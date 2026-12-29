@@ -45,6 +45,8 @@ const TRIP_KINDS = new Set([
   'routes',
   // The group's shared packing items (docs/plans/day-companions.md, section 5).
   'packingItems',
+  // The questions the organizers answered for everyone (docs/plans/quiet-helpers.md, section 3).
+  'questions',
 ]);
 
 /** The member's passport stamps (`['passport']`): kept for the trips in their window only. */

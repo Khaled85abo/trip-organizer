@@ -193,7 +193,10 @@
       "chat_private": "رسالة جديدة",
       "chat_reply": "ردّ جديد",
       "meal_issue": "وجبة لم تكن صحيحة",
-      "safety_check": "هل أنت بأمان؟"
+      "safety_check": "هل أنت بأمان؟",
+      "sits_out": "غياب عن محطة",
+      "mood_check": "كيف حالك؟",
+      "wants_talk": "أحد الأعضاء يود التحدث"
     },
     "lines": {
       "invite_needs_approval": "يريد {name} الانضمام إلى {trip}. وافق أو ارفض.",
@@ -217,7 +220,12 @@
       "help_ticket": "{name} يحتاج إلى مساعدة: بشأن تذكرة. اضغط للاطلاع.",
       "help_other": "{name} يحتاج إلى مساعدة: لأمر آخر. اضغط للاطلاع.",
       "chat_to_organizers": "كتب {name} إلى المنظمين.",
-      "chat_to_you": "كتب إليك {name}."
+      "chat_to_you": "كتب إليك {name}.",
+      "sits_out_step": "{name}: لن يكون هناك حضور في {activity}.",
+      "sits_out_day": "{name}: لا حضور لبقية اليوم، ابتداءً من {activity}.",
+      "sits_out_back": "{name}: الحضور مؤكد من جديد في {activity}.",
+      "mood_check": "{name}: سؤال عن حالك اليوم.",
+      "wants_talk": "{name}: رغبة في التحدث مع أحد المنظمين."
     },
     "status": {
       "ready": "جاهز لكم",
