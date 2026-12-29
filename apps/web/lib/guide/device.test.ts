@@ -4,6 +4,7 @@ import { installDevice } from './device';
 describe('the phone in the guide’s frame', () => {
   const { DateTimeFormat } = Intl;
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     Object.defineProperty(Intl, 'DateTimeFormat', { value: DateTimeFormat });
   });
@@ -37,12 +38,19 @@ describe('the phone in the guide’s frame', () => {
     expect(zone({ timeZone: 'Asia/Tehran' })).toBe('Asia/Tehran');
   });
 
-  it('faces the way the story says, in every browser’s own terms', async () => {
+  it('faces the way the story says, in every browser’s own terms', () => {
+    // The readings go on for a moment: with the real clock, some would come after the test's window has gone.
+    vi.useFakeTimers();
     vi.stubGlobal('DeviceOrientationEvent', class {});
     installDevice({ place: null, facing: 45 });
-    const reading = await new Promise<{ alpha: number; webkitCompassHeading: number }>((resolve) =>
-      window.addEventListener('deviceorientation', (e) => resolve(e as never)),
-    );
-    expect(reading).toMatchObject({ alpha: 315, webkitCompassHeading: 45, absolute: true });
+    const heard = vi.fn();
+    window.addEventListener('deviceorientation', heard);
+    vi.runAllTimers();
+    expect(heard.mock.lastCall![0]).toMatchObject({
+      alpha: 315,
+      webkitCompassHeading: 45,
+      absolute: true,
+    });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
