@@ -9,6 +9,7 @@ import type * as MapLibre from 'maplibre-gl';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { loadMap } from './loadMap';
 import { useMapSources } from './mapSources';
 import { darkPalette, isDarkBackground, lightPalette, tripMapStyle } from './mapStyle';
 
@@ -143,16 +144,14 @@ export function TripMap({
     onPickRef.current = onPick;
   });
 
-  // Create the map once; MapLibre is loaded only on pages that show one.
+  // Create the map once.
   useEffect(() => {
     let cancelled = false;
     let instance: MapLibreMap | null = null;
-    void import('maplibre-gl')
+    void loadMap()
       .then((ml) => {
         if (cancelled || !container.current) return;
         const el = container.current;
-        // The worker is copied from the installed package (scripts/copy-maplibre-worker.mjs).
-        ml.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
         const dark = isDarkBackground(themeColour(el, '--color-background', '#ffffff'));
         const start = firstView.current;
         const center = start.center ?? start.fit?.[0] ?? FALLBACK_CENTER;

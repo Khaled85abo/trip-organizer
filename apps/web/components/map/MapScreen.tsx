@@ -50,6 +50,7 @@ import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
+import { loadMap } from './loadMap';
 import {
   TripMap,
   type MapHalo,
@@ -157,12 +158,19 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const myShare = useMyShare(tripId);
   const audienceText = useAudienceText(tripId);
   const endShare = useEndShare(tripId);
+  // The map's code loads beside the trip's data, not after it. TripMap says so if it fails.
+  useEffect(() => void loadMap().catch(() => undefined), []);
   const frame = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLUListElement>(null);
   const dayTabs = useRef<HTMLDivElement>(null);
   /** Whether the row of days has been placed once: the first time it jumps, then it glides. */
   const dayTabsPlaced = useRef(false);
+  /** The day whose cards are placed: another day's jump into place, the same day's glide. */
+  const railDay = useRef<string | null>(null);
+  /** Where the cards went by themselves: stopping there is not the member's choice. */
   const railTarget = useRef<number | null>(null);
+  /** The stop picked by swiping the cards: they are in place already. */
+  const swipedTo = useRef<string | null>(null);
   const railTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Counts camera moves, so each new view has a key of its own. */
   const moves = useRef(0);
@@ -256,8 +264,30 @@ export function MapScreen({ tripId }: { tripId: string }) {
     dayTabsPlaced.current = true;
   }, [day, days.length, reduced]);
 
-  /** Brings a stop into focus: the map flies there, and its card slides in. */
-  const selectStop = (id: string, from: 'map' | 'rail') => {
+  // The card in view is the stop's in focus, however it got there: the map opening in the middle of
+  // the day, a day or a bubble tapped, or the time moving on to the next step.
+  const selectedAt = dayPoints.findIndex((p) => p.activity.id === selected);
+  useLayoutEffect(() => {
+    const el = rail.current;
+    const card = el?.children[selectedAt] as HTMLElement | undefined;
+    if (!el || !card) return;
+    const glide = railDay.current === day && !reduced;
+    railDay.current = day;
+    const swiped = swipedTo.current === selected;
+    swipedTo.current = null;
+    if (swiped) return;
+    // As far as the row goes: its ends cannot come to the middle. Right to left it counts down from 0.
+    const end = el.scrollWidth - el.clientWidth;
+    const [low, high] = getComputedStyle(el).direction === 'rtl' ? [-end, 0] : [0, end];
+    const middle = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
+    const left = Math.min(high, Math.max(low, middle));
+    if (Math.abs(left - el.scrollLeft) < 2) return;
+    railTarget.current = left;
+    el.scrollTo({ left, behavior: glide ? 'smooth' : 'instant' });
+  }, [day, selected, selectedAt, reduced]);
+
+  /** Brings a stop into focus: the map flies there, and its card comes into view. */
+  const selectStop = (id: string) => {
     const point = dayPoints.find((p) => p.activity.id === id);
     const geo = point ? geoOf(point.activity) : null;
     setPicked((s) => ({
@@ -267,16 +297,6 @@ export function MapScreen({ tripId }: { tripId: string }) {
     }));
     // My Trip opens where the map was left.
     if (day) shared?.setFocus({ day, stop: id });
-    if (from === 'map') {
-      const i = dayPoints.findIndex((p) => p.activity.id === id);
-      const el = rail.current;
-      const card = el?.children[i] as HTMLElement | undefined;
-      if (el && card) {
-        const left = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
-        railTarget.current = left;
-        el.scrollTo({ left, behavior: reduced ? 'instant' : 'smooth' });
-      }
-    }
   };
 
   const time = (p: Point) =>
@@ -311,7 +331,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
             selected={isSelected}
             caption={`${time(p)} · ${title}`}
             label={t('stopLabel', { n: i + 1, title })}
-            onSelect={() => selectStop(p.activity.id, 'map')}
+            onSelect={() => selectStop(p.activity.id)}
           />
         ),
       },
@@ -395,7 +415,6 @@ export function MapScreen({ tripId }: { tripId: string }) {
       null;
     setPicked({ day: d, stop: first, view: { key: `day:${d}:${++moves.current}`, fit: geos } });
     shared?.setFocus({ day: d, stop: first });
-    rail.current?.scrollTo({ left: 0, behavior: 'instant' });
   };
 
   /** The card most in view becomes the selected stop, once the member lets go. */
@@ -404,10 +423,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
     if (!el) return;
     if (railTimer.current) clearTimeout(railTimer.current);
     railTimer.current = setTimeout(() => {
-      if (railTarget.current !== null) {
-        railTarget.current = null;
-        return;
-      }
+      if (railTarget.current !== null && Math.abs(el.scrollLeft - railTarget.current) < 2) return;
       const middle = el.scrollLeft + el.clientWidth / 2;
       let best = 0;
       let bestDistance = Infinity;
@@ -420,7 +436,11 @@ export function MapScreen({ tripId }: { tripId: string }) {
         }
       });
       const id = dayPoints[best]?.activity.id;
-      if (id && id !== selected) selectStop(id, 'rail');
+      if (id && id !== selected) {
+        railTarget.current = null;
+        swipedTo.current = id;
+        selectStop(id);
+      }
     }, 140);
   };
 
@@ -657,7 +677,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
                       kind={tm(`${p.activity.type}.name`)}
                       me={me?.geo ?? null}
                       organizer={timeline.me.isOrganizer}
-                      onSelect={() => selectStop(p.activity.id, 'map')}
+                      onSelect={() => selectStop(p.activity.id)}
                     />
                   </li>
                 ))}

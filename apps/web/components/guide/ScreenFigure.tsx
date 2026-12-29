@@ -25,6 +25,7 @@ export function ScreenFigure({
   height,
   src,
   alt,
+  first,
   parts,
   caption,
   partsLabel,
@@ -35,6 +36,8 @@ export function ScreenFigure({
   /** The live screen's address. */
   src: string;
   alt: string;
+  /** The first screen of the page. */
+  first?: boolean;
   parts: ScreenPart[];
   caption?: ReactNode;
   partsLabel: string;
@@ -45,7 +48,14 @@ export function ScreenFigure({
 
   const screen = (
     <div className="relative">
-      <LiveScreen src={src} width={width} height={height} alt={alt} onParts={setBoxes} />
+      <LiveScreen
+        src={src}
+        width={width}
+        height={height}
+        alt={alt}
+        first={first}
+        onParts={setBoxes}
+      />
       {/* The boxes are measured from the left in every language. */}
       <div aria-hidden dir="ltr" className="guide-spots">
         {parts.map(({ n, at }) => {

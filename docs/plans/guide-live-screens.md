@@ -1,6 +1,6 @@
 # The guide's live screens
 
-Status: **built** (2026-12-26). All 54 screens of the guide are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Real phones have not been tried.
+Status: **built** (2026-12-26). All 54 screens of the guide are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
 
 ## 1. Why
 
@@ -50,7 +50,7 @@ flowchart LR
 - **Shared answers are kept once.** 54 screens need 112 different answers; each screen lists the ones it uses.
 - **Ids are replaced** by readable, stable ones (`guideBoat`), and the server's times by the story's. A new demo trip still moves some of them by seconds, so a full recording changes more lines than what really changed.
 - **Nothing secret is kept.** Session tokens and device ids are dropped; a signed file address or a token in an answer stops the recording.
-- **Pictures and streets** the answers point to are copied to `public/guide/media` and `public/guide/map`, once for all languages.
+- **Pictures and streets** the answers point to are copied to `public/guide/media` and `public/guide/map`, once for all languages. Of the streets only the layers the app's map draws and the letters its names use are kept (`e2e/guide/streets.ts`): 0.3 MB instead of 1.3, the same picture to the pixel.
 
 Then every live screen is opened from the recording alone: it must say the same words as the app did, find its numbered parts, and ask nothing that was not recorded.
 
@@ -66,7 +66,9 @@ Then every live screen is opened from the recording alone: it must say the same 
 
 ### 2.3 In the guide
 
-`components/guide/LiveScreen.tsx`: the page at its real size (390 × 844, or 1024 × 768 for organizers), scaled to the drawn frame, loaded when the reader comes near it. Until it is ready the frame shows a quiet placeholder; if it cannot load, the alt text, and it tries again when the connection returns. For a screen reader it is one image with the alt text. `ScreenFigure.tsx` puts the numbers where the page says its parts are, and keeps them inside the frame.
+`components/guide/LiveScreen.tsx`: the page at its real size (390 × 844, or 1024 × 768 for organizers), scaled to the drawn frame, loaded when the reader comes near it. **The screens of a topic take turns** (`lib/guide/turns.ts`): side by side they share one processor, so the first of four used to be ready no sooner than the last. The first is in the page's HTML and starts at once; then one at a time, the nearest first, and the one in view ahead of the rest. Until it is ready the frame shows a quiet placeholder; if it cannot load, the alt text, and it tries again when the connection returns. For a screen reader it is one image with the alt text. `ScreenFigure.tsx` puts the numbers where the page says its parts are, and keeps them inside the frame.
+
+**Its own page around it.** The live screens have their own root layout (`app/(guide-screen)/[locale]/layout.tsx`), beside the app's, because that one sends all of the app's words with every page. Each view brings only the groups of words its code can reach: `npm run guide:messages` works them out from the imports and writes `content/guide-screens/messages.json`. `guide:check` fails when a view uses another group since, and the browser test when a word is missing.
 
 ### 2.4 The invitation email
 
@@ -74,7 +76,7 @@ It is not a page of the app, so it has no request to record. `npm run guide:emai
 
 ### 2.5 Adding or changing a screen
 
-1. Describe it in `content/guide-screens/screens.ts` (a `View` it does not know yet also needs a page under `app/[locale]/guide-screen/<view>/[id]/`).
+1. Describe it in `content/guide-screens/screens.ts` (a `View` it does not know yet also needs a page under `app/(guide-screen)/[locale]/guide-screen/<view>/[id]/`, and `npm run guide:messages`).
 2. `ADMIN_EMAILS=sara@kickoff.test npm run dev`, `npm run guide:seed` and `npm run guide:record`.
 3. `<Screen id="…" alt="…">` in the topic, in every language.
 
@@ -96,13 +98,13 @@ The service worker (v13) keeps guide pages, live screens and their pictures as t
 
 **Nine topics are kept ahead, whole, with a trip that is near.** When the worker prepares a member's trip ([offline plan](offline.md)), it also keeps the nine pages a member may need on the way with their 14 live screens, code, icons and photos (`GUIDE_AHEAD`, `GUIDE_SCREENS_AHEAD`), once per language and version. That is about 1 MB to download (about 10 MB unpacked, inside the 50 MB budget; most is the app's code, which the phone has anyway). Someone who only opens the site, a restaurant for example, loads just the nine pages' text as before.
 
-Left out on purpose: the streets behind the maps (0.9 MB for a drawing). Without signal those maps show their pins and route on plain land, as the app's own map does where nobody looked.
+Left out on purpose: the streets behind the maps (0.3 MB for a drawing). Without signal those maps show their pins and route on plain land, as the app's own map does where nobody looked.
 
 ## 5. Checks
 
-- `guide:check` (part of `npm run lint`): every screen is shown by a topic, has a page and a recording; every message it names exists in every language; every word, picture and street is there; no secrets; the email is the server's own; the worker's list is what its topics show.
-- Unit: the replay, the scene, the device, the figure and frame, the headers, and the worker keeping the guide with a trip.
-- Browser: `e2e/tests/guide.spec.ts` opens every live screen in a rotating language and fails when one asks for something that is not recorded, misses a part or cannot be opened; `e2e/tests/offline.spec.ts` (production build) reads a topic it never opened without signal.
+- `guide:check` (part of `npm run lint`): every screen is shown by a topic, has a page and a recording; every message it names exists in every language; every word, picture and street is there; no secrets; the email is the server's own; each view lists the words it uses; the streets hold what the map draws; the worker's list is what its topics show.
+- Unit: the replay, the scene, the device, the figure and frame, the turns, the headers, and the worker keeping the guide with a trip.
+- Browser: `e2e/tests/guide.spec.ts` opens every live screen in a rotating language and fails when one asks for something that is not recorded, misses a part or a word, or cannot be opened; `e2e/tests/map.spec.ts` uses the map's live screen to test the map's cards; `e2e/tests/offline.spec.ts` (production build) reads a topic it never opened without signal.
 
 **When they fail:** *not recorded* means that the app asks the server something new; *did not appear* that a step on the way has gone. Both mean `guide:seed` and `guide:record`, after a look at the screen's entry in the list.
 
@@ -121,16 +123,19 @@ On a production build on this machine, 2026-12-26.
 
 - **Every screen in every language.** 54 screens × 10 languages in light, and all 54 in dark in English and Arabic: each one ready, nothing unanswered, no error, no part missing. Four of the languages ran in another time zone.
 - **Looks the same.** Against the app itself with the same clock, 0.0–0.9% of the pixels differ. The two help screens on the map cannot be compared that way (the server's clock is today's there) and were looked at by hand.
-- **Speed**, until the topic's first screen shows. *Slow* is a processor at a quarter with slow 4G (1.6 Mbit/s, 150 ms); *ordinary* a processor at half with 30 Mbit/s. The text is there after 0.1–0.5 s in every case.
+- **Speed**, until the topic's first screen shows, measured again on 2026-12-29, before and after the changes of that day. *Slow* is a processor at a quarter behind a line of 1.6 Mbit/s and 150 ms; *ordinary* a processor at half with 30 Mbit/s. The text is there after 1.1 s on a slow first visit and 0.2 s otherwise.
 
 | Topic | Slow, first visit | Slow, next visit | Ordinary, first and next |
 |---|---|---|---|
-| Pack for the trip (1 screen) | 5.1 s | 1.4 s | not measured again |
-| Use the map (2) | 6.1 s | 2.4 s | 1.9 s and 1.3 s |
-| Follow the day (4) | 7.4 s | 3.7–4.1 s | 2.1 s and 2.0 s |
-| Build the plan (4, desktop) | 8.1–8.4 s | 4.6 s | not measured |
+| Pack for the trip (1 screen) | 4.7 → 4.6 s | 1.4 → 1.3 s | not measured |
+| Use the map (2) | 12.0 → 8.9 s | 2.3 → 1.5 s | 1.4 and 1.0 → 1.1 and 0.7 s |
+| Follow the day (4) | 7.1 → 5.6 s | 4.0 → 1.8 s | 2.0 and 1.6 → 1.3 and 1.1 s |
+| Build the plan (4, desktop) | 8.1 → 5.7 s | 4.3 → 1.6 s | not measured |
 
-- **The cost** is that first visit on a slow phone: about 1 MB, mostly the app's own code, which a signed-in member already has. A picture showed after 2.8 s. Loading the frames one after another did not make the first one faster.
+- **The map's old number was wrong.** The first measurement said 6.1 s: the browser's own throttle does not slow a worker down, and the map's code and tiles load in one. Now the whole line is slowed.
+- **What helped:** the screens taking turns (most of it), the streets (0.8 MB less on the map topic), the map's code and its worker loading together as soon as the map opens (also in the app), only a view's own words (half of each page), no waiting where nothing opens, and files that never change staying in the browser's cache.
+- **What did not:** loading Parse's library with the first code (faster on two topics, slower on the map; within the noise).
+- **What is left** of a slow first visit is about 0.9 MB, mostly the app's own code, which a signed-in member already has. A picture showed after 2.8 s. A reader who scrolls to the second screen at once waits for it as long as before (0.3 s longer on an ordinary phone).
 - **Memory.** The topic with four screens takes 50 MB, so frames out of sight are left in place.
 
 ## 8. Decisions

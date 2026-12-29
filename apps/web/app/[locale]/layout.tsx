@@ -3,15 +3,13 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { localeDirection } from '@trip-organizer/shared';
 import { routing } from '@/i18n/routing';
 import { AppearanceProvider } from '@/lib/appearance/AppearanceProvider';
 import { readAppearance } from '@/lib/appearance/server';
+import { Document } from '@/components/layout/Document';
 import { PwaSetup } from '@/components/pwa/PwaSetup';
 import { MotionProvider } from '@/lib/motion/MotionProvider';
-import { fontVariables } from '@/lib/theme/fonts';
 import { ThemeProvider } from '@/lib/theme/ThemeContext';
-import '@/styles/globals.css';
 
 export async function generateMetadata({
   params,
@@ -58,24 +56,15 @@ export default async function LocaleLayout({
   const { mode, motion } = await readAppearance();
 
   return (
-    <html
-      lang={locale}
-      dir={localeDirection(locale)}
-      data-theme="home"
-      data-mode={mode}
-      data-motion={motion}
-      className={fontVariables}
-    >
-      <body className="min-h-dvh antialiased">
-        <NextIntlClientProvider>
-          <AppearanceProvider initialMode={mode} initialMotion={motion}>
-            <ThemeProvider themeId="home">
-              <MotionProvider>{children}</MotionProvider>
-              <PwaSetup />
-            </ThemeProvider>
-          </AppearanceProvider>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <Document locale={locale}>
+      <NextIntlClientProvider>
+        <AppearanceProvider initialMode={mode} initialMotion={motion}>
+          <ThemeProvider themeId="home">
+            <MotionProvider>{children}</MotionProvider>
+            <PwaSetup />
+          </ThemeProvider>
+        </AppearanceProvider>
+      </NextIntlClientProvider>
+    </Document>
   );
 }

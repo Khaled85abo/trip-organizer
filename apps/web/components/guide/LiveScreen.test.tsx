@@ -14,7 +14,19 @@ const state = () => screen.getByRole('img').dataset.state;
 
 describe('LiveScreen', () => {
   let resize: (width: number) => void;
+  let comesNear: (() => void) | undefined;
   beforeEach(() => {
+    comesNear = undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          comesNear ??= () => callback([{ isIntersecting: true }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -36,6 +48,18 @@ describe('LiveScreen', () => {
     expect(frame.getAttribute('loading')).toBe('lazy');
     expect(frame.title).toBe(props.alt);
     expect(frame.closest('[inert]')).toBeTruthy();
+  });
+
+  it('loads when the reader comes near; the first of the page is in its HTML', () => {
+    const { container, unmount } = render(<LiveScreen {...props} />);
+    expect(frameOf(container).getAttribute('src')).toBeNull();
+    act(() => comesNear!());
+    expect(frameOf(container).getAttribute('src')).toBe(props.src);
+    expect(frameOf(container).getAttribute('loading')).toBe('eager');
+    unmount();
+    const first = render(<LiveScreen {...props} first />);
+    expect(frameOf(first.container).getAttribute('src')).toBe(props.src);
+    expect(frameOf(first.container).getAttribute('loading')).toBe('lazy');
   });
 
   it('scales the screen to the drawn frame', () => {

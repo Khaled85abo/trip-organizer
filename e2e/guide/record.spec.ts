@@ -29,6 +29,7 @@ import {
   type GuideState,
 } from './harness';
 import { acts, type Act } from './story';
+import { MAP, trimStreets } from './streets';
 
 /**
  * Records the guide's live screens (docs/plans/guide-live-screens.md, 2.1):
@@ -51,7 +52,6 @@ const PAGES_AT_ONCE = 5;
 const RAW = join(ROOT, 'e2e/guide/.recordings');
 const OUT = join(ROOT, 'apps/web/content/guide-screens/recording.json');
 const PUBLIC = join(ROOT, 'apps/web/public');
-const MAP = join(PUBLIC, 'guide/map');
 const MEDIA = join(PUBLIC, 'guide/media');
 
 const speech = {
@@ -386,6 +386,7 @@ test('record the guide’s live screens', async ({ browser }) => {
     if (act.begin && i > last) save(memory, JSON.stringify({ seededAt: state.createdAt, act: i }));
   }
 
+  if (!keep) trimStreets();
   const { recording, raws, missing } = await composeAll(state);
   save(OUT, writeOut(recording));
   const used: Record<string, Set<string>> = {};

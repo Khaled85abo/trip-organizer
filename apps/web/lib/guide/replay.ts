@@ -27,8 +27,10 @@ export interface Replay {
   answers: RecordedAnswer[];
 }
 
-/** The map's streets, kept with the guide (`npm run guide:record`): the one thing a frame may fetch. */
+/** The map's streets, kept with the guide (`npm run guide:record`). */
 export const KEPT_MAP = '/guide/map/';
+/** All a frame may fetch: the streets, and the code that draws them (components/map/loadMap.ts). */
+const MAY_FETCH = [KEPT_MAP, '/vendor/'];
 
 /** Parse's own "object not found", which the app takes as an answer and does not retry for long. */
 const NO_ANSWER = { code: 101, error: 'Not recorded' };
@@ -115,7 +117,7 @@ export function installReplay(win: Window & typeof globalThis, parseUrl: string,
   win.fetch = async (input, init) => {
     const request = input instanceof Request ? input : null;
     const url = request?.url ?? String(input);
-    if (url.startsWith(KEPT_MAP) || url.startsWith(`${win.location.origin}${KEPT_MAP}`))
+    if (MAY_FETCH.some((p) => url.startsWith(p) || url.startsWith(win.location.origin + p)))
       return realFetch(input, init);
     // Next.js looking ahead at the screens the links lead to: nobody can follow them here.
     if (!url.startsWith(`${base}/`)) return new Promise<Response>(() => {});

@@ -142,9 +142,24 @@ At the user's request (*convert the other 53 screens*) every screen of the guide
 
 **Known:** five of the foundations tests expect `member10@example.test` to have no trips; in a database with the test trips (`npm run seed:trips`) that member is on one, and they fail. With a fresh address they pass.
 
-**Found on the way (not changed):** opened in the middle of a day, the map stands on the current step but the cards below start at step 1.
+**Found on the way (fixed 2026-12-29, see below):** opened in the middle of a day, the map stood on the current step but the cards below started at step 1.
 
-**Open:** real phones; fewer words per frame (38 of 48 kB is the whole message catalogue).
+**Open:** real phones.
+
+### The map's cards, a faster guide and two one-off failures (2026-12-29)
+
+At the user's request: *fix the third problem with the map, and inspect the first two for fixes* (the guide's speed, and two failures that had come once each).
+
+| Part | What changed |
+|---|---|
+| The map's cards | One rule in `components/map/MapScreen.tsx`: the card in view is the step in focus, however it got there (opening the map during the day, another day and back, a bubble, a swipe, time moving on). A swipe made right after the cards had moved by themselves used to be ignored; it counts now. Browser test `e2e/tests/map.spec.ts`, in English and Arabic, on the guide's live map: no database needed. |
+| The guide's speed | A topic's first screen on a slow phone: 7–12 s → 5.6–8.9 s on a first visit for topics with several screens, 2.3–4.3 s → 1.5–1.8 s on the next ([numbers and reasons](docs/plans/guide-live-screens.md#7-measured)). The screens take turns; each page brings only its view's words (`npm run guide:messages`); the kept streets are 0.3 MB instead of 1.3. In the app, too, the map's code now loads with the trip's data, not after it. |
+| The offline test that stalled | Found and fixed. Parse Server remembers a member's roles for five seconds; a trip made at the wrong moment is missing that long. The app asked three times in three seconds and then gave up, so the page kept its grey placeholder until a reload. A "not found" is now asked for a fourth time, after seven seconds (`lib/parse/retries.ts`). The tests open the trip list again until the trip is there, and wait for the ticket itself to be saved before going offline. |
+| The rendering error | Not found. 427 more loads of live screens in development, in the old and the new version, while a file they share was edited 137 times: no error. It never came in a production build. The likeliest reason is a page and its code from two builds, which only happens in development. |
+
+**Checks (only what changed; the full suites were not run):** `guide:check`, types, ESLint, Prettier; unit: the guide, Parse, headers, worker and map; browser, on a production build: the guide, the map's cards and offline. With a trip missing for six seconds on purpose, at two moments, the offline test stalled or failed before and passes now.
+
+**Open:** real phones. Every page of the app loads zod, 32 kB zipped, also those without a form (sign-in, the guide's text): splitting `weather/scenes.ts` and marking the shared package free of side effects would save about 45 kB there. Not done: the live screens need it anyway.
 
 ### Test status (last full run 2026-12-04)
 
@@ -745,3 +760,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-26 | The guide rewritten for every role ([plan](docs/plans/guide.md)): 41 task-based topics in ten languages in place of the story and the handbook, search, menu paths in the app's own words, a table of who can do what, 54 screens per language taken again, old addresses redirected, nine topics kept offline in the reader's language. Checks: guide and i18n checks, typecheck, unit (guide, messages, worker), 7 browser tests with axe, a production build read offline; the full suites were not run. |
 | 2026-12-26 | The guide's live screens, step 1 ([plan](docs/plans/guide-live-screens.md)), at the user's request: the packing topic shows the app's own screen from one recording instead of 20 pictures, so a new language needs no pictures for it. The trip's frame is shared with the trip layout; only these pages may be framed; service worker v12. Slow phone: 5.5 s on a first visit, 1.5 s after; the text at once. The other 53 screens await the user's decision. |
 | 2026-12-26 | The guide's live screens, step 2 ([plan](docs/plans/guide-live-screens.md)), at the user's request: all 54 screens are the app's own, from one recording for every language; the 1,060 pictures left and the three clips are gone (95 MB), and a new language needs no pictures. Nine topics readable without signal with a near trip (service worker v13). Checks: every screen in ten languages and in dark mode, guide and i18n checks, types, unit (201), browser (guide, golden path, live, appearance, foundations, offline); the full suites were not run. |
+| 2026-12-29 | The map's cards follow the step in focus; the guide's first screens come sooner on a slow phone (screens take turns, each brings only its own words, smaller streets); the offline test's one-off stall found and fixed (a trip just made can be missing for five seconds: the app now asks once more); the one-off rendering error not found. Checks: only what changed, see above; the full suites were not run. |

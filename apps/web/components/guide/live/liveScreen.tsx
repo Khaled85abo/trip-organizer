@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { ModePreference } from '@trip-organizer/shared';
 import { HomeShell } from '@/components/layout/HomeShell';
 import { TripFrame } from '@/components/trip/TripFrame';
+import groups from '@/content/guide-screens/messages.json';
 import { isLiveScreen, screens, type View } from '@/content/guide-screens/screens';
 import { readAppearance } from '@/lib/appearance/server';
 import { loadRecording } from '@/lib/guide/live';
@@ -47,6 +49,10 @@ export function liveScreen(view: View, render: (props: LiveProps) => ReactNode) 
       message: t as unknown as (key: string, values?: Record<string, string | number>) => string,
       word: (key) => wordIn(key, locale),
     });
+    // The groups of words this view uses, not the whole app's (npm run guide:messages).
+    const messages = Object.fromEntries(
+      Object.entries(await getMessages()).filter(([group]) => groups[view].includes(group)),
+    );
     const path = fillPath(screen.path, guideId).split('?')[0]!;
     const content = render({
       params: Promise.resolve({
@@ -61,26 +67,28 @@ export function liveScreen(view: View, render: (props: LiveProps) => ReactNode) 
     });
     return (
       <div inert className="guide-screen">
-        <ReplayProvider
-          replay={{ at: screen.at, answers }}
-          device={{ place: screen.place ?? null, facing: screen.facing ?? null }}
-          scene={scene}
-          userId={me?.userId ?? ''}
-          path={path}
-          mode={mode}
-        >
-          {!me ? (
-            content
-          ) : trip ? (
-            <TripFrame tripId={trip.objectId} trip={trip} role={role} user={me} mode={mode}>
-              {content}
-            </TripFrame>
-          ) : (
-            <HomeShell user={me} mode={mode}>
-              {content}
-            </HomeShell>
-          )}
-        </ReplayProvider>
+        <NextIntlClientProvider messages={messages}>
+          <ReplayProvider
+            replay={{ at: screen.at, answers }}
+            device={{ place: screen.place ?? null, facing: screen.facing ?? null }}
+            scene={scene}
+            userId={me?.userId ?? ''}
+            path={path}
+            mode={mode}
+          >
+            {!me ? (
+              content
+            ) : trip ? (
+              <TripFrame tripId={trip.objectId} trip={trip} role={role} user={me} mode={mode}>
+                {content}
+              </TripFrame>
+            ) : (
+              <HomeShell user={me} mode={mode}>
+                {content}
+              </HomeShell>
+            )}
+          </ReplayProvider>
+        </NextIntlClientProvider>
       </div>
     );
   };

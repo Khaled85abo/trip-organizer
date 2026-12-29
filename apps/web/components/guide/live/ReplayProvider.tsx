@@ -120,8 +120,10 @@ function playScene(client: QueryClient, scene: Scene) {
   async function play() {
     await quiet();
     if (cancelled) return;
-    await openScene(scene.open);
-    await quiet();
+    if (scene.open.length) {
+      await openScene(scene.open);
+      await quiet();
+    }
     await document.fonts.ready;
     if (scene.scroll) {
       scrollScene(scene.scroll);

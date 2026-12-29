@@ -37,6 +37,7 @@
     "guide:seed": "tsx scripts/seed-guide.ts",
     "guide:record": "npm run guide:email && playwright test --config e2e/playwright.guide.config.ts record.spec.ts",
     "guide:email": "tsx scripts/guide-email.ts",
+    "guide:messages": "tsx scripts/guide-messages.ts",
     "guide:check": "tsx scripts/check-guide.mjs"
   },
   "devDependencies": {

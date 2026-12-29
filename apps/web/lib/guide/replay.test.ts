@@ -75,10 +75,10 @@ describe('a live screen’s requests', () => {
     expect((await ask(unsure, send, { locale: 'sv' })).status).toBe(404);
   });
 
-  it('for the kept map go to the network', async () => {
+  it('for the kept map and its code go to the network', async () => {
     const win = frame([]);
-    const res = await win.fetch('http://localhost:3000/guide/map/14/1/2.pbf');
-    expect(await res.text()).toContain('the network');
+    for (const url of ['http://localhost:3000/guide/map/14/1/2.pbf', '/vendor/worker.mjs?v=1'])
+      expect(await (await win.fetch(url)).text()).toContain('the network');
   });
 
   it('to anywhere else are held back, and nothing connects', async () => {

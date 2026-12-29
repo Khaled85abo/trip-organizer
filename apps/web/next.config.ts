@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { loadEnvConfig } from '@next/env';
+import maplibre from 'maplibre-gl/package.json';
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
@@ -8,6 +9,8 @@ import { mapOrigins, resolveMapSources } from './lib/offline/mapSources';
 
 // One `.env` at the repository root serves every app in development.
 loadEnvConfig(resolve(import.meta.dirname, '../..'));
+
+const KEEP = 'public, max-age=31536000, immutable';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 // The guide's topics are MDX (content/guide, docs/plans/guide.md 7).
@@ -23,6 +26,8 @@ const nextConfig: NextConfig = {
     // (lib/offline/store.ts): a new build drops the old copy instead of reading
     // data shaped for other code. New code only arrives online, so it refetches at once.
     BUILD_STAMP: process.env.BUILD_STAMP ?? new Date().toISOString(),
+    // In the address of the map's worker (components/map/loadMap.ts).
+    MAPLIBRE_VERSION: maplibre.version,
   },
   experimental: {
     // A tab tapped without a connection waits on the screen that is open and
@@ -60,6 +65,18 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'no-referrer' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
         ],
+      },
+      // Addresses that change with what they hold: the map's worker by its version, the
+      // guide's pictures by their content. Every live screen asks for them again.
+      {
+        source: '/vendor/:path*',
+        has: [{ type: 'query', key: 'v' }],
+        headers: [{ key: 'Cache-Control', value: KEEP }],
+      },
+      { source: '/guide/media/:path*', headers: [{ key: 'Cache-Control', value: KEEP }] },
+      {
+        source: '/guide/map/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
       {
         source: '/sw.js',

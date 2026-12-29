@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { cache, Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { CircleAlert, Lightbulb } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { isLiveScreen, liveDevice, liveScreenPath, liveSizes } from '@/lib/guide/live';
@@ -16,6 +16,9 @@ export function Spot(_: { at?: string; children: ReactNode }) {
   return null;
 }
 
+/** The screens of the page being written so far: React keeps one per request. */
+const shownSoFar = cache(() => ({ screens: 0 }));
+
 /**
  * A screen of the app with its numbered parts: `<Screen id="profile-allergy" alt="…">`.
  * It is the app's own screen (docs/plans/guide-live-screens.md); what it shows and
@@ -32,6 +35,8 @@ export async function Screen({
   caption?: ReactNode;
   children?: ReactNode;
 }) {
+  // Before anything is waited for, so they are counted in their order on the page.
+  const first = isLiveScreen(id) && shownSoFar().screens++ === 0;
   const locale = await getLocale();
   const t = await getTranslations('guide');
   if (!isLiveScreen(id)) {
@@ -58,6 +63,7 @@ export async function Screen({
       {...liveSizes[device]}
       src={liveScreenPath(id, locale)}
       alt={alt}
+      first={first}
       parts={parts}
       caption={caption}
       partsLabel={t('onThisScreen')}

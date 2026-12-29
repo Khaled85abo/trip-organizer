@@ -101,6 +101,7 @@ test.describe('the guide', () => {
   test('every live screen opens, from its recording alone', async ({ context }) => {
     // "Not recorded" means that the app asks the server something new, and "did not appear" that
     // a step on the way to the screen has gone: `npm run guide:seed && npm run guide:record`.
+    // MISSING_MESSAGE: a view does not bring a word it shows (scripts/guide-messages.ts).
     test.setTimeout(240_000);
     const queue = Object.entries(screens);
     const inTurn = [...productionLocales];
@@ -117,7 +118,8 @@ test.describe('the guide', () => {
         const page = await context.newPage();
         const problems: string[] = [];
         page.on('console', (m) => {
-          if (/did not appear/.test(m.text())) problems.push(m.text().split('\n')[0]!);
+          if (/did not appear|MISSING_MESSAGE/.test(m.text()))
+            problems.push(m.text().split('\n')[0]!);
         });
         let isAhead = false;
         page.on('request', (r) => {

@@ -11,6 +11,8 @@
  * - the recording holds a text without words in every language, a picture or street that is not kept,
  *   or anything secret;
  * - the invitation email is not the server's own any more, or misses a language (npm run guide:email);
+ * - the kept streets hold other layers than the app's map draws (e2e/guide/streets.ts);
+ * - a view's list of words is not what its code uses now (npm run guide:messages);
  * - the pages kept for reading without signal (public/sw.js) do not have their live screens with them;
  * - a screen has no alt text;
  * - a label (`<Ui k>`) is not in the app's messages, so the guide would name a button that moved.
@@ -21,7 +23,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { screens } from '../apps/web/content/guide-screens/screens.ts';
 import { sameEverywhere, words } from '../apps/web/content/guide/words.ts';
+import { drawnLayers, layersOf, MAP } from '../e2e/guide/streets.ts';
 import { EMAIL_FILE, emailFile } from './guide-email.ts';
+import { MESSAGES_FILE, messagesFile, VIEWS } from './guide-messages.ts';
 
 const WEB = new URL('../apps/web/', import.meta.url).pathname;
 const CONTENT = join(WEB, 'content/guide');
@@ -127,8 +131,8 @@ for (const [id, screen] of Object.entries(screens)) {
   for (const key of messageKeys({ open, scroll, parts }))
     for (const locale of LOCALES)
       if (!hasMessage(locale, key)) problems.push(`${where}: no ${locale} message "${key}"`);
-  if (!existsSync(join(WEB, `app/[locale]/guide-screen/${view}/[id]/page.tsx`)))
-    problems.push(`${where}: no page in app/[locale]/guide-screen/${view}`);
+  if (!existsSync(join(VIEWS, `${view}/[id]/page.tsx`)))
+    problems.push(`${where}: no page in ${relative(WEB, VIEWS)}/${view}`);
   const recorded = recording.screens[id];
   if (!recorded) problems.push(`${where}: not recorded (npm run guide:record)`);
   else {
@@ -144,6 +148,17 @@ for (const id of Object.keys(recording.screens))
 const closed = (text) => text.replace(/\s+/g, '');
 if (closed(readFileSync(EMAIL_FILE, 'utf8')) !== closed(emailFile()))
   problems.push('invitation.json: not what the server sends now (npm run guide:email)');
+const { vector_layers } = JSON.parse(readFileSync(join(MAP, 'streets.json'), 'utf8'));
+if (vector_layers?.map((l) => l.id).join() !== drawnLayers.join())
+  problems.push('public/guide/map: the map draws other layers now (npm run guide:record)');
+for (const file of readdirSync(MAP, { recursive: true }).filter((f) => /\d+\/\d+\.pbf$/.test(f)))
+  for (const { name } of layersOf(readFileSync(join(MAP, file))))
+    if (!drawnLayers.includes(name))
+      problems.push(
+        `public/guide/map/${file}: "${name}" is not drawn (npx tsx e2e/guide/streets.ts)`,
+      );
+if (readFileSync(MESSAGES_FILE, 'utf8') !== messagesFile())
+  problems.push('messages.json: a view uses other words than it lists (npm run guide:messages)');
 
 const byLocale = Object.fromEntries(
   LOCALES.map((locale) => {

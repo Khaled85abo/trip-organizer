@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import type { PartBox } from '@/lib/guide/scene';
+import { takeTurn } from '@/lib/guide/turns';
 
 /** What the page in the frame tells when it shows what it should (live/ReplayProvider.tsx). */
 interface ReadyMessage {
@@ -16,20 +17,24 @@ const GIVE_UP_MS = 20_000;
 /**
  * One of the app's own screens inside the guide's drawn frame
  * (docs/plans/guide-live-screens.md, 2.3): its page at its real size, scaled
- * to the frame, loaded when the reader comes near. For a screen reader it is
- * one image with the alt text; nothing in it can be tapped or focused.
+ * to the frame, loaded when the reader comes near and the ones before it are
+ * done. For a screen reader it is one image with the alt text; nothing in it
+ * can be tapped or focused.
  */
 export function LiveScreen({
   src,
   width,
   height,
   alt,
+  first = false,
   onParts,
 }: {
   src: string;
   width: number;
   height: number;
   alt: string;
+  /** The page's first: it is in the page's HTML, so it starts before the guide's own code. */
+  first?: boolean;
   /** Where its numbered parts are, once it shows them. */
   onParts?: (parts: Record<string, PartBox>) => void;
 }) {
@@ -37,6 +42,8 @@ export function LiveScreen({
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [turn, setTurn] = useState(false);
+  const passTurn = useRef<(() => void) | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const tellParts = useRef(onParts);
   useEffect(() => {
@@ -52,6 +59,16 @@ export function LiveScreen({
     observer.observe(el);
     return () => observer.disconnect();
   }, [width]);
+
+  useEffect(() => {
+    if (!box.current) return;
+    const pass = takeTurn(box.current, () => setTurn(true));
+    passTurn.current = pass;
+    return pass;
+  }, []);
+  useEffect(() => {
+    if (state !== 'loading') passTurn.current?.();
+  }, [state]);
 
   useEffect(() => {
     const el = frame.current;
@@ -82,7 +99,7 @@ export function LiveScreen({
       window.clearTimeout(timer);
       const loaded = page();
       if (!loaded) setState('failed');
-      // Still blank: the reader is not near it yet, so it has not started.
+      // Still blank: the reader is not near it yet, or it is not its turn.
       else if (loaded.URL !== 'about:blank')
         timer = window.setTimeout(() => setState('failed'), GIVE_UP_MS);
     };
@@ -118,9 +135,9 @@ export function LiveScreen({
         <iframe
           key={attempt}
           ref={frame}
-          src={src}
+          src={first || turn ? src : undefined}
           title={alt}
-          loading="lazy"
+          loading={turn ? 'eager' : 'lazy'}
           tabIndex={-1}
           width={width}
           height={height}
