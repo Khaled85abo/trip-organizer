@@ -123,6 +123,8 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `fromTemplate` | Pointer `Template` | |
 | `goodToKnow` | object | What the organizers changed or added on *Good to know*, over the facts for the country. Written only by `saveGoodToKnow`. |
 | `tagPhone` | string | Whom to call when a tag is found. **Protected field**. |
+| `playlist` | string | The link to the group's shared playlist, at a known music service ([plan](plans/in-good-company.md)). Written only by `savePlaylist`. |
+| `receipts` | object | `{ currency, note? }` while the organizers pay back receipts, and what they pay back. Written only by `saveReceiptRules`. |
 | `sceneSet` | Pointer `SceneSet` | The painted weather scenes My Trip shows ([plan](plans/weather-scenes.md#5-art-the-organizers-part)). Set only by `setTripSceneSet` (or `saveSceneSet` when starting one). |
 **ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers` (fields guarded in `beforeSave`; none while the trip is archived).
 
@@ -138,6 +140,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `avatarImage`, `avatarInfo` | object | The profile photo: the `StoredFile` (protected, server only) and its key-free `FileInfo` (what clients read). |
 | `rsvp` | string | `pending`, `yes`, `no`, `maybe` |
 | `funFacts` | object | Only the answers the member chose to share |
+| `interests` | array | Up to eight of the app's list (`interests` in `packages/shared`), for what two have in common ([plan](plans/in-good-company.md)) |
 | `buddy` | Pointer `TripMember` | |
 | `badges` | array | |
 | `lastSeenAt` | Date | Drives "what's new since you last looked". |
@@ -185,6 +188,7 @@ Helper groups (school classes split into small groups, or teams on large events)
 | `type` | string | Module type: `gathering`, `transport`, `meal`, `ticketed`, `mingle`, `free_time`, `accommodation`, `workshop`, … |
 | `moduleVersion` | number | For config migrations |
 | `title`, `description` | translatable | A teaser while in surprise mode |
+| `easyText` | translatable | The organizers' easier version of the description ([plan](plans/in-good-company.md)) |
 | `startAt`, `endAt` | Date | |
 | `allDay` | boolean | |
 | `location` | object | `{ name, address, geo: GeoPoint, photo?: File, directionsNote? }` |
@@ -303,7 +307,7 @@ What the organizers want to remember about a step the next time ([plan](plans/cl
 ## Communication
 
 - `Thread` (master only; built 2026-12-21 for `trip` and `organizers`): `trip`, `kind` (`trip` = the group chat, `organizers` = one member's private line to the organizers; later `announcements`, `activity`, `pod`, `partner`), `key` (`trip` or `organizers:<TripMember id>`, unique per trip), `member` (for a line), `lastMessageAt`, `lastMessage` `{ id, authorId, text (140 chars) | deleted, at }` for the inbox. Its ACL is its audience: the members role for the group chat; the organizers role and the member for a line. Made on its first message; the app learns about threads from `chatInbox`. Later kinds add `ref` (Activity, Pod, or PartnerLink) and `readOnly`.
-- `Message` (readable, LiveQuery): `trip`, `thread`, `authorMember` (later `authorPartnerLink`), `text` (≤ 2000 characters; unset when deleted), `replyTo`, `reactions` `{ like | love | laugh | wow | party | thanks: [tripMemberId] }` (updated atomically per reaction), `pinned`, `pinnedAt`, `pinnedBy`, `editedAt`, `history` (the earlier versions of an edited message, `[{ text, at }]`, readable by everyone in the thread, cleared on delete), `deletedAt`, `moderated` (removed by an organizer), `clientId` (the app's id, unique per thread and author, so a retry never posts twice). Same ACL as its thread. Written only through `sendChatMessage`, `editChatMessage`, `deleteChatMessage`, `reactToChatMessage`, `pinChatMessage`. Later: `attachments`.
+- `Message` (readable, LiveQuery): `trip`, `thread`, `authorMember` (later `authorPartnerLink`), `text` (≤ 2000 characters; unset when deleted), `replyTo`, `reactions` `{ like | love | laugh | wow | party | thanks: [tripMemberId] }` (updated atomically per reaction), `pinned`, `pinnedAt`, `pinnedBy`, `editedAt`, `history` (the earlier versions of an edited message, `[{ text, at }]`, readable by everyone in the thread, cleared on delete), `deletedAt`, `moderated` (removed by an organizer), `clientId` (the app's id, unique per thread and author, so a retry never posts twice). Same ACL as its thread. `voice` and `voiceInfo`: a voice message's sound (a `StoredFile`, protected) and what the app reads of it, with its length and 40 values of its shape ([plan](plans/in-good-company.md)); `text` is then what it says in words, and may be missing. Written only through `sendChatMessage`, `editChatMessage`, `deleteChatMessage`, `reactToChatMessage`, `pinChatMessage`. Later: `attachments`.
 - `ChatRead` (master only): `trip`, `thread`, `tripMember`, `lastReadAt`; unique per thread and member. Set by `markChatRead`, read by `chatInbox` for unread counts.
 - `Poll`: `trip`, `activity?`, `question` (translatable), `options` `[{ id, text }]`, `multi`, `anonymous`, `closesAt`, `createdBy`.
 - `PollVote`: `poll`, `tripMember`, `optionIds`. For anonymous polls, the ACL is master-only and results come from a Cloud function.
@@ -318,7 +322,9 @@ What the organizers want to remember about a step the next time ([plan](plans/cl
 - `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `fileInfo`, `qrPayload`, `offline` (boolean).
 - `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers`, `hidden`, `hearts` `[tripMemberId]` (one each; set by `heartPhoto`), and for the [trip book](plans/well-prepared.md#7-the-trip-book-i29) `outOfBook` (the organizers' choice) and `outOfBookFor` `[tripMemberId]` (members who asked for it). The last two are protected fields.
 - `DayLine` (master only, 2026-12-29): a member's line about one day, for the trip book: `trip`, `tripMember`, `day` (the trip's own date; one a day, unique), `question` (`best`, `laugh`, `surprise`, `taste`, `thanks`), `text` (≤ 160 characters), `named`, `out`. Members read their own through `myDayLines` and everyone's through `tripBook` from the last evening on; an unsigned one never says whose it is, to organizers neither.
-- **Stored files** (`Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage`) are `StoredFile`s with the storage keys. They are **protected fields**: REST, includes and LiveQuery leave them out, and clients read the key-free copy beside each (`fileInfo`, `coverInfo`, `avatarInfo`), which a `beforeSave` keeps in step. The bytes come only through `fileUrls`' short-lived signed URLs; Parse's own file route is closed ([security review](plans/security-review.md) S1).
+- `Song` (2026-12-29, [plan](plans/in-good-company.md)): a song somebody wants on the trip's soundtrack: `trip`, `tripMember`, `title`, `artist?`, `note?`, `hearts` `[tripMemberId]`. Read by the group; written only through `addSong`, `heartSong` and `removeSong`.
+- `Receipt` (2026-12-29, [plan](plans/in-good-company.md)): something a member paid for the trip: `trip`, `tripMember`, `number` (unique per trip, the same in the file for finance), `file`, `fileInfo`, `amount`, `currency`, `what`, `day`, `note?`, `status` (`sent`, `approved`, `declined`, `paid`), `reason?`, `decidedBy?`, `decidedAt?`. **ACL:** its member and the organizers, read only; written through `saveReceipt`, `deleteReceipt` and `decideReceipts`. `receiptsFileLink` signs the file for finance (`GET /exports/receipts/<trip>`, a ZIP). Deleted with their pictures 90 days after the trip is archived.
+- **Stored files** (`Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage`, `Message.voice`, `Receipt.file`) are `StoredFile`s with the storage keys. They are **protected fields**: REST, includes and LiveQuery leave them out, and clients read the key-free copy beside each (`fileInfo`, `coverInfo`, `avatarInfo`), which a `beforeSave` keeps in step. The bytes come only through `fileUrls`' short-lived signed URLs; Parse's own file route is closed ([security review](plans/security-review.md) S1).
 - `Expense`: `trip`, `activity?`, `title`, `amountPerPerson` or `total`, `currency`, `payTo` `{ swishNumber?, bankDetails? }`, `dueAt`.
 - `Payment`: `expense`, `tripMember`, `status` (`owed`, `paid`, `waived`), `paidAt`, `markedBy`.
 - `Feedback`: `trip`, `activity?`, `tripMember`, `rating` (1–5), `comment`.
@@ -356,6 +362,8 @@ What the organizers want to remember about a step the next time ([plan](plans/cl
 | `Thread` | unique `(trip, key)`, `(member)` |
 | `Message` | unique `(thread, authorMember, clientId)`, `(trip)`, `(authorMember)` |
 | `ChatRead` | unique `(thread, tripMember)`, `(trip)`, `(tripMember)` |
+| `Song` | `(trip)` |
+| `Receipt` | unique `(trip, number)`, `(trip)` |
 
 ---
 

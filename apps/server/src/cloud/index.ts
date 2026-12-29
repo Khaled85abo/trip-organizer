@@ -6,6 +6,7 @@ import { registerCompanions } from './companions';
 import { registerDashboard } from './dashboard/dashboard';
 import { registerDayOf } from './dayOf';
 import { registerDirectory } from './directory';
+import { registerCompany } from './company';
 import { registerEarlier } from './earlier';
 import { registerFacilities } from './facilities';
 import { registerFeedback } from './feedback';
@@ -119,4 +120,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerSharedMoments(Parse, deps);
   registerPrepared(Parse, deps);
   registerEarlier(Parse);
+  registerCompany(Parse, deps);
 }

@@ -2,7 +2,7 @@
 
 import { Sunrise, Sunset } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { hourAt, pickText, type SceneState } from '@trip-organizer/shared';
 import { Dialog } from '@/components/ui/Dialog';
 import { cx } from '@/lib/cx';
@@ -48,6 +48,7 @@ export function WeatherBadge({
   step,
   placeName,
   timeZone,
+  listen,
 }: {
   /** What to show; null while the weather loads. */
   state: SceneState | null;
@@ -56,6 +57,8 @@ export function WeatherBadge({
   step: TimelineActivity | null;
   placeName: string;
   timeZone: string;
+  /** On top of the sheet: what the place sounds like. */
+  listen?: ReactNode;
 }) {
   const t = useTranslations('weather');
   const format = useFormatter();
@@ -120,6 +123,7 @@ export function WeatherBadge({
           step={step}
           placeName={placeName}
           timeZone={timeZone}
+          listen={listen}
         />
       ) : null}
     </>
@@ -133,6 +137,7 @@ function HourlySheet({
   step,
   placeName,
   timeZone,
+  listen,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -140,6 +145,7 @@ function HourlySheet({
   step: TimelineActivity | null;
   placeName: string;
   timeZone: string;
+  listen?: ReactNode;
 }) {
   const t = useTranslations('weather');
   const locale = useLocale();
@@ -198,6 +204,7 @@ function HourlySheet({
         </p>
       }
     >
+      {listen}
       {day.hours.length ? (
         // Its own scroll area, reachable by keyboard (axe: scrollable-region-focusable).
         <div

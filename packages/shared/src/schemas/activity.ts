@@ -37,6 +37,8 @@ const base = z.strictObject({
   activityId: objectIdSchema.optional(),
   title: translatableTextSchema,
   description: translatableTextSchema.optional(),
+  /** The same in short sentences (docs/plans/in-good-company.md, section 3). */
+  easyText: translatableTextSchema.optional(),
   startAt: instant,
   endAt: instant.optional(),
   allDay: z.boolean().default(false),

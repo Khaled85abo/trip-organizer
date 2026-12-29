@@ -221,6 +221,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       updatedBy: user,
     });
     assign(activity, 'description', input.description);
+    assign(activity, 'easyText', input.easyText);
     assign(activity, 'endAt', input.endAt ? new Date(input.endAt) : undefined);
     assign(activity, 'location', input.location);
     assign(activity, 'art', input.art);

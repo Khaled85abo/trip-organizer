@@ -72,11 +72,13 @@ export type View =
   | 'plan'
   | 'prayer'
   | 'profile'
+  | 'receipts'
   | 'roll-call'
   | 'safety'
   | 'screens'
   | 'see-as'
   | 'settings'
+  | 'soundtrack'
   | 'tags'
   | 'today'
   | 'todo'
@@ -819,6 +821,65 @@ const list = {
     for: 'partner/link',
     at: PLANNING,
     path: '/q/{venueLink}',
+  },
+
+  // ── In good company (docs/plans/in-good-company.md) ───────────────────────
+  talk: {
+    view: 'activity',
+    for: 'member/around',
+    as: 'ahmed',
+    at: '2027-06-11T12:40:00+02:00',
+    path: '/trips/{trip}/activity/{lunch}',
+    open: [{ see: text('talk.title') }],
+    scroll: { to: { css: '#talk' }, top: 180 },
+    parts: { another: button('talk.another') },
+  },
+  'easy-read': {
+    view: 'activity',
+    for: 'member/my-trip',
+    as: 'ahmed',
+    at: '2027-06-11T18:20:00+02:00',
+    path: '/trips/{trip}/activity/{dinner}',
+    // Chosen in Settings, like the simple view.
+    phone: { to_easy: '1' },
+    open: [{ see: button('easyRead.whole') }],
+    scroll: { to: button('easyRead.whole'), top: 'middle' },
+    parts: { whole: button('easyRead.whole') },
+  },
+  soundtrack: {
+    view: 'soundtrack',
+    for: 'member/free-time',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/soundtrack',
+    open: [{ see: text({ plain: 'Dancing Queen' }) }],
+  },
+  'chat-voice': {
+    view: 'chat-group',
+    for: 'member/chat',
+    as: 'ahmed',
+    at: '2027-06-11T08:35:00+02:00',
+    path: '/trips/{trip}/chat/group',
+    open: [{ see: text(word('voiceText')) }],
+    parts: { words: text(word('voiceText')), record: button('chat.voice.record') },
+  },
+  receipts: {
+    view: 'receipts',
+    for: 'member/around',
+    as: 'ahmed',
+    at: DAY_TWO,
+    path: '/trips/{trip}/receipts',
+    open: [{ see: text(word('receiptBuns')) }],
+  },
+  'receipts-organizer': {
+    view: 'receipts',
+    for: 'organizer/after',
+    as: 'sara',
+    device: 'desktop',
+    at: DAY_TWO,
+    path: '/trips/{trip}/receipts',
+    open: [{ see: text(word('receiptPetrol')) }],
+    scroll: { to: text('receipts.waiting'), top: 90 },
   },
 
   // ── The partner: Lena's kitchen ──────────────────────────────────────────

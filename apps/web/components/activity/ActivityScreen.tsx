@@ -18,13 +18,16 @@ import { WifiCard } from '@/components/wifi/WifiCard';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
+import { StepText } from '@/components/easyRead/StepText';
 import { EventTickets } from '@/components/documents/EventTickets';
 import { KeepMeal } from '@/components/moments/KeepMeal';
 import { PlaceStory } from '@/components/moments/PlaceStory';
 import { StepQuestions } from '@/components/quietHelpers/StepQuestions';
 import { SitOut } from '@/components/quietHelpers/SitOut';
 import { MealCheck } from '@/components/companions/MealCheck';
+import { SoundtrackRow } from '@/components/soundtrack/Soundtrack';
 import { StampButton } from '@/components/passport/StampButton';
+import { TalkCard } from '@/components/talk/Talk';
 import { SendPostcard } from '@/components/postcards/PostcardComposer';
 import { FactTable, useActivityFacts } from './ActivityFacts';
 import { Countdown, Directions, LiveStatusChip, ModuleContent, YourPart } from './ActivityParts';
@@ -73,7 +76,10 @@ function ActivityView({
   const { activity } = point;
   const muted = point.phase === 'past' || activity.status === 'cancelled' || point.skipped;
   const showDetails = Boolean(
-    activity.description || activity.location || !['gathering', 'meal'].includes(activity.type),
+    activity.description ||
+    activity.easyText ||
+    activity.location ||
+    !['gathering', 'meal'].includes(activity.type),
   );
 
   return (
@@ -143,6 +149,7 @@ function ActivityView({
       ) : null}
       <FactTable facts={facts} />
       <WifiCard timeline={timeline} activity={activity} />
+      <TalkCard point={point} timeline={timeline} />
 
       {point.actions.length ? (
         <section aria-labelledby="your-choices" className="flex flex-col gap-3">
@@ -175,11 +182,7 @@ function ActivityView({
             {t('details')}
           </h3>
           <div className="card flex flex-col gap-4 p-4 sm:p-5">
-            {activity.description ? (
-              <p dir="auto" className="leading-relaxed">
-                {pickText(activity.description, locale)}
-              </p>
-            ) : null}
+            <StepText activity={activity} />
             <ModuleContent activity={activity} />
             <Directions location={activity.location} />
             {activity.location?.geo && activity.status !== 'cancelled' && point.phase !== 'past' ? (
@@ -192,6 +195,10 @@ function ActivityView({
             ) : null}
           </div>
         </section>
+      ) : null}
+
+      {activity.type === 'transport' && activity.status !== 'cancelled' ? (
+        <SoundtrackRow timeline={timeline} />
       ) : null}
 
       <PlaceStory timeline={timeline} activity={activity} />

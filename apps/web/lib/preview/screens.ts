@@ -1,7 +1,15 @@
 import type { Persona } from './preview';
 
 /** Screens that belong to one person: in a preview they would show the organizer's own. */
-const OWN = new Set(['welcome', 'chat', 'medicine', 'passport', 'postcards', 'capsule']);
+const OWN = new Set([
+  'welcome',
+  'chat',
+  'medicine',
+  'passport',
+  'postcards',
+  'capsule',
+  'receipts',
+]);
 const ORGANIZERS = new Set([
   'plan',
   'people',

@@ -22,6 +22,7 @@ import {
 import { PlacePicker } from '@/components/map/PlacePicker';
 import { ChoicesClose } from './ChoicesClose';
 import { ConfirmChange } from './ConfirmChange';
+import { EasyTextEditor } from '@/components/easyRead/EasyTextEditor';
 import { EarlierNotes } from '@/components/earlier/StepNotes';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -50,6 +51,8 @@ export interface Draft {
   type: ModuleType;
   title: string;
   description: string;
+  /** What the step says, in short sentences; empty for none. */
+  easyText: string;
   date: string;
   startTime: string;
   endTime: string;
@@ -79,6 +82,7 @@ export function newDraft(type: ModuleType, date: string, title: string): Draft {
     type,
     title,
     description: '',
+    easyText: '',
     date,
     startTime: type === 'meal' ? '12:00' : '09:00',
     endTime: '',
@@ -123,6 +127,7 @@ export function draftFrom(activity: TimelineActivity, timeZone: string): Draft {
     type: activity.type,
     title: activity.title.default,
     description: activity.description?.default ?? '',
+    easyText: activity.easyText?.default ?? '',
     date: start.date,
     startTime: start.time,
     endTime: end.time,
@@ -166,6 +171,7 @@ export function inputFrom(draft: Draft, tripId: string, timeZone: string) {
     type: draft.type,
     title: { default: draft.title.trim() },
     description: draft.description.trim() ? { default: draft.description.trim() } : undefined,
+    easyText: draft.easyText.trim() ? { default: draft.easyText.trim() } : undefined,
     startAt: start,
     endAt: end,
     allDay: draft.allDay,
@@ -379,6 +385,9 @@ export function ActivityEditor({
               onChange={(e) => set({ description: e.target.value })}
             />
           </Field>
+          <div className="sm:col-span-2">
+            <EasyTextEditor value={draft.easyText} onChange={(easyText) => set({ easyText })} />
+          </div>
           <p className="text-sm text-text-muted sm:col-span-2">
             {t('timeZoneNote', { zone: timeZone.replaceAll('_', ' ') })}
           </p>

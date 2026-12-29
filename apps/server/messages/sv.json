@@ -236,7 +236,8 @@
       "mood_check": "Hur är läget?",
       "wants_talk": "Någon vill prata",
       "anniversary": "För ett år sedan",
-      "venue_answer": "Ett ställe har svarat"
+      "venue_answer": "Ett ställe har svarat",
+      "receipt_decided": "Ditt kvitto"
     },
     "lines": {
       "invite_needs_approval": "{name} vill vara med på {trip}. Godkänn eller avböj.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} vill gärna prata med en arrangör.",
       "anniversary": "För ett år sedan var du på {trip}. Ta en titt tillbaka.",
       "anniversary_capsule": "För ett år sedan var du på {trip}. Tidskapseln är öppen.",
-      "venue_answer": "{venue} har svarat: {what}."
+      "venue_answer": "{venue} har svarat: {what}.",
+      "receipt_decided": "Det finns ett svar om ditt kvitto: {what}."
     },
     "status": {
       "ready": "Klart för er",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Medan du var borta",
       "body": "Nyheter om din resa väntar under klockan."
+    }
+  },
+  "receipts": {
+    "file": "Kvitton",
+    "columns": {
+      "number": "Nummer",
+      "member": "Medlem",
+      "what": "Vad det gäller",
+      "day": "Dag",
+      "amount": "Belopp",
+      "currency": "Valuta",
+      "status": "Status",
+      "decidedBy": "Beslutat av",
+      "decidedOn": "Beslutat den",
+      "note": "Anteckning",
+      "file": "Fil"
+    },
+    "status": {
+      "approved": "Godkänt",
+      "paid": "Återbetalt"
     }
   }
 }

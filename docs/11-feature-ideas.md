@@ -2,7 +2,7 @@
 
 [← Index](README.md)
 
-Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md). The rest is not decided. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
+Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md); and a sixth six (I38, I39, I41, I42, I45, I46): [plan](plans/in-good-company.md). The rest is not decided, and each idea in it waits for something: I5 for a plan and a security review of its own (hiding a step from some members touches every query), I7 for accounts with outside services, I18 for a spike on real phones, the step-free routes of I19 for a router of our own, I33–I35 for Q12, I37 for rooming, I47 for guardians and photo consent. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
 
 **Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the 84 step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
 
@@ -53,7 +53,7 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | **With AI, if Q12 says yes** | | | |
 | [I33–I35](#with-ai-if-q12-says-yes) | Ask the trip · Chat in my language · Scene studio | Members, organizers | M each |
 | **Smaller ideas** | | | |
-| [I36–I47](#smaller-ideas) | Wi-Fi code · Sky alerts · See the trip as… · Changes that need a confirm: **built** ([plan](plans/close-at-hand.md)) · eight more | Everyone | S each |
+| [I36–I47](#smaller-ideas) | Wi-Fi code · Sky alerts · See the trip as… · Changes that need a confirm: **built** ([plan](plans/close-at-hand.md)) · Voice messages · Soundtrack · Common ground · Receipts · Soundscapes · Easy-read texts: **built** ([plan](plans/in-good-company.md)) · two more | Everyone | S each |
 
 ## Recommended first
 
@@ -468,15 +468,15 @@ Several ideas get better with these, though none needs them to start.
 |---|---|---|
 | I36 | Wi-Fi as a QR code · **built** ([plan](plans/close-at-hand.md)) | The accommodation step shows the Wi-Fi as a code the phone joins without typing. |
 | I37 | Room ready | The hotel partner marks rooms ready one by one, and their members hear at once. |
-| I38 | Voice messages in chat | For people who would rather speak than type, with captions later. |
-| I39 | The trip's soundtrack | A shared playlist link on My Trip, for the bus and for the book. |
+| I38 | Voice messages in chat · **built** ([plan](plans/in-good-company.md)) | For people who would rather speak than type, with captions later. |
+| I39 | The trip's soundtrack · **built** ([plan](plans/in-good-company.md)) | A shared playlist link on My Trip, for the bus and for the book. |
 | I40 | Sky alerts · **built** ([plan](plans/close-at-hand.md)) | On northern-lights trips, the aurora forecast (NOAA's Kp index) says "Good chance tonight, 22–01". |
-| I41 | Common ground | The table card says "You and Lukas both love climbing", from fun facts both chose to share. |
-| I42 | Receipts the company covers | A photo, an amount, approval by the organizer, and a CSV for finance. |
+| I41 | Common ground · **built** ([plan](plans/in-good-company.md)) | The table card says "You and Lukas both love climbing", from fun facts both chose to share. |
+| I42 | Receipts the company covers · **built** ([plan](plans/in-good-company.md)) | A photo, an amount, approval by the organizer, and a CSV for finance. |
 | I43 | See the trip as… · **built** ([plan](plans/close-at-hand.md)) | The organizer previews the trip as a member with a nut allergy, as a group guide, or as the restaurant. |
 | I44 | Important changes need a confirm · **built** ([plan](plans/close-at-hand.md)) | "The bus now leaves at 07:00" asks for slide-to-confirm, and the organizer sees who hasn't. |
-| I45 | Soundscapes | Optional sound of the place under the weather scene: seagulls, the souq. |
-| I46 | Easy-read texts | A plainer version of the trip's key texts, for members who need it. |
+| I45 | Soundscapes · **built** ([plan](plans/in-good-company.md)) | Optional sound of the place under the weather scene: seagulls, the souq. |
+| I46 | Easy-read texts · **built** ([plan](plans/in-good-company.md)) | A plainer version of the trip's key texts, for members who need it. |
 | I47 | Today at camp | A daily photo digest for guardians on school trips, with only students who have photo consent. |
 
 ---

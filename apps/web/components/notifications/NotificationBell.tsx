@@ -36,6 +36,7 @@ const looks: Record<Kind, { icon: AppIconName; state?: AppIconState }> = {
   consent_withdrawn: { icon: 'safety', state: 'attention' },
   menu_published: { icon: 'menu' },
   venue_answer: { icon: 'restaurant' },
+  receipt_decided: { icon: 'payment' },
   partner_status: { icon: 'restaurant' },
   pod_promoted: { icon: 'confirmed' },
   ride_changed: { icon: 'transport', state: 'attention' },

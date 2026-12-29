@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "Bu soru kapandı.",
     "ROLL_CALL_ENDED": "Bu sayım bitti. Yenisini başlatın.",
     "TAG_PHONE_NEEDED": "Önce bir etiket bulunduğunda kimin aranacağını belirtin.",
-    "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi."
+    "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi.",
+    "SONG_THERE": "Bu şarkı zaten listede. Ona bir kalp verin.",
+    "TOO_MANY_SONGS": "Daha fazla şarkıya yer yok. Önce birini kaldırın.",
+    "RECEIPTS_OFF": "Organizatörler fişleri kapattı.",
+    "TOO_MANY_RECEIPTS": "Daha fazla fiş sığmıyor. Organizatörlere sorun.",
+    "RECEIPT_DECIDED": "Bu arada bu fiş için karar verildi. Yeniden bakın.",
+    "OWN_RECEIPT": "Kendi fişinize başka bir organizatör karar verir."
   },
   "tripNav": {
     "label": "Gezi",
@@ -342,7 +348,8 @@
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
       "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
       "anniversary": "{notes, select, yes {Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.} other {Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.}}",
-      "venue_answer": "{venue} yanıt verdi: {what}."
+      "venue_answer": "{venue} yanıt verdi: {what}.",
+      "receipt_decided": "{status, select, approved {Onaylandı} paid {Geri ödendi} other {Reddedildi}}: {what}{more, plural, =0 {} one { ve # tane daha} other { ve # tane daha}}."
     },
     "markAllRead": "Tümünü okundu say",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "Nasılsınız?",
       "wants_talk": "Biri konuşmak istiyor",
       "anniversary": "Bir yıl önce",
-      "venue_answer": "Bir mekân yanıt verdi"
+      "venue_answer": "Bir mekân yanıt verdi",
+      "receipt_decided": "Fişiniz"
     },
     "pleaseConfirm": "Lütfen gördüğünüzü onaylayın.",
     "previewEmpty": "Herkes burada kendi haberlerini alır. Bu bir önizleme olduğu için boş kalır."
@@ -1481,7 +1489,8 @@
       "GENERIC": "Yükleme başarısız oldu. Tekrar deneyin.",
       "TOO_LONG": "Bu video pano için çok uzun. Kısaltıp tekrar deneyin.",
       "VIDEO_UNAVAILABLE": "Şu anda video eklenemiyor. Daha sonra tekrar deneyin.",
-      "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi."
+      "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi.",
+      "VOICE_UNAVAILABLE": "Şu anda sesli mesaj gönderilemiyor. Yazın ya da daha sonra deneyin."
     },
     "preparing": "Hazırlanıyor…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "En sevdiğim yol atıştırmalığı",
       "hiddenTalent": "Gizli yetenek",
       "dreamDestination": "Hayalimdeki yer"
-    }
+    },
+    "interests": "Sevdiklerim",
+    "interestsHint": "En fazla {max, number}. Aynı şeyi seven kişi bunun ortak noktanız olduğunu görür."
   },
   "chat": {
     "title": "Sohbet",
@@ -1691,7 +1702,34 @@
       "title": "Önceki sürümler",
       "version": "Yazıldı: {time}"
     },
-    "questionHint": "Bunu gezideki herkes okuyacak. Kimin sorduğunu gösteren her şeyi çıkarın."
+    "questionHint": "Bunu gezideki herkes okuyacak. Kimin sorduğunu gösteren her şeyi çıkarın.",
+    "voice": {
+      "record": "Sesli mesaj kaydet",
+      "asking": "Başlamak için mikrofona izin verin.",
+      "recording": "Kaydediliyor. Bitince Durdur’a basın.",
+      "stop": "Kaydı durdur",
+      "left": "{count, plural, one {# saniye kaldı} other {# saniye kaldı}}",
+      "discard": "Kaydı sil",
+      "send": "Sesli mesajı gönder",
+      "wordsLabel": "Söylediğiniz, yazıyla: dinleyemeyenler için",
+      "wordsPlaceholder": "Birkaç kelime yeter",
+      "play": "Sesli mesajı çal, {time}",
+      "pause": "Duraklat",
+      "position": "Mesajdaki konum",
+      "positionOf": "{at} / {time}",
+      "speed": "Hız: {speed}×",
+      "cannotPlay": "Şu anda çalınamıyor. Tekrar deneyin.",
+      "line": "Sesli mesaj, {time}",
+      "addWords": "Yazıyla ekle",
+      "editingWords": "Yazıyla, dinleyemeyenler için",
+      "tooLong": "Sesli mesaj en fazla iki dakika olabilir.",
+      "problems": {
+        "denied": "Uygulamanın mikrofon izni yok. Tarayıcı ayarlarından bu sayfaya izin verin.",
+        "none": "Mikrofon bulunamadı.",
+        "short": "Çok kısa oldu. Mikrofona dokunun, konuşun, sonra durdurun.",
+        "failed": "Kayıt olmadı. Tekrar deneyin."
+      }
+    }
   },
   "map": {
     "title": "Harita",
@@ -4129,5 +4167,205 @@
     },
     "source": "Tahmin: NOAA Uzay Hava Tahmin Merkezi (K indeksi {kp}); bulutlar uygulamanın hava durumundan. Kimse söz veremez.",
     "hours": "{from} – {to}"
+  },
+  "talk": {
+    "title": "Konuşacak bir konu",
+    "another": "Başka bir tane",
+    "choose": "Sevdiklerinizi seçin",
+    "card": "Ortak: {things}",
+    "both": "{name} ile ortak noktanız: {things}",
+    "alike": {
+      "dreamDestination": "{name} ile hayalinizdeki yer aynı: {answer}",
+      "hometown": "{name} ile aynı memlekettensiniz: {answer}",
+      "favouriteSnack": "{name} ile en sevdiğiniz yol atıştırmalığı aynı: {answer}"
+    },
+    "ask": "{name} ile şunu konuşun: {about}",
+    "interests": {
+      "hiking": "Doğa yürüyüşü",
+      "climbing": "Tırmanış",
+      "cycling": "Bisiklet",
+      "running": "Koşu",
+      "swimming": "Yüzme",
+      "skiing": "Kayak",
+      "football": "Futbol",
+      "dancing": "Dans",
+      "yoga": "Yoga",
+      "sailing": "Yelken",
+      "fishing": "Balık tutma",
+      "camping": "Kamp",
+      "gardening": "Bahçecilik",
+      "pets": "Evcil hayvanlar",
+      "birds": "Kuş gözlemi",
+      "photography": "Fotoğrafçılık",
+      "drawing": "Çizim ve resim",
+      "crafts": "Örgü ve el işleri",
+      "building": "Yapım ve onarım",
+      "cooking": "Yemek yapma",
+      "baking": "Hamur işi",
+      "coffee": "İyi kahve",
+      "reading": "Okuma",
+      "films": "Film ve dizi",
+      "playingMusic": "Müzik aleti çalma",
+      "singing": "Şarkı söyleme",
+      "boardGames": "Kutu oyunları",
+      "videoGames": "Video oyunları",
+      "puzzles": "Bulmaca ve bilgi yarışması",
+      "history": "Tarih",
+      "museums": "Sanat ve müzeler",
+      "languages": "Diller",
+      "stars": "Yıldızlar ve uzay",
+      "technology": "Teknoloji"
+    }
+  },
+  "easyRead": {
+    "setting": "Kolay okunur",
+    "settingHint": "Adımlar kısa cümlelerle ve daha ferah. Yalnızca bu telefonda; açık olduğunu başka kimse görmez.",
+    "settingSimple": "Basit görünüm açık olduğu için açık.",
+    "whole": "Metnin tamamını göster",
+    "easier": "Daha kolay okunur",
+    "read": "Bana oku",
+    "stop": "Okumayı durdur",
+    "editor": {
+      "add": "Daha kolay bir sürüm yaz",
+      "label": "Daha kolay bir sürüm",
+      "hint": "Herkesin bilmesi gerekenler, kısa cümleler ve gündelik sözcüklerle. Yorgun olanlar, dili yeni öğrenenler ya da okumakta zorlananlar için.",
+      "fine": "Kısa cümleler ve kısa sözcükler: okuması kolay.",
+      "sentences": "Uzun cümleler. {max, number} sözcüğün altında kalmaya çalışın:",
+      "sentence": "“{start}…”, {count, plural, one {# sözcük} other {# sözcük}}",
+      "words": "Uzun sözcükler:"
+    }
+  },
+  "soundtrack": {
+    "title": "Gezinin müzikleri",
+    "tagline": "Yol için şarkılar, hepinizden.",
+    "loadError": "Şarkılar yüklenemedi.",
+    "add": "Şarkı ekle",
+    "addTitle": "Gezi için bir şarkı",
+    "addDo": "Ekle",
+    "song": "Şarkı",
+    "artist": "Sanatçı",
+    "why": "Neden bu",
+    "whyPlaceholder": "Geçen yıl feribotta söylemiştik",
+    "songs": "Şarkılarınız",
+    "songsHint": "Kişi başı en fazla {max, number}. Kalp “ben de” demektir; en sevilenler en üstte durur.",
+    "empty": "Henüz şarkı yok",
+    "emptyHint": "Yoldayken ne çalsın?",
+    "heart": "Ben de: {title}, {count, plural, one {# kalp} other {# kalp}}",
+    "remove": "{title} şarkısını kaldır",
+    "confirmRemove": "“{title}” gezinin müziklerinden kaldırılsın mı?",
+    "playlist": "Ortak çalma listesi",
+    "playlistHint": "Dokunduğunuzda müzik servisinde açılır.",
+    "openIn": "{service} ile aç",
+    "addPlaylist": "Ortak çalma listesi ekle",
+    "editPlaylist": "Çalma listesini değiştir",
+    "playlistBody": "Çalma listesini müzik servisinizde oluşturun, başkalarının oraya eklemesine izin verin ve bağlantısını buraya yapıştırın. Uygulama yalnızca bağlantıyı saklar.",
+    "link": "Bağlantı",
+    "linkHint": "Listeyi kaldırmak için boş bırakın.",
+    "known": "{service} üzerinde bir çalma listesi.",
+    "unknown": "Bu, uygulamanın tanıdığı bir çalma listesi bağlantısı değil. Kabul edilen servisler: {services}.",
+    "count": "Gruptan {count, plural, one {# şarkı} other {# şarkı}}",
+    "rowEmpty": "Yolda ne çalsın?",
+    "all": "Tüm şarkılar",
+    "scan": "{service} üzerindeki çalma listemiz. Yeniden dinlemek için telefonun kamerasını koda tutun."
+  },
+  "soundscape": {
+    "title": "Mekânı dinle",
+    "play": "Çal",
+    "stop": "Durdur",
+    "stopLong": "Mekânın sesini durdur",
+    "choice": "Nasıl duyulsun",
+    "places": {
+      "step": "Bu adım",
+      "water": "Su",
+      "nature": "Doğa",
+      "town": "Şehir"
+    },
+    "hint": "Telefonunuzda oluşturulur, hiçbir şey indirilmez. Gezim ekranından çıkınca durur.",
+    "kinds": {
+      "waves": "Dalgalar",
+      "gulls": "Martılar",
+      "leaves": "Yapraklar",
+      "birds": "Kuşlar",
+      "crickets": "Cırcır böcekleri",
+      "town": "Şehir uğultusu",
+      "rain": "Yağmur",
+      "thunder": "Gök gürültüsü",
+      "wind": "Rüzgâr",
+      "horn": "Uzakta bir sis düdüğü"
+    }
+  },
+  "receipts": {
+    "title": "Fişler",
+    "tagline": "Gezinin ödemesi gereken bir şeyi siz mi ödediniz? Fişini buradan gönderin.",
+    "taglineOrganizer": "Üyelerin gezi için ödedikleri ve sizin geri ödedikleriniz.",
+    "add": "Fiş ekle",
+    "loadError": "Fişler yüklenemedi. Tekrar deneyin.",
+    "offTitle": "Fişler kapalı",
+    "offMember": "Bu gezinin organizatörleri fişleri uygulama üzerinden geri ödemiyor.",
+    "offOrganizer": "Açın; üyeler gezi için ödediklerinin fotoğrafını göndersin. Siz burada onaylar, her zamanki yolla geri ödersiniz.",
+    "offNow": "Fişler kapalı: yenisi gönderilemez.",
+    "turnOn": "Fişleri aç",
+    "change": "Değiştir",
+    "rules": {
+      "title": "Neler geri ödenir",
+      "none": "Üyeler bir şey göndermeden önce burada söyleyin.",
+      "body": "Üyeler fiş göndermeden önce bunu okur.",
+      "note": "Neleri geri ödersiniz",
+      "notePlaceholder": "150 kr’a kadar yemekler ve otobüs biletleri",
+      "currency": "Hesabınızın para birimi",
+      "currencyHint": "Yeni fiş bununla başlar. Üyeler başkasını seçebilir.",
+      "turnOff": "Fişleri kapat"
+    },
+    "waiting": "Yanıt bekleyenler",
+    "toPay": "Geri ödenecekler",
+    "toPayHint": "Her zamanki gibi ödeyin, sonra burada işaretleyin.",
+    "paidBack": "Geri ödendi",
+    "paidBackTo": "{name}: geri ödendi",
+    "done": "Tamamlananlar ({count})",
+    "yours": "Fişleriniz",
+    "emptyTitle": "Henüz fiş yok",
+    "emptyMember": "Fişin fotoğrafı ve tutarı yeter.",
+    "emptyOrganizer": "Bir üye gönderince burada görünür.",
+    "status": {
+      "sent": "Gönderildi",
+      "approved": "Onaylandı",
+      "declined": "Reddedildi",
+      "paid": "Geri ödendi"
+    },
+    "finance": "Muhasebe için",
+    "financeHint": "Onaylanan ya da geri ödenenler: bir liste ve aynı numaralı resimler.",
+    "financeDownload": "Dosyayı indir",
+    "kept": "Fişlerinizi yalnızca siz ve organizatörler görür. Gezi arşivlendikten 90 gün sonra silinirler.",
+    "keptOrganizer": "Bir fişi yalnızca sahibi ve organizatörler görür. Hepsi, resimleriyle birlikte, gezi arşivlendikten 90 gün sonra silinir: muhasebe dosyasını ondan önce indirin.",
+    "waitingCount": "{count, plural, one {# fiş yanıt bekliyor} other {# fiş yanıt bekliyor}}",
+    "number": "No. {number}",
+    "approve": "Onayla",
+    "decline": "Reddet",
+    "undo": "Geri al",
+    "reason": "Neden olmasın?",
+    "reasonHint": "{name} bunu okuyacak.",
+    "declinedBecause": "Geri ödenmiyor:",
+    "ownWaits": "Fişlerinize başka bir organizatör karar verir.",
+    "openPicture": "Resmi aç",
+    "openPdf": "PDF’yi aç",
+    "takeBack": "Geri çek",
+    "takeBackSure": "Evet, fişi sil",
+    "form": {
+      "title": "Fiş",
+      "editTitle": "Fişi değiştir",
+      "photo": "Fişin fotoğrafı ya da PDF’si",
+      "choosePhoto": "Çek ya da seç",
+      "otherPhoto": "Başkasını seç",
+      "amount": "Tutar",
+      "currency": "Para birimi",
+      "what": "Ne içindi?",
+      "whatPlaceholder": "Limanda öğle yemeği",
+      "day": "Fişteki gün",
+      "note": "Eklemek istedikleriniz",
+      "send": "Gönder",
+      "needPhoto": "Fişin fotoğrafını ya da PDF’sini ekleyin.",
+      "needAmount": "Tutarı yazın, örneğin 149,50.",
+      "needWhat": "Ne için olduğunu yazın."
+    }
   }
 }

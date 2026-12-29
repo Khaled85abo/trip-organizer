@@ -1,7 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { DocumentKind, FunFactPrompt, FileInfo, TripMemberRole } from '@trip-organizer/shared';
+import type {
+  DocumentKind,
+  FileInfo,
+  FunFactPrompt,
+  Interest,
+  TripMemberRole,
+} from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
@@ -78,6 +84,8 @@ export interface MemberCard {
   role: TripMemberRole;
   about: string | null;
   funFacts: Partial<Record<FunFactPrompt, string>>;
+  /** What they like. Missing in a copy the phone kept from before it existed. */
+  interests?: Interest[];
   contact: { email?: string; phone?: string } | null;
   hasPhoto: boolean;
 }
@@ -198,6 +206,7 @@ export function useDirectory(tripId: string) {
         role: m.get('role'),
         about: m.get('about') ?? null,
         funFacts: m.get('funFacts') ?? {},
+        interests: m.get('interests') ?? [],
         contact: m.get('contact') ?? null,
         hasPhoto: Boolean(m.get('avatarInfo')),
       }));

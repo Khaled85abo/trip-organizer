@@ -99,6 +99,8 @@ export function BottomNav({
         'our-map',
         'prayer',
         'good-to-know',
+        'soundtrack',
+        'receipts',
         'screens',
         'phones',
         'capsule',
@@ -297,6 +299,9 @@ export function BottomNav({
               >
                 {t('tags.title')}
               </SheetLink>
+              <SheetLink href={`${base}/receipts`} icon="payment" onNavigate={() => setOpen(false)}>
+                {t('receipts.title')}
+              </SheetLink>
               <SheetLink href={`${base}/safety`} icon="safety" onNavigate={() => setOpen(false)}>
                 {t('safety.title')}
               </SheetLink>
@@ -315,6 +320,7 @@ export function BottomNav({
                     ['facilities', 'help', t('tripNav.facilities')],
                     ['our-map', 'favorites', t('ourMap.title')],
                     ['good-to-know', 'explore', t('goodToKnow.title')],
+                    ['soundtrack', 'rewards', t('soundtrack.title')],
                     ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
                     ['allergy-card', 'allergies', t('allergyCard.title')],
@@ -335,16 +341,19 @@ export function BottomNav({
                       : []),
                   ] as const
                 ).map(([path, icon, label]) => (
-                  <Link
+                  <SheetTile
                     key={path}
                     href={`${base}/${path}`}
-                    onClick={() => setOpen(false)}
-                    className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
+                    icon={icon}
+                    onNavigate={() => setOpen(false)}
                   >
-                    <AppIcon name={icon} size="lg" />
                     {label}
-                  </Link>
+                  </SheetTile>
                 ))}
+                {/* Organizers have it among their tools. */}
+                {nav.organizer ? null : (
+                  <ReceiptsTile tripId={nav.tripId} onNavigate={() => setOpen(false)} />
+                )}
               </div>
             </SheetSection>
           ) : null}
@@ -397,6 +406,41 @@ function SheetSection({ title, children }: { title: string; children: ReactNode 
       <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-text-muted">{title}</h3>
       {children}
     </section>
+  );
+}
+
+function SheetTile({
+  href,
+  icon,
+  onNavigate,
+  children,
+}: {
+  href: string;
+  icon: AppIconName;
+  onNavigate: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
+    >
+      <AppIcon name={icon} size="lg" />
+      {children}
+    </Link>
+  );
+}
+
+/** *Receipts*, only where the organizers pay them back (docs/plans/in-good-company.md, section 7). */
+function ReceiptsTile({ tripId, onNavigate }: { tripId: string; onNavigate: () => void }) {
+  const t = useTranslations('receipts');
+  const { data } = useTimeline(tripId);
+  if (!data?.trip.receipts) return null;
+  return (
+    <SheetTile href={`/trips/${tripId}/receipts`} icon="payment" onNavigate={onNavigate}>
+      {t('title')}
+    </SheetTile>
   );
 }
 

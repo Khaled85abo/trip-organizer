@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "This question is closed.",
     "ROLL_CALL_ENDED": "This count has ended. Start a new one.",
     "TAG_PHONE_NEEDED": "First say who to call when a tag is found.",
-    "PREVIEW": "This is only a preview: nothing was sent."
+    "PREVIEW": "This is only a preview: nothing was sent.",
+    "SONG_THERE": "That song is on the list already. Give it a heart.",
+    "TOO_MANY_SONGS": "That is as many songs as fit. Remove one first.",
+    "RECEIPTS_OFF": "The organizers have turned receipts off.",
+    "TOO_MANY_RECEIPTS": "That is as many receipts as fit. Ask the organizers.",
+    "RECEIPT_DECIDED": "Somebody has decided on this receipt in the meantime. Look at it again.",
+    "OWN_RECEIPT": "Another organizer decides on your own receipt."
   },
   "tripNav": {
     "label": "Trip",
@@ -342,7 +348,8 @@
       "mood_check": "{name} is asking how you are holding up.",
       "wants_talk": "{name} would like to talk to an organizer.",
       "anniversary": "{notes, select, yes {A year ago you were on {trip}. The time capsule is open.} other {A year ago you were on {trip}. Have a look back.}}",
-      "venue_answer": "{venue} answered: {what}."
+      "venue_answer": "{venue} answered: {what}.",
+      "receipt_decided": "{status, select, approved {Approved} paid {Paid back} other {Declined}}: {what}{more, plural, =0 {} one { and # more} other { and # more}}."
     },
     "markAllRead": "Mark all as read",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "How are you holding up?",
       "wants_talk": "Someone wants to talk",
       "anniversary": "One year ago",
-      "venue_answer": "A venue answered"
+      "venue_answer": "A venue answered",
+      "receipt_decided": "Your receipt"
     },
     "pleaseConfirm": "Please confirm that you have seen it.",
     "previewEmpty": "Everyone gets their own news here. This is a preview, so it stays empty."
@@ -1481,7 +1489,8 @@
       "GENERIC": "The upload failed. Try again.",
       "TOO_LONG": "That video is too long for the wall. Trim it and try again.",
       "VIDEO_UNAVAILABLE": "Videos can't be added right now. Try again later.",
-      "PREVIEW": "This is only a preview: nothing was sent."
+      "PREVIEW": "This is only a preview: nothing was sent.",
+      "VOICE_UNAVAILABLE": "Voice messages cannot be sent right now. Write it instead, or try later."
     },
     "preparing": "Preparing…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "Favourite trip snack",
       "hiddenTalent": "Hidden talent",
       "dreamDestination": "Dream destination"
-    }
+    },
+    "interests": "I like",
+    "interestsHint": "Up to {max, number}. Whoever likes the same sees that you have it in common."
   },
   "chat": {
     "title": "Chat",
@@ -1691,7 +1702,34 @@
       "title": "Earlier versions",
       "version": "Written {time}"
     },
-    "questionHint": "Everyone on the trip will read this. Take out anything that shows who asked."
+    "questionHint": "Everyone on the trip will read this. Take out anything that shows who asked.",
+    "voice": {
+      "record": "Record a voice message",
+      "asking": "Allow the microphone to begin.",
+      "recording": "Recording. Press Stop when you are done.",
+      "stop": "Stop recording",
+      "left": "{count, plural, one {# second left} other {# seconds left}}",
+      "discard": "Throw away",
+      "send": "Send the voice message",
+      "wordsLabel": "What you say, in words, for those who cannot listen",
+      "wordsPlaceholder": "A few words are enough",
+      "play": "Play the voice message, {time}",
+      "pause": "Pause",
+      "position": "Where in the message",
+      "positionOf": "{at} of {time}",
+      "speed": "Speed: {speed}×",
+      "cannotPlay": "It cannot be played right now. Try again.",
+      "line": "Voice message, {time}",
+      "addWords": "Add it in words",
+      "editingWords": "In words, for those who cannot listen",
+      "tooLong": "A voice message can be at most two minutes long.",
+      "problems": {
+        "denied": "The app may not use the microphone. Allow it for this page in your browser’s settings.",
+        "none": "No microphone was found.",
+        "short": "That was too short. Tap the microphone, speak, then tap stop.",
+        "failed": "The recording did not work. Try again."
+      }
+    }
   },
   "map": {
     "title": "Map",
@@ -4129,5 +4167,205 @@
     },
     "source": "Forecast by NOAA’s Space Weather Prediction Center (K index {kp}), with the clouds from the app’s weather. Nobody can promise them.",
     "hours": "{from} to {to}"
+  },
+  "talk": {
+    "title": "Something to talk about",
+    "another": "Another",
+    "choose": "Choose what you like",
+    "card": "In common: {things}",
+    "both": "You and {name} have this in common: {things}",
+    "alike": {
+      "dreamDestination": "You and {name} have the same dream destination: {answer}",
+      "hometown": "You and {name} have the same hometown: {answer}",
+      "favouriteSnack": "You and {name} have the same favourite trip snack: {answer}"
+    },
+    "ask": "Ask {name} about this: {about}",
+    "interests": {
+      "hiking": "Hiking",
+      "climbing": "Climbing",
+      "cycling": "Cycling",
+      "running": "Running",
+      "swimming": "Swimming",
+      "skiing": "Skiing",
+      "football": "Football",
+      "dancing": "Dancing",
+      "yoga": "Yoga",
+      "sailing": "Sailing",
+      "fishing": "Fishing",
+      "camping": "Camping",
+      "gardening": "Gardening",
+      "pets": "Pets",
+      "birds": "Birdwatching",
+      "photography": "Photography",
+      "drawing": "Drawing and painting",
+      "crafts": "Knitting and crafts",
+      "building": "Building and repairing",
+      "cooking": "Cooking",
+      "baking": "Baking",
+      "coffee": "Good coffee",
+      "reading": "Reading",
+      "films": "Films and series",
+      "playingMusic": "Playing music",
+      "singing": "Singing",
+      "boardGames": "Board games",
+      "videoGames": "Video games",
+      "puzzles": "Puzzles and quizzes",
+      "history": "History",
+      "museums": "Art and museums",
+      "languages": "Languages",
+      "stars": "Stars and space",
+      "technology": "Technology"
+    }
+  },
+  "easyRead": {
+    "setting": "Easy to read",
+    "settingHint": "Steps in short sentences, with more air. Only on this phone; nobody else sees that it is on.",
+    "settingSimple": "On, because the simple view is on.",
+    "whole": "Show the whole text",
+    "easier": "Easier to read",
+    "read": "Read it to me",
+    "stop": "Stop reading",
+    "editor": {
+      "add": "Write an easier version",
+      "label": "An easier version",
+      "hint": "What everybody has to know, in short sentences and everyday words. For anyone who is tired, new to the language or reads with difficulty.",
+      "fine": "Short sentences and short words: easy to read.",
+      "sentences": "Long sentences. Try to stay under {max, number} words:",
+      "sentence": "“{start}…”, {count, plural, one {# word} other {# words}}",
+      "words": "Long words:"
+    }
+  },
+  "soundtrack": {
+    "title": "The trip’s soundtrack",
+    "tagline": "Songs for the road, from all of you.",
+    "loadError": "The songs could not be loaded.",
+    "add": "Add a song",
+    "addTitle": "A song for the trip",
+    "addDo": "Add",
+    "song": "Song",
+    "artist": "Artist",
+    "why": "Why this one",
+    "whyPlaceholder": "We sang it on the ferry last year",
+    "songs": "Your songs",
+    "songsHint": "Up to {max, number} each. A heart says “me too”, and the most loved stand first.",
+    "empty": "No songs yet",
+    "emptyHint": "What should be playing when you are on your way?",
+    "heart": "Me too: {title}, {count, plural, one {# heart} other {# hearts}}",
+    "remove": "Remove {title}",
+    "confirmRemove": "Remove “{title}” from the soundtrack?",
+    "playlist": "Shared playlist",
+    "playlistHint": "Opens where the music is, when you tap it.",
+    "openIn": "Open in {service}",
+    "addPlaylist": "Add a shared playlist",
+    "editPlaylist": "Change the playlist",
+    "playlistBody": "Make the playlist in your music service, let others add to it there, and paste its link here. The app only keeps the link.",
+    "link": "Link",
+    "linkHint": "Leave it empty to take the playlist away.",
+    "known": "A playlist on {service}.",
+    "unknown": "This is not a link to a playlist the app knows. It takes links from {services}.",
+    "count": "{count, plural, one {# song} other {# songs}} from the group",
+    "rowEmpty": "What should be playing on the way?",
+    "all": "All songs",
+    "scan": "Our playlist on {service}. Point a phone’s camera at the code to hear it again."
+  },
+  "soundscape": {
+    "title": "Listen to the place",
+    "play": "Play",
+    "stop": "Stop",
+    "stopLong": "Stop the sound of the place",
+    "choice": "What it sounds like",
+    "places": {
+      "step": "This step",
+      "water": "Water",
+      "nature": "Nature",
+      "town": "Town"
+    },
+    "hint": "Made on your phone, nothing is downloaded. It stops when you leave My trip.",
+    "kinds": {
+      "waves": "Waves",
+      "gulls": "Gulls",
+      "leaves": "Leaves",
+      "birds": "Birds",
+      "crickets": "Crickets",
+      "town": "A town’s murmur",
+      "rain": "Rain",
+      "thunder": "Thunder",
+      "wind": "Wind",
+      "horn": "A foghorn far away"
+    }
+  },
+  "receipts": {
+    "title": "Receipts",
+    "tagline": "Paid for something the trip should pay? Send the receipt here.",
+    "taglineOrganizer": "What members paid for the trip, and what you pay back.",
+    "add": "Add a receipt",
+    "loadError": "The receipts could not be loaded. Try again.",
+    "offTitle": "Receipts are off",
+    "offMember": "The organizers of this trip do not pay back receipts in the app.",
+    "offOrganizer": "Turn them on, and members can send a photo of what they paid for the trip. You approve it here and pay it back the way you usually do.",
+    "offNow": "Receipts are off: nothing new can be sent.",
+    "turnOn": "Turn receipts on",
+    "change": "Change",
+    "rules": {
+      "title": "What is paid back",
+      "none": "Tell members here, before they send anything.",
+      "body": "Members read this before they send a receipt.",
+      "note": "What you pay back",
+      "notePlaceholder": "Meals up to 150 kr, and bus tickets",
+      "currency": "Currency you count in",
+      "currencyHint": "A new receipt starts with it. Members can choose another.",
+      "turnOff": "Turn receipts off"
+    },
+    "waiting": "Waiting for an answer",
+    "toPay": "To pay back",
+    "toPayHint": "Pay it the way you usually do, then mark it here.",
+    "paidBack": "Paid back",
+    "paidBackTo": "{name}: paid back",
+    "done": "Done ({count})",
+    "yours": "Your receipts",
+    "emptyTitle": "No receipts yet",
+    "emptyMember": "A photo of the receipt and the amount are enough.",
+    "emptyOrganizer": "When a member sends one, it shows up here.",
+    "status": {
+      "sent": "Sent",
+      "approved": "Approved",
+      "declined": "Declined",
+      "paid": "Paid back"
+    },
+    "finance": "For finance",
+    "financeHint": "What was approved or paid back: a list, and the pictures with the same numbers.",
+    "financeDownload": "Download the file",
+    "kept": "Only you and the organizers see your receipts. They are deleted 90 days after the trip is archived.",
+    "keptOrganizer": "A receipt is seen by its member and the organizers. All are deleted, with their pictures, 90 days after the trip is archived: download the file for finance before that.",
+    "waitingCount": "{count, plural, one {# receipt waits for an answer} other {# receipts wait for an answer}}",
+    "number": "No. {number}",
+    "approve": "Approve",
+    "decline": "Decline",
+    "undo": "Undo",
+    "reason": "Why not?",
+    "reasonHint": "{name} reads this.",
+    "declinedBecause": "Not paid back:",
+    "ownWaits": "Another organizer decides on your receipts.",
+    "openPicture": "Open the picture",
+    "openPdf": "Open the PDF",
+    "takeBack": "Take it back",
+    "takeBackSure": "Yes, delete the receipt",
+    "form": {
+      "title": "A receipt",
+      "editTitle": "Change the receipt",
+      "photo": "Photo or PDF of the receipt",
+      "choosePhoto": "Take or choose",
+      "otherPhoto": "Take another",
+      "amount": "Amount",
+      "currency": "Currency",
+      "what": "What was it for?",
+      "whatPlaceholder": "Lunch at the harbour",
+      "day": "Day on the receipt",
+      "note": "Anything to add",
+      "send": "Send",
+      "needPhoto": "Add a photo or a PDF of the receipt.",
+      "needAmount": "Type the amount, 149.50 for example.",
+      "needWhat": "Say what it was for."
+    }
   }
 }

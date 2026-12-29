@@ -4,10 +4,19 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Camera, Mail, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { funFactPrompts, isOrganizerRole, type FunFactPrompt } from '@trip-organizer/shared';
+import {
+  funFactPrompts,
+  interests as allInterests,
+  isOrganizerRole,
+  MAX_INTERESTS,
+  type FunFactPrompt,
+  type Interest,
+} from '@trip-organizer/shared';
 import { ModuleArt } from '@/components/art/ModuleArt';
 import { UploadButton } from '@/components/files/UploadButton';
+import { ChipToggles } from '@/components/plan/helpers';
 import { KnownFaces } from '@/components/quietHelpers/NameGame';
+import { InCommonLine } from '@/components/talk/Talk';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -63,7 +72,9 @@ export function Directory({ tripId }: { tripId: string }) {
               </h3>
               <p className="line-clamp-2 text-sm text-text-muted">
                 {me.about ||
-                  (Object.keys(me.funFacts).length ? t('yourCardDone') : t('yourCardEmpty'))}
+                  (Object.keys(me.funFacts).length || me.interests?.length
+                    ? t('yourCardDone')
+                    : t('yourCardEmpty'))}
               </p>
             </div>
           </div>
@@ -83,7 +94,7 @@ export function Directory({ tripId }: { tripId: string }) {
       {others.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {others.map((card) => (
-            <PersonCard key={card.id} card={card} />
+            <PersonCard key={card.id} card={card} me={me} />
           ))}
         </ul>
       ) : (
@@ -140,8 +151,9 @@ function MemberPhoto({ card, className }: { card: MemberCard; className?: string
   );
 }
 
-function PersonCard({ card }: { card: MemberCard }) {
+function PersonCard({ card, me }: { card: MemberCard; me: MemberCard | undefined }) {
   const t = useTranslations('directory');
+  const ti = useTranslations('talk.interests');
   const tt = useTranslations('trips.role');
   const facts = funFactPrompts.filter((p) => card.funFacts[p]);
   return (
@@ -159,6 +171,19 @@ function PersonCard({ card }: { card: MemberCard }) {
         <p dir="auto" className="leading-relaxed">
           {card.about}
         </p>
+      ) : null}
+      <InCommonLine me={me} card={card} />
+      {card.interests?.length ? (
+        <ul aria-label={t('interests')} className="flex flex-wrap gap-1.5">
+          {card.interests.map((i) => (
+            <li
+              key={i}
+              className="rounded-pill bg-primary-soft px-2.5 py-1 text-xs font-semibold text-on-primary-soft"
+            >
+              {ti(i)}
+            </li>
+          ))}
+        </ul>
       ) : null}
       {facts.length ? (
         <dl className="flex flex-col gap-2">
@@ -211,10 +236,12 @@ function CardForm({
   const t = useTranslations('directory');
   const tc = useTranslations('common');
   const tr = useTranslations();
+  const ti = useTranslations('talk.interests');
   const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
   const [about, setAbout] = useState(card.about ?? '');
   const [facts, setFacts] = useState<Partial<Record<FunFactPrompt, string>>>(card.funFacts);
+  const [likes, setLikes] = useState<Interest[]>(card.interests ?? []);
   const [share, setShare] = useState(Boolean(card.contact));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -249,7 +276,10 @@ function CardForm({
           <Button
             disabled={busy}
             onClick={() =>
-              void call({ about: about.trim(), funFacts: facts, shareContact: share }, true)
+              void call(
+                { about: about.trim(), funFacts: facts, interests: likes, shareContact: share },
+                true,
+              )
             }
           >
             {busy ? tc('saving') : tc('save')}
@@ -284,6 +314,15 @@ function CardForm({
         <Field label={t('about')} hint={t('aboutHint')} optional optionalLabel={tc('optional')}>
           <TextArea value={about} maxLength={280} onChange={(e) => setAbout(e.target.value)} />
         </Field>
+        <ChipToggles
+          label={t('interests')}
+          hint={t('interestsHint', { max: MAX_INTERESTS })}
+          options={allInterests}
+          value={likes}
+          onChange={setLikes}
+          render={(i) => ti(i)}
+          max={MAX_INTERESTS}
+        />
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 text-sm font-semibold">{t('funFacts')}</legend>
           {funFactPrompts.map((p) => (

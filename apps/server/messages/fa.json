@@ -236,7 +236,8 @@
       "mood_check": "حالتان چطور است؟",
       "wants_talk": "کسی می‌خواهد صحبت کند",
       "anniversary": "یک سال پیش",
-      "venue_answer": "یک مکان پاسخ داد"
+      "venue_answer": "یک مکان پاسخ داد",
+      "receipt_decided": "رسید شما"
     },
     "lines": {
       "invite_needs_approval": "{name} می‌خواهد به {trip} بپیوندد. تأیید یا رد کنید.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} می‌خواهد با یکی از برگزارکنندگان صحبت کند.",
       "anniversary": "یک سال پیش در {trip} بودید. نگاهی به گذشته بیندازید.",
       "anniversary_capsule": "یک سال پیش در {trip} بودید. کپسول زمان باز شده است.",
-      "venue_answer": "{venue} پاسخ داد: {what}."
+      "venue_answer": "{venue} پاسخ داد: {what}.",
+      "receipt_decided": "دربارهٔ رسید شما پاسخی هست: {what}."
     },
     "status": {
       "ready": "برای شما آماده است",
@@ -280,6 +282,26 @@
     "away": {
       "title": "وقتی نبودید",
       "body": "خبرهای سفر شما زیر زنگوله منتظر است."
+    }
+  },
+  "receipts": {
+    "file": "رسیدها",
+    "columns": {
+      "number": "شماره",
+      "member": "عضو",
+      "what": "بابت",
+      "day": "روز",
+      "amount": "مبلغ",
+      "currency": "واحد پول",
+      "status": "وضعیت",
+      "decidedBy": "تصمیم‌گیرنده",
+      "decidedOn": "تاریخ تصمیم",
+      "note": "یادداشت",
+      "file": "پرونده"
+    },
+    "status": {
+      "approved": "تأییدشده",
+      "paid": "بازپرداخت‌شده"
     }
   }
 }

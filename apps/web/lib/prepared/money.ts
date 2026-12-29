@@ -80,3 +80,11 @@ export function formatMoney(amount: number, currency: string, locale: string): s
     ...(whole ? { maximumFractionDigits: 0 } : {}),
   }).format(amount);
 }
+
+/** To the coin, however large: what somebody paid and gets back. */
+export const formatExact = (amount: number, currency: string, locale: string): string =>
+  new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    ...(Number.isInteger(amount) ? { minimumFractionDigits: 0 } : {}),
+  }).format(amount);

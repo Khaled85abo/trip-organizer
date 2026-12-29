@@ -47,6 +47,7 @@ import { MealChecksSection } from '@/components/companions/MealChecksSection';
 import { MoodSection } from '@/components/quietHelpers/MoodSection';
 import { SittingOutSection } from '@/components/quietHelpers/SittingOutSection';
 import { ReadinessMeter } from '@/components/plan/ReadinessMeter';
+import { ReceiptsWaiting } from '@/components/receipts/Receipts';
 import { ltr } from '@/lib/text/bidi';
 
 interface Completion {
@@ -228,6 +229,8 @@ export function Dashboard({ tripId }: { tripId: string }) {
       </section>
 
       {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
+
+      {timeline?.trip.receipts ? <ReceiptsWaiting timeline={timeline} /> : null}
 
       {timeline ? (
         <ReadinessMeter

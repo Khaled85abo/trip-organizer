@@ -236,7 +236,8 @@
       "mood_check": "Miten jaksat?",
       "wants_talk": "Joku haluaa jutella",
       "anniversary": "Vuosi sitten",
-      "venue_answer": "Paikka vastasi"
+      "venue_answer": "Paikka vastasi",
+      "receipt_decided": "Kuittisi"
     },
     "lines": {
       "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
       "anniversary": "Vuosi sitten olit matkalla {trip}. Katso taaksepäin.",
       "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki.",
-      "venue_answer": "{venue} vastasi: {what}."
+      "venue_answer": "{venue} vastasi: {what}.",
+      "receipt_decided": "Kuittiisi on vastaus: {what}."
     },
     "status": {
       "ready": "Valmiina sinulle",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Sillä aikaa kun olit poissa",
       "body": "Matkasi uutiset odottavat kellon alla."
+    }
+  },
+  "receipts": {
+    "file": "Kuitit",
+    "columns": {
+      "number": "Numero",
+      "member": "Jäsen",
+      "what": "Mistä",
+      "day": "Päivä",
+      "amount": "Summa",
+      "currency": "Valuutta",
+      "status": "Tila",
+      "decidedBy": "Päättäjä",
+      "decidedOn": "Päätöspäivä",
+      "note": "Huomautus",
+      "file": "Tiedosto"
+    },
+    "status": {
+      "approved": "Hyväksytty",
+      "paid": "Maksettu takaisin"
     }
   }
 }

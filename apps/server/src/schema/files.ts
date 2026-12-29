@@ -14,6 +14,8 @@ export const fileInfoFields = [
   { className: 'Trip', field: 'coverImage', info: 'coverInfo' },
   { className: 'TripMember', field: 'avatarImage', info: 'avatarInfo' },
   { className: 'PlaceStory', field: 'image', info: 'imageInfo' },
+  { className: 'Message', field: 'voice', info: 'voiceInfo' },
+  { className: 'Receipt', field: 'file', info: 'fileInfo' },
 ] as const;
 
 /**

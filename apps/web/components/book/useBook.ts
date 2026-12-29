@@ -10,6 +10,8 @@ import {
   utcToZonedDate,
   type BookDay,
   type ScenePlate,
+  playlistOf,
+  type Playlist,
   type TripBook,
 } from '@trip-organizer/shared';
 import { useMapSources } from '@/components/map/mapSources';
@@ -17,6 +19,7 @@ import { geoOf, legsOf, linesOf, routesQuery } from '@/components/map/routes';
 import { useTripWeather } from '@/components/weather/WeatherSceneProvider';
 import { drawMaps, type MapJob, type MapPicture, type MapPictureSize } from '@/lib/book/mapPicture';
 import { useFileUrls } from '@/lib/files/urls';
+import { useSongs, type SongItem } from '@/lib/parse/company';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { Timeline, TimelineActivity } from '@/lib/parse/timeline';
 import { stepWeather } from '@/lib/weather/stepWeather';
@@ -41,10 +44,16 @@ export interface BookData {
   coverIsPlate: boolean;
   /** The cover's address is still asked for. */
   coverWaiting: boolean;
+  /** The most loved songs of the soundtrack, and its playlist's link. */
+  songs: SongItem[];
+  playlist: Playlist | null;
   jobs: MapJob[];
   /** Every way between stops is known, or known not to be. */
   jobsReady: boolean;
 }
+
+/** As many songs as stand on one page. */
+const SONGS = 24;
 
 /** The whole way, as a job among the days'. */
 export const WHOLE = 'whole';
@@ -58,6 +67,7 @@ export function useBookData(timeline: Timeline, book: TripBook): BookData {
   const tz = trip.timeZone;
   const { data: weather } = useTripWeather(trip.id);
   const plates = useFileUrls('SceneSet', trip.sceneSetId, 'full');
+  const { data: songs } = useSongs(trip.id);
   const cover = useFileUrls('Trip', trip.cover ? trip.id : null, 'full');
 
   const days = useMemo(() => {
@@ -156,6 +166,8 @@ export function useBookData(timeline: Timeline, book: TripBook): BookData {
     coverIsPlate: !coverFile,
     coverWaiting:
       (Boolean(trip.cover) && cover.isPending) || (Boolean(trip.sceneSetId) && plates.isPending),
+    songs: songs?.slice(0, SONGS) ?? [],
+    playlist: trip.playlist ? playlistOf(trip.playlist) : null,
     jobs,
     jobsReady,
   };

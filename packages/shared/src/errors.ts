@@ -50,6 +50,15 @@ export const businessErrors = [
   // The group's map: off for this trip, or full (for the member or the trip).
   'OUR_MAP_OFF',
   'TOO_MANY_PINS',
+  // The soundtrack: the song is on it already, or it is full (for the member or the trip).
+  'SONG_THERE',
+  'TOO_MANY_SONGS',
+  // Receipts: off for this trip; the member has sent as many as they may; decided in the
+  // meantime; an organizer's own, which another organizer decides.
+  'RECEIPTS_OFF',
+  'TOO_MANY_RECEIPTS',
+  'RECEIPT_DECIDED',
+  'OWN_RECEIPT',
   // Keeping a meal for later: only where the organizers offer it, and before it starts.
   'KEEP_NOT_OFFERED',
   // Screens: as many as a trip may have; a number that is wrong, used or too old.

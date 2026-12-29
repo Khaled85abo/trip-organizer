@@ -45,6 +45,10 @@ export function registerDirectory(Parse: ParseSdk, deps: CloudDeps) {
       const answers = Object.fromEntries(Object.entries(input.funFacts).filter(([, v]) => v));
       member.set('funFacts', answers);
     }
+    if (input.interests) {
+      if (input.interests.length) member.set('interests', input.interests);
+      else member.unset('interests');
+    }
     if (input.shareContact !== undefined) {
       if (input.shareContact) member.set('contact', await contactOf(Parse, user));
       else member.unset('contact');

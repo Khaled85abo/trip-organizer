@@ -494,6 +494,8 @@ async function main() {
   ids.dinner = await save({
     type: 'meal',
     title: t(words.dinner),
+    description: t(words.dinnerText),
+    easyText: t(words.dinnerEasy),
     facilities: { items: offers(['stepFree', 'toilet', 'seating', 'shelter']), terrain: 'flat' },
     startAt: at(DAY1, '19:00'),
     location: places.restaurant,
@@ -726,15 +728,43 @@ async function main() {
       tripId,
       about: 'Engineer on the payments team. Happiest on the water.',
       funFacts: { hometown: 'Uppsala', askMeAbout: 'Kayaking in the archipelago' },
+      interests: ['sailing', 'coffee', 'boardGames', 'hiking'],
       shareContact: false,
     },
     s.ahmed,
   );
   await call(
     'saveMyCard',
-    { tripId, about: 'Your group guide for the weekend. Ask me anything.', shareContact: true },
+    {
+      tripId,
+      about: 'Your group guide for the weekend. Ask me anything.',
+      // Nothing in common with Ahmed, so that the talk card always begins with Maja.
+      funFacts: { askMeAbout: 'The stars over the archipelago' },
+      interests: ['running', 'stars'],
+      shareContact: true,
+    },
     s.jonas,
   );
+  await call(
+    'saveMyCard',
+    { tripId, interests: ['baking', 'singing', 'sailing', 'boardGames'] },
+    s.maja,
+  );
+  // The soundtrack: a playlist, songs, and hearts for each other's.
+  await call('savePlaylist', { tripId, url: 'https://open.spotify.com/playlist/sandhamn' }, s.sara);
+  const songs: [CastKey, string, string, CastKey[], string?][] = [
+    ['maja', 'Dancing Queen', 'ABBA', ['lina', 'erik', 'omar', 'jonas'], words.songNote.en],
+    ['erik', 'Here Comes the Sun', 'The Beatles', ['maja', 'jonas']],
+    ['lina', 'Sailing', 'Rod Stewart', ['omar']],
+  ];
+  for (const [key, title, artist, lovers, note] of songs) {
+    const { songId } = await call(
+      'addSong',
+      { tripId, title, artist, ...(note ? { note } : {}) },
+      s[key],
+    );
+    for (const lover of lovers) await call('heartSong', { songId, on: true }, s[lover]);
+  }
   const photos: [CastKey, string, string, string?][] = [
     ['maja', 'clear-day-summer', 'Leaving Strömkajen', ids.boat],
     ['erik', 'bright-day-spring', 'Almost there', ids.boat],

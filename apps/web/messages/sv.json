@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "Frågan är avslutad.",
     "ROLL_CALL_ENDED": "Den här räkningen är avslutad. Starta en ny.",
     "TAG_PHONE_NEEDED": "Ange först vem man ska ringa när en bricka hittas.",
-    "PREVIEW": "Det här är bara en förhandsvisning: inget skickades."
+    "PREVIEW": "Det här är bara en förhandsvisning: inget skickades.",
+    "SONG_THERE": "Den låten finns redan på listan. Ge den ett hjärta.",
+    "TOO_MANY_SONGS": "Fler låtar får inte plats. Ta bort en först.",
+    "RECEIPTS_OFF": "Arrangörerna har stängt av kvitton.",
+    "TOO_MANY_RECEIPTS": "Fler kvitton får inte plats. Fråga arrangörerna.",
+    "RECEIPT_DECIDED": "Någon har hunnit besluta om kvittot. Titta på det igen.",
+    "OWN_RECEIPT": "En annan arrangör beslutar om ditt eget kvitto."
   },
   "tripNav": {
     "label": "Resa",
@@ -342,7 +348,8 @@
       "mood_check": "{name} undrar hur du mår.",
       "wants_talk": "{name} vill gärna prata med en arrangör.",
       "anniversary": "{notes, select, yes {För ett år sedan var du på {trip}. Tidskapseln är öppen.} other {För ett år sedan var du på {trip}. Ta en titt tillbaka.}}",
-      "venue_answer": "{venue} har svarat: {what}."
+      "venue_answer": "{venue} har svarat: {what}.",
+      "receipt_decided": "{status, select, approved {Godkänt} paid {Återbetalt} other {Avslaget}}: {what}{more, plural, =0 {} one { och # till} other { och # till}}."
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "Hur är läget?",
       "wants_talk": "Någon vill prata",
       "anniversary": "För ett år sedan",
-      "venue_answer": "Ett ställe har svarat"
+      "venue_answer": "Ett ställe har svarat",
+      "receipt_decided": "Ditt kvitto"
     },
     "pleaseConfirm": "Bekräfta gärna att du har sett det.",
     "previewEmpty": "Alla får sina egna nyheter här. Det här är en förhandsvisning, så det är tomt."
@@ -1481,7 +1489,8 @@
       "GENERIC": "Uppladdningen misslyckades. Försök igen.",
       "TOO_LONG": "Videon är för lång. Korta den och försök igen.",
       "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare.",
-      "PREVIEW": "Det här är bara en förhandsvisning: inget skickades."
+      "PREVIEW": "Det här är bara en förhandsvisning: inget skickades.",
+      "VOICE_UNAVAILABLE": "Röstmeddelanden kan inte skickas just nu. Skriv i stället, eller försök senare."
     },
     "preparing": "Förbereder…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "Favoritsnacks på resan",
       "hiddenTalent": "Dold talang",
       "dreamDestination": "Drömresmål"
-    }
+    },
+    "interests": "Jag gillar",
+    "interestsHint": "Högst {max, number}. Den som gillar samma sak ser att ni har det gemensamt."
   },
   "chat": {
     "title": "Chatt",
@@ -1691,7 +1702,34 @@
       "title": "Tidigare versioner",
       "version": "Skrivet {time}"
     },
-    "questionHint": "Alla på resan kommer att läsa det här. Ta bort allt som visar vem som frågade."
+    "questionHint": "Alla på resan kommer att läsa det här. Ta bort allt som visar vem som frågade.",
+    "voice": {
+      "record": "Spela in ett röstmeddelande",
+      "asking": "Tillåt mikrofonen för att börja.",
+      "recording": "Spelar in. Tryck på Stoppa när du är klar.",
+      "stop": "Stoppa inspelningen",
+      "left": "{count, plural, one {# sekund kvar} other {# sekunder kvar}}",
+      "discard": "Släng",
+      "send": "Skicka röstmeddelandet",
+      "wordsLabel": "Det du säger, i ord, för den som inte kan lyssna",
+      "wordsPlaceholder": "Några ord räcker",
+      "play": "Spela röstmeddelandet, {time}",
+      "pause": "Pausa",
+      "position": "Var i meddelandet",
+      "positionOf": "{at} av {time}",
+      "speed": "Hastighet: {speed}×",
+      "cannotPlay": "Det går inte att spela just nu. Försök igen.",
+      "line": "Röstmeddelande, {time}",
+      "addWords": "Lägg till det i ord",
+      "editingWords": "I ord, för den som inte kan lyssna",
+      "tooLong": "Ett röstmeddelande kan vara högst två minuter.",
+      "problems": {
+        "denied": "Appen får inte använda mikrofonen. Tillåt den för sidan i webbläsarens inställningar.",
+        "none": "Ingen mikrofon hittades.",
+        "short": "Det var för kort. Tryck på mikrofonen, prata och tryck på stopp.",
+        "failed": "Inspelningen fungerade inte. Försök igen."
+      }
+    }
   },
   "map": {
     "title": "Karta",
@@ -4129,5 +4167,205 @@
     },
     "source": "Prognos från NOAA:s Space Weather Prediction Center (K-index {kp}), med molnen från appens väder. Ingen kan lova något.",
     "hours": "{from} till {to}"
+  },
+  "talk": {
+    "title": "Något att prata om",
+    "another": "En till",
+    "choose": "Välj vad du gillar",
+    "card": "Gemensamt: {things}",
+    "both": "Du och {name} har det här gemensamt: {things}",
+    "alike": {
+      "dreamDestination": "Du och {name} har samma drömresmål: {answer}",
+      "hometown": "Du och {name} har samma hemstad: {answer}",
+      "favouriteSnack": "Du och {name} har samma favoritsnacks på resan: {answer}"
+    },
+    "ask": "Fråga {name} om det här: {about}",
+    "interests": {
+      "hiking": "Vandring",
+      "climbing": "Klättring",
+      "cycling": "Cykling",
+      "running": "Löpning",
+      "swimming": "Simning",
+      "skiing": "Skidåkning",
+      "football": "Fotboll",
+      "dancing": "Dans",
+      "yoga": "Yoga",
+      "sailing": "Segling",
+      "fishing": "Fiske",
+      "camping": "Camping",
+      "gardening": "Trädgård",
+      "pets": "Husdjur",
+      "birds": "Fågelskådning",
+      "photography": "Fotografering",
+      "drawing": "Teckna och måla",
+      "crafts": "Stickning och hantverk",
+      "building": "Bygga och laga",
+      "cooking": "Matlagning",
+      "baking": "Bakning",
+      "coffee": "Gott kaffe",
+      "reading": "Läsning",
+      "films": "Film och serier",
+      "playingMusic": "Spela musik",
+      "singing": "Sång",
+      "boardGames": "Brädspel",
+      "videoGames": "Datorspel",
+      "puzzles": "Pussel och frågesport",
+      "history": "Historia",
+      "museums": "Konst och museer",
+      "languages": "Språk",
+      "stars": "Stjärnor och rymden",
+      "technology": "Teknik"
+    }
+  },
+  "easyRead": {
+    "setting": "Lätt att läsa",
+    "settingHint": "Stegen i korta meningar, med mer luft. Bara på den här telefonen; ingen annan ser att det är på.",
+    "settingSimple": "På, eftersom den enkla vyn är på.",
+    "whole": "Visa hela texten",
+    "easier": "Lättare att läsa",
+    "read": "Läs upp",
+    "stop": "Sluta läsa",
+    "editor": {
+      "add": "Skriv en lättare version",
+      "label": "En lättare version",
+      "hint": "Det alla behöver veta, i korta meningar och vardagliga ord. För den som är trött, ny i språket eller har svårt att läsa.",
+      "fine": "Korta meningar och korta ord: lätt att läsa.",
+      "sentences": "Långa meningar. Försök att hålla dig under {max, number} ord:",
+      "sentence": "”{start}…”, {count, plural, one {# ord} other {# ord}}",
+      "words": "Långa ord:"
+    }
+  },
+  "soundtrack": {
+    "title": "Resans soundtrack",
+    "tagline": "Låtar för vägen, från er alla.",
+    "loadError": "Låtarna kunde inte laddas.",
+    "add": "Lägg till en låt",
+    "addTitle": "En låt till resan",
+    "addDo": "Lägg till",
+    "song": "Låt",
+    "artist": "Artist",
+    "why": "Varför just den",
+    "whyPlaceholder": "Vi sjöng den på färjan förra året",
+    "songs": "Era låtar",
+    "songsHint": "Högst {max, number} var. Ett hjärta säger ”jag med”, och de mest älskade står först.",
+    "empty": "Inga låtar än",
+    "emptyHint": "Vad ska spelas när ni är på väg?",
+    "heart": "Jag med: {title}, {count, plural, one {# hjärta} other {# hjärtan}}",
+    "remove": "Ta bort {title}",
+    "confirmRemove": "Ta bort ”{title}” från soundtracket?",
+    "playlist": "Delad spellista",
+    "playlistHint": "Öppnas där musiken finns, när du trycker.",
+    "openIn": "Öppna i {service}",
+    "addPlaylist": "Lägg till en delad spellista",
+    "editPlaylist": "Ändra spellistan",
+    "playlistBody": "Gör spellistan i din musiktjänst, låt andra lägga till där och klistra in länken här. Appen sparar bara länken.",
+    "link": "Länk",
+    "linkHint": "Lämna tomt för att ta bort spellistan.",
+    "known": "En spellista på {service}.",
+    "unknown": "Det här är inte en länk till en spellista som appen känner igen. Den tar länkar från {services}.",
+    "count": "{count, plural, one {# låt} other {# låtar}} från gruppen",
+    "rowEmpty": "Vad ska spelas på vägen?",
+    "all": "Alla låtar",
+    "scan": "Vår spellista på {service}. Rikta mobilkameran mot koden för att höra den igen."
+  },
+  "soundscape": {
+    "title": "Lyssna på platsen",
+    "play": "Spela",
+    "stop": "Stoppa",
+    "stopLong": "Stäng av ljudet av platsen",
+    "choice": "Hur det låter",
+    "places": {
+      "step": "Steget",
+      "water": "Vatten",
+      "nature": "Natur",
+      "town": "Stad"
+    },
+    "hint": "Skapas på din telefon, inget laddas ner. Det slutar när du lämnar Min resa.",
+    "kinds": {
+      "waves": "Vågor",
+      "gulls": "Måsar",
+      "leaves": "Löv",
+      "birds": "Fåglar",
+      "crickets": "Syrsor",
+      "town": "En stads sorl",
+      "rain": "Regn",
+      "thunder": "Åska",
+      "wind": "Vind",
+      "horn": "En mistlur långt borta"
+    }
+  },
+  "receipts": {
+    "title": "Kvitton",
+    "tagline": "Har du lagt ut för något som resan ska betala? Skicka kvittot här.",
+    "taglineOrganizer": "Vad medlemmar har lagt ut för resan, och vad ni betalar tillbaka.",
+    "add": "Lägg till ett kvitto",
+    "loadError": "Kvittona kunde inte hämtas. Försök igen.",
+    "offTitle": "Kvitton är avstängda",
+    "offMember": "Arrangörerna av den här resan betalar inte tillbaka kvitton i appen.",
+    "offOrganizer": "Slå på dem, så kan medlemmar skicka ett foto på det de lagt ut för resan. Du godkänner här och betalar tillbaka som du brukar.",
+    "offNow": "Kvitton är avstängda: inget nytt kan skickas.",
+    "turnOn": "Slå på kvitton",
+    "change": "Ändra",
+    "rules": {
+      "title": "Vad som betalas tillbaka",
+      "none": "Berätta det för medlemmarna här, innan de skickar något.",
+      "body": "Medlemmarna läser det här innan de skickar ett kvitto.",
+      "note": "Vad ni betalar tillbaka",
+      "notePlaceholder": "Måltider upp till 150 kr och bussbiljetter",
+      "currency": "Valuta ni räknar i",
+      "currencyHint": "Ett nytt kvitto börjar med den. Medlemmar kan välja en annan.",
+      "turnOff": "Stäng av kvitton"
+    },
+    "waiting": "Väntar på svar",
+    "toPay": "Att betala tillbaka",
+    "toPayHint": "Betala som du brukar och markera det sedan här.",
+    "paidBack": "Återbetalt",
+    "paidBackTo": "{name}: återbetalt",
+    "done": "Klart ({count})",
+    "yours": "Dina kvitton",
+    "emptyTitle": "Inga kvitton än",
+    "emptyMember": "Ett foto på kvittot och beloppet räcker.",
+    "emptyOrganizer": "När en medlem skickar ett syns det här.",
+    "status": {
+      "sent": "Skickat",
+      "approved": "Godkänt",
+      "declined": "Avslaget",
+      "paid": "Återbetalt"
+    },
+    "finance": "Till ekonomiavdelningen",
+    "financeHint": "Det som godkänts eller betalats tillbaka: en lista och bilderna med samma nummer.",
+    "financeDownload": "Ladda ner filen",
+    "kept": "Bara du och arrangörerna ser dina kvitton. De raderas 90 dagar efter att resan arkiverats.",
+    "keptOrganizer": "Ett kvitto ses av medlemmen och arrangörerna. Alla raderas med sina bilder 90 dagar efter att resan arkiverats: ladda ner filen till ekonomiavdelningen innan dess.",
+    "waitingCount": "{count, plural, one {# kvitto väntar på svar} other {# kvitton väntar på svar}}",
+    "number": "Nr {number}",
+    "approve": "Godkänn",
+    "decline": "Avslå",
+    "undo": "Ångra",
+    "reason": "Varför inte?",
+    "reasonHint": "{name} läser det här.",
+    "declinedBecause": "Betalas inte tillbaka:",
+    "ownWaits": "En annan arrangör beslutar om dina kvitton.",
+    "openPicture": "Öppna bilden",
+    "openPdf": "Öppna PDF-filen",
+    "takeBack": "Ta tillbaka",
+    "takeBackSure": "Ja, radera kvittot",
+    "form": {
+      "title": "Ett kvitto",
+      "editTitle": "Ändra kvittot",
+      "photo": "Foto eller PDF av kvittot",
+      "choosePhoto": "Ta eller välj",
+      "otherPhoto": "Välj en annan",
+      "amount": "Belopp",
+      "currency": "Valuta",
+      "what": "Vad gällde det?",
+      "whatPlaceholder": "Lunch i hamnen",
+      "day": "Dag på kvittot",
+      "note": "Något att tillägga",
+      "send": "Skicka",
+      "needPhoto": "Lägg till ett foto eller en PDF av kvittot.",
+      "needAmount": "Skriv beloppet, till exempel 149,50.",
+      "needWhat": "Skriv vad det gällde."
+    }
   }
 }

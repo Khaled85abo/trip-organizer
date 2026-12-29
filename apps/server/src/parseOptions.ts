@@ -243,6 +243,20 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The soundtrack: hearts are quick, songs are few.
+    ...perFunction(['heartSong'], 120, 'Too many requests. Try again in a minute.', 'user'),
+    ...perFunction(
+      ['addSong', 'removeSong', 'savePlaylist'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveReceipt', 'deleteReceipt', 'decideReceipts', 'saveReceiptRules', 'receiptsFileLink'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
     // A found tag's page, without an account.
     ...perFunction(['foundTag'], 60, 'Too many requests. Try again in a minute.'),
     // The recipient's page, without an account: per address, like partner pages.

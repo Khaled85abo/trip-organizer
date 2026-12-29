@@ -20,6 +20,7 @@ import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
 import { useSimpleView } from '@/lib/simple/useSimpleView';
+import { isTalkTime } from '@/lib/day/talk';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
@@ -32,6 +33,7 @@ import { MoodCard } from '@/components/quietHelpers/MoodCard';
 import { SimpleView } from '@/components/quietHelpers/SimpleView';
 import { CapsuleCard } from '@/components/moments/CapsuleCard';
 import { PrayerCard } from '@/components/prayer/PrayerCard';
+import { TalkLine } from '@/components/talk/Talk';
 import { PushOffer } from '@/components/notifications/PushOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
@@ -516,6 +518,9 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
   const href = `/trips/${timeline.trip.id}/activity/${activity.id}`;
   const firstOpen = point.open[0];
   const title = pickText(activity.title, locale);
+  // Beside a question or a word about the step itself there is no room for small talk.
+  const now = useNow({ updateInterval: 60_000 });
+  const talk = !firstOpen && !activity.liveStatus && isTalkTime(point, now);
 
   return (
     <article className="card max-h-[12.5rem] overflow-hidden rounded-[1.5rem] bg-surface-raised/92 p-3.5 shadow-raised sm:max-h-[13.5rem] sm:p-4">
@@ -540,7 +545,13 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
       <div aria-hidden className="my-2.5 h-px bg-border" />
       <div className="flex flex-col gap-2.5">
         <LiveStatusChip status={activity.liveStatus} />
-        <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
+        {talk ? (
+          <TalkLine point={point} timeline={timeline}>
+            {(said) => <FactLines compact facts={facts} max={said ? 2 : 4} />}
+          </TalkLine>
+        ) : (
+          <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
+        )}
         {firstOpen ? (
           <Button size="md" className="w-full" onClick={() => setSheetOpen(true)}>
             {actionTitle(firstOpen, activity)}

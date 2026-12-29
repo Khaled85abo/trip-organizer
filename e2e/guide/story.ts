@@ -8,6 +8,8 @@ import {
   parseAs,
   pointer,
   setCover,
+  uploadReceipt,
+  uploadVoice,
   userIdOf,
   waitForNotifications,
   type CastKey,
@@ -127,6 +129,54 @@ async function chat(state: GuideState) {
       on: true,
     });
   await send('johan', words.chatPrivate, 'organizers');
+}
+
+/** What members paid for the trip, and what Sara has said to it so far. */
+export async function receipts(state: GuideState) {
+  const { cast, tripId } = state;
+  const sara = as(state, 'sara');
+  await sara('saveReceiptRules', {
+    tripId,
+    rules: { currency: 'SEK', note: words.receiptRules.en },
+  });
+  const sent: [CastKey, Words, string, [string, string][], number, 'approve' | 'pay' | null][] = [
+    ['ahmed', words.receiptBatteries, 'KIOSK 8', [['AA 4-P', '59,90']], 59.9, 'pay'],
+    ['ahmed', words.receiptBus, 'BUSS 4', [['2 x 43,00', '86,00']], 86, 'approve'],
+    ['erik', words.receiptPetrol, 'MACK 21', [['95 E10 17,4 L', '312,50']], 312.5, 'approve'],
+    ['maja', words.receiptPens, 'PENNAN', [['3 x 45,00', '135,00']], 135, null],
+    [
+      'ahmed',
+      words.receiptBuns,
+      'BAGERIET',
+      [
+        ['10 x BULLE', '220,00'],
+        ['KAFFE', '25,00'],
+      ],
+      245,
+      null,
+    ],
+  ];
+  for (const [who, what, shop, lines, amount, decision] of sent) {
+    const total = amount.toFixed(2).replace('.', ',');
+    const { receiptId } = await as(state, who)<{ receiptId: string }>('saveReceipt', {
+      tripId,
+      uploadId: await uploadReceipt(cast[who]!.email, tripId, shop, lines, total),
+      amount,
+      currency: 'SEK',
+      what: what.en,
+      day: '2027-06-11',
+    });
+    for (const step of decision === 'pay' ? ['approve', 'pay'] : decision ? [decision] : [])
+      await sara('decideReceipts', { tripId, receiptIds: [receiptId], decision: step });
+  }
+  // The bell's badge is not what these screens are about.
+  for (const who of ['ahmed', 'erik'] as const) await clearNotifications(cast[who]!.email);
+}
+
+/** Off again, as the other screens were recorded. */
+async function noReceipts({ cast, tripId }: GuideState) {
+  await api(cast.sara!.email, 'saveReceiptRules', { tripId, rules: null });
+  await masterRows('Receipt', { trip: pointer('Trip', tripId) }, []);
 }
 
 /** Two places members recommend, for the group's map. */
@@ -345,6 +395,9 @@ export const acts: Act[] = [
       'passport',
       'postcard',
       'wifi',
+      'talk',
+      'easy-read',
+      'soundtrack',
     ],
   },
   {
@@ -393,6 +446,21 @@ export const acts: Act[] = [
   },
   // Opening the conversation marks it read, which the list above would show.
   { name: 'the conversation', now: true, screens: ['chat-group'] },
+  {
+    name: 'Maja says something',
+    now: true,
+    begin: async (state) => {
+      const { tripId, cast } = state;
+      await as(state, 'maja')('sendChatMessage', {
+        tripId,
+        to: { kind: 'trip' },
+        text: words.voiceText.en,
+        voiceId: await uploadVoice(cast.maja!.email, tripId, 8),
+        clientId: randomUUID(),
+      });
+    },
+    screens: ['chat-voice'],
+  },
   {
     name: 'Jonas counts the group at the boat',
     now: true,
@@ -459,6 +527,12 @@ export const acts: Act[] = [
     begin: placesWeLike,
     screens: ['our-map'],
     end: ({ tripId }) => masterRows('MapPin', { trip: pointer('Trip', tripId) }, []),
+  },
+  {
+    name: 'what members paid for',
+    begin: receipts,
+    screens: ['receipts', 'receipts-organizer'],
+    end: noReceipts,
   },
   {
     name: 'months later, the trip is archived',

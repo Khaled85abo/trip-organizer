@@ -7,6 +7,7 @@ import {
   BookOpenCheck,
   ChevronLeft,
   Copy,
+  Mic,
   MoreHorizontal,
   Pencil,
   Pin,
@@ -57,13 +58,27 @@ import {
   useChatPinned,
   type ChatMessage,
   type ChatReply,
+  type ChatVoice,
 } from '@/lib/parse/chat';
+import { useRecorder, type Recording } from '@/lib/voice/useRecorder';
+import { uploadFile, UploadFailure } from '@/lib/files/upload';
+import { useFileUrls } from '@/lib/files/urls';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import type { MemberCard } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
 import { usePortalContainer } from '@/lib/theme/usePortalContainer';
-import { firstName, MemberAvatar, MessageText, RoleTag, tripClock, useMemberIndex } from './parts';
+import {
+  firstName,
+  MemberAvatar,
+  MessageText,
+  RoleTag,
+  tripClock,
+  useMemberIndex,
+  useMessageLine,
+} from './parts';
+import { VoiceComposer } from './VoiceComposer';
+import { VoicePlayer } from './VoicePlayer';
 
 /**
  * One conversation (docs/04-features.md#chat-p3): the group chat, a member's
@@ -78,6 +93,9 @@ export type ChatTargetProp = { kind: 'trip' } | { kind: 'organizers'; memberId?:
 interface Pending {
   clientId: string;
   text: string;
+  voice?: Recording;
+  /** The recording has reached the server: trying again does not send it twice. */
+  voiceId?: string;
   replyTo: ChatReply | null;
   status: 'sending' | 'failed';
   error?: string;
@@ -168,6 +186,10 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
 
   // Composer.
   const [text, setText] = useState('');
+  const recorder = useRecorder();
+  const recording = recorder.state.step !== 'idle';
+  /** What a voice message says, written by its author. */
+  const [words, setWords] = useState('');
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -175,6 +197,7 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
   const [confirm, setConfirm] = useState<{ message: ChatMessage; remove: boolean } | null>(null);
   // Answer once (docs/plans/quiet-helpers.md, section 3): an organizer's reply, for everyone.
   const [asQuestion, setAsQuestion] = useState<QuestionStart | null>(null);
+  const lineOf = useMessageLine();
   const [flashId, setFlashId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(new Set());
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -197,7 +220,9 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
   const delivered = (p: Pending) => messages.some((m) => m.clientId === p.clientId);
   const shownPending = pending.filter((p) => !delivered(p));
   useEffect(() => {
-    if (pending.some(delivered)) setPending((list) => list.filter((p) => !delivered(p)));
+    if (!pending.some(delivered)) return;
+    for (const p of pending) if (p.voice && delivered(p)) URL.revokeObjectURL(p.voice.url);
+    setPending((list) => list.filter((p) => !delivered(p)));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `delivered` reads `messages`
   }, [messages, pending]);
 
@@ -339,6 +364,21 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
       : isOrganizer
         ? { kind: 'organizers', memberId: target.memberId }
         : { kind: 'organizers' };
+  /** Why a message was not sent; a recording has reasons of its own. */
+  const failureOf = (err: unknown): string => {
+    if (!(err instanceof UploadFailure)) return tr(errorKey(err) as 'errors.GENERIC');
+    switch (err.reason) {
+      case 'TOO_LONG':
+      case 'TOO_LARGE':
+        return t('voice.tooLong');
+      case 'UNSUPPORTED_TYPE':
+        return t('voice.problems.failed');
+      case 'VIDEO_UNAVAILABLE':
+        return tr('files.errors.GENERIC');
+      default:
+        return tr(`files.errors.${err.reason}`);
+    }
+  };
   const deliver = async (p: Pending) => {
     setPending((list) =>
       list.map((x) =>
@@ -346,12 +386,19 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
       ),
     );
     try {
+      let voiceId = p.voiceId;
+      if (p.voice && !voiceId) {
+        const sent = await uploadFile(p.voice.blob, { tripId, purpose: 'voice', sessionToken });
+        voiceId = sent.uploadId;
+        setPending((list) => list.map((x) => (x.clientId === p.clientId ? { ...x, voiceId } : x)));
+      }
       await cloud(
         'sendChatMessage',
         {
           tripId,
           to,
-          text: p.text,
+          ...(p.text ? { text: p.text } : {}),
+          ...(voiceId ? { voiceId } : {}),
           clientId: p.clientId,
           ...(p.replyTo ? { replyToId: p.replyTo.id } : {}),
         },
@@ -362,7 +409,13 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
       setPending((list) =>
         list.map((x) =>
           x.clientId === p.clientId
-            ? { ...x, status: 'failed', error: tr(errorKey(err) as 'errors.GENERIC') }
+            ? {
+                ...x,
+                status: 'failed',
+                error: failureOf(err),
+                // The server answered and kept nothing: the next try sends the recording again.
+                voiceId: errorKey(err) === 'errors.NETWORK' ? x.voiceId : undefined,
+              }
             : x,
         ),
       );
@@ -380,20 +433,35 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
       }
       return;
     }
+    setText('');
+    await send({ text: clean });
+  };
+  const send = async (content: Pick<Pending, 'text' | 'voice'>) => {
     const p: Pending = {
       clientId: newClientId(),
-      text: clean,
+      ...content,
       replyTo: replyTo
-        ? { id: replyTo.id, authorId: replyTo.authorId, text: replyTo.text, deleted: false }
+        ? {
+            id: replyTo.id,
+            authorId: replyTo.authorId,
+            text: replyTo.text,
+            voice: replyTo.voice?.seconds ?? null,
+            deleted: false,
+          }
         : null,
       status: 'sending',
       createdAt: new Date().toISOString(),
     };
     setPending((list) => [...list, p]);
-    setText('');
     setReplyTo(null);
     requestAnimationFrame(() => scrollToBottom(true));
     await deliver(p);
+  };
+  const sendVoice = async () => {
+    const voice = recorder.take();
+    if (!voice) return;
+    setWords('');
+    await send({ text: normalizeChatText(words), voice });
   };
 
   const startReply = (m: ChatMessage) => {
@@ -526,7 +594,7 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                 <span className="sr-only">{t('pinned')}: </span>
                 <span className="line-clamp-1 flex-1">
                   <span className="font-bold">{firstName(nameOf(m.authorId))}: </span>
-                  <bdi>{m.text}</bdi>
+                  <bdi>{lineOf(m.text, m.voice?.seconds)}</bdi>
                 </span>
               </button>
             ))}
@@ -656,6 +724,7 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                         mine={m.authorId === meId}
                         meId={meId}
                         canWrite={canWrite}
+                        canEdit={canWrite && !recording}
                         canPin={isOrganizer && target.kind === 'trip'}
                         canRemove={isOrganizer && m.authorId !== meId}
                         onQuestion={
@@ -700,7 +769,10 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
               first={i === 0 && messages.at(-1)?.authorId !== meId}
               replyName={p.replyTo ? nameOf(p.replyTo.authorId) : ''}
               onRetry={() => void deliver(p)}
-              onDiscard={() => setPending((list) => list.filter((x) => x.clientId !== p.clientId))}
+              onDiscard={() => {
+                if (p.voice) URL.revokeObjectURL(p.voice.url);
+                setPending((list) => list.filter((x) => x.clientId !== p.clientId));
+              }}
             />
           ))}
         </div>
@@ -741,10 +813,16 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                 <span className="line-clamp-1 min-w-0 flex-1">
                   <span className="font-bold">
                     {editing
-                      ? t('composer.editing')
+                      ? editing.voice
+                        ? t('voice.editingWords')
+                        : t('composer.editing')
                       : t('composer.replyingTo', { name: firstName(nameOf(replyTo!.authorId)) })}
                   </span>{' '}
-                  {replyTo ? <span className="text-text-muted">{replyTo.text}</span> : null}
+                  {replyTo ? (
+                    <span className="text-text-muted">
+                      {lineOf(replyTo.text, replyTo.voice?.seconds)}
+                    </span>
+                  ) : null}
                 </span>
                 <IconButton
                   label={t('composer.cancel')}
@@ -753,54 +831,80 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
                 />
               </div>
             ) : null}
-            <div className="flex items-end gap-1.5">
-              <label htmlFor={`${hintId}-input`} className="sr-only">
-                {t('composer.label')}
-              </label>
-              <textarea
-                dir="auto"
-                id={`${hintId}-input`}
-                ref={inputRef}
-                rows={1}
-                value={text}
-                placeholder={placeholder}
-                aria-describedby={finePointer ? hintId : undefined}
-                onChange={(e) => {
-                  setText(e.target.value);
-                  const el = e.target;
-                  el.style.height = 'auto';
-                  el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape' && (replyTo || editing)) {
-                    e.preventDefault();
-                    cancelCompose();
-                  } else if (
-                    e.key === 'Enter' &&
-                    finePointer &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    void submit();
-                  }
-                }}
-                className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-snug text-text outline-none placeholder:text-text-muted"
+            {recorder.state.step === 'idle' && recorder.state.problem ? (
+              <p role="alert" className="px-3 pt-1 text-xs font-semibold text-danger">
+                {t(`voice.problems.${recorder.state.problem}`)}
+              </p>
+            ) : null}
+            {recording ? (
+              <VoiceComposer
+                recorder={recorder}
+                words={words}
+                onWords={setWords}
+                onSend={() => void sendVoice()}
               />
-              <button
-                type="submit"
-                disabled={!clean || over > 0}
-                aria-label={editing ? t('composer.save') : t('composer.send')}
-                title={editing ? t('composer.save') : t('composer.send')}
-                className="grid size-11 shrink-0 place-items-center rounded-pill bg-cta text-on-cta shadow-card transition-transform active:scale-95 disabled:opacity-45"
-              >
-                {editing ? (
-                  <Pencil aria-hidden className="size-5" />
+            ) : (
+              <div className="flex items-end gap-1.5">
+                <label htmlFor={`${hintId}-input`} className="sr-only">
+                  {t('composer.label')}
+                </label>
+                <textarea
+                  dir="auto"
+                  id={`${hintId}-input`}
+                  ref={inputRef}
+                  rows={1}
+                  value={text}
+                  placeholder={placeholder}
+                  aria-describedby={finePointer ? hintId : undefined}
+                  onChange={(e) => {
+                    setText(e.target.value);
+                    const el = e.target;
+                    el.style.height = 'auto';
+                    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && (replyTo || editing)) {
+                      e.preventDefault();
+                      cancelCompose();
+                    } else if (
+                      e.key === 'Enter' &&
+                      finePointer &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      void submit();
+                    }
+                  }}
+                  className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-snug text-text outline-none placeholder:text-text-muted"
+                />
+                {recorder.available && !text && !editing ? (
+                  <button
+                    type="button"
+                    onClick={() => void recorder.start()}
+                    aria-label={t('voice.record')}
+                    title={t('voice.record')}
+                    className="grid size-11 shrink-0 place-items-center rounded-pill bg-cta text-on-cta shadow-card transition-transform active:scale-95"
+                  >
+                    <Mic aria-hidden className="size-5" />
+                  </button>
                 ) : (
-                  <SendHorizontal aria-hidden className="size-5 rtl:-scale-x-100" />
+                  <button
+                    type="submit"
+                    disabled={!clean || over > 0}
+                    aria-label={editing ? t('composer.save') : t('composer.send')}
+                    title={editing ? t('composer.save') : t('composer.send')}
+                    className="grid size-11 shrink-0 place-items-center rounded-pill bg-cta text-on-cta shadow-card transition-transform active:scale-95 disabled:opacity-45"
+                  >
+                    {editing ? (
+                      <Pencil aria-hidden className="size-5" />
+                    ) : (
+                      <SendHorizontal aria-hidden className="size-5 rtl:-scale-x-100" />
+                    )}
+                  </button>
                 )}
-              </button>
-            </div>
+              </div>
+            )}
             {finePointer ? (
               <p id={hintId} className="sr-only">
                 {t('composer.enterHint')}
@@ -851,9 +955,9 @@ export function Conversation({ tripId, target }: { tripId: string; target: ChatT
             </>
           }
         >
-          {confirm.message.text ? (
+          {confirm.message.text || confirm.message.voice ? (
             <MessageText
-              text={confirm.message.text}
+              text={lineOf(confirm.message.text, confirm.message.voice?.seconds)}
               className="rounded-control bg-surface-sunken/70 px-3 py-2 text-sm"
             />
           ) : null}
@@ -893,11 +997,12 @@ function ReplyQuote({
   onJump?: (id: string) => void;
 }) {
   const t = useTranslations('chat');
+  const lineOf = useMessageLine();
   const body = (
     <>
       <span className="block text-xs font-bold">{reply.deleted ? '' : name}</span>
       <span className={cx('line-clamp-2 opacity-90', reply.deleted && 'italic')}>
-        {reply.deleted ? t('replyDeleted') : reply.text}
+        {reply.deleted ? t('replyDeleted') : lineOf(reply.text, reply.voice)}
       </span>
     </>
   );
@@ -1012,7 +1117,10 @@ function MessageRow({
             {deleted ? (
               <p className="italic">{m.moderated ? t('removed') : t('deleted')}</p>
             ) : (
-              <MessageText text={m.text ?? ''} />
+              <>
+                {m.voice ? <StoredVoice id={m.id} voice={m.voice} mine={mine} /> : null}
+                {m.text ? <MessageText text={m.text} className={m.voice ? 'mt-1' : ''} /> : null}
+              </>
             )}
           </div>
           {menu}
@@ -1098,6 +1206,20 @@ function MessageRow({
   );
 }
 
+/** A sent voice message: its link is fetched with the others' on the screen, its sound when played. */
+function StoredVoice({ id, voice, mine }: { id: string; voice: ChatVoice; mine: boolean }) {
+  const { data } = useFileUrls('Message', id, 'full');
+  return (
+    <VoicePlayer
+      src={data?.[0]?.url}
+      seconds={voice.seconds}
+      peaks={voice.peaks}
+      onPrimary={mine}
+      className="w-60 max-w-full py-0.5 sm:w-72"
+    />
+  );
+}
+
 function PendingRow({
   pending: p,
   first,
@@ -1122,7 +1244,16 @@ function PendingRow({
           )}
         >
           {p.replyTo ? <ReplyQuote name={replyName} reply={p.replyTo} mine /> : null}
-          <MessageText text={p.text} />
+          {p.voice ? (
+            <VoicePlayer
+              src={p.voice.url}
+              seconds={p.voice.seconds}
+              peaks={p.voice.peaks}
+              onPrimary
+              className="w-60 max-w-full py-0.5 sm:w-72"
+            />
+          ) : null}
+          {p.text ? <MessageText text={p.text} className={p.voice ? 'mt-1' : ''} /> : null}
         </div>
         {p.status === 'sending' ? (
           <p className="mt-0.5 px-2 text-[0.6875rem] text-text-muted">{t('sending')}</p>
@@ -1152,6 +1283,7 @@ function MessageMenu({
   mine,
   meId,
   canWrite,
+  canEdit,
   canPin,
   canRemove,
   onReact,
@@ -1165,6 +1297,8 @@ function MessageMenu({
   mine: boolean;
   meId: string | undefined;
   canWrite: boolean;
+  /** Not while a voice message is made: it has the place of the text field. */
+  canEdit: boolean;
   canPin: boolean;
   canRemove: boolean;
   onReact: (reaction: ChatReaction) => void;
@@ -1199,10 +1333,10 @@ function MessageMenu({
       icon: <Copy className="size-4" />,
       run: () => void navigator.clipboard?.writeText(m.text ?? ''),
     });
-  if (mine && canWrite)
+  if (mine && canEdit)
     items.push({
       key: 'edit',
-      label: t('actions.edit'),
+      label: m.voice && !m.text ? t('voice.addWords') : t('actions.edit'),
       icon: <Pencil className="size-4" />,
       run: onEdit,
     });

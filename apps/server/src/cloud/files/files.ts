@@ -101,6 +101,7 @@ const extensions: Record<string, string> = {
   'image/webp': 'webp',
   'video/mp4': 'mp4',
   'video/webm': 'webm',
+  'audio/mp4': 'm4a',
   'application/pdf': 'pdf',
 };
 
@@ -228,7 +229,7 @@ const fileUrlsInput = z.strictObject({
 
 export function registerFiles(Parse: ParseSdk, deps: CloudDeps) {
   // Trip and TripMember keep theirs in step in their own beforeSave (trips/guards.ts).
-  for (const className of ['Photo', 'Document']) {
+  for (const className of ['Photo', 'Document', 'Message', 'Receipt']) {
     Parse.Cloud.beforeSave(className, (request) => syncFileInfo(request.object, className));
   }
 

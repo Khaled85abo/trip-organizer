@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "Kysymys on suljettu.",
     "ROLL_CALL_ENDED": "Tämä laskenta on päättynyt. Aloita uusi.",
     "TAG_PHONE_NEEDED": "Kerro ensin, kenelle soitetaan, kun merkki löytyy.",
-    "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty."
+    "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty.",
+    "SONG_THERE": "Kappale on jo listalla. Anna sille sydän.",
+    "TOO_MANY_SONGS": "Enempää kappaleita ei mahdu. Poista ensin yksi.",
+    "RECEIPTS_OFF": "Järjestäjät ovat poistaneet kuitit käytöstä.",
+    "TOO_MANY_RECEIPTS": "Enempää kuitteja ei mahdu. Kysy järjestäjiltä.",
+    "RECEIPT_DECIDED": "Kuitista on sillä välin päätetty. Katso sitä uudelleen.",
+    "OWN_RECEIPT": "Toinen järjestäjä päättää omasta kuitistasi."
   },
   "tripNav": {
     "label": "Matka",
@@ -342,7 +348,8 @@
       "mood_check": "{name} kysyy, miten jaksat.",
       "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
       "anniversary": "{notes, select, yes {Vuosi sitten olit matkalla {trip}. Aikakapseli on auki.} other {Vuosi sitten olit matkalla {trip}. Katso taaksepäin.}}",
-      "venue_answer": "{venue} vastasi: {what}."
+      "venue_answer": "{venue} vastasi: {what}.",
+      "receipt_decided": "{status, select, approved {Hyväksytty} paid {Maksettu takaisin} other {Hylätty}}: {what}{more, plural, =0 {} one { ja # muu} other { ja # muuta}}."
     },
     "markAllRead": "Merkitse kaikki luetuiksi",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "Miten jaksat?",
       "wants_talk": "Joku haluaa jutella",
       "anniversary": "Vuosi sitten",
-      "venue_answer": "Paikka vastasi"
+      "venue_answer": "Paikka vastasi",
+      "receipt_decided": "Kuittisi"
     },
     "pleaseConfirm": "Vahvista, että olet nähnyt tämän.",
     "previewEmpty": "Jokainen saa tänne omat uutisensa. Tämä on esikatselu, joten se pysyy tyhjänä."
@@ -1481,7 +1489,8 @@
       "GENERIC": "Lataus epäonnistui. Yritä uudelleen.",
       "TOO_LONG": "Video on liian pitkä seinälle. Lyhennä sitä ja yritä uudelleen.",
       "VIDEO_UNAVAILABLE": "Videoita ei voi lisätä juuri nyt. Yritä myöhemmin uudelleen.",
-      "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty."
+      "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty.",
+      "VOICE_UNAVAILABLE": "Ääniviestejä ei voi lähettää juuri nyt. Kirjoita viesti tai yritä myöhemmin."
     },
     "preparing": "Valmistellaan…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "Lempimatkaeväs",
       "hiddenTalent": "Piilevä lahja",
       "dreamDestination": "Unelmakohde"
-    }
+    },
+    "interests": "Pidän näistä",
+    "interestsHint": "Enintään {max, number}. Samasta asiasta pitävä näkee, että se on teille yhteistä."
   },
   "chat": {
     "title": "Keskustelu",
@@ -1691,7 +1702,34 @@
       "title": "Aiemmat versiot",
       "version": "Kirjoitettu {time}"
     },
-    "questionHint": "Kaikki matkalla lukevat tämän. Poista kaikki, mistä näkee kuka kysyi."
+    "questionHint": "Kaikki matkalla lukevat tämän. Poista kaikki, mistä näkee kuka kysyi.",
+    "voice": {
+      "record": "Nauhoita ääniviesti",
+      "asking": "Salli mikrofoni, niin nauhoitus alkaa.",
+      "recording": "Nauhoitetaan. Paina Lopeta, kun olet valmis.",
+      "stop": "Lopeta nauhoitus",
+      "left": "{count, plural, one {# sekunti jäljellä} other {# sekuntia jäljellä}}",
+      "discard": "Heitä pois",
+      "send": "Lähetä ääniviesti",
+      "wordsLabel": "Sama kirjoitettuna niille, jotka eivät voi kuunnella",
+      "wordsPlaceholder": "Muutama sana riittää",
+      "play": "Toista ääniviesti, {time}",
+      "pause": "Tauko",
+      "position": "Kohta viestissä",
+      "positionOf": "{at} / {time}",
+      "speed": "Nopeus: {speed}×",
+      "cannotPlay": "Viestiä ei voi toistaa juuri nyt. Yritä uudelleen.",
+      "line": "Ääniviesti, {time}",
+      "addWords": "Lisää sama kirjoitettuna",
+      "editingWords": "Kirjoitettuna niille, jotka eivät voi kuunnella",
+      "tooLong": "Ääniviesti voi kestää enintään kaksi minuuttia.",
+      "problems": {
+        "denied": "Sovellus ei saa käyttää mikrofonia. Salli se tälle sivulle selaimen asetuksissa.",
+        "none": "Mikrofonia ei löytynyt.",
+        "short": "Se oli liian lyhyt. Napauta mikrofonia, puhu ja napauta lopeta.",
+        "failed": "Nauhoitus ei onnistunut. Yritä uudelleen."
+      }
+    }
   },
   "map": {
     "title": "Kartta",
@@ -4129,5 +4167,205 @@
     },
     "source": "Ennuste: NOAA:n Space Weather Prediction Center (K-indeksi {kp}), pilvet sovelluksen säästä. Kukaan ei voi luvata niitä.",
     "hours": "{from}–{to}"
+  },
+  "talk": {
+    "title": "Jutun juurta",
+    "another": "Toinen",
+    "choose": "Valitse, mistä pidät",
+    "card": "Yhteistä: {things}",
+    "both": "Yhteistä sinulle ja henkilölle {name}: {things}",
+    "alike": {
+      "dreamDestination": "Sinulla ja henkilöllä {name} on sama unelmakohde: {answer}",
+      "hometown": "Sinulla ja henkilöllä {name} on sama kotipaikka: {answer}",
+      "favouriteSnack": "Sinulla ja henkilöllä {name} on sama matkaherkku: {answer}"
+    },
+    "ask": "Kysy tästä: {about} ({name})",
+    "interests": {
+      "hiking": "Vaellus",
+      "climbing": "Kiipeily",
+      "cycling": "Pyöräily",
+      "running": "Juoksu",
+      "swimming": "Uinti",
+      "skiing": "Hiihto ja laskettelu",
+      "football": "Jalkapallo",
+      "dancing": "Tanssi",
+      "yoga": "Jooga",
+      "sailing": "Purjehdus",
+      "fishing": "Kalastus",
+      "camping": "Telttailu",
+      "gardening": "Puutarhanhoito",
+      "pets": "Lemmikit",
+      "birds": "Lintujen tarkkailu",
+      "photography": "Valokuvaus",
+      "drawing": "Piirtäminen ja maalaaminen",
+      "crafts": "Neulominen ja käsityöt",
+      "building": "Rakentaminen ja korjaaminen",
+      "cooking": "Ruoanlaitto",
+      "baking": "Leivonta",
+      "coffee": "Hyvä kahvi",
+      "reading": "Lukeminen",
+      "films": "Elokuvat ja sarjat",
+      "playingMusic": "Soittaminen",
+      "singing": "Laulaminen",
+      "boardGames": "Lautapelit",
+      "videoGames": "Videopelit",
+      "puzzles": "Palapelit ja visailut",
+      "history": "Historia",
+      "museums": "Taide ja museot",
+      "languages": "Kielet",
+      "stars": "Tähdet ja avaruus",
+      "technology": "Tekniikka"
+    }
+  },
+  "easyRead": {
+    "setting": "Helppolukuinen",
+    "settingHint": "Vaiheet lyhyinä virkkeinä ja väljemmin. Vain tässä puhelimessa; kukaan muu ei näe, että tämä on päällä.",
+    "settingSimple": "Päällä, koska yksinkertainen näkymä on päällä.",
+    "whole": "Näytä koko teksti",
+    "easier": "Helpommin luettava",
+    "read": "Lue ääneen",
+    "stop": "Lopeta lukeminen",
+    "editor": {
+      "add": "Kirjoita helpompi versio",
+      "label": "Helpompi versio",
+      "hint": "Se, mikä kaikkien on tiedettävä, lyhyinä virkkeinä ja arkisin sanoin. Väsyneelle, kieltä opettelevalle tai sille, jolle lukeminen on vaikeaa.",
+      "fine": "Lyhyet virkkeet ja lyhyet sanat: helppo lukea.",
+      "sentences": "Pitkiä virkkeitä. Yritä pysyä alle {max, number} sanassa:",
+      "sentence": "”{start}…”, {count, plural, one {# sana} other {# sanaa}}",
+      "words": "Pitkiä sanoja:"
+    }
+  },
+  "soundtrack": {
+    "title": "Matkan soundtrack",
+    "tagline": "Kappaleita matkalle, teiltä kaikilta.",
+    "loadError": "Kappaleita ei voitu ladata.",
+    "add": "Lisää kappale",
+    "addTitle": "Kappale matkalle",
+    "addDo": "Lisää",
+    "song": "Kappale",
+    "artist": "Artisti",
+    "why": "Miksi juuri tämä",
+    "whyPlaceholder": "Lauloimme sitä lautalla viime vuonna",
+    "songs": "Teidän kappaleenne",
+    "songsHint": "Enintään {max, number} jokaiselta. Sydän tarkoittaa ”minäkin”, ja pidetyimmät ovat ensimmäisinä.",
+    "empty": "Ei vielä kappaleita",
+    "emptyHint": "Mitä pitäisi soida, kun olette matkalla?",
+    "heart": "Minäkin: {title}, {count, plural, one {# sydän} other {# sydäntä}}",
+    "remove": "Poista {title}",
+    "confirmRemove": "Poistetaanko ”{title}” soundtrackista?",
+    "playlist": "Jaettu soittolista",
+    "playlistHint": "Avautuu musiikkipalvelussa, kun napautat.",
+    "openIn": "Avaa: {service}",
+    "addPlaylist": "Lisää jaettu soittolista",
+    "editPlaylist": "Vaihda soittolista",
+    "playlistBody": "Tee soittolista omassa musiikkipalvelussasi, anna muiden lisätä siihen siellä ja liitä linkki tähän. Sovellus säilyttää vain linkin.",
+    "link": "Linkki",
+    "linkHint": "Jätä tyhjäksi, jos haluat poistaa soittolistan.",
+    "known": "Soittolista palvelussa {service}.",
+    "unknown": "Tämä ei ole sovelluksen tuntema soittolistan linkki. Linkki voi olla näistä palveluista: {services}.",
+    "count": "{count, plural, one {# kappale} other {# kappaletta}} ryhmältä",
+    "rowEmpty": "Mitä matkalla soi?",
+    "all": "Kaikki kappaleet",
+    "scan": "Soittolistamme palvelussa {service}. Osoita koodia puhelimen kameralla, niin kuulet sen uudelleen."
+  },
+  "soundscape": {
+    "title": "Kuuntele paikkaa",
+    "play": "Toista",
+    "stop": "Lopeta",
+    "stopLong": "Lopeta paikan äänet",
+    "choice": "Miltä se kuulostaa",
+    "places": {
+      "step": "Vaihe",
+      "water": "Vesi",
+      "nature": "Luonto",
+      "town": "Kaupunki"
+    },
+    "hint": "Syntyy puhelimessasi, mitään ei ladata. Se loppuu, kun poistut Matkani-näkymästä.",
+    "kinds": {
+      "waves": "Aallot",
+      "gulls": "Lokit",
+      "leaves": "Lehdet",
+      "birds": "Linnut",
+      "crickets": "Sirkat",
+      "town": "Kaupungin humina",
+      "rain": "Sade",
+      "thunder": "Ukkonen",
+      "wind": "Tuuli",
+      "horn": "Kaukainen sumutorvi"
+    }
+  },
+  "receipts": {
+    "title": "Kuitit",
+    "tagline": "Maksoitko jotakin, joka kuuluu matkan kuluihin? Lähetä kuitti tästä.",
+    "taglineOrganizer": "Mitä jäsenet ovat maksaneet matkan puolesta ja mitä maksatte takaisin.",
+    "add": "Lisää kuitti",
+    "loadError": "Kuitteja ei voitu ladata. Yritä uudelleen.",
+    "offTitle": "Kuitit eivät ole käytössä",
+    "offMember": "Tämän matkan järjestäjät eivät maksa kuitteja takaisin sovelluksen kautta.",
+    "offOrganizer": "Ota ne käyttöön, niin jäsenet voivat lähettää kuvan siitä, mitä ovat maksaneet matkan puolesta. Hyväksyt kuitin täällä ja maksat sen takaisin tavalliseen tapaan.",
+    "offNow": "Kuitit eivät ole käytössä: uusia ei voi lähettää.",
+    "turnOn": "Ota kuitit käyttöön",
+    "change": "Muuta",
+    "rules": {
+      "title": "Mitä maksetaan takaisin",
+      "none": "Kerro se jäsenille täällä, ennen kuin he lähettävät mitään.",
+      "body": "Jäsenet lukevat tämän ennen kuitin lähettämistä.",
+      "note": "Mitä maksatte takaisin",
+      "notePlaceholder": "Ateriat 150 kruunuun asti ja bussiliput",
+      "currency": "Valuutta, jossa laskette",
+      "currencyHint": "Uusi kuitti alkaa sillä. Jäsenet voivat valita toisen.",
+      "turnOff": "Poista kuitit käytöstä"
+    },
+    "waiting": "Odottaa vastausta",
+    "toPay": "Maksettavana takaisin",
+    "toPayHint": "Maksa tavalliseen tapaan ja merkitse se sitten tänne.",
+    "paidBack": "Maksettu takaisin",
+    "paidBackTo": "{name}: maksettu takaisin",
+    "done": "Valmiit ({count})",
+    "yours": "Omat kuittisi",
+    "emptyTitle": "Ei vielä kuitteja",
+    "emptyMember": "Kuva kuitista ja summa riittävät.",
+    "emptyOrganizer": "Kun jäsen lähettää kuitin, se näkyy täällä.",
+    "status": {
+      "sent": "Lähetetty",
+      "approved": "Hyväksytty",
+      "declined": "Hylätty",
+      "paid": "Maksettu takaisin"
+    },
+    "finance": "Taloushallinnolle",
+    "financeHint": "Hyväksytyt ja takaisin maksetut: luettelo ja kuvat samoilla numeroilla.",
+    "financeDownload": "Lataa tiedosto",
+    "kept": "Vain sinä ja järjestäjät näette kuittisi. Ne poistetaan 90 päivän kuluttua matkan arkistoinnista.",
+    "keptOrganizer": "Kuitin näkevät vain jäsen itse ja järjestäjät. Kaikki poistetaan kuvineen 90 päivän kuluttua matkan arkistoinnista: lataa taloushallinnon tiedosto ennen sitä.",
+    "waitingCount": "{count, plural, one {# kuitti odottaa vastausta} other {# kuittia odottaa vastausta}}",
+    "number": "Nro {number}",
+    "approve": "Hyväksy",
+    "decline": "Hylkää",
+    "undo": "Kumoa",
+    "reason": "Miksi ei?",
+    "reasonHint": "{name} lukee tämän.",
+    "declinedBecause": "Ei makseta takaisin:",
+    "ownWaits": "Toinen järjestäjä päättää kuiteistasi.",
+    "openPicture": "Avaa kuva",
+    "openPdf": "Avaa PDF",
+    "takeBack": "Peru lähetys",
+    "takeBackSure": "Kyllä, poista kuitti",
+    "form": {
+      "title": "Kuitti",
+      "editTitle": "Muuta kuittia",
+      "photo": "Kuva tai PDF kuitista",
+      "choosePhoto": "Ota tai valitse",
+      "otherPhoto": "Vaihda",
+      "amount": "Summa",
+      "currency": "Valuutta",
+      "what": "Mistä se on?",
+      "whatPlaceholder": "Lounas satamassa",
+      "day": "Kuitin päivä",
+      "note": "Lisättävää",
+      "send": "Lähetä",
+      "needPhoto": "Lisää kuva tai PDF kuitista.",
+      "needAmount": "Kirjoita summa, esimerkiksi 149,50.",
+      "needWhat": "Kerro, mistä se on."
+    }
   }
 }

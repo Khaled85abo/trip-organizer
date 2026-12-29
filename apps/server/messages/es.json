@@ -236,7 +236,8 @@
       "mood_check": "¿Cómo vas?",
       "wants_talk": "Alguien quiere hablar",
       "anniversary": "Hace un año",
-      "venue_answer": "Un local ha respondido"
+      "venue_answer": "Un local ha respondido",
+      "receipt_decided": "Tu recibo"
     },
     "lines": {
       "invite_needs_approval": "{name} quiere unirse a {trip}. Acepta o rechaza.",
@@ -268,7 +269,8 @@
       "wants_talk": "A {name} le gustaría hablar con un organizador.",
       "anniversary": "Hace un año estabas en {trip}. Echa la vista atrás.",
       "anniversary_capsule": "Hace un año estabas en {trip}. La cápsula del tiempo está abierta.",
-      "venue_answer": "{venue} ha respondido: {what}."
+      "venue_answer": "{venue} ha respondido: {what}.",
+      "receipt_decided": "Hay una respuesta sobre tu recibo: {what}."
     },
     "status": {
       "ready": "Listo para ti",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Mientras no estabas",
       "body": "Las novedades de tu viaje te esperan bajo la campana."
+    }
+  },
+  "receipts": {
+    "file": "Recibos",
+    "columns": {
+      "number": "Número",
+      "member": "Miembro",
+      "what": "Concepto",
+      "day": "Día",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "status": "Estado",
+      "decidedBy": "Decidido por",
+      "decidedOn": "Fecha de la decisión",
+      "note": "Nota",
+      "file": "Archivo"
+    },
+    "status": {
+      "approved": "Aprobado",
+      "paid": "Reembolsado"
     }
   }
 }

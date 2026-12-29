@@ -32,6 +32,7 @@ export const notificationKinds = [
   'wants_talk',
   'anniversary',
   'venue_answer',
+  'receipt_decided',
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
 
@@ -83,6 +84,7 @@ const groupOfKind: Record<NotificationKind, NotificationGroup> = {
   sits_out: 'organizer',
   wants_talk: 'organizer',
   mood_check: 'reminders',
+  receipt_decided: 'reminders',
   anniversary: 'memories',
 };
 
@@ -124,6 +126,8 @@ export function notificationPath(n: {
       return `/trips/${trip}/plan`;
     case 'venue_answer':
       return `/trips/${trip}/venues`;
+    case 'receipt_decided':
+      return `/trips/${trip}/receipts`;
     case 'location_shared': {
       const share = id(n.payload.shareId);
       return `/trips/${trip}/map${share ? `?person=${share}` : ''}`;
@@ -342,6 +346,8 @@ const phoneRule: Record<NotificationKind, 'always' | 'urgent' | 'soon' | 'never'
   consent_withdrawn: 'never',
   menu_published: 'never',
   venue_answer: 'never',
+  // Money that is on its way is good news, and none that cannot wait.
+  receipt_decided: 'never',
   // A trip remembered can wait until the member looks.
   anniversary: 'never',
 };

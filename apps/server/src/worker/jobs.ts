@@ -32,6 +32,7 @@ import {
   type ParseUser,
 } from '../cloud/context';
 import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
+import { purgeReceipts } from '../cloud/company/receipts';
 import { expireOldSessions } from '../cloud/users/sessions';
 import { rememberTrips } from '../cloud/moments/capsule';
 import { forgetWifi } from '../cloud/trips/archive';
@@ -441,6 +442,8 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           fallbacks: await applyDeadlineFallbacks(ctx, now),
           statuses: await advanceTripStatuses(ctx, now),
           purge: await purgeHealthData(ctx, now),
+          // Ninety days after a trip is archived (docs/plans/in-good-company.md, D12).
+          receipts: await purgeReceipts(ctx.Parse, ctx.deps, now),
           // The first anniversary, and the time capsule that opens on it.
           anniversaries: await rememberTrips(ctx, now),
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),

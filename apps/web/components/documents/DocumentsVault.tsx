@@ -23,6 +23,7 @@ import { useState, type ReactNode } from 'react';
 import { documentKinds, pickText, type DocumentKind } from '@trip-organizer/shared';
 import { ModuleArt } from '@/components/art/ModuleArt';
 import { UploadButton } from '@/components/files/UploadButton';
+import { ReceiptsLink } from '@/components/receipts/Receipts';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -125,6 +126,8 @@ export function DocumentsVault({ tripId }: { tripId: string }) {
           ) : null}
         </>
       )}
+
+      <ReceiptsLink timeline={timeline} />
 
       {editing ? (
         <DocumentForm

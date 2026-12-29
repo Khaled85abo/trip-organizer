@@ -23,5 +23,8 @@ export function notificationValues(payload: Record<string, string | number>) {
     // A venue's answer, and what it was asked for.
     venue: p.venue ?? '',
     what: p.what ?? '',
+    // What was decided about a receipt, and how many others of theirs with it.
+    status: p.status ?? 'other',
+    more: Number(payload.more ?? 0),
   };
 }

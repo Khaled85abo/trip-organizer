@@ -2,6 +2,7 @@ import { adminSchema } from './admin';
 import type { Clp } from './clp';
 import { communicationSchema } from './communication';
 import { companionsSchema } from './companions';
+import { companySchema } from './company';
 import { dayOfSchema } from './dayOf';
 import { deliverySchema } from './delivery';
 import { earlierSchema } from './earlier';
@@ -71,5 +72,6 @@ export const schemaModules: SchemaModule[] = [
   sharedMomentsSchema,
   preparedSchema,
   earlierSchema,
+  companySchema,
   deliverySchema,
 ];

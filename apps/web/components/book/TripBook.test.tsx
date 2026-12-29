@@ -74,6 +74,10 @@ vi.mock('@/lib/parse/timeline', async (original) => ({
     },
   }),
 }));
+const songs = vi.hoisted(() => ({
+  list: [] as { id: string; title: string; artist: string | null }[],
+}));
+vi.mock('@/lib/parse/company', () => ({ useSongs: () => ({ data: songs.list }) }));
 vi.mock('@/lib/parse/ParseSessionProvider', () => ({
   useParseSession: () => ({ sessionToken: 's' }),
 }));
@@ -160,6 +164,16 @@ describe('before the last evening', () => {
 });
 
 describe('the book', () => {
+  it('has the songs of the way, when there were any', async () => {
+    await show();
+    expect(screen.queryByText('The trip’s soundtrack')).toBeNull();
+    cleanup();
+    songs.list = [{ id: 's1', title: 'Waterloo', artist: 'ABBA' }];
+    await show();
+    expect(screen.getByText('Waterloo')).toBeTruthy();
+    songs.list = [];
+  });
+
   it('lets organizers leave a photo or a line out, and only while they choose', async () => {
     await show();
     expect(screen.queryByRole('button', { name: 'Leave out' })).toBeNull();

@@ -3,14 +3,18 @@
 import { useLocale } from 'next-intl';
 import type { ReactNode } from 'react';
 import { pickText } from '@trip-organizer/shared';
+import { activityArt } from '@/components/art/ModuleArt';
 import { ChatButton } from '@/components/chat/ChatButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import type { TripInfo } from '@/lib/parse/timeline';
+import { useSoundscape } from '@/lib/soundscape/useSoundscape';
 import { useRegisterWeatherScene } from '@/lib/weather/sceneShown';
 import type { StepWeather } from '@/lib/weather/stepWeather';
+import { Listen, StopListening } from './Listen';
 import { WeatherBadge, WeatherPill } from './WeatherBadge';
 import { WeatherLive } from './WeatherLive';
 import { WeatherGlass, WeatherScene } from './WeatherScene';
-import { useWeatherScene } from './WeatherSceneProvider';
+import { useWeatherScene, type WeatherSceneValue } from './WeatherSceneProvider';
 
 /**
  * My Trip's chrome when it has weather (docs/plans/weather-scenes.md, 3.1):
@@ -21,9 +25,15 @@ import { useWeatherScene } from './WeatherSceneProvider';
  */
 export function TripHeaderSwitch({ header }: { header: ReactNode }) {
   const scene = useWeatherScene();
-  const locale = useLocale();
   if (!scene?.active || !scene.trip) return <>{header}</>;
-  const { trip, step } = scene;
+  return <SceneHeader scene={scene} trip={scene.trip} />;
+}
+
+/** Mounted only while My Trip shows its scene: leaving it ends the sound too. */
+function SceneHeader({ scene, trip }: { scene: WeatherSceneValue; trip: TripInfo }) {
+  const locale = useLocale();
+  const { step } = scene;
+  const sound = useSoundscape(scene.state, step ? activityArt(step) : null);
   return (
     <div className="flex items-start justify-between gap-3">
       <h1 className="sr-only">{pickText(trip.title, locale)}</h1>
@@ -31,13 +41,17 @@ export function TripHeaderSwitch({ header }: { header: ReactNode }) {
         <NotificationBell className="glass size-10" align="start" />
         <ChatButton tripId={trip.id} className="glass size-10" />
       </div>
-      <WeatherBadge
-        state={scene.badge}
-        weather={scene.weather}
-        step={step}
-        placeName={step?.location?.name ?? trip.destination ?? ''}
-        timeZone={trip.timeZone}
-      />
+      <div className="flex items-center gap-2">
+        <StopListening sound={sound} />
+        <WeatherBadge
+          state={scene.badge}
+          weather={scene.weather}
+          step={step}
+          placeName={step?.location?.name ?? trip.destination ?? ''}
+          timeZone={trip.timeZone}
+          listen={<Listen sound={sound} />}
+        />
+      </div>
     </div>
   );
 }

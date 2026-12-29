@@ -55,6 +55,8 @@ const TRIP_KINDS = new Set([
   'mealKeeps',
   // Good to know: the organizers' notes, holidays and rates (docs/plans/well-prepared.md, section 3).
   'goodToKnow',
+  // The soundtrack, for the bus without a signal (docs/plans/in-good-company.md, section 4).
+  'songs',
   // For organizers and guides: the roll call, to tick the group off without signal (section 6).
   'rollCall',
 ]);

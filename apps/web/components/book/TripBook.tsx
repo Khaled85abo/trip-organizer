@@ -24,6 +24,7 @@ import type { MapPicture } from '@/lib/book/mapPicture';
 import { errorKey, useCloud } from '@/lib/parse/cloud';
 import { bookKey, useMyDayLines, useTripBook } from '@/lib/parse/prepared';
 import { useTimeline, type Timeline } from '@/lib/parse/timeline';
+import { isolate } from '@/lib/text/bidi';
 import { BookPages, PosterPage } from './BookPages';
 import { Collage, Cover, MapImage, Quote, ScenePicture } from './BookParts';
 import { LineForm } from './LineForm';
@@ -175,6 +176,7 @@ function TakeBack({ tripId, lineId }: { tripId: string; lineId: string }) {
 
 function Open({ timeline, book }: { timeline: Timeline; book: Book }) {
   const t = useTranslations('book');
+  const ts = useTranslations('soundtrack');
   const te = useTranslations();
   const { trip } = timeline;
   const root = useRef<HTMLDivElement>(null);
@@ -267,6 +269,32 @@ function Open({ timeline, book }: { timeline: Timeline; book: Book }) {
         />
       ))}
       <Whole data={data} timeline={timeline} picture={maps.pictures[WHOLE]} colour={colour} />
+      {data.songs.length ? (
+        <section aria-labelledby="book-songs" className="flex flex-col gap-3">
+          <SectionHeading
+            id="book-songs"
+            title={ts('title')}
+            action={
+              <Link
+                href={`/trips/${trip.id}/soundtrack`}
+                className="inline-flex min-h-11 items-center text-sm font-bold text-primary underline underline-offset-4"
+              >
+                {ts('all')}
+              </Link>
+            }
+          />
+          <ul className="card grid gap-x-6 gap-y-1.5 p-4 sm:grid-cols-2 sm:p-6">
+            {data.songs.map((song) => (
+              <li key={song.id} className="truncate">
+                <bdi className="font-bold">{song.title}</bdi>
+                {song.artist ? (
+                  <span className="text-text-muted"> · {isolate(song.artist)}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {book.photosOut.length ? (
         <PhotosOut tripId={trip.id} photos={book.photosOut} onBack={leave.mutate} />
       ) : null}

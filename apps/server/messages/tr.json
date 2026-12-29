@@ -236,7 +236,8 @@
       "mood_check": "Nasılsınız?",
       "wants_talk": "Biri konuşmak istiyor",
       "anniversary": "Bir yıl önce",
-      "venue_answer": "Bir mekân yanıt verdi"
+      "venue_answer": "Bir mekân yanıt verdi",
+      "receipt_decided": "Fişiniz"
     },
     "lines": {
       "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
       "anniversary": "Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.",
       "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.",
-      "venue_answer": "{venue} yanıt verdi: {what}."
+      "venue_answer": "{venue} yanıt verdi: {what}.",
+      "receipt_decided": "Fişinizle ilgili bir yanıt var: {what}."
     },
     "status": {
       "ready": "Sizin için hazır",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Siz yokken",
       "body": "Gezinizle ilgili haberler zil simgesinin altında bekliyor."
+    }
+  },
+  "receipts": {
+    "file": "Fişler",
+    "columns": {
+      "number": "Numara",
+      "member": "Üye",
+      "what": "Ne için",
+      "day": "Gün",
+      "amount": "Tutar",
+      "currency": "Para birimi",
+      "status": "Durum",
+      "decidedBy": "Karar veren",
+      "decidedOn": "Karar tarihi",
+      "note": "Not",
+      "file": "Dosya"
+    },
+    "status": {
+      "approved": "Onaylandı",
+      "paid": "Geri ödendi"
     }
   }
 }

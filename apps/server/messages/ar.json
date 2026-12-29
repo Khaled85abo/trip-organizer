@@ -236,7 +236,8 @@
       "mood_check": "كيف حالك؟",
       "wants_talk": "أحد الأعضاء يود التحدث",
       "anniversary": "قبل سنة",
-      "venue_answer": "وصل ردّ من أحد الأماكن"
+      "venue_answer": "وصل ردّ من أحد الأماكن",
+      "receipt_decided": "إيصالك"
     },
     "lines": {
       "invite_needs_approval": "يريد {name} الانضمام إلى {trip}. وافق أو ارفض.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name}: رغبة في التحدث مع أحد المنظمين.",
       "anniversary": "قبل سنة كنت في {trip}. ألقِ نظرة على الذكريات.",
       "anniversary_capsule": "قبل سنة كنت في {trip}. كبسولة الزمن مفتوحة الآن.",
-      "venue_answer": "ردّ {venue}: {what}."
+      "venue_answer": "ردّ {venue}: {what}.",
+      "receipt_decided": "هناك رد بشأن إيصالك: {what}."
     },
     "status": {
       "ready": "جاهز لكم",
@@ -280,6 +282,26 @@
     "away": {
       "title": "بينما كنت بعيدًا",
       "body": "تنتظرك تحت الجرس أخبار عن رحلتك."
+    }
+  },
+  "receipts": {
+    "file": "الإيصالات",
+    "columns": {
+      "number": "الرقم",
+      "member": "العضو",
+      "what": "لأجل ماذا",
+      "day": "اليوم",
+      "amount": "المبلغ",
+      "currency": "العملة",
+      "status": "الحالة",
+      "decidedBy": "قرّره",
+      "decidedOn": "تاريخ القرار",
+      "note": "ملاحظة",
+      "file": "الملف"
+    },
+    "status": {
+      "approved": "مقبول",
+      "paid": "مُسدَّد"
     }
   }
 }

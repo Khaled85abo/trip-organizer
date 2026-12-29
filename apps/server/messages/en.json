@@ -236,7 +236,8 @@
       "mood_check": "How are you holding up?",
       "wants_talk": "Someone wants to talk",
       "anniversary": "One year ago",
-      "venue_answer": "A venue answered"
+      "venue_answer": "A venue answered",
+      "receipt_decided": "Your receipt"
     },
     "lines": {
       "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} would like to talk to an organizer.",
       "anniversary": "A year ago you were on {trip}. Have a look back.",
       "anniversary_capsule": "A year ago you were on {trip}. The time capsule is open.",
-      "venue_answer": "{venue} answered: {what}."
+      "venue_answer": "{venue} answered: {what}.",
+      "receipt_decided": "There is an answer about your receipt: {what}."
     },
     "status": {
       "ready": "Ready for you",
@@ -280,6 +282,26 @@
     "away": {
       "title": "While you were away",
       "body": "Updates on your trip are waiting under the bell."
+    }
+  },
+  "receipts": {
+    "file": "Receipts",
+    "columns": {
+      "number": "Number",
+      "member": "Member",
+      "what": "What for",
+      "day": "Day",
+      "amount": "Amount",
+      "currency": "Currency",
+      "status": "Status",
+      "decidedBy": "Decided by",
+      "decidedOn": "Decided on",
+      "note": "Note",
+      "file": "File"
+    },
+    "status": {
+      "approved": "Approved",
+      "paid": "Paid back"
     }
   }
 }

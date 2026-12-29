@@ -236,7 +236,8 @@
       "mood_check": "Comment allez-vous ?",
       "wants_talk": "Quelqu’un souhaite parler",
       "anniversary": "Il y a un an",
-      "venue_answer": "Un lieu a répondu"
+      "venue_answer": "Un lieu a répondu",
+      "receipt_decided": "Votre justificatif"
     },
     "lines": {
       "invite_needs_approval": "{name} souhaite rejoindre {trip}. Acceptez ou refusez.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} souhaite parler à un organisateur.",
       "anniversary": "Il y a un an, vous participiez à {trip}. Replongez-vous dans vos souvenirs.",
       "anniversary_capsule": "Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte.",
-      "venue_answer": "{venue} a répondu : {what}."
+      "venue_answer": "{venue} a répondu : {what}.",
+      "receipt_decided": "Il y a une réponse pour votre justificatif : {what}."
     },
     "status": {
       "ready": "C’est prêt",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Pendant votre absence",
       "body": "Des nouvelles de votre voyage vous attendent sous la cloche."
+    }
+  },
+  "receipts": {
+    "file": "Justificatifs",
+    "columns": {
+      "number": "Numéro",
+      "member": "Membre",
+      "what": "Objet",
+      "day": "Jour",
+      "amount": "Montant",
+      "currency": "Devise",
+      "status": "Statut",
+      "decidedBy": "Décidé par",
+      "decidedOn": "Décidé le",
+      "note": "Remarque",
+      "file": "Fichier"
+    },
+    "status": {
+      "approved": "Approuvé",
+      "paid": "Remboursé"
     }
   }
 }

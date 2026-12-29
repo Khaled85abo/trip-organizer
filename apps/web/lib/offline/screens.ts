@@ -41,6 +41,7 @@ export const TRIP_SCREENS = [
   '/medicine',
   '/prayer',
   '/good-to-know',
+  '/soundtrack',
 ] as const;
 
 export interface KeptTripScreens {

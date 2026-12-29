@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "Cette question est close.",
     "ROLL_CALL_ENDED": "Cet appel est terminé. Commencez-en un nouveau.",
     "TAG_PHONE_NEEDED": "Indiquez d’abord qui appeler quand une étiquette est trouvée.",
-    "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé."
+    "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé.",
+    "SONG_THERE": "Cette chanson est déjà dans la liste. Donnez-lui un cœur.",
+    "TOO_MANY_SONGS": "Il n’y a plus de place pour d’autres chansons. Retirez-en une d’abord.",
+    "RECEIPTS_OFF": "Les organisateurs ont désactivé les justificatifs.",
+    "TOO_MANY_RECEIPTS": "Vous avez atteint le nombre maximal de justificatifs. Demandez aux organisateurs.",
+    "RECEIPT_DECIDED": "Une décision a été prise entre-temps. Regardez à nouveau ce justificatif.",
+    "OWN_RECEIPT": "Un autre organisateur décide pour votre propre justificatif."
   },
   "tripNav": {
     "label": "Voyage",
@@ -342,7 +348,8 @@
       "mood_check": "{name} demande comment vous allez.",
       "wants_talk": "{name} souhaite parler à un organisateur.",
       "anniversary": "{notes, select, yes {Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte.} other {Il y a un an, vous participiez à {trip}. Replongez-vous dans vos souvenirs.}}",
-      "venue_answer": "{venue} a répondu : {what}."
+      "venue_answer": "{venue} a répondu : {what}.",
+      "receipt_decided": "{status, select, approved {Approuvé} paid {Remboursé} other {Refusé}} : {what}{more, plural, =0 {} one { et # autre} many { et # autres} other { et # autres}}."
     },
     "markAllRead": "Tout marquer comme lu",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "Comment allez-vous ?",
       "wants_talk": "Quelqu’un souhaite parler",
       "anniversary": "Il y a un an",
-      "venue_answer": "Un lieu a répondu"
+      "venue_answer": "Un lieu a répondu",
+      "receipt_decided": "Votre justificatif"
     },
     "pleaseConfirm": "Merci de confirmer que vous l’avez vu.",
     "previewEmpty": "Chacun reçoit ici ses propres nouvelles. Ceci est un aperçu : la liste reste vide."
@@ -1481,7 +1489,8 @@
       "GENERIC": "L’envoi a échoué. Réessayez.",
       "TOO_LONG": "Cette vidéo est trop longue pour le mur. Raccourcissez-la et réessayez.",
       "VIDEO_UNAVAILABLE": "Impossible d’ajouter des vidéos pour le moment. Réessayez plus tard.",
-      "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé."
+      "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé.",
+      "VOICE_UNAVAILABLE": "Impossible d’envoyer un message vocal pour le moment. Écrivez-le, ou réessayez plus tard."
     },
     "preparing": "Préparation…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "En-cas préféré en voyage",
       "hiddenTalent": "Talent caché",
       "dreamDestination": "Destination de rêve"
-    }
+    },
+    "interests": "J’aime",
+    "interestsHint": "Jusqu’à {max, number}. Les personnes qui aiment la même chose voient que vous avez ce point commun."
   },
   "chat": {
     "title": "Discussion",
@@ -1691,7 +1702,34 @@
       "title": "Versions précédentes",
       "version": "Écrit {time}"
     },
-    "questionHint": "Tout le groupe lira ceci. Retirez tout ce qui montre qui a posé la question."
+    "questionHint": "Tout le groupe lira ceci. Retirez tout ce qui montre qui a posé la question.",
+    "voice": {
+      "record": "Enregistrer un message vocal",
+      "asking": "Autorisez le micro pour commencer.",
+      "recording": "Enregistrement en cours. Appuyez sur Arrêter quand vous avez fini.",
+      "stop": "Arrêter l’enregistrement",
+      "left": "{count, plural, one {encore # seconde} many {encore # secondes} other {encore # secondes}}",
+      "discard": "Supprimer l’enregistrement",
+      "send": "Envoyer le message vocal",
+      "wordsLabel": "Ce que vous dites, par écrit, pour qui ne peut pas écouter",
+      "wordsPlaceholder": "Quelques mots suffisent",
+      "play": "Écouter le message vocal, {time}",
+      "pause": "Pause",
+      "position": "Position dans le message",
+      "positionOf": "{at} sur {time}",
+      "speed": "Vitesse : {speed}×",
+      "cannotPlay": "Lecture impossible pour le moment. Réessayez.",
+      "line": "Message vocal, {time}",
+      "addWords": "L’ajouter par écrit",
+      "editingWords": "Par écrit, pour qui ne peut pas écouter",
+      "tooLong": "Un message vocal dure deux minutes au plus.",
+      "problems": {
+        "denied": "L’application n’a pas accès au micro. Autorisez-le pour cette page dans les réglages du navigateur.",
+        "none": "Aucun micro trouvé.",
+        "short": "C’était trop court. Touchez le micro, parlez, puis touchez Arrêter.",
+        "failed": "L’enregistrement n’a pas marché. Réessayez."
+      }
+    }
   },
   "map": {
     "title": "Carte",
@@ -4129,5 +4167,205 @@
     },
     "source": "Prévision du Space Weather Prediction Center de la NOAA (indice K {kp}), avec les nuages de la météo de l’app. Personne ne peut les promettre.",
     "hours": "de {from} à {to}"
+  },
+  "talk": {
+    "title": "De quoi parler",
+    "another": "Un autre",
+    "choose": "Choisir ce que vous aimez",
+    "card": "En commun : {things}",
+    "both": "Ce que vous avez en commun avec {name} : {things}",
+    "alike": {
+      "dreamDestination": "Vous rêvez de la même destination que {name} : {answer}",
+      "hometown": "Vous venez de la même ville que {name} : {answer}",
+      "favouriteSnack": "Vous avez le même en-cas de voyage préféré que {name} : {answer}"
+    },
+    "ask": "Parlez-en avec {name} : {about}",
+    "interests": {
+      "hiking": "La randonnée",
+      "climbing": "L’escalade",
+      "cycling": "Le vélo",
+      "running": "La course à pied",
+      "swimming": "La natation",
+      "skiing": "Le ski",
+      "football": "Le football",
+      "dancing": "La danse",
+      "yoga": "Le yoga",
+      "sailing": "La voile",
+      "fishing": "La pêche",
+      "camping": "Le camping",
+      "gardening": "Le jardinage",
+      "pets": "Les animaux de compagnie",
+      "birds": "Observer les oiseaux",
+      "photography": "La photographie",
+      "drawing": "Le dessin et la peinture",
+      "crafts": "Le tricot et l’artisanat",
+      "building": "Le bricolage",
+      "cooking": "La cuisine",
+      "baking": "La pâtisserie",
+      "coffee": "Le bon café",
+      "reading": "La lecture",
+      "films": "Les films et séries",
+      "playingMusic": "Jouer de la musique",
+      "singing": "Le chant",
+      "boardGames": "Les jeux de société",
+      "videoGames": "Les jeux vidéo",
+      "puzzles": "Les énigmes et quiz",
+      "history": "L’histoire",
+      "museums": "L’art et les musées",
+      "languages": "Les langues",
+      "stars": "Les étoiles et l’espace",
+      "technology": "La technologie"
+    }
+  },
+  "easyRead": {
+    "setting": "Facile à lire",
+    "settingHint": "Les étapes en phrases courtes, plus aérées. Sur ce téléphone seulement ; personne d’autre ne voit que c’est activé.",
+    "settingSimple": "Activé, car la vue simple est activée.",
+    "whole": "Afficher le texte complet",
+    "easier": "Plus facile à lire",
+    "read": "Lire à voix haute",
+    "stop": "Arrêter la lecture",
+    "editor": {
+      "add": "Écrire une version plus facile",
+      "label": "Une version plus facile",
+      "hint": "Ce que tout le monde doit savoir, en phrases courtes et avec des mots courants. Pour qui est fatigué, découvre la langue ou lit difficilement.",
+      "fine": "Phrases courtes et mots courts : facile à lire.",
+      "sentences": "Phrases longues. Essayez de rester sous {max, number} mots :",
+      "sentence": "« {start}… », {count, plural, one {# mot} many {# de mots} other {# mots}}",
+      "words": "Mots longs :"
+    }
+  },
+  "soundtrack": {
+    "title": "La bande-son du voyage",
+    "tagline": "Des chansons pour la route, choisies par vous tous.",
+    "loadError": "Impossible de charger les chansons.",
+    "add": "Ajouter une chanson",
+    "addTitle": "Une chanson pour le voyage",
+    "addDo": "Ajouter",
+    "song": "Chanson",
+    "artist": "Artiste",
+    "why": "Pourquoi celle-ci",
+    "whyPlaceholder": "Nous l’avons chantée sur le ferry l’an dernier",
+    "songs": "Vos chansons",
+    "songsHint": "Jusqu’à {max, number} par personne. Un cœur dit « moi aussi », et les plus aimées viennent en premier.",
+    "empty": "Pas encore de chansons",
+    "emptyHint": "Que faut-il écouter en route ?",
+    "heart": "Moi aussi : {title}, {count, plural, one {# cœur} many {# de cœurs} other {# cœurs}}",
+    "remove": "Retirer {title}",
+    "confirmRemove": "Retirer « {title} » de la bande-son ?",
+    "playlist": "Playlist partagée",
+    "playlistHint": "S’ouvre dans le service de musique quand vous touchez le bouton.",
+    "openIn": "Ouvrir dans {service}",
+    "addPlaylist": "Ajouter une playlist partagée",
+    "editPlaylist": "Modifier la playlist",
+    "playlistBody": "Créez la playlist dans votre service de musique, laissez les autres la compléter là-bas, puis collez son lien ici. L’application ne garde que le lien.",
+    "link": "Lien",
+    "linkHint": "Laissez vide pour retirer la playlist.",
+    "known": "Une playlist sur {service}.",
+    "unknown": "Ce n’est pas un lien vers une playlist que l’application reconnaît. Services acceptés : {services}.",
+    "count": "{count, plural, one {# chanson} many {# de chansons} other {# chansons}} du groupe",
+    "rowEmpty": "Qu’écoute-t-on en route ?",
+    "all": "Toutes les chansons",
+    "scan": "Notre playlist sur {service}. Pointez l’appareil photo d’un téléphone sur le code pour la réécouter."
+  },
+  "soundscape": {
+    "title": "Écouter le lieu",
+    "play": "Écouter",
+    "stop": "Arrêter",
+    "stopLong": "Arrêter le son du lieu",
+    "choice": "À quoi cela ressemble",
+    "places": {
+      "step": "L’étape",
+      "water": "Eau",
+      "nature": "Nature",
+      "town": "Ville"
+    },
+    "hint": "Créé sur votre téléphone, rien n’est téléchargé. Le son s’arrête quand vous quittez Mon voyage.",
+    "kinds": {
+      "waves": "Vagues",
+      "gulls": "Mouettes",
+      "leaves": "Feuillage",
+      "birds": "Oiseaux",
+      "crickets": "Grillons",
+      "town": "Rumeur de la ville",
+      "rain": "Pluie",
+      "thunder": "Tonnerre",
+      "wind": "Vent",
+      "horn": "Une corne de brume au loin"
+    }
+  },
+  "receipts": {
+    "title": "Justificatifs",
+    "tagline": "Vous avez avancé des frais pour le voyage ? Envoyez le justificatif ici.",
+    "taglineOrganizer": "Ce que les membres ont payé pour le voyage, et ce que vous remboursez.",
+    "add": "Ajouter un justificatif",
+    "loadError": "Impossible de charger les justificatifs. Réessayez.",
+    "offTitle": "Les justificatifs sont désactivés",
+    "offMember": "Les organisateurs de ce voyage ne remboursent pas de justificatifs dans l’application.",
+    "offOrganizer": "Activez-les, et les membres peuvent envoyer une photo de ce qu’ils ont payé pour le voyage. Vous approuvez ici et remboursez comme d’habitude.",
+    "offNow": "Les justificatifs sont désactivés : on ne peut plus en envoyer.",
+    "turnOn": "Activer les justificatifs",
+    "change": "Modifier",
+    "rules": {
+      "title": "Ce qui est remboursé",
+      "none": "Dites-le ici aux membres, avant qu’ils envoient quoi que ce soit.",
+      "body": "Les membres lisent ceci avant d’envoyer un justificatif.",
+      "note": "Ce que vous remboursez",
+      "notePlaceholder": "Les repas jusqu’à 150 kr et les tickets de bus",
+      "currency": "Votre devise",
+      "currencyHint": "Chaque nouveau justificatif commence avec elle. Les membres peuvent en choisir une autre.",
+      "turnOff": "Désactiver les justificatifs"
+    },
+    "waiting": "En attente de réponse",
+    "toPay": "À rembourser",
+    "toPayHint": "Remboursez comme d’habitude, puis indiquez-le ici.",
+    "paidBack": "Remboursé",
+    "paidBackTo": "{name} : remboursé",
+    "done": "Terminés ({count})",
+    "yours": "Vos justificatifs",
+    "emptyTitle": "Pas encore de justificatif",
+    "emptyMember": "Une photo du justificatif et le montant suffisent.",
+    "emptyOrganizer": "Quand un membre en envoie un, il apparaît ici.",
+    "status": {
+      "sent": "Envoyé",
+      "approved": "Approuvé",
+      "declined": "Refusé",
+      "paid": "Remboursé"
+    },
+    "finance": "Pour la comptabilité",
+    "financeHint": "Ce qui a été approuvé ou remboursé : une liste, et les images avec les mêmes numéros.",
+    "financeDownload": "Télécharger le fichier",
+    "kept": "Seuls vous et les organisateurs voyez vos justificatifs. Ils sont supprimés 90 jours après l’archivage du voyage.",
+    "keptOrganizer": "Un justificatif est vu par son membre et les organisateurs. Tous sont supprimés avec leurs images 90 jours après l’archivage du voyage : téléchargez le fichier de comptabilité avant.",
+    "waitingCount": "{count, plural, one {# justificatif attend une réponse} many {# justificatifs attendent une réponse} other {# justificatifs attendent une réponse}}",
+    "number": "N° {number}",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "undo": "Annuler la décision",
+    "reason": "Pourquoi ?",
+    "reasonHint": "{name} lira ceci.",
+    "declinedBecause": "Non remboursé :",
+    "ownWaits": "Un autre organisateur décide pour vos justificatifs.",
+    "openPicture": "Ouvrir l’image",
+    "openPdf": "Ouvrir le PDF",
+    "takeBack": "Retirer",
+    "takeBackSure": "Oui, supprimer le justificatif",
+    "form": {
+      "title": "Un justificatif",
+      "editTitle": "Modifier le justificatif",
+      "photo": "Photo ou PDF du justificatif",
+      "choosePhoto": "Prendre ou choisir",
+      "otherPhoto": "En choisir une autre",
+      "amount": "Montant",
+      "currency": "Devise",
+      "what": "Pour quoi ?",
+      "whatPlaceholder": "Déjeuner au port",
+      "day": "Date du justificatif",
+      "note": "Une précision",
+      "send": "Envoyer",
+      "needPhoto": "Ajoutez une photo ou un PDF du justificatif.",
+      "needAmount": "Saisissez le montant, par exemple 149,50.",
+      "needWhat": "Dites pour quoi c’était."
+    }
   }
 }

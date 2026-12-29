@@ -4,6 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { pickText } from '@trip-organizer/shared';
 import type { MapPicture } from '@/lib/book/mapPicture';
 import { pageLines } from '@/lib/book/pages';
+import { QrCodeSvg } from '@/components/ui/QrCodeSvg';
 import { cx } from '@/lib/cx';
 import type { TripInfo } from '@/lib/parse/timeline';
 import { Collage, Cover, MapImage, PlaceAndDates, Quote, ScenePicture } from './BookParts';
@@ -41,6 +42,41 @@ export function BookPages({
           {t('with', { names: format.list(data.names) })}
         </p>
       </div>
+      {data.songs.length || data.playlist ? <SongsPage data={data} /> : null}
+    </div>
+  );
+}
+
+/** What was played on the way (docs/plans/in-good-company.md, section 4). */
+function SongsPage({ data }: { data: BookData }) {
+  const t = useTranslations('soundtrack');
+  const { songs, playlist } = data;
+  return (
+    <div className="book-page flex flex-col gap-[6mm] p-[14mm]">
+      <p className="text-[9mm] font-extrabold">{t('title')}</p>
+      <ol className="flex flex-col gap-[2.2mm] text-[4.4mm]">
+        {songs.map((song) => (
+          <li key={song.id} className="flex items-baseline gap-[2mm]">
+            <span className="min-w-0 truncate">
+              <bdi className="font-bold">{song.title}</bdi>
+              {song.artist ? (
+                <>
+                  {' · '}
+                  <bdi>{song.artist}</bdi>
+                </>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {playlist ? (
+        <div className="mt-auto flex items-center gap-[5mm]">
+          <div className="w-[34mm] shrink-0">
+            <QrCodeSvg payload={playlist.url} label={t('playlist')} />
+          </div>
+          <p className="text-[4.4mm] leading-snug">{t('scan', { service: playlist.service })}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

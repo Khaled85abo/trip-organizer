@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx';
 import type { ChatLastMessage } from '@/lib/parse/chat';
 import { useDirectory, type MemberCard } from '@/lib/parse/media';
 import { isolate } from '@/lib/text/bidi';
+import { useClock } from './VoicePlayer';
 
 /** Everyone on the trip by member id: names, roles and photos for the chat. */
 export function useMemberIndex(tripId: string): Map<string, MemberCard> {
@@ -66,14 +67,24 @@ export function RoleTag({ member }: { member: MemberCard | undefined }) {
   );
 }
 
+/** A message in one line: its text, or that it is a voice message and how long. */
+export function useMessageLine() {
+  const t = useTranslations('chat.voice');
+  const clock = useClock();
+  return (text: string | null | undefined, voiceSeconds: number | null | undefined): string =>
+    text || (voiceSeconds == null ? '' : t('line', { time: clock(voiceSeconds) }));
+}
+
 /** A conversation's newest message in one line: "Anna: See you at the pier". */
 export function usePreview(members: Map<string, MemberCard>, meId: string | undefined) {
   const t = useTranslations('chat');
+  const lineOf = useMessageLine();
   return (last: ChatLastMessage | null): string | null => {
     if (!last) return null;
-    if (last.deleted || !last.text) return t('previewDeleted');
+    const line = lineOf(last.text, last.voice);
+    if (last.deleted || !line) return t('previewDeleted');
     // Isolated, so an English message reads right in an Arabic list, and the other way round.
-    const text = isolate(last.text.replace(/\s+/g, ' '));
+    const text = isolate(line.replace(/\s+/g, ' '));
     if (last.authorId === meId) return t('previewMine', { text });
     return t('preview', {
       name: isolate(firstName(members.get(last.authorId)?.displayName) || t('someone')),

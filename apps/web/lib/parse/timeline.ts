@@ -22,6 +22,7 @@ import {
   type TripSettings,
   type TripStatus,
   type Wifi,
+  type ReceiptRules,
 } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
@@ -58,6 +59,10 @@ export interface TripInfo {
   settings: TripSettings;
   /** The painted weather scenes My Trip shows (docs/plans/weather-scenes.md), if any. */
   sceneSetId: string | null;
+  /** The organizers' link to a shared playlist (docs/plans/in-good-company.md, section 4). */
+  playlist?: string | null;
+  /** Receipts are paid back, and how; null when they are off (section 7 of the same plan). */
+  receipts?: ReceiptRules | null;
   /** Plan checker findings organizers marked "That's fine" (docs/plans/day-companions.md, 7). */
   planChecksDismissed?: string[];
 }
@@ -105,6 +110,8 @@ export interface TimelineActivity {
   config: Record<string, unknown>;
   /** The look picked in the step gallery. */
   art: StepArt | null;
+  /** What the step says, in short sentences; missing in a copy kept before it existed. */
+  easyText?: TranslatableText | null;
   /** Access and health facilities, as the organizer described them. */
   facilities: ActivityFacilities | null;
   /** The network there. Missing in a copy the phone kept from before it existed. */
@@ -211,6 +218,8 @@ export function mapTrip(trip: PObject): TripInfo {
     destinationGeo: (trip.get('destination') as { geo?: GeoPoint } | undefined)?.geo ?? null,
     settings: { ...defaultTripSettings, ...(trip.get('settings') ?? {}) },
     sceneSetId: id(trip.get('sceneSet')),
+    playlist: trip.get('playlist') ?? null,
+    receipts: trip.get('receipts') ?? null,
     planChecksDismissed: (trip.get('planChecksDismissed') as string[] | undefined) ?? [],
   };
 }
@@ -231,6 +240,7 @@ export function mapActivity(a: PObject): TimelineActivity {
     choiceDeadline: iso(a.get('choiceDeadline')),
     config: a.get('config') ?? {},
     art: isStepArt(a.get('art')) ? a.get('art') : null,
+    easyText: a.get('easyText') ?? null,
     facilities: a.get('facilities') ?? null,
     wifi: a.get('wifi') ?? null,
     status: a.get('status') ?? 'planned',

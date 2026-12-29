@@ -117,8 +117,10 @@ export function securityHeaders({
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': liveScreen ? 'SAMEORIGIN' : 'DENY',
     'Cross-Origin-Opener-Policy': 'same-origin',
-    // The camera reads badges in a roll call; nothing of it is kept or sent.
-    'Permissions-Policy': 'camera=(self), microphone=(), payment=(), usb=(), geolocation=(self)',
+    // The camera reads badges in a roll call; nothing of it is kept or sent. The
+    // microphone records a voice message, only while its author does so.
+    'Permissions-Policy':
+      'camera=(self), microphone=(self), payment=(), usb=(), geolocation=(self)',
     // Over plain http (local development) HSTS would pin localhost to https.
     ...(https ? { 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains' } : {}),
   };

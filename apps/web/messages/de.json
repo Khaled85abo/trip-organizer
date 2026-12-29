@@ -282,7 +282,13 @@
     "VENUE_REQUEST_CLOSED": "Diese Anfrage ist beendet.",
     "ROLL_CALL_ENDED": "Diese Zählung ist beendet. Starte eine neue.",
     "TAG_PHONE_NEEDED": "Gib zuerst an, wen man anrufen soll, wenn ein Anhänger gefunden wird.",
-    "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet."
+    "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet.",
+    "SONG_THERE": "Das Lied steht schon auf der Liste. Gib ihm ein Herz.",
+    "TOO_MANY_SONGS": "Mehr Lieder passen nicht. Entferne zuerst eines.",
+    "RECEIPTS_OFF": "Die Organisatoren haben Belege ausgeschaltet.",
+    "TOO_MANY_RECEIPTS": "Mehr Belege passen nicht. Frag die Organisatoren.",
+    "RECEIPT_DECIDED": "Über diesen Beleg wurde inzwischen entschieden. Sieh ihn dir noch einmal an.",
+    "OWN_RECEIPT": "Über deinen eigenen Beleg entscheidet jemand anders aus der Organisation."
   },
   "tripNav": {
     "label": "Reise",
@@ -342,7 +348,8 @@
       "mood_check": "{name} fragt, wie es dir geht.",
       "wants_talk": "{name} möchte mit dem Orgateam reden.",
       "anniversary": "{notes, select, yes {Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.} other {Vor einem Jahr warst du bei {trip}. Schau zurück.}}",
-      "venue_answer": "{venue} hat geantwortet: {what}."
+      "venue_answer": "{venue} hat geantwortet: {what}.",
+      "receipt_decided": "{status, select, approved {Genehmigt} paid {Erstattet} other {Abgelehnt}}: {what}{more, plural, =0 {} one { und # weiterer} other { und # weitere}}."
     },
     "markAllRead": "Alle als gelesen markieren",
     "titles": {
@@ -368,7 +375,8 @@
       "mood_check": "Wie geht es dir?",
       "wants_talk": "Jemand möchte reden",
       "anniversary": "Vor einem Jahr",
-      "venue_answer": "Ein Lokal hat geantwortet"
+      "venue_answer": "Ein Lokal hat geantwortet",
+      "receipt_decided": "Dein Beleg"
     },
     "pleaseConfirm": "Bitte bestätige, dass du es gesehen hast.",
     "previewEmpty": "Hier bekommen alle ihre eigenen Neuigkeiten. Das ist eine Vorschau, deshalb bleibt es leer."
@@ -1481,7 +1489,8 @@
       "GENERIC": "Der Upload ist fehlgeschlagen. Versuche es noch einmal.",
       "TOO_LONG": "Dieses Video ist zu lang für die Pinnwand. Kürze es und versuche es noch einmal.",
       "VIDEO_UNAVAILABLE": "Videos können gerade nicht hinzugefügt werden. Versuche es später noch einmal.",
-      "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet."
+      "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet.",
+      "VOICE_UNAVAILABLE": "Sprachnachrichten lassen sich gerade nicht senden. Schreib sie, oder versuche es später."
     },
     "preparing": "Wird vorbereitet…"
   },
@@ -1584,7 +1593,9 @@
       "favouriteSnack": "Lieblingssnack auf Reisen",
       "hiddenTalent": "Verstecktes Talent",
       "dreamDestination": "Traumziel"
-    }
+    },
+    "interests": "Ich mag",
+    "interestsHint": "Bis zu {max, number}. Wer dasselbe mag, sieht, dass ihr es gemeinsam habt."
   },
   "chat": {
     "title": "Chat",
@@ -1691,7 +1702,34 @@
       "title": "Frühere Versionen",
       "version": "Geschrieben {time}"
     },
-    "questionHint": "Alle auf der Reise lesen das. Nimm alles heraus, was zeigt, wer gefragt hat."
+    "questionHint": "Alle auf der Reise lesen das. Nimm alles heraus, was zeigt, wer gefragt hat.",
+    "voice": {
+      "record": "Sprachnachricht aufnehmen",
+      "asking": "Erlaube das Mikrofon, dann geht es los.",
+      "recording": "Aufnahme läuft. Drücke Stopp, wenn du fertig bist.",
+      "stop": "Aufnahme stoppen",
+      "left": "{count, plural, one {noch # Sekunde} other {noch # Sekunden}}",
+      "discard": "Verwerfen",
+      "send": "Sprachnachricht senden",
+      "wordsLabel": "In Worten, für alle, die nicht zuhören können",
+      "wordsPlaceholder": "Ein paar Worte genügen",
+      "play": "Sprachnachricht abspielen, {time}",
+      "pause": "Pause",
+      "position": "Stelle in der Nachricht",
+      "positionOf": "{at} von {time}",
+      "speed": "Tempo: {speed}×",
+      "cannotPlay": "Sie lässt sich gerade nicht abspielen. Versuche es noch einmal.",
+      "line": "Sprachnachricht, {time}",
+      "addWords": "In Worten ergänzen",
+      "editingWords": "In Worten, für alle, die nicht zuhören können",
+      "tooLong": "Eine Sprachnachricht darf höchstens zwei Minuten lang sein.",
+      "problems": {
+        "denied": "Die App darf das Mikrofon nicht benutzen. Erlaube es für diese Seite in den Browser-Einstellungen.",
+        "none": "Kein Mikrofon gefunden.",
+        "short": "Das war zu kurz. Tippe auf das Mikrofon, sprich und tippe auf Stopp.",
+        "failed": "Die Aufnahme hat nicht geklappt. Versuche es noch einmal."
+      }
+    }
   },
   "map": {
     "title": "Karte",
@@ -4129,5 +4167,205 @@
     },
     "source": "Vorhersage des Space Weather Prediction Center der NOAA (K-Index {kp}), mit den Wolken aus dem Wetter der App. Versprechen kann sie niemand.",
     "hours": "{from} bis {to}"
+  },
+  "talk": {
+    "title": "Etwas zum Reden",
+    "another": "Noch eins",
+    "choose": "Auswählen, was du magst",
+    "card": "Gemeinsam: {things}",
+    "both": "Das haben du und {name} gemeinsam: {things}",
+    "alike": {
+      "dreamDestination": "Du und {name} habt dasselbe Traumziel: {answer}",
+      "hometown": "Du und {name} kommt aus demselben Ort: {answer}",
+      "favouriteSnack": "Du und {name} habt denselben liebsten Reisesnack: {answer}"
+    },
+    "ask": "Frag {name} danach: {about}",
+    "interests": {
+      "hiking": "Wandern",
+      "climbing": "Klettern",
+      "cycling": "Radfahren",
+      "running": "Laufen",
+      "swimming": "Schwimmen",
+      "skiing": "Skifahren",
+      "football": "Fußball",
+      "dancing": "Tanzen",
+      "yoga": "Yoga",
+      "sailing": "Segeln",
+      "fishing": "Angeln",
+      "camping": "Camping",
+      "gardening": "Gärtnern",
+      "pets": "Haustiere",
+      "birds": "Vögel beobachten",
+      "photography": "Fotografieren",
+      "drawing": "Zeichnen und Malen",
+      "crafts": "Stricken und Handarbeit",
+      "building": "Bauen und Reparieren",
+      "cooking": "Kochen",
+      "baking": "Backen",
+      "coffee": "Guter Kaffee",
+      "reading": "Lesen",
+      "films": "Filme und Serien",
+      "playingMusic": "Musizieren",
+      "singing": "Singen",
+      "boardGames": "Brettspiele",
+      "videoGames": "Videospiele",
+      "puzzles": "Rätsel und Quiz",
+      "history": "Geschichte",
+      "museums": "Kunst und Museen",
+      "languages": "Sprachen",
+      "stars": "Sterne und Weltraum",
+      "technology": "Technik"
+    }
+  },
+  "easyRead": {
+    "setting": "Leicht zu lesen",
+    "settingHint": "Programmpunkte in kurzen Sätzen, mit mehr Luft. Nur auf diesem Handy; niemand sonst sieht, dass es an ist.",
+    "settingSimple": "An, weil die einfache Ansicht an ist.",
+    "whole": "Ganzen Text zeigen",
+    "easier": "Leichter zu lesen",
+    "read": "Vorlesen",
+    "stop": "Vorlesen beenden",
+    "editor": {
+      "add": "Leichtere Fassung schreiben",
+      "label": "Eine leichtere Fassung",
+      "hint": "Was alle wissen müssen, in kurzen Sätzen und einfachen Wörtern. Für alle, die müde sind, die Sprache erst lernen oder schwer lesen.",
+      "fine": "Kurze Sätze und kurze Wörter: leicht zu lesen.",
+      "sentences": "Lange Sätze. Versuch, unter {max, number} Wörtern zu bleiben:",
+      "sentence": "„{start}…“, {count, plural, one {# Wort} other {# Wörter}}",
+      "words": "Lange Wörter:"
+    }
+  },
+  "soundtrack": {
+    "title": "Der Soundtrack der Reise",
+    "tagline": "Lieder für unterwegs, von euch allen.",
+    "loadError": "Die Lieder konnten nicht geladen werden.",
+    "add": "Lied hinzufügen",
+    "addTitle": "Ein Lied für die Reise",
+    "addDo": "Hinzufügen",
+    "song": "Lied",
+    "artist": "Interpret",
+    "why": "Warum gerade dieses",
+    "whyPlaceholder": "Das haben wir letztes Jahr auf der Fähre gesungen",
+    "songs": "Eure Lieder",
+    "songsHint": "Bis zu {max, number} pro Person. Ein Herz sagt „ich auch“, und die beliebtesten stehen oben.",
+    "empty": "Noch keine Lieder",
+    "emptyHint": "Was soll unterwegs laufen?",
+    "heart": "Ich auch: {title}, {count, plural, one {# Herz} other {# Herzen}}",
+    "remove": "{title} entfernen",
+    "confirmRemove": "„{title}“ aus dem Soundtrack entfernen?",
+    "playlist": "Geteilte Playlist",
+    "playlistHint": "Öffnet sich beim Musikdienst, wenn du darauf tippst.",
+    "openIn": "In {service} öffnen",
+    "addPlaylist": "Geteilte Playlist hinzufügen",
+    "editPlaylist": "Playlist ändern",
+    "playlistBody": "Erstell die Playlist in deinem Musikdienst, lass andere dort etwas hinzufügen und füg den Link hier ein. Die App speichert nur den Link.",
+    "link": "Link",
+    "linkHint": "Leer lassen, um die Playlist zu entfernen.",
+    "known": "Eine Playlist bei {service}.",
+    "unknown": "Das ist kein Link zu einer Playlist, den die App kennt. Möglich sind Links von {services}.",
+    "count": "{count, plural, one {# Lied} other {# Lieder}} aus der Gruppe",
+    "rowEmpty": "Was läuft unterwegs?",
+    "all": "Alle Lieder",
+    "scan": "Unsere Playlist bei {service}. Richte die Handykamera auf den Code, um sie wieder zu hören."
+  },
+  "soundscape": {
+    "title": "Dem Ort zuhören",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "stopLong": "Geräusche des Ortes ausschalten",
+    "choice": "Wie es klingt",
+    "places": {
+      "step": "Hier",
+      "water": "Wasser",
+      "nature": "Natur",
+      "town": "Stadt"
+    },
+    "hint": "Entsteht auf deinem Handy, nichts wird heruntergeladen. Es endet, wenn du „Meine Reise“ verlässt.",
+    "kinds": {
+      "waves": "Wellen",
+      "gulls": "Möwen",
+      "leaves": "Blätter",
+      "birds": "Vögel",
+      "crickets": "Grillen",
+      "town": "Stadtgemurmel",
+      "rain": "Regen",
+      "thunder": "Donner",
+      "wind": "Wind",
+      "horn": "Ein Nebelhorn in der Ferne"
+    }
+  },
+  "receipts": {
+    "title": "Belege",
+    "tagline": "Hast du etwas ausgelegt, das die Reise zahlen soll? Schick den Beleg hier.",
+    "taglineOrganizer": "Was Teilnehmende für die Reise ausgelegt haben und was ihr erstattet.",
+    "add": "Beleg hinzufügen",
+    "loadError": "Die Belege konnten nicht geladen werden. Versuche es noch einmal.",
+    "offTitle": "Belege sind ausgeschaltet",
+    "offMember": "Die Organisatoren dieser Reise erstatten keine Belege über die App.",
+    "offOrganizer": "Schalte sie ein, dann können Teilnehmende ein Foto von dem schicken, was sie für die Reise ausgelegt haben. Du genehmigst hier und erstattest es wie gewohnt.",
+    "offNow": "Belege sind ausgeschaltet: Es kann nichts Neues geschickt werden.",
+    "turnOn": "Belege einschalten",
+    "change": "Ändern",
+    "rules": {
+      "title": "Was erstattet wird",
+      "none": "Sag es den Teilnehmenden hier, bevor sie etwas schicken.",
+      "body": "Das lesen Teilnehmende, bevor sie einen Beleg schicken.",
+      "note": "Was ihr erstattet",
+      "notePlaceholder": "Mahlzeiten bis 150 kr und Busfahrkarten",
+      "currency": "Eure Währung",
+      "currencyHint": "Ein neuer Beleg beginnt damit. Teilnehmende können eine andere wählen.",
+      "turnOff": "Belege ausschalten"
+    },
+    "waiting": "Warten auf eine Antwort",
+    "toPay": "Zu erstatten",
+    "toPayHint": "Erstatte es wie gewohnt und hake es dann hier ab.",
+    "paidBack": "Erstattet",
+    "paidBackTo": "{name}: erstattet",
+    "done": "Erledigt ({count})",
+    "yours": "Deine Belege",
+    "emptyTitle": "Noch keine Belege",
+    "emptyMember": "Ein Foto des Belegs und der Betrag genügen.",
+    "emptyOrganizer": "Wenn jemand einen schickt, erscheint er hier.",
+    "status": {
+      "sent": "Gesendet",
+      "approved": "Genehmigt",
+      "declined": "Abgelehnt",
+      "paid": "Erstattet"
+    },
+    "finance": "Für die Buchhaltung",
+    "financeHint": "Was genehmigt oder erstattet wurde: eine Liste und die Bilder mit denselben Nummern.",
+    "financeDownload": "Datei herunterladen",
+    "kept": "Nur du und die Organisatoren sehen deine Belege. Sie werden 90 Tage nach dem Archivieren der Reise gelöscht.",
+    "keptOrganizer": "Einen Beleg sehen nur die Person, die ihn geschickt hat, und die Organisatoren. Alle werden mit ihren Bildern 90 Tage nach dem Archivieren der Reise gelöscht: Lade die Datei für die Buchhaltung vorher herunter.",
+    "waitingCount": "{count, plural, one {# Beleg wartet auf eine Antwort} other {# Belege warten auf eine Antwort}}",
+    "number": "Nr. {number}",
+    "approve": "Genehmigen",
+    "decline": "Ablehnen",
+    "undo": "Rückgängig",
+    "reason": "Warum nicht?",
+    "reasonHint": "{name} liest das.",
+    "declinedBecause": "Wird nicht erstattet:",
+    "ownWaits": "Über deine Belege entscheidet jemand anders aus der Organisation.",
+    "openPicture": "Bild öffnen",
+    "openPdf": "PDF öffnen",
+    "takeBack": "Zurückziehen",
+    "takeBackSure": "Ja, Beleg löschen",
+    "form": {
+      "title": "Ein Beleg",
+      "editTitle": "Beleg ändern",
+      "photo": "Foto oder PDF des Belegs",
+      "choosePhoto": "Aufnehmen oder wählen",
+      "otherPhoto": "Ein anderes",
+      "amount": "Betrag",
+      "currency": "Währung",
+      "what": "Wofür war es?",
+      "whatPlaceholder": "Mittagessen am Hafen",
+      "day": "Tag auf dem Beleg",
+      "note": "Noch etwas dazu",
+      "send": "Senden",
+      "needPhoto": "Füge ein Foto oder ein PDF des Belegs hinzu.",
+      "needAmount": "Gib den Betrag ein, zum Beispiel 149,50.",
+      "needWhat": "Schreib, wofür es war."
+    }
   }
 }

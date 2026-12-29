@@ -23,6 +23,7 @@ import { purgeMemberChat } from '../chat';
 import { deleteStoredFiles, storedFilesOf } from '../files/files';
 import { removeFromPod } from '../pods/pods';
 import { forgetInBook } from '../prepared/book';
+import { forgetInSoundtrack } from '../company/soundtrack';
 import { forgetInRollCalls } from '../prepared/rollCall';
 import type { CloudDeps, ParseSdk } from '../types';
 
@@ -61,6 +62,7 @@ const TRIP_CLASSES = [
   'StepSkip',
   'MoodAnswer',
   'MealKeep',
+  'Receipt',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -247,6 +249,18 @@ export async function purgeMember(
   // Their lines in the trip book, their hearts and what they kept out of it.
   await destroy(await by('DayLine', 'tripMember'));
   await forgetInBook(Parse, trip, member.id!);
+  // Their songs, and their hearts for others' (docs/plans/in-good-company.md, section 4).
+  await forgetInSoundtrack(Parse, trip, member);
+  // Their receipts, with the pictures; those they decided for others stay as they are.
+  const receipts = await by('Receipt', 'tripMember');
+  await deleteStoredFiles(
+    deps,
+    receipts.flatMap((row) => storedFilesOf(row, 'file')),
+  );
+  await destroy(receipts);
+  const decided = await by('Receipt', 'decidedBy');
+  for (const receipt of decided) receipt.unset('decidedBy');
+  if (decided.length) await Parse.Object.saveAll(decided, master);
   // What they put in the time capsule, sealed or not.
   await destroy(await by('CapsuleNote', 'tripMember'));
   const claimed = await by('PackingItem', 'claimedBy');
@@ -262,8 +276,8 @@ export async function purgeMember(
       );
   }
 
-  // Chat: what they wrote, their line to the organizers, their reactions.
-  await purgeMemberChat(Parse, trip, member);
+  // Chat: what they wrote or said, their line to the organizers, their reactions.
+  await purgeMemberChat(Parse, deps, trip, member);
 
   for (const other of await by('TripMember', 'buddy')) {
     other.unset('buddy');

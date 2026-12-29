@@ -1,6 +1,6 @@
 # The guide's live screens
 
-Status: **built** (2026-12-26). All 72 screens of the guide (54 at first; on 2026-12-29 two more came with the [quiet helpers](quiet-helpers.md), four with the [shared moments](shared-moments.md), eight with [well prepared](well-prepared.md) and four with [close at hand](close-at-hand.md)) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
+Status: **built** (2026-12-26). All 78 screens of the guide (54 at first; on 2026-12-29 two more came with the [quiet helpers](quiet-helpers.md), four with the [shared moments](shared-moments.md), eight with [well prepared](well-prepared.md), four with [close at hand](close-at-hand.md) and six with [in good company](in-good-company.md)) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
 
 ## 1. Why
 

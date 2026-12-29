@@ -236,7 +236,8 @@
       "mood_check": "Wie geht es dir?",
       "wants_talk": "Jemand möchte reden",
       "anniversary": "Vor einem Jahr",
-      "venue_answer": "Ein Lokal hat geantwortet"
+      "venue_answer": "Ein Lokal hat geantwortet",
+      "receipt_decided": "Dein Beleg"
     },
     "lines": {
       "invite_needs_approval": "{name} möchte bei {trip} mitmachen. Annehmen oder ablehnen.",
@@ -268,7 +269,8 @@
       "wants_talk": "{name} möchte mit dem Orgateam reden.",
       "anniversary": "Vor einem Jahr warst du bei {trip}. Schau zurück.",
       "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.",
-      "venue_answer": "{venue} hat geantwortet: {what}."
+      "venue_answer": "{venue} hat geantwortet: {what}.",
+      "receipt_decided": "Zu deinem Beleg gibt es eine Antwort: {what}."
     },
     "status": {
       "ready": "Bereit für dich",
@@ -280,6 +282,26 @@
     "away": {
       "title": "Während du weg warst",
       "body": "Neuigkeiten zu deiner Reise warten unter der Glocke."
+    }
+  },
+  "receipts": {
+    "file": "Belege",
+    "columns": {
+      "number": "Nummer",
+      "member": "Person",
+      "what": "Wofür",
+      "day": "Tag",
+      "amount": "Betrag",
+      "currency": "Währung",
+      "status": "Status",
+      "decidedBy": "Entschieden von",
+      "decidedOn": "Entschieden am",
+      "note": "Notiz",
+      "file": "Datei"
+    },
+    "status": {
+      "approved": "Genehmigt",
+      "paid": "Erstattet"
     }
   }
 }
