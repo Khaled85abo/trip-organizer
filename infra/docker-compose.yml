@@ -95,7 +95,7 @@ services:
     ports: ['127.0.0.1:8025:8025', '127.0.0.1:1025:1025']
 
   parse-dashboard:
-    image: parseplatform/parse-dashboard:10.0.0@sha256:19cce9020708896682c820bbff6261001bb676226ec64d9865d3ead9584de93d
+    image: parseplatform/parse-dashboard:10.0.1@sha256:9e6694946b667423a2cc1ced14c5ea9ec828171cd7b6c3f438e53cb94682d8f2
     ports: ['127.0.0.1:4040:4040']
     environment:
       # The dashboard runs in your browser and calls Parse on the host directly.
