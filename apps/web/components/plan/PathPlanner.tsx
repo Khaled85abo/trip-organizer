@@ -39,6 +39,7 @@ import { buildPoints, type Point } from '@/lib/trip/points';
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
 import { hintsFor } from './hints';
+import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
 import { useStepTools } from './stepTools';
 
@@ -293,6 +294,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           <MessageCircleQuestionMark aria-hidden className="size-4" />
           {t('path.tripQuestions')}
         </Button>
+        {archived ? null : <ImportLink tripId={trip.id} />}
       </div>
       {archived ? (
         <p className="glass rounded-card px-4 py-3 text-sm text-text">

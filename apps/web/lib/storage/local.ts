@@ -63,6 +63,9 @@ export const LOCAL_PREFIXES = [
   'to_prayer:',
   'to_doors:',
   'to_capsule:',
+  'to_money:',
+  'to_line:',
+  'to_book:',
   'to_push',
 ] as const;
 

@@ -22,6 +22,8 @@ import { forbidden, invalid, parseInput } from '../errors';
 import { purgeMemberChat } from '../chat';
 import { deleteStoredFiles, storedFilesOf } from '../files/files';
 import { removeFromPod } from '../pods/pods';
+import { forgetInBook } from '../prepared/book';
+import { forgetInRollCalls } from '../prepared/rollCall';
 import type { CloudDeps, ParseSdk } from '../types';
 
 /**
@@ -238,6 +240,13 @@ export async function purgeMember(
   // The places they put on the group's map (docs/plans/shared-moments.md, section 3).
   await destroy(await by('MapPin', 'tripMember'));
   await destroy(await by('MealKeep', 'tripMember'));
+  // Their badge, wristband and luggage tag stop working, and they leave the counts
+  // (docs/plans/well-prepared.md, section 6).
+  await destroy(await by('TripTag', 'tripMember'));
+  await forgetInRollCalls(Parse, trip, member.id!);
+  // Their lines in the trip book, their hearts and what they kept out of it.
+  await destroy(await by('DayLine', 'tripMember'));
+  await forgetInBook(Parse, trip, member.id!);
   // What they put in the time capsule, sealed or not.
   await destroy(await by('CapsuleNote', 'tripMember'));
   const claimed = await by('PackingItem', 'claimedBy');

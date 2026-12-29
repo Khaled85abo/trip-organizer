@@ -213,6 +213,29 @@ function rateLimits() {
       300,
       'Too many requests. Try again in a minute.',
     ),
+    ...perFunction(
+      ['askVenues', 'addVenues', 'venueLink'],
+      10,
+      'Too many requests to venues. Try again in a minute.',
+      'user',
+    ),
+    // The venue's page, without an account.
+    ...perFunction(['venueView', 'answerVenue'], 60, 'Too many requests. Try again in a minute.'),
+    // The trip book: hearts are quick, lines are few.
+    ...perFunction(
+      ['heartPhoto', 'keepPhotoOut', 'leaveOutOfBook'],
+      120,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveDayLine', 'deleteDayLine'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // A found tag's page, without an account.
+    ...perFunction(['foundTag'], 60, 'Too many requests. Try again in a minute.'),
     // The recipient's page, without an account: per address, like partner pages.
     ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];

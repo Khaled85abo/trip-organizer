@@ -155,6 +155,26 @@
       "body": "Bir yıl önce {trip} gezisinden döndünüz. Zaman kapsülüne bıraktığınız notlar artık ilk kez okunabilir.",
       "button": "Zaman kapsülünü aç",
       "note": "Bu ileti her gezi için bir kez gelir. Uygulamadaki Bildirimler bölümünden kapatabilirsiniz: Anılar."
+    },
+    "venueAsk": {
+      "subject": "{what}: bizim için yeriniz var mı?",
+      "heading": "{venue} için bir soru",
+      "body": "{organizer} bir yer arıyor: {what}, {date}, kişi sayısı: {people}. İstekleri görmek ve yanıtlamak için sayfayı açın: mümkün mü, fiyatı ne ve isterseniz bir menü. Hesap gerekmez.",
+      "button": "Talebi gör ve yanıtla",
+      "note": "Bu bir sorudur, rezervasyon değildir. Bağlantı yalnızca size özeldir ve şu tarihe kadar geçerlidir: {expires}.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
+    },
+    "venueChosen": {
+      "subject": "{what}: size gelmek istiyoruz",
+      "heading": "{venue} için iyi haber",
+      "body": "{organizer} sizi seçti: {what}, {date}, kişi sayısı: {people}. {organizer} onay için sizinle iletişime geçecek. İkiniz de anlaşana kadar hiçbir şey ayrılmış sayılmaz.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
+    },
+    "venueClosed": {
+      "subject": "{what}: soru kapandı",
+      "heading": "Teşekkürler, {venue}",
+      "body": "{organizer} artık yer aramıyor: {what}, {date}. Bir şey yapmanız gerekmez. Zaman ayırdığınız için teşekkürler.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Katılmıyor",
       "mood_check": "Nasılsınız?",
       "wants_talk": "Biri konuşmak istiyor",
-      "anniversary": "Bir yıl önce"
+      "anniversary": "Bir yıl önce",
+      "venue_answer": "Bir mekân yanıt verdi"
     },
     "lines": {
       "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
       "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
       "anniversary": "Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.",
-      "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı."
+      "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.",
+      "venue_answer": "{venue} yanıt verdi: {what}."
     },
     "status": {
       "ready": "Sizin için hazır",

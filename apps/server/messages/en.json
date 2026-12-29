@@ -155,6 +155,26 @@
       "body": "A year ago you came home from {trip}. The notes you all put in the time capsule can be read now, for the first time.",
       "button": "Open the time capsule",
       "note": "This comes once for a trip. You can turn it off under Notifications in the app: Memories."
+    },
+    "venueAsk": {
+      "subject": "{what}: do you have room for us?",
+      "heading": "A question for {venue}",
+      "body": "{organizer} is looking for a place: {what}, {date}, guests: {people}. Open the page to see the wishes and answer: whether you can, a price and, if you like, a menu. You need no account.",
+      "button": "See the request and answer",
+      "note": "This is a question, not a booking. The link is meant for you only and works until {expires}.",
+      "footer": "You receive this because {organizer} asked you a question through {product}."
+    },
+    "venueChosen": {
+      "subject": "{what}: we would like to come to you",
+      "heading": "Good news for {venue}",
+      "body": "{organizer} has chosen you: {what}, {date}, guests: {people}. {organizer} will get in touch to confirm. Nothing is booked until you have both agreed.",
+      "footer": "You receive this because {organizer} asked you a question through {product}."
+    },
+    "venueClosed": {
+      "subject": "{what}: the question is closed",
+      "heading": "Thank you, {venue}",
+      "body": "{organizer} is no longer looking for a place: {what}, {date}. You need not do anything. Thank you for your time.",
+      "footer": "You receive this because {organizer} asked you a question through {product}."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Sitting out",
       "mood_check": "How are you holding up?",
       "wants_talk": "Someone wants to talk",
-      "anniversary": "One year ago"
+      "anniversary": "One year ago",
+      "venue_answer": "A venue answered"
     },
     "lines": {
       "invite_needs_approval": "{name} wants to join {trip}. Approve or decline.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} is asking how you are holding up.",
       "wants_talk": "{name} would like to talk to an organizer.",
       "anniversary": "A year ago you were on {trip}. Have a look back.",
-      "anniversary_capsule": "A year ago you were on {trip}. The time capsule is open."
+      "anniversary_capsule": "A year ago you were on {trip}. The time capsule is open.",
+      "venue_answer": "{venue} answered: {what}."
     },
     "status": {
       "ready": "Ready for you",

@@ -76,6 +76,10 @@ const coreDefinitions: ClassDefinition[] = [
       sceneSet: pointer('SceneSet'),
       /** Plan checker findings an organizer marked "That's fine" (`dismissPlanCheck`). */
       planChecksDismissed: { type: 'Array' },
+      /** The organizers' own words on *Good to know* (`saveGoodToKnow`). */
+      goodToKnow: { type: 'String' },
+      /** Who to call when a badge, a wristband or a luggage tag is found (`saveTagPhone`). */
+      tagPhone: { type: 'String' },
     },
     indexes: {
       owner_1: { _p_owner: 1 },
@@ -89,7 +93,7 @@ const coreDefinitions: ClassDefinition[] = [
       count: authenticated,
       get: authenticated,
       update: authenticated,
-      protectedFields: { '*': ['coverImage'] },
+      protectedFields: { '*': ['coverImage', 'tagPhone'] },
     }),
   },
   {

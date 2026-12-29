@@ -84,6 +84,8 @@ export const travelOptionsSchema = z.strictObject({
   own: z.boolean().default(false),
   /** What members travelling on their own should know: which train to book, what to keep. */
   ownNote: text.optional(),
+  /** What most take who travel on their own: for the leaf on the lightest way and the trip's footprint. */
+  ownMode: z.enum(transportModes).optional(),
   /** Where drivers and passengers meet, shown to everyone who shares a ride. */
   rideshareNote: text.optional(),
   /** Given to members who have not chosen when choices close. */

@@ -21,6 +21,7 @@ import { timelineKey, useTimeline, type TimelineActivity } from '@/lib/parse/tim
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
 import { hintsFor } from './hints';
+import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
 import { useStepTools } from './stepTools';
 import { membersNeeding } from '@/components/facilities/FacilitiesEditor';
@@ -118,10 +119,13 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
         tagline={t('heroTagline')}
         actions={
           archived ? null : (
-            <Button size="lg" onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
-              <Plus aria-hidden className="size-5" />
-              {t('add')}
-            </Button>
+            <>
+              <Button size="lg" onClick={() => setPicker({ date: days[0]?.date ?? '' })}>
+                <Plus aria-hidden className="size-5" />
+                {t('add')}
+              </Button>
+              <ImportLink tripId={trip.id} size="lg" />
+            </>
           )
         }
       />

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as FilesModule from '@/lib/offline/files';
 import type * as ScreensModule from '@/lib/offline/screens';
@@ -19,12 +19,13 @@ const trips = [
 const fetchMyTrips = vi.fn(async () => trips);
 const fetchTimeline = vi.fn(async (tripId: string) => ({
   trip: { destinationGeo: tripId === 'soon' ? { lat: 59.3, lng: 18.1 } : null },
+  me: { role: 'member' },
   activities: [{ location: null }],
 }));
 const fetchDocuments = vi.fn<(tripId: string, token: string) => Promise<never[]>>(async () => []);
 const fetchTripWeather = vi.fn(async () => ({}));
 
-const tellWorker = vi.fn(async () => undefined);
+const tellWorker = vi.fn<(message: unknown) => Promise<undefined>>(async () => undefined);
 const keepFiles = vi.fn(async () => ({ files: 0, bytes: 0 }));
 vi.mock('@/lib/offline/files', async (original) => ({
   ...(await original<typeof FilesModule>()),
@@ -59,8 +60,7 @@ vi.mock('@/components/weather/WeatherSceneProvider', () => ({
 
 const { KeepAhead } = await import('./KeepAhead');
 
-function show() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function show(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   render(
     <QueryClientProvider client={client}>
       <KeepAhead />
@@ -111,6 +111,32 @@ describe('KeepAhead', () => {
     expect(message.locale).toBe('sv');
     expect(message.trips.map((t) => t.id).sort()).toEqual(['placeless', 'soon']);
     expect(message.trips[0]!.screens).toContain('/map');
+  });
+
+  it('does not let everything go for a kept list of trips older than the trip', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // Fresh enough not to be asked for again on its own, and without a trip in its window.
+    client.setQueryData(['trips', 'mine'], [], { updatedAt: NOW.getTime() - 60_000 });
+    show(client);
+    await waitFor(() => expect(tellWorker).toHaveBeenCalled());
+    await new Promise((done) => setTimeout(done, 20));
+    const told = tellWorker.mock.calls.map(([m]) => (m as unknown as { trips: unknown[] }).trips);
+    expect(told.map((trips) => trips.length)).toEqual([2]);
+  });
+
+  it('tells the worker when there really is no trip in its window, but not on a guess', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['trips', 'mine'], [], { updatedAt: NOW.getTime() - 60_000 });
+    fetchMyTrips.mockRejectedValueOnce(new Error('No answer'));
+    show(client);
+    await waitFor(() => expect(fetchMyTrips).toHaveBeenCalledOnce());
+    await new Promise((done) => setTimeout(done, 20));
+    expect(tellWorker).not.toHaveBeenCalled();
+    cleanup();
+    fetchMyTrips.mockResolvedValueOnce([]);
+    show(client);
+    await waitFor(() => expect(tellWorker).toHaveBeenCalledOnce());
+    expect(tellWorker.mock.calls[0]![0]).toMatchObject({ trips: [] });
   });
 
   it('then keeps the files of those trips (none here: no cover, plates or documents)', async () => {

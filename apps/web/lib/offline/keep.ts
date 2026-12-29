@@ -53,6 +53,10 @@ const TRIP_KINDS = new Set([
   'pins',
   // The member's own meals to keep for later (section 4).
   'mealKeeps',
+  // Good to know: the organizers' notes, holidays and rates (docs/plans/well-prepared.md, section 3).
+  'goodToKnow',
+  // For organizers and guides: the roll call, to tick the group off without signal (section 6).
+  'rollCall',
 ]);
 
 /** The member's passport stamps (`['passport']`): kept for the trips in their window only. */

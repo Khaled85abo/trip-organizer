@@ -155,6 +155,26 @@
       "body": "För ett år sedan kom du hem från {trip}. Lapparna ni lade i tidskapseln går nu att läsa, för första gången.",
       "button": "Öppna tidskapseln",
       "note": "Det här kommer en gång per resa. Du kan stänga av det under Aviseringar i appen: Minnen."
+    },
+    "venueAsk": {
+      "subject": "{what}: har ni plats för oss?",
+      "heading": "En fråga till {venue}",
+      "body": "{organizer} söker ett ställe: {what}, {date}, antal gäster: {people}. Öppna sidan för att se önskemålen och svara: om ni kan, ett pris och gärna en meny. Du behöver inget konto.",
+      "button": "Se förfrågan och svara",
+      "note": "Det här är en fråga, inte en bokning. Länken är bara till för dig och fungerar till och med {expires}.",
+      "footer": "Du får detta eftersom {organizer} ställde en fråga till er via {product}."
+    },
+    "venueChosen": {
+      "subject": "{what}: vi vill gärna komma till er",
+      "heading": "Goda nyheter till {venue}",
+      "body": "{organizer} har valt er: {what}, {date}, antal gäster: {people}. {organizer} hör av sig för att bekräfta. Inget är bokat förrän ni är överens.",
+      "footer": "Du får detta eftersom {organizer} ställde en fråga till er via {product}."
+    },
+    "venueClosed": {
+      "subject": "{what}: frågan är avslutad",
+      "heading": "Tack, {venue}",
+      "body": "{organizer} söker inte längre något ställe: {what}, {date}. Du behöver inte göra något. Tack för din tid.",
+      "footer": "Du får detta eftersom {organizer} ställde en fråga till er via {product}."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Står över",
       "mood_check": "Hur är läget?",
       "wants_talk": "Någon vill prata",
-      "anniversary": "För ett år sedan"
+      "anniversary": "För ett år sedan",
+      "venue_answer": "Ett ställe har svarat"
     },
     "lines": {
       "invite_needs_approval": "{name} vill vara med på {trip}. Godkänn eller avböj.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} undrar hur du mår.",
       "wants_talk": "{name} vill gärna prata med en arrangör.",
       "anniversary": "För ett år sedan var du på {trip}. Ta en titt tillbaka.",
-      "anniversary_capsule": "För ett år sedan var du på {trip}. Tidskapseln är öppen."
+      "anniversary_capsule": "För ett år sedan var du på {trip}. Tidskapseln är öppen.",
+      "venue_answer": "{venue} har svarat: {what}."
     },
     "status": {
       "ready": "Klart för er",

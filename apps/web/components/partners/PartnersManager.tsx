@@ -38,7 +38,7 @@ import { Checkbox, Field, Select, Switch, TextInput } from '@/components/ui/Fiel
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Notice } from '@/components/ui/Notice';
 import { PageHero } from '@/components/ui/PageHero';
-import { RowArt } from '@/components/ui/RowCard';
+import { RowArt, RowCard } from '@/components/ui/RowCard';
 import { RowMenu } from '@/components/ui/RowMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
@@ -160,6 +160,12 @@ export function PartnersManager({ tripId }: { tripId: string }) {
         }
       />
       <Notice action={<GuideLink href="/guide/organizer/partners" />}>{t('intro')}</Notice>
+      <RowCard
+        href={`/trips/${tripId}/venues`}
+        leading={<RowArt art="cloche" />}
+        title={t('askVenues')}
+        subtitle={t('askVenuesHint')}
+      />
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {isPending ? <Skeleton className="h-40 rounded-card" /> : null}
       {partners && partners.length === 0 ? (

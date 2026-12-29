@@ -155,6 +155,26 @@
       "body": "Il y a un an, vous rentriez de {trip}. Les mots que vous avez tous glissés dans la capsule temporelle peuvent enfin être lus.",
       "button": "Ouvrir la capsule temporelle",
       "note": "Ce message n’arrive qu’une fois par voyage. Vous pouvez le désactiver dans l’appli, sous Notifications : Souvenirs."
+    },
+    "venueAsk": {
+      "subject": "{what} : avez-vous de la place pour nous ?",
+      "heading": "Une question pour {venue}",
+      "body": "{organizer} cherche un lieu : {what}, {date}, nombre de personnes : {people}. Ouvrez la page pour voir les souhaits et répondre : si vous pouvez, un prix et, si vous le voulez, un menu. Aucun compte n’est nécessaire.",
+      "button": "Voir la demande et répondre",
+      "note": "Ceci est une question, pas une réservation. Ce lien vous est destiné uniquement et fonctionne jusqu’au {expires}.",
+      "footer": "Vous recevez ce message parce que {organizer} vous a posé une question avec {product}."
+    },
+    "venueChosen": {
+      "subject": "{what} : nous aimerions venir chez vous",
+      "heading": "Bonne nouvelle pour {venue}",
+      "body": "{organizer} vous a choisi : {what}, {date}, nombre de personnes : {people}. {organizer} vous contactera pour confirmer. Rien n’est réservé tant que vous n’êtes pas d’accord tous les deux.",
+      "footer": "Vous recevez ce message parce que {organizer} vous a posé une question avec {product}."
+    },
+    "venueClosed": {
+      "subject": "{what} : la demande est close",
+      "heading": "Merci, {venue}",
+      "body": "{organizer} ne cherche plus de lieu : {what}, {date}. Vous n’avez rien à faire. Merci pour votre temps.",
+      "footer": "Vous recevez ce message parce que {organizer} vous a posé une question avec {product}."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Absence à une étape",
       "mood_check": "Comment allez-vous ?",
       "wants_talk": "Quelqu’un souhaite parler",
-      "anniversary": "Il y a un an"
+      "anniversary": "Il y a un an",
+      "venue_answer": "Un lieu a répondu"
     },
     "lines": {
       "invite_needs_approval": "{name} souhaite rejoindre {trip}. Acceptez ou refusez.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} demande comment vous allez.",
       "wants_talk": "{name} souhaite parler à un organisateur.",
       "anniversary": "Il y a un an, vous participiez à {trip}. Replongez-vous dans vos souvenirs.",
-      "anniversary_capsule": "Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte."
+      "anniversary_capsule": "Il y a un an, vous participiez à {trip}. La capsule temporelle est ouverte.",
+      "venue_answer": "{venue} a répondu : {what}."
     },
     "status": {
       "ready": "C’est prêt",

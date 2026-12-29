@@ -213,7 +213,7 @@ Signal at the citadel may be weak, and roaming is expensive.
 - **Camera:** pictures are processed on the phone only. Nothing is recorded, stored or sent. The camera stops when the screen closes or the app is hidden. (A later "save a postcard" would save the era view, never the camera picture.)
 - **Location and motion:** compared on the phone only. This is the same rule as for routes and weather: only places leave the installation, never a member's position.
 - **Headers** ([headers.ts](../../apps/web/lib/security/headers.ts)):
-  - `Permissions-Policy` has `camera=()` today and becomes `camera=(self)`.
+  - `Permissions-Policy` has `camera=(self)` already, since the roll call reads badges (2026-12-29).
   - `accelerometer`, `gyroscope` and `magnetometer` already default to self.
   - `xr-spatial-tracking=(self)` is added when VR comes.
   - CSP: `'wasm-unsafe-eval'` is added to `script-src` for the model and texture decoders. The spike confirms what MediaPipe's loader needs under our nonce policy.

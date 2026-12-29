@@ -155,6 +155,26 @@
       "body": "Vuosi sitten palasit kotiin matkalta {trip}. Aikakapseliin jättämänne viestit voi nyt lukea ensimmäistä kertaa.",
       "button": "Avaa aikakapseli",
       "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
+    },
+    "venueAsk": {
+      "subject": "{what}: olisiko teillä tilaa meille?",
+      "heading": "Kysymys: {venue}",
+      "body": "{organizer} etsii paikkaa: {what}, {date}, vieraita: {people}. Avaa sivu nähdäksesi toiveet ja vastataksesi: onnistuuko se, mikä on hinta ja halutessasi ruokalista. Tiliä ei tarvita.",
+      "button": "Katso pyyntö ja vastaa",
+      "note": "Tämä on kysymys, ei varaus. Linkki on tarkoitettu vain sinulle ja toimii {expires} asti.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
+    },
+    "venueChosen": {
+      "subject": "{what}: tulisimme mielellämme teille",
+      "heading": "Hyviä uutisia: {venue}",
+      "body": "{organizer} valitsi teidät: {what}, {date}, vieraita: {people}. {organizer} ottaa yhteyttä vahvistaakseen. Mitään ei ole varattu, ennen kuin olette sopineet asiasta.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
+    },
+    "venueClosed": {
+      "subject": "{what}: kysymys on suljettu",
+      "heading": "Kiitos, {venue}",
+      "body": "{organizer} ei enää etsi paikkaa: {what}, {date}. Sinun ei tarvitse tehdä mitään. Kiitos ajastasi.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Jää väliin",
       "mood_check": "Miten jaksat?",
       "wants_talk": "Joku haluaa jutella",
-      "anniversary": "Vuosi sitten"
+      "anniversary": "Vuosi sitten",
+      "venue_answer": "Paikka vastasi"
     },
     "lines": {
       "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} kysyy, miten jaksat.",
       "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
       "anniversary": "Vuosi sitten olit matkalla {trip}. Katso taaksepäin.",
-      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki."
+      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki.",
+      "venue_answer": "{venue} vastasi: {what}."
     },
     "status": {
       "ready": "Valmiina sinulle",

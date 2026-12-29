@@ -93,6 +93,14 @@ const cacheKey = (by: LegMode, from: GeoPoint, to: GeoPoint) =>
     )
     .digest('hex');
 
+/** The way a leg takes when it has been drawn already: the footprint asks no router of its own. */
+export async function drawnRoute(Parse: ParseSdk, by: LegMode, from: GeoPoint, to: GeoPoint) {
+  const row = await new Parse.Query('RouteCache')
+    .equalTo('key', cacheKey(by, from, to))
+    .first(master);
+  return (row?.get('points') as LngLat[] | undefined) ?? null;
+}
+
 export function registerRoutes(Parse: ParseSdk, deps: CloudDeps) {
   let tileTemplate: { url: string; at: number } | null = null;
 

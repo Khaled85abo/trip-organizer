@@ -46,6 +46,7 @@ export type Step =
 export type View =
   | 'activity'
   | 'allergy-card'
+  | 'book'
   | 'capsule'
   | 'chat'
   | 'chat-group'
@@ -54,6 +55,8 @@ export type View =
   | 'emergency'
   | 'facilities'
   | 'find'
+  | 'footprint'
+  | 'good-to-know'
   | 'invite'
   | 'journey'
   | 'map'
@@ -69,12 +72,16 @@ export type View =
   | 'plan'
   | 'prayer'
   | 'profile'
+  | 'roll-call'
   | 'safety'
   | 'screens'
   | 'settings'
+  | 'tags'
   | 'today'
   | 'todo'
   | 'trips'
+  | 'venue'
+  | 'venues'
   | 'welcome';
 
 export interface LiveScreen {
@@ -109,7 +116,8 @@ const PLANNING = '2027-05-03T10:00:00+02:00';
 const WEEK_BEFORE = '2027-06-03T10:00:00+02:00';
 const TRIP_MORNING = '2027-06-11T08:42:00+02:00';
 const LOST = '2027-06-11T16:10:00+02:00';
-const STORM = '2027-06-11T20:40:00+02:00';
+/** Before six: from then on My Trip also asks for the day's line, which a screen of the real clock cannot record. */
+const STORM = '2027-06-11T17:40:00+02:00';
 const DAY_TWO = '2027-06-12T13:30:00+02:00';
 const MONTHS_LATER = '2027-12-08T19:00:00+01:00';
 
@@ -699,6 +707,75 @@ const list = {
     at: '2027-06-11T21:30:00+02:00',
     path: '/trips/{trip}/capsule',
     open: [{ see: { field: 'capsule.to.me' } }],
+  },
+
+  // ── Well prepared (docs/plans/well-prepared.md) ───────────────────────────
+  'day-line': {
+    view: 'journey',
+    for: 'member/photos',
+    as: 'ahmed',
+    at: '2027-06-11T21:30:00+02:00',
+    path: '/trips/{trip}',
+    open: [{ see: text('book.questions.best') }],
+    scroll: { to: text('book.questions.best'), top: 'middle' },
+  },
+  // In a trip that is over: before its last evening the book is closed.
+  'trip-book': {
+    view: 'book',
+    for: 'member/photos',
+    as: 'ahmed',
+    at: MONTHS_LATER,
+    path: '/trips/{trip}/book',
+    open: [{ see: text(word('lineJetty')) }],
+    scroll: { to: text('book.questions.best'), top: 90 },
+  },
+  'good-to-know': {
+    view: 'good-to-know',
+    for: 'member/packing',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/good-to-know',
+    open: [{ see: text(word('goodNote')) }],
+  },
+  'roll-call': {
+    view: 'roll-call',
+    for: 'group-guide/group',
+    as: 'jonas',
+    at: '2027-06-11T08:52:00+02:00',
+    path: '/trips/{trip}/roll-call',
+    open: [{ see: text('rollCall.missing') }],
+  },
+  footprint: {
+    view: 'footprint',
+    for: 'organizer/progress',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/footprint',
+  },
+  tags: {
+    view: 'tags',
+    for: 'organizer/people',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/tags',
+    scroll: { to: text('tags.print'), top: 110 },
+  },
+  venues: {
+    view: 'venues',
+    for: 'organizer/partners',
+    as: 'sara',
+    device: 'desktop',
+    at: PLANNING,
+    path: '/trips/{trip}/venues',
+    open: [{ see: text(word('venueLunch')) }],
+  },
+  'venue-request': {
+    view: 'venue',
+    for: 'partner/link',
+    at: PLANNING,
+    path: '/q/{venueLink}',
   },
 
   // ── The partner: Lena's kitchen ──────────────────────────────────────────

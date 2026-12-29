@@ -61,7 +61,10 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Signed permission slips | As required by the school's or controller's own record-keeping rules, then deleted |
 | Partner links | Expire as configured (7 days after the last linked activity by default); archived trips take no new links |
 | The trip itself: plan, who took part, choices, pods | **Kept as long as the trip exists, for its members to look back on** (decided 2026-12-05: trips are archived 14 days after they end, never deleted automatically). Health snapshots are purged separately (above). |
+| Questions to venues, and their answers | Until 30 days after the trip ends, with the health snapshots; an organizer can delete one earlier. A venue sees how many people have each need, never who, and only while the question is open; the numbers are counted when it looks and stored nowhere. |
+| Badges, wristbands, luggage tags and roll calls | Tags work until a week after the trip, or until an organizer ends one. A roll call says who was there and when, never where; only the last one of each day is kept, for organizers and group guides. Both are purged with the health snapshots, and with a member who leaves. |
 | Photos and videos | **Kept as long as the trip exists**, with full-quality originals for download. Members can delete their own at any time; organizers can hide any. |
+| Lines in the trip book, hearts on photos | Kept with the trip. Until the last evening only their writer sees a line; after that the group does, without a name unless the writer signed it. The writer can take a line back at any time, from an archived trip too. Anyone on the trip can keep a photo out of the book: organizers see that somebody asked, not who, and cannot put it back. All of it goes with a member who leaves. |
 | Chat messages | **Kept as long as the trip exists**, like the plan. Authors delete their own at any time (the text and its earlier versions go; a "deleted" marker stays); organizers remove anyone's, which is logged. A removed or departing member's messages and private line are deleted. |
 | Help requests, shared locations | Deleted two days after a help request last changed; a shared location as soon as sharing stops (at the latest ten minutes after its time is up). Only the latest position is ever stored. |
 | Notes in the time capsule | Kept with the trip. Nobody can read them until a year after its last day, not even their author; the author can take one back at any time, and organizers can remove one to the group once it is open. A removed or departing member's notes are deleted. |
@@ -100,10 +103,10 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 - Keycloak (kept, off by default): OIDC with PKCE, the client secret only on the server, sanitized code-exchange errors (the lesson from Huge's `exchangeToken.js`). Passkeys or MFA for organizers would come back with it.
 
 ### Tokens in links (invitations, partners)
-- 256-bit random tokens. Only **SHA-256 hashes** are stored. A plain token is shown or sent once.
+- 256-bit random tokens. Only **SHA-256 hashes** are stored. A plain token is shown or sent once. The one exception is the code on a badge or tag (`TripTag`, master only): it is kept as it is so that the same tag can be printed again, and all it leads to is a phone number the organizer chose to print.
 - Partner PINs are hashed with argon2; new ones have 6 to 8 digits. Each try is counted atomically before it is checked, so a link locks after 5 wrong PINs even when guesses arrive at once, and the partner page's own polling never wipes earlier failures; regenerating the link starts the count again. The organizer is notified.
 - `Referrer-Policy: no-referrer` on token pages, so tokens never leak to third-party origins.
-- Tokens, codes, PINs and health data are never logged: Parse's own logging of call inputs and results is off, and failed calls are logged with the function, the user and the error code only. The ingress's access logs still record paths, which for `/invite/*` and `/p/*` contain tokens: configure the ingress not to log those paths (open item).
+- Tokens, codes, PINs and health data are never logged: Parse's own logging of call inputs and results is off, and failed calls are logged with the function, the user and the error code only. The ingress's access logs still record paths, which for `/invite/*`, `/p/*`, `/q/*`, `/t/*` and `/postcard/*` contain tokens: configure the ingress not to log those paths (open item).
 
 ### Authorization
 - Enforced on the **server only**: CLPs, ACLs, per-trip roles, `beforeSave` guards, and Cloud functions for cross-object operations.
@@ -113,7 +116,7 @@ Weather is asked for places, never people ([ADR-0009](decisions/0009-weather-ope
 
 ### Web hardening
 - A nonce-based **Content Security Policy** with an explicit `connect-src` (Parse, LiveQuery wss, Keycloak, tiles), tested in CI as in Huge's `hardening.test.js`.
-- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` (`'self'` for the guide's [live screens](plans/guide-live-screens.md) only, which hold invented data and no session), and a strict `Permissions-Policy`. Geolocation is allowed only on our origin, on demand.
+- HSTS, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` (`'self'` for the guide's [live screens](plans/guide-live-screens.md) only, which hold invented data and no session), and a strict `Permissions-Policy`. Geolocation and the camera are allowed only on our origin, on demand; the camera reads codes in a roll call, and its pictures never leave the page.
 - All input is validated with zod on the client **and** the server. Rich text is sanitized on the server.
 - Uploads: allow-listed file types and size limits. Image re-encoding strips EXIF (including GPS). Videos are read only as the container their first bytes announce, from local files only, with time limits. Files are private: the bytes come only through short-lived signed URLs from `fileUrls`, Parse's own file route is closed, and storage keys never reach clients (protected fields).
 - **Rate limiting** on auth endpoints, invitation sending, partner endpoints, and uploads: per visitor address behind the ingress (`TRUST_PROXY`) and per account for signed-in calls; in Redis when several server replicas run.

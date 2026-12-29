@@ -33,9 +33,10 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Notice } from '@/components/ui/Notice';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
-import { RowArt } from '@/components/ui/RowCard';
+import { RowArt, RowCard } from '@/components/ui/RowCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
+import { downloadText } from '@/lib/download';
 import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
@@ -91,6 +92,7 @@ const severities: Severity[] = ['severe', 'allergy', 'intolerance', 'preference'
  */
 export function Dashboard({ tripId }: { tripId: string }) {
   const t = useTranslations('dashboard');
+  const tf = useTranslations('footprint');
   const ta = useTranslations('actions');
   const tp = useTranslations('profile');
   const tr = useTranslations();
@@ -127,10 +129,7 @@ export function Dashboard({ tripId }: { tripId: string }) {
       { activityId, locale: toLanguage(locale) },
       sessionToken,
     );
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(filename, csv, 'text/csv');
   };
 
   const byActivity = new Map<string, Completion['actions']>();
@@ -445,6 +444,14 @@ export function Dashboard({ tripId }: { tripId: string }) {
           ))}
         </ul>
       </section>
+
+      <RowCard
+        href={`/trips/${tripId}/footprint`}
+        leading={<RowArt art="walk" />}
+        title={tf('title')}
+        subtitle={tf('link')}
+        chevron
+      />
     </div>
   );
 }

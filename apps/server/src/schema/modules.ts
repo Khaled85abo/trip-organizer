@@ -6,6 +6,7 @@ import { dayOfSchema } from './dayOf';
 import { deliverySchema } from './delivery';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
+import { preparedSchema } from './prepared';
 import { pushSchema } from './push';
 import { quietHelpersSchema } from './quietHelpers';
 import { scenesSchema } from './scenes';
@@ -67,5 +68,6 @@ export const schemaModules: SchemaModule[] = [
   companionsSchema,
   quietHelpersSchema,
   sharedMomentsSchema,
+  preparedSchema,
   deliverySchema,
 ];

@@ -1,11 +1,12 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Minus, Plus, Users } from 'lucide-react';
+import { Check, Leaf, Minus, Plus, Users } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   enabledTravelWays,
+  lightestWay,
   MAX_RIDE_SEATS,
   pickText,
   transportConfigSchema,
@@ -96,6 +97,7 @@ export function TravelPicker({
   const queryClient = useQueryClient();
   const config = transportConfigSchema.parse(activity.config);
   const ways = enabledTravelWays(config);
+  const lightest = lightestWay(config, ways);
   const saved = (choice?.kind === 'travel' ? choice.value : null) as TravelChoice | null;
   const [way, setWay] = useState<TravelWay | null>(saved?.way ?? null);
   const [driving, setDriving] = useState(Boolean(saved?.drive));
@@ -188,6 +190,12 @@ export function TravelPicker({
                         .join(' · ')
                     : t(`ways.${w}Hint`)}
                 </span>
+                {w === lightest ? (
+                  <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-success">
+                    <Leaf aria-hidden className="size-3.5" />
+                    {t('lightest')}
+                  </span>
+                ) : null}
               </span>
               {chosen ? (
                 <span className="shrink-0 rounded-pill bg-success/15 px-2 py-0.5 text-xs font-bold text-success">

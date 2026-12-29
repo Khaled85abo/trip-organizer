@@ -121,6 +121,8 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `organizersRole`, `membersRole` | Pointer `_Role` | |
 | `settings` | object | `{ gamification, memberPods, followerLink, retentionDays (default 30), currency }` |
 | `fromTemplate` | Pointer `Template` | |
+| `goodToKnow` | object | What the organizers changed or added on *Good to know*, over the facts for the country. Written only by `saveGoodToKnow`. |
+| `tagPhone` | string | Whom to call when a tag is found. **Protected field**. |
 | `sceneSet` | Pointer `SceneSet` | The painted weather scenes My Trip shows ([plan](plans/weather-scenes.md#5-art-the-organizers-part)). Set only by `setTripSceneSet` (or `saveSceneSet` when starting one). |
 **ACL:** read for `trip_<id>_members`, write for `trip_<id>_organizers` (fields guarded in `beforeSave`; none while the trip is archived).
 
@@ -285,6 +287,13 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 | `lastViewedDigest` | object | Snapshot used for the "changes since you last looked" banner |
 | `viewCount`, `failedPinAttempts` | number | |
 
+### `VenueRequest` and `VenueAsk` (master only, 2026-12-29)
+One question to several venues ([plan](plans/well-prepared.md)). `VenueRequest`: `trip`, `activity?`, `title`, `startAt`, `people`, `budget?` `{ amount, currency }`, `wishes`, `withNeeds`, `contact`, `state` (`open`, `chosen`, `closed`), `chosenAsk?`, `createdBy`. `VenueAsk`, one for each venue: `trip`, `request`, `name`, `email`, `locale`, `order`, `tokenHash` (unique), `emailed`, `openedAt`, `answer?` `{ can, price?, courses, message, until? }`, `answeredAt`. The group's needs are counted when a venue looks and are never stored. Organizers read both through `venueRequests`; a venue reads its own through `venueView`.
+
+### `TripTag` and `RollCall` (master only, 2026-12-29)
+- `TripTag`: a badge, wristband or luggage tag ([plan](plans/well-prepared.md)): `trip`, `tripMember`, `kind` (`badge`, `wristband`, `luggage`), `token` (unique; one tag of each kind for a member at a time). Organizers read them through `tripTags`; whoever scans one gets `foundTag`, which answers with the trip's `tagPhone` and whether it is worn, and nothing else.
+- `RollCall`: one count of the group: `trip`, `activity?`, `day` (the trip's own date), `startedByName`, `endedAt?`, `openTrip` (the trip's id while it runs, unique: one at a time), `ticks` `{ <TripMember id>: { here, at, by } }`, where the later word about a member stands, and `expected`, kept as it ends. While it runs, who is expected is worked out when it is read.
+
 ---
 
 ## Communication
@@ -303,7 +312,8 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 ## Content, money & memories
 
 - `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `fileInfo`, `qrPayload`, `offline` (boolean).
-- `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers`, `hidden`.
+- `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers`, `hidden`, `hearts` `[tripMemberId]` (one each; set by `heartPhoto`), and for the [trip book](plans/well-prepared.md#7-the-trip-book-i29) `outOfBook` (the organizers' choice) and `outOfBookFor` `[tripMemberId]` (members who asked for it). The last two are protected fields.
+- `DayLine` (master only, 2026-12-29): a member's line about one day, for the trip book: `trip`, `tripMember`, `day` (the trip's own date; one a day, unique), `question` (`best`, `laugh`, `surprise`, `taste`, `thanks`), `text` (≤ 160 characters), `named`, `out`. Members read their own through `myDayLines` and everyone's through `tripBook` from the last evening on; an unsigned one never says whose it is, to organizers neither.
 - **Stored files** (`Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage`) are `StoredFile`s with the storage keys. They are **protected fields**: REST, includes and LiveQuery leave them out, and clients read the key-free copy beside each (`fileInfo`, `coverInfo`, `avatarInfo`), which a `beforeSave` keeps in step. The bytes come only through `fileUrls`' short-lived signed URLs; Parse's own file route is closed ([security review](plans/security-review.md) S1).
 - `Expense`: `trip`, `activity?`, `title`, `amountPerPerson` or `total`, `currency`, `payTo` `{ swishNumber?, bankDetails? }`, `dueAt`.
 - `Payment`: `expense`, `tripMember`, `status` (`owed`, `paid`, `waived`), `paidAt`, `markedBy`.
@@ -317,6 +327,7 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 - `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, `member.removed`, `member.left`, `member.role.*`, `trip.owner_changed`, `organizer.added`, `organizer.removed`, …), `target`, `ipHash`, `at`.
 - `Organizer` (master only, 2026-12-16): `email` (lower case, unique), `addedBy`. Who may start trips, besides the administrators named in `ADMIN_EMAILS`; changed only through `addOrganizers` and `removeOrganizer` ([02 · Roles](02-roles-and-permissions.md)).
 - `WeatherCache` (master only, built 2026-12-15): `key` (`forecast:<zone>:<place>`, `recorded:<zone>:<place>:<date>`, `typical:<zone>:<place>`, places rounded to two decimals), `kind`, `data` (the provider's hours, or a typical summary), `fetchedAt`, `purgeAt` (TTL: 6 h for forecasts, a year otherwise).
+- `RateCache` (master only, 2026-12-29): the European Central Bank's rates of the day, `{ key, date, rates }`; replaced daily, no personal data.
 - `ScheduledReminder` (master only): `trip`, `activity?`, `kind`, `sendAt`, `audience`, `status`, `leaseUntil`, `attempts`.
 
 ## Key indexes

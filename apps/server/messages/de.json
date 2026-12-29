@@ -155,6 +155,26 @@
       "body": "Vor einem Jahr bist du von {trip} nach Hause gekommen. Was ihr in die Zeitkapsel gelegt habt, könnt ihr jetzt zum ersten Mal lesen.",
       "button": "Zeitkapsel öffnen",
       "note": "Das kommt einmal pro Reise. Du kannst es in der App unter Benachrichtigungen ausschalten: Rückblicke."
+    },
+    "venueAsk": {
+      "subject": "{what}: Haben Sie Platz für uns?",
+      "heading": "Eine Frage an {venue}",
+      "body": "{organizer} sucht einen Ort: {what}, {date}, Gäste: {people}. Öffnen Sie die Seite, um die Wünsche zu sehen und zu antworten: ob es geht, einen Preis und, wenn Sie mögen, ein Menü. Sie brauchen kein Konto.",
+      "button": "Anfrage ansehen und antworten",
+      "note": "Das ist eine Frage, keine Buchung. Der Link ist nur für Sie bestimmt und gilt bis {expires}.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
+    },
+    "venueChosen": {
+      "subject": "{what}: Wir möchten gern zu Ihnen kommen",
+      "heading": "Gute Nachricht für {venue}",
+      "body": "{organizer} hat Sie ausgewählt: {what}, {date}, Gäste: {people}. {organizer} meldet sich zur Bestätigung. Gebucht ist erst, wenn Sie sich einig sind.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
+    },
+    "venueClosed": {
+      "subject": "{what}: Die Anfrage ist erledigt",
+      "heading": "Vielen Dank, {venue}",
+      "body": "{organizer} sucht keinen Ort mehr: {what}, {date}. Sie müssen nichts tun. Vielen Dank für Ihre Zeit.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
     }
   },
   "changes": {
@@ -211,7 +231,8 @@
       "sits_out": "Setzt aus",
       "mood_check": "Wie geht es dir?",
       "wants_talk": "Jemand möchte reden",
-      "anniversary": "Vor einem Jahr"
+      "anniversary": "Vor einem Jahr",
+      "venue_answer": "Ein Lokal hat geantwortet"
     },
     "lines": {
       "invite_needs_approval": "{name} möchte bei {trip} mitmachen. Annehmen oder ablehnen.",
@@ -242,7 +263,8 @@
       "mood_check": "{name} fragt, wie es dir geht.",
       "wants_talk": "{name} möchte mit dem Orgateam reden.",
       "anniversary": "Vor einem Jahr warst du bei {trip}. Schau zurück.",
-      "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen."
+      "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.",
+      "venue_answer": "{venue} hat geantwortet: {what}."
     },
     "status": {
       "ready": "Bereit für dich",

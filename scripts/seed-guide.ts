@@ -337,8 +337,8 @@ async function main() {
     config: {
       mode: 'ferry',
       operator: 'Kick-off charter',
-      from: { name: 'Strömkajen' },
-      to: { name: 'Sandhamn' },
+      from: { name: 'Strömkajen', geo: places.stromkajen.geo },
+      to: { name: 'Sandhamn', geo: places.harbour.geo },
       travel: {
         group: true,
         rideshare: true,
@@ -346,6 +346,7 @@ async function main() {
         defaultWay: 'group',
         rideshareNote: t(words.rideshareNote),
         ownNote: t(words.ownNote),
+        ownMode: 'ferry',
       },
     },
   });
@@ -535,8 +536,8 @@ async function main() {
     config: {
       mode: 'ferry',
       operator: 'Kick-off charter',
-      from: { name: 'Sandhamn' },
-      to: { name: 'Strömkajen' },
+      from: { name: 'Sandhamn', geo: places.harbour.geo },
+      to: { name: 'Strömkajen', geo: places.stromkajen.geo },
     },
   });
   const { actionId: shirtId } = await call<{ actionId: string }>(

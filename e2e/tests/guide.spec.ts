@@ -86,12 +86,12 @@ test.describe('the guide', () => {
       if (/\/parse(\/|$)/.test(new URL(r.url()).pathname)) reached.push(r.url());
     });
     await page.goto('/de/guide/member/packing');
-    const phone = page.locator('.guide-live');
+    const phone = page.locator('.guide-live').first();
     await phone.scrollIntoViewIfNeeded();
     await expect(phone).toHaveAttribute('data-state', 'ready');
     await expect(phone).toHaveRole('img');
     // The app's words, and the demo trip's.
-    const app = page.frameLocator('.guide-live iframe');
+    const app = phone.frameLocator('iframe');
     await expect(app.getByText('Kleidung, die nass werden darf')).toBeVisible();
     await expect(app.getByText('Kick-off auf Sandhamn', { exact: true }).last()).toBeVisible();
     expect(reached).toEqual([]);

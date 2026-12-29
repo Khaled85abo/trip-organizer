@@ -20,6 +20,8 @@ import { screensToKeep, tellWorker, type ScreensActivity } from '@/lib/offline/s
 import { documentsKey, fetchDocuments } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchPlaceStories, storiesKey } from '@/lib/parse/sharedMoments';
+import { isGuideRole } from '@trip-organizer/shared';
+import { fetchGoodToKnow, fetchRollCall, goodToKnowKey, rollCallKey } from '@/lib/parse/prepared';
 import { fetchTimeline, timelineKey } from '@/lib/parse/timeline';
 import { fetchMyTrips, myTripsKey, type TripSummary } from '@/lib/parse/trips';
 import { useConnection } from '@/lib/pwa/connection';
@@ -32,6 +34,8 @@ const SWEEP_MS = 24 * 3_600_000;
 
 /** Fetched ahead again once older than this; screens open on the trip refresh it sooner. */
 const AHEAD_STALE_MS = 10 * 60_000;
+/** A list of trips this fresh is not asked for again. */
+const JUST_ASKED_MS = 5_000;
 const ahead = { staleTime: AHEAD_STALE_MS, gcTime: KEPT_GC_TIME } as const;
 
 /**
@@ -85,6 +89,18 @@ export function KeepAhead() {
         queryFn: () => fetchPlaceStories(trip.id, locale, sessionToken),
         ...ahead,
       });
+      void queryClient.prefetchQuery({
+        queryKey: goodToKnowKey(trip.id),
+        queryFn: () => fetchGoodToKnow(trip.id, sessionToken),
+        ...ahead,
+      });
+      const guide = isGuideRole(timeline.me.role);
+      if (guide)
+        void queryClient.prefetchQuery({
+          queryKey: rollCallKey(trip.id),
+          queryFn: () => fetchRollCall(trip.id, sessionToken),
+          ...ahead,
+        });
       // A trip without a known place has no weather (WeatherSceneProvider asks the same).
       const anyPlace =
         Boolean(timeline.trip.destinationGeo) || timeline.activities.some((a) => a.location?.geo);
@@ -100,6 +116,7 @@ export function KeepAhead() {
       const docs = await documents;
       return {
         steps: timeline.activities,
+        guide,
         files: filesToKeep(timeline, docs, await weather, pins, now, tight),
         soon: docs.filter((d) => isDocumentSoon(d, timeline, now)).map((d) => d.id),
       };
@@ -108,6 +125,7 @@ export function KeepAhead() {
       const activities = new Map<string, ScreensActivity[]>();
       const files: KeptFileRef[] = [];
       const soon = new Set<string>();
+      const guides = new Set<string>();
       let complete = true;
       await Promise.all(
         trips
@@ -116,6 +134,7 @@ export function KeepAhead() {
             keepTrip(trip).then(
               (kept) => {
                 activities.set(trip.id, kept.steps);
+                if (kept.guide) guides.add(trip.id);
                 files.push(...kept.files);
                 for (const id of kept.soon) soon.add(id);
               },
@@ -125,10 +144,22 @@ export function KeepAhead() {
             ),
           ),
       );
+      // The list may be the phone's copy, older than a trip just made or joined. Before the worker
+      // lets everything go, the server is asked; another list runs all this again.
+      if (complete && !activities.size) {
+        const asked = await queryClient
+          .fetchQuery({
+            queryKey: myTripsKey,
+            queryFn: () => fetchMyTrips({ sessionToken, userId }),
+            staleTime: JUST_ASKED_MS,
+          })
+          .catch(() => null);
+        if (!asked || queryClient.getQueryData(myTripsKey) !== trips) return;
+      }
       // Signed out meanwhile: the copy was wiped, and nothing comes back.
       if (!keepingAllowed()) return;
       // Sent even with no trip in its window: the worker then drops what it held.
-      await tellWorker(screensToKeep(locale, trips, activities, now));
+      await tellWorker(screensToKeep(locale, trips, activities, now, guides));
       // Files are dropped only when every trip answered: a failed timeline must not cost its files.
       if (complete && keepingAllowed()) {
         await keepFiles(files, (className, ids, variant) =>

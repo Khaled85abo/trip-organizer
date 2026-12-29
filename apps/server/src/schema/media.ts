@@ -35,9 +35,18 @@ export const mediaSchema: SchemaModule = {
         attempts: { type: 'Number' },
         verifiedAt: { type: 'Date' },
         shareWithFollowers: { type: 'Boolean', defaultValue: false },
+        /** Members who gave it a heart: the trip book shows the ones with the most (I29). */
+        hearts: { type: 'Array' },
+        /** The organizers left it out of the trip book. */
+        outOfBook: { type: 'Boolean' },
+        /** Members who want it out of the book, because they are in it, say. Nobody learns who. */
+        outOfBookFor: { type: 'Array' },
       },
       indexes: { trip_1: { _p_trip: 1 }, processing_1: { processing: 1 } },
-      classLevelPermissions: withFile,
+      classLevelPermissions: {
+        ...withFile,
+        protectedFields: { '*': ['file', 'outOfBook', 'outOfBookFor'] },
+      },
     },
     {
       className: 'Document',

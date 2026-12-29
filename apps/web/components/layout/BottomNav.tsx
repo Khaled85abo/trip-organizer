@@ -70,6 +70,7 @@ export function BottomNav({
         'people',
         'dashboard',
         'partners',
+        'venues',
         'settings',
         'emergency',
         'report',
@@ -89,9 +90,13 @@ export function BottomNav({
         'medicine',
         'our-map',
         'prayer',
+        'good-to-know',
         'screens',
         'phones',
         'capsule',
+        'book',
+        'roll-call',
+        'tags',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -265,6 +270,20 @@ export function BottomNav({
               >
                 {t('nav.tripSettings')}
               </SheetLink>
+              <SheetLink
+                href={`${base}/roll-call`}
+                icon="confirmed"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('rollCall.title')}
+              </SheetLink>
+              <SheetLink
+                href={`${base}/tags`}
+                icon="boarding-pass"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('tags.title')}
+              </SheetLink>
               <SheetLink href={`${base}/safety`} icon="safety" onNavigate={() => setOpen(false)}>
                 {t('safety.title')}
               </SheetLink>
@@ -277,10 +296,12 @@ export function BottomNav({
                   [
                     ['list', 'schedule', t('tripNav.list')],
                     ['photos', 'photos', t('tripNav.photos')],
+                    ['book', 'old-trips', t('book.title')],
                     ['documents', 'boarding-pass', t('tripNav.documents')],
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
                     ['our-map', 'favorites', t('ourMap.title')],
+                    ['good-to-know', 'explore', t('goodToKnow.title')],
                     ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
                     ['allergy-card', 'allergies', t('allergyCard.title')],
@@ -292,9 +313,12 @@ export function BottomNav({
                     ['passport', 'achievements', t('passport.title')],
                     ['postcards', 'photos', t('postcards.mine')],
                     ['capsule', 'old-trips', t('capsule.title')],
-                    // Group guides who are not organizers reach the safety check here.
+                    // Group guides who are not organizers reach their tools here.
                     ...(nav.guide && !nav.organizer
-                      ? ([['safety', 'safety', t('safety.title')]] as const)
+                      ? ([
+                          ['roll-call', 'confirmed', t('rollCall.title')],
+                          ['safety', 'safety', t('safety.title')],
+                        ] as const)
                       : []),
                   ] as const
                 ).map(([path, icon, label]) => (

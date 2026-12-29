@@ -17,16 +17,11 @@ import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  curveBetween,
   distanceMeters,
   isGuideRole,
-  legModeFor,
   pickText,
-  transportConfigSchema,
   utcToZonedDate,
   type GeoPoint,
-  type LegMode,
-  type RoutedLeg,
 } from '@trip-organizer/shared';
 import { Bubble } from '@/components/art/Bubble';
 import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
@@ -44,16 +39,15 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
-import { KEPT_GC_TIME } from '@/lib/offline/keep';
-import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useMapPins } from '@/lib/parse/sharedMoments';
-import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
+import { useTimeline } from '@/lib/parse/timeline';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
 import { loadMap } from './loadMap';
+import { geoOf, legsOf, linesOf, routesQuery } from './routes';
 import {
   TripMap,
   type MapHalo,
@@ -62,69 +56,6 @@ import {
   type MapPadding,
   type MapView,
 } from './TripMap';
-
-/** Where an activity is on the map: its place, or for a transfer where it leaves from. */
-export function geoOf(activity: TimelineActivity): GeoPoint | null {
-  if (activity.location?.geo) return activity.location.geo;
-  if (activity.type === 'transport') {
-    const c = transportConfigSchema.safeParse(activity.config);
-    return c.success ? (c.data.from?.geo ?? c.data.to?.geo ?? null) : null;
-  }
-  return null;
-}
-
-/** A transfer's line, from where it leaves to where it arrives, when both are on the map. */
-export function transferOf(activity: TimelineActivity): GeoPoint[] | null {
-  if (activity.type !== 'transport') return null;
-  const c = transportConfigSchema.safeParse(activity.config);
-  const from = c.success ? (c.data.from?.geo ?? activity.location?.geo) : undefined;
-  const to = c.success ? c.data.to?.geo : undefined;
-  return from && to ? [from, to] : null;
-}
-
-interface Leg {
-  id: string;
-  from: GeoPoint;
-  to: GeoPoint;
-  by: LegMode;
-  kind: MapLine['kind'];
-}
-
-/**
- * The legs of a day, in order: from where one stop ends to where the next
- * begins on foot, and within a transfer from where it leaves to where it
- * arrives, by its mode.
- */
-export function legsOf(activities: TimelineActivity[]): Leg[] {
-  const legs: Leg[] = [];
-  let previous: { id: string; end: GeoPoint } | null = null;
-  for (const activity of activities) {
-    const at = geoOf(activity);
-    if (!at) continue;
-    const transfer = transferOf(activity);
-    const begin = transfer?.[0] ?? at;
-    if (previous)
-      legs.push({
-        id: `walk-${previous.id}-${activity.id}`,
-        from: previous.end,
-        to: begin,
-        by: 'walk',
-        kind: 'route',
-      });
-    if (transfer) {
-      const mode = transportConfigSchema.safeParse(activity.config);
-      legs.push({
-        id: `transfer-${activity.id}`,
-        from: transfer[0]!,
-        to: transfer[1]!,
-        by: mode.success ? legModeFor(mode.data.mode) : 'walk',
-        kind: 'transfer',
-      });
-    }
-    previous = { id: activity.id, end: transfer?.[1] ?? at };
-  }
-  return legs;
-}
 
 /** About how long a walk takes: 80 m a minute, plus a little for streets that do not go straight. */
 export function walk(from: GeoPoint, to: GeoPoint) {
@@ -371,35 +302,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
   // next, and each transfer by its own mode (the server follows streets,
   // roads and ferry lines; trains and flights are drawn as curves).
   const legs = useMemo(() => legsOf(located.map((p) => p.activity)), [located]);
-  const legKey = legs
-    .map(
-      (l) =>
-        `${l.by}:${l.from.lat.toFixed(5)},${l.from.lng.toFixed(5)}>${l.to.lat.toFixed(5)},${l.to.lng.toFixed(5)}`,
-    )
-    .join('|');
   const { sessionToken } = useParseSession();
-  const routed = useQuery({
-    queryKey: ['trip', tripId, 'routes', legKey],
-    enabled: legs.length > 0,
-    staleTime: Infinity,
-    // The route lines stay on the map offline (lib/offline/keep.ts).
-    gcTime: KEPT_GC_TIME,
-    retry: 1,
-    queryFn: () =>
-      cloud<{ legs: RoutedLeg[] }>(
-        'tripRoutes',
-        { tripId, legs: legs.map(({ from, to, by }) => ({ from, to, by })) },
-        sessionToken,
-      ),
-  });
-  const lines: MapLine[] = useMemo(() => {
+  const routed = useQuery(routesQuery(tripId, legs, sessionToken));
+  const lines: MapLine[] = useMemo(
     // Until the routes are in, draw nothing rather than ruler lines that then jump.
-    if (routed.isPending && legs.length) return [];
-    return legs.map((leg, i) => {
-      const points = routed.data?.legs[i]?.points ?? curveBetween(leg.from, leg.to);
-      return { id: leg.id, kind: leg.kind, points: points.map(([lng, lat]) => ({ lat, lng })) };
-    });
-  }, [legs, routed.data, routed.isPending]);
+    () => (routed.isPending && legs.length ? [] : linesOf(legs, routed.data?.legs)),
+    [legs, routed.data, routed.isPending],
+  );
   const halos: MapHalo[] = useMemo(
     () => [
       ...people

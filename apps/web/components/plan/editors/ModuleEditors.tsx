@@ -24,6 +24,7 @@ import {
   type Suggestion,
   type TicketedConfig,
   type TransportConfig,
+  type TransportMode,
 } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, Switch, TextArea, TextInput } from '@/components/ui/Field';
@@ -179,6 +180,7 @@ function cleanTravel(t: TravelOptions): TravelOptions {
     rideshare: t.rideshare,
     own: t.own,
     ownNote: t.own ? optionalText(t.ownNote) : undefined,
+    ownMode: t.own ? t.ownMode : undefined,
     rideshareNote: t.rideshare ? optionalText(t.rideshareNote) : undefined,
     // A default only means something when members choose, and must be offered.
     defaultWay:
@@ -356,6 +358,23 @@ function TransportEditor({ config, onChange, ctx }: Props<TransportConfig>) {
               value={travel.ownNote?.default ?? ''}
               onChange={(e) => setTravel({ ownNote: withText(travel.ownNote, e.target.value) })}
             />
+          </Field>
+        ) : null}
+        {travel.own ? (
+          <Field label={t('ways.ownMode')} hint={t('ways.ownModeHint')}>
+            <Select
+              value={travel.ownMode ?? ''}
+              onChange={(e) =>
+                setTravel({ ownMode: (e.target.value || undefined) as TransportMode | undefined })
+              }
+            >
+              <option value="">{t('ways.ownModeNone')}</option>
+              {transportModes.map((m) => (
+                <option key={m} value={m}>
+                  {tm(m)}
+                </option>
+              ))}
+            </Select>
           </Field>
         ) : null}
         {chooses ? (

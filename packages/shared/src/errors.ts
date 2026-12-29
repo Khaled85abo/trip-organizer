@@ -59,6 +59,12 @@ export const businessErrors = [
   'SCREEN_CODE_INVALID',
   // The story of a place: Wikipedia did not answer, or has no article in any of our languages.
   'STORY_UNAVAILABLE',
+  // Asking venues: five questions open at once at most; one that is decided or over takes no answer.
+  'TOO_MANY_VENUE_REQUESTS',
+  'VENUE_REQUEST_CLOSED',
+  // A roll call that has ended takes no more ticks; tags need somebody to call.
+  'ROLL_CALL_ENDED',
+  'TAG_PHONE_NEEDED',
   // Phone notifications: the server has no push key; a push service the server does not call.
   'PUSH_OFF',
   'PUSH_SERVICE',

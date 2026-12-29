@@ -9,6 +9,7 @@ import { assign } from '../activities/activities';
 import { isParticipant } from '../actions/actions';
 import {
   assertWritable,
+  keyedLock,
   master,
   type ParseObject,
   type ParseUser,
@@ -26,6 +27,22 @@ import type { CloudDeps, ParseSdk } from '../types';
  * counter on the pod; whoever does not fit goes on the waitlist, which moves
  * up when someone leaves. A member is in at most one pod per free-time block.
  */
+const lock = keyedLock();
+
+/**
+ * One change at a time in a free-time block: a member who tapped two pods at
+ * once had their place in one taken away before it was counted, and the count
+ * stayed (S41).
+ */
+async function inTurn<T>(activity: ParseObject, change: () => Promise<T>): Promise<T> {
+  const release = await lock(activity.id!);
+  try {
+    return await change();
+  } finally {
+    release();
+  }
+}
+
 async function loadPod(Parse: ParseSdk, podId: string) {
   const pod = await new Parse.Query('Pod')
     .include('activity')
@@ -80,8 +97,16 @@ async function addToPod(Parse: ParseSdk, pod: ParseObject, member: ParseObject) 
   return row;
 }
 
-/** Removes a member's row; if they were in, the first on the waitlist moves up. */
+/** Removes a member's row, as it is when its turn comes. */
 export async function removeFromPod(Parse: ParseSdk, deps: CloudDeps, row: ParseObject) {
+  await inTurn(row.get('activity') as ParseObject, async () => {
+    const now = await new Parse.Query('PodMember').equalTo('objectId', row.id!).first(master);
+    if (now) await giveUpPlace(Parse, deps, now);
+  });
+}
+
+/** In turn: the row goes, and if they were in, the first on the waitlist moves up. */
+async function giveUpPlace(Parse: ParseSdk, deps: CloudDeps, row: ParseObject) {
   const pod = await (row.get('pod') as ParseObject).fetch(master);
   const wasIn = row.get('status') === 'in';
   await row.destroy(master);
@@ -168,11 +193,12 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     await pod.save(null, master);
 
     // The creator joins their own pod, leaving any other pod in this block.
-    if (!input.podId) {
-      const previous = await currentRow(Parse, activity, access.member);
-      if (previous) await removeFromPod(Parse, deps, previous);
-      await addToPod(Parse, pod, access.member);
-    }
+    if (!input.podId)
+      await inTurn(activity, async () => {
+        const previous = await currentRow(Parse, activity, access.member);
+        if (previous) await giveUpPlace(Parse, deps, previous);
+        await addToPod(Parse, pod, access.member);
+      });
     return { podId: pod.id };
   });
 
@@ -184,21 +210,26 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     const access = await tripAccess(Parse, (pod.get('trip') as ParseObject).id!, user);
     assertWritable(access.trip);
     if (!(await isParticipant(Parse, activity, access.member))) throw invalid('NOT_PARTICIPANT');
-    const previous = await currentRow(Parse, activity, access.member);
-    if (previous && (previous.get('pod') as ParseObject).id === pod.id) {
-      return { status: previous.get('status') as string };
-    }
-    if (previous) await removeFromPod(Parse, deps, previous);
-    try {
-      const row = await addToPod(Parse, pod, access.member);
-      return { status: row.get('status') as string };
-    } catch (err) {
-      // A join at the same moment won: answer with where the member is now.
-      const code = (err as { code?: number }).code;
-      if (code !== Parse.Error.DUPLICATE_VALUE && code !== Parse.Error.OBJECT_NOT_FOUND) throw err;
-      const now = await currentRow(Parse, activity, access.member);
-      return { status: (now?.get('status') as string | undefined) ?? 'none' };
-    }
+    return inTurn(activity, async () => {
+      const previous = await currentRow(Parse, activity, access.member);
+      if (previous && (previous.get('pod') as ParseObject).id === pod.id) {
+        return { status: previous.get('status') as string };
+      }
+      // It may have been removed while others were served.
+      await loadPod(Parse, podId);
+      if (previous) await giveUpPlace(Parse, deps, previous);
+      try {
+        const row = await addToPod(Parse, pod, access.member);
+        return { status: row.get('status') as string };
+      } catch (err) {
+        // A join at the same moment on another server won: answer with where the member is now.
+        const code = (err as { code?: number }).code;
+        if (code !== Parse.Error.DUPLICATE_VALUE && code !== Parse.Error.OBJECT_NOT_FOUND)
+          throw err;
+        const now = await currentRow(Parse, activity, access.member);
+        return { status: (now?.get('status') as string | undefined) ?? 'none' };
+      }
+    });
   });
 
   Parse.Cloud.define('leavePod', async (request) => {
@@ -224,9 +255,11 @@ export function registerPods(Parse: ParseSdk, deps: CloudDeps) {
     const mine = (pod.get('createdBy') as ParseObject).id === access.member.id;
     if (!mine && !access.isOrganizer)
       throw forbidden('Only the pod creator or an organizer can remove it.');
-    const rows = await new Parse.Query('PodMember').equalTo('pod', pod).limit(1000).find(master);
-    await Parse.Object.destroyAll(rows, master);
-    await pod.destroy(master);
+    await inTurn(pod.get('activity') as ParseObject, async () => {
+      const rows = await new Parse.Query('PodMember').equalTo('pod', pod).limit(1000).find(master);
+      await Parse.Object.destroyAll(rows, master);
+      await pod.destroy(master);
+    });
     return { deleted: true };
   });
 }

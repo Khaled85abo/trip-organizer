@@ -1,6 +1,6 @@
 export const meta = {
   title: 'Die Gruppe zusammenhalten',
-  summary: 'Ein Leuchtsignal zum Sammeln, dein Standort und der Sicherheitscheck.',
+  summary: 'Ein Leuchtsignal zum Sammeln, dein Standort, die Anwesenheit und der Sicherheitscheck.',
 };
 
 ## Das Telefon als Leuchtsignal
@@ -17,6 +17,19 @@ export const meta = {
 ## Dich finden lassen
 
 Öffne <Ui k="nav.settings" />, dann <Ui k="nav.shareLocation" />, und wähle <Ui k="location.everyone" />. Teilnehmende sehen dich auf der Karte, und ihr Kompass kann zu dir zeigen.
+
+## Die Gruppe zählen
+
+1. Öffne <Ui k="nav.settings" /> und dann <Ui k="rollCall.title" />.
+2. Wähle die Station, zum Beispiel das Boot. Wer sie auslässt, zählt nicht als fehlend.
+3. Tippe auf <Ui k="rollCall.start" /> und dann auf den Namen jeder Person, die du siehst. Tragen alle ein Namensschild oder Armband, kannst du stattdessen auf <Ui k="rollCall.scan" /> tippen.
+
+<Screen
+  id="roll-call"
+  alt="Anwesenheit beim Boot nach Sandhamn: 6 von 9 da, Zählung beenden und die drei, die fehlen: Ahmed Haddad, Omar Saleh und Johan Lund."
+/>
+
+Ihr könnt zu mehreren gleichzeitig zählen, auf derselben Liste. Hake auch ohne Netz weiter ab: Es wird gesendet, sobald das Netz wieder da ist. Teilnehmende sehen die Liste nicht.
 
 ## Einen Sicherheitscheck starten
 

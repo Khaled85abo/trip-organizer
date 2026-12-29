@@ -49,6 +49,8 @@ export interface PhotoItem {
   /** A video waiting for (or failing) its playable copy. */
   processing: 'transcode' | 'failed' | null;
   file: FileMeta | null;
+  /** The members (`TripMember`) who gave it a heart: the trip book shows the most loved ones. */
+  hearts: string[];
 }
 
 export interface DocumentItem {
@@ -112,6 +114,7 @@ export function usePhotos(tripId: string) {
           mediaType: p.get('mediaType') === 'video' ? ('video' as const) : ('photo' as const),
           processing: processing === 'transcode' || processing === 'failed' ? processing : null,
           file: fileMeta(p.get('fileInfo')),
+          hearts: (p.get('hearts') as string[] | undefined) ?? [],
         };
       });
       // The newest moments first, by when they happened.

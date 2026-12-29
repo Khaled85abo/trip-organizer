@@ -28,7 +28,7 @@ import {
   WEB,
   type GuideState,
 } from './harness';
-import { acts, type Act } from './story';
+import { acts, venueToken, type Act } from './story';
 import { MAP, trimStreets } from './streets';
 
 /**
@@ -154,6 +154,7 @@ async function propsOf(id: LiveScreenId, state: GuideState): Promise<unknown> {
     return ask('getInvitationPreview', { token: state.invitation.token });
   if (screens[id].view === 'partner')
     return ask('partnerView', { token: state.partnerUrl.split('/').pop(), refresh: true });
+  if (screens[id].view === 'venue') return ask('venueView', { token: venueToken });
 }
 
 async function tripFor(state: GuideState, email: string, userId: string) {
@@ -216,14 +217,15 @@ async function record(browser: Browser, id: LiveScreenId, act: Act, since: strin
   });
   await page.clock.setFixedTime(new Date(now?.at ?? screen.at));
 
-  const { trip, invitation, partnerLink } = {
+  const { trip, invitation, partnerLink, venueLink } = {
     trip: state.tripId,
     invitation: state.invitation.token,
     partnerLink: state.partnerUrl.split('/').pop()!,
+    venueLink: venueToken,
   };
   const path = fillPath(
     screen.path,
-    (name) => ({ trip, invitation, partnerLink, ...state.ids })[name]!,
+    (name) => ({ trip, invitation, partnerLink, venueLink, ...state.ids })[name]!,
   );
   await page.goto(`${WEB}/en${path}`);
   await settle(page, 200);

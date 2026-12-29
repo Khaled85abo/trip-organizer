@@ -1,6 +1,6 @@
 import { MongoClient } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { csvCell } from '../src/cloud/dashboard/dashboard';
+import { csvCell } from '@trip-organizer/shared';
 import { sendDueDigests } from '../src/delivery/digests';
 import {
   advanceTripStatuses,

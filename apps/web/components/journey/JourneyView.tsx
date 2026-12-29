@@ -24,6 +24,7 @@ import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
+import { DayLineCard } from '@/components/book/DayLineCard';
 import { DayCard } from '@/components/day/DayCard';
 import { AdventCalendar } from '@/components/quietHelpers/AdventCalendar';
 import { MedicineCard } from '@/components/quietHelpers/MedicineCard';
@@ -67,7 +68,7 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
         <AdventCalendar timeline={data} />
         <DayCard timeline={data} />
         <MoodCard tripId={tripId} memberId={data.me.memberId} />
-        <CapsuleCard trip={data.trip} />
+        <DayLineCard trip={data.trip} otherwise={<CapsuleCard trip={data.trip} />} />
         <PushOffer trip={data.trip} />
       </div>
       <JourneyView timeline={data} requested={focus} />

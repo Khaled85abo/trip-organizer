@@ -66,7 +66,7 @@ export function pinRequired(scopes: readonly string[]): boolean {
   return scopes.includes('names:read');
 }
 
-const contactSchema = z.strictObject({
+export const contactSchema = z.strictObject({
   name: z.string().trim().max(80).optional(),
   email: z.email().max(200).optional(),
   phone: z
