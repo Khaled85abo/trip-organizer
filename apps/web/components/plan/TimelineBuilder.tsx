@@ -1,6 +1,6 @@
 'use client';
 
-import { HeartHandshake, Lightbulb, Plus } from 'lucide-react';
+import { HeartHandshake, Lightbulb, NotebookPen, Plus } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -20,6 +20,7 @@ import { cx } from '@/lib/cx';
 import { timelineKey, useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
+import { useNoteFor } from '@/components/earlier/StepNotes';
 import { hintsFor } from './hints';
 import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
@@ -45,6 +46,8 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
   const { data, isPending } = useTimeline(tripId);
   const { data: needsSummary } = useFacilityNeeds(tripId, Boolean(data?.me.isOrganizer));
   const tf = useTranslations('facilities');
+  const te = useTranslations('earlier');
+  const noteFor = useNoteFor(tripId);
   const needed = useMemo(() => membersNeeding(needsSummary?.needs), [needsSummary]);
 
   // A new trip lands here with ?add=1: the gallery opens on its first day.
@@ -182,6 +185,7 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
             <ul className="flex flex-col gap-3">
               {items.map((activity) => {
                 const hints = hintsFor(activity, trip);
+                const note = noteFor(activity);
                 // Facilities members need that this step does not describe yet.
                 const undescribed =
                   activity.status === 'cancelled'
@@ -231,11 +235,20 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
                     >
                       {hints.length ||
                       undescribed.length ||
+                      note ||
                       (activity.participation === 'opt_in' && !cancelled) ? (
                         <ul className="flex flex-wrap gap-2 ps-[4.25rem] sm:ps-[4.5rem]">
                           {activity.participation === 'opt_in' && !cancelled ? (
                             <li className="sm:hidden">
                               <Badge tone="primary">{t('participation.opt_in')}</Badge>
+                            </li>
+                          ) : null}
+                          {note ? (
+                            <li className="inline-flex max-w-full items-center gap-1.5 rounded-pill bg-primary-soft px-3 py-1 text-xs font-bold text-on-primary-soft">
+                              <NotebookPen aria-hidden className="size-3.5 shrink-0" />
+                              <span dir="auto" className="truncate">
+                                {te('noteChip', { text: note.text })}
+                              </span>
                             </li>
                           ) : null}
                           {undescribed.length ? (

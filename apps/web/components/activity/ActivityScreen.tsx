@@ -6,12 +6,15 @@ import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel } from '@/components/actions/ActionPanel';
 import { OwnTicketInfo } from '@/components/actions/TravelPicker';
+import { NextTimeCard } from '@/components/earlier/StepNotes';
 import { FacilitiesSection } from '@/components/facilities/FacilitiesSection';
 import { Bubble } from '@/components/art/Bubble';
 import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { geoOf } from '@/components/map/routes';
+import { WifiCard } from '@/components/wifi/WifiCard';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
@@ -65,7 +68,8 @@ function ActivityView({
   const t = useTranslations('journey');
   const tm = useTranslations('modules');
   const locale = useLocale();
-  const facts = useActivityFacts(point, timeline);
+  // The network has its own card below, with the password.
+  const facts = useActivityFacts(point, timeline).filter((f) => f.key !== 'wifi');
   const { activity } = point;
   const muted = point.phase === 'past' || activity.status === 'cancelled' || point.skipped;
   const showDetails = Boolean(
@@ -138,8 +142,9 @@ function ActivityView({
         </div>
       ) : null}
       <FactTable facts={facts} />
+      <WifiCard timeline={timeline} activity={activity} />
 
-      {point.actions.length && activity.status !== 'cancelled' ? (
+      {point.actions.length ? (
         <section aria-labelledby="your-choices" className="flex flex-col gap-3">
           <div className="px-1">
             <h3 id="your-choices" className="text-2xl font-extrabold text-text">
@@ -193,6 +198,7 @@ function ActivityView({
 
       <FacilitiesSection
         tripId={tripId}
+        geo={activity.status === 'cancelled' ? null : geoOf(activity)}
         facilities={activity.facilities}
         profile={timeline.profile}
       />
@@ -207,6 +213,8 @@ function ActivityView({
           <PodBoard activity={activity} timeline={timeline} />
         </section>
       ) : null}
+
+      <NextTimeCard timeline={timeline} activity={activity} />
     </article>
   );
 }

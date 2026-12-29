@@ -31,13 +31,15 @@
       "subject": "{trip}: изменения — {activity}",
       "heading": "План изменился",
       "body": "Изменения — {activity}: {changes}.",
-      "button": "Посмотреть, что нового"
+      "button": "Посмотреть, что нового",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: отменено — {activity}",
       "heading": "Отменено",
       "body": "В поездке «{trip}» отменено: {activity}.",
-      "button": "Открыть поездку"
+      "button": "Открыть поездку",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: выберите заново",
@@ -183,7 +185,9 @@
     "location": "новое место",
     "title": "новое название",
     "pickup": "новое место посадки",
-    "dropoff": "новое место высадки"
+    "dropoff": "новое место высадки",
+    "confirm": "Подтвердите, пожалуйста, что вы это видели.",
+    "backOn": "снова состоится"
   },
   "help": {
     "lost": "не может найти группу",

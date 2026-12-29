@@ -7,7 +7,8 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { cloud } from '@/lib/parse/cloud';
+import { callServer } from '@/lib/parse/cloud';
+import { refuseInPreview } from '@/lib/preview/preview';
 import { timelineKey } from '@/lib/parse/timeline';
 import { isConnectionError } from '@/lib/pwa/connection';
 import {
@@ -41,7 +42,7 @@ export function setOutboxDefaults(client: QueryClient) {
     mutationFn: (write: OutboxWrite) => {
       // Only the outbox's own writes, whatever a restored copy says.
       if (!isOutboxFunction(write.fn)) throw new Error('Not an outbox write');
-      return cloud(write.fn, write.params, sessionToken);
+      return callServer(write.fn, write.params, sessionToken);
     },
     scope: { id: 'outbox' },
     // A lost connection keeps trying (TanStack waits while offline); a refusal does not.
@@ -63,7 +64,9 @@ export function setOutboxDefaults(client: QueryClient) {
 export function useSendOrQueue() {
   const client = useQueryClient();
   return useCallback(
-    (fn: OutboxFunction, params: Record<string, unknown>, tripId: string) => {
+    async (fn: OutboxFunction, params: Record<string, unknown>, tripId: string) => {
+      // Before it waits: a write queued in a preview would go out once the preview is over.
+      refuseInPreview(fn);
       const cache = client.getMutationCache();
       const mutation = cache.build(client, { mutationKey: [...OUTBOX_KEY, fn] });
       const write: OutboxWrite = {

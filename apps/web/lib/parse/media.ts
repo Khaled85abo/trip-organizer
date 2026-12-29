@@ -5,6 +5,7 @@ import type { DocumentKind, FunFactPrompt, FileInfo, TripMemberRole } from '@tri
 import { loadParse, type Parse } from './client';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
+import { usePreview } from '@/lib/preview/preview';
 import { useParseSession } from './ParseSessionProvider';
 
 /**
@@ -15,6 +16,10 @@ import { useParseSession } from './ParseSessionProvider';
  */
 type PObject = InstanceType<Parse['Object']>;
 const id = (p: unknown) => (p as PObject | undefined)?.id ?? null;
+/** What an organizer sees beyond the group, left out of a preview (lib/preview). */
+const seenByAll = (items: PhotoItem[]) => items.filter((p) => !p.hidden);
+const forTheGroup = (items: DocumentItem[]) => items.filter((d) => !d.memberId);
+
 const tripPointer = (Parse: Parse, tripId: string) =>
   Parse.Object.extend('Trip').createWithoutData(tripId);
 
@@ -82,6 +87,7 @@ export const documentsKey = (tripId: string) => ['trip', tripId, 'documents'] as
 export const directoryKey = (tripId: string) => ['trip', tripId, 'directory'] as const;
 
 export function usePhotos(tripId: string) {
+  const preview = usePreview(tripId);
   const { sessionToken } = useParseSession();
   const key = photosKey(tripId);
   useLiveInvalidation(
@@ -120,10 +126,12 @@ export function usePhotos(tripId: string) {
       // The newest moments first, by when they happened.
       return items.sort((a, b) => b.takenAt.localeCompare(a.takenAt));
     },
+    ...(preview ? { select: seenByAll } : {}),
   });
 }
 
 export function useDocuments(tripId: string) {
+  const preview = usePreview(tripId);
   const { sessionToken } = useParseSession();
   const key = documentsKey(tripId);
   useLiveInvalidation(
@@ -136,6 +144,7 @@ export function useDocuments(tripId: string) {
     queryKey: key,
     queryFn: () => fetchDocuments(tripId, sessionToken),
     gcTime: KEPT_GC_TIME,
+    ...(preview ? { select: forTheGroup } : {}),
   });
 }
 

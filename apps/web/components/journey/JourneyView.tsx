@@ -541,7 +541,7 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
       <div className="flex flex-col gap-2.5">
         <LiveStatusChip status={activity.liveStatus} />
         <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
-        {firstOpen && activity.status !== 'cancelled' ? (
+        {firstOpen ? (
           <Button size="md" className="w-full" onClick={() => setSheetOpen(true)}>
             {actionTitle(firstOpen, activity)}
           </Button>

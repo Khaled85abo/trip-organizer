@@ -31,13 +31,15 @@
       "subject": "{trip}: {activity} har ändrats",
       "heading": "Planen har ändrats",
       "body": "{activity} har ändrats: {changes}.",
-      "button": "Se vad som är nytt"
+      "button": "Se vad som är nytt",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} är inställd",
       "heading": "Inställt",
       "body": "{activity} på {trip} är inställd.",
-      "button": "Öppna resan"
+      "button": "Öppna resan",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: välj igen",
@@ -183,7 +185,9 @@
     "location": "ny plats",
     "title": "nytt namn",
     "pickup": "ny upphämtning",
-    "dropoff": "ny avlämning"
+    "dropoff": "ny avlämning",
+    "confirm": "Bekräfta gärna att du har sett det.",
+    "backOn": "det blir av igen"
   },
   "help": {
     "lost": "de har gått vilse",

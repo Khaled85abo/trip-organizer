@@ -2,12 +2,14 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lightPalette, tripMapStyle } from '../../apps/web/components/map/mapStyle';
+import { essentialOf } from '../../apps/web/lib/map/nearby';
 
 /**
  * Makes the guide's kept streets small (docs/plans/guide-live-screens.md, 2.1):
  * a city's tile is mostly shops, house numbers and borders, which the app's
  * map does not draw, and a font has twice the letters that the names there are
- * written with. The recorder does it with what it kept; by hand, after a change
+ * written with. Of its places only those stay that the app looks for
+ * (lib/map/nearby.ts): the nearest toilet, water, a pharmacy, a cash machine. The recorder does it with what it kept; by hand, after a change
  * of the map's style that needs no other layers:
  *
  *   npx tsx e2e/guide/streets.ts
@@ -19,6 +21,9 @@ const style = tripMapStyle({ tilesUrl: 'tiles', glyphsUrl: 'letters', palette: l
 export const drawnLayers = [
   ...new Set(style.layers.flatMap((l) => ('source-layer' in l && l['source-layer']) || [])),
 ].sort();
+/** The layer the app reads the nearest places from, without drawing it. */
+const PLACES = 'poi';
+export const keptLayers = [...drawnLayers, PLACES].sort();
 
 /** A field of a protobuf message: its number, its value and its bytes, number and all. */
 interface Field {
@@ -79,18 +84,71 @@ export const layersOf = (tile: Buffer) =>
     .filter((f) => f.no === 3)
     .map((layer) => ({ layer, name: text([...fieldsOf(bytes(layer))].find((f) => f.no === 1)) }));
 
-/** The tile with only the layers the map draws. */
+const varint = (n: number) => {
+  const out: number[] = [];
+  for (; n > 127; n = Math.floor(n / 128)) out.push((n % 128) | 128);
+  return Buffer.from([...out, n]);
+};
+
+/** A field with a length: text, a message, or packed numbers. */
+const field = (no: number, body: Buffer) =>
+  Buffer.concat([varint((no << 3) | 2), varint(body.length), body]);
+
+/**
+ * The places layer with only what the app looks for: of each its kind, its
+ * name and where it is (Layer: features 2, keys 3, values 4; Feature.tags 2).
+ */
+function trimPlaces(layer: Buffer): Buffer {
+  const fields = [...fieldsOf(layer)];
+  const keys = fields.filter((f) => f.no === 3).map(text);
+  const values = fields.filter((f) => f.no === 4);
+  const wanted = ['class', 'subclass', 'name'];
+  const kept: Buffer[] = [];
+  const numberOf = (value: Buffer) => {
+    const at = kept.findIndex((k) => k.equals(value));
+    return at < 0 ? kept.push(value) - 1 : at;
+  };
+  const features = fields.flatMap((feature) => {
+    if (feature.no !== 2) return [];
+    const parts = [...fieldsOf(bytes(feature))];
+    const tags = varints(bytes(parts.find((f) => f.no === 2)));
+    const has = new Map<string, Field>();
+    for (let i = 0; i < tags.length; i += 2) has.set(keys[tags[i]!]!, values[tags[i + 1]!]!);
+    const word = (key: string) => {
+      const value = has.get(key);
+      return value && text([...fieldsOf(bytes(value))].find((f) => f.no === 1));
+    };
+    if (!essentialOf(word('subclass'), word('class'))) return [];
+    const own = wanted.flatMap((key, i) =>
+      has.has(key) ? [varint(i), varint(numberOf(bytes(has.get(key))))] : [],
+    );
+    const rest = parts.filter((f) => f.no !== 2).map((f) => f.raw);
+    return [field(2, Buffer.concat([field(2, Buffer.concat(own)), ...rest]))];
+  });
+  if (!features.length) return Buffer.alloc(0);
+  return Buffer.concat([
+    ...fields.filter((f) => f.no < 2 || f.no > 4).map((f) => f.raw),
+    ...features,
+    ...wanted.map((key) => field(3, Buffer.from(key))),
+    ...kept.map((value) => field(4, value)),
+  ]);
+}
+
+/** The tile with only the layers the app draws, and the places it looks for. */
 export const trimTile = (tile: Buffer) =>
   Buffer.concat(
-    layersOf(tile)
-      .filter(({ name }) => drawnLayers.includes(name))
-      .map(({ layer }) => layer.raw),
+    layersOf(tile).flatMap(({ name, layer }) => {
+      if (drawnLayers.includes(name)) return [layer.raw];
+      const places = name === PLACES ? trimPlaces(bytes(layer)) : Buffer.alloc(0);
+      return places.length ? [field(3, places)] : [];
+    }),
   );
 
-/** The letters of the names a tile puts on the map (Layer: features 2, keys 3, values 4; Feature.tags 2). */
+/** The letters of the names a tile puts on the map. */
 export function lettersOf(tile: Buffer): string {
   let names = '';
-  for (const { layer } of layersOf(tile)) {
+  for (const { layer, name } of layersOf(tile)) {
+    if (!drawnLayers.includes(name)) continue;
     const fields = [...fieldsOf(bytes(layer))];
     const keys = fields.filter((f) => f.no === 3).map(text);
     const values = fields.filter((f) => f.no === 4);
@@ -104,13 +162,6 @@ export function lettersOf(tile: Buffer): string {
   return names;
 }
 
-const lengthOf = (message: Buffer) => {
-  const out: number[] = [];
-  let n = message.length;
-  for (; n > 127; n = Math.floor(n / 128)) out.push((n % 128) | 128);
-  return Buffer.from([...out, n]);
-};
-
 /** A block of a font with only these letters (glyphs.stacks = 1; fontstack.glyphs = 3; glyph.id = 1). */
 export function trimLetters(font: Buffer, wanted: Set<number>): Buffer {
   const stacks = [...fieldsOf(font)].map((stack) => {
@@ -118,8 +169,7 @@ export function trimLetters(font: Buffer, wanted: Set<number>): Buffer {
       (f) =>
         f.no !== 3 || wanted.has([...fieldsOf(bytes(f))].find((g) => g.no === 1)!.value as number),
     );
-    const body = Buffer.concat(kept.map((f) => f.raw));
-    return Buffer.concat([Buffer.from([(1 << 3) | 2]), lengthOf(body), body]);
+    return field(1, Buffer.concat(kept.map((f) => f.raw)));
   });
   return Buffer.concat(stacks);
 }
@@ -141,7 +191,7 @@ export function trimStreets() {
   // TileJSON's own list of what the tiles hold: `guide:check` compares it with the style.
   const index = join(MAP, 'streets.json');
   const json = JSON.parse(readFileSync(index, 'utf8')) as Record<string, unknown>;
-  json.vector_layers = drawnLayers.map((id) => ({ id, fields: {} }));
+  json.vector_layers = keptLayers.map((id) => ({ id, fields: {} }));
   writeFileSync(index, `${JSON.stringify(json)}\n`);
 }
 

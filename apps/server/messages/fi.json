@@ -31,13 +31,15 @@
       "subject": "{trip}: {activity} on muuttunut",
       "heading": "Suunnitelma muuttui",
       "body": "{activity} on muuttunut: {changes}.",
-      "button": "Katso, mikä on uutta"
+      "button": "Katso, mikä on uutta",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} on peruttu",
       "heading": "Peruttu",
       "body": "{activity} ({trip}) on peruttu.",
-      "button": "Avaa matka"
+      "button": "Avaa matka",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: valitse uudelleen",
@@ -183,7 +185,9 @@
     "location": "uusi paikka",
     "title": "uusi nimi",
     "pickup": "uusi noutopaikka",
-    "dropoff": "uusi jättöpaikka"
+    "dropoff": "uusi jättöpaikka",
+    "confirm": "Vahvista, että olet nähnyt tämän.",
+    "backOn": "se järjestetään taas"
   },
   "help": {
     "lost": "on eksynyt",

@@ -118,7 +118,7 @@ ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;col
       : []),
     ...(input.code ? ['', input.code] : []),
     ...(input.link ? ['', `${fill(s.button ?? '', params)}: ${input.link}`] : []),
-    ...(s.note ? ['', fill(s.note, params)] : []),
+    ...(s.note && fill(s.note, params) ? ['', fill(s.note, params)] : []),
     ...(input.withPin && s.pin ? ['', fill(s.pin, params)] : []),
   ].join('\n');
 

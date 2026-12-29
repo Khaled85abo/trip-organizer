@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { LocationAudience } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { useLiveInvalidation } from './liveQuery';
+import { none, usePreview } from '@/lib/preview/preview';
 import { useParseSession } from './ParseSessionProvider';
 
 /**
@@ -25,7 +26,12 @@ export interface LocationShareItem {
 
 export const locationSharesKey = (tripId: string) => ['trip', tripId, 'locationShares'] as const;
 
-export function useLocationShares(tripId: string) {
+/** Organizers see every share, a member only those meant for them: a member's preview shows none (lib/preview). */
+export function useLocationShares(
+  tripId: string,
+  { asMyself = false }: { asMyself?: boolean } = {},
+) {
+  const hidden = usePreview(asMyself ? null : tripId)?.kind === 'member';
   const { sessionToken } = useParseSession();
   const key = locationSharesKey(tripId);
   const byTrip = (Parse: Parse) =>
@@ -51,6 +57,7 @@ export function useLocationShares(tripId: string) {
         sharingUntil: (r.get('sharingUntil') as Date).toISOString(),
       }));
     },
+    ...(hidden ? { select: none<LocationShareItem> } : {}),
   });
 }
 

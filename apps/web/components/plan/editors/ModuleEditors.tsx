@@ -39,6 +39,7 @@ import {
   toInstant,
   withText,
 } from '../helpers';
+import { EarlierMenus } from '@/components/earlier/EarlierMenus';
 import { cleanMenu, MenuEditor } from '../MenuEditor';
 import { PlacePicker } from '@/components/map/PlacePicker';
 
@@ -443,7 +444,7 @@ function TransportEditor({ config, onChange, ctx }: Props<TransportConfig>) {
   );
 }
 
-function MealEditor({ config, onChange }: Props<MealConfig>) {
+function MealEditor({ config, onChange, ctx }: Props<MealConfig>) {
   const t = useTranslations('plan.meal');
   const tk = useTranslations('mealKinds');
   const tc = useTranslations('common');
@@ -520,6 +521,12 @@ function MealEditor({ config, onChange }: Props<MealConfig>) {
         <section className="flex flex-col gap-2">
           <h4 className="font-semibold">{t('menu')}</h4>
           <p className="text-sm text-text-muted">{t('menuHint')}</p>
+          <EarlierMenus
+            tripId={ctx.tripId}
+            restaurant={restaurant.name}
+            empty={config.courses.length === 0}
+            onPick={(courses) => onChange({ ...config, courses })}
+          />
           <MenuEditor
             courses={config.courses}
             onChange={(courses) => onChange({ ...config, courses })}

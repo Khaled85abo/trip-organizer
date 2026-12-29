@@ -31,13 +31,15 @@
       "subject": "{trip}: {activity} hat sich geändert",
       "heading": "Der Plan hat sich geändert",
       "body": "{activity} hat sich geändert: {changes}.",
-      "button": "Neuigkeiten ansehen"
+      "button": "Neuigkeiten ansehen",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} ist abgesagt",
       "heading": "Abgesagt",
       "body": "{activity} auf der Reise {trip} ist abgesagt.",
-      "button": "Reise öffnen"
+      "button": "Reise öffnen",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: Bitte wähle neu",
@@ -183,7 +185,9 @@
     "location": "neuer Ort",
     "title": "neuer Name",
     "pickup": "neuer Abholort",
-    "dropoff": "neuer Ausstiegsort"
+    "dropoff": "neuer Ausstiegsort",
+    "confirm": "Bitte bestätige, dass du es gesehen hast.",
+    "backOn": "findet wieder statt"
   },
   "help": {
     "lost": "hat sich verlaufen",

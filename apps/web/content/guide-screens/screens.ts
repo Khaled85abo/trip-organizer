@@ -75,6 +75,7 @@ export type View =
   | 'roll-call'
   | 'safety'
   | 'screens'
+  | 'see-as'
   | 'settings'
   | 'tags'
   | 'today'
@@ -278,6 +279,17 @@ const list = {
     at: '2027-06-05T10:00:00+02:00',
     path: '/trips/{trip}/todo',
     open: [{ tap: button('notifications.label') }, { see: text('notifications.markAllRead') }],
+  },
+
+  'change-confirm': {
+    view: 'activity',
+    for: 'member/todos',
+    as: 'ahmed',
+    at: '2027-06-10T19:00:00+02:00',
+    path: '/trips/{trip}/activity/{boatHome}',
+    open: [{ see: text('actions.change.was') }],
+    scroll: { to: text('actions.change.was'), top: 240 },
+    parts: { was: { css: 'main li s' }, now: { css: 'main li s ~ strong' } },
   },
 
   // ── The day itself ───────────────────────────────────────────────────────
@@ -728,6 +740,37 @@ const list = {
     path: '/trips/{trip}/book',
     open: [{ see: text(word('lineJetty')) }],
     scroll: { to: text('book.questions.best'), top: 90 },
+  },
+  wifi: {
+    view: 'activity',
+    for: 'member/around',
+    as: 'ahmed',
+    at: '2027-06-12T09:20:00+02:00',
+    path: '/trips/{trip}/activity/{workshop}',
+    scroll: { to: { css: '#wifi' }, top: 200 },
+  },
+  'see-as': {
+    view: 'see-as',
+    for: 'organizer/readiness',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/see-as',
+    open: [
+      { tap: button('allergens.codes.peanuts') },
+      { tap: button('profile.accessibilityOptions.wheelchair') },
+    ],
+    scroll: { to: text('preview.member'), top: 60 },
+  },
+  'next-time': {
+    view: 'activity',
+    for: 'organizer/after',
+    as: 'sara',
+    device: 'desktop',
+    at: MONTHS_LATER,
+    path: '/trips/{trip}/activity/{dinner}',
+    open: [{ see: text(word('stepNote')) }],
+    scroll: { to: text('earlier.noteTitle'), top: 'middle' },
   },
   'good-to-know': {
     view: 'good-to-know',

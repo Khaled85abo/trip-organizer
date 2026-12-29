@@ -1,6 +1,6 @@
 # The guide's live screens
 
-Status: **built** (2026-12-26). All 60 screens of the guide (54 at first; two more came with the [quiet helpers](quiet-helpers.md) and four with the [shared moments](shared-moments.md), both on 2026-12-29) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
+Status: **built** (2026-12-26). All 72 screens of the guide (54 at first; on 2026-12-29 two more came with the [quiet helpers](quiet-helpers.md), four with the [shared moments](shared-moments.md), eight with [well prepared](well-prepared.md) and four with [close at hand](close-at-hand.md)) are the app's own screens, in ten languages, light and dark. Step 1 (*Pack for the trip*) was pushed the same day; step 2 converted the other 53 and dropped the three clips. Made faster on 2026-12-29 (section 7). Real phones have not been tried.
 
 ## 1. Why
 
@@ -50,7 +50,7 @@ flowchart LR
 - **Shared answers are kept once.** 56 screens need 122 different answers; each screen lists the ones it uses.
 - **Ids are replaced** by readable, stable ones (`guideBoat`), and the server's times by the story's. A new demo trip still moves some of them by seconds, so a full recording changes more lines than what really changed.
 - **Nothing secret is kept.** Session tokens and device ids are dropped; a signed file address or a token in an answer stops the recording.
-- **Pictures and streets** the answers point to are copied to `public/guide/media` and `public/guide/map`, once for all languages. Of the streets only the layers the app's map draws and the letters its names use are kept (`e2e/guide/streets.ts`): 0.3 MB instead of 1.3, the same picture to the pixel.
+- **Pictures and streets** the answers point to are copied to `public/guide/media` and `public/guide/map`, once for all languages. Of the streets only the layers the app's map draws, the places it looks for (`lib/map/nearby.ts`) and the letters its names use are kept (`e2e/guide/streets.ts`): 0.3 MB instead of 1.3, the same picture to the pixel.
 
 Then every live screen is opened from the recording alone: it must say the same words as the app did, find its numbered parts, and ask nothing that was not recorded.
 
@@ -102,7 +102,7 @@ Left out on purpose: the streets behind the maps (0.3 MB for a drawing). Without
 
 ## 5. Checks
 
-- `guide:check` (part of `npm run lint`): every screen is shown by a topic, has a page and a recording; every message it names exists in every language; every word, picture and street is there; no secrets; the email is the server's own; each view lists the words it uses; the streets hold what the map draws; the worker's list is what its topics show.
+- `guide:check` (part of `npm run lint`): every screen is shown by a topic, has a page and a recording; every message it names exists in every language; every word, picture and street is there; no secrets; the email is the server's own; each view lists the words it uses; the streets hold what the app uses of them; the worker's list is what its topics show.
 - Unit: the replay, the scene, the device, the figure and frame, the turns, the headers, and the worker keeping the guide with a trip.
 - Browser: `e2e/tests/guide.spec.ts` opens every live screen in a rotating language and fails when one asks for something that is not recorded, misses a part or a word, or cannot be opened; `e2e/tests/map.spec.ts` uses the map's live screen to test the map's cards; `e2e/tests/offline.spec.ts` (production build) reads a topic it never opened without signal.
 

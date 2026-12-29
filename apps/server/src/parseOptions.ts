@@ -234,6 +234,15 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // The northern lights: one answer for everyone, asked a few times an evening.
+    ...perFunction(['auroraForecast'], 20, 'Too many requests. Try again in a minute.', 'user'),
+    // What earlier trips remember (docs/plans/close-at-hand.md, section 6).
+    ...perFunction(
+      ['partnersFromBefore', 'menusFromBefore', 'notesFromBefore', 'saveStepNote'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
     // A found tag's page, without an account.
     ...perFunction(['foundTag'], 60, 'Too many requests. Try again in a minute.'),
     // The recipient's page, without an account: per address, like partner pages.

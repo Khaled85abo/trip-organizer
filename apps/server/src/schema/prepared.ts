@@ -9,11 +9,12 @@ import type { SchemaModule } from './modules';
 export const preparedSchema: SchemaModule = {
   definitions: [
     {
-      // Master only: the European Central Bank's rates of the day (I3), one row.
+      // Master only: what the server asked for once, for everyone: the European Central
+      // Bank's rates (I3) and the forecast of northern lights (I40), one row each.
       className: 'RateCache',
       fields: {
         key: { type: 'String', required: true },
-        /** `ExchangeRates` */
+        /** `ExchangeRates` or `AuroraForecast` */
         data: { type: 'Object', required: true },
         fetchedAt: { type: 'Date', required: true },
       },

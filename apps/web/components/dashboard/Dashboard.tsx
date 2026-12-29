@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Accessibility,
+  Check,
   CircleCheck,
   Clock,
   Download,
@@ -17,6 +18,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   type AllergenCode,
+  type ChangeAsk,
   type EmergencyContact,
   pickText,
   type ProfileSnapshot,
@@ -24,6 +26,7 @@ import {
   toLanguage,
   type TranslatableText,
 } from '@trip-organizer/shared';
+import { ChangeFacts } from '@/components/actions/ChangeFacts';
 import { FactIcon, type FactHue } from '@/components/activity/ActivityFacts';
 import { activityArt, activityTone, ModuleArt, type ArtKind } from '@/components/art/ModuleArt';
 import { AllergenChip } from '@/components/ui/AllergenChip';
@@ -123,6 +126,16 @@ export function Dashboard({ tripId }: { tripId: string }) {
     }
   };
 
+  /** After a phone call, say: the answer is marked as given for them. */
+  const confirmFor = async (actionId: string, memberId: string) => {
+    try {
+      await cloud('completeAction', { actionId, value: {}, onBehalfOf: memberId }, sessionToken);
+      await queryClient.invalidateQueries({ queryKey: key });
+    } catch (err) {
+      setStatus({ tone: 'danger', text: tr(errorKey(err) as 'errors.GENERIC') });
+    }
+  };
+
   const exportCsv = async (activityId: string) => {
     const { filename, csv } = await cloud<{ filename: string; csv: string }>(
       'exportActivityCsv',
@@ -137,8 +150,22 @@ export function Dashboard({ tripId }: { tripId: string }) {
     const k = a.activityId ?? 'trip';
     byActivity.set(k, [...(byActivity.get(k) ?? []), a]);
   }
-  const groups = [...byActivity].sort(([, a], [, b]) =>
-    (a[0]!.activityStartAt ?? '').localeCompare(b[0]!.activityStartAt ?? ''),
+  // Changes somebody has not confirmed yet come first: they are about soon.
+  const waits = (a: Completion['actions'][number]) =>
+    a.moduleKey === 'change' && !a.closedAt && a.missing.length > 0;
+  const groups = [...byActivity]
+    .map(
+      ([id, list]) => [id, [...list].sort((a, b) => Number(waits(b)) - Number(waits(a)))] as const,
+    )
+    .sort(
+      ([, a], [, b]) =>
+        Number(b.some(waits)) - Number(a.some(waits)) ||
+        (a[0]!.activityStartAt ?? '').localeCompare(b[0]!.activityStartAt ?? ''),
+    );
+  const changeOf = new Map(
+    (timeline?.actions ?? [])
+      .filter((a) => a.moduleKey === 'change')
+      .map((a) => [a.id, a.config as unknown as ChangeAsk]),
   );
 
   const activityOf = new Map((timeline?.activities ?? []).map((a) => [a.id, a]));
@@ -278,7 +305,32 @@ export function Dashboard({ tripId }: { tripId: string }) {
                         style={{ width: `${share * 100}%` }}
                       />
                     </div>
-                    {a.missing.length ? (
+                    {changeOf.has(a.id) ? (
+                      <ChangeFacts
+                        {...changeOf.get(a.id)!}
+                        timeZone={timeline!.trip.timeZone}
+                        compact
+                      />
+                    ) : null}
+                    {waits(a) ? (
+                      <div className="flex flex-col gap-1.5">
+                        <p className="text-sm text-text-muted">{t('confirmForHint')}</p>
+                        <ul className="flex flex-wrap gap-1.5">
+                          {a.missing.map((id) => (
+                            <li key={id}>
+                              <Button
+                                variant="secondary"
+                                aria-label={t('confirmFor', { name: names.get(id) ?? '—' })}
+                                onClick={() => void confirmFor(a.id, id)}
+                              >
+                                <Check aria-hidden className="size-4" />
+                                {names.get(id)}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : a.missing.length ? (
                       <p className="text-sm text-text-muted">
                         {t('missing', {
                           names: a.missing.map((id) => names.get(id)).join(', '),

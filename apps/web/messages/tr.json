@@ -281,7 +281,8 @@
     "TOO_MANY_VENUE_REQUESTS": "Beş soru zaten açık. Önce birini kapatın ya da karara bağlayın.",
     "VENUE_REQUEST_CLOSED": "Bu soru kapandı.",
     "ROLL_CALL_ENDED": "Bu sayım bitti. Yenisini başlatın.",
-    "TAG_PHONE_NEEDED": "Önce bir etiket bulunduğunda kimin aranacağını belirtin."
+    "TAG_PHONE_NEEDED": "Önce bir etiket bulunduğunda kimin aranacağını belirtin.",
+    "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi."
   },
   "tripNav": {
     "label": "Gezi",
@@ -368,7 +369,9 @@
       "wants_talk": "Biri konuşmak istiyor",
       "anniversary": "Bir yıl önce",
       "venue_answer": "Bir mekân yanıt verdi"
-    }
+    },
+    "pleaseConfirm": "Lütfen gördüğünüzü onaylayın.",
+    "previewEmpty": "Herkes burada kendi haberlerini alır. Bu bir önizleme olduğu için boş kalır."
   },
   "wizard": {
     "title": "Gezi planla",
@@ -639,7 +642,8 @@
       "title": "Etkinliğe bir başlık verin.",
       "start": "Bir tarih ve başlangıç saati seçin.",
       "end": "Bitiş, başlangıçtan önce olamaz.",
-      "deadline": "Yanıtlar etkinlik başlamadan kapanmalı."
+      "deadline": "Yanıtlar etkinlik başlamadan kapanmalı.",
+      "wifi": "Wi-Fi’yi kontrol edin: ağ adı en fazla 32 karakter, şifre 8–63 karakter ya da hiç olmaz."
     },
     "hints": {
       "emptyMenu": "Menü boş",
@@ -859,6 +863,13 @@
       "hintsWaiting": "Kontrol edilecek bir şey var",
       "tripQuestions": "Gezi soruları",
       "nothing": "Bu gezi için bir şey planlanmadı."
+    },
+    "confirm": {
+      "title": "Katılımcılar bunu okuyacak",
+      "ask": "Herkesten onay isteyin",
+      "hint": "Herkes kaydırarak onaylar, siz de kimin onaylamadığını görürsünüz.",
+      "suggested": "Burada iyi bir fikir: iki günden az kaldı. Kimin onaylamadığını görürsünüz.",
+      "again": "Önceki bir değişiklik hâlâ onay bekliyor, bu yüzden herkese yeniden soruluyor."
     }
   },
   "invite": {
@@ -1147,7 +1158,21 @@
       "slot": "Saat ayırtın",
       "ack": "Bunu okudum",
       "rsvp": "Katılıyor musunuz: {activity}?",
-      "travel": "Nasıl gideceksiniz?"
+      "travel": "Nasıl gideceksiniz?",
+      "change": "Değişikliği onaylayın"
+    },
+    "change": {
+      "seen": "Değişikliği gördüm",
+      "was": "Önce:",
+      "now": "Şimdi:",
+      "time": "Saat",
+      "place": "Yer",
+      "from": "Alış noktası",
+      "to": "Bırakış noktası",
+      "cancelled": "Bu iptal edildi.",
+      "backOn": "Yeniden yapılacak.",
+      "moved": "Haritadaki yer değişti.",
+      "noPlace": "Henüz yer yok"
     }
   },
   "meal": {
@@ -1260,7 +1285,9 @@
     "heroTitle": "Yanıtlar ve ihtiyaçlar",
     "heroTagline": "Kim yanıtladı, kime hatırlatma gerekiyor ve mutfağın neyi bilmesi gerekiyor.",
     "statsLabel": "Bir bakışta",
-    "actionsHint": "Henüz yanıtlamayanlara tek dokunuşla hatırlatın."
+    "actionsHint": "Henüz yanıtlamayanlara tek dokunuşla hatırlatın.",
+    "confirmForHint": "Henüz onaylamayanlar. Biriyle konuştunuz mu? Onun yerine onaylayın:",
+    "confirmFor": "{name} adına onayla"
   },
   "report": {
     "back": "Genel bakışa dön",
@@ -1371,7 +1398,8 @@
     "moreFor": "Daha fazlası: {name}",
     "linkMenu": "Bu bağlantı için daha fazlası",
     "askVenues": "Henüz karar vermediniz mi? Birkaç mekâna sorun",
-    "askVenuesHint": "Tek soru, fiyatlar ve menüler yan yana."
+    "askVenuesHint": "Tek soru, fiyatlar ve menüler yan yana.",
+    "seePage": "Sayfalarını gör"
   },
   "partnerView": {
     "for": "Kime: {partner}",
@@ -1452,7 +1480,8 @@
       "NETWORK": "Yükleme sunucuya ulaşmadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "GENERIC": "Yükleme başarısız oldu. Tekrar deneyin.",
       "TOO_LONG": "Bu video pano için çok uzun. Kısaltıp tekrar deneyin.",
-      "VIDEO_UNAVAILABLE": "Şu anda video eklenemiyor. Daha sonra tekrar deneyin."
+      "VIDEO_UNAVAILABLE": "Şu anda video eklenemiyor. Daha sonra tekrar deneyin.",
+      "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi."
     },
     "preparing": "Hazırlanıyor…"
   },
@@ -3973,5 +4002,132 @@
     "paperSize": "Kâğıt boyutu",
     "printPoster": "Posteri yazdır",
     "noMap": "Harita bu cihazda çizilemedi."
+  },
+  "preview": {
+    "title": "Geziyi başkası gibi gör…",
+    "tagline": "Ona diğerlerinin göreceği gibi, onlardan önce bakın.",
+    "who": "Bir anlığına kimsiniz?",
+    "member": "Bir katılımcı",
+    "guide": "Bir grup rehberi",
+    "needsHint": "Menülerin, uyarıların ve yerlerin nasıl göründüğünü görmek için ihtiyaç ekleyin. Bunlar belirli birine ait değildir.",
+    "diet": "Beslenme",
+    "noAlcohol": "Alkolsüz",
+    "allergens": "Alerjiler",
+    "severe": "Ağır alerji",
+    "access": "Erişim ve konfor",
+    "start": "Geziyi göster",
+    "safe": "Kimse fark etmez, dokunduğunuz hiçbir şey gönderilmez veya kaydedilmez. Kendi hesabınızla kalırsınız ve bu yalnızca bu sekmede geçerlidir.",
+    "strip": {
+      "label": "Önizleme",
+      "member": "Geziyi katılımcı olarak görüyorsunuz",
+      "guide": "Geziyi grup rehberi olarak görüyorsunuz",
+      "withNeeds": "ihtiyaçlarla",
+      "nothingSent": "Hiçbir şey gönderilmez veya kaydedilmez.",
+      "refused": "Bu gönderilmedi: yalnızca bir önizleme.",
+      "stop": "Bitir"
+    },
+    "closed": {
+      "back": "Gezim’e dön",
+      "own": {
+        "title": "Bu ekran kişiye özeldir",
+        "body": "Katılımcı burada kendi bilgilerini görür. Önizleme yalnızca sizinkileri gösterirdi, bu yüzden hiçbir şey göstermez."
+      },
+      "organizers": {
+        "title": "Bu ekran yalnızca organizatörlerde var",
+        "body": "Diğerleri onu hiç görmez, bağlantısını bile. Kullanmak için önizlemeyi bitirin."
+      },
+      "guides": {
+        "title": "Bu ekran yalnızca organizatörlerde ve grup rehberlerinde var",
+        "body": "Görmek için geziye grup rehberi olarak bakın."
+      }
+    },
+    "partners": {
+      "title": "İş ortaklarının sayfaları",
+      "hint": "Her bağlantının tam olarak gösterdiği şey. Buradan bakmak ziyaret sayılmaz.",
+      "none": "Şu anda hiçbir iş ortağının çalışan bağlantısı yok.",
+      "toPartners": "İş ortaklarına git",
+      "unnamed": "Bir iş ortağı",
+      "theirPage": "Bu, {partner} için açılan sayfadır, sizin dilinizde. Düğmeleri burada kapalıdır."
+    },
+    "ownSettings": "Herkesin burada kendi ayarları da vardır: dil, görünüm, bildirimler. Önizlemeyi bitirince sizinkiler geri gelir."
+  },
+  "wifi": {
+    "title": "Wi-Fi",
+    "network": "Ağ",
+    "password": "Şifre",
+    "open": "Şifre yok: ağ herkese açık.",
+    "copy": "Şifreyi kopyala",
+    "showCode": "Kodu göster",
+    "print": "Kapı için yazdır",
+    "scan": "Bağlanmak için telefonun kamerasını koda tutun.",
+    "codeLabel": "{name} ağına bağlanma kodu",
+    "editor": {
+      "on": "Burada Wi-Fi var",
+      "hint": "Grup bunu adımda, taranacak bir kodla görür. İş ortakları ve ekranlar asla görmez. Gezi arşivlenince silinir.",
+      "networkHint": "Telefonlarda göründüğü gibi.",
+      "passwordHint": "8–63 karakter. Ağ açıksa boş bırakın.",
+      "note": "Bilmekte fayda var",
+      "noteHint": "Örneğin: oda numarası ve soyadıyla giriş yapın."
+    }
+  },
+  "nearby": {
+    "title": "Yakında",
+    "hint": "Haritada gösterilir, yalnızca bu telefonda.",
+    "kinds": {
+      "toilet": "Tuvalet",
+      "water": "İçme suyu",
+      "pharmacy": "Eczane",
+      "atm": "Bankamatik"
+    },
+    "zoomIn": "Görmek için yakınlaştırın",
+    "fromYou": "Bulunduğunuz yerden",
+    "fromStep": "{step} konumundan",
+    "looking": "Haritada aranıyor…",
+    "none": "15 dakikalık yürüme mesafesinde bulunamadı: {kinds}.",
+    "honest": "OpenStreetMap’ten alınır; her yeri bilmez. Kapalı, ücretli veya basamaklı olabilir.",
+    "directionsTo": "Yol tarifi: {place}",
+    "nearestToilet": "Haritadaki en yakın tuvalet: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Önceki bir geziden",
+    "partnersHint": "Daha önce düzenlediğiniz gezilerin iş ortakları. Eklediğinizde iletişim bilgileri bu geziye kopyalanır.",
+    "times": "{count, plural, one {# gezi} other {# gezi}}",
+    "lastFor": "Son olarak: {title}, {date}",
+    "lastOn": "Son olarak: {date}",
+    "add": "Ekle",
+    "addName": "{name} ekle",
+    "added": "{name} artık bu gezide. Hangi adımlar için olduğunu bildiğinizde bir bağlantı oluşturun.",
+    "showAll": "Tümünü göster ({count})",
+    "menuButton": "Önceki bir menüden başlayın",
+    "menuPick": "{name} menüsünü kullanın, {date}",
+    "menuTaken": "Bu, {name} menüsü ({date}). Kaydetmeden önce restoranla kontrol edin: yemekler, alerjenler ve fiyatlar değişmiş olabilir.",
+    "noteAdd": "Bir dahaki sefere not yazın",
+    "noteTitle": "Bir dahaki sefere",
+    "noteWho": "Yalnızca bu gezinin organizatörleri görür; başka bir gezide burada yeniden bir adım planladıklarında da.",
+    "noteLabel": "Hatırlanması gerekenler",
+    "noteHint": "Yer hakkında, kişiler hakkında değil.",
+    "notePlaceholder": "Saat 10 için yer ayırtın; sonra kalabalık oluyor.",
+    "notesTitle": "Buradaki son seferden",
+    "noteChip": "Geçen sefer: {text}",
+    "thisTrip": "bu gezide daha önce"
+  },
+  "aurora": {
+    "good": "Bu gece {pole, select, south {güney} other {kuzey}} ışıklarını görme ihtimali yüksek",
+    "some": "Bu gece {pole, select, south {güney} other {kuzey}} ışıklarını görme ihtimali var, ama düşük",
+    "open": "Gökyüzünün yeterince açık olması bekleniyor.",
+    "but": {
+      "clouds": "Bulut bekleniyor: aralıklarına bakın",
+      "unknown": "Bulut durumu henüz bilinmiyor",
+      "low": "Ufka yakın, {pole, select, south {güney} other {kuzey}} yönünde"
+    },
+    "tipsTitle": "Nasıl görülür",
+    "tips": {
+      "dark": "Sokak lambalarından uzaklaşın ve gözlerinize karanlıkta on dakika verin.",
+      "look": "{pole, select, south {Güney} other {Kuzey}} yönüne, güçlü olduklarında ise tam yukarıya bakın.",
+      "camera": "Telefonun gece modu gözden fazlasını gösterir: sabit tutun.",
+      "warm": "Sandığınızdan daha kalın giyinin: hareketsiz bekleyeceksiniz."
+    },
+    "source": "Tahmin: NOAA Uzay Hava Tahmin Merkezi (K indeksi {kp}); bulutlar uygulamanın hava durumundan. Kimse söz veremez.",
+    "hours": "{from} – {to}"
   }
 }

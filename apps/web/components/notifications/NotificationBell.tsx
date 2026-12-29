@@ -14,6 +14,7 @@ import {
   useNotifications,
   type NotificationItem,
 } from '@/lib/parse/notifications';
+import { useIsPreviewing } from '@/lib/preview/preview';
 import { usePortalContainer } from '@/lib/theme/usePortalContainer';
 
 const kinds = notificationKinds;
@@ -65,7 +66,10 @@ export function NotificationBell({
   const t = useTranslations('notifications');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
-  const { data = [] } = useNotifications();
+  // In a preview (lib/preview) the organizer's own news is not part of what the others see.
+  const previewing = useIsPreviewing();
+  const { data: news = [] } = useNotifications();
+  const data = previewing ? [] : news;
   const markRead = useCloud<{ ids?: string[] }>('markNotificationsRead', [notificationsKey]);
   const [triggerRef, container] = usePortalContainer();
   const unread = data.filter((n) => !n.readAt).length;
@@ -86,7 +90,8 @@ export function NotificationBell({
           ),
       });
     }
-    return t(`kinds.${kind}`, notificationValues(n.payload));
+    const line = t(`kinds.${kind}`, notificationValues(n.payload));
+    return p.confirm ? `${line} ${t('pleaseConfirm')}` : line;
   };
 
   return (
@@ -117,7 +122,9 @@ export function NotificationBell({
         >
           <h2 className="px-3 pb-2 pt-2 text-xl font-extrabold">{t('title')}</h2>
           {data.length === 0 ? (
-            <p className="px-3 pb-3 text-sm text-text-muted">{t('empty')}</p>
+            <p className="px-3 pb-3 text-sm text-text-muted">
+              {t(previewing ? 'previewEmpty' : 'empty')}
+            </p>
           ) : (
             <ul className="flex max-h-[60dvh] flex-col overflow-y-auto">
               {data.map((n) => {

@@ -281,7 +281,8 @@
     "TOO_MANY_VENUE_REQUESTS": "Five questions are open already. Close or decide one first.",
     "VENUE_REQUEST_CLOSED": "This question is closed.",
     "ROLL_CALL_ENDED": "This count has ended. Start a new one.",
-    "TAG_PHONE_NEEDED": "First say who to call when a tag is found."
+    "TAG_PHONE_NEEDED": "First say who to call when a tag is found.",
+    "PREVIEW": "This is only a preview: nothing was sent."
   },
   "tripNav": {
     "label": "Trip",
@@ -368,7 +369,9 @@
       "wants_talk": "Someone wants to talk",
       "anniversary": "One year ago",
       "venue_answer": "A venue answered"
-    }
+    },
+    "pleaseConfirm": "Please confirm that you have seen it.",
+    "previewEmpty": "Everyone gets their own news here. This is a preview, so it stays empty."
   },
   "wizard": {
     "title": "Plan a trip",
@@ -639,7 +642,8 @@
       "title": "Give the activity a title.",
       "start": "Choose a date and a start time.",
       "end": "It cannot end before it starts.",
-      "deadline": "Answers must close before the activity starts."
+      "deadline": "Answers must close before the activity starts.",
+      "wifi": "Check the Wi-Fi: a network has a name of at most 32 letters, and a password of 8 to 63 characters or none."
     },
     "hints": {
       "emptyMenu": "The menu is empty",
@@ -859,6 +863,13 @@
       "hintsWaiting": "Something to check",
       "tripQuestions": "Trip questions",
       "nothing": "Nothing was planned for this trip."
+    },
+    "confirm": {
+      "title": "Members will read",
+      "ask": "Ask everyone to confirm",
+      "hint": "Everyone slides to confirm, and you see who has not.",
+      "suggested": "A good idea here: it is less than two days away. You see who has not confirmed.",
+      "again": "An earlier change is still waiting for answers, so everyone is asked again."
     }
   },
   "invite": {
@@ -1147,7 +1158,21 @@
       "slot": "Book a time",
       "ack": "I have read this",
       "rsvp": "Join {activity}?",
-      "travel": "How will you travel?"
+      "travel": "How will you travel?",
+      "change": "Confirm the change"
+    },
+    "change": {
+      "seen": "I have seen the change",
+      "was": "Was:",
+      "now": "Now:",
+      "time": "Time",
+      "place": "Place",
+      "from": "Pickup",
+      "to": "Drop-off",
+      "cancelled": "This is cancelled.",
+      "backOn": "It is on again.",
+      "moved": "The place on the map has moved.",
+      "noPlace": "No place yet"
     }
   },
   "meal": {
@@ -1260,7 +1285,9 @@
     "heroTitle": "Answers and needs",
     "heroTagline": "Who has answered, who needs a nudge, and what the kitchen should know.",
     "statsLabel": "At a glance",
-    "actionsHint": "Remind the ones who have not answered yet with one tap."
+    "actionsHint": "Remind the ones who have not answered yet with one tap.",
+    "confirmForHint": "Not confirmed yet. Have you talked to someone? Confirm for them:",
+    "confirmFor": "Confirm for {name}"
   },
   "report": {
     "back": "Back to the dashboard",
@@ -1371,7 +1398,8 @@
     "moreFor": "More for {name}",
     "linkMenu": "More for this link",
     "askVenues": "Not decided yet? Ask several venues",
-    "askVenuesHint": "One question, and their prices and menus side by side."
+    "askVenuesHint": "One question, and their prices and menus side by side.",
+    "seePage": "See their page"
   },
   "partnerView": {
     "for": "For {partner}",
@@ -1452,7 +1480,8 @@
       "NETWORK": "The upload didn't reach the server. Check your connection and try again.",
       "GENERIC": "The upload failed. Try again.",
       "TOO_LONG": "That video is too long for the wall. Trim it and try again.",
-      "VIDEO_UNAVAILABLE": "Videos can't be added right now. Try again later."
+      "VIDEO_UNAVAILABLE": "Videos can't be added right now. Try again later.",
+      "PREVIEW": "This is only a preview: nothing was sent."
     },
     "preparing": "Preparing…"
   },
@@ -3973,5 +4002,132 @@
     "paperSize": "Paper size",
     "printPoster": "Print the poster",
     "noMap": "The map could not be drawn on this device."
+  },
+  "preview": {
+    "title": "See the trip as…",
+    "tagline": "Look at it the way the others will, before they do.",
+    "who": "Who are you for a moment?",
+    "member": "A member",
+    "guide": "A group guide",
+    "needsHint": "Add needs to see how menus, warnings and places look with them. They are nobody’s in particular.",
+    "diet": "Diet",
+    "noAlcohol": "No alcohol",
+    "allergens": "Allergies",
+    "severe": "Severe allergy",
+    "access": "Access and comfort",
+    "start": "Show me the trip",
+    "safe": "Nobody notices, and nothing you tap is sent or saved. You stay signed in as yourself, and only in this tab.",
+    "strip": {
+      "label": "Preview",
+      "member": "You see the trip as a member",
+      "guide": "You see the trip as a group guide",
+      "withNeeds": "with needs",
+      "nothingSent": "Nothing is sent or saved.",
+      "refused": "That was not sent: this is only a preview.",
+      "stop": "Stop"
+    },
+    "closed": {
+      "back": "To My Trip",
+      "own": {
+        "title": "This screen belongs to each person",
+        "body": "A member sees their own things here. A preview would only show yours, so it shows nothing."
+      },
+      "organizers": {
+        "title": "Only organizers have this screen",
+        "body": "The others never see it, not even a link to it. Stop the preview to use it."
+      },
+      "guides": {
+        "title": "Only organizers and group guides have this screen",
+        "body": "Look at the trip as a group guide to see it."
+      }
+    },
+    "partners": {
+      "title": "The partners’ pages",
+      "hint": "Exactly what each link shows. Looking here is not counted as a visit.",
+      "none": "No partner has a link that works right now.",
+      "toPartners": "To Partners",
+      "unnamed": "A partner",
+      "theirPage": "This is the page {partner} gets, in your language. Their buttons are switched off here."
+    },
+    "ownSettings": "Everyone also has their own settings here: language, appearance, notifications. Yours are back when you stop the preview."
+  },
+  "wifi": {
+    "title": "Wi-Fi",
+    "network": "Network",
+    "password": "Password",
+    "open": "No password: the network is open.",
+    "copy": "Copy password",
+    "showCode": "Show code",
+    "print": "Print for the door",
+    "scan": "Point a phone’s camera at the code to join.",
+    "codeLabel": "Code that joins {name}",
+    "editor": {
+      "on": "There is Wi-Fi here",
+      "hint": "The group sees it on the step, with a code to scan. Partners and screens never do. It is deleted when the trip is archived.",
+      "networkHint": "Exactly as phones list it.",
+      "passwordHint": "8 to 63 characters. Leave it empty for an open network.",
+      "note": "Good to know",
+      "noteHint": "For example: log in with your room number and surname."
+    }
+  },
+  "nearby": {
+    "title": "Nearby",
+    "hint": "Shown on the map, on this phone only.",
+    "kinds": {
+      "toilet": "Toilet",
+      "water": "Drinking water",
+      "pharmacy": "Pharmacy",
+      "atm": "Cash machine"
+    },
+    "zoomIn": "Zoom in to see them",
+    "fromYou": "From where you are",
+    "fromStep": "From {step}",
+    "looking": "Looking on the map…",
+    "none": "Not found within a 15-minute walk: {kinds}.",
+    "honest": "From OpenStreetMap, which does not know every place. It may be closed, cost money or have steps.",
+    "directionsTo": "Directions: {place}",
+    "nearestToilet": "Nearest toilet on the map: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "From an earlier trip",
+    "partnersHint": "Partners from the trips you organized before. Adding one copies its contact to this trip.",
+    "times": "{count, plural, one {# trip} other {# trips}}",
+    "lastFor": "Last: {title}, {date}",
+    "lastOn": "Last: {date}",
+    "add": "Add",
+    "addName": "Add {name}",
+    "added": "{name} is in this trip now. Make a link once you know which steps it is for.",
+    "showAll": "Show all {count}",
+    "menuButton": "Start from an earlier menu",
+    "menuPick": "Use the menu from {name}, {date}",
+    "menuTaken": "This is the menu from {name}, {date}. Check it with the restaurant before you save: dishes, allergens and prices may have changed.",
+    "noteAdd": "Write a note for next time",
+    "noteTitle": "For next time",
+    "noteWho": "Only this trip’s organizers see it, also when they plan a step here again on another trip.",
+    "noteLabel": "What to remember",
+    "noteHint": "About the place, not about people.",
+    "notePlaceholder": "Book the 10:00 slot; it gets crowded later.",
+    "notesTitle": "From the last time here",
+    "noteChip": "Last time: {text}",
+    "thisTrip": "earlier on this trip"
+  },
+  "aurora": {
+    "good": "Good chance of {pole, select, south {southern} other {northern}} lights tonight",
+    "some": "Some chance of {pole, select, south {southern} other {northern}} lights tonight",
+    "open": "The sky is forecast to be clear enough.",
+    "but": {
+      "clouds": "Clouds are forecast: look for gaps",
+      "unknown": "The clouds are not known yet",
+      "low": "Low above the horizon, to the {pole, select, south {south} other {north}}"
+    },
+    "tipsTitle": "How to see them",
+    "tips": {
+      "dark": "Get away from street lights, and give your eyes ten minutes in the dark.",
+      "look": "Look to the {pole, select, south {south} other {north}}, and straight up when they are strong.",
+      "camera": "A phone’s night mode shows more than the eye: hold it still.",
+      "warm": "Dress warmer than you think: you will be standing still."
+    },
+    "source": "Forecast by NOAA’s Space Weather Prediction Center (K index {kp}), with the clouds from the app’s weather. Nobody can promise them.",
+    "hours": "{from} to {to}"
   }
 }

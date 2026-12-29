@@ -52,4 +52,8 @@ export * from './places/practical';
 export * from './places/phrases';
 export * from './book';
 export * from './footprint';
+export * from './changeAsk';
+export * from './wifi';
+export * from './earlier';
+export * from './aurora';
 export * from './csv';

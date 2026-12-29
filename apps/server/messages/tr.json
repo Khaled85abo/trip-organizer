@@ -31,13 +31,15 @@
       "subject": "{trip}: değişiklik var: {activity}",
       "heading": "Plan değişti",
       "body": "Değişen: {activity}: {changes}.",
-      "button": "Yenilikleri gör"
+      "button": "Yenilikleri gör",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: iptal edildi: {activity}",
       "heading": "İptal edildi",
       "body": "İptal edildi: {activity} ({trip}).",
-      "button": "Geziyi aç"
+      "button": "Geziyi aç",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: lütfen yeniden seçin",
@@ -183,7 +185,9 @@
     "location": "yeni yer",
     "title": "yeni ad",
     "pickup": "yeni alış noktası",
-    "dropoff": "yeni bırakış noktası"
+    "dropoff": "yeni bırakış noktası",
+    "confirm": "Lütfen gördüğünüzü onaylayın.",
+    "backOn": "yeniden yapılacak"
   },
   "help": {
     "lost": "kayboldu",

@@ -281,7 +281,8 @@
     "TOO_MANY_VENUE_REQUESTS": "Cinq questions sont déjà ouvertes. Fermez-en ou décidez-en une d’abord.",
     "VENUE_REQUEST_CLOSED": "Cette question est close.",
     "ROLL_CALL_ENDED": "Cet appel est terminé. Commencez-en un nouveau.",
-    "TAG_PHONE_NEEDED": "Indiquez d’abord qui appeler quand une étiquette est trouvée."
+    "TAG_PHONE_NEEDED": "Indiquez d’abord qui appeler quand une étiquette est trouvée.",
+    "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé."
   },
   "tripNav": {
     "label": "Voyage",
@@ -368,7 +369,9 @@
       "wants_talk": "Quelqu’un souhaite parler",
       "anniversary": "Il y a un an",
       "venue_answer": "Un lieu a répondu"
-    }
+    },
+    "pleaseConfirm": "Merci de confirmer que vous l’avez vu.",
+    "previewEmpty": "Chacun reçoit ici ses propres nouvelles. Ceci est un aperçu : la liste reste vide."
   },
   "wizard": {
     "title": "Planifier un voyage",
@@ -639,7 +642,8 @@
       "title": "Donnez un titre à l’activité.",
       "start": "Choisissez une date et une heure de début.",
       "end": "La fin ne peut pas précéder le début.",
-      "deadline": "Les réponses doivent se fermer avant le début de l’activité."
+      "deadline": "Les réponses doivent se fermer avant le début de l’activité.",
+      "wifi": "Vérifiez le Wi-Fi : un nom de 32 caractères au plus, et un mot de passe de 8 à 63 caractères, ou aucun."
     },
     "hints": {
       "emptyMenu": "Le menu est vide",
@@ -859,6 +863,13 @@
       "hintsWaiting": "Quelque chose à vérifier",
       "tripQuestions": "Questions du voyage",
       "nothing": "Rien n’a été prévu pour ce voyage."
+    },
+    "confirm": {
+      "title": "Ce que liront les participants",
+      "ask": "Demander à chacun de confirmer",
+      "hint": "Chacun fait glisser pour confirmer, et vous voyez qui ne l’a pas fait.",
+      "suggested": "Une bonne idée ici : c’est dans moins de deux jours. Vous voyez qui n’a pas confirmé.",
+      "again": "Un changement précédent attend encore des réponses : tout le monde est interrogé à nouveau."
     }
   },
   "invite": {
@@ -1147,7 +1158,21 @@
       "slot": "Réserver un horaire",
       "ack": "J’ai lu ceci",
       "rsvp": "Participer : {activity} ?",
-      "travel": "Comment voyagez-vous ?"
+      "travel": "Comment voyagez-vous ?",
+      "change": "Confirmer le changement"
+    },
+    "change": {
+      "seen": "J’ai vu le changement",
+      "was": "Avant :",
+      "now": "Maintenant :",
+      "time": "Horaire",
+      "place": "Lieu",
+      "from": "Prise en charge",
+      "to": "Dépose",
+      "cancelled": "C’est annulé.",
+      "backOn": "Elle a de nouveau lieu.",
+      "moved": "Le lieu a changé sur la carte.",
+      "noPlace": "Pas encore de lieu"
     }
   },
   "meal": {
@@ -1260,7 +1285,9 @@
     "heroTitle": "Réponses et besoins",
     "heroTagline": "Qui a répondu, qui a besoin d’un rappel, et ce que la cuisine doit savoir.",
     "statsLabel": "En un coup d’œil",
-    "actionsHint": "Relancez d’un geste ceux qui n’ont pas encore répondu."
+    "actionsHint": "Relancez d’un geste ceux qui n’ont pas encore répondu.",
+    "confirmForHint": "Pas encore confirmé. Vous avez parlé à quelqu’un ? Confirmez pour cette personne :",
+    "confirmFor": "Confirmer pour {name}"
   },
   "report": {
     "back": "Retour à la vue d’ensemble",
@@ -1371,7 +1398,8 @@
     "moreFor": "Plus pour {name}",
     "linkMenu": "Plus pour ce lien",
     "askVenues": "Pas encore décidé ? Interrogez plusieurs lieux",
-    "askVenuesHint": "Une seule question, les prix et les menus côte à côte."
+    "askVenuesHint": "Une seule question, les prix et les menus côte à côte.",
+    "seePage": "Voir leur page"
   },
   "partnerView": {
     "for": "Pour {partner}",
@@ -1452,7 +1480,8 @@
       "NETWORK": "L’envoi n’a pas atteint le serveur. Vérifiez votre connexion et réessayez.",
       "GENERIC": "L’envoi a échoué. Réessayez.",
       "TOO_LONG": "Cette vidéo est trop longue pour le mur. Raccourcissez-la et réessayez.",
-      "VIDEO_UNAVAILABLE": "Impossible d’ajouter des vidéos pour le moment. Réessayez plus tard."
+      "VIDEO_UNAVAILABLE": "Impossible d’ajouter des vidéos pour le moment. Réessayez plus tard.",
+      "PREVIEW": "Ce n’est qu’un aperçu : rien n’a été envoyé."
     },
     "preparing": "Préparation…"
   },
@@ -3973,5 +4002,132 @@
     "paperSize": "Format du papier",
     "printPoster": "Imprimer l’affiche",
     "noMap": "La carte n’a pas pu être dessinée sur cet appareil."
+  },
+  "preview": {
+    "title": "Voir le voyage comme…",
+    "tagline": "Regardez-le comme les autres le verront, avant eux.",
+    "who": "Qui êtes-vous pour un instant ?",
+    "member": "Un participant",
+    "guide": "Un guide de groupe",
+    "needsHint": "Ajoutez des besoins pour voir les menus, les avertissements et les lieux avec eux. Ce ne sont ceux de personne en particulier.",
+    "diet": "Régime",
+    "noAlcohol": "Sans alcool",
+    "allergens": "Allergies",
+    "severe": "Allergie grave",
+    "access": "Accessibilité et confort",
+    "start": "Montrer le voyage",
+    "safe": "Personne ne le remarque, et rien de ce que vous touchez n’est envoyé ni enregistré. Vous restez connecté sous votre nom, et cela ne vaut que dans cet onglet.",
+    "strip": {
+      "label": "Aperçu",
+      "member": "Vous voyez le voyage comme un participant",
+      "guide": "Vous voyez le voyage comme un guide de groupe",
+      "withNeeds": "avec des besoins",
+      "nothingSent": "Rien n’est envoyé ni enregistré.",
+      "refused": "Rien n’est parti : ce n’est qu’un aperçu.",
+      "stop": "Arrêter"
+    },
+    "closed": {
+      "back": "Vers Mon voyage",
+      "own": {
+        "title": "Cet écran est propre à chacun",
+        "body": "Un participant y voit ses propres affaires. L’aperçu ne montrerait que les vôtres : il ne montre donc rien."
+      },
+      "organizers": {
+        "title": "Seuls les organisateurs ont cet écran",
+        "body": "Les autres ne le voient jamais, pas même un lien. Arrêtez l’aperçu pour l’utiliser."
+      },
+      "guides": {
+        "title": "Seuls les organisateurs et les guides de groupe ont cet écran",
+        "body": "Regardez le voyage comme un guide de groupe pour le voir."
+      }
+    },
+    "partners": {
+      "title": "Les pages des partenaires",
+      "hint": "Exactement ce que montre chaque lien. Regarder ici ne compte pas comme une visite.",
+      "none": "Aucun partenaire n’a de lien actif en ce moment.",
+      "toPartners": "Vers Partenaires",
+      "unnamed": "Un partenaire",
+      "theirPage": "Voici la page que reçoit {partner}, dans votre langue. Ses boutons sont désactivés ici."
+    },
+    "ownSettings": "Chacun a aussi ses propres réglages ici : langue, apparence, notifications. Les vôtres reviennent quand vous arrêtez l’aperçu."
+  },
+  "wifi": {
+    "title": "Wi-Fi",
+    "network": "Réseau",
+    "password": "Mot de passe",
+    "open": "Pas de mot de passe : le réseau est ouvert.",
+    "copy": "Copier le mot de passe",
+    "showCode": "Afficher le code",
+    "print": "Imprimer pour la porte",
+    "scan": "Pointez l’appareil photo d’un téléphone vers le code pour vous connecter.",
+    "codeLabel": "Code pour se connecter à {name}",
+    "editor": {
+      "on": "Il y a du Wi-Fi ici",
+      "hint": "Le groupe le voit sur l’étape, avec un code à scanner. Les partenaires et les écrans, jamais. Il est supprimé quand le voyage est archivé.",
+      "networkHint": "Exactement comme les téléphones l’affichent.",
+      "passwordHint": "De 8 à 63 caractères. Laissez vide pour un réseau ouvert.",
+      "note": "Bon à savoir",
+      "noteHint": "Par exemple : connectez-vous avec le numéro de chambre et le nom."
+    }
+  },
+  "nearby": {
+    "title": "À proximité",
+    "hint": "Affiché sur la carte, sur ce téléphone seulement.",
+    "kinds": {
+      "toilet": "Toilettes",
+      "water": "Eau potable",
+      "pharmacy": "Pharmacie",
+      "atm": "Distributeur de billets"
+    },
+    "zoomIn": "Zoomez pour les voir",
+    "fromYou": "Depuis votre position",
+    "fromStep": "Depuis {step}",
+    "looking": "Recherche sur la carte…",
+    "none": "Introuvable à moins de 15 minutes à pied : {kinds}.",
+    "honest": "D’après OpenStreetMap, qui ne connaît pas tous les lieux. L’endroit peut être fermé, payant ou avoir des marches.",
+    "directionsTo": "Itinéraire : {place}",
+    "nearestToilet": "Toilettes les plus proches sur la carte : {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "D’un voyage précédent",
+    "partnersHint": "Les partenaires des voyages que vous avez déjà organisés. En ajouter un copie ses coordonnées dans ce voyage.",
+    "times": "{count, plural, one {# voyage} many {# voyages} other {# voyages}}",
+    "lastFor": "Dernière fois : {title}, {date}",
+    "lastOn": "Dernière fois : {date}",
+    "add": "Ajouter",
+    "addName": "Ajouter {name}",
+    "added": "{name} fait maintenant partie de ce voyage. Créez un lien quand vous saurez pour quelles étapes.",
+    "showAll": "Tout afficher ({count})",
+    "menuButton": "Partir d’un menu précédent",
+    "menuPick": "Utiliser le menu de {name}, {date}",
+    "menuTaken": "Voici le menu de {name}, {date}. Vérifiez-le avec le restaurant avant d’enregistrer : les plats, les allergènes et les prix ont pu changer.",
+    "noteAdd": "Écrire une note pour la prochaine fois",
+    "noteTitle": "Pour la prochaine fois",
+    "noteWho": "Seuls les organisateurs de ce voyage la voient, y compris quand ils prévoient à nouveau une étape ici lors d’un autre voyage.",
+    "noteLabel": "À retenir",
+    "noteHint": "Sur le lieu, pas sur les personnes.",
+    "notePlaceholder": "Réservez le créneau de 10 h, il y a du monde ensuite.",
+    "notesTitle": "De la dernière fois ici",
+    "noteChip": "La dernière fois : {text}",
+    "thisTrip": "plus tôt dans ce voyage"
+  },
+  "aurora": {
+    "good": "Bonnes chances de voir des aurores {pole, select, south {australes} other {boréales}} cette nuit",
+    "some": "Quelques chances de voir des aurores {pole, select, south {australes} other {boréales}} cette nuit",
+    "open": "Le ciel devrait être assez dégagé.",
+    "but": {
+      "clouds": "Des nuages sont prévus : guettez les éclaircies",
+      "unknown": "On ne sait pas encore s’il y aura des nuages",
+      "low": "Bas sur l’horizon, vers le {pole, select, south {sud} other {nord}}"
+    },
+    "tipsTitle": "Comment les voir",
+    "tips": {
+      "dark": "Éloignez-vous des lampadaires et laissez à vos yeux dix minutes dans le noir.",
+      "look": "Regardez vers le {pole, select, south {sud} other {nord}}, et droit au-dessus de vous quand elles sont fortes.",
+      "camera": "Le mode nuit du téléphone en montre plus que l’œil : tenez-le bien immobile.",
+      "warm": "Habillez-vous plus chaudement que vous ne le pensez : vous resterez immobile."
+    },
+    "source": "Prévision du Space Weather Prediction Center de la NOAA (indice K {kp}), avec les nuages de la météo de l’app. Personne ne peut les promettre.",
+    "hours": "de {from} à {to}"
   }
 }

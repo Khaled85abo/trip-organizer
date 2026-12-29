@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { HelpKind, HelpStatus } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { useLiveInvalidation } from './liveQuery';
+import { none, usePreview } from '@/lib/preview/preview';
 import { useParseSession } from './ParseSessionProvider';
 
 /**
@@ -34,7 +35,9 @@ export const helpKey = (tripId: string) => ['trip', tripId, 'help'] as const;
 const id = (p: unknown) => (p as PObject | undefined)?.id ?? null;
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : null);
 
-export function useHelpRequests(tripId: string) {
+/** A member sees their own requests only, so a preview shows none (lib/preview). */
+export function useHelpRequests(tripId: string, { asMyself = false }: { asMyself?: boolean } = {}) {
+  const hidden = usePreview(asMyself ? null : tripId)?.kind === 'member';
   const { sessionToken } = useParseSession();
   const key = helpKey(tripId);
   const byTrip = (Parse: Parse) =>
@@ -65,6 +68,7 @@ export function useHelpRequests(tripId: string) {
         resolvedAt: iso(r.get('resolvedAt')),
       }));
     },
+    ...(hidden ? { select: none<HelpItem> } : {}),
   });
 }
 

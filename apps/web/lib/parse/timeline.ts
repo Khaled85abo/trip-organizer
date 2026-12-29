@@ -21,10 +21,13 @@ import {
   type TripMemberRole,
   type TripSettings,
   type TripStatus,
+  type Wifi,
 } from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
+import { isPreviewing, usePreview } from '@/lib/preview/preview';
+import { viewAs } from '@/lib/preview/viewAs';
 import { useParseSession, type ParseSession } from './ParseSessionProvider';
 
 /**
@@ -104,6 +107,8 @@ export interface TimelineActivity {
   art: StepArt | null;
   /** Access and health facilities, as the organizer described them. */
   facilities: ActivityFacilities | null;
+  /** The network there. Missing in a copy the phone kept from before it existed. */
+  wifi?: Wifi | null;
   status: 'planned' | 'cancelled';
   liveStatus: LiveStatus | null;
   updatedAt: string;
@@ -114,7 +119,8 @@ export interface TimelineAction extends ActionState {
   body: TranslatableText | null;
   config: Record<string, unknown>;
   fallback: { type: string; defaultValue?: Record<string, unknown> };
-  source: 'module' | 'organizer';
+  /** `change`: a change everyone is asked to confirm (docs/plans/close-at-hand.md, section 2). */
+  source: 'module' | 'organizer' | 'change';
 }
 
 export interface MyResponse {
@@ -226,6 +232,7 @@ export function mapActivity(a: PObject): TimelineActivity {
     config: a.get('config') ?? {},
     art: isStepArt(a.get('art')) ? a.get('art') : null,
     facilities: a.get('facilities') ?? null,
+    wifi: a.get('wifi') ?? null,
     status: a.get('status') ?? 'planned',
     liveStatus: live
       ? { ...live, at: typeof live.at === 'string' ? live.at : iso(live.at)! }
@@ -397,9 +404,19 @@ export async function fetchTimeline(tripId: string, session: ParseSession): Prom
 
 export const timelineKey = (tripId: string) => ['trip', tripId, 'timeline'] as const;
 
-/** The timeline, kept live: any change to the trip's activities, actions, pods or my answers refreshes it. */
-export function useTimeline(tripId: string) {
+/**
+ * The timeline, kept live: any change to the trip's activities, actions, pods or my answers refreshes
+ * it. In a preview (lib/preview) it is the one somebody else would get; `asMyself` for what is about
+ * the person holding the phone whatever the screen shows, such as an open safety check.
+ */
+export function useTimeline(tripId: string, { asMyself = false }: { asMyself?: boolean } = {}) {
   const session = useParseSession();
+  const persona = usePreview(asMyself ? null : tripId);
+  // Only an organizer looks through somebody else's eyes.
+  const select = useCallback(
+    (own: Timeline) => (persona && own.me.isOrganizer ? viewAs(own, persona) : own),
+    [persona],
+  );
   const key = timelineKey(tripId);
   const trip = (Parse: Parse) => Parse.Object.extend('Trip').createWithoutData(tripId);
   const byTrip = (className: string) => (Parse: Parse) =>
@@ -422,6 +439,7 @@ export function useTimeline(tripId: string) {
     queryKey: key,
     queryFn: () => fetchTimeline(tripId, session),
     gcTime: KEPT_GC_TIME,
+    select,
   });
 }
 
@@ -431,6 +449,7 @@ export function useMarkSeen(tripId: string) {
   const queryClient = useQueryClient();
   return useCallback(
     async (memberId: string) => {
+      if (isPreviewing()) return;
       const Parse = await loadParse();
       const row = Parse.Object.extend('TripMember').createWithoutData(memberId) as PObject;
       row.set('lastSeenAt', new Date());

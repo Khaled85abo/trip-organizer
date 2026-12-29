@@ -7,12 +7,14 @@ import type { ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
+import { Notice } from '@/components/ui/Notice';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useAppPathname } from '@/lib/navigation/place';
 import { useTimeline } from '@/lib/parse/timeline';
 import { useCanStartTrips } from '@/lib/parse/trips';
+import { usePreview } from '@/lib/preview/preview';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
 import { ProfileCard, SettingsYou } from './SettingsYou';
 
@@ -43,7 +45,7 @@ export type NavContext =
  * the To-dos icon's badge, and that icon is live while any are open.
  */
 export function BottomNav({
-  nav,
+  nav: ownNav,
   user,
   signOut,
   previewTheme,
@@ -61,6 +63,12 @@ export function BottomNav({
   const [open, setOpen] = useState(false);
   const scene = useWeatherScene();
   const weather = scene?.active ? scene.state : null;
+  // In a preview (lib/preview) the tabs and tools are those the others have.
+  const persona = usePreview(ownNav.kind === 'trip' ? ownNav.tripId : null);
+  const nav: NavContext =
+    persona && ownNav.kind === 'trip'
+      ? { ...ownNav, organizer: false, guide: persona.kind === 'guide' }
+      : ownNav;
   const base = nav.kind === 'trip' ? `/trips/${nav.tripId}` : null;
   // Only organizers (and new accounts) start trips: members never see the tab.
   const canStartTrips = useCanStartTrips(!base);
@@ -97,6 +105,7 @@ export function BottomNav({
         'book',
         'roll-call',
         'tags',
+        'see-as',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -233,7 +242,8 @@ export function BottomNav({
         closeLabel={t('nav.close')}
       >
         <div className="flex flex-col gap-6">
-          <ProfileCard user={user} onNavigate={() => setOpen(false)} />
+          {/* A preview shows what the others have, and their settings are their own. */}
+          {persona ? null : <ProfileCard user={user} onNavigate={() => setOpen(false)} />}
           {nav.kind === 'trip' && nav.organizer ? (
             <SheetSection title={t('nav.organize')}>
               <SheetLink href={`${base}/people`} icon="profile" onNavigate={() => setOpen(false)}>
@@ -262,6 +272,9 @@ export function BottomNav({
                 onNavigate={() => setOpen(false)}
               >
                 {t('inSync.title')}
+              </SheetLink>
+              <SheetLink href={`${base}/see-as`} icon="my-trip" onNavigate={() => setOpen(false)}>
+                {t('preview.title')}
               </SheetLink>
               <SheetLink
                 href={`${base}/settings`}
@@ -335,14 +348,18 @@ export function BottomNav({
               </div>
             </SheetSection>
           ) : null}
-          <SettingsYou
-            tripId={nav.kind === 'trip' ? nav.tripId : null}
-            tripBase={base}
-            previewTheme={previewTheme}
-            showThemePreview={showThemePreview}
-            signOut={signOut}
-            onNavigate={() => setOpen(false)}
-          />
+          {persona ? (
+            <Notice>{t('preview.ownSettings')}</Notice>
+          ) : (
+            <SettingsYou
+              tripId={nav.kind === 'trip' ? nav.tripId : null}
+              tripBase={base}
+              previewTheme={previewTheme}
+              showThemePreview={showThemePreview}
+              signOut={signOut}
+              onNavigate={() => setOpen(false)}
+            />
+          )}
         </div>
       </Dialog>
     </>

@@ -16,7 +16,7 @@ import {
   type Participation,
   type TranslatableText,
 } from '@trip-organizer/shared';
-import { diffSnapshots, recordChange, snapshotOf } from '../changes';
+import { diffSnapshots, factsOf, recordChange, snapshotOf } from '../changes';
 import {
   assertWritable,
   findAll,
@@ -33,6 +33,7 @@ import { removePlaceStory } from '../moments/placeStories';
 import { notify } from '../notify';
 import { cancelReminders, scheduleActionReminder } from '../reminders';
 import type { CloudDeps, ParseSdk } from '../types';
+import { keepChangeAsk } from './changeAsk';
 
 /** Sets a field, or removes it when the new value is empty. */
 export function assign(object: ParseObject, key: string, value: unknown) {
@@ -189,6 +190,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
 
     let activity: ParseObject;
     let before: ReturnType<typeof snapshotOf> | null = null;
+    let was: ReturnType<typeof factsOf> | null = null;
     let dayBefore: string | null = null;
     const timeZone = trip.get('timeZone') as string;
     if (input.activityId) {
@@ -200,6 +202,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       if (found.get('type') !== input.type) throw invalid('type: An activity keeps its type.');
       activity = found;
       before = snapshotOf(activity);
+      was = factsOf(activity);
       dayBefore = utcToZonedDate(activity.get('startAt') as Date, timeZone);
     } else {
       activity = new Parse.Object('Activity');
@@ -222,6 +225,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     assign(activity, 'location', input.location);
     assign(activity, 'art', input.art);
     assign(activity, 'facilities', input.facilities);
+    assign(activity, 'wifi', input.wifi);
     assign(activity, 'capacity', input.capacity);
     assign(
       activity,
@@ -243,6 +247,18 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
         master,
       );
 
+    const confirm = was
+      ? await keepChangeAsk(Parse, {
+          trip,
+          activity,
+          was,
+          now: factsOf(activity),
+          ask: Boolean(input.askConfirm),
+          member,
+          user,
+        })
+      : false;
+
     const cancelled = input.status === 'cancelled' && before?.status !== 'cancelled';
     await recordChange(Parse, deps, {
       trip,
@@ -252,6 +268,7 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
       kind: !before ? 'created' : cancelled ? 'cancelled' : 'updated',
       diff: before ? diffSnapshots(before, snapshotOf(activity)) : {},
       activityTitle: input.title,
+      confirm,
     });
     return { activityId: activity.id };
   });
@@ -273,7 +290,15 @@ export function registerActivities(Parse: ParseSdk, deps: CloudDeps) {
     const actions = await new Parse.Query('Action').equalTo('activity', activity).find(master);
     for (const action of actions) await deleteActionCascade(Parse, action);
     // Meal checks go with their meal; passport stamps and postcards keep what the step was.
-    for (const className of ['Choice', 'PodMember', 'Pod', 'MealCheck', 'StepSkip', 'MealKeep']) {
+    for (const className of [
+      'Choice',
+      'PodMember',
+      'Pod',
+      'MealCheck',
+      'StepSkip',
+      'MealKeep',
+      'StepNote',
+    ]) {
       const rows = await new Parse.Query(className)
         .equalTo('activity', activity)
         .limit(10_000)

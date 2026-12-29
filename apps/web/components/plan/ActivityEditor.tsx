@@ -8,6 +8,7 @@ import {
   deadlineFromPreset,
   presetOfDeadline,
   saveActivityInputSchema,
+  stepFacts,
   transportConfigSchema,
   travelNeedsChoice,
   type DeadlinePreset,
@@ -20,12 +21,15 @@ import {
 } from '@trip-organizer/shared';
 import { PlacePicker } from '@/components/map/PlacePicker';
 import { ChoicesClose } from './ChoicesClose';
+import { ConfirmChange } from './ConfirmChange';
+import { EarlierNotes } from '@/components/earlier/StepNotes';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Switch, TextArea, TextInput } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { addDays } from '@/lib/day/brief';
+import { cleanWifi, wifiDraft, WifiEditor, type WifiDraft } from '@/components/wifi/WifiEditor';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import type { TimelineActivity } from '@/lib/parse/timeline';
@@ -67,6 +71,7 @@ export interface Draft {
   /** The look from the step gallery; null for the module's own art. */
   art: StepArt | null;
   facilities: FacilitiesValue | undefined;
+  wifi: WifiDraft | null;
 }
 
 export function newDraft(type: ModuleType, date: string, title: string): Draft {
@@ -93,6 +98,7 @@ export function newDraft(type: ModuleType, date: string, title: string): Draft {
     config: defaultConfig(type),
     art: null,
     facilities: undefined,
+    wifi: null,
   };
 }
 
@@ -137,6 +143,7 @@ export function draftFrom(activity: TimelineActivity, timeZone: string): Draft {
     config: activity.config,
     art: activity.art,
     facilities: activity.facilities ?? undefined,
+    wifi: wifiDraft(activity.wifi),
   };
 }
 
@@ -177,6 +184,7 @@ export function inputFrom(draft: Draft, tripId: string, timeZone: string) {
     config: cleanConfig(draft.type, draft.config),
     art: draft.art ?? undefined,
     facilities: cleanFacilities(draft.facilities),
+    wifi: cleanWifi(draft.wifi),
   });
 }
 
@@ -230,13 +238,17 @@ export function ActivityEditor({
   const format = useFormatter();
   const { sessionToken } = useParseSession();
   const [draft, setDraft] = useState(initial);
+  const [askConfirm, setAskConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
   const save = async () => {
-    const parsed = saveActivityInputSchema.safeParse(inputFrom(draft, tripId, timeZone));
+    const parsed = saveActivityInputSchema.safeParse({
+      ...inputFrom(draft, tripId, timeZone),
+      ...(askConfirm ? { askConfirm } : {}),
+    });
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const field = String(issue?.path[0] ?? '');
@@ -245,6 +257,7 @@ export function ActivityEditor({
         startAt: t('errors.start'),
         endAt: t('errors.end'),
         choiceDeadline: t('errors.deadline'),
+        wifi: t('errors.wifi'),
       };
       setError(known[field] ?? `${issue?.path.join(' › ')}: ${issue?.message}`);
       return;
@@ -261,6 +274,14 @@ export function ActivityEditor({
       setBusy(false);
     }
   };
+
+  // What members would read about the change, once the draft can be saved.
+  const facts = (d: Draft) => {
+    const input = saveActivityInputSchema.safeParse(inputFrom(d, tripId, timeZone));
+    return input.success ? stepFacts(input.data) : null;
+  };
+  const was = draft.activityId ? facts(initial) : null;
+  const now = draft.activityId ? facts(draft) : null;
 
   return (
     <Dialog
@@ -412,6 +433,15 @@ export function ActivityEditor({
             />
           </section>
         ) : null}
+        <EarlierNotes
+          tripId={tripId}
+          activityId={draft.activityId}
+          step={{
+            type: draft.type,
+            location: { name: draft.locationName, geo: draft.geo },
+            config: draft.config,
+          }}
+        />
 
         <div className="card p-4 sm:p-5">
           <FacilitiesEditor
@@ -419,6 +449,10 @@ export function ActivityEditor({
             onChange={(facilities) => set({ facilities })}
             needs={facilityNeeds}
           />
+        </div>
+
+        <div className="card p-4 sm:p-5">
+          <WifiEditor value={draft.wifi} onChange={(wifi) => set({ wifi })} />
         </div>
 
         <section className="flex flex-col gap-4">
@@ -483,6 +517,17 @@ export function ActivityEditor({
               onChange={(cancelled) => set({ cancelled })}
             />
           </>
+        ) : null}
+
+        {draft.activityId && was && now ? (
+          <ConfirmChange
+            tripId={tripId}
+            activityId={draft.activityId}
+            was={was}
+            now={now}
+            checked={askConfirm}
+            onChange={setAskConfirm}
+          />
         ) : null}
 
         {error ? <Notice tone="danger">{error}</Notice> : null}

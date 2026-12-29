@@ -31,13 +31,15 @@
       "subject": "{trip}: {activity} تغییر کرده است",
       "heading": "برنامه تغییر کرد",
       "body": "{activity} تغییر کرده است: {changes}.",
-      "button": "ببینید چه چیزی تازه است"
+      "button": "ببینید چه چیزی تازه است",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} لغو شد",
       "heading": "لغو شد",
       "body": "{activity} در {trip} لغو شده است.",
-      "button": "باز کردن سفر"
+      "button": "باز کردن سفر",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: لطفاً دوباره انتخاب کنید",
@@ -183,7 +185,9 @@
     "location": "مکان جدید",
     "title": "نام جدید",
     "pickup": "محل سوار شدن جدید",
-    "dropoff": "محل پیاده شدن جدید"
+    "dropoff": "محل پیاده شدن جدید",
+    "confirm": "لطفاً تأیید کنید که آن را دیده‌اید.",
+    "backOn": "دوباره برگزار می‌شود"
   },
   "help": {
     "lost": "راه را گم کرده است",

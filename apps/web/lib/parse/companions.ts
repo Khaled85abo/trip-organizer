@@ -6,6 +6,7 @@ import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { loadParse, type Parse } from './client';
 import { cloud } from './cloud';
 import { useLiveInvalidation } from './liveQuery';
+import { none, useIsPreviewing } from '@/lib/preview/preview';
 import { useParseSession } from './ParseSessionProvider';
 
 /**
@@ -40,6 +41,7 @@ export function useMealCheckReport(tripId: string) {
 
 /** The member's own meal checks (one per meal). */
 export function useMealChecks(tripId: string, enabled = true) {
+  const previewing = useIsPreviewing();
   const { sessionToken } = useParseSession();
   return useQuery({
     queryKey: mealChecksKey(tripId),
@@ -61,6 +63,7 @@ export function useMealChecks(tripId: string, enabled = true) {
         at: (r.get('at') as Date).toISOString(),
       }));
     },
+    ...(previewing ? { select: none<MealCheckRow> } : {}),
   });
 }
 
@@ -193,6 +196,7 @@ export const passportKey = ['passport'] as const;
  * section 8). The ACL names the user alone, so this is theirs and nobody else's.
  */
 export function usePassportStamps(enabled = true) {
+  const previewing = useIsPreviewing();
   const { sessionToken } = useParseSession();
   return useQuery({
     queryKey: passportKey,
@@ -219,6 +223,7 @@ export function usePassportStamps(enabled = true) {
         at: (r.get('at') as Date).toISOString(),
       }));
     },
+    ...(previewing ? { select: none<PassportStampItem> } : {}),
   });
 }
 
@@ -236,6 +241,7 @@ export const postcardsKey = ['postcards'] as const;
 
 /** The postcards the member sent (docs/plans/day-companions.md, section 9): theirs alone. */
 export function useMyPostcards(tripId: string) {
+  const previewing = useIsPreviewing();
   const { sessionToken } = useParseSession();
   return useQuery({
     queryKey: [...postcardsKey, tripId],
@@ -257,5 +263,6 @@ export function useMyPostcards(tripId: string) {
         expiresAt: (r.get('expiresAt') as Date).toISOString(),
       }));
     },
+    ...(previewing ? { select: none<MyPostcard> } : {}),
   });
 }

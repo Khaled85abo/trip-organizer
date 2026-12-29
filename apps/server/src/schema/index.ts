@@ -183,6 +183,8 @@ const coreDefinitions: ClassDefinition[] = [
       art: { type: 'String' },
       /** Access and health facilities at this step (`activityFacilitiesSchema`). */
       facilities: { type: 'Object' },
+      /** The network there (`wifiSchema`): the group's alone, and gone when the trip is archived. */
+      wifi: { type: 'Object' },
       status: { type: 'String', defaultValue: 'planned' },
       order: { type: 'Number', defaultValue: 0 },
       /** The latest partner or organizer status ("Table ready", "Bus 10 min late"). */
@@ -209,7 +211,7 @@ const coreDefinitions: ClassDefinition[] = [
       completableBy: { type: 'Array' },
       fallback: { type: 'Object' },
       source: { type: 'String', required: true },
-      /** For module actions: which one (`menu`, `slot`, `ack`, `rsvp`). */
+      /** For module actions: which one (`menu`, `slot`, `ack`, `rsvp`); `change`: a change to confirm. */
       moduleKey: { type: 'String' },
       /** Set when the deadline passed and the fallback was applied. */
       closedAt: { type: 'Date' },

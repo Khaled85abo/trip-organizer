@@ -281,7 +281,8 @@
     "TOO_MANY_VENUE_REQUESTS": "Viisi kysymystä on jo auki. Sulje tai ratkaise yksi ensin.",
     "VENUE_REQUEST_CLOSED": "Kysymys on suljettu.",
     "ROLL_CALL_ENDED": "Tämä laskenta on päättynyt. Aloita uusi.",
-    "TAG_PHONE_NEEDED": "Kerro ensin, kenelle soitetaan, kun merkki löytyy."
+    "TAG_PHONE_NEEDED": "Kerro ensin, kenelle soitetaan, kun merkki löytyy.",
+    "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty."
   },
   "tripNav": {
     "label": "Matka",
@@ -368,7 +369,9 @@
       "wants_talk": "Joku haluaa jutella",
       "anniversary": "Vuosi sitten",
       "venue_answer": "Paikka vastasi"
-    }
+    },
+    "pleaseConfirm": "Vahvista, että olet nähnyt tämän.",
+    "previewEmpty": "Jokainen saa tänne omat uutisensa. Tämä on esikatselu, joten se pysyy tyhjänä."
   },
   "wizard": {
     "title": "Suunnittele matka",
@@ -639,7 +642,8 @@
       "title": "Anna aktiviteetille otsikko.",
       "start": "Valitse päivä ja alkamisaika.",
       "end": "Se ei voi päättyä ennen kuin alkaa.",
-      "deadline": "Vastausten on sulkeuduttava ennen aktiviteetin alkua."
+      "deadline": "Vastausten on sulkeuduttava ennen aktiviteetin alkua.",
+      "wifi": "Tarkista Wi-Fi: verkon nimessä on enintään 32 merkkiä ja salasanassa 8–63 merkkiä tai ei salasanaa."
     },
     "hints": {
       "emptyMenu": "Ruokalista on tyhjä",
@@ -859,6 +863,13 @@
       "hintsWaiting": "Jotain tarkistettavaa",
       "tripQuestions": "Matkan kysymykset",
       "nothing": "Tälle matkalle ei suunniteltu mitään."
+    },
+    "confirm": {
+      "title": "Osallistujat lukevat tämän",
+      "ask": "Pyydä kaikkia vahvistamaan",
+      "hint": "Jokainen vahvistaa liu’uttamalla, ja näet kuka ei ole vielä vahvistanut.",
+      "suggested": "Hyvä ajatus tässä: aikaa on alle kaksi päivää. Näet, kuka ei ole vahvistanut.",
+      "again": "Aiempi muutos odottaa vielä vahvistuksia, joten kaikilta kysytään uudelleen."
     }
   },
   "invite": {
@@ -1147,7 +1158,21 @@
       "slot": "Varaa aika",
       "ack": "Olen lukenut tämän",
       "rsvp": "Osallistutko: {activity}?",
-      "travel": "Miten matkustat?"
+      "travel": "Miten matkustat?",
+      "change": "Vahvista muutos"
+    },
+    "change": {
+      "seen": "Olen nähnyt muutoksen",
+      "was": "Oli:",
+      "now": "Nyt:",
+      "time": "Aika",
+      "place": "Paikka",
+      "from": "Noutopaikka",
+      "to": "Jättöpaikka",
+      "cancelled": "Tämä on peruttu.",
+      "backOn": "Se järjestetään taas.",
+      "moved": "Paikka kartalla on siirtynyt.",
+      "noPlace": "Ei vielä paikkaa"
     }
   },
   "meal": {
@@ -1260,7 +1285,9 @@
     "heroTitle": "Vastaukset ja tarpeet",
     "heroTagline": "Kuka on vastannut, kuka tarvitsee muistutuksen ja mitä keittiön pitää tietää.",
     "statsLabel": "Yhdellä silmäyksellä",
-    "actionsHint": "Muistuta vastaamatta jättäneitä yhdellä napautuksella."
+    "actionsHint": "Muistuta vastaamatta jättäneitä yhdellä napautuksella.",
+    "confirmForHint": "Ei vielä vahvistettu. Oletko puhunut jonkun kanssa? Vahvista hänen puolestaan:",
+    "confirmFor": "Vahvista henkilön {name} puolesta"
   },
   "report": {
     "back": "Takaisin yleiskatsaukseen",
@@ -1371,7 +1398,8 @@
     "moreFor": "Lisää: {name}",
     "linkMenu": "Lisää tälle linkille",
     "askVenues": "Etkö ole vielä päättänyt? Kysy monesta paikasta",
-    "askVenuesHint": "Yksi kysymys, hinnat ja ruokalistat vierekkäin."
+    "askVenuesHint": "Yksi kysymys, hinnat ja ruokalistat vierekkäin.",
+    "seePage": "Katso heidän sivuaan"
   },
   "partnerView": {
     "for": "Kenelle: {partner}",
@@ -1452,7 +1480,8 @@
       "NETWORK": "Lataus ei päässyt palvelimelle. Tarkista yhteytesi ja yritä uudelleen.",
       "GENERIC": "Lataus epäonnistui. Yritä uudelleen.",
       "TOO_LONG": "Video on liian pitkä seinälle. Lyhennä sitä ja yritä uudelleen.",
-      "VIDEO_UNAVAILABLE": "Videoita ei voi lisätä juuri nyt. Yritä myöhemmin uudelleen."
+      "VIDEO_UNAVAILABLE": "Videoita ei voi lisätä juuri nyt. Yritä myöhemmin uudelleen.",
+      "PREVIEW": "Tämä on vain esikatselu: mitään ei lähetetty."
     },
     "preparing": "Valmistellaan…"
   },
@@ -3973,5 +4002,132 @@
     "paperSize": "Paperikoko",
     "printPoster": "Tulosta juliste",
     "noMap": "Karttaa ei voitu piirtää tällä laitteella."
+  },
+  "preview": {
+    "title": "Katso matkaa toisena…",
+    "tagline": "Katso se niin kuin muut sen näkevät, ennen kuin he näkevät.",
+    "who": "Kuka olet hetken?",
+    "member": "Osallistuja",
+    "guide": "Ryhmäopas",
+    "needsHint": "Lisää tarpeita, niin näet miltä ruokalistat, varoitukset ja paikat silloin näyttävät. Ne eivät ole kenenkään tietyn.",
+    "diet": "Ruokavalio",
+    "noAlcohol": "Ei alkoholia",
+    "allergens": "Allergiat",
+    "severe": "Vakava allergia",
+    "access": "Esteettömyys ja mukavuus",
+    "start": "Näytä matka",
+    "safe": "Kukaan ei huomaa, eikä mitään napauttamaasi lähetetä tai tallenneta. Pysyt kirjautuneena omana itsenäsi, ja tämä koskee vain tätä välilehteä.",
+    "strip": {
+      "label": "Esikatselu",
+      "member": "Näet matkan osallistujana",
+      "guide": "Näet matkan ryhmäoppaana",
+      "withNeeds": "tarpeineen",
+      "nothingSent": "Mitään ei lähetetä eikä tallenneta.",
+      "refused": "Sitä ei lähetetty: tämä on vain esikatselu.",
+      "stop": "Lopeta"
+    },
+    "closed": {
+      "back": "Matkani-näkymään",
+      "own": {
+        "title": "Tämä näkymä on jokaisen oma",
+        "body": "Osallistuja näkee täällä omat asiansa. Esikatselu näyttäisi vain sinun, joten se ei näytä mitään."
+      },
+      "organizers": {
+        "title": "Vain järjestäjillä on tämä näkymä",
+        "body": "Muut eivät näe sitä koskaan, eivät edes linkkiä siihen. Lopeta esikatselu käyttääksesi sitä."
+      },
+      "guides": {
+        "title": "Vain järjestäjillä ja ryhmäoppailla on tämä näkymä",
+        "body": "Katso matkaa ryhmäoppaana, niin näet sen."
+      }
+    },
+    "partners": {
+      "title": "Kumppaneiden sivut",
+      "hint": "Juuri se, mitä kukin linkki näyttää. Täällä katsomista ei lasketa käynniksi.",
+      "none": "Yhdelläkään kumppanilla ei ole nyt toimivaa linkkiä.",
+      "toPartners": "Kumppaneihin",
+      "unnamed": "Kumppani",
+      "theirPage": "Tämä on sivu, jonka {partner} saa, sinun kielelläsi. Sen painikkeet eivät toimi täällä."
+    },
+    "ownSettings": "Jokaisella on täällä myös omat asetuksensa: kieli, ulkoasu, ilmoitukset. Omasi palaavat, kun lopetat esikatselun."
+  },
+  "wifi": {
+    "title": "Wi-Fi",
+    "network": "Verkko",
+    "password": "Salasana",
+    "open": "Ei salasanaa: verkko on avoin.",
+    "copy": "Kopioi salasana",
+    "showCode": "Näytä koodi",
+    "print": "Tulosta oveen",
+    "scan": "Liity osoittamalla koodia puhelimen kameralla.",
+    "codeLabel": "Koodi, jolla liitytään verkkoon {name}",
+    "editor": {
+      "on": "Täällä on Wi-Fi",
+      "hint": "Ryhmä näkee sen vaiheessa skannattavan koodin kanssa. Kumppanit ja näytöt eivät näe sitä koskaan. Se poistetaan, kun matka arkistoidaan.",
+      "networkHint": "Täsmälleen niin kuin puhelin sen näyttää.",
+      "passwordHint": "8–63 merkkiä. Jätä tyhjäksi, jos verkko on avoin.",
+      "note": "Hyvä tietää",
+      "noteHint": "Esimerkiksi: kirjaudu huoneen numerolla ja sukunimellä."
+    }
+  },
+  "nearby": {
+    "title": "Lähellä",
+    "hint": "Näkyy kartalla, vain tässä puhelimessa.",
+    "kinds": {
+      "toilet": "WC",
+      "water": "Juomavesi",
+      "pharmacy": "Apteekki",
+      "atm": "Pankkiautomaatti"
+    },
+    "zoomIn": "Lähennä nähdäksesi ne",
+    "fromYou": "Sinun sijainnistasi",
+    "fromStep": "Kohteesta {step}",
+    "looking": "Etsitään kartalta…",
+    "none": "Ei löytynyt 15 minuutin kävelymatkalta: {kinds}.",
+    "honest": "Tiedot ovat OpenStreetMapista, joka ei tunne kaikkia paikkoja. Paikka voi olla kiinni, maksullinen tai portaiden takana.",
+    "directionsTo": "Reittiohjeet: {place}",
+    "nearestToilet": "Lähin WC kartalla: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Aiemmalta matkalta",
+    "partnersHint": "Kumppanit matkoilta, joita olet järjestänyt aiemmin. Kun lisäät kumppanin, sen yhteystiedot kopioituvat tälle matkalle.",
+    "times": "{count, plural, one {# matka} other {# matkaa}}",
+    "lastFor": "Viimeksi: {title}, {date}",
+    "lastOn": "Viimeksi: {date}",
+    "add": "Lisää",
+    "addName": "Lisää {name}",
+    "added": "{name} on nyt tällä matkalla. Luo linkki, kun tiedät, mitä vaiheita se koskee.",
+    "showAll": "Näytä kaikki {count}",
+    "menuButton": "Aloita aiemmasta ruokalistasta",
+    "menuPick": "Käytä ruokalistaa: {name}, {date}",
+    "menuTaken": "Tämä on ruokalista: {name}, {date}. Tarkista se ravintolalta ennen tallentamista: ruoat, allergeenit ja hinnat ovat voineet muuttua.",
+    "noteAdd": "Kirjoita muistiinpano ensi kertaa varten",
+    "noteTitle": "Ensi kertaa varten",
+    "noteWho": "Sen näkevät vain tämän matkan järjestäjät, myös kun he suunnittelevat tänne vaihetta toisella matkalla.",
+    "noteLabel": "Mitä kannattaa muistaa",
+    "noteHint": "Paikasta, ei ihmisistä.",
+    "notePlaceholder": "Varaa aika kello 10, myöhemmin on ruuhkaa.",
+    "notesTitle": "Viime kerralta täällä",
+    "noteChip": "Viime kerralla: {text}",
+    "thisTrip": "aiemmin tällä matkalla"
+  },
+  "aurora": {
+    "good": "Hyvä mahdollisuus nähdä {pole, select, south {etelänrevontulia} other {revontulia}} tänä yönä",
+    "some": "Pieni mahdollisuus nähdä {pole, select, south {etelänrevontulia} other {revontulia}} tänä yönä",
+    "open": "Taivaan ennustetaan olevan riittävän selkeä.",
+    "but": {
+      "clouds": "Pilviä luvassa: etsi aukkoja",
+      "unknown": "Pilvisyys ei ole vielä tiedossa",
+      "low": "Matalalla taivaanrannassa, {pole, select, south {etelässä} other {pohjoisessa}}"
+    },
+    "tipsTitle": "Näin näet ne",
+    "tips": {
+      "dark": "Mene kauas katuvaloista ja anna silmien tottua pimeään kymmenen minuuttia.",
+      "look": "Katso {pole, select, south {etelään} other {pohjoiseen}}, ja suoraan ylös, kun ne ovat voimakkaita.",
+      "camera": "Puhelimen yötila näyttää enemmän kuin silmä: pidä sitä paikallaan.",
+      "warm": "Pukeudu lämpimämmin kuin luulet: seisot paikallasi."
+    },
+    "source": "Ennuste: NOAA:n Space Weather Prediction Center (K-indeksi {kp}), pilvet sovelluksen säästä. Kukaan ei voi luvata niitä.",
+    "hours": "{from}–{to}"
   }
 }

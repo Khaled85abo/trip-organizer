@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CircleCheck,
   Copy,
@@ -30,7 +30,8 @@ import {
 } from '@trip-organizer/shared';
 import { FactDot } from '@/components/activity/ActivityFacts';
 import { GuideLink } from '@/components/guide/GuideLink';
-import { ModuleArt, type ArtKind } from '@/components/art/ModuleArt';
+import { ModuleArt } from '@/components/art/ModuleArt';
+import { EarlierPartners } from '@/components/earlier/EarlierPartners';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -41,42 +42,19 @@ import { PageHero } from '@/components/ui/PageHero';
 import { RowArt, RowCard } from '@/components/ui/RowCard';
 import { RowMenu } from '@/components/ui/RowMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useRouter } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
-import { loadParse } from '@/lib/parse/client';
 import { cloud, errorDetail, errorKey } from '@/lib/parse/cloud';
+import {
+  partnerArt,
+  partnerLinksKey,
+  partnersKey,
+  usePartnerLinks,
+  usePartners,
+  type PartnerRow,
+} from '@/lib/parse/partners';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useTimeline } from '@/lib/parse/timeline';
-
-/** Each kind of partner drawn like the activity it serves. */
-const partnerArt: Record<PartnerType, ArtKind> = {
-  restaurant: 'meal',
-  transport: 'bus',
-  spa: 'ticket',
-  hotel: 'store',
-  guide: 'pin',
-  other: 'sparkles',
-};
-
-interface PartnerRow {
-  id: string;
-  name: string;
-  type: PartnerType;
-  contact: { name?: string; email?: string; phone?: string };
-  locale: Language;
-}
-
-interface LinkRow {
-  id: string;
-  partnerId: string;
-  activityIds: string[];
-  scopes: AvailablePartnerScope[];
-  expiresAt: string;
-  revokedAt: string | null;
-  lastViewedAt: string | null;
-  viewCount: number;
-  hasPin: boolean;
-  locked: boolean;
-}
 
 /**
  * Partner management (docs/04-features.md#partner-management-p2): partners,
@@ -90,30 +68,10 @@ export function PartnersManager({ tripId }: { tripId: string }) {
   const format = useFormatter();
   const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { data: timeline } = useTimeline(tripId);
-  const partnersKey = ['trip', tripId, 'partners'];
-  const linksKey = ['trip', tripId, 'partnerLinks'];
-  const { data: partners, isPending } = useQuery({
-    queryKey: partnersKey,
-    queryFn: async (): Promise<PartnerRow[]> => {
-      const Parse = await loadParse();
-      const rows = await new Parse.Query('Partner')
-        .equalTo('trip', Parse.Object.extend('Trip').createWithoutData(tripId))
-        .ascending('name')
-        .find({ sessionToken });
-      return rows.map((p) => ({
-        id: p.id!,
-        name: p.get('name'),
-        type: p.get('type'),
-        contact: p.get('contact') ?? {},
-        locale: p.get('locale') ?? 'sv',
-      }));
-    },
-  });
-  const { data: links } = useQuery({
-    queryKey: linksKey,
-    queryFn: () => cloud<LinkRow[]>('listPartnerLinks', { tripId }, sessionToken),
-  });
+  const { data: partners, isPending } = usePartners(tripId);
+  const { data: links } = usePartnerLinks(tripId);
 
   const [editing, setEditing] = useState<Partial<PartnerRow> | null>(null);
   const [linking, setLinking] = useState<PartnerRow | null>(null);
@@ -124,8 +82,8 @@ export function PartnersManager({ tripId }: { tripId: string }) {
 
   const refresh = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: partnersKey }),
-      queryClient.invalidateQueries({ queryKey: linksKey }),
+      queryClient.invalidateQueries({ queryKey: partnersKey(tripId) }),
+      queryClient.invalidateQueries({ queryKey: partnerLinksKey(tripId) }),
     ]);
   const run = async <T,>(name: string, params: Record<string, unknown>): Promise<T | null> => {
     setError(null);
@@ -260,6 +218,13 @@ export function PartnersManager({ tripId }: { tripId: string }) {
                               label={t('linkMenu')}
                               items={[
                                 {
+                                  key: 'see',
+                                  label: t('seePage'),
+                                  icon: <Eye className="size-4" />,
+                                  onSelect: () =>
+                                    router.push(`/trips/${tripId}/partners/${link.id}`),
+                                },
+                                {
                                   key: 'regenerate',
                                   label: t('regenerate'),
                                   icon: <RotateCw className="size-4" />,
@@ -332,6 +297,7 @@ export function PartnersManager({ tripId }: { tripId: string }) {
           );
         })}
       </ul>
+      <EarlierPartners tripId={tripId} />
 
       {editing ? (
         <PartnerDialog

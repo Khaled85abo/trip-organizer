@@ -11,12 +11,14 @@ import {
   Route,
   Store,
   Ticket,
+  Toilet,
   TriangleAlert,
   Users,
+  Wifi,
   type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import {
   facilityGaps,
   freeTimeConfigSchema,
@@ -27,8 +29,11 @@ import {
   ticketedConfigSchema,
   transportConfigSchema,
 } from '@trip-organizer/shared';
+import { needsToilet } from '@/components/facilities/FacilitiesSection';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
+import { EssentialIcon, useDistanceText, useNearestToilet } from '@/components/map/Nearby';
+import { geoOf } from '@/components/map/routes';
 import { cx } from '@/lib/cx';
 import type { Timeline } from '@/lib/parse/timeline';
 import type { Point } from '@/lib/trip/points';
@@ -54,12 +59,15 @@ export type FactHue = keyof typeof hues;
 export interface Fact {
   key: string;
   /** The library's icon, for the activity page's table (components/icons). */
-  icon: AppIconName;
+  /** From the library, or its own where the library has none. */
+  icon: AppIconName | ReactElement;
   /** The small glyph, for the Journey card's lines (below the library's 24 px). */
   Icon: LucideIcon;
   hue: keyof typeof hues;
   label: string;
   value: ReactNode;
+  /** A glyph of lines only, which filling would spoil. */
+  outline?: boolean;
   /** Where tapping the row leads, if anywhere. */
   href?: string;
 }
@@ -67,19 +75,21 @@ export interface Fact {
 export function FactIcon({
   Icon,
   hue,
+  outline = false,
   className,
 }: {
   Icon: LucideIcon;
   hue: keyof typeof hues;
+  outline?: boolean;
   className?: string;
 }) {
   return (
     <Icon
       aria-hidden
       className={cx('shrink-0', className)}
-      fill={hues[hue]}
-      stroke="#FFFFFF"
-      strokeWidth={2}
+      fill={outline ? 'none' : hues[hue]}
+      stroke={outline ? hues[hue] : '#FFFFFF'}
+      strokeWidth={outline ? 2.75 : 2}
     />
   );
 }
@@ -118,8 +128,17 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
   const ta = useTranslations('allergens');
   const tm = useTranslations('transportModes');
   const tfa = useTranslations('facilities');
+  const tw = useTranslations('wifi');
+  const tn = useTranslations('nearby');
   const locale = useLocale();
   const { activity } = point;
+  const distance = useDistanceText();
+  const toilet = useNearestToilet(
+    geoOf(activity),
+    point.phase !== 'past' &&
+      activity.status !== 'cancelled' &&
+      needsToilet(activity.facilities, timeline.profile),
+  );
   const facts: Fact[] = [];
 
   switch (activity.type) {
@@ -268,6 +287,18 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       href: `/trips/${timeline.trip.id}/activity/${activity.id}#facilities`,
     });
 
+  if (toilet)
+    facts.push({
+      key: 'toilet',
+      icon: <EssentialIcon kind="toilet" className="size-6 justify-self-center" />,
+      Icon: Toilet,
+      outline: true,
+      hue: 'violet',
+      label: tn('kinds.toilet'),
+      value: distance(toilet.metres),
+      href: `/trips/${timeline.trip.id}/activity/${activity.id}#facilities`,
+    });
+
   facts.push({
     key: 'time',
     icon: 'schedule',
@@ -284,6 +315,17 @@ export function useActivityFacts(point: Point, timeline: Timeline): Fact[] {
       hue: 'violet',
       label: tf('place'),
       value: activity.location.name,
+    });
+  if (activity.wifi && activity.status !== 'cancelled')
+    facts.push({
+      key: 'wifi',
+      icon: 'wifi',
+      Icon: Wifi,
+      outline: true,
+      hue: 'blue',
+      label: tw('title'),
+      value: <bdi>{activity.wifi.name}</bdi>,
+      href: `/trips/${timeline.trip.id}/activity/${activity.id}#wifi`,
     });
   return facts;
 }
@@ -311,7 +353,12 @@ export function FactLines({
             compact ? 'gap-2 text-[0.8125rem]' : 'gap-2.5 text-sm',
           )}
         >
-          <FactIcon Icon={f.Icon} hue={f.hue} className={compact ? 'size-4' : 'size-5'} />
+          <FactIcon
+            Icon={f.Icon}
+            hue={f.hue}
+            outline={f.outline}
+            className={compact ? 'size-4' : 'size-5'}
+          />
           <span className={cx('min-w-0', compact && 'line-clamp-2')}>
             <span className="text-text-muted">{f.label}: </span>
             <span className="font-semibold text-text">{f.value}</span>
@@ -331,7 +378,7 @@ export function FactTable({ facts }: { facts: Fact[] }) {
           key={f.key}
           className="grid grid-cols-[1.75rem_minmax(5rem,0.8fr)_1.6fr] items-center gap-x-3 py-3"
         >
-          <AppIcon name={f.icon} size="xs" />
+          {typeof f.icon === 'string' ? <AppIcon name={f.icon} size="xs" /> : f.icon}
           <dt className="text-sm text-text-muted">{f.label}</dt>
           <dd className="min-w-0 font-semibold text-text">{f.value}</dd>
         </div>

@@ -38,7 +38,8 @@ function currentPlace(): Promise<{ lat: number; lng: number; accuracy?: number }
  */
 export function SafetyPrompt({ tripId }: { tripId: string }) {
   const tr = useTranslations();
-  const { data: timeline } = useTimeline(tripId);
+  // Even in a preview: the question is for the person holding the phone.
+  const { data: timeline } = useTimeline(tripId, { asMyself: true });
   const { data } = useSafety(tripId);
   const answer = useCloud('answerSafetyCheck', [safetyKey(tripId)]);
   const [helpSent, setHelpSent] = useState<string | null>(null);

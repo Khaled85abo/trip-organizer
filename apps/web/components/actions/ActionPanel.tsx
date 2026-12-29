@@ -9,6 +9,7 @@ import {
   pickText,
   ticketedConfigSchema,
   type AnswerField,
+  type ChangeAsk,
   type ProfileSnapshot,
 } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
@@ -26,6 +27,7 @@ import {
   type TimelineActivity,
 } from '@/lib/parse/timeline';
 import type { Point } from '@/lib/trip/points';
+import { ChangeFacts } from './ChangeFacts';
 import { DishPicker } from './DishPicker';
 import { SlideToConfirm } from './SlideToConfirm';
 import { TravelPicker } from './TravelPicker';
@@ -108,11 +110,13 @@ export function useActionTitle() {
       ? pickText(action.title, locale)
       : action.moduleKey === 'rsvp'
         ? t('module.rsvp', { activity: pickText(activity.title, locale) })
-        : action.moduleKey === 'ack'
-          ? pickText((activity.config.ackLabel as never) ?? null, locale) || t('module.ack')
-          : t(
-              `module.${action.moduleKey === 'slot' ? 'slot' : action.moduleKey === 'travel' ? 'travel' : 'menu'}`,
-            );
+        : action.moduleKey === 'change'
+          ? t('module.change')
+          : action.moduleKey === 'ack'
+            ? pickText((activity.config.ackLabel as never) ?? null, locale) || t('module.ack')
+            : t(
+                `module.${action.moduleKey === 'slot' ? 'slot' : action.moduleKey === 'travel' ? 'travel' : 'menu'}`,
+              );
 }
 
 /** Everything a point asks of the member, answerable right where it is shown. */
@@ -136,7 +140,7 @@ export function ActionPanel({
   const call = useActionCall(tripId);
   const now = useNow({ updateInterval: 30_000 });
   const { activity } = point;
-  if (!point.actions.length || activity.status === 'cancelled') return null;
+  if (!point.actions.length) return null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -154,6 +158,9 @@ export function ActionPanel({
             </div>
             {action.body ? (
               <p className="text-sm text-text-muted">{pickText(action.body, locale)}</p>
+            ) : null}
+            {action.moduleKey === 'change' ? (
+              <ChangeFacts {...(action.config as unknown as ChangeAsk)} timeZone={timeZone} />
             ) : null}
             {action.kind === 'choose' && action.moduleKey === 'menu' ? (
               <DishPicker
@@ -197,7 +204,7 @@ export function ActionPanel({
               />
             ) : action.kind === 'acknowledge' ? (
               <SlideToConfirm
-                label={title}
+                label={action.moduleKey === 'change' ? t('change.seen') : title}
                 hint={t('slideHint')}
                 done={Boolean(response)}
                 doneLabel={t('acknowledged')}

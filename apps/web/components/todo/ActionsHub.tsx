@@ -9,14 +9,14 @@ import {
   pickText,
   type DeadlineUrgency,
 } from '@trip-organizer/shared';
-import { ActionPanel } from '@/components/actions/ActionPanel';
+import { ActionPanel, useActionTitle } from '@/components/actions/ActionPanel';
 import { ModuleIcon } from '@/components/activity/ModuleIcon';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { useTimeline, type Timeline, type TimelineActivity } from '@/lib/parse/timeline';
-import { buildPoints, tripLevelOpen, type Point } from '@/lib/trip/points';
+import { buildPoints, countedActions, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { Celebration } from './Celebration';
 import { ProgressRing } from './ProgressRing';
 
@@ -75,7 +75,7 @@ function tripPoint(timeline: Timeline): Point {
 export function ActionsHub({ tripId }: { tripId: string }) {
   const t = useTranslations('todo');
   const tj = useTranslations('journey');
-  const ta = useTranslations('actions');
+  const actionTitle = useActionTitle();
   const locale = useLocale();
   const format = useFormatter();
   const { data, isPending } = useTimeline(tripId);
@@ -83,12 +83,8 @@ export function ActionsHub({ tripId }: { tripId: string }) {
   const [celebrate, setCelebrate] = useState(false);
 
   const consentDone = Boolean(data?.consent?.givenAt);
-  // A step sat out asks nothing of the member, so it does not count here either.
   const progress = data
-    ? actionProgress(
-        data.actions.filter((a) => !a.activityId || !data.skips?.includes(a.activityId)),
-        data.responses,
-      )
+    ? actionProgress(countedActions(data), data.responses)
     : { done: 0, total: 0 };
   const done = progress.done + (consentDone ? 1 : 0);
   const total = progress.total + 1;
@@ -162,12 +158,7 @@ export function ActionsHub({ tripId }: { tripId: string }) {
             {open.flatMap((point) =>
               point.open.map((action) => {
                 const urgency = deadlineUrgency(action.deadline);
-                const label =
-                  action.source === 'organizer'
-                    ? pickText(action.title, locale)
-                    : action.moduleKey === 'rsvp'
-                      ? ta('module.rsvp', { activity: pickText(point.activity.title, locale) })
-                      : ta(`module.${(action.moduleKey ?? 'menu') as 'menu' | 'slot' | 'ack'}`);
+                const label = actionTitle(action, point.activity);
                 return (
                   <li key={action.id}>
                     <Link

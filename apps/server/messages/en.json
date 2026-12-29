@@ -31,13 +31,15 @@
       "subject": "{trip}: {activity} has changed",
       "heading": "The plan changed",
       "body": "{activity} has changed: {changes}.",
-      "button": "See what is new"
+      "button": "See what is new",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} is cancelled",
       "heading": "Cancelled",
       "body": "{activity} on {trip} is cancelled.",
-      "button": "Open the trip"
+      "button": "Open the trip",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: please choose again",
@@ -183,7 +185,9 @@
     "location": "new place",
     "title": "new name",
     "pickup": "new pickup",
-    "dropoff": "new drop-off"
+    "dropoff": "new drop-off",
+    "confirm": "Please confirm that you have seen it.",
+    "backOn": "it is on again"
   },
   "help": {
     "lost": "they are lost",

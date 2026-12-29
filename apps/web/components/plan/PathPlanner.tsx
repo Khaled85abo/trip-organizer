@@ -7,6 +7,7 @@ import {
   Lightbulb,
   MapPin,
   MessageCircleQuestionMark,
+  NotebookPen,
   Pencil,
   Plus,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ import { planDays, type PlanItem } from '@/lib/plan/days';
 import { buildPoints, type Point } from '@/lib/trip/points';
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
+import { useNoteFor } from '@/components/earlier/StepNotes';
 import { hintsFor } from './hints';
 import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
@@ -69,6 +71,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
   const tj = useTranslations('journey');
   const ts = useTranslations('steps');
   const tf = useTranslations('facilities');
+  const te = useTranslations('earlier');
   const locale = useLocale();
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -82,6 +85,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
   const archived = trip.status === 'archived';
   const { data: needsSummary } = useFacilityNeeds(trip.id, true);
   const needed = useMemo(() => membersNeeding(needsSummary?.needs), [needsSummary]);
+  const noteFor = useNoteFor(trip.id);
 
   const firstDay = utcToZonedDate(new Date(trip.startDate), tz);
   const lastDay = utcToZonedDate(new Date(trip.endDate), tz);
@@ -190,6 +194,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
     const title = pickText(activity.title, locale);
     const cancelled = activity.status === 'cancelled';
     const hints = hintsFor(activity, trip);
+    const remembered = noteFor(activity);
     // Facilities members need that this step does not describe yet.
     const undescribed = cancelled
       ? []
@@ -257,6 +262,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           title={title}
           timeZone={tz}
           notes={[
+            ...(remembered ? [te('noteChip', { text: remembered.text })] : []),
             ...hints.map((h) => t(`hints.${h}`)),
             ...(undescribed.length
               ? [
@@ -270,7 +276,13 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
                 ]
               : []),
           ]}
-          facilitiesFirst={undescribed.length > 0 && !hints.length}
+          first={
+            remembered
+              ? 'remembered'
+              : undescribed.length > 0 && !hints.length
+                ? 'facilities'
+                : 'hint'
+          }
           onEdit={() => edit(point)}
           menu={
             archived ? null : (
@@ -420,17 +432,17 @@ function StepCard({
   title,
   timeZone,
   notes,
-  facilitiesFirst,
+  first,
   onEdit,
   menu,
 }: {
   point: Point;
   title: string;
   timeZone: string;
-  /** Gentle hints: what the step still misses. */
+  /** What was remembered about the place, then gentle hints: what the step still misses. */
   notes: string[];
-  /** The first note is about facilities (a different icon). */
-  facilitiesFirst: boolean;
+  /** What the first note is about: each has its icon. */
+  first: 'remembered' | 'facilities' | 'hint';
   onEdit: () => void;
   menu: ReactNode;
 }) {
@@ -490,7 +502,9 @@ function StepCard({
         ) : null}
         {note ? (
           <li className="flex items-center gap-2 font-semibold">
-            {facilitiesFirst ? (
+            {first === 'remembered' ? (
+              <NotebookPen aria-hidden className="size-4 shrink-0 text-primary" />
+            ) : first === 'facilities' ? (
               <HeartHandshake aria-hidden className="size-4 shrink-0 text-primary" />
             ) : (
               <Lightbulb aria-hidden className="size-4 shrink-0 text-warning" />

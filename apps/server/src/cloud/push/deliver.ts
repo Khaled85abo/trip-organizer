@@ -192,7 +192,17 @@ const fill = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
 
 /** The bell's line for a kind (apps/web NotificationBell), in the member's language. */
-export function pushLine(kind: NotificationKind, payload: NotificationPayload, locale: Language) {
+export function pushLine(
+  kind: NotificationKind,
+  payload: NotificationPayload,
+  locale: Language,
+): string {
+  const line = lineOf(kind, payload, locale);
+  // A change everyone is asked to confirm (docs/plans/close-at-hand.md, section 2).
+  return payload.confirm ? `${line} ${serverMessages[locale].changes.confirm}` : line;
+}
+
+function lineOf(kind: NotificationKind, payload: NotificationPayload, locale: Language) {
   const m = serverMessages[locale].push;
   const values = Object.fromEntries(
     Object.entries(payload)

@@ -38,18 +38,24 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { chosenKinds, nearest, NEARBY_KEY, type NearbyPlace } from '@/lib/map/nearby';
+import { usePlaces } from '@/lib/map/useNearby';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useMapPins } from '@/lib/parse/sharedMoments';
 import { useTimeline } from '@/lib/parse/timeline';
+import { useLocal, writeLocal } from '@/lib/storage/local';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
 import { loadMap } from './loadMap';
+import { useMapSources } from './mapSources';
+import { NearbyButton, NearbyPin, NearbySheet, PlaceSheet } from './Nearby';
 import { geoOf, legsOf, linesOf, routesQuery } from './routes';
 import {
   TripMap,
+  type MapArea,
   type MapHalo,
   type MapLine,
   type MapMarker,
@@ -65,6 +71,10 @@ export function walk(from: GeoPoint, to: GeoPoint) {
 
 /** Room the map keeps clear for the day tabs above and the stop cards below. */
 const PADDING: MapPadding = { top: 84, bottom: 300, left: 56, right: 64 };
+
+/** Further out than this, the places nearby would only be a crowd. */
+const NEARBY_ZOOM = 13;
+const MAX_NEARBY = 40;
 
 /**
  * The Map tab, after design/'s Map screen ("Pastel Stockholm Travel App
@@ -89,11 +99,21 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const help = useHelpActions(tripId);
   const tl = useTranslations('location');
   const to = useTranslations('ourMap');
+  const tn = useTranslations('nearby');
   const { data: shares = [] } = useLocationShares(tripId);
   const myShare = useMyShare(tripId);
   // Our map: the places members put here for each other, small among the day's stops.
   const { data: pins = [] } = useMapPins(tripId);
   const [openPin, setOpenPin] = useState<string | null>(null);
+  // Toilets, water, pharmacies and cash machines, when chosen on this phone (lib/map/nearby.ts).
+  const hasStreets = Boolean(useMapSources().tiles);
+  const kept = useLocal(NEARBY_KEY);
+  const nearbyKinds = useMemo(() => (hasStreets ? chosenKinds(kept) : []), [hasStreets, kept]);
+  const [area, setArea] = useState<MapArea | null>(null);
+  const [nearbyOpen, setNearbyOpen] = useState(false);
+  const [openPlace, setOpenPlace] = useState<NearbyPlace | null>(null);
+  const close = Boolean(area && area.zoom >= NEARBY_ZOOM);
+  const { places } = usePlaces(nearbyKinds.length && close ? area : null);
   const audienceText = useAudienceText(tripId);
   const endShare = useEndShare(tripId);
   // The map's code loads beside the trip's data, not after it. TripMap says so if it fails.
@@ -282,6 +302,17 @@ export function MapScreen({ tripId }: { tripId: string }) {
       z: 5,
       node: <HeartPin label={p.text} onSelect={() => setOpenPin(p.id)} />,
     });
+  if (area && close) {
+    const middle = { lat: (area.north + area.south) / 2, lng: (area.east + area.west) / 2 };
+    const wanted = places.filter((p) => nearbyKinds.includes(p.kind));
+    for (const place of nearest(wanted, middle, 5000).slice(0, MAX_NEARBY))
+      markers.push({
+        id: `place:${place.id}`,
+        geo: place.geo,
+        z: 3,
+        node: <NearbyPin place={place} onSelect={() => setOpenPlace(place)} />,
+      });
+  }
   for (const r of people)
     markers.push({
       id: `person:${r.id}`,
@@ -404,6 +435,14 @@ export function MapScreen({ tripId }: { tripId: string }) {
   };
   const sharingMine = mine.find((r) => isSharing(r, now));
   const shownPin = pins.find((p) => p.id === openPin);
+  const nearbyFrom = me
+    ? { geo: me.geo, text: tn('fromYou') }
+    : selectedPoint && selectedGeo
+      ? {
+          geo: selectedGeo,
+          text: tn('fromStep', { step: pickText(selectedPoint.activity.title, locale) }),
+        }
+      : null;
 
   return (
     <div className="-mb-36 flex flex-col">
@@ -416,6 +455,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
           halos={halos}
           view={view}
           padding={PADDING}
+          onArea={setArea}
           className="size-full rounded-t-[2rem] shadow-raised sm:rounded-[2rem]"
         >
           {/* Top: the days, and the round buttons of the mock-up. */}
@@ -445,6 +485,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
                     </button>
                   ))}
                 </div>
+              ) : null}
+              {hasStreets ? (
+                <NearbyButton
+                  chosen={nearbyKinds}
+                  tooFar={Boolean(area) && !close}
+                  onOpen={() => setNearbyOpen(true)}
+                />
               ) : null}
               {guide && openRequests.length ? (
                 <button
@@ -679,6 +726,23 @@ export function MapScreen({ tripId }: { tripId: string }) {
           ))}
         </ul>
       </Dialog>
+      <NearbySheet
+        open={nearbyOpen}
+        onOpenChange={setNearbyOpen}
+        chosen={nearbyKinds}
+        onChange={(kinds) => writeLocal(NEARBY_KEY, kinds.join(',') || null)}
+        from={nearbyFrom}
+        onShow={(place) => {
+          setNearbyOpen(false);
+          setPicked((p) => ({
+            ...p,
+            view: { key: `place:${place.id}:${++moves.current}`, center: place.geo, zoom: 16 },
+          }));
+        }}
+      />
+      {openPlace ? (
+        <PlaceSheet place={openPlace} from={nearbyFrom} onClose={() => setOpenPlace(null)} />
+      ) : null}
       {shownPin ? (
         <PinSheet timeline={timeline} pin={shownPin} onClose={() => setOpenPin(null)} />
       ) : null}

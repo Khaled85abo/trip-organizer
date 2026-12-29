@@ -281,7 +281,8 @@
     "TOO_MANY_VENUE_REQUESTS": "Fem frågor är redan öppna. Avsluta eller avgör en först.",
     "VENUE_REQUEST_CLOSED": "Frågan är avslutad.",
     "ROLL_CALL_ENDED": "Den här räkningen är avslutad. Starta en ny.",
-    "TAG_PHONE_NEEDED": "Ange först vem man ska ringa när en bricka hittas."
+    "TAG_PHONE_NEEDED": "Ange först vem man ska ringa när en bricka hittas.",
+    "PREVIEW": "Det här är bara en förhandsvisning: inget skickades."
   },
   "tripNav": {
     "label": "Resa",
@@ -368,7 +369,9 @@
       "wants_talk": "Någon vill prata",
       "anniversary": "För ett år sedan",
       "venue_answer": "Ett ställe har svarat"
-    }
+    },
+    "pleaseConfirm": "Bekräfta gärna att du har sett det.",
+    "previewEmpty": "Alla får sina egna nyheter här. Det här är en förhandsvisning, så det är tomt."
   },
   "wizard": {
     "title": "Planera en resa",
@@ -639,7 +642,8 @@
       "title": "Ge aktiviteten en rubrik.",
       "start": "Välj ett datum och en starttid.",
       "end": "Den kan inte sluta innan den börjar.",
-      "deadline": "Svaren måste stänga innan aktiviteten börjar."
+      "deadline": "Svaren måste stänga innan aktiviteten börjar.",
+      "wifi": "Kontrollera wifi: nätverket har ett namn på högst 32 tecken, och ett lösenord på 8 till 63 tecken eller inget."
     },
     "hints": {
       "emptyMenu": "Menyn är tom",
@@ -859,6 +863,13 @@
       "hintsWaiting": "Något att kontrollera",
       "tripQuestions": "Frågor för resan",
       "nothing": "Inget planerades för den här resan."
+    },
+    "confirm": {
+      "title": "Deltagarna kommer att läsa",
+      "ask": "Be alla att bekräfta",
+      "hint": "Alla drar för att bekräfta, och du ser vilka som inte har gjort det.",
+      "suggested": "En bra idé här: det är mindre än två dagar kvar. Du ser vilka som inte har bekräftat.",
+      "again": "En tidigare ändring väntar fortfarande på svar, så alla tillfrågas igen."
     }
   },
   "invite": {
@@ -1147,7 +1158,21 @@
       "slot": "Boka en tid",
       "ack": "Jag har läst detta",
       "rsvp": "Följer du med på {activity}?",
-      "travel": "Hur reser du?"
+      "travel": "Hur reser du?",
+      "change": "Bekräfta ändringen"
+    },
+    "change": {
+      "seen": "Jag har sett ändringen",
+      "was": "Var:",
+      "now": "Nu:",
+      "time": "Tid",
+      "place": "Plats",
+      "from": "Upphämtning",
+      "to": "Avlämning",
+      "cancelled": "Det här är inställt.",
+      "backOn": "Det blir av igen.",
+      "moved": "Platsen på kartan har flyttats.",
+      "noPlace": "Ingen plats än"
     }
   },
   "meal": {
@@ -1260,7 +1285,9 @@
     "heroTitle": "Svar och behov",
     "heroTagline": "Vem som har svarat, vem som behöver en påminnelse och vad köket behöver veta.",
     "statsLabel": "I korthet",
-    "actionsHint": "Påminn dem som inte har svarat än med ett tryck."
+    "actionsHint": "Påminn dem som inte har svarat än med ett tryck.",
+    "confirmForHint": "Inte bekräftat än. Har du pratat med någon? Bekräfta åt dem:",
+    "confirmFor": "Bekräfta åt {name}"
   },
   "report": {
     "back": "Tillbaka till översikten",
@@ -1371,7 +1398,8 @@
     "moreFor": "Mer för {name}",
     "linkMenu": "Mer för den här länken",
     "askVenues": "Inte bestämt än? Fråga flera ställen",
-    "askVenuesHint": "En fråga, och priser och menyer sida vid sida."
+    "askVenuesHint": "En fråga, och priser och menyer sida vid sida.",
+    "seePage": "Se deras sida"
   },
   "partnerView": {
     "for": "För {partner}",
@@ -1452,7 +1480,8 @@
       "NETWORK": "Uppladdningen nådde inte servern. Kontrollera anslutningen och försök igen.",
       "GENERIC": "Uppladdningen misslyckades. Försök igen.",
       "TOO_LONG": "Videon är för lång. Korta den och försök igen.",
-      "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare."
+      "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare.",
+      "PREVIEW": "Det här är bara en förhandsvisning: inget skickades."
     },
     "preparing": "Förbereder…"
   },
@@ -2752,7 +2781,7 @@
         "title": "Vem är vem på en resa",
         "organizer": "Arrangörer",
         "organizerBody": "Planerar resan, bjuder in, tar in partner och ser de behov deltagarna delar med dem.",
-        "guide": "Gruppledare",
+        "guide": "Gruppguider",
         "guideBody": "Är med som deltagare, och hjälper den som ber om det under resan.",
         "member": "Deltagare",
         "memberBody": "Följer planen, gör sina val och bestämmer vad de delar.",
@@ -3834,7 +3863,7 @@
   "rollCall": {
     "title": "Upprop",
     "tagline": "Är alla här?",
-    "guidesOnly": "Bara arrangörer och gruppledare kan räkna gruppen.",
+    "guidesOnly": "Bara arrangörer och gruppguider kan räkna gruppen.",
     "archived": "Resan är arkiverad.",
     "who": "Vilka ska vara här?",
     "whoHint": "Den som står över ett steg räknas inte som saknad.",
@@ -3973,5 +4002,132 @@
     "paperSize": "Pappersstorlek",
     "printPoster": "Skriv ut affischen",
     "noMap": "Kartan kunde inte ritas på den här enheten."
+  },
+  "preview": {
+    "title": "Se resan som…",
+    "tagline": "Titta på den som de andra kommer att göra, innan de gör det.",
+    "who": "Vem är du en stund?",
+    "member": "En deltagare",
+    "guide": "En gruppguide",
+    "needsHint": "Lägg till behov för att se hur menyer, varningar och platser ser ut med dem. De är ingen särskilds.",
+    "diet": "Kost",
+    "noAlcohol": "Ingen alkohol",
+    "allergens": "Allergier",
+    "severe": "Svår allergi",
+    "access": "Tillgänglighet och bekvämlighet",
+    "start": "Visa resan",
+    "safe": "Ingen märker något, och inget du trycker på skickas eller sparas. Du är fortfarande inloggad som dig själv, och det gäller bara den här fliken.",
+    "strip": {
+      "label": "Förhandsvisning",
+      "member": "Du ser resan som deltagare",
+      "guide": "Du ser resan som gruppguide",
+      "withNeeds": "med behov",
+      "nothingSent": "Inget skickas eller sparas.",
+      "refused": "Det skickades inte: det här är bara en förhandsvisning.",
+      "stop": "Avsluta"
+    },
+    "closed": {
+      "back": "Till Min resa",
+      "own": {
+        "title": "Den här skärmen är personlig",
+        "body": "En deltagare ser sina egna saker här. En förhandsvisning skulle bara visa dina, så den visar inget."
+      },
+      "organizers": {
+        "title": "Bara arrangörer har den här skärmen",
+        "body": "De andra ser den aldrig, inte ens en länk till den. Avsluta förhandsvisningen för att använda den."
+      },
+      "guides": {
+        "title": "Bara arrangörer och gruppguider har den här skärmen",
+        "body": "Se resan som gruppguide för att se den."
+      }
+    },
+    "partners": {
+      "title": "Partnernas sidor",
+      "hint": "Precis det varje länk visar. Att titta här räknas inte som ett besök.",
+      "none": "Ingen partner har en länk som fungerar just nu.",
+      "toPartners": "Till Partner",
+      "unnamed": "En partner",
+      "theirPage": "Det här är sidan som {partner} får, på ditt språk. Deras knappar är avstängda här."
+    },
+    "ownSettings": "Alla har också sina egna inställningar här: språk, utseende, aviseringar. Dina är tillbaka när du avslutar förhandsvisningen."
+  },
+  "wifi": {
+    "title": "Wifi",
+    "network": "Nätverk",
+    "password": "Lösenord",
+    "open": "Inget lösenord: nätverket är öppet.",
+    "copy": "Kopiera lösenordet",
+    "showCode": "Visa kod",
+    "print": "Skriv ut till dörren",
+    "scan": "Rikta mobilens kamera mot koden för att ansluta.",
+    "codeLabel": "Kod som ansluter till {name}",
+    "editor": {
+      "on": "Det finns wifi här",
+      "hint": "Gruppen ser det på steget, med en kod att skanna. Partner och skärmar gör det aldrig. Det raderas när resan arkiveras.",
+      "networkHint": "Precis som mobilen visar det.",
+      "passwordHint": "8 till 63 tecken. Lämna tomt om nätverket är öppet.",
+      "note": "Bra att veta",
+      "noteHint": "Till exempel: logga in med rumsnummer och efternamn."
+    }
+  },
+  "nearby": {
+    "title": "I närheten",
+    "hint": "Visas på kartan, bara på den här mobilen.",
+    "kinds": {
+      "toilet": "Toalett",
+      "water": "Dricksvatten",
+      "pharmacy": "Apotek",
+      "atm": "Bankomat"
+    },
+    "zoomIn": "Zooma in för att se dem",
+    "fromYou": "Från där du är",
+    "fromStep": "Från {step}",
+    "looking": "Letar på kartan…",
+    "none": "Hittades inte inom 15 minuters gång: {kinds}.",
+    "honest": "Från OpenStreetMap, som inte känner till alla platser. Den kan vara stängd, kosta pengar eller ha trappsteg.",
+    "directionsTo": "Vägbeskrivning: {place}",
+    "nearestToilet": "Närmaste toalett på kartan: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Från en tidigare resa",
+    "partnersHint": "Partner från resor du har ordnat tidigare. När du lägger till en följer kontaktuppgifterna med till den här resan.",
+    "times": "{count, plural, one {# resa} other {# resor}}",
+    "lastFor": "Senast: {title}, {date}",
+    "lastOn": "Senast: {date}",
+    "add": "Lägg till",
+    "addName": "Lägg till {name}",
+    "added": "{name} finns nu i den här resan. Skapa en länk när du vet vilka steg den gäller.",
+    "showAll": "Visa alla {count}",
+    "menuButton": "Börja från en tidigare meny",
+    "menuPick": "Använd menyn från {name}, {date}",
+    "menuTaken": "Det här är menyn från {name}, {date}. Stäm av den med restaurangen innan du sparar: rätter, allergener och priser kan ha ändrats.",
+    "noteAdd": "Skriv en anteckning till nästa gång",
+    "noteTitle": "Till nästa gång",
+    "noteWho": "Bara den här resans arrangörer ser den, även när de planerar ett steg här igen på en annan resa.",
+    "noteLabel": "Vad är bra att komma ihåg?",
+    "noteHint": "Om platsen, inte om personer.",
+    "notePlaceholder": "Boka tiden klockan 10, det blir trångt senare.",
+    "notesTitle": "Från förra gången här",
+    "noteChip": "Förra gången: {text}",
+    "thisTrip": "tidigare på den här resan"
+  },
+  "aurora": {
+    "good": "God chans till {pole, select, south {sydsken} other {norrsken}} i kväll",
+    "some": "Viss chans till {pole, select, south {sydsken} other {norrsken}} i kväll",
+    "open": "Himlen väntas vara tillräckligt klar.",
+    "but": {
+      "clouds": "Moln väntas: titta efter luckor",
+      "unknown": "Molnen är inte kända än",
+      "low": "Lågt över horisonten, åt {pole, select, south {söder} other {norr}}"
+    },
+    "tipsTitle": "Så ser du det",
+    "tips": {
+      "dark": "Gå bort från gatlyktorna och ge ögonen tio minuter i mörkret.",
+      "look": "Titta åt {pole, select, south {söder} other {norr}}, och rakt upp när det är starkt.",
+      "camera": "Mobilens nattläge visar mer än ögat: håll den stilla.",
+      "warm": "Klä dig varmare än du tror: du kommer att stå still."
+    },
+    "source": "Prognos från NOAA:s Space Weather Prediction Center (K-index {kp}), med molnen från appens väder. Ingen kan lova något.",
+    "hours": "{from} till {to}"
   }
 }

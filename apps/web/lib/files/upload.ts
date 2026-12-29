@@ -2,6 +2,7 @@
 
 import { uploadRules, type StoredFile, type UploadPurpose } from '@trip-organizer/shared';
 import { publicEnv } from '@/lib/env';
+import { refuseInPreview } from '@/lib/preview/preview';
 
 /**
  * Sends a file to the server's upload endpoint (docs/06-architecture.md#files).
@@ -17,6 +18,8 @@ export type UploadFailureReason =
   | 'RATE_LIMITED'
   | 'FORBIDDEN'
   | 'NETWORK'
+  /** Nothing is sent from a preview (lib/preview). */
+  | 'PREVIEW'
   | 'GENERIC';
 
 export class UploadFailure extends Error {
@@ -73,6 +76,11 @@ export function uploadFile(
 ): Promise<UploadResult> {
   const early = precheck(file, options.purpose);
   if (early) return Promise.reject(early);
+  try {
+    refuseInPreview();
+  } catch {
+    return Promise.reject(new UploadFailure('PREVIEW'));
+  }
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();

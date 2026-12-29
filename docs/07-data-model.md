@@ -194,6 +194,7 @@ Helper groups (school classes split into small groups, or teams on large events)
 | `cost` | object | `{ amount, currency, included }` |
 | `config` | object | Validated by the module's `configSchema` |
 | `art` | string | The step's look from the step gallery (`stepArts`); the module's art when empty |
+| `wifi` | object | `{ name, password?, note? }` ([plan](plans/close-at-hand.md)): for the group, never for partners or big screens; removed when the trip is archived |
 | `facilities` | object | `{ items: [{ kind, status: yes/limited/no, note?, distanceMeters? }], terrain?, walkMeters?, note? }` ([facilities](04-features.md#facilities-for-access-and-health)) |
 | `planB` | object | `{ active, title?, description?, location?, startAt?, endAt? }` |
 | `surprise` | object | `{ enabled, revealAt?, revealed }` |
@@ -290,6 +291,9 @@ Added by their modules: `Team`, `ScoreEntry` (team challenge), `HuntClue`, `Hunt
 ### `VenueRequest` and `VenueAsk` (master only, 2026-12-29)
 One question to several venues ([plan](plans/well-prepared.md)). `VenueRequest`: `trip`, `activity?`, `title`, `startAt`, `people`, `budget?` `{ amount, currency }`, `wishes`, `withNeeds`, `contact`, `state` (`open`, `chosen`, `closed`), `chosenAsk?`, `createdBy`. `VenueAsk`, one for each venue: `trip`, `request`, `name`, `email`, `locale`, `order`, `tokenHash` (unique), `emailed`, `openedAt`, `answer?` `{ can, price?, courses, message, until? }`, `answeredAt`. The group's needs are counted when a venue looks and are never stored. Organizers read both through `venueRequests`; a venue reads its own through `venueView`.
 
+### `StepNote` (master only, 2026-12-29)
+What the organizers want to remember about a step the next time ([plan](plans/close-at-hand.md)): `trip`, `activity` (one a step, unique), `text` (≤ 500 characters). Who wrote it is not kept. Organizers of that trip read it through `notesFromBefore`, also while they plan another trip; it is deleted with its step. Partners and menus of earlier trips have no class of their own: `partnersFromBefore` and `menusFromBefore` work them out from the trips one organizes.
+
 ### `TripTag` and `RollCall` (master only, 2026-12-29)
 - `TripTag`: a badge, wristband or luggage tag ([plan](plans/well-prepared.md)): `trip`, `tripMember`, `kind` (`badge`, `wristband`, `luggage`), `token` (unique; one tag of each kind for a member at a time). Organizers read them through `tripTags`; whoever scans one gets `foundTag`, which answers with the trip's `tagPhone` and whether it is worn, and nothing else.
 - `RollCall`: one count of the group: `trip`, `activity?`, `day` (the trip's own date), `startedByName`, `endedAt?`, `openTrip` (the trip's id while it runs, unique: one at a time), `ticks` `{ <TripMember id>: { here, at, by } }`, where the later word about a member stands, and `expected`, kept as it ends. While it runs, who is expected is worked out when it is read.
@@ -327,7 +331,7 @@ One question to several venues ([plan](plans/well-prepared.md)). `VenueRequest`:
 - `AuditLog` (master only): `trip`, `actorType` (`user`, `partner`, `system`, `admin`), `actor`, `action` (`partner.view`, `partner.action`, `private.read`, `export`, `purge`, `member.removed`, `member.left`, `member.role.*`, `trip.owner_changed`, `organizer.added`, `organizer.removed`, …), `target`, `ipHash`, `at`.
 - `Organizer` (master only, 2026-12-16): `email` (lower case, unique), `addedBy`. Who may start trips, besides the administrators named in `ADMIN_EMAILS`; changed only through `addOrganizers` and `removeOrganizer` ([02 · Roles](02-roles-and-permissions.md)).
 - `WeatherCache` (master only, built 2026-12-15): `key` (`forecast:<zone>:<place>`, `recorded:<zone>:<place>:<date>`, `typical:<zone>:<place>`, places rounded to two decimals), `kind`, `data` (the provider's hours, or a typical summary), `fetchedAt`, `purgeAt` (TTL: 6 h for forecasts, a year otherwise).
-- `RateCache` (master only, 2026-12-29): the European Central Bank's rates of the day, `{ key, date, rates }`; replaced daily, no personal data.
+- `RateCache` (master only, 2026-12-29): answers of other services that are the same for everyone, one row each, `{ key, data, fetchedAt }`: the European Central Bank's rates (`ecb`) and NOAA's forecast of the K index for the northern lights (`kp`). Replaced when they are too old, no personal data.
 - `ScheduledReminder` (master only): `trip`, `activity?`, `kind`, `sendAt`, `audience`, `status`, `leaseUntil`, `attempts`.
 
 ## Key indexes

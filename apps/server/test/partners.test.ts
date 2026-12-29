@@ -298,6 +298,32 @@ describe('partnerView projections', () => {
     expect((await view(token)).result.changes).toEqual([]);
   });
 
+  it('shows organizers a partner’s page without counting it (close-at-hand.md, section 3)', async () => {
+    const { token, link: made } = await link(['dietary:read', 'names:read'], '482193');
+    const preview = (session = owner.session) =>
+      t.call('partnerPreview', { linkId: made.id }, session);
+    const page = (await preview()).result;
+    const theirs = (await view(token, '482193')).result;
+    expect({ ...page, generatedAt: '' }).toEqual({ ...theirs, generatedAt: '' });
+
+    // One view, the partner's own; looking again after a change does not mark it as seen.
+    await preview();
+    const listed = (await t.ok('listPartnerLinks', { tripId }, owner.session)).find(
+      (l: { id: string }) => l.id === made.id,
+    );
+    expect(listed.viewCount).toBe(1);
+    const looks = await t.api(
+      'GET',
+      `/classes/AuditLog${where({ action: 'partner.link_previewed', target: made.id })}`,
+      { master: true },
+    );
+    expect(looks.body.results).toHaveLength(2);
+
+    expect((await preview(anna.session)).code).toBe(119);
+    await t.ok('revokePartnerLink', { linkId: made.id }, owner.session);
+    expectReason(await preview(), 'LINK_INVALID');
+  });
+
   it('logs every view', async () => {
     const views = await t.api('GET', `/classes/AuditLog${where({ action: 'partner.view' })}`, {
       master: true,

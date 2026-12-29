@@ -1,4 +1,5 @@
 import type { CloudDeps, ParseSdk } from '../types';
+import { registerAurora } from './aurora';
 import { registerHelp } from './help';
 import { registerLocationShare } from './locationShare';
 import { registerPlaces } from './places';
@@ -7,8 +8,8 @@ import { registerWeather } from './weather';
 
 /**
  * Day of: help requests with shared locations, place search and routes for
- * the trip map, and the weather at a trip's places
- * (docs/06-architecture.md#maps-places--weather). The calendar feed comes later.
+ * the trip map, and the weather at a trip's places,
+ * with the northern lights (docs/06-architecture.md#maps-places--weather). The calendar feed comes later.
  */
 export function registerDayOf(Parse: ParseSdk, deps: CloudDeps) {
   registerHelp(Parse, deps);
@@ -16,4 +17,5 @@ export function registerDayOf(Parse: ParseSdk, deps: CloudDeps) {
   registerPlaces(Parse, deps);
   registerRoutes(Parse, deps);
   registerWeather(Parse, deps);
+  registerAurora(Parse, deps);
 }

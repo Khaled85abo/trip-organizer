@@ -84,7 +84,7 @@ async function ahmedsStamps({ ids, tripId, cast }: GuideState) {
 }
 
 /** Sara moves the boat home: the same step as the seed's, at a new time. */
-async function moveBoatHome(state: GuideState, start: string, end: string) {
+async function moveBoatHome(state: GuideState, start: string, end: string, askConfirm = false) {
   const at = (time: string) => new Date(`2027-06-12T${time}:00+02:00`).toISOString();
   await as(state, 'sara')('saveActivity', {
     tripId: state.tripId,
@@ -100,6 +100,7 @@ async function moveBoatHome(state: GuideState, start: string, end: string) {
       from: { name: 'Sandhamn', geo: { lat: 59.2879, lng: 18.9106 } },
       to: { name: 'Strömkajen', geo: { lat: 59.3297, lng: 18.0762 } },
     },
+    ...(askConfirm ? { askConfirm } : {}),
   });
 }
 
@@ -151,6 +152,16 @@ async function lobbyScreen({ cast, tripId }: GuideState) {
     },
   ]);
 }
+
+/** What Sara writes down about the dinner's place; she can only once it has begun, which is in 2027. */
+const noteForNextTime = ({ ids, tripId }: GuideState) =>
+  masterRows('StepNote', { trip: pointer('Trip', tripId) }, [
+    {
+      trip: pointer('Trip', tripId),
+      activity: pointer('Activity', ids.dinner!),
+      text: words.stepNote.en,
+    },
+  ]);
 
 /** Money is worth what it was in the story's week, not today. */
 const rates = {
@@ -293,6 +304,7 @@ export const acts: Act[] = [
       'good-to-know',
       'footprint',
       'tags',
+      'see-as',
     ],
     // The server then asks the bank again.
     end: () => masterRows('RateCache', { key: rates.key }, []),
@@ -332,6 +344,7 @@ export const acts: Act[] = [
       'emergency',
       'passport',
       'postcard',
+      'wifi',
     ],
   },
   {
@@ -357,6 +370,20 @@ export const acts: Act[] = [
       await waitForNotifications(email, 1);
     },
     screens: ['notifications'],
+  },
+  {
+    name: 'and moves again, which everyone is to confirm',
+    now: true,
+    begin: (state) => moveBoatHome(state, '16:00', '18:00', true),
+    screens: ['change-confirm'],
+    end: async (state) => {
+      await masterRows(
+        'Action',
+        { activity: pointer('Activity', state.ids.boatHome!), moduleKey: 'change' },
+        [],
+      );
+      await moveBoatHome(state, '15:20', '17:20');
+    },
   },
   {
     name: 'the chat',
@@ -437,9 +464,10 @@ export const acts: Act[] = [
     name: 'months later, the trip is archived',
     begin: async (state) => {
       await bookLines(state);
+      await noteForNextTime(state);
       await as(state, 'sara')('setTripArchived', { tripId: state.tripId, archived: true });
     },
-    screens: ['memories-trip', 'photos', 'trip-book'],
+    screens: ['memories-trip', 'photos', 'trip-book', 'next-time'],
     end: (state) =>
       as(state, 'sara')<void>('setTripArchived', { tripId: state.tripId, archived: false }),
   },

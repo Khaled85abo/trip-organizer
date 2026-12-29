@@ -31,13 +31,15 @@
       "subject": "{trip}: تغيّر موعد «{activity}»",
       "heading": "تغيّرت الخطة",
       "body": "تغيّر «{activity}»: {changes}.",
-      "button": "اطّلع على الجديد"
+      "button": "اطّلع على الجديد",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: أُلغي «{activity}»",
       "heading": "أُلغي",
       "body": "أُلغي «{activity}» في {trip}.",
-      "button": "افتح الرحلة"
+      "button": "افتح الرحلة",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: يُرجى الاختيار من جديد",
@@ -183,7 +185,9 @@
     "location": "مكان جديد",
     "title": "اسم جديد",
     "pickup": "مكان انطلاق جديد",
-    "dropoff": "مكان وصول جديد"
+    "dropoff": "مكان وصول جديد",
+    "confirm": "يرجى تأكيد اطلاعك على ذلك.",
+    "backOn": "عاد إلى الخطة"
   },
   "help": {
     "lost": "ضلّ الطريق",

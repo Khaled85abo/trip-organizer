@@ -78,9 +78,9 @@ function currentPosition(): Promise<SharedLocation> {
 }
 
 /** The member's own live share, if any. */
-export function useMyShare(tripId: string) {
-  const { data: timeline } = useTimeline(tripId);
-  const { data: shares = [] } = useLocationShares(tripId);
+export function useMyShare(tripId: string, options: { asMyself?: boolean } = {}) {
+  const { data: timeline } = useTimeline(tripId, options);
+  const { data: shares = [] } = useLocationShares(tripId, options);
   const now = useNow({ updateInterval: 30_000 });
   return shares.find((s) => s.memberId === timeline?.me.memberId && isLive(s, now)) ?? null;
 }
@@ -345,7 +345,7 @@ export function LocationShareKeeper({ tripId }: { tripId: string }) {
   const t = useTranslations('location');
   const format = useFormatter();
   const { sessionToken } = useParseSession();
-  const mine = useMyShare(tripId);
+  const mine = useMyShare(tripId, { asMyself: true });
   const fromHere = useSharedFromHere(tripId);
   const pathname = useAppPathname();
   const audienceText = useAudienceText(tripId);

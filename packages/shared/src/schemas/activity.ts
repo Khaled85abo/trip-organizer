@@ -10,6 +10,7 @@ import {
   enabledTravelWays,
   validateMealChoice,
 } from '../modules/configs';
+import { wifiSchema } from '../wifi';
 import { participationValues } from '../modules/registry';
 import { stepArts } from '../modules/steps';
 import { translatableTextSchema } from './common';
@@ -48,6 +49,10 @@ const base = z.strictObject({
   art: z.enum(stepArts).optional(),
   /** Access and health facilities at this step (docs/04-features.md#facilities-for-access-and-health). */
   facilities: activityFacilitiesSchema.optional(),
+  /** The network there, for the group only (docs/plans/close-at-hand.md, section 4). */
+  wifi: wifiSchema.optional(),
+  /** Ask everyone to confirm this change (docs/plans/close-at-hand.md, section 2). */
+  askConfirm: z.boolean().optional(),
 });
 
 /**

@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
-import { translatable, words } from '../apps/web/content/guide/words';
+import { demoWifi, translatable, words } from '../apps/web/content/guide/words';
 import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
@@ -522,6 +522,7 @@ async function main() {
     endAt: at(DAY2, '12:00'),
     location: { ...places.hotel, name: 'Hotell Fyrvaktaren, room Kobben' },
     art: 'workshop',
+    wifi: demoWifi,
     config: {
       body: t(words.workshopBody),
       checklist: [t(words.laptop), t(words.charger)],

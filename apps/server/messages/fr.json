@@ -31,13 +31,15 @@
       "subject": "{trip} : changement pour {activity}",
       "heading": "Le programme a changé",
       "body": "{activity} a changé : {changes}.",
-      "button": "Voir les nouveautés"
+      "button": "Voir les nouveautés",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip} : annulation de {activity}",
       "heading": "Annulation",
       "body": "Annulation dans {trip} : {activity}.",
-      "button": "Ouvrir le voyage"
+      "button": "Ouvrir le voyage",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip} : veuillez choisir à nouveau",
@@ -183,7 +185,9 @@
     "location": "nouveau lieu",
     "title": "nouveau nom",
     "pickup": "nouveau lieu de prise en charge",
-    "dropoff": "nouveau lieu de dépose"
+    "dropoff": "nouveau lieu de dépose",
+    "confirm": "Merci de confirmer que vous l’avez vu.",
+    "backOn": "elle a de nouveau lieu"
   },
   "help": {
     "lost": "ne trouve plus le groupe",

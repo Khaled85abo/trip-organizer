@@ -13,6 +13,9 @@ import type { Language } from '@trip-organizer/shared';
  */
 export type Words = Record<Language, string>;
 
+/** The workshop room's Wi-Fi, invented like everything here. It is no secret: the guide shows it. */
+export const demoWifi = { name: 'Fyrvaktaren', password: 'havsbris' };
+
 export const words = {
   tripTitle: {
     en: 'Kick-off on Sandhamn',
@@ -601,6 +604,18 @@ export const words = {
     tr: 'Adada bankamatik yok. Limandaki büfe kart kabul ediyor.',
     es: 'En la isla no hay cajero. El quiosco del puerto acepta tarjetas.',
     ru: 'На острове нет банкомата. В киоске у причала принимают карты.',
+  },
+  stepNote: {
+    en: 'Ask for the long table on the jetty. The kitchen needs our choices two days ahead.',
+    sv: 'Be om långbordet på bryggan. Köket behöver våra val två dagar i förväg.',
+    ar: 'اطلبوا الطاولة الطويلة على الرصيف. يحتاج المطبخ إلى اختياراتنا قبل يومين.',
+    fi: 'Pyytäkää pitkää pöytää laiturilta. Keittiö tarvitsee valintamme kaksi päivää etukäteen.',
+    fa: 'میز بلند روی اسکله را بخواهید. آشپزخانه انتخاب‌های ما را دو روز جلوتر لازم دارد.',
+    fr: 'Demandez la grande table sur le ponton. La cuisine a besoin de nos choix deux jours avant.',
+    de: 'Nach dem langen Tisch auf dem Steg fragen. Die Küche braucht unsere Auswahl zwei Tage vorher.',
+    tr: 'İskeledeki uzun masayı isteyin. Mutfağın seçimlerimizi iki gün önceden bilmesi gerekiyor.',
+    es: 'Pedid la mesa larga del embarcadero. La cocina necesita nuestras elecciones dos días antes.',
+    ru: 'Просите длинный стол на причале. Кухне нужен наш выбор за два дня.',
   },
   lineCity: {
     en: 'When the city disappeared behind us and it got quiet.',

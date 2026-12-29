@@ -34,6 +34,7 @@ import {
 import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
 import { expireOldSessions } from '../cloud/users/sessions';
 import { rememberTrips } from '../cloud/moments/capsule';
+import { forgetWifi } from '../cloud/trips/archive';
 import { notify } from '../cloud/notify';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
@@ -360,6 +361,7 @@ export async function advanceTripStatuses({ Parse }: JobContext, now = new Date(
   });
   for (const trip of due) trip.set({ status: 'archived', archivedAt: now });
   await Parse.Object.saveAll(due, master);
+  await forgetWifi(Parse, due);
   changes.archived = due.length;
   return changes;
 }

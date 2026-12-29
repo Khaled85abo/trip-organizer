@@ -14,7 +14,7 @@ import { isOutboxKey } from './outboxRules';
 const calls: { fn: string; params: Record<string, unknown> }[] = [];
 let answer: (fn: string, params: Record<string, unknown>) => Promise<unknown> = async () => ({});
 vi.mock('@/lib/parse/cloud', () => ({
-  cloud: (fn: string, params: Record<string, unknown>) => {
+  callServer: (fn: string, params: Record<string, unknown>) => {
     calls.push({ fn, params });
     return answer(fn, params);
   },
