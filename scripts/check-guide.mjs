@@ -140,7 +140,9 @@ for (const [id, screen] of Object.entries(screens)) {
 }
 for (const id of Object.keys(recording.screens))
   if (!screens[id]) problems.push(`recording.json: "${id}" is not in screens.ts`);
-if (readFileSync(EMAIL_FILE, 'utf8') !== emailFile())
+// But for its spaces: versions of Node write other ones into dates ("11 – 12 June", "2027 г.").
+const closed = (text) => text.replace(/\s+/g, '');
+if (closed(readFileSync(EMAIL_FILE, 'utf8')) !== closed(emailFile()))
   problems.push('invitation.json: not what the server sends now (npm run guide:email)');
 
 const byLocale = Object.fromEntries(

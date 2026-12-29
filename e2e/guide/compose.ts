@@ -68,9 +68,16 @@ function findSecrets(value: unknown, at: string, problems: string[]) {
     problems.push(`${at}: "${value.slice(0, 40)}…" looks like a secret or a file's address`);
 }
 
-/** Parse's ids are ten letters and digits; so are some of the app's words (`facilities`). */
+/**
+ * Parse's ids are ten letters and digits; so are some of the app's words
+ * (`facilities`). A chat message also carries the phone's own id, a UUID,
+ * which a secret scanner takes for a key.
+ */
+const PARSE_ID = /^[A-Za-z0-9]{10}$/;
+const WORD = /^[a-z]+([A-Z][a-z]+)*$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const isId = (value: string, key: string) =>
-  /^[A-Za-z0-9]{10}$/.test(value) && (key === 'objectId' || !/^[a-z]+([A-Z][a-z]+)*$/.test(value));
+  UUID.test(value) || (PARSE_ID.test(value) && (key === 'objectId' || !WORD.test(value)));
 
 /** Every id in the answers, in the order met: under `objectId`, `id`, `…Id`, `…Ids`. */
 function collectIds(value: unknown, found: Set<string>, key = '') {

@@ -18,3 +18,4 @@ infra/keycloak/themes/trip-organizer/login/resources/css/tokens.css
 infra/helm/*/templates
 # Written by npm run guide:record and guide:email: one line per answer.
 apps/web/content/guide-screens/*.json
+apps/web/public/guide
