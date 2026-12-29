@@ -2,17 +2,22 @@
 import { describe, expect, it } from 'vitest';
 import { productionLocales } from '@trip-organizer/shared';
 import { words } from '@/content/guide/words';
-import { isLiveScreen, liveScreenIds, loadRecording } from './live';
-import { inLanguage, requestKey } from './recording';
+import { screens } from '@/content/guide-screens/screens';
+import { isLiveScreen, liveScreenPath, loadRecording, type LiveScreenId } from './live';
+import { fillPath, guideId, inLanguage, requestKey } from './recording';
 import { installReplay } from './replay';
 
 const PARSE = 'http://localhost:1337/parse';
 const AT = '2027-06-03T08:00:00.000Z';
 
 /** The parts of a window the replay changes; the test's own globals stay as they are. */
-function frame(answers: { request: string; body: unknown }[], storage = {}) {
-  const win = { navigator: { onLine: false } } as unknown as Window & typeof globalThis;
-  installReplay(win, PARSE, { at: AT, storage, answers });
+function frame(answers: { request: string; body: unknown }[]) {
+  const win = {
+    navigator: { onLine: false },
+    location: { origin: 'http://localhost:3000' },
+    fetch: (url: string) => Promise.resolve(new Response(`the network: ${url}`)),
+  } as unknown as Window & typeof globalThis;
+  installReplay(win, PARSE, { at: AT, answers });
   return win;
 }
 
@@ -59,6 +64,23 @@ describe('a live screen’s requests', () => {
     expect(win.guideReplay!.unanswered).toEqual(['POST /functions/other {}']);
   });
 
+  it('asked in another language get the only answer about the same thing', async () => {
+    const send = '/functions/requestSignInCode';
+    const recorded = { request: `POST ${send} {"locale":"en"}`, body: { result: 'sent' } };
+    const win = frame([recorded]);
+    expect(await (await ask(win, send, { locale: 'sv' })).json()).toEqual({ result: 'sent' });
+    expect(win.guideReplay!.unanswered).toEqual([]);
+    // With two of them, neither can be told to be the right one.
+    const unsure = frame([recorded, { ...recorded, request: `POST ${send} {"locale":"fi"}` }]);
+    expect((await ask(unsure, send, { locale: 'sv' })).status).toBe(404);
+  });
+
+  it('for the kept map go to the network', async () => {
+    const win = frame([]);
+    const res = await win.fetch('http://localhost:3000/guide/map/14/1/2.pbf');
+    expect(await res.text()).toContain('the network');
+  });
+
   it('to anywhere else are held back, and nothing connects', async () => {
     const win = frame([]);
     const other = win.fetch('/en/trips/guideTrip?_rsc=1');
@@ -85,37 +107,47 @@ describe('a live screen’s window', () => {
     expect(({} as unknown) instanceof win.Date).toBe(false);
   });
 
-  it('has storage of its own', () => {
-    const win = frame([], { to_packing: '["a"]' });
-    expect(win.localStorage.getItem('to_packing')).toBe('["a"]');
+  it('has storage of its own, and nothing of what the app keeps for the reader', () => {
+    const win = frame([]);
     win.localStorage.setItem('x', '1');
-    expect(Object.keys(win.localStorage)).toEqual(['to_packing', 'x']);
+    expect(win.localStorage.getItem('x')).toBe('1');
+    expect(Object.keys(win.localStorage)).toEqual(['x']);
     win.localStorage.removeItem('x');
-    expect(win.localStorage.length).toBe(1);
+    expect(win.localStorage.length).toBe(0);
     expect(win.sessionStorage.length).toBe(0);
+    expect(win.caches).toBeUndefined();
+    expect(win.indexedDB).toBeUndefined();
   });
 });
 
-describe('the recordings', () => {
-  it('speak every language the app ships', async () => {
-    for (const id of liveScreenIds) {
-      const recording = await loadRecording(id);
-      expect(recording.id).toBe(id);
-      for (const locale of productionLocales) {
-        const filled = inLanguage(recording, locale);
-        expect(filled.trip.title).toEqual({ default: words.tripTitle[locale] });
-        expect(JSON.stringify(filled)).not.toContain('$word');
+describe('the recording', () => {
+  it('speaks every language the app ships', async () => {
+    const recorded = (Object.keys(screens) as LiveScreenId[]).filter(
+      (id) => screens[id].view !== 'email',
+    );
+    for (const locale of productionLocales)
+      for (const id of recorded) {
+        const screen = await loadRecording(id, locale);
+        if (screen.trip) expect(screen.trip.title).toEqual({ default: words.tripTitle[locale] });
+        expect(JSON.stringify(screen)).not.toMatch(/\$(word|text)/);
       }
-    }
   });
 
-  it('fall back to English for a language without words, and refuse an unknown text', () => {
+  it('falls back to English for a language without words, and refuses an unknown text', () => {
     expect(inLanguage({ $word: 'boat' }, 'en-XB')).toEqual({ default: words.boat.en });
+    // What someone wrote is a plain text, not one with translations.
+    expect(inLanguage({ text: { $text: 'chatQuestion' } }, 'sv')).toEqual({
+      text: words.chatQuestion.sv,
+    });
     expect(() => inLanguage({ a: [{ $word: 'nope' }] }, 'en')).toThrow(/nope/);
   });
 
-  it('are found by id only', () => {
+  it('is found by a screen’s id only, at the address of its view', () => {
     expect(isLiveScreen('packing')).toBe(true);
     expect(isLiveScreen('toString')).toBe(false);
+    expect(liveScreenPath('dish-picker', 'ar')).toBe('/ar/guide-screen/activity/dish-picker');
+    expect(fillPath(screens['dish-picker'].path, guideId)).toBe(
+      '/trips/guideTrip/activity/guideLunch',
+    );
   });
 });

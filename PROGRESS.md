@@ -121,7 +121,30 @@ The guide had 1,080 pictures and 90 clip files (95 MB), 117 more for every new l
 
 **Checks (only what changed; the full suites were not run):** `guide:check`, web typecheck, ESLint, Prettier and logical CSS on the touched files; unit: the guide, headers, worker, offline and chat button (166); browser: the guide (10, with axe), the trip's tabs and settings, a live trip, the golden path, and the four offline tests on a production build. In `finding-and-appearance.spec.ts` one line still expected the old language buttons; it now looks for the list.
 
-**Open:** convert the other 53 screens or not (L5); real phones.
+**Open:** real phones.
+
+### The guide's live screens, step 2 (2026-12-26)
+
+At the user's request (*convert the other 53 screens*) every screen of the guide is now the app's own, and the three clips are gone. 1,060 pictures and 90 clip files (95 MB) made way for one recording of 230 kB and 38 files of streets and photos (2.1 MB) that serve every language. **A new language needs no pictures.** [Plan](docs/plans/guide-live-screens.md), rewritten as built.
+
+| Part | What exists |
+|---|---|
+| The list | `content/guide-screens/screens.ts`: for each of the 54 screens who looks at which page, when, what they open first and which parts get a number. The app and the recorder read the same list. |
+| Recording | `npm run guide:record` plays the trip's story once, in English, in 1.5 minutes: 112 answers shared by all screens, words as references, nothing secret. It then opens every live screen and compares its words with the app's. The invitation email is written by the server's own code in every language (`npm run guide:email`). |
+| Pages | One page per view under `/<language>/guide-screen/…`, rendering the app's own pages. Seven pages were split into a thin page and a screen (`HomeShell`, `TripsScreen`, `NewTripScreen`, `ProfileScreen`, `NotificationSettingsScreen`, `InvitationView`, `PartnerPageView`); the app looks and works as before. |
+| In the frame | The page opens what the topic is about, scrolls to it and says where its numbered parts are, in any language. Position, compass, time zone and permissions are the story's: nothing is read from the reader's phone. |
+| Offline | Service worker v13 keeps nine topics whole, with 14 live screens, when a member's trip is near (about 1 MB); not for everyone who opens the site. |
+| Gone | `guide:capture` and its scripts, `public/guide/shots`, `public/guide/clips`, `<Clip>`. |
+
+**Measured** on a production build: 54 screens × 10 languages in light and all in dark in two languages, each without an error or a missing answer. 0.0–0.9% of the pixels differ from the app itself. On a slow phone and slow 4G the text shows after 0.3–0.5 s and a topic's first screen after 5–8 s on a first visit, 1.4–4.6 s after that; on an ordinary phone about 2 s.
+
+**Checks (only what changed; the full suites were not run):** `guide:check` (which also fails as it should on four deliberate mistakes), `i18n:check`, web and browser-test types, ESLint, Prettier and logical CSS on the touched files; unit: the guide, headers, worker, offline and the split pages' neighbours (201); browser: the guide (10, with axe), the golden path, a live trip, finding and appearance, foundations, and the four offline tests on a production build, one of them now also reading the guide without signal.
+
+**Known:** five of the foundations tests expect `member10@example.test` to have no trips; in a database with the test trips (`npm run seed:trips`) that member is on one, and they fail. With a fresh address they pass.
+
+**Found on the way (not changed):** opened in the middle of a day, the map stands on the current step but the cards below start at step 1.
+
+**Open:** real phones; fewer words per frame (38 of 48 kB is the whole message catalogue).
 
 ### Test status (last full run 2026-12-04)
 
@@ -721,3 +744,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-26 | Built D11–D14 ([plan, section 8](docs/plans/web-push.md#8-next-email-and-sending-d11d14)), confirmed by the user: notifications sent by the worker through a queue (requests answer at once), email digests for what can wait, one morning push for what quiet hours held, pickup and drop-off changes told. Checks: `delivery.test.ts` (new, 7, the worker's way), shared 15, the notifying areas (265 in 20 files and 45 in 5), web messages and notifications (40); the full suites were not run. |
 | 2026-12-26 | The guide rewritten for every role ([plan](docs/plans/guide.md)): 41 task-based topics in ten languages in place of the story and the handbook, search, menu paths in the app's own words, a table of who can do what, 54 screens per language taken again, old addresses redirected, nine topics kept offline in the reader's language. Checks: guide and i18n checks, typecheck, unit (guide, messages, worker), 7 browser tests with axe, a production build read offline; the full suites were not run. |
 | 2026-12-26 | The guide's live screens, step 1 ([plan](docs/plans/guide-live-screens.md)), at the user's request: the packing topic shows the app's own screen from one recording instead of 20 pictures, so a new language needs no pictures for it. The trip's frame is shared with the trip layout; only these pages may be framed; service worker v12. Slow phone: 5.5 s on a first visit, 1.5 s after; the text at once. The other 53 screens await the user's decision. |
+| 2026-12-26 | The guide's live screens, step 2 ([plan](docs/plans/guide-live-screens.md)), at the user's request: all 54 screens are the app's own, from one recording for every language; the 1,060 pictures left and the three clips are gone (95 MB), and a new language needs no pictures. Nine topics readable without signal with a near trip (service worker v13). Checks: every screen in ten languages and in dark mode, guide and i18n checks, types, unit (201), browser (guide, golden path, live, appearance, foundations, offline); the full suites were not run. |

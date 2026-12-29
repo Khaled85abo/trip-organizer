@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveScreen } from './LiveScreen';
 
 const props = {
-  src: '/en/guide-screen/packing',
+  src: '/en/guide-screen/packing/packing',
   width: 390,
   height: 844,
   alt: 'The packing list, each item with a circle to tick.',

@@ -33,7 +33,7 @@
  *   it), and renewed when the
  *   browser replaces it (the page saves the new one when the app next opens).
  */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
@@ -68,8 +68,9 @@ const MAX_SCREENS = 60;
 // Any language's guide, as it is read.
 const GUIDE_PAGE = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide(\/|$)/;
 /** The app's own screens in the guide's frames. */
-const GUIDE_SCREEN = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/?$/;
-const GUIDE_PICTURE = /^\/(guide\/shots|weather\/temporary)\//;
+const GUIDE_SCREEN = /^\/[a-z]{2,3}(-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/[a-z0-9-]+\/?$/;
+/** What the guide shows beside the app's own code: its weather, its maps' streets, its trip's pictures. */
+const GUIDE_PICTURE = /^\/(guide\/(map|media)|weather\/temporary)\//;
 const LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const TRIP_ID = /^[A-Za-z0-9]{1,32}$/;
 const TRIPS_PAGE = /^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/trips$/;
@@ -136,6 +137,38 @@ const GUIDE_AHEAD = [
   '/member/allergy-card',
   '/group-guide/help',
 ];
+/** The app's own screens those pages show, by view: `npm run guide:check` keeps the list in step. */
+const GUIDE_SCREENS_AHEAD = [
+  'journey/day-card',
+  'journey/journey-morning',
+  'journey/weather-hours',
+  'today/today-picture',
+  'map/map-morning',
+  'find/find-compass',
+  'journey/offline-notice',
+  'allergy-card/allergy-card',
+  'activity/meal-check',
+  'map/help-sheet',
+  'map/help-sharing',
+  'map/guide-map-help',
+  'emergency/emergency',
+  'journey/safety-question',
+];
+/** The icons in them, which only their code names, in both sizes (e2e/tests/guide.spec.ts keeps the list in step). */
+const GUIDE_ICONS_AHEAD = [
+  'allergies',
+  'confirmed',
+  'map',
+  'menu',
+  'my-trip',
+  'notifications',
+  'schedule',
+  'settings',
+  'support',
+  'travel-info',
+].flatMap((name) => [`/app-icons/${name}.webp`, `/app-icons/${name}-96.webp`]);
+/** The trip's pictures a live screen names: beside the app's own files (`FILE_REFS`). */
+const GUIDE_MEDIA_REFS = /\/guide\/media\/[A-Za-z0-9_-]+\.webp/g;
 
 /** The language of the page that installs this worker, from its address. */
 async function openLocale() {
@@ -214,8 +247,9 @@ async function freshOrKept(request) {
 }
 
 /**
- * A guide picture: the kept copy at once, refreshed in the background, since a
- * new capture keeps the file's name (npm run guide:capture).
+ * What a live screen shows beside the app's code (its streets, the trip's
+ * pictures): the kept copy at once, refreshed in the background, since a new
+ * recording may keep a file's name (npm run guide:record).
  */
 async function guidePicture(event) {
   const cache = await caches.open(GUIDE);
@@ -253,6 +287,47 @@ async function guidePage(request, otherwise = offlinePage) {
   } catch {
     return (await cache.match(request)) ?? (await otherwise());
   }
+}
+
+/**
+ * The guide pages a member may need on the way, whole: with their live screens
+ * and every file but the maps' streets (0.9 MB for a drawing: they show plain
+ * land, as the app's own map does where nobody looked). About 1 MB, so only
+ * with a trip that is near (`keepScreens`), not for everyone who opens the
+ * site; what is kept already stays as it is.
+ */
+async function keepGuide(locale, gen) {
+  const cache = await caches.open(GUIDE);
+  const done = `/__kept/guide-${locale}`;
+  if (await cache.match(done)) return;
+  const paths = [
+    ...GUIDE_AHEAD.map((page) => `/${locale}/guide${page}`),
+    ...GUIDE_SCREENS_AHEAD.map((screen) => `/${locale}/guide-screen/${screen}`),
+  ];
+  const keepPicture = async (picture) => {
+    if (await cache.match(picture)) return;
+    const response = (await caches.match(picture)) ?? (await fetch(picture).catch(() => null));
+    if (response?.ok) await cache.put(picture, response);
+  };
+  const seen = new Set();
+  for (const path of paths) {
+    if (gen !== generation) return;
+    let page = await cache.match(path);
+    if (!page) {
+      try {
+        page = await fetch(path);
+      } catch {
+        return; // Offline: the next list tries again.
+      }
+      if (!keepable(page)) continue;
+      await cache.put(path, page.clone());
+    }
+    const html = await page.text();
+    await keepFiles(cache, html, gen, seen);
+    for (const [picture] of html.matchAll(GUIDE_MEDIA_REFS)) await keepPicture(picture);
+  }
+  for (const icon of GUIDE_ICONS_AHEAD) await keepPicture(icon);
+  if (gen === generation) await cache.put(done, new Response(''));
 }
 
 // ——— Kept screens ———————————————————————————————————————————————
@@ -438,6 +513,7 @@ async function keepScreens(message) {
     if (keepable(response)) await storeScreen(path, response, gen);
   }
   if (gen === generation) await prune(kept);
+  if (trips.length) await keepGuide(kept.locale, gen);
 }
 
 /** Drops the kept screens and streets; at sign-out also the phone's notifications (not on *Clear*). */

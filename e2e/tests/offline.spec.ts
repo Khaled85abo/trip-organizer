@@ -122,6 +122,12 @@ test('the installed app opens on the trip without signal, and forgets it at sign
   await expect
     .poll(async () => (await keptFiles(page)).some((p) => p.startsWith('/__kept-file/Document/')))
     .toBe(true);
+  // And the guide's topics for the way, whole (docs/plans/guide-live-screens.md, 4).
+  await expect
+    .poll(() => page.evaluate(async () => Boolean(await caches.match('/__kept/guide-en'))), {
+      timeout: 30_000,
+    })
+    .toBe(true);
 
   // Without signal, at the start address: the trip happening now, from the phone.
   await context.setOffline(true);
@@ -148,6 +154,21 @@ test('the installed app opens on the trip without signal, and forgets it at sign
 
   await page.goto(`${trip}/chat`);
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
+
+  // The guide, never opened before, with the app's own screens and their pictures.
+  await page.goto('/en/guide/member/help');
+  for (const screen of await page.locator('.guide-live').all()) {
+    await screen.scrollIntoViewIfNeeded();
+    await expect(screen).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
+    const broken = await screen
+      .locator('iframe')
+      .evaluate((frame: HTMLIFrameElement) =>
+        [...frame.contentDocument!.images]
+          .filter((img) => img.complete && !img.naturalWidth)
+          .map((img) => img.src),
+      );
+    expect(broken).toEqual([]);
+  }
 
   // Back online, signed out: nothing of the trip stays on the phone.
   await context.setOffline(false);

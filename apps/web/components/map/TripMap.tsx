@@ -8,8 +8,8 @@ import type { GeoPoint } from '@trip-organizer/shared';
 import type * as MapLibre from 'maplibre-gl';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { cx } from '@/lib/cx';
-import { publicEnv } from '@/lib/env';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
+import { useMapSources } from './mapSources';
 import { darkPalette, isDarkBackground, lightPalette, tripMapStyle } from './mapStyle';
 
 /**
@@ -138,6 +138,7 @@ export function TripMap({
   const onPickRef = useRef(onPick);
   const firstView = useRef(view);
   const firstPadding = useRef(padding);
+  const firstSources = useRef(useMapSources());
   useEffect(() => {
     onPickRef.current = onPick;
   });
@@ -158,8 +159,8 @@ export function TripMap({
         instance = new ml.Map({
           container: el,
           style: tripMapStyle({
-            tilesUrl: publicEnv.mapTilesUrl,
-            glyphsUrl: publicEnv.mapGlyphsUrl,
+            tilesUrl: firstSources.current.tiles,
+            glyphsUrl: firstSources.current.glyphs,
             palette: dark ? darkPalette : lightPalette,
           }),
           center: [center.lng, center.lat],

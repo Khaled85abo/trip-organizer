@@ -91,14 +91,15 @@ describe('content security policy', () => {
   });
 
   it('knows a live screen by its whole address', () => {
-    for (const path of ['/en/guide-screen/packing', '/pt-BR/guide-screen/my-trip'])
+    for (const path of ['/en/guide-screen/packing/packing', '/pt-BR/guide-screen/chat-group/x-1'])
       expect(isLiveScreenPath(path), path).toBe(true);
     for (const path of [
       '/en/guide/member/packing',
-      '/en/trips/guide-screen/packing',
+      '/en/trips/guide-screen/packing/packing',
       '/en/guide-screen',
-      '/en/guide-screen/packing/more',
-      '/guide-screen/packing',
+      '/en/guide-screen/packing',
+      '/en/guide-screen/packing/packing/more',
+      '/guide-screen/packing/packing',
       '/en/guide-screen/../trips',
     ])
       expect(isLiveScreenPath(path), path).toBe(false);

@@ -1,17 +1,14 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { CircleAlert, Lightbulb } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { clipInfo, clipSources } from '@/lib/guide/clips';
 import { isLiveScreen, liveDevice, liveScreenPath, liveSizes } from '@/lib/guide/live';
-import { shotAnchor, shotInfo, shotSrc } from '@/lib/guide/shots';
 import { cx } from '@/lib/cx';
-import { ClipPlayer } from './ClipPlayer';
-import { ShotFigure, type ShotSpot } from './ShotFigure';
+import { ScreenFigure, type ScreenPart } from './ScreenFigure';
 
 /**
  * The pieces a topic is written with (content/guide/<locale>/…mdx). Server
- * components: they read the capture manifest and the app's own messages, so
- * a topic's words and pictures stay in step with the app.
+ * components: they show the app's own screens and messages, so a topic's words
+ * and screens stay in step with the app.
  */
 
 /** A numbered part of a `<Screen>`: `<Spot at="gluten">Tick what you can't eat</Spot>`. */
@@ -21,7 +18,8 @@ export function Spot(_: { at?: string; children: ReactNode }) {
 
 /**
  * A screen of the app with its numbered parts: `<Screen id="profile-allergy" alt="…">`.
- * The app's own screen when it has a recording (lib/guide/live.ts), a picture otherwise.
+ * It is the app's own screen (docs/plans/guide-live-screens.md); what it shows and
+ * which parts it has is in content/guide-screens/screens.ts.
  */
 export async function Screen({
   id,
@@ -36,67 +34,33 @@ export async function Screen({
 }) {
   const locale = await getLocale();
   const t = await getTranslations('guide');
-  if (isLiveScreen(id)) {
-    const device = liveDevice(id);
-    return (
-      <ShotFigure
-        device={device}
-        {...liveSizes[device]}
-        show={{ live: liveScreenPath(id, locale) }}
-        alt={alt}
-        spots={[]}
-        caption={caption}
-        spotsLabel={t('onThisScreen')}
-      />
-    );
-  }
-  const info = shotInfo(id);
-  if (!info) {
-    // A screen not captured yet: the words still stand; the check (scripts/check-guide.mjs) fails.
+  if (!isLiveScreen(id)) {
+    // A screen not recorded yet: the words still stand; the check (scripts/check-guide.mjs) fails.
     return (
       <p role="note" className="my-6 rounded-card bg-surface-sunken p-4 text-sm text-text-muted">
         {alt}
       </p>
     );
   }
-  const spots: ShotSpot[] = Children.toArray(children)
+  const parts: ScreenPart[] = Children.toArray(children)
     .filter((child): child is ReactElement<{ at?: string; children: ReactNode }> =>
       isValidElement(child),
     )
     .map((child, i) => ({
       n: i + 1,
-      box: child.props.at ? (shotAnchor(info, locale, child.props.at) ?? null) : null,
+      at: child.props.at ?? null,
       label: child.props.children,
     }));
+  const device = liveDevice(id);
   return (
-    <ShotFigure
-      device={info.device}
-      width={info.width}
-      height={info.height}
-      show={{ light: shotSrc(id, locale, 'light'), dark: shotSrc(id, locale, 'dark') }}
+    <ScreenFigure
+      device={device}
+      {...liveSizes[device]}
+      src={liveScreenPath(id, locale)}
       alt={alt}
-      spots={spots}
+      parts={parts}
       caption={caption}
-      spotsLabel={t('onThisScreen')}
-    />
-  );
-}
-
-/** A clip of a real gesture: `<Clip id="swipe-days" alt="…" caption="…" />`. */
-export async function Clip({ id, alt, caption }: { id: string; alt: string; caption?: string }) {
-  const locale = await getLocale();
-  const t = await getTranslations('guide');
-  const info = clipInfo(id);
-  if (!info) return null;
-  return (
-    <ClipPlayer
-      {...clipSources(id, locale)}
-      width={info.width}
-      height={info.height}
-      label={alt}
-      caption={caption}
-      playLabel={t('play')}
-      pauseLabel={t('pause')}
+      partsLabel={t('onThisScreen')}
     />
   );
 }

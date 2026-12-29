@@ -1,27 +1,8 @@
 /*
- * The guide (docs/plans/guide.md): captured screens in drawn frames with
+ * The guide (docs/plans/guide.md): the app's screens in drawn frames with
  * numbered parts, the topics' text, their steps and notes.
  * Logical properties only, so it mirrors in RTL.
  */
-
-/* The capture for the reader's colour mode (the light one unless the app is dark). */
-.guide-shot-dark {
-  display: none;
-}
-[data-mode='dark'] .guide-shot-dark {
-  display: block;
-}
-[data-mode='dark'] .guide-shot-light {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  [data-mode='auto'] .guide-shot-dark {
-    display: block;
-  }
-  [data-mode='auto'] .guide-shot-light {
-    display: none;
-  }
-}
 
 /*
  * A live screen (docs/plans/guide-live-screens.md): the app's page at its own
@@ -66,6 +47,9 @@ html:has(.guide-screen) {
   overflow: hidden;
   scrollbar-width: none;
 }
+.guide-screen [data-dev-only] {
+  display: none;
+}
 
 /* Frames: a generic phone and a generic browser window, never a brand's hardware. */
 .guide-frame {
@@ -105,9 +89,19 @@ html:has(.guide-screen) {
   background: color-mix(in srgb, var(--color-text) 18%, transparent);
 }
 
-/* Numbered parts on a screen: a soft outline with its number at the start corner. */
+/*
+ * Numbered parts on a screen: a soft outline with its number at the corner.
+ * `--x` and `--y` say where, in hundredths of the screen.
+ */
+.guide-spots {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
 .guide-spot {
   position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  inset-block-start: calc(var(--y) * 1%);
   border-radius: 0.7rem;
   outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
   outline-offset: 3px;
@@ -138,10 +132,11 @@ html:has(.guide-screen) {
     0 0 0 2px var(--color-surface-raised),
     0 4px 10px -4px color-mix(in srgb, var(--color-primary) 80%, transparent);
 }
+/* Outside the corner, but never past the frame's edge, which would cut it off. */
 .guide-spot > .guide-spot-dot {
   position: absolute;
-  inset-inline-start: -0.95rem;
-  inset-block-start: -0.95rem;
+  inset-inline-start: max(-0.95rem, calc(4px - var(--x) * 1cqi));
+  inset-block-start: max(-0.95rem, calc(4px - var(--y) * 1cqb));
 }
 .guide-spot-dot-static {
   flex-shrink: 0;

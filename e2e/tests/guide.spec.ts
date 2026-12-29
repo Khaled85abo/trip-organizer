@@ -1,12 +1,13 @@
-import { readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { screens } from '../../apps/web/content/guide-screens/screens';
+import { productionLocales } from '../../packages/shared/src/i18n/locales';
 import { expectAccessible, setCookie } from './helpers';
 
 /**
  * The guide (docs/plans/guide.md, 9): public pages, readable without signing
  * in, light and dark, on a phone and mirrored; axe on each kind of page. The
- * captures and the words are checked by `npm run guide:check`.
+ * words and the recording are checked by `npm run guide:check`.
  */
 test.describe('the guide', () => {
   test('opens without signing in and leads to a role’s topics', async ({ page }) => {
@@ -44,9 +45,11 @@ test.describe('the guide', () => {
     await expect(page.getByText('Dietary preferences', { exact: true })).toBeVisible();
     const parts = page.getByRole('list', { name: 'On this screen' }).first();
     await expect(parts.getByRole('listitem').first()).toBeVisible();
-    await expect(
-      page.getByRole('img', { name: /What you share on this trip/ }).first(),
-    ).toBeVisible();
+    const phone = page.getByRole('img', { name: /What you share on this trip/ });
+    await phone.scrollIntoViewIfNeeded();
+    await expect(phone).toHaveAttribute('data-state', 'ready');
+    // Its parts are numbered where the screen has them.
+    await expect(page.locator('.guide-spot').first()).toBeVisible();
     await expectAccessible(page);
     await page
       .getByRole('navigation', { name: 'For members' })
@@ -66,10 +69,12 @@ test.describe('the guide', () => {
         .getByRole('cell')
         .first(),
     ).toHaveText('Nej');
-    // The dark capture is the one shown.
-    const dark = page.locator('img.guide-shot-dark').first();
-    await expect(dark).toBeVisible();
-    await expect(dark).toHaveAttribute('src', '/guide/shots/sv/dark/people.webp');
+    // The screen follows the reader's colour mode.
+    await page.locator('.guide-live').first().scrollIntoViewIfNeeded();
+    await expect(page.locator('.guide-live').first()).toHaveAttribute('data-state', 'ready');
+    const screen = page.frameLocator('.guide-live iframe').first();
+    await expect(screen.locator('html')).toHaveAttribute('data-mode', 'dark');
+    await expect(screen.getByRole('heading', { name: 'Personer' })).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -93,24 +98,61 @@ test.describe('the guide', () => {
     await expectAccessible(page);
   });
 
-  test('every live screen’s recording still answers what the screen asks', async ({ page }) => {
-    // A failure here means that the app asks the server something new: `npm run guide:record`.
-    const recordings = resolve(import.meta.dirname, '../../apps/web/content/guide-screens');
-    const ids = readdirSync(recordings).map((file) => file.replace(/\.json$/, ''));
-    expect(ids).toContain('packing');
-    for (const id of ids) {
-      await page.goto(`/en/guide-screen/${id}`);
-      await expect(page.locator('html[data-guide-screen="ready"]')).toBeAttached();
-      const replay = await page.evaluate(
-        () => (window as Window & { guideReplay?: { unanswered: string[] } }).guideReplay,
-      );
-      expect(replay?.unanswered, id).toEqual([]);
-    }
+  test('every live screen opens, from its recording alone', async ({ context }) => {
+    // "Not recorded" means that the app asks the server something new, and "did not appear" that
+    // a step on the way to the screen has gone: `npm run guide:seed && npm run guide:record`.
+    test.setTimeout(240_000);
+    const queue = Object.entries(screens);
+    const inTurn = [...productionLocales];
+    // What the service worker keeps for reading without signal, and what those screens ask for.
+    const worker = readFileSync(new URL('../../apps/web/public/sw.js', import.meta.url), 'utf8');
+    const kept = (list: string) =>
+      [
+        ...new RegExp(`const ${list} = \\[([^\\]]*)`).exec(worker)![1]!.matchAll(/'([^'\n]+)'/g),
+      ].map((m) => m[1]!);
+    const ahead = new Set(kept('GUIDE_SCREENS_AHEAD'));
+    const icons = new Set<string>();
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const page = await context.newPage();
+        const problems: string[] = [];
+        page.on('console', (m) => {
+          if (/did not appear/.test(m.text())) problems.push(m.text().split('\n')[0]!);
+        });
+        let isAhead = false;
+        page.on('request', (r) => {
+          const icon = /\/app-icons\/([a-z-]+?)(?:-96)?\.webp$/.exec(
+            new URL(r.url()).pathname,
+          )?.[1];
+          if (icon && isAhead) icons.add(icon);
+        });
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          const [id, { view, parts = {} }] = next;
+          // Each in another language: a part is found by its words.
+          const locale = inTurn[queue.length % inTurn.length]!;
+          problems.length = 0;
+          isAhead = ahead.has(`${view}/${id}`);
+          await page.goto(`/${locale}/guide-screen/${view}/${id}`);
+          const html = page.locator('html');
+          await expect(html).toHaveAttribute('data-guide-screen', /./, { timeout: 40_000 });
+          const [replay, measured] = await page.evaluate(() => [
+            (window as Window & { guideReplay?: { unanswered: string[] } }).guideReplay!.unanswered,
+            Object.keys(JSON.parse(document.documentElement.dataset.guideParts ?? '{}') as object),
+          ]);
+          expect.soft(problems, `${id} in ${locale}`).toEqual([]);
+          expect.soft(replay, `${id} in ${locale}: not recorded`).toEqual([]);
+          expect.soft(measured, `${id} in ${locale}: its parts`).toEqual(Object.keys(parts));
+        }
+      }),
+    );
+    expect([...icons].sort(), 'GUIDE_ICONS_AHEAD in public/sw.js').toEqual(
+      kept('GUIDE_ICONS_AHEAD').sort(),
+    );
   });
 
   test('only the guide’s own screens may be framed, and only by the app', async ({ request }) => {
     const headers = async (path: string) => (await request.get(path)).headers();
-    const live = await headers('/en/guide-screen/packing');
+    const live = await headers('/en/guide-screen/packing/packing');
     expect(live['x-frame-options']).toBe('SAMEORIGIN');
     expect(live['content-security-policy']).toContain("frame-ancestors 'self'");
     for (const path of ['/en/sign-in', '/en/guide/member/packing']) {

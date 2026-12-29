@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
+import type { PartBox } from '@/lib/guide/scene';
+
+/** What the page in the frame tells when it shows what it should (live/ReplayProvider.tsx). */
+interface ReadyMessage {
+  guideScreen?: string;
+  parts?: Record<string, PartBox>;
+}
 
 /** After this long without its screen, the frame shows what it would have shown, in words. */
 const GIVE_UP_MS = 20_000;
@@ -17,17 +24,24 @@ export function LiveScreen({
   width,
   height,
   alt,
+  onParts,
 }: {
   src: string;
   width: number;
   height: number;
   alt: string;
+  /** Where its numbered parts are, once it shows them. */
+  onParts?: (parts: Record<string, PartBox>) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [scale, setScale] = useState<number | null>(null);
+  const tellParts = useRef(onParts);
+  useEffect(() => {
+    tellParts.current = onParts;
+  });
 
   useEffect(() => {
     const el = box.current;
@@ -43,9 +57,10 @@ export function LiveScreen({
     const el = frame.current;
     if (!el) return;
     let timer: number | undefined;
-    const ready = () => {
+    const ready = (parts: Record<string, PartBox> | undefined) => {
       window.clearTimeout(timer);
       setState('ready');
+      if (parts) tellParts.current?.(parts);
     };
     /** The page in the frame; null when the browser could not load it (its own error page). */
     const page = () => {
@@ -55,13 +70,15 @@ export function LiveScreen({
         return null;
       }
     };
-    const isReady = () => page()?.documentElement?.dataset.guideScreen === 'ready';
-    const onMessage = (event: MessageEvent<{ guideScreen?: string } | null>) => {
+    const says = () => page()?.documentElement?.dataset;
+    const isReady = () => says()?.guideScreen === 'ready';
+    const onMessage = (event: MessageEvent<ReadyMessage | null>) => {
       if (event.source !== el.contentWindow || event.origin !== window.location.origin) return;
-      if (event.data?.guideScreen === 'ready') ready();
+      if (event.data?.guideScreen === 'ready') ready(event.data.parts);
     };
     const look = () => {
-      if (isReady()) return ready();
+      if (isReady())
+        return ready(JSON.parse(says()?.guideParts ?? '{}') as Record<string, PartBox>);
       window.clearTimeout(timer);
       const loaded = page();
       if (!loaded) setState('failed');

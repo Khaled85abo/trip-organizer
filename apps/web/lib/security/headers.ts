@@ -45,7 +45,7 @@ export interface CspInput {
  * the app itself. The language comes first, as in every page's address.
  */
 export const isLiveScreenPath = (pathname: string): boolean =>
-  /^\/[a-z]{2,3}(?:-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/?$/.test(pathname);
+  /^\/[a-z]{2,3}(?:-[A-Z]{2})?\/guide-screen\/[a-z0-9-]+\/[a-z0-9-]+\/?$/.test(pathname);
 
 export function contentSecurityPolicy({
   nonce,

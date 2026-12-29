@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { plateFor, weatherConditions } from '@trip-organizer/shared';
 import en from '@/messages/en.json';
-import { shotAnchor, shotInfo, shotLocale, shotSrc } from './shots';
 import {
   allTopics,
   commonTasks,
@@ -62,26 +61,5 @@ describe('the guide’s topics', () => {
         plateFor({ condition: scene.weather, light: scene.light, season: scene.season }),
       ).toBeTruthy();
     }
-  });
-});
-
-describe('the guide’s captures', () => {
-  it('serves each language its own capture, and English to the others', () => {
-    expect(shotSrc('consent', 'sv', 'dark')).toBe('/guide/shots/sv/dark/consent.webp');
-    expect(shotLocale('en-XB')).toBe('en');
-    expect(shotSrc('consent', 'en-XB', 'light')).toBe('/guide/shots/en/light/consent.webp');
-  });
-
-  it('knows where the parts of a captured screen are, falling back to the English capture', () => {
-    const info = shotInfo('profile-allergy');
-    expect(info?.device).toBe('phone');
-    const box = shotAnchor(info!, 'sv', 'severe');
-    expect(box).toBeDefined();
-    for (const value of Object.values(box!)) {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(100);
-    }
-    expect(shotAnchor(info!, 'en-XB', 'severe')).toEqual(shotAnchor(info!, 'en', 'severe'));
-    expect(shotAnchor(info!, 'en', 'nope')).toBeUndefined();
   });
 });

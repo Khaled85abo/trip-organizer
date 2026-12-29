@@ -24,9 +24,11 @@ declare global {
 export interface Replay {
   /** Where the clock stands. */
   at: string;
-  storage: Record<string, string>;
   answers: RecordedAnswer[];
 }
+
+/** The map's streets, kept with the guide (`npm run guide:record`): the one thing a frame may fetch. */
+export const KEPT_MAP = '/guide/map/';
 
 /** Parse's own "object not found", which the app takes as an answer and does not retry for long. */
 const NO_ANSWER = { code: 101, error: 'Not recorded' };
@@ -37,8 +39,8 @@ const json = (body: unknown, status = 200) =>
     headers: { 'content-type': 'application/json' },
   });
 
-function scratchStorage(entries: Record<string, string>): Storage {
-  const kept = new Map(Object.entries(entries));
+function scratchStorage(): Storage {
+  const kept = new Map<string, string>();
   const storage = {
     get length() {
       return kept.size;
@@ -87,35 +89,54 @@ class NoSocket extends EventTarget {
   close() {}
 }
 
+/** What a request is about, without its details: `POST /functions/requestSignInCode`. */
+const subject = (request: string) => request.split(' ', 2).join(' ');
+
 export function installReplay(win: Window & typeof globalThis, parseUrl: string, replay: Replay) {
   if (win.guideReplay) return;
   const log: ReplayLog = { answered: [], unanswered: [] };
   win.guideReplay = log;
-  const answers = new Map(replay.answers.map((a) => [a.request, a.body]));
+  const answers = new Map(replay.answers.map((a) => [a.request, a]));
   const base = parseUrl.replace(/\/$/, '');
+  const realFetch = win.fetch.bind(win);
+
+  /**
+   * The recorded answer. A question asked with other details than when it was
+   * recorded (the reader's language, a time) gets the one answer about the same
+   * thing, if there is only one.
+   */
+  const answerTo = (key: string) => {
+    const exact = answers.get(key);
+    if (exact) return exact;
+    const near = replay.answers.filter((a) => subject(a.request) === subject(key));
+    return near.length === 1 ? near[0] : undefined;
+  };
 
   win.fetch = async (input, init) => {
     const request = input instanceof Request ? input : null;
     const url = request?.url ?? String(input);
+    if (url.startsWith(KEPT_MAP) || url.startsWith(`${win.location.origin}${KEPT_MAP}`))
+      return realFetch(input, init);
     // Next.js looking ahead at the screens the links lead to: nobody can follow them here.
     if (!url.startsWith(`${base}/`)) return new Promise<Response>(() => {});
     const path = url.slice(base.length);
     if (path === '/health') return json({ status: 'ok' });
     const body = typeof init?.body === 'string' ? init.body : request ? await request.text() : null;
     const key = requestKey(init?.method ?? request?.method ?? 'GET', path, body);
-    if (!answers.has(key)) {
+    const answer = answerTo(key);
+    if (!answer) {
       log.unanswered.push(key);
       return json(NO_ANSWER, 404);
     }
-    log.answered.push(key);
-    return json(answers.get(key));
+    log.answered.push(answer.request);
+    return json(answer.body);
   };
   win.WebSocket = NoSocket as unknown as typeof WebSocket;
   win.Date = standingClock(Date.parse(replay.at));
   Object.defineProperty(win.navigator, 'onLine', { configurable: true, get: () => true });
-  for (const [name, entries] of [
-    ['localStorage', replay.storage],
-    ['sessionStorage', {}],
-  ] as const)
-    Object.defineProperty(win, name, { configurable: true, value: scratchStorage(entries) });
+  for (const name of ['localStorage', 'sessionStorage'])
+    Object.defineProperty(win, name, { configurable: true, value: scratchStorage() });
+  // What the app keeps for reading without signal is the reader's: not here.
+  for (const name of ['caches', 'indexedDB'])
+    Object.defineProperty(win, name, { configurable: true, value: undefined });
 }
