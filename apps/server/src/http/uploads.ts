@@ -429,6 +429,10 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
         return refuse(res, 429, 'RATE_LIMITED');
       }
       if (!allow(user.id!)) return refuse(res, 429, 'RATE_LIMITED');
+      // Counted before anything is awaited: uploads arriving together would all
+      // find the place free.
+      counted = user.id!;
+      inFlight.set(counted, (inFlight.get(counted) ?? 0) + 1);
 
       const access = await tripAccess(Parse, tripId.data, user).catch(() => null);
       if (!access) return refuse(res, 403, 'FORBIDDEN');
@@ -442,8 +446,6 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
         return refuse(res, 429, 'RATE_LIMITED');
       }
 
-      counted = user.id!;
-      inFlight.set(counted, (inFlight.get(counted) ?? 0) + 1);
       // Scene sets are shared between trips, so their plates are stored outside any one trip.
       const random = randomBytes(16).toString('base64url');
       const base =

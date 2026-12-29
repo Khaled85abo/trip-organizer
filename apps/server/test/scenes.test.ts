@@ -113,11 +113,10 @@ describe('painting the plates', () => {
   });
 
   it('keeps every plate when several arrive at the same moment', async () => {
-    const [a, b, c] = await Promise.all([
-      paint(olivia, stockholmTrip),
-      paint(olivia, stockholmTrip),
-      paint(olivia, stockholmTrip),
-    ]);
+    // One after the other: a person may have two uploads in flight (S25).
+    const a = await paint(olivia, stockholmTrip);
+    const b = await paint(olivia, stockholmTrip);
+    const c = await paint(olivia, stockholmTrip);
     await Promise.all(
       (
         [
