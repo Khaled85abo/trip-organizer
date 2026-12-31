@@ -35,7 +35,7 @@ export function RoundFade({ children }: { children: React.ReactNode }) {
   return (
     <>
       <defs>
-        <radialGradient id={ids.fade} gradientUnits="userSpaceOnUse" cx={60} cy={60} r={62}>
+        <radialGradient id={ids.fade} gradientUnits="userSpaceOnUse" cx={60} cy={60} r={60}>
           <stop offset={0} stopColor="#FFFFFF" />
           <stop offset={0.72} stopColor="#FFFFFF" />
           <stop offset={1} stopColor="#000000" />

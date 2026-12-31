@@ -2,6 +2,7 @@
 
 import { BellRing } from 'lucide-react';
 import { useNow, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { utcToZonedDate } from '@trip-organizer/shared';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
@@ -16,7 +17,8 @@ import { useLocal, writeLocal } from '@/lib/storage/local';
  * D4): on My Trip, from a week before a trip until its end, only where this
  * phone can take them and nobody has answered yet. *Not now* hides it for 30
  * days; once the browser has said no it never shows again. On an iPhone in
- * Safari's tab it says to add the app to the Home Screen first.
+ * Safari's tab it says to add the app to the Home Screen first. `otherwise` is
+ * shown when it has nothing to ask: one question at a time.
  */
 export const OFFER_DISMISSED = 'to_pushoffer:dismissed';
 const QUIET_DAYS = 30;
@@ -42,7 +44,7 @@ export function pushOffer(input: {
   return state === 'off' ? 'offer' : 'install';
 }
 
-export function PushOffer({ trip }: { trip: TripInfo }) {
+export function PushOffer({ trip, otherwise }: { trip: TripInfo; otherwise?: ReactNode }) {
   const t = useTranslations('notificationSettings.offer');
   const te = useTranslations();
   const now = useNow({ updateInterval: 60 * 60_000 });
@@ -55,7 +57,7 @@ export function PushOffer({ trip }: { trip: TripInfo }) {
     now,
     dismissedAt: dismissed ? Number(dismissed) || null : null,
   });
-  if (!kind) return null;
+  if (!kind) return otherwise;
   const notNow = () => writeLocal(OFFER_DISMISSED, String(Date.now()));
 
   return (

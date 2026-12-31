@@ -108,7 +108,7 @@ export function DocumentsVault({ tripId }: { tripId: string }) {
 
       {!all.length ? (
         <EmptyState
-          illustration={<ModuleArt kind="folder" />}
+          illustration={<ModuleArt kind="folder" live />}
           tone="sky"
           title={t('emptyTitle')}
           body={me.isOrganizer ? t('emptyOrganizer') : t('emptyMember')}

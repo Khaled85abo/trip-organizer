@@ -74,6 +74,7 @@ School trips involve **children's data**, which GDPR treats with extra care (Rec
 | Whose meal the kitchen was asked to keep, big-screen links | Purged with the health snapshots. The kitchen and the organizers only ever see a number; a big screen stops a day after the trip. |
 | Places members put on the group's map, stories of places | Kept with the trip; the author or an organizer removes a place, and a removed or departing member's places are deleted. |
 | Songs for the soundtrack, interests on one's card | Kept with the trip; whoever added a song, or an organizer, removes it. Both go with a member who leaves, their hearts too. |
+| Hearts on the wish cards | Kept with the trip, as counts for the group and never with a name; a member can take a heart back until the trip ends, and all of theirs go when they leave. Cards a member passed on stay on their phone. No card is about faith or alcohol. |
 | Receipts, with their pictures | Until 90 days after the trip is archived; the page says so to both sides, and the organizers download a file for finance before that. A removed or departing member's receipts are deleted at once. |
 | What phones do in sync | An hour. |
 | Reusable `TravelProfile` | Kept for the user until they delete it or their account |

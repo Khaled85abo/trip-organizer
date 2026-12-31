@@ -69,7 +69,7 @@ export function Venues({ tripId }: { tripId: string }) {
       />
       {data.length === 0 ? (
         <EmptyState
-          illustration={<ModuleArt kind="cloche" />}
+          illustration={<ModuleArt kind="cloche" live />}
           title={t('empty')}
           body={t('emptyBody')}
         />

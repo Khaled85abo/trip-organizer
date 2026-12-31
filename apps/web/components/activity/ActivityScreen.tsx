@@ -8,8 +8,8 @@ import { ActionPanel } from '@/components/actions/ActionPanel';
 import { OwnTicketInfo } from '@/components/actions/TravelPicker';
 import { NextTimeCard } from '@/components/earlier/StepNotes';
 import { FacilitiesSection } from '@/components/facilities/FacilitiesSection';
-import { Bubble } from '@/components/art/Bubble';
-import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
+import { PlayBubble } from '@/components/art/PlayBubble';
+import { activityArt, activityTone } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -112,14 +112,14 @@ function ActivityView({
       </div>
 
       <header className="flex items-center gap-4 sm:gap-6">
-        <Bubble
+        <PlayBubble
+          kind={activityArt(activity)}
           tone={activityTone(activity)}
           active={!muted}
           muted={muted}
+          live={!muted}
           className="size-32 sm:size-44"
-        >
-          <ModuleArt kind={activityArt(activity)} />
-        </Bubble>
+        />
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
             {tm(`${activity.type}.name`)}

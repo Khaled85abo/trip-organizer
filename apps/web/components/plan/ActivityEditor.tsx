@@ -302,7 +302,8 @@ export function ActivityEditor({
           </RowArt>
           {draft.activityId
             ? t('editTitle', { module: tm(`${draft.type}.name`) })
-            : t('newTitle', { module: tm(`${draft.type}.name`) })}
+            : // The gallery's own word for it (“Stargazing”), not the module it is made of.
+              t('newTitle', { module: initial.title.trim() || tm(`${draft.type}.name`) })}
         </span>
       }
       footer={

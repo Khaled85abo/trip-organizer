@@ -115,6 +115,9 @@ Still to come: threads per activity and per pod, images, a read-only announcemen
 ### Polls (P3)
 Quick polls by organizers, and optionally by members: date options, activity votes, "where should we eat on Saturday?" Results use animated bars, and options can be anonymous.
 
+### Wish cards (built 2026-12-31)
+- Before the trip each member swipes through eight activity cards: a heart for what they would enjoy, a cross for what is not for them. The group and the organizers see how many hearts an activity has, never whose. See the [plan](plans/playful-planning.md#5-wish-cards).
+
 ### Who's who (P3)
 A member directory with photo, name, a short "about me", and fun-fact answers (used by icebreakers and the quiz). Contact details are shown only if the member opts in. It helps people put names to faces before they arrive.
 
@@ -183,6 +186,7 @@ A topic answers one question: where it is in the app (*Settings › Packing list
 - Two planners, chosen with a switch at the top of Plan and remembered per device (cookie `to_planner`; the path is the default):
   - **Path** (built 2026-12-16): the member's Journey view (day pages, path, day tabs), with a plus after each day's last step (an empty day has the plus alone); the day opens on it, and a tap opens the step gallery for that day. A step takes its place by time, so one that starts between two others lands between them, and the path glides to a step once it is saved. The step in focus shows a card with its time, place, the first hint and its menu; a tap on it opens the editor. Days outside the trip's dates that have steps get pages of their own. Questions for the whole trip open in a sheet.
   - **List**: the days one under the other, each a list of its steps.
+- **Roll for ideas** (built 2026-12-31): in the step gallery a die deals three ideas for the day, each with its reason, and the trip collects *flavours*. Nothing is added by itself. See the [plan](plans/playful-planning.md).
 - Drag modules from a palette onto days, and reorder by drag and drop.
 - Inline editing with a live member preview.
 - Duplicate an activity, or copy it to another day.

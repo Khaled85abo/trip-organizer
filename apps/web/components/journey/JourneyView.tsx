@@ -35,6 +35,7 @@ import { CapsuleCard } from '@/components/moments/CapsuleCard';
 import { PrayerCard } from '@/components/prayer/PrayerCard';
 import { TalkLine } from '@/components/talk/Talk';
 import { PushOffer } from '@/components/notifications/PushOffer';
+import { WishOffer } from '@/components/wishes/WishOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
 const IDLE_MS = 5_000;
@@ -50,7 +51,7 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
   if (!data.activities.length) {
     return (
       <EmptyState
-        illustration={<ModuleArt kind="binoculars" />}
+        illustration={<ModuleArt kind="binoculars" live />}
         title={t('emptyTitle')}
         body={data.me.isOrganizer ? t('emptyOrganizer') : t('emptyMember')}
       >
@@ -58,7 +59,9 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
           <Button asChild>
             <Link href={`/trips/${tripId}/plan`}>{t('startPlanning')}</Link>
           </Button>
-        ) : null}
+        ) : (
+          <WishOffer trip={data.trip} />
+        )}
       </EmptyState>
     );
   }
@@ -71,7 +74,7 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
         <DayCard timeline={data} />
         <MoodCard tripId={tripId} memberId={data.me.memberId} />
         <DayLineCard trip={data.trip} otherwise={<CapsuleCard trip={data.trip} />} />
-        <PushOffer trip={data.trip} />
+        <PushOffer trip={data.trip} otherwise={<WishOffer trip={data.trip} />} />
       </div>
       <JourneyView timeline={data} requested={focus} />
     </>

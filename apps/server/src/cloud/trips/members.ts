@@ -251,6 +251,8 @@ export async function purgeMember(
   await forgetInBook(Parse, trip, member.id!);
   // Their songs, and their hearts for others' (docs/plans/in-good-company.md, section 4).
   await forgetInSoundtrack(Parse, trip, member);
+  // Their hearts on the wish cards leave the counts (docs/plans/playful-planning.md, section 5).
+  await destroy(await by('Wish', 'tripMember'));
   // Their receipts, with the pictures; those they decided for others stay as they are.
   const receipts = await by('Receipt', 'tripMember');
   await deleteStoredFiles(

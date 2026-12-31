@@ -99,7 +99,7 @@ export function Directory({ tripId }: { tripId: string }) {
         </ul>
       ) : (
         <EmptyState
-          illustration={<ModuleArt kind="people" />}
+          illustration={<ModuleArt kind="people" live />}
           tone="sunset"
           title={t('emptyTitle')}
           body={t('emptyBody')}

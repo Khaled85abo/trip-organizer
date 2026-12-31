@@ -21,6 +21,7 @@ import { timelineKey, useTimeline, type TimelineActivity } from '@/lib/parse/tim
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
 import { useNoteFor } from '@/components/earlier/StepNotes';
+import { FlavourNews } from './FlavourBoard';
 import { hintsFor } from './hints';
 import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
@@ -303,9 +304,10 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
       <StepGallery
         open={Boolean(picker)}
         onOpenChange={(open) => !open && setPicker(null)}
+        trip={trip}
+        day={pickerDate || null}
         dayLabel={picker ? dayLabel(pickerDate) : null}
         activities={data.activities}
-        timeZone={trip.timeZone}
         onPick={(kind) => {
           setEditing(newDraftFromKind(kind, pickerDate, ts(`kinds.${kind.id as 'zoo'}.name`)));
           setPicker(null);
@@ -335,6 +337,7 @@ export function TimelineBuilder({ tripId, switcher }: { tripId: string; switcher
         />
       ) : null}
 
+      <FlavourNews activities={data.activities} />
       {deleteDialog}
     </div>
   );

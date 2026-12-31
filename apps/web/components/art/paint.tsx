@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 
 /**
  * Helpers for the illustrated art (docs/05-design-system.md#components:
@@ -115,4 +115,130 @@ export function polar(cx: number, cy: number, r: number, angle: number): [number
     Math.round((cx + Math.cos(angle) * r) * 100) / 100,
     Math.round((cy + Math.sin(angle) * r) * 100) / 100,
   ];
+}
+
+interface Paint {
+  stops: string[];
+  /** Down (the default), across, or towards the bottom right corner; `ball` is lit from the top left. */
+  to?: 'side' | 'diag' | 'ball' | 'glow';
+}
+export const side = (...stops: string[]): Paint => ({ stops, to: 'side' });
+export const diag = (...stops: string[]): Paint => ({ stops, to: 'diag' });
+export const ball = (...stops: string[]): Paint => ({ stops, to: 'ball' });
+/** One colour that fades out towards the edge: light around a lamp. */
+export const glow = (color: string): Paint => ({ stops: [color], to: 'glow' });
+
+/**
+ * An illustration's gradients in one go: `usePaints({ hull: ['#f65', '#c32'], sun: ball('#fff', '#fb0') })`
+ * gives the `<defs>` and a `url` for each name. A plain list runs from top to bottom.
+ */
+export function usePaints<const K extends string>(paints: Record<K, readonly string[] | Paint>) {
+  const keys = Object.keys(paints) as K[];
+  const { ids, url } = useGradientIds(keys);
+  const defs = (
+    <defs>
+      {keys.map((key) => {
+        const value = paints[key];
+        const { stops, to }: Paint = Array.isArray(value) ? { stops: value } : (value as Paint);
+        const spread = stops.map((color, i): Stop => [
+          stops.length > 1 ? i / (stops.length - 1) : 0,
+          color,
+        ]);
+        if (to === 'glow')
+          return (
+            <Radial
+              key={key}
+              id={ids[key]}
+              stops={[
+                [0, stops[0]!, 0.85],
+                [1, stops[0]!, 0],
+              ]}
+            />
+          );
+        if (to === 'ball')
+          return <Radial key={key} id={ids[key]} cx={0.36} cy={0.3} r={0.8} stops={spread} />;
+        return (
+          <Linear
+            key={key}
+            id={ids[key]}
+            x2={to ? 1 : 0}
+            y2={to === 'side' ? 0 : 1}
+            stops={spread}
+          />
+        );
+      })}
+    </defs>
+  );
+  return { defs, url };
+}
+
+type Motion =
+  | 'bob'
+  | 'rock'
+  | 'spin'
+  | 'spin-back'
+  | 'drift'
+  | 'cross'
+  | 'rise'
+  | 'fall'
+  | 'flap'
+  | 'twinkle'
+  | 'flicker'
+  | 'pulse'
+  | 'glow'
+  | 'ripple'
+  | 'blink'
+  | 'billow'
+  | 'hop'
+  | 'shine'
+  | 'appear'
+  | 'wave'
+  | 'flip'
+  | 'dash'
+  | 'glide'
+  | 'nod'
+  | 'peek';
+
+/**
+ * A part that moves (styles/live-art.css): `<Live move="bob" d="3s" amp="-3px">`.
+ * What is inside keeps its own `transform`; the motion is the group's.
+ */
+export function Live({
+  move,
+  children,
+  ...vars
+}: {
+  move: Motion;
+  children: ReactNode;
+  d?: string;
+  delay?: string;
+  amp?: string;
+  o?: string;
+  s?: number;
+  lo?: number;
+  turn?: string;
+  x0?: string;
+  y0?: string;
+  x1?: string;
+  y1?: string;
+}) {
+  return (
+    <g className={`la la-${move}`} style={lv(vars as Record<string, string | number>)}>
+      {children}
+    </g>
+  );
+}
+
+/** Eyes that blink, set `gap` apart; with no gap one eye, for an animal seen from the side. */
+export function Eyes({ x, y, gap, r = 2.4 }: { x: number; y: number; gap: number; r?: number }) {
+  return (
+    <Live move="blink" d="4.6s">
+      {(gap ? [x - gap / 2, x + gap / 2] : [x]).map((cx) => (
+        <g key={cx}>
+          <circle cx={cx} cy={y} r={r} fill="#1F2937" />
+          <circle cx={cx + r * 0.3} cy={y - r * 0.35} r={r * 0.34} fill="#FFFFFF" />
+        </g>
+      ))}
+    </Live>
+  );
 }

@@ -100,7 +100,7 @@ export function OurMap({ tripId }: { tripId: string }) {
         </>
       ) : (
         <EmptyState
-          illustration={<ModuleArt kind="pin" />}
+          illustration={<ModuleArt kind="pin" live />}
           tone="rose"
           title={t('empty')}
           body={canAdd ? t('emptyHint') : undefined}

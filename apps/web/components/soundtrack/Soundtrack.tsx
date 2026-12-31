@@ -66,7 +66,7 @@ export function Soundtrack({ tripId }: { tripId: string }) {
         </section>
       ) : (
         <EmptyState
-          illustration={<ModuleArt kind="concert" />}
+          illustration={<ModuleArt kind="concert" live />}
           tone="violet"
           title={t('empty')}
           body={canAdd ? t('emptyHint') : undefined}

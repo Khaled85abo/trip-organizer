@@ -16,6 +16,7 @@ import { registerLiveQueryGuards } from './liveQuery';
 import { registerMedia } from './media';
 import { registerNotifications } from './notify';
 import { registerPartners } from './partners/partners';
+import { registerPlayful } from './playful';
 import { registerPods } from './pods/pods';
 import { registerPolls } from './polls';
 import { registerProfile } from './profile/profile';
@@ -121,4 +122,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerPrepared(Parse, deps);
   registerEarlier(Parse);
   registerCompany(Parse, deps);
+  registerPlayful(Parse);
 }

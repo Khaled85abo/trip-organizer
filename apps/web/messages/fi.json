@@ -2095,7 +2095,7 @@
     "subtitle": "Valitse, mitä tapahtuu: {day}. Voit muuttaa kaiken jälkeenpäin.",
     "subtitleNoDay": "Valitse, mitä tapahtuu seuraavaksi. Voit muuttaa kaiken jälkeenpäin.",
     "searchLabel": "Hae vaiheita",
-    "searchPlaceholder": "Vene, taksi, piknik, golf…",
+    "searchPlaceholder": "Vene, pizza, valaat, karaoke…",
     "clearSearch": "Tyhjennä haku",
     "categoriesLabel": "Vaiheiden lajit",
     "all": "Kaikki",
@@ -2177,7 +2177,81 @@
       "chart": "Kaavio",
       "people": "Ryhmä",
       "check": "Rasti",
-      "care": "Sydän"
+      "care": "Sydän",
+      "metro": "Metrojuna",
+      "nightTrain": "Yöjuna",
+      "cruise": "Risteilyalus",
+      "campervan": "Retkeilyauto",
+      "scooter": "Sähköpotkulauta",
+      "signpost": "Tienviitta",
+      "suitcase": "Matkalaukku",
+      "balloon": "Kuumailmapallo",
+      "pancakes": "Pannukakut",
+      "iceCream": "Jäätelö",
+      "foodTruck": "Ruokarekka",
+      "noodles": "Nuudelikulho",
+      "pizza": "Pizza",
+      "teapot": "Teekannu",
+      "lantern": "Lyhty",
+      "crayfish": "Rapu",
+      "berries": "Marjakori",
+      "easel": "Maalausteline",
+      "festival": "Festivaalilava",
+      "landmark": "Kellotorni",
+      "oldTown": "Vanhoja taloja",
+      "lighthouse": "Majakka",
+      "sanctuary": "Lasimaalaus",
+      "ruins": "Antiikin pylväitä",
+      "garden": "Kasvihuone ja kukkia",
+      "planet": "Planeetta",
+      "telescope": "Kaukoputki",
+      "viewpoint": "Näköalakiikari",
+      "fireworks": "Ilotulitus",
+      "key": "Lukko ja avain",
+      "chefHat": "Kokinhattu",
+      "karaoke": "Karaokemikrofoni",
+      "quiz": "Visailupainike",
+      "dice": "Nopat",
+      "arcade": "Pelihallikone",
+      "miniGolf": "Minigolfin tuulimylly",
+      "goKart": "Mikroauto",
+      "waterSlide": "Vesiliukumäki",
+      "treasure": "Aarrearkku",
+      "magicHat": "Kani hatussa",
+      "pottery": "Saviruukku",
+      "disco": "Diskopallo",
+      "climbing": "Kiipeilijä",
+      "swimming": "Uimari",
+      "running": "Juoksukenkä",
+      "trophy": "Pokaali",
+      "skate": "Luistin",
+      "sled": "Kelkka",
+      "husky": "Husky",
+      "surf": "Surffaaja",
+      "snorkel": "Snorklaaja",
+      "raft": "Kumilautta",
+      "horse": "Hevonen",
+      "zipline": "Vaijeriliuku",
+      "archery": "Maalitaulu",
+      "racket": "Mailat",
+      "moose": "Hirvi",
+      "whale": "Valas",
+      "tent": "Teltta",
+      "sunset": "Auringonlasku",
+      "farm": "Maatila",
+      "sprout": "Taimi",
+      "yoga": "Jooga-asento",
+      "massage": "Hieronta",
+      "hammock": "Riippumatto",
+      "hotTub": "Palju",
+      "penguin": "Pingviini",
+      "puzzle": "Palapelin palat",
+      "badge": "Nimikyltti",
+      "wave": "Vilkuttava käsi",
+      "birthday": "Syntymäpäiväkakku",
+      "gift": "Lahja",
+      "polaroids": "Pikakuvat",
+      "iceCube": "Jääpala"
     },
     "kinds": {
       "meetingPoint": {
@@ -2506,9 +2580,9 @@
         "keywords": "laulu, laulut, mikrofoni, ilta ulkona"
       },
       "quizNight": {
-        "name": "Visa- tai peli-ilta",
+        "name": "Tietovisailta",
         "description": "Joukkueet, kysymykset ja voittaja.",
-        "keywords": "tietovisa, pubivisa, lautapelit, pelit, kilpailu"
+        "keywords": "tietovisa, pubivisa, visailu, visa, kysymykset, kilpailu"
       },
       "skiing": {
         "name": "Hiihto",
@@ -2523,7 +2597,7 @@
       "golf": {
         "name": "Golf",
         "description": "Kierros kentällä tai rangella; osallistujat ilmoittautuvat.",
-        "keywords": "golfkenttä, range, minigolf, puttaus"
+        "keywords": "golfkenttä, range, puttaus, lähtöaika, tiiaus"
       },
       "fishing": {
         "name": "Kalastus",
@@ -2538,7 +2612,7 @@
       "swimming": {
         "name": "Uinti",
         "description": "Allas, järvi tai meri.",
-        "keywords": "uinti, allas, uiminen, järvi, vesipuisto"
+        "keywords": "uida, uiminen, uimahalli, allas, uimaranta, järvi"
       },
       "teamGames": {
         "name": "Joukkuepelit",
@@ -2594,7 +2668,293 @@
         "name": "Hyvästit",
         "description": "Kiitokset ja hyvästit ennen kuin kaikki lähtevät kotiin.",
         "keywords": "näkemiin, lopetus, kiitos, päätös, loppu"
+      },
+      "roadTrip": {
+        "name": "Automatka",
+        "description": "Retkeilyauto, soittolista ja pysähdyksiä matkan varrella.",
+        "keywords": "roadtrip, matkailuauto, asuntoauto, pakettiauto, ajaa, tien päällä"
+      },
+      "scooterRide": {
+        "name": "Sähköpotkulaudat",
+        "description": "Huristellaan kaupungin halki sähköpotkulaudoilla.",
+        "keywords": "sähköskuutti, skuutti, potkulauta, sähköpotkulauta, vuokraus"
+      },
+      "restStop": {
+        "name": "Taukopysähdys",
+        "description": "Jaloittelua, vessa ja kuppi kahvia.",
+        "keywords": "tauko, vessa, wc, huoltoasema, levähdyspaikka, jaloittelu"
+      },
+      "airportCheckIn": {
+        "name": "Lähtöselvitys",
+        "description": "Laukut hihnalle, passit esiin ja yhdessä turvatarkastuksesta läpi.",
+        "keywords": "lentokenttä, matkatavarat, laukut, turvatarkastus, passi, terminaali, lähtö, check-in"
+      },
+      "foodTour": {
+        "name": "Ruokakierros",
+        "description": "Maistellen läpi kaupungin, pysähdys kerrallaan.",
+        "keywords": "katuruoka, street food, maistelu, paikallinen ruoka, nuudelit, ramen, ruokakävely"
+      },
+      "pizzaNight": {
+        "name": "Pizzailta",
+        "description": "Jokainen valitsee suosikkinsa.",
+        "keywords": "pizza, pitsa, pizzeria, nouto, pasta, helppo illallinen, italialainen"
+      },
+      "afternoonTea": {
+        "name": "Iltapäivätee",
+        "description": "Kannullinen teetä, skonsseja ja pikkuleivoksia.",
+        "keywords": "tee, teehetki, skonssit, kakut, leivokset, teehuone, afternoon tea"
+      },
+      "iftar": {
+        "name": "Iftar",
+        "description": "Paasto päätetään yhdessä auringon laskiessa.",
+        "keywords": "ramadan, paasto, paaston päätös, taatelit, suhoor, auringonlasku"
+      },
+      "crayfishParty": {
+        "name": "Rapujuhlat",
+        "description": "Paperihattuja, lauluja ja pöytä täynnä rapuja.",
+        "keywords": "ravut, rapukestit, hummeri, äyriäiset, elokuu, paperihatut"
+      },
+      "oldTown": {
+        "name": "Vanhankaupungin kierros",
+        "description": "Mukulakivikujia, vinoja taloja ja aikaa katsella.",
+        "keywords": "vanhakaupunki, vanha kaupunki, mukulakivet, historiallinen keskusta, kujat, kävely"
+      },
+      "viewpoint": {
+        "name": "Näköalapaikka",
+        "description": "Pysähdys maisemien ja kuvien vuoksi.",
+        "keywords": "näköala, maisema, panoraama, kuvauspaikka, näkötorni, torni"
+      },
+      "lighthouse": {
+        "name": "Majakka",
+        "description": "Kierreportaita ylös lampun luo.",
+        "keywords": "rannikko, meri, torni, kalliot, satama"
+      },
+      "placeOfWorship": {
+        "name": "Kirkko, moskeija tai temppeli",
+        "description": "Hiljainen käynti kauniissa paikassa.",
+        "keywords": "katedraali, tuomiokirkko, kirkko, moskeija, temppeli, synagoga, luostari, kappeli"
+      },
+      "ruins": {
+        "name": "Muinaiset rauniot",
+        "description": "Pylväitä, kiviä ja tarinoita kaukaa menneisyydestä.",
+        "keywords": "arkeologia, roomalainen, kreikkalainen, temppeli, historia, kaivaukset, kulttuuriperintö, antiikki"
+      },
+      "garden": {
+        "name": "Kasvitieteellinen puutarha",
+        "description": "Kukkia, kasvihuoneita ja varjoisia polkuja.",
+        "keywords": "kukat, puisto, kasvihuone, kasvit, ruusut, puutarha"
+      },
+      "planetarium": {
+        "name": "Planetaario tai tiedekeskus",
+        "description": "Planeettoja, kokeita ja pyöreitä silmiä.",
+        "keywords": "avaruus, planeetat, tiedemuseo, tähdet, kokeet"
+      },
+      "fireworks": {
+        "name": "Ilotulitus tai valoshow",
+        "description": "Katse ylös: taivas pitää esityksen.",
+        "keywords": "raketit, valoshow, uusivuosi, uudenvuoden, valotapahtuma, laser, taivas"
+      },
+      "waterPark": {
+        "name": "Vesipuisto",
+        "description": "Liukumäkiä, aaltoja ja märkiä hiuksia.",
+        "keywords": "vesiliukumäki, liukumäet, allas, uinti, aaltoallas, kylpylä"
+      },
+      "balloonRide": {
+        "name": "Kuumailmapallolento",
+        "description": "Leiju maiseman yllä auringon noustessa.",
+        "keywords": "kuumailmapallo, pallo, lento, auringonnousu, taivas, kori"
+      },
+      "treasureHunt": {
+        "name": "Aarteenetsintä",
+        "description": "Vihjeitä, karttoja ja palkinto lopussa.",
+        "keywords": "aarrejahti, vihjeet, kartta, geokätköily, kaupunkipeli, arvoitukset, rastit"
+      },
+      "miniGolf": {
+        "name": "Minigolf",
+        "description": "Tuulimyllyjä, ramppeja ja yksi onnenputti.",
+        "keywords": "ratagolf, mini golf, puttaus, seikkailugolf"
+      },
+      "goKart": {
+        "name": "Karting",
+        "description": "Kypärät päähän, moottorit käyntiin.",
+        "keywords": "mikroauto, mikroautoilu, ajaminen, kilpa-ajo, kisa, rata, autot"
+      },
+      "arcade": {
+        "name": "Pelihalli tai VR",
+        "description": "Peliohjaimia, piste-ennätyksiä ja uusintaotteluita.",
+        "keywords": "videopelit, vr, virtuaalitodellisuus, pelaaminen, flipperi, pelit, kolikkopelit"
+      },
+      "pottery": {
+        "name": "Keramiikka tai käsityöt",
+        "description": "Kädet saveen; jokainen tekee jotain kotiin vietävää.",
+        "keywords": "savi, savityöt, dreijaus, askartelu, taidekurssi, maalaus, käsityö, luova"
+      },
+      "danceNight": {
+        "name": "Tanssi-ilta",
+        "description": "Valot himmeiksi, musiikki lujemmalle, kengät jos huvittaa.",
+        "keywords": "disko, tanssi, klubi, dj, salsa, kansantanssi, lavatanssit"
+      },
+      "magicShow": {
+        "name": "Taika- tai komediashow",
+        "description": "Kani, hattu ja paljon naurua.",
+        "keywords": "taikuri, taikatemput, komedia, stand-up, stand up, sirkus, illuusio"
+      },
+      "boardGames": {
+        "name": "Lautapeli-ilta",
+        "description": "Noppia, kortteja ja leikkimielistä kilpailua.",
+        "keywords": "lautapelit, pelit, nopat, kortit, korttipelit, pelikahvila, shakki, peli-ilta"
+      },
+      "rafting": {
+        "name": "Koskenlasku",
+        "description": "Kuohuva koski, yksi lautta, kaikki melovat.",
+        "keywords": "rafting, koski, joki, kumilautta, melonta, canyoning"
+      },
+      "surfing": {
+        "name": "Surffaus",
+        "description": "Nappaa aalto tai putoa nauraen veteen.",
+        "keywords": "surffata, lainelautailu, aallot, lauta, purjelautailu, sup, suppailu, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Snorklaus tai sukellus",
+        "description": "Käydään tervehtimässä kaloja niiden kotona.",
+        "keywords": "snorkkeli, sukeltaminen, laitesukellus, riutta, veden alla, vapaasukellus"
+      },
+      "iceSkating": {
+        "name": "Luistelu",
+        "description": "Kierros toisensa perään, toisista kiinni pitäen.",
+        "keywords": "luistimet, luistinrata, jää, jäähalli, kaukalo, jääkiekko, retkiluistelu"
+      },
+      "sledding": {
+        "name": "Pulkkamäki",
+        "description": "Mäki alas, takaisin ylös ja vielä kerran.",
+        "keywords": "pulkka, kelkka, kelkkailu, lumi, liukuri, mäenlasku, tubing"
+      },
+      "dogSledding": {
+        "name": "Huskyajelu",
+        "description": "Huskyja, lunta ja hiljainen metsä.",
+        "keywords": "husky, huskyt, huskysafari, koiravaljakko, koirat, reki, lumi, lappi"
+      },
+      "zipline": {
+        "name": "Vaijeriliuku tai puuseikkailu",
+        "description": "Valjaat kiinni, ote pitäväksi ja lentoon.",
+        "keywords": "zipline, köysirata, puunlatvat, seikkailupuisto, kiipeilypuisto, korkealla"
+      },
+      "horseRiding": {
+        "name": "Ratsastus",
+        "description": "Rauhallinen ratsastusretki maaseudulla.",
+        "keywords": "hevoset, hevonen, poni, maastoratsastus, vaellusratsastus, islanninhevoset, talli"
+      },
+      "archery": {
+        "name": "Jousiammunta tai kirveenheitto",
+        "description": "Hengitä sisään, tähtää, päästä irti.",
+        "keywords": "jousi, nuoli, kirves, kirveenheitto, maalitaulu, tikanheitto, darts"
+      },
+      "racketSports": {
+        "name": "Padel tai tennis",
+        "description": "Nelinpelejä, pitkiä palloja ja uusintaottelu.",
+        "keywords": "padel, tennis, sulkapallo, pöytätennis, pingis, squash, mailapelit"
+      },
+      "whaleWatching": {
+        "name": "Valas- tai delfiiniretki",
+        "description": "Merellä, kaikkien katseet vedessä.",
+        "keywords": "valaat, valassafari, valaiden katselu, delfiinit, vene, meri, hylkeet, valtameri"
+      },
+      "farmVisit": {
+        "name": "Maatilavierailu",
+        "description": "Tavataan eläimet ja maistetaan, mitä tilalla kasvaa.",
+        "keywords": "maatila, eläimet, lampaat, juusto, maaseutu, kotieläinpiha, kotieläimet"
+      },
+      "berryPicking": {
+        "name": "Marjastus ja sienestys",
+        "description": "Metsään korin kanssa.",
+        "keywords": "marjat, sienet, mustikka, puolukka, kantarelli, metsä, poiminta"
+      },
+      "camping": {
+        "name": "Telttailu",
+        "description": "Teltta, tähtitaivas ja kuumaa kaakaota.",
+        "keywords": "teltta, leirintä, leirintäalue, camping, glamping, makuupussi, yö ulkona"
+      },
+      "sunset": {
+        "name": "Auringonlaskun katselu",
+        "description": "Etsitään hyvä paikka ja annetaan päivän päättyä rauhassa.",
+        "keywords": "auringonlasku, ilta, ilta-aurinko, auringonnousu, maisema"
+      },
+      "stargazing": {
+        "name": "Tähtien katselu",
+        "description": "Vilttejä, kaukoputki ja Linnunrata.",
+        "keywords": "tähdet, kaukoputki, tähtitiede, yötaivas, tähtitaivas, linnunrata, tähtikuviot"
+      },
+      "hotSprings": {
+        "name": "Kuumat lähteet tai palju",
+        "description": "Lämmintä vettä, kylmää ilmaa, ei kiire minnekään.",
+        "keywords": "palju, kuuma lähde, poreallas, poreamme, onsen, jacuzzi, geoterminen, laguuni"
+      },
+      "coldDip": {
+        "name": "Kylmä pulahdus",
+        "description": "Veteen, ylös ja koko päivä ylpeänä.",
+        "keywords": "avanto, avantouinti, talviuinti, jääkylpy, kylmä vesi, kylmäuinti"
+      },
+      "icebreaker": {
+        "name": "Tutustumisleikki",
+        "description": "Nopea leikki, jossa tutustutaan toisiin.",
+        "keywords": "jäänmurtaja, tutustuminen, esittely, lämmittely, nimet, leikki, peli"
+      },
+      "photoChallenge": {
+        "name": "Valokuvahaaste",
+        "description": "Lista hauskoja kuvattavia, joukkueittain.",
+        "keywords": "kuvahaaste, kuvasuunnistus, kuvat, kamera, joukkueet, selfie, kuvapeli"
+      },
+      "volunteering": {
+        "name": "Talkoot",
+        "description": "Istutetaan, siivotaan tai autetaan, ja jätetään paikka parempaan kuntoon.",
+        "keywords": "vapaaehtoistyö, rantojen siivous, siivoustalkoot, istutus, hyväntekeväisyys, kestävyys, apu"
+      },
+      "birthday": {
+        "name": "Syntymäpäiväyllätys",
+        "description": "Kakku, kynttilät ja laulu jollekin tärkeälle.",
+        "keywords": "syntymäpäivä, synttärit, kakku, kynttilät, juhla, vuosipäivä"
+      },
+      "giftExchange": {
+        "name": "Lahjojen vaihto",
+        "description": "Pieniä lahjoja, leveitä hymyjä.",
+        "keywords": "lahjat, salainen joulupukki, secret santa, pikkujoulut, joulu, paketit"
+      },
+      "awards": {
+        "name": "Matkan palkinnot",
+        "description": "Hassuja palkintoja kaikille: paras kuorsaaja, nopein pakkaaja…",
+        "keywords": "palkinnot, palkintojenjako, pokaalit, mitalit, voittaja, päätösilta"
       }
+    },
+    "lookAll": "Kaikki {count} kuvaa",
+    "lookFewer": "Vähemmän kuvia",
+    "hearts": "{count, plural, one {# sydän ryhmältä} other {# sydäntä ryhmältä}}",
+    "wished": "Ryhmä toivoo",
+    "wishedHint": "Sydämiä osallistujien toivekorteista. Kukaan ei näe, kenen ne ovat.",
+    "wishAsk": "Ei vielä toiveita. Osallistujat löytävät toivekorttinsa Matkani-näkymästä matkan alkuun asti.",
+    "ideas": {
+      "title": "Ideoita nopalla",
+      "hint": "Kolme korttia tälle päivälle. Jätä mieluisat pöydälle ja heitä loput uudelleen.",
+      "roll": "Heitä noppaa",
+      "again": "Heitä uudelleen",
+      "keep": "Jätä pöydälle: {name}",
+      "kept": "Jää pöydälle",
+      "dealt": "Pöydällä: {names}",
+      "reasons": {
+        "after": "Sopii tämän jälkeen: {step}",
+        "flavour": "Uusi maku: {flavour}",
+        "season": "Sopii vuodenaikaan",
+        "surprise": "Yllätys"
+      }
+    },
+    "flavours": {
+      "title": "Matkan maut",
+      "found": "{found}/{total}",
+      "hint": "Uudenlainen vaihe tuo aina uuden maun. Rauhallinenkin matka on hyvä matka.",
+      "all": "Kaikki maut ovat mukana: tällä matkalla on vähän kaikkea.",
+      "one": "{flavour}: {count, plural, =0 {ei vielä tällä matkalla} one {# vaihe} other {# vaihetta}}",
+      "new": "Uusi maku: {flavour}",
+      "newHint": "Makuja tällä matkalla: {found}/{total}.",
+      "newAll": "Se oli viimeinen: tällä matkalla on kaikki maut."
     }
   },
   "facilities": {
@@ -4367,5 +4727,36 @@
       "needAmount": "Kirjoita summa, esimerkiksi 149,50.",
       "needWhat": "Kerro, mistä se on."
     }
+  },
+  "wishes": {
+    "title": "Toivekortit",
+    "tagline": "Mitä haluaisit tehdä tällä matkalla?",
+    "intro": "Anna sydän sille, mistä nauttisit. Kaikki näkevät, montako sydäntä kortilla on, mutta eivät koskaan, kenen ne ovat.",
+    "yes": "Tätä haluaisin",
+    "no": "Ei minulle",
+    "undo": "Kumoa",
+    "swipeHint": "Pyyhkäise oikealle, niin kortti saa sydämen. Vasemmalle, jos ei tällä kertaa.",
+    "progress": "Kortti {n}/{total}",
+    "gaveHeart": "Sydän annettu: {name}",
+    "passed": "{name}: ei tällä kertaa",
+    "done": "Kiitos toiveistasi",
+    "doneBody": "{count, plural, =0 {Ei sydämiä tällä kertaa. Sekin auttaa.} one {Annoit # sydämen.} other {Annoit # sydäntä.}} Järjestäjät näkevät ryhmän sydämet suunnitellessaan.",
+    "more": "{count, plural, one {Vielä # kortti} other {Vielä # korttia}}",
+    "allSeen": "Olet nähnyt kaikki kortit. Uusia tulee vuodenaikojen mukana.",
+    "restart": "Katso ohittamasi kortit uudelleen",
+    "mine": "Sinun sydämesi",
+    "mineHint": "Napauta korttia, jos haluat ottaa sydämen takaisin.",
+    "takeBack": "Ota sydän takaisin: {name}",
+    "group": "Ryhmän suosikit",
+    "groupHint": "{count, plural, one {Sydämiä # osallistujalta} other {Sydämiä # osallistujalta}}",
+    "groupEmpty": "Ei vielä sydämiä. Sinun voi olla ensimmäinen.",
+    "inPlan": "Suunnitelmassa",
+    "closed": "Matka on ohi, ja niin ovat toiveetkin. Näistä ryhmä piti eniten.",
+    "loadError": "Toivekortteja ei voitu ladata.",
+    "saveError": "Sydäntä ei voitu tallentaa. Yritä uudelleen.",
+    "offerTitle": "Mitä haluaisit tehdä?",
+    "offerBody": "Pyyhkäise läpi kahdeksan korttia. Se vie minuutin ja auttaa järjestäjiä suunnittelussa.",
+    "offerPlay": "Katso kortit",
+    "offerLater": "Ei nyt"
   }
 }

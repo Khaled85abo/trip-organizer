@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './themes.generated.css';
 @import './live-art.css';
+@import './playful.css';
 @import './app-icons.css';
 @import './weather.css';
 @import './guide.css';
@@ -172,37 +173,37 @@ input[inputmode='numeric'] {
   width: 76%;
   height: 76%;
 }
-:is(.bubble, .step-tile)[data-tone='sky'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='sky'] {
   --tone-1: #eef6ff;
   --tone-2: #a3cdf6;
   --tone-glow: #4a8fe0;
 }
-:is(.bubble, .step-tile)[data-tone='lavender'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='lavender'] {
   --tone-1: #f3f2ff;
   --tone-2: #b8bdf6;
   --tone-glow: #6b6fe0;
 }
-:is(.bubble, .step-tile)[data-tone='sunset'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='sunset'] {
   --tone-1: #ffe9b8;
   --tone-2: #ffa848;
   --tone-glow: #ff7a1a;
 }
-:is(.bubble, .step-tile)[data-tone='mint'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='mint'] {
   --tone-1: #eafbf4;
   --tone-2: #9be3c8;
   --tone-glow: #1faf8a;
 }
-:is(.bubble, .step-tile)[data-tone='rose'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='rose'] {
   --tone-1: #fff0f5;
   --tone-2: #f7b6ca;
   --tone-glow: #e0507a;
 }
-:is(.bubble, .step-tile)[data-tone='sand'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='sand'] {
   --tone-1: #fff8e2;
   --tone-2: #f5d48a;
   --tone-glow: #e0a21a;
 }
-:is(.bubble, .step-tile)[data-tone='violet'] {
+:is(.bubble, .step-tile, .wish-face)[data-tone='violet'] {
   --tone-1: #f4eeff;
   --tone-2: #c8b4fa;
   --tone-glow: #7a55e8;

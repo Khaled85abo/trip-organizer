@@ -1,12 +1,14 @@
 'use client';
 
-import { Search, Sparkles, X } from 'lucide-react';
+import { Heart, Search, Sparkles, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
   pickText,
   stepCategories,
   stepKinds,
+  topWishes,
+  utcToZonedDate,
   type StepCategory,
   type StepKind,
 } from '@trip-organizer/shared';
@@ -14,42 +16,40 @@ import { Bubble } from '@/components/art/Bubble';
 import { activityArt, activityTone, artTone, ModuleArt } from '@/components/art/ModuleArt';
 import { Dialog } from '@/components/ui/Dialog';
 import { cx } from '@/lib/cx';
-import type { TimelineActivity } from '@/lib/parse/timeline';
+import { useTripWishes } from '@/lib/parse/playful';
+import type { TimelineActivity, TripInfo } from '@/lib/parse/timeline';
 import { fold } from '@/lib/text/fold';
+import { categoryArt } from './categoryArt';
+import { FlavourBoard } from './FlavourBoard';
+import { IdeaTable } from './IdeaTable';
 
 /**
  * The step gallery (docs/03-activity-modules.md#step-gallery): every kind of
  * step the organizer can add, grouped and searchable, each with its live
  * illustration. Browsing it is half the planning: the zoo, the sauna and the
- * boat are right there. The trip's own steps come first, to use again.
+ * boat are right there. First comes the game (docs/plans/playful-planning.md):
+ * dice that deal ideas for the day, the flavours the trip has so far, and what
+ * the members put hearts on. Then the trip's own steps, to use again.
  */
-const categoryArt: Record<StepCategory, StepKind['art']> = {
-  travel: 'sailboat',
-  food: 'meal',
-  sights: 'castle',
-  experiences: 'zoo',
-  active: 'bike',
-  outdoors: 'hiking',
-  wellbeing: 'spa',
-  together: 'party',
-};
-
 export function StepGallery({
   open,
   onOpenChange,
+  trip,
+  day,
   dayLabel,
   activities,
-  timeZone,
   onPick,
   onReuse,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  trip: Pick<TripInfo, 'id' | 'timeZone' | 'startDate' | 'destinationGeo'>;
+  /** The day the new step goes to, `YYYY-MM-DD`; the trip's first when unknown. */
+  day: string | null;
   /** "Day 2 · Tuesday 8 December", where the new step goes. */
   dayLabel: string | null;
   /** The trip's steps so far, to use again. */
   activities: TimelineActivity[];
-  timeZone: string;
   onPick: (kind: StepKind) => void;
   onReuse: (activity: TimelineActivity) => void;
 }) {
@@ -60,6 +60,10 @@ export function StepGallery({
   const format = useFormatter();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<StepCategory | 'all'>('all');
+  const { timeZone } = trip;
+  const { data: wishes } = useTripWishes(trip.id, open);
+  const hearts = wishes?.hearts ?? {};
+  const wished = topWishes(hearts);
 
   const name = (kind: StepKind) => t(`kinds.${kind.id as 'zoo'}.name`);
   const description = (kind: StepKind) => t(`kinds.${kind.id as 'zoo'}.description`);
@@ -109,6 +113,16 @@ export function StepGallery({
       })
       .slice(0, 12);
   }, [activities, locale]);
+
+  // What the dice go by: the day's month, and what it ends with so far.
+  const date = day || utcToZonedDate(new Date(trip.startDate), timeZone);
+  const last =
+    activities
+      .filter(
+        (a) => a.status !== 'cancelled' && utcToZonedDate(new Date(a.startAt), timeZone) === date,
+      )
+      .sort((a, b) => a.startAt.localeCompare(b.startAt))
+      .at(-1) ?? null;
 
   const sections = (category === 'all' ? stepCategories : [category])
     .map((c) => ({ category: c, kinds: matches.filter((k) => k.category === c) }))
@@ -208,6 +222,56 @@ export function StepGallery({
           </div>
         </div>
 
+        {!needle && category === 'all' ? (
+          <>
+            <IdeaTable
+              key={date}
+              activities={activities}
+              last={last}
+              month={Number(date.slice(5, 7))}
+              latitude={trip.destinationGeo?.lat ?? null}
+              hearts={hearts}
+              onPick={onPick}
+            />
+            <FlavourBoard activities={activities} onChoose={setCategory} />
+            {wished.length ? (
+              <section aria-labelledby="steps-wished" className="flex flex-col gap-2">
+                <div>
+                  <h3 id="steps-wished" className="text-lg font-extrabold text-text">
+                    {t('wished')}
+                  </h3>
+                  <p className="text-sm text-text-muted">{t('wishedHint')}</p>
+                </div>
+                <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 pt-1 [scrollbar-width:none]">
+                  {wished.map(({ kind, hearts: count }) => (
+                    <li key={kind.id} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onPick(kind)}
+                        data-tone={artTone(kind.art)}
+                        className="step-tile relative flex h-full w-36 flex-col items-center gap-2 rounded-card px-3 pb-3 pt-4 text-center"
+                      >
+                        <HeartCount count={count} label={t('hearts', { count })} />
+                        <Bubble tone={artTone(kind.art)} className="size-16">
+                          <ModuleArt kind={kind.art} live />
+                        </Bubble>
+                        <span className="line-clamp-2 text-sm font-bold leading-tight text-text">
+                          {name(kind)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : wishes && new Date(trip.startDate) > new Date() ? (
+              <p className="flex items-center gap-2 text-sm text-text-muted">
+                <Heart aria-hidden className="size-4 shrink-0 text-[#e11d48]" />
+                {t('wishAsk')}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+
         {reusable.length && !needle && category === 'all' ? (
           <section aria-labelledby="steps-in-trip" className="flex flex-col gap-2">
             <div>
@@ -266,6 +330,7 @@ export function StepGallery({
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {section.kinds.map((kind) => {
                   const count = used.get(kind.art) ?? 0;
+                  const loved = hearts[kind.id] ?? 0;
                   const i = index++;
                   return (
                     <li
@@ -279,6 +344,9 @@ export function StepGallery({
                         data-tone={artTone(kind.art)}
                         className="step-tile relative flex h-full w-full flex-col items-center gap-2 rounded-card px-3 pb-4 pt-5 text-center"
                       >
+                        {loved ? (
+                          <HeartCount count={loved} label={t('hearts', { count: loved })} />
+                        ) : null}
                         {count ? (
                           <span className="absolute end-2 top-2 rounded-pill bg-surface-raised/90 px-2 py-0.5 text-[0.6875rem] font-bold text-text-muted shadow-card">
                             {t('usedCount', { count })}
@@ -318,5 +386,16 @@ export function StepGallery({
         )}
       </div>
     </Dialog>
+  );
+}
+
+/** How many members put a heart on it, in the tile's corner. */
+function HeartCount({ count, label }: { count: number; label: string }) {
+  return (
+    <span className="absolute start-2 top-2 z-10 inline-flex items-center gap-1 rounded-pill bg-surface-raised/90 px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums text-text shadow-card">
+      <Heart aria-hidden className="size-3 fill-[#e11d48] text-[#e11d48]" />
+      <span aria-hidden>{count}</span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }

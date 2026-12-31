@@ -750,6 +750,16 @@ async function main() {
     { tripId, interests: ['baking', 'singing', 'sailing', 'boardGames'] },
     s.maja,
   );
+  // Wish cards: what the group would love to do, and one of them in the plan (the kayaks).
+  const wishes: [CastKey, string[]][] = [
+    ['ahmed', ['campfire', 'kayaking']],
+    ['maja', ['kayaking', 'balloonRide', 'pizzaNight']],
+    ['lina', ['kayaking', 'campfire', 'treasureHunt']],
+    ['omar', ['pizzaNight', 'campfire']],
+    ['erik', ['kayaking', 'sauna', 'stargazing']],
+  ];
+  for (const [key, kinds] of wishes)
+    for (const kind of kinds) await call('saveWish', { tripId, kind, on: true }, s[key]);
   // The soundtrack: a playlist, songs, and hearts for each other's.
   await call('savePlaylist', { tripId, url: 'https://open.spotify.com/playlist/sandhamn' }, s.sara);
   const songs: [CastKey, string, string, CastKey[], string?][] = [

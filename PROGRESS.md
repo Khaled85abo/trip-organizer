@@ -143,6 +143,24 @@ The user asked to continue with the next planned extra features. The last six id
 
 No idea on the list is free any more: each one left waits for a decision, an account, a spike or a bigger feature ([11](docs/11-feature-ideas.md)). I5, a surprise for someone, is planned ([plan](docs/plans/surprise-for-someone.md)) and its decisions are confirmed; it is not built yet.
 
+### Planning as a game, and more activities (2026-12-31)
+
+The user asked for more activities and better ones, live illustrations everywhere, and planning that feels like a game for organizers and is fun for the group, with a look at what similar apps do ([plan](docs/plans/playful-planning.md); its decisions D1–D7 are built as recommended and confirmed by the user).
+
+| Part | Status | What exists |
+|---|---|---|
+| More kinds, more looks | ✅ | 134 kinds of step (were 83) and 132 looks (were 58), so that nearly every kind has a drawing of its own. The packing list and the soundscapes know the new ones. |
+| Every illustration moves | ✅ | The eleven drawings that stood still move, older ones were drawn again, and the large one on a page does a trick when it is tapped. A test draws all of them. |
+| Roll for ideas | ✅ | At the top of the step gallery a die deals three ideas for the day, each with its reason (`packages/shared/src/modules/ideas.ts`); pin, roll again, tap to add. |
+| The trip's flavours | ✅ | Seven groups that come alive as the plan fills; a small line when a new one joins; a burst of stars when a step lands. No score. |
+| Wish cards | ✅ | `/trips/{id}/wishes`: eight cards to swipe before the trip. Organizers see the hearts as counts in the gallery, never whose they are (class `Wish`, closed to every client). One invitation on My Trip, no notification. |
+
+Fixed on the way: the editor calls a new step by its own name (*New: Stargazing*, not *New: Custom*); the guide's recording was taken again (79 screens, one new).
+
+**Checks (only what changed; the full suites were not run):** whole lint, format, i18n and guide checks; types in all three packages; unit and server tests for what changed (507); browser: the guide (10) and the golden path; screens looked at on a phone and a desktop, in Arabic, German, dark and without motion.
+
+**Open:** real phones, a native reader for the new words.
+
 ### Path planner and more steps (2026-12-16)
 
 Two requests from the trip admin, built in the main session (no agents).
@@ -834,3 +852,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-29 | The fifth set of ideas built ([plan](docs/plans/close-at-hand.md)), after the user asked to continue with the next planned extra features: changes that need a confirm, *See the trip as…*, Wi-Fi at a step, toilets and water nearby, what organizers remember from earlier trips, and the northern lights; in ten languages, with new sections in nine of the guide's topics, four new live screens and the whole recording taken again. Found and fixed on the way: a cancelled step that is on again was news to nobody; a cancelled step still counted in To do. The guide's kept streets now hold the places the app looks for, without a city's shops. D1–D12 confirmed by the user. Checks: only what changed (615 web and shared, 197 server), whole lint, format, i18n and guide checks; browser: guide, offline, map, golden path, live, finding and appearance, foundations (with a fresh account). The full suites were not run. Not tried: real phones, a real network from the printed code, a real night with northern lights. |
 | 2026-12-29 | The sixth set of ideas built ([plan](docs/plans/in-good-company.md)), after the user asked to continue with the next planned extra features: common ground, easy read, the trip's soundtrack, soundscapes, voice messages and receipts; in ten languages, with new sections in eight of the guide's topics, six new live screens and the whole recording taken again (service worker v17). Found and fixed on the way: `/media` did not answer range requests, which Safari asks for before it plays a film or a sound from the development store. D1–D12 confirmed by the user. Checks: only what changed (481 web and shared, 157 server), whole lint, format, i18n and guide checks; browser: guide, map, golden path, live, media, finding and appearance, foundations (with a fresh account), and offline on the production build. The full suites were not run. Not tried: real phones, and nobody has listened to the soundscapes. |
 | 2026-12-29 | Planned a surprise for someone, I5 ([plan](docs/plans/surprise-for-someone.md)), at the user's request: a step hidden from one person or a few, with a cover in its place, a secret chat, a collection for a gift, and the reveal. With a security review: a throwaway test hid a step by its access list alone; queries, counts and live updates kept quiet, but the bell, the dashboard, the report and its CSV, partner links, roll call and the big screen gave it away. The rule that follows: a circle of its own roles, one door to the steps, and a test that searches every answer for leaks. Seven steps; D1–D12 confirmed by the user. Docs only; nothing built. |
+| 2026-12-31 | Planning as a game, and more activities ([plan](docs/plans/playful-planning.md)), at the user's request: 134 kinds of step (were 83) with 132 looks (were 58), all of them moving; a die that deals ideas for a day with a reason for each; the trip's flavours; and wish cards that members swipe before the trip, of which organizers see counts and never names. In ten languages, with the guide. D1–D7 confirmed by the user. |

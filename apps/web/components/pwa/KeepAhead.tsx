@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { activityArt } from '@/components/art/kinds';
+import { warmArt } from '@/components/art/packs';
 import { fetchTripWeather, tripWeatherKey } from '@/components/weather/WeatherSceneProvider';
 import { fetchFileUrls } from '@/lib/files/urls';
 import { filesToKeep, keepFiles, type KeptFileRef } from '@/lib/offline/files';
@@ -94,6 +96,8 @@ export function KeepAhead() {
         queryFn: () => fetchGoodToKnow(trip.id, sessionToken),
         ...ahead,
       });
+      // The drawings of its steps, those that load when first shown.
+      warmArt(timeline.activities.map(activityArt));
       const guide = isGuideRole(timeline.me.role);
       if (guide)
         void queryClient.prefetchQuery({

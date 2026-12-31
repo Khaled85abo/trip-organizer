@@ -8,6 +8,7 @@ import { deliverySchema } from './delivery';
 import { earlierSchema } from './earlier';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
+import { playfulSchema } from './playful';
 import { preparedSchema } from './prepared';
 import { pushSchema } from './push';
 import { quietHelpersSchema } from './quietHelpers';
@@ -73,5 +74,6 @@ export const schemaModules: SchemaModule[] = [
   preparedSchema,
   earlierSchema,
   companySchema,
+  playfulSchema,
   deliverySchema,
 ];

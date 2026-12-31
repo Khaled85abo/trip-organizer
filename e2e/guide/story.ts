@@ -337,6 +337,7 @@ export const acts: Act[] = [
       'dish-picker',
       'travel-options',
       'packing',
+      'wish-cards',
       'settings-sheet',
       'notification-settings',
       'wizard-basics',

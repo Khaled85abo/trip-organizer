@@ -2095,7 +2095,7 @@
     "subtitle": "Elige qué pasa el {day}. Puedes cambiarlo todo después.",
     "subtitleNoDay": "Elige qué pasa después. Puedes cambiarlo todo después.",
     "searchLabel": "Buscar etapas",
-    "searchPlaceholder": "Barco, taxi, pícnic, golf…",
+    "searchPlaceholder": "Barco, pizza, ballenas, karaoke…",
     "clearSearch": "Borrar la búsqueda",
     "categoriesLabel": "Tipos de etapa",
     "all": "Todo",
@@ -2177,7 +2177,81 @@
       "chart": "Gráfico",
       "people": "Grupo",
       "check": "Marca",
-      "care": "Corazón"
+      "care": "Corazón",
+      "metro": "Metro",
+      "nightTrain": "Tren nocturno",
+      "cruise": "Crucero",
+      "campervan": "Furgoneta camper",
+      "scooter": "Patinete eléctrico",
+      "signpost": "Poste indicador",
+      "suitcase": "Maleta",
+      "balloon": "Globo aerostático",
+      "pancakes": "Tortitas",
+      "iceCream": "Helado",
+      "foodTruck": "Food truck",
+      "noodles": "Bol de fideos",
+      "pizza": "Pizza",
+      "teapot": "Tetera",
+      "lantern": "Farolillo",
+      "crayfish": "Cangrejo de río",
+      "berries": "Cesta de frutos del bosque",
+      "easel": "Caballete",
+      "festival": "Escenario de festival",
+      "landmark": "Torre del reloj",
+      "oldTown": "Casas antiguas",
+      "lighthouse": "Faro",
+      "sanctuary": "Vidriera",
+      "ruins": "Columnas antiguas",
+      "garden": "Invernadero y flores",
+      "planet": "Planeta",
+      "telescope": "Telescopio",
+      "viewpoint": "Prismáticos de mirador",
+      "fireworks": "Fuegos artificiales",
+      "key": "Candado y llave",
+      "chefHat": "Gorro de chef",
+      "karaoke": "Micrófono de karaoke",
+      "quiz": "Pulsador de concurso",
+      "dice": "Dados",
+      "arcade": "Máquina recreativa",
+      "miniGolf": "Molino de minigolf",
+      "goKart": "Kart",
+      "waterSlide": "Tobogán acuático",
+      "treasure": "Cofre del tesoro",
+      "magicHat": "Conejo en la chistera",
+      "pottery": "Vasija de barro",
+      "disco": "Bola de discoteca",
+      "climbing": "Escalada",
+      "swimming": "Natación",
+      "running": "Zapatilla de correr",
+      "trophy": "Trofeo",
+      "skate": "Patín de hielo",
+      "sled": "Trineo",
+      "husky": "Husky",
+      "surf": "Surf",
+      "snorkel": "Esnórquel",
+      "raft": "Balsa de rafting",
+      "horse": "Caballo",
+      "zipline": "Tirolina",
+      "archery": "Diana de tiro con arco",
+      "racket": "Raquetas",
+      "moose": "Alce",
+      "whale": "Ballena",
+      "tent": "Tienda de campaña",
+      "sunset": "Puesta de sol",
+      "farm": "Granja",
+      "sprout": "Planta joven",
+      "yoga": "Postura de yoga",
+      "massage": "Masaje",
+      "hammock": "Hamaca",
+      "hotTub": "Jacuzzi",
+      "penguin": "Pingüino",
+      "puzzle": "Piezas de puzle",
+      "badge": "Identificador",
+      "wave": "Mano que saluda",
+      "birthday": "Tarta de cumpleaños",
+      "gift": "Regalo",
+      "polaroids": "Fotos instantáneas",
+      "iceCube": "Cubito de hielo"
     },
     "kinds": {
       "meetingPoint": {
@@ -2506,9 +2580,9 @@
         "keywords": "cantar, canciones, micrófono, noche"
       },
       "quizNight": {
-        "name": "Noche de preguntas o juegos",
+        "name": "Noche de preguntas",
         "description": "Equipos, preguntas y un ganador.",
-        "keywords": "trivial, concurso, juegos de mesa, juegos, competición"
+        "keywords": "trivial, trivia, quiz, concurso, preguntas, competición"
       },
       "skiing": {
         "name": "Esquí",
@@ -2523,7 +2597,7 @@
       "golf": {
         "name": "Golf",
         "description": "Una vuelta en el campo o el campo de prácticas; los participantes se apuntan.",
-        "keywords": "campo de golf, campo de prácticas, minigolf, putt"
+        "keywords": "campo de golf, campo de prácticas, putt, hora de salida, hoyos"
       },
       "fishing": {
         "name": "Pesca",
@@ -2538,7 +2612,7 @@
       "swimming": {
         "name": "Natación",
         "description": "Una piscina, un lago o el mar.",
-        "keywords": "nadar, piscina, baño, lago, parque acuático"
+        "keywords": "nadar, piscina, bañarse, baño, lago, alberca"
       },
       "teamGames": {
         "name": "Juegos en equipo",
@@ -2594,7 +2668,293 @@
         "name": "Despedida",
         "description": "Un gracias y un adiós antes de que todos vuelvan a casa.",
         "keywords": "adiós, cierre, gracias, balance, final"
+      },
+      "roadTrip": {
+        "name": "Viaje por carretera",
+        "description": "Una camper, una lista de canciones y paradas por el camino.",
+        "keywords": "road trip, furgoneta, camper, autocaravana, conducir, carretera, ruta en coche"
+      },
+      "scooterRide": {
+        "name": "Patinetes eléctricos",
+        "description": "Deslizarse por la ciudad en patinete.",
+        "keywords": "patinete, scooter, monopatín eléctrico, e-scooter, alquiler"
+      },
+      "restStop": {
+        "name": "Parada de descanso",
+        "description": "Estirar las piernas, encontrar los baños, tomar un café.",
+        "keywords": "pausa, baños, aseos, gasolinera, área de servicio, estirar las piernas"
+      },
+      "airportCheckIn": {
+        "name": "Check-in en el aeropuerto",
+        "description": "Maletas facturadas, pasaportes en mano y juntos por el control.",
+        "keywords": "equipaje, facturación, facturar, control de seguridad, pasaporte, terminal, salida, embarque"
+      },
+      "foodTour": {
+        "name": "Ruta gastronómica",
+        "description": "Saborear la ciudad, parada a parada.",
+        "keywords": "comida callejera, degustación, comida local, tapas, fideos, ramen, tour gastronómico"
+      },
+      "pizzaNight": {
+        "name": "Noche de pizza",
+        "description": "Cada uno elige su favorita.",
+        "keywords": "pizza, pizzería, para llevar, pasta, cena fácil, italiano"
+      },
+      "afternoonTea": {
+        "name": "La hora del té",
+        "description": "Una tetera, scones y pastelitos.",
+        "keywords": "té, scones, pasteles, merienda, salón de té, afternoon tea"
+      },
+      "iftar": {
+        "name": "Iftar",
+        "description": "Romper el ayuno juntos al ponerse el sol.",
+        "keywords": "ramadán, ayuno, romper el ayuno, dátiles, suhur, puesta de sol"
+      },
+      "crayfishParty": {
+        "name": "Fiesta del cangrejo",
+        "description": "Gorros de papel, canciones y una mesa llena de cangrejos de río.",
+        "keywords": "kräftskiva, cangrejos, langosta, marisco, agosto, gorros de papel"
+      },
+      "oldTown": {
+        "name": "Paseo por el casco antiguo",
+        "description": "Calles empedradas, casas torcidas y tiempo para mirar.",
+        "keywords": "casco antiguo, centro histórico, ciudad vieja, adoquines, callejuelas, pasear"
+      },
+      "viewpoint": {
+        "name": "Mirador",
+        "description": "Una parada por las vistas, y por las fotos.",
+        "keywords": "vistas, vista, panorama, parada para fotos, paisaje, torre"
+      },
+      "lighthouse": {
+        "name": "Faro",
+        "description": "Por la escalera de caracol hasta la luz.",
+        "keywords": "costa, mar, torre, acantilados, puerto"
+      },
+      "placeOfWorship": {
+        "name": "Iglesia, mezquita o templo",
+        "description": "Una visita tranquila a un lugar hermoso.",
+        "keywords": "catedral, iglesia, mezquita, templo, sinagoga, monasterio, capilla, ermita"
+      },
+      "ruins": {
+        "name": "Ruinas antiguas",
+        "description": "Columnas, piedras e historias de hace mucho tiempo.",
+        "keywords": "arqueología, romano, griego, templo, historia, excavación, yacimiento, patrimonio"
+      },
+      "garden": {
+        "name": "Jardín botánico",
+        "description": "Flores, invernaderos y senderos con sombra.",
+        "keywords": "flores, parque, invernadero, plantas, rosas, botánico"
+      },
+      "planetarium": {
+        "name": "Planetario o museo de ciencias",
+        "description": "Planetas, experimentos y ojos como platos.",
+        "keywords": "espacio, planetas, centro de ciencia, estrellas, experimentos, astronomía"
+      },
+      "fireworks": {
+        "name": "Fuegos artificiales o luces",
+        "description": "Mira arriba: el cielo da un espectáculo.",
+        "keywords": "espectáculo de luces, pirotecnia, nochevieja, año nuevo, iluminación, láser, cielo"
+      },
+      "waterPark": {
+        "name": "Parque acuático",
+        "description": "Toboganes, olas y el pelo mojado.",
+        "keywords": "tobogán acuático, toboganes, piscina, piscina de olas, chapuzón"
+      },
+      "balloonRide": {
+        "name": "Vuelo en globo",
+        "description": "Flotar sobre el paisaje al amanecer.",
+        "keywords": "globo aerostático, globo, vuelo, amanecer, cielo, cesta"
+      },
+      "treasureHunt": {
+        "name": "Búsqueda del tesoro",
+        "description": "Pistas, mapas y un premio al final.",
+        "keywords": "caza del tesoro, gincana, pistas, mapa, geocaching, juego por la ciudad, acertijos"
+      },
+      "miniGolf": {
+        "name": "Minigolf",
+        "description": "Molinos, rampas y un golpe de suerte.",
+        "keywords": "mini golf, golf en miniatura, putt, golfito"
+      },
+      "goKart": {
+        "name": "Karting",
+        "description": "Cascos puestos, motores en marcha.",
+        "keywords": "karts, go-kart, carrera, circuito, pista, coches"
+      },
+      "arcade": {
+        "name": "Sala arcade o VR",
+        "description": "Mandos, récords y revanchas.",
+        "keywords": "recreativos, videojuegos, vr, realidad virtual, gaming, pinball, juegos"
+      },
+      "pottery": {
+        "name": "Cerámica o manualidades",
+        "description": "Manos en el barro: cada uno se lleva a casa lo que hace.",
+        "keywords": "alfarería, barro, arcilla, artesanía, clase de arte, pintura, creativo"
+      },
+      "danceNight": {
+        "name": "Noche de baile",
+        "description": "Luces bajas, música alta y zapatos opcionales.",
+        "keywords": "discoteca, bailar, baile, club, dj, salsa, baile folclórico"
+      },
+      "magicShow": {
+        "name": "Espectáculo de magia o humor",
+        "description": "Un conejo, una chistera y muchas risas.",
+        "keywords": "mago, magia, comedia, monólogos, stand-up, circo, ilusionismo, trucos"
+      },
+      "boardGames": {
+        "name": "Noche de juegos de mesa",
+        "description": "Dados, cartas y rivalidad entre amigos.",
+        "keywords": "juegos, juegos de mesa, dados, cartas, café de juegos, ajedrez"
+      },
+      "rafting": {
+        "name": "Rafting",
+        "description": "Aguas bravas, una balsa y todos a remar.",
+        "keywords": "aguas bravas, río, rápidos, balsa, descenso de ríos, barranquismo"
+      },
+      "surfing": {
+        "name": "Surf",
+        "description": "Atrapar una ola, o caerse entre risas.",
+        "keywords": "surf, olas, tabla, windsurf, paddle surf, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Esnórquel o buceo",
+        "description": "Conocer a los peces en su casa.",
+        "keywords": "snorkel, submarinismo, bucear, arrecife, bajo el agua, apnea"
+      },
+      "iceSkating": {
+        "name": "Patinaje sobre hielo",
+        "description": "Vueltas y vueltas a la pista, agarrados unos a otros.",
+        "keywords": "patines, patinar, pista de hielo, hielo, hockey"
+      },
+      "sledding": {
+        "name": "Descenso en trineo",
+        "description": "Cuesta abajo, otra vez arriba y una más.",
+        "keywords": "trineo, nieve, tobogán de nieve, tubing, juegos en la nieve"
+      },
+      "dogSledding": {
+        "name": "Trineo de perros",
+        "description": "Huskies, nieve y un bosque en silencio.",
+        "keywords": "husky, huskies, perros, trineo, mushing, nieve, laponia"
+      },
+      "zipline": {
+        "name": "Tirolina o arborismo",
+        "description": "Engancharse, agarrarse fuerte y volar.",
+        "keywords": "tirolina, circuito de cuerdas, puentes colgantes, copas de los árboles, parque de aventura, multiaventura"
+      },
+      "horseRiding": {
+        "name": "Paseo a caballo",
+        "description": "Un paseo tranquilo por el campo.",
+        "keywords": "caballos, montar a caballo, equitación, poni, ruta a caballo, caballos islandeses, hípica"
+      },
+      "archery": {
+        "name": "Tiro con arco o con hacha",
+        "description": "Respirar, apuntar, soltar.",
+        "keywords": "arco, flecha, lanzamiento de hachas, hachas, diana, dardos"
+      },
+      "racketSports": {
+        "name": "Pádel o tenis",
+        "description": "Dobles, buenos peloteos y una revancha.",
+        "keywords": "pádel, tenis, bádminton, tenis de mesa, ping-pong, squash, raqueta"
+      },
+      "whaleWatching": {
+        "name": "Ver ballenas o delfines",
+        "description": "En alta mar, todas las miradas en el agua.",
+        "keywords": "ballenas, delfines, avistamiento de ballenas, cetáceos, barco, mar, focas, océano"
+      },
+      "farmVisit": {
+        "name": "Visita a una granja",
+        "description": "Conocer a los animales y probar lo que se cultiva allí.",
+        "keywords": "granja, animales, ovejas, queso, campo, granja escuela"
+      },
+      "berryPicking": {
+        "name": "Recoger bayas y setas",
+        "description": "Al bosque con una cesta.",
+        "keywords": "bayas, setas, hongos, frutos del bosque, arándanos, rebozuelos, bosque"
+      },
+      "camping": {
+        "name": "Acampada",
+        "description": "Una tienda, un cielo lleno de estrellas y chocolate caliente.",
+        "keywords": "camping, acampar, tienda de campaña, carpa, glamping, saco de dormir, dormir al aire libre"
+      },
+      "sunset": {
+        "name": "Ver la puesta de sol",
+        "description": "Encontrar un buen sitio y dejar que el día acabe despacio.",
+        "keywords": "atardecer, ocaso, tarde, amanecer, hora dorada, vistas"
+      },
+      "stargazing": {
+        "name": "Observar las estrellas",
+        "description": "Mantas, un telescopio y la Vía Láctea.",
+        "keywords": "estrellas, telescopio, astronomía, cielo nocturno, vía láctea, constelaciones"
+      },
+      "hotSprings": {
+        "name": "Aguas termales o jacuzzi",
+        "description": "Agua caliente, aire frío y ninguna prisa.",
+        "keywords": "jacuzzi, termas, baños termales, balneario, onsen, geotermal, laguna"
+      },
+      "coldDip": {
+        "name": "Chapuzón helado",
+        "description": "Entrar, salir y presumir todo el día.",
+        "keywords": "baño de hielo, baño frío, agua fría, natación en invierno, inmersión, agujero en el hielo"
+      },
+      "icebreaker": {
+        "name": "Rompehielos",
+        "description": "Un juego rápido para conocerse.",
+        "keywords": "conocerse, presentación, calentamiento, nombres, juego, dinámica de grupo"
+      },
+      "photoChallenge": {
+        "name": "Reto fotográfico",
+        "description": "Una lista de cosas divertidas que fotografiar, por equipos.",
+        "keywords": "caza de fotos, gincana de fotos, fotos, cámara, equipos, selfi, selfie"
+      },
+      "volunteering": {
+        "name": "Echar una mano",
+        "description": "Plantar, limpiar o ayudar, y dejar el lugar mejor que antes.",
+        "keywords": "voluntariado, limpieza de playas, plantar, solidaridad, sostenibilidad, ayudar"
+      },
+      "birthday": {
+        "name": "Sorpresa de cumpleaños",
+        "description": "Tarta, velas y una canción para alguien especial.",
+        "keywords": "cumpleaños, cumple, tarta, pastel, velas, celebración, aniversario"
+      },
+      "giftExchange": {
+        "name": "Intercambio de regalos",
+        "description": "Regalos pequeños, sonrisas grandes.",
+        "keywords": "regalos, amigo invisible, amigo secreto, navidad, intercambiar"
+      },
+      "awards": {
+        "name": "Los premios del viaje",
+        "description": "Premios divertidos para todo el grupo: el mejor ronquido, la maleta más rápida…",
+        "keywords": "premios, trofeos, entrega de premios, medallas, ganador, última noche"
       }
+    },
+    "lookAll": "Las {count} ilustraciones",
+    "lookFewer": "Menos ilustraciones",
+    "hearts": "{count, plural, one {# corazón del grupo} many {# de corazones del grupo} other {# corazones del grupo}}",
+    "wished": "Al grupo le gustaría",
+    "wishedHint": "Corazones de las tarjetas de deseos de los participantes. Nadie ve de quién son.",
+    "wishAsk": "Aún no hay deseos. Los participantes encuentran sus tarjetas de deseos en Mi viaje hasta que empiece el viaje.",
+    "ideas": {
+      "title": "Ideas a golpe de dado",
+      "hint": "Tres tarjetas para este día. Quédate con las que te gusten y vuelve a tirar por las demás.",
+      "roll": "Tirar el dado",
+      "again": "Volver a tirar",
+      "keep": "Dejar en la mesa: {name}",
+      "kept": "Se queda",
+      "dealt": "En la mesa: {names}",
+      "reasons": {
+        "after": "Va bien después de «{step}»",
+        "flavour": "Nuevo sabor: {flavour}",
+        "season": "De temporada",
+        "surprise": "Una sorpresa"
+      }
+    },
+    "flavours": {
+      "title": "Los sabores del viaje",
+      "found": "{found} de {total}",
+      "hint": "Cada tipo de etapa añade un sabor. Un viaje tranquilo también es un buen viaje.",
+      "all": "Están todos los sabores: este viaje tiene un poco de todo.",
+      "one": "{flavour}: {count, plural, =0 {aún no está en el viaje} one {# etapa} many {# de etapas} other {# etapas}}",
+      "new": "Nuevo sabor: {flavour}",
+      "newHint": "Sabores de este viaje: {found} de {total}.",
+      "newAll": "Era el último: este viaje tiene todos los sabores."
     }
   },
   "facilities": {
@@ -4367,5 +4727,36 @@
       "needAmount": "Escribe el importe, por ejemplo 149,50.",
       "needWhat": "Di para qué era."
     }
+  },
+  "wishes": {
+    "title": "Tarjetas de deseos",
+    "tagline": "¿Qué te gustaría hacer en este viaje?",
+    "intro": "Dale un corazón a lo que te gustaría hacer. Todo el mundo ve cuántos corazones tiene una tarjeta, nunca de quién son.",
+    "yes": "Me encantaría",
+    "no": "No es para mí",
+    "undo": "Deshacer",
+    "swipeHint": "Desliza a la derecha para dar un corazón, a la izquierda si esta vez no.",
+    "progress": "Tarjeta {n} de {total}",
+    "gaveHeart": "Un corazón para «{name}»",
+    "passed": "{name}: esta vez no",
+    "done": "Gracias por tus deseos",
+    "doneBody": "{count, plural, =0 {Esta vez, ningún corazón. Eso también ayuda.} one {Has dado # corazón.} many {Has dado # de corazones.} other {Has dado # corazones.}} Los organizadores ven los corazones del grupo al planificar.",
+    "more": "{count, plural, one {# tarjeta más} many {# de tarjetas más} other {# tarjetas más}}",
+    "allSeen": "Has visto todas las tarjetas. Con cada estación llegan nuevas.",
+    "restart": "Volver a ver las tarjetas descartadas",
+    "mine": "Tus corazones",
+    "mineHint": "Toca una tarjeta para retirar el corazón.",
+    "takeBack": "Retirar el corazón: {name}",
+    "group": "Las favoritas del grupo",
+    "groupHint": "{count, plural, one {Corazones de # participante} many {Corazones de # de participantes} other {Corazones de # participantes}}",
+    "groupEmpty": "Aún no hay corazones. El tuyo podría ser el primero.",
+    "inPlan": "En el plan",
+    "closed": "El viaje ha terminado, y los deseos también. Esto es lo que más le gustó al grupo.",
+    "loadError": "No se han podido cargar las tarjetas de deseos.",
+    "saveError": "No se ha podido guardar el corazón. Inténtalo de nuevo.",
+    "offerTitle": "¿Qué te gustaría hacer?",
+    "offerBody": "Desliza ocho tarjetas. Se tarda un minuto y ayuda a los organizadores a planificar.",
+    "offerPlay": "Ver las tarjetas",
+    "offerLater": "Ahora no"
   }
 }

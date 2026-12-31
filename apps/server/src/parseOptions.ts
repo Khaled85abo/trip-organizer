@@ -245,6 +245,13 @@ function rateLimits() {
     ),
     // The soundtrack: hearts are quick, songs are few.
     ...perFunction(['heartSong'], 120, 'Too many requests. Try again in a minute.', 'user'),
+    // Wish cards: swiped quickly, eight at a time.
+    ...perFunction(
+      ['saveWish', 'tripWishes'],
+      120,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
     ...perFunction(
       ['addSong', 'removeSong', 'savePlaylist'],
       20,

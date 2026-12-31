@@ -84,7 +84,7 @@ export function Receipts({ tripId }: { tripId: string }) {
         <Notice>{t('offNow')}</Notice>
       ) : (
         <EmptyState
-          illustration={<ModuleArt kind="ticket" />}
+          illustration={<ModuleArt kind="ticket" live />}
           tone="sky"
           title={t('offTitle')}
           body={me.isOrganizer ? t('offOrganizer') : t('offMember')}
@@ -114,7 +114,7 @@ export function Receipts({ tripId }: { tripId: string }) {
 
       {on && !receipts.length ? (
         <EmptyState
-          illustration={<ModuleArt kind="ticket" />}
+          illustration={<ModuleArt kind="ticket" live />}
           tone="sky"
           title={t('emptyTitle')}
           body={me.isOrganizer ? t('emptyOrganizer') : t('emptyMember')}

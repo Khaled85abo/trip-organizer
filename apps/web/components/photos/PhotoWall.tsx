@@ -126,7 +126,7 @@ export function PhotoWall({ tripId }: { tripId: string }) {
 
       {!all.length ? (
         <EmptyState
-          illustration={<ModuleArt kind="camera" />}
+          illustration={<ModuleArt kind="camera" live />}
           tone="rose"
           title={t('emptyTitle')}
           body={t('emptyBody')}

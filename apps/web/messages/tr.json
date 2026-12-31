@@ -2095,7 +2095,7 @@
     "subtitle": "Bu günde neler olacağını seçin: {day}. Her şeyi sonra değiştirebilirsiniz.",
     "subtitleNoDay": "Sırada ne olacağını seçin. Her şeyi sonra değiştirebilirsiniz.",
     "searchLabel": "Durak ara",
-    "searchPlaceholder": "Tekne, taksi, piknik, golf…",
+    "searchPlaceholder": "Tekne, pizza, balina, karaoke…",
     "clearSearch": "Aramayı temizle",
     "categoriesLabel": "Durak türleri",
     "all": "Tümü",
@@ -2177,7 +2177,81 @@
       "chart": "Grafik",
       "people": "Grup",
       "check": "Onay işareti",
-      "care": "Kalp"
+      "care": "Kalp",
+      "metro": "Metro treni",
+      "nightTrain": "Gece treni",
+      "cruise": "Yolcu gemisi",
+      "campervan": "Karavan",
+      "scooter": "Elektrikli scooter",
+      "signpost": "Yön tabelası",
+      "suitcase": "Bavul",
+      "balloon": "Sıcak hava balonu",
+      "pancakes": "Pankek",
+      "iceCream": "Dondurma",
+      "foodTruck": "Yemek kamyonu",
+      "noodles": "Noodle kâsesi",
+      "pizza": "Pizza",
+      "teapot": "Demlik",
+      "lantern": "Fener",
+      "crayfish": "Kerevit",
+      "berries": "Orman meyvesi sepeti",
+      "easel": "Şövale",
+      "festival": "Festival sahnesi",
+      "landmark": "Saat kulesi",
+      "oldTown": "Eski evler",
+      "lighthouse": "Deniz feneri",
+      "sanctuary": "Vitray",
+      "ruins": "Antik sütunlar",
+      "garden": "Sera ve çiçekler",
+      "planet": "Gezegen",
+      "telescope": "Teleskop",
+      "viewpoint": "Seyir dürbünü",
+      "fireworks": "Havai fişek",
+      "key": "Kilit ve anahtar",
+      "chefHat": "Şef şapkası",
+      "karaoke": "Karaoke mikrofonu",
+      "quiz": "Yarışma butonu",
+      "dice": "Zarlar",
+      "arcade": "Atari makinesi",
+      "miniGolf": "Mini golf değirmeni",
+      "goKart": "Go-kart",
+      "waterSlide": "Su kaydırağı",
+      "treasure": "Hazine sandığı",
+      "magicHat": "Şapkadan çıkan tavşan",
+      "pottery": "Toprak çömlek",
+      "disco": "Disko topu",
+      "climbing": "Tırmanışçı",
+      "swimming": "Yüzücü",
+      "running": "Koşu ayakkabısı",
+      "trophy": "Kupa",
+      "skate": "Buz pateni",
+      "sled": "Kızak",
+      "husky": "Husky",
+      "surf": "Sörfçü",
+      "snorkel": "Şnorkelli yüzücü",
+      "raft": "Rafting botu",
+      "horse": "At",
+      "zipline": "Zipline",
+      "archery": "Okçuluk hedefi",
+      "racket": "Raketler",
+      "moose": "Geyik",
+      "whale": "Balina",
+      "tent": "Çadır",
+      "sunset": "Gün batımı",
+      "farm": "Çiftlik",
+      "sprout": "Fidan",
+      "yoga": "Yoga duruşu",
+      "massage": "Masaj",
+      "hammock": "Hamak",
+      "hotTub": "Jakuzi",
+      "penguin": "Penguen",
+      "puzzle": "Yapboz parçaları",
+      "badge": "Yaka kartı",
+      "wave": "El sallama",
+      "birthday": "Doğum günü pastası",
+      "gift": "Hediye",
+      "polaroids": "Şipşak fotoğraflar",
+      "iceCube": "Buz küpü"
     },
     "kinds": {
       "meetingPoint": {
@@ -2506,9 +2580,9 @@
         "keywords": "şarkı söylemek, şarkılar, mikrofon, gece eğlencesi"
       },
       "quizNight": {
-        "name": "Bilgi yarışması veya oyun gecesi",
+        "name": "Bilgi yarışması gecesi",
         "description": "Takımlar, sorular ve bir kazanan.",
-        "keywords": "bilgi yarışması, pub quiz, kutu oyunları, oyunlar, yarışma"
+        "keywords": "bilgi yarışması, quiz, pub quiz, sorular, yarışma"
       },
       "skiing": {
         "name": "Kayak",
@@ -2523,7 +2597,7 @@
       "golf": {
         "name": "Golf",
         "description": "Sahada bir tur ya da driving range; katılımcılar kaydolur.",
-        "keywords": "golf sahası, driving range, mini golf, putting"
+        "keywords": "golf sahası, driving range, putting, başlama saati"
       },
       "fishing": {
         "name": "Balık tutma",
@@ -2538,7 +2612,7 @@
       "swimming": {
         "name": "Yüzme",
         "description": "Bir havuz, bir göl ya da deniz.",
-        "keywords": "yüzmek, havuz, göl, su parkı"
+        "keywords": "yüzmek, havuz, yüzme havuzu, suya girmek, göl"
       },
       "teamGames": {
         "name": "Takım oyunları",
@@ -2594,7 +2668,293 @@
         "name": "Veda",
         "description": "Herkes evine dönmeden önce bir teşekkür ve hoşça kal.",
         "keywords": "veda, kapanış, teşekkür, kapanış konuşması, son"
+      },
+      "roadTrip": {
+        "name": "Araba yolculuğu",
+        "description": "Bir karavan, bir çalma listesi ve yol üstü molalar.",
+        "keywords": "karavan, kamper, minibüs, motokaravan, sürmek, yol, road trip"
+      },
+      "scooterRide": {
+        "name": "Elektrikli scooter",
+        "description": "Elektrikli scooterlarla şehirde süzülün.",
+        "keywords": "scooter, e-scooter, skuter, kiralık scooter"
+      },
+      "restStop": {
+        "name": "Mola",
+        "description": "Bacaklarınızı açın, tuvalete uğrayın, bir kahve alın.",
+        "keywords": "mola yeri, tuvalet, benzinlik, dinlenme tesisi, ara, ihtiyaç molası"
+      },
+      "airportCheckIn": {
+        "name": "Havalimanında check-in",
+        "description": "Bavullar teslim, pasaportlar elde, güvenlikten hep birlikte.",
+        "keywords": "bagaj, bavul, bagaj teslimi, güvenlik, pasaport, terminal, kalkış, uçuş"
+      },
+      "foodTour": {
+        "name": "Lezzet turu",
+        "description": "Şehri lokma lokma keşfedin.",
+        "keywords": "sokak lezzetleri, sokak yemeği, tadım, yöresel yemek, noodle, ramen, gurme tur"
+      },
+      "pizzaNight": {
+        "name": "Pizza gecesi",
+        "description": "Herkes sevdiğini seçer.",
+        "keywords": "pizza, paket servis, makarna, kolay akşam yemeği, italyan"
+      },
+      "afternoonTea": {
+        "name": "Beş çayı",
+        "description": "Bir demlik çay, scone ve minik kekler.",
+        "keywords": "çay, scone, kek, kurabiye, çay saati, çay evi"
+      },
+      "iftar": {
+        "name": "İftar",
+        "description": "Gün batımında orucunuzu birlikte açın.",
+        "keywords": "ramazan, oruç, hurma, sahur, iftar sofrası, ezan"
+      },
+      "crayfishParty": {
+        "name": "Kerevit partisi",
+        "description": "Kâğıt şapkalar, şarkılar ve kerevit dolu bir masa.",
+        "keywords": "kräftskiva, kerevit, istakoz, deniz ürünleri, ağustos, kâğıt şapka"
+      },
+      "oldTown": {
+        "name": "Eski şehirde gezinti",
+        "description": "Taş döşeli sokaklar, eğri büğrü evler ve etrafa bakacak zaman.",
+        "keywords": "eski şehir, arnavut kaldırımı, tarihi merkez, ara sokaklar, gezinti, yürüyüş"
+      },
+      "viewpoint": {
+        "name": "Manzara noktası",
+        "description": "Manzara için bir mola, bir de fotoğraflar için.",
+        "keywords": "seyir terası, manzara, panorama, fotoğraf molası, seyir tepesi, kule"
+      },
+      "lighthouse": {
+        "name": "Deniz feneri",
+        "description": "Döner merdivenlerden ta fenerin ışığına.",
+        "keywords": "kıyı, sahil, deniz, kule, kayalıklar, liman, fener"
+      },
+      "placeOfWorship": {
+        "name": "Kilise, cami veya tapınak",
+        "description": "Güzel bir mekâna sakin bir ziyaret.",
+        "keywords": "katedral, kilise, cami, mescit, tapınak, sinagog, havra, manastır, şapel"
+      },
+      "ruins": {
+        "name": "Antik kalıntılar",
+        "description": "Sütunlar, taşlar ve çok eski zamanlardan hikâyeler.",
+        "keywords": "arkeoloji, roma, yunan, antik kent, ören yeri, harabe, tapınak, tarih, kazı, miras"
+      },
+      "garden": {
+        "name": "Botanik bahçesi",
+        "description": "Çiçekler, seralar ve gölgeli yollar.",
+        "keywords": "çiçek, park, sera, bitkiler, gül, botanik"
+      },
+      "planetarium": {
+        "name": "Planetaryum veya bilim merkezi",
+        "description": "Gezegenler, deneyler ve faltaşı gibi açılan gözler.",
+        "keywords": "uzay, gezegenler, bilim müzesi, yıldızlar, deney"
+      },
+      "fireworks": {
+        "name": "Havai fişek veya ışık gösterisi",
+        "description": "Başınızı kaldırın: gökyüzünde gösteri var.",
+        "keywords": "ışık gösterisi, yılbaşı, ışıklandırma, lazer, gökyüzü"
+      },
+      "waterPark": {
+        "name": "Su parkı",
+        "description": "Kaydıraklar, dalgalar ve ıslak saçlar.",
+        "keywords": "aquapark, su kaydırağı, kaydırak, havuz, dalga havuzu"
+      },
+      "balloonRide": {
+        "name": "Sıcak hava balonu",
+        "description": "Gün doğarken kırların üzerinde süzülün.",
+        "keywords": "balon, balon turu, uçuş, gün doğumu, gökyüzü, sepet"
+      },
+      "treasureHunt": {
+        "name": "Hazine avı",
+        "description": "İpuçları, haritalar ve sonunda bir ödül.",
+        "keywords": "ipucu, harita, geocaching, şehir oyunu, bilmece, define"
+      },
+      "miniGolf": {
+        "name": "Mini golf",
+        "description": "Yel değirmenleri, rampalar ve şanslı bir vuruş.",
+        "keywords": "minigolf, golf, putting, macera golfü"
+      },
+      "goKart": {
+        "name": "Go-kart",
+        "description": "Kasklar takıldı, motorlar hazır.",
+        "keywords": "karting, gokart, yarış, pist, araba"
+      },
+      "arcade": {
+        "name": "Oyun salonu veya VR",
+        "description": "Joystickler, rekorlar ve rövanşlar.",
+        "keywords": "atari, video oyunu, vr, sanal gerçeklik, playstation, tilt, langırt, oyun"
+      },
+      "pottery": {
+        "name": "Seramik veya el işi",
+        "description": "Eller çamurda; herkes eve götüreceği bir şey yapar.",
+        "keywords": "çömlek, kil, el sanatları, sanat atölyesi, boyama, resim, hobi, yaratıcı"
+      },
+      "danceNight": {
+        "name": "Dans gecesi",
+        "description": "Işıklar loş, müzik yüksek, ayakkabı şart değil.",
+        "keywords": "disko, dans, kulüp, dj, salsa, halay, halk oyunları"
+      },
+      "magicShow": {
+        "name": "Sihirbazlık veya komedi gösterisi",
+        "description": "Bir tavşan, bir şapka ve bol kahkaha.",
+        "keywords": "sihirbaz, komedi, stand-up, sirk, illüzyon, sihir"
+      },
+      "boardGames": {
+        "name": "Kutu oyunu gecesi",
+        "description": "Zarlar, kartlar ve tatlı bir rekabet.",
+        "keywords": "kutu oyunları, zar, kart, iskambil, okey, tavla, satranç, oyun gecesi, oyun kafe"
+      },
+      "rafting": {
+        "name": "Rafting",
+        "description": "Köpüren sular, tek bir bot, herkes kürek başına.",
+        "keywords": "nehir, akarsu, bot, kürek, kanyon"
+      },
+      "surfing": {
+        "name": "Sörf",
+        "description": "Bir dalga yakalayın ya da gülerek suya düşün.",
+        "keywords": "dalga, sörf tahtası, rüzgâr sörfü, windsurf, SUP, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Şnorkel veya dalış",
+        "description": "Balıkları evlerinde ziyaret edin.",
+        "keywords": "şnorkelle yüzme, tüplü dalış, scuba, resif, mercan, su altı, serbest dalış"
+      },
+      "iceSkating": {
+        "name": "Buz pateni",
+        "description": "Pistte tur üstüne tur, birbirinize tutunarak.",
+        "keywords": "paten, buz pisti, buz, kaymak, hokey"
+      },
+      "sledding": {
+        "name": "Kızak",
+        "description": "Tepeden aşağı, yine yukarı, bir kez daha.",
+        "keywords": "kızak kayma, kar, kar eğlencesi, tubing, tepe"
+      },
+      "dogSledding": {
+        "name": "Köpekli kızak",
+        "description": "Husky köpekleri, kar ve sessiz bir orman.",
+        "keywords": "husky, haski, köpek, kızak, kar, laponya"
+      },
+      "zipline": {
+        "name": "Zipline veya ağaç parkuru",
+        "description": "Kemeri takın, sıkı tutunun ve uçun.",
+        "keywords": "zip line, halat parkuru, ip parkuru, ağaç tepesi, macera parkı, tırmanma parkı"
+      },
+      "horseRiding": {
+        "name": "At binme",
+        "description": "Kırlarda sakin bir at gezintisi.",
+        "keywords": "at, binicilik, atlı gezinti, midilli, izlanda atı, ahır, at çiftliği"
+      },
+      "archery": {
+        "name": "Okçuluk veya balta atma",
+        "description": "Nefes alın, nişan alın, bırakın.",
+        "keywords": "ok, yay, balta, hedef, dart"
+      },
+      "racketSports": {
+        "name": "Padel veya tenis",
+        "description": "Çiftler maçı, uzun ralliler ve bir rövanş.",
+        "keywords": "padel, tenis, badminton, masa tenisi, ping pong, pinpon, squash, raket"
+      },
+      "whaleWatching": {
+        "name": "Balina veya yunus gözlemi",
+        "description": "Açık denizde, bütün gözler suda.",
+        "keywords": "balina, yunus, tekne, deniz, fok, okyanus"
+      },
+      "farmVisit": {
+        "name": "Çiftlik ziyareti",
+        "description": "Hayvanlarla tanışın, orada yetişenlerin tadına bakın.",
+        "keywords": "çiftlik, hayvanlar, koyun, peynir, köy, kırsal"
+      },
+      "berryPicking": {
+        "name": "Orman meyvesi ve mantar toplama",
+        "description": "Elde sepet, doğru ormana.",
+        "keywords": "böğürtlen, yaban mersini, ahududu, mantar, meyve toplama, orman"
+      },
+      "camping": {
+        "name": "Kamp",
+        "description": "Bir çadır, yıldız dolu bir gökyüzü ve sıcak kakao.",
+        "keywords": "çadır, kamp alanı, glamping, uyku tulumu, doğada gece"
+      },
+      "sunset": {
+        "name": "Gün batımını izleme",
+        "description": "Güzel bir yer bulun, gün yavaş yavaş bitsin.",
+        "keywords": "gün batımı, akşam, gün doğumu, altın saat, manzara"
+      },
+      "stargazing": {
+        "name": "Yıldız gözlemi",
+        "description": "Battaniyeler, bir teleskop ve Samanyolu.",
+        "keywords": "yıldızlar, teleskop, astronomi, gece gökyüzü, samanyolu, takımyıldız"
+      },
+      "hotSprings": {
+        "name": "Kaplıca veya jakuzi",
+        "description": "Sıcak su, soğuk hava, hiç acele yok.",
+        "keywords": "kaplıca, jakuzi, termal, ılıca, onsen, sıcak su kaynağı"
+      },
+      "coldDip": {
+        "name": "Soğuk suya dalış",
+        "description": "Girin, çıkın, bütün gün gururunu yaşayın.",
+        "keywords": "buz banyosu, kışın yüzme, soğuk su, buz gibi, buzda yüzme"
+      },
+      "icebreaker": {
+        "name": "Tanışma oyunu",
+        "description": "Birbirinizi tanımak için kısa bir oyun.",
+        "keywords": "tanışma, kaynaşma, buz kırıcı, ısınma, isimler, oyun"
+      },
+      "photoChallenge": {
+        "name": "Fotoğraf avı",
+        "description": "Takımlar için bir liste: fotoğrafı çekilecek komik şeyler.",
+        "keywords": "fotoğraf, kamera, takım, selfie, özçekim, fotoğraf oyunu"
+      },
+      "volunteering": {
+        "name": "Gönüllü çalışma",
+        "description": "Fidan dikin, temizlik yapın, el verin; orası sizden sonra daha güzel olsun.",
+        "keywords": "gönüllülük, sahil temizliği, fidan dikme, hayır işi, sürdürülebilirlik, yardım"
+      },
+      "birthday": {
+        "name": "Doğum günü sürprizi",
+        "description": "Özel biri için pasta, mumlar ve bir şarkı.",
+        "keywords": "doğum günü, pasta, mum, kutlama, yıl dönümü"
+      },
+      "giftExchange": {
+        "name": "Hediyeleşme",
+        "description": "Küçük hediyeler, kocaman gülümsemeler.",
+        "keywords": "hediye, hediye çekilişi, yılbaşı çekilişi, gizli noel baba, yılbaşı"
+      },
+      "awards": {
+        "name": "Gezi ödülleri",
+        "description": "Herkese komik ödüller: en iyi horlayan, en hızlı bavul toplayan…",
+        "keywords": "ödül, kupa, ödül töreni, madalya, kazanan, kapanış gecesi"
       }
+    },
+    "lookAll": "Tüm görseller ({count})",
+    "lookFewer": "Daha az görsel",
+    "hearts": "{count, plural, one {Gruptan # kalp} other {Gruptan # kalp}}",
+    "wished": "Grubun dilekleri",
+    "wishedHint": "Katılımcıların dilek kartlarından gelen kalpler. Kimin verdiğini kimse görmez.",
+    "wishAsk": "Henüz dilek yok. Katılımcılar, gezi başlayana kadar dilek kartlarını “Gezim” sekmesinde bulur.",
+    "ideas": {
+      "title": "Fikir zarı",
+      "hint": "Bu gün için üç kart. Beğendiklerinizi tutun, kalanlar için yeniden zar atın.",
+      "roll": "Zar at",
+      "again": "Yeniden at",
+      "keep": "Masada kalsın: {name}",
+      "kept": "Kalıyor",
+      "dealt": "Masada: {names}",
+      "reasons": {
+        "after": "Bunun ardından iyi gider: {step}",
+        "flavour": "Yeni tat: {flavour}",
+        "season": "Tam mevsimi",
+        "surprise": "Sürpriz"
+      }
+    },
+    "flavours": {
+      "title": "Gezinin tatları",
+      "found": "{found} / {total}",
+      "hint": "Her durak türü geziye bir tat katar. Sakin bir gezi de güzel bir gezidir.",
+      "all": "Bütün tatlar tamam: bu gezide her şeyden biraz var.",
+      "one": "{flavour}: {count, plural, =0 {henüz gezide yok} one {# durak} other {# durak}}",
+      "new": "Yeni tat: {flavour}",
+      "newHint": "Bu gezideki tatlar: {found} / {total}.",
+      "newAll": "Bu sonuncusuydu: artık bu gezide her tat var."
     }
   },
   "facilities": {
@@ -4367,5 +4727,36 @@
       "needAmount": "Tutarı yazın, örneğin 149,50.",
       "needWhat": "Ne için olduğunu yazın."
     }
+  },
+  "wishes": {
+    "title": "Dilek kartları",
+    "tagline": "Bu gezide en çok ne yapmak istersiniz?",
+    "intro": "Hoşunuza gidecek şeylere kalp verin. Herkes bir kartta kaç kalp olduğunu görür, kimin verdiğini asla görmez.",
+    "yes": "Çok isterim",
+    "no": "Bana göre değil",
+    "undo": "Geri al",
+    "swipeHint": "Kalp vermek için sağa, bu sefer değilse sola kaydırın.",
+    "progress": "Kart {n} / {total}",
+    "gaveHeart": "Kalp verildi: {name}",
+    "passed": "{name}: bu sefer değil",
+    "done": "Dilekleriniz için teşekkürler",
+    "doneBody": "{count, plural, =0 {Bu sefer kalp yok. Bunu bilmek de işe yarar.} one {# kalp verdiniz.} other {# kalp verdiniz.}} Organizatörler plan yaparken grubun kalplerini görür.",
+    "more": "{count, plural, one {# kart daha} other {# kart daha}}",
+    "allSeen": "Bütün kartları gördünüz. Yenileri mevsimlerle birlikte gelir.",
+    "restart": "Geçtiğiniz kartlara yeniden bakın",
+    "mine": "Kalpleriniz",
+    "mineHint": "Kalbi geri almak için birine dokunun.",
+    "takeBack": "Kalbi geri al: {name}",
+    "group": "Grubun favorileri",
+    "groupHint": "{count, plural, one {# katılımcıdan kalpler} other {# katılımcıdan kalpler}}",
+    "groupEmpty": "Henüz kalp yok. İlki sizinki olabilir.",
+    "inPlan": "Planda",
+    "closed": "Gezi bitti, dilekler de. İşte grubun sevdikleri.",
+    "loadError": "Dilek kartları yüklenemedi.",
+    "saveError": "Kalp kaydedilemedi. Yeniden deneyin.",
+    "offerTitle": "En çok ne yapmak istersiniz?",
+    "offerBody": "Sekiz kartı sağa ya da sola kaydırın. Bir dakika sürer, organizatörlerin planlamasına yardımcı olur.",
+    "offerPlay": "Kartları gör",
+    "offerLater": "Şimdi değil"
   }
 }

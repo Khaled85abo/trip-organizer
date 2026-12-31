@@ -79,7 +79,7 @@ function Screenless({ why, tripId }: { why: Closed; tripId: string }) {
   const t = useTranslations('preview');
   return (
     <EmptyState
-      illustration={<ModuleArt kind="theatre" />}
+      illustration={<ModuleArt kind="theatre" live />}
       title={t(`closed.${why}.title`)}
       body={t(`closed.${why}.body`)}
     >

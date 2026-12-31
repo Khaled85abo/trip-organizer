@@ -127,6 +127,7 @@ const ALLOWED = new Set([
   'tripHolidays',
   'tripRoutes',
   'tripWeather',
+  'tripWishes',
   'answerSafetyCheck',
   'endLocationShare',
   'stopSharingLocation',

@@ -4,7 +4,7 @@
 
 Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md); and a sixth six (I38, I39, I41, I42, I45, I46): [plan](plans/in-good-company.md). The rest is not decided, and each idea in it waits for something: I5 is [planned](plans/surprise-for-someone.md), with a security review of its own and its decisions confirmed, and waits to be built, I7 for accounts with outside services, I18 for a spike on real phones, the step-free routes of I19 for a router of our own, I33–I35 for Q12, I37 for rooming, I47 for guardians and photo consent. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
 
-**Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the 84 step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
+**Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
 
 Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** large.
 
@@ -67,7 +67,7 @@ These give the most for the least. Each is small or medium, rests on parts that 
 | 4 | [I2](#i2--a-packing-list-that-knows-the-trip) Packing list | It brings members back in the weeks before departure for a useful reason. Every input exists: step kinds, weather, facilities, needs. |
 | 5 | [I21](#i21--safety-check) Safety check | Employers and schools have a duty of care. Today, an organizer whose trip is near an emergency has no fast way to know that everyone is safe. |
 | 6 | [I6](#i6--the-plan-checker) Plan checker | It catches the mistakes that ruin a day: a closed museum, a holiday, an impossible transfer. These go beyond the missing deadlines the validation hints already catch. |
-| 7 | [I24](#i24--trip-passport) Trip passport | It is delight that costs little, because the art exists: 84 live step illustrations become stamps. |
+| 7 | [I24](#i24--trip-passport) Trip passport | It is delight that costs little, because the art exists: the live step illustrations (132 since 2026-12-31) become stamps. |
 | 8 | [I28](#i28--painted-postcards) Painted postcards | The painted weather plates are the app's signature. A postcard carries them to the people at home years before followers are built. |
 
 **Bigger bets** that deserve a plan of their own: [I18](#i18--tour-radio) Tour radio, [I7](#i7--live-transit-and-flight-watch) Live transit watch, [I29](#i29--the-trip-book) The trip book, [I9](#i9--import-bookings) Import bookings, and [I35](#with-ai-if-q12-says-yes) Scene studio (weather scenes for any city).
@@ -334,7 +334,7 @@ When something happens near the group (a storm, a fire at the hotel, an earthqua
 ## Delight and togetherness
 
 ### I24 · Trip passport
-**For** members · **Size** M · **Builds on** the 84 step illustrations, check-ins, live icons
+**For** members · **Size** M · **Builds on** the step illustrations, check-ins, live icons
 
 - Every trip gives each member a passport: a page with one stamp space for each step.
 - A check-in, a completed action, or a tap of "I was here" during the step stamps it. The step's own illustration is pressed like an ink stamp, slightly crooked, with the date and the place, and lands with a soft thump.

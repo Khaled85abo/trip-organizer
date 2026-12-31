@@ -2095,7 +2095,7 @@
     "subtitle": "Välj vad som händer {day}. Du kan ändra allt efteråt.",
     "subtitleNoDay": "Välj vad som händer härnäst. Du kan ändra allt efteråt.",
     "searchLabel": "Sök steg",
-    "searchPlaceholder": "Båt, taxi, picknick, golf…",
+    "searchPlaceholder": "Båt, pizza, valar, karaoke…",
     "clearSearch": "Rensa sökningen",
     "categoriesLabel": "Typer av steg",
     "all": "Alla",
@@ -2177,7 +2177,81 @@
       "chart": "Diagram",
       "people": "Grupp",
       "check": "Bock",
-      "care": "Hjärta"
+      "care": "Hjärta",
+      "metro": "Tunnelbanetåg",
+      "nightTrain": "Nattåg",
+      "cruise": "Kryssningsfartyg",
+      "campervan": "Husbil",
+      "scooter": "Elsparkcykel",
+      "signpost": "Vägvisare",
+      "suitcase": "Resväska",
+      "balloon": "Luftballong",
+      "pancakes": "Pannkakor",
+      "iceCream": "Glass",
+      "foodTruck": "Foodtruck",
+      "noodles": "Nudelskål",
+      "pizza": "Pizza",
+      "teapot": "Tekanna",
+      "lantern": "Lykta",
+      "crayfish": "Kräfta",
+      "berries": "Bärkorg",
+      "easel": "Staffli",
+      "festival": "Festivalscen",
+      "landmark": "Klocktorn",
+      "oldTown": "Gamla hus",
+      "lighthouse": "Fyr",
+      "sanctuary": "Glasmålning",
+      "ruins": "Antika kolonner",
+      "garden": "Växthus och blommor",
+      "planet": "Planet",
+      "telescope": "Teleskop",
+      "viewpoint": "Utsiktskikare",
+      "fireworks": "Fyrverkeri",
+      "key": "Lås och nyckel",
+      "chefHat": "Kockmössa",
+      "karaoke": "Karaokemikrofon",
+      "quiz": "Quizknapp",
+      "dice": "Tärningar",
+      "arcade": "Arkadspel",
+      "miniGolf": "Minigolfkvarn",
+      "goKart": "Gokart",
+      "waterSlide": "Vattenrutschbana",
+      "treasure": "Skattkista",
+      "magicHat": "Kanin i hatt",
+      "pottery": "Lerkruka",
+      "disco": "Discokula",
+      "climbing": "Klättrare",
+      "swimming": "Simmare",
+      "running": "Löparsko",
+      "trophy": "Pokal",
+      "skate": "Skridsko",
+      "sled": "Kälke",
+      "husky": "Husky",
+      "surf": "Surfare",
+      "snorkel": "Snorklare",
+      "raft": "Forsränningsbåt",
+      "horse": "Häst",
+      "zipline": "Zipline",
+      "archery": "Måltavla",
+      "racket": "Racketar",
+      "moose": "Älg",
+      "whale": "Val",
+      "tent": "Tält",
+      "sunset": "Solnedgång",
+      "farm": "Bondgård",
+      "sprout": "Liten planta",
+      "yoga": "Yogaställning",
+      "massage": "Massage",
+      "hammock": "Hängmatta",
+      "hotTub": "Badtunna",
+      "penguin": "Pingvin",
+      "puzzle": "Pusselbitar",
+      "badge": "Namnbricka",
+      "wave": "Vinkande hand",
+      "birthday": "Födelsedagstårta",
+      "gift": "Present",
+      "polaroids": "Polaroidbilder",
+      "iceCube": "Isbit"
     },
     "kinds": {
       "meetingPoint": {
@@ -2506,9 +2580,9 @@
         "keywords": "sjunga, sång, mikrofon, utekväll"
       },
       "quizNight": {
-        "name": "Quiz eller spelkväll",
+        "name": "Quizkväll",
         "description": "Lag, frågor och en vinnare.",
-        "keywords": "frågesport, tipspromenad, sällskapsspel, spel, tävling"
+        "keywords": "frågesport, pubquiz, tipspromenad, frågor, tävling"
       },
       "skiing": {
         "name": "Skidåkning",
@@ -2523,7 +2597,7 @@
       "golf": {
         "name": "Golf",
         "description": "En runda på banan, eller rangen; medlemmarna anmäler sig.",
-        "keywords": "golfbana, driving range, minigolf, puttning"
+        "keywords": "golfbana, driving range, puttning, starttid, golfrunda"
       },
       "fishing": {
         "name": "Fiske",
@@ -2538,7 +2612,7 @@
       "swimming": {
         "name": "Bad",
         "description": "En pool, en sjö eller havet.",
-        "keywords": "simma, bada, pool, sjö, badhus, äventyrsbad"
+        "keywords": "simma, bada, pool, simhall, badhus, sjö"
       },
       "teamGames": {
         "name": "Lagspel",
@@ -2594,7 +2668,293 @@
         "name": "Avslutning",
         "description": "Ett tack och hej innan alla åker hem.",
         "keywords": "hejdå, avslut, tack, avsked"
+      },
+      "roadTrip": {
+        "name": "Roadtrip",
+        "description": "En husbil, en spellista och stopp längs vägen.",
+        "keywords": "husbil, campingbuss, van, bilresa, bilsemester, köra"
+      },
+      "scooterRide": {
+        "name": "Elsparkcyklar",
+        "description": "Glid genom stan på elsparkcykel.",
+        "keywords": "elsparkcykel, elscooter, sparkcykel, scooter, hyra"
+      },
+      "restStop": {
+        "name": "Rast på vägen",
+        "description": "Sträck på benen, hitta toaletten, ta en kaffe.",
+        "keywords": "rastplats, paus, bensträckare, toalett, bensinmack, vägkrog"
+      },
+      "airportCheckIn": {
+        "name": "Incheckning på flygplatsen",
+        "description": "Väskorna in, passen fram, genom säkerhetskontrollen tillsammans.",
+        "keywords": "bagage, checka in, säkerhetskontroll, pass, terminal, gate, avgång, flyg"
+      },
+      "foodTour": {
+        "name": "Matvandring",
+        "description": "Smaka er genom stan, ett stopp i taget.",
+        "keywords": "gatumat, street food, provsmakning, lokal mat, nudlar, ramen, matrunda"
+      },
+      "pizzaNight": {
+        "name": "Pizzakväll",
+        "description": "Alla väljer sin favorit.",
+        "keywords": "pizza, pizzeria, hämtmat, pasta, enkel middag, italienskt"
+      },
+      "afternoonTea": {
+        "name": "Afternoon tea",
+        "description": "En kanna te, scones och små kakor.",
+        "keywords": "te, scones, kakor, tårta, tesalong, eftermiddagste"
+      },
+      "iftar": {
+        "name": "Iftar",
+        "description": "Bryt fastan tillsammans vid solnedgången.",
+        "keywords": "ramadan, fasta, fastebrytning, dadlar, suhoor, solnedgång"
+      },
+      "crayfishParty": {
+        "name": "Kräftskiva",
+        "description": "Pappershattar, visor och ett bord fullt av kräftor.",
+        "keywords": "kräftor, hummer, räkor, skaldjur, augusti, partyhattar"
+      },
+      "oldTown": {
+        "name": "Promenad i gamla stan",
+        "description": "Kullersten, sneda hus och tid att se sig om.",
+        "keywords": "gamla stan, kullersten, gränder, historisk stadskärna, stadspromenad, flanera"
+      },
+      "viewpoint": {
+        "name": "Utsiktsplats",
+        "description": "Ett stopp för utsikten, och för bilderna.",
+        "keywords": "utsikt, vy, panorama, fotostopp, utkikstorn, torn"
+      },
+      "lighthouse": {
+        "name": "Fyr",
+        "description": "Uppför spiraltrappan till lampan.",
+        "keywords": "fyrtorn, kust, hav, torn, klippor, hamn"
+      },
+      "placeOfWorship": {
+        "name": "Kyrka, moské eller tempel",
+        "description": "Ett stilla besök på en vacker plats.",
+        "keywords": "katedral, domkyrka, kyrka, moské, tempel, synagoga, kloster, kapell"
+      },
+      "ruins": {
+        "name": "Antika ruiner",
+        "description": "Kolonner, stenar och berättelser från förr.",
+        "keywords": "arkeologi, romersk, grekisk, tempel, historia, utgrävning, kulturarv, fornlämning"
+      },
+      "garden": {
+        "name": "Botanisk trädgård",
+        "description": "Blommor, växthus och skuggiga gångar.",
+        "keywords": "blommor, park, växthus, växter, rosor, rosengård"
+      },
+      "planetarium": {
+        "name": "Planetarium eller science center",
+        "description": "Planeter, experiment och stora ögon.",
+        "keywords": "rymden, planeter, vetenskap, stjärnor, experiment"
+      },
+      "fireworks": {
+        "name": "Fyrverkeri eller ljusshow",
+        "description": "Titta upp: himlen bjuder på föreställning.",
+        "keywords": "fyrverkerier, ljusshow, nyår, ljusfest, laser, raketer, himmel"
+      },
+      "waterPark": {
+        "name": "Äventyrsbad",
+        "description": "Rutschkanor, vågor och blött hår.",
+        "keywords": "vattenpark, vattenland, vattenrutschbana, rutschkana, pool, bad, vågbassäng"
+      },
+      "balloonRide": {
+        "name": "Ballongfärd",
+        "description": "Sväva över landskapet i soluppgången.",
+        "keywords": "luftballong, varmluftsballong, flygtur, soluppgång, himmel, korg"
+      },
+      "treasureHunt": {
+        "name": "Skattjakt",
+        "description": "Ledtrådar, kartor och ett pris i slutet.",
+        "keywords": "ledtrådar, karta, geocaching, stadsspel, gåtor, jakt, rebus"
+      },
+      "miniGolf": {
+        "name": "Minigolf",
+        "description": "Väderkvarnar, ramper och en riktig turputt.",
+        "keywords": "bangolf, äventyrsgolf, putta, mini golf"
+      },
+      "goKart": {
+        "name": "Gokart",
+        "description": "Hjälmarna på, motorerna i gång.",
+        "keywords": "karting, racing, lopp, bana, köra, bilar"
+      },
+      "arcade": {
+        "name": "Arkadhall eller VR",
+        "description": "Spakar, poängrekord och revanscher.",
+        "keywords": "tv-spel, arkadspel, dataspel, vr, virtual reality, gaming, flipper, spel"
+      },
+      "pottery": {
+        "name": "Keramik eller hantverk",
+        "description": "Händerna i leran; alla gör något att ta med hem.",
+        "keywords": "drejning, dreja, lera, hantverk, pyssel, måla, konstkurs, skapande"
+      },
+      "danceNight": {
+        "name": "Danskväll",
+        "description": "Dämpat ljus, hög musik, skor om du vill.",
+        "keywords": "disco, dansa, klubb, dj, salsa, folkdans, dansgolv"
+      },
+      "magicShow": {
+        "name": "Trolleri- eller humorshow",
+        "description": "En kanin, en hatt och många skratt.",
+        "keywords": "trollkarl, magi, magiker, humor, stand-up, komik, cirkus, illusion"
+      },
+      "boardGames": {
+        "name": "Spelkväll",
+        "description": "Tärningar, kort och vänskaplig rivalitet.",
+        "keywords": "brädspel, sällskapsspel, tärningar, kortspel, spelkafé, schack"
+      },
+      "rafting": {
+        "name": "Forsränning",
+        "description": "Forsande vatten, en båt, alla paddlar.",
+        "keywords": "rafting, fors, forspaddling, älv, flotte, canyoning"
+      },
+      "surfing": {
+        "name": "Surfing",
+        "description": "Fånga en våg, eller ramla i med ett skratt.",
+        "keywords": "surfa, vågor, bräda, vindsurfing, sup, paddleboard, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Snorkling eller dykning",
+        "description": "Hälsa på fiskarna där de bor.",
+        "keywords": "snorkla, dyka, dykning, rev, under vattnet, fridykning"
+      },
+      "iceSkating": {
+        "name": "Skridskoåkning",
+        "description": "Varv efter varv på isen, hand i hand.",
+        "keywords": "skridskor, isbana, is, åka skridskor, långfärdsskridskor, hockey"
+      },
+      "sledding": {
+        "name": "Pulkaåkning",
+        "description": "Nerför backen, upp igen, en gång till.",
+        "keywords": "pulka, kälke, snö, pulkabacke, spark, snowracer, tubing"
+      },
+      "dogSledding": {
+        "name": "Hundspann",
+        "description": "Huskyhundar, snö och en tyst skog.",
+        "keywords": "husky, huskyer, hundar, släde, hundsläde, snö, lappland"
+      },
+      "zipline": {
+        "name": "Zipline eller höghöjdsbana",
+        "description": "Spänn fast dig, håll i hårt och flyg.",
+        "keywords": "linbana, höghöjdspark, trädtoppar, äventyrspark, klätterpark"
+      },
+      "horseRiding": {
+        "name": "Ridtur",
+        "description": "En lugn tur till häst på landet.",
+        "keywords": "hästar, häst, rida, ridning, ponny, islandshästar, turridning, stall"
+      },
+      "archery": {
+        "name": "Bågskytte eller yxkastning",
+        "description": "Andas in, sikta, släpp.",
+        "keywords": "pilbåge, båge, pil, kasta yxa, måltavla, dart"
+      },
+      "racketSports": {
+        "name": "Padel eller tennis",
+        "description": "Dubbel, långa bollar och en revansch.",
+        "keywords": "padel, tennis, badminton, bordtennis, pingis, squash, racket"
+      },
+      "whaleWatching": {
+        "name": "Val- eller delfinsafari",
+        "description": "Ute till havs, med alla ögon på vattnet.",
+        "keywords": "valar, valsafari, valskådning, delfiner, båt, hav, sälar"
+      },
+      "farmVisit": {
+        "name": "Gårdsbesök",
+        "description": "Hälsa på djuren och smaka på det som växer där.",
+        "keywords": "bondgård, lantgård, djur, får, ost, landet, klappa djur"
+      },
+      "berryPicking": {
+        "name": "Bär- och svampplockning",
+        "description": "Ut i skogen med en korg.",
+        "keywords": "bär, svamp, plocka, blåbär, lingon, kantareller, skog"
+      },
+      "camping": {
+        "name": "Camping",
+        "description": "Ett tält, en himmel full av stjärnor och varm choklad.",
+        "keywords": "tält, tälta, campingplats, glamping, sovsäck, sova ute"
+      },
+      "sunset": {
+        "name": "Se solnedgången",
+        "description": "Hitta en fin plats och låt dagen ta slut i lugn och ro.",
+        "keywords": "solnedgång, kväll, kvällssol, soluppgång, utsikt"
+      },
+      "stargazing": {
+        "name": "Stjärnskådning",
+        "description": "Filtar, ett teleskop och Vintergatan.",
+        "keywords": "stjärnor, teleskop, astronomi, natthimmel, vintergatan, stjärnbilder"
+      },
+      "hotSprings": {
+        "name": "Varma källor eller badtunna",
+        "description": "Varmt vatten, kall luft, ingen brådska.",
+        "keywords": "badtunna, varm källa, termalbad, onsen, jacuzzi, bubbelpool, lagun"
+      },
+      "coldDip": {
+        "name": "Kallbad",
+        "description": "I, upp och stolt hela dagen.",
+        "keywords": "isbad, vinterbad, kallt vatten, dopp, isvak, vak"
+      },
+      "icebreaker": {
+        "name": "Isbrytare",
+        "description": "En snabb lek för att lära känna varandra.",
+        "keywords": "lära känna, presentation, uppvärmning, namnlek, lek, namn"
+      },
+      "photoChallenge": {
+        "name": "Fotoutmaning",
+        "description": "En lista med roliga saker att fotografera, i lag.",
+        "keywords": "fotojakt, bilder, kamera, lag, selfie, fototävling"
+      },
+      "volunteering": {
+        "name": "Hjälp till",
+        "description": "Plantera, städa eller hugg i, och lämna platsen finare.",
+        "keywords": "volontär, ideellt, strandstädning, plocka skräp, plantera, välgörenhet, hållbarhet, hjälpa"
+      },
+      "birthday": {
+        "name": "Födelsedagsöverraskning",
+        "description": "Tårta, ljus och en sång för någon särskild.",
+        "keywords": "födelsedag, fylla år, kalas, tårta, ljus, fira, jubileum"
+      },
+      "giftExchange": {
+        "name": "Presentbyte",
+        "description": "Små presenter, stora leenden.",
+        "keywords": "presenter, julklappar, secret santa, klappspel, paketlek, jul, byta"
+      },
+      "awards": {
+        "name": "Prisutdelning",
+        "description": "Roliga priser till alla: bästa snarkaren, snabbaste packaren…",
+        "keywords": "priser, pokaler, utmärkelser, medaljer, vinnare, sista kvällen"
       }
+    },
+    "lookAll": "Alla {count} bilder",
+    "lookFewer": "Färre bilder",
+    "hearts": "{count, plural, one {# hjärta från gruppen} other {# hjärtan från gruppen}}",
+    "wished": "Gruppen önskar sig",
+    "wishedHint": "Hjärtan från deltagarnas önskekort. Ingen ser vems de är.",
+    "wishAsk": "Inga önskningar än. Deltagarna hittar sina önskekort på Min resa tills resan börjar.",
+    "ideas": {
+      "title": "Låt tärningen ge idéer",
+      "hint": "Tre kort för den här dagen. Behåll dem du gillar och slå om resten.",
+      "roll": "Slå tärningen",
+      "again": "Slå igen",
+      "keep": "Behåll {name} på bordet",
+      "kept": "Behålls",
+      "dealt": "På bordet: {names}",
+      "reasons": {
+        "after": "Passar bra efter {step}",
+        "flavour": "Ny smak: {flavour}",
+        "season": "Rätt säsong",
+        "surprise": "En överraskning"
+      }
+    },
+    "flavours": {
+      "title": "Resans smaker",
+      "found": "{found} av {total}",
+      "hint": "Varje sorts steg ger en ny smak. En lugn resa är också en bra resa.",
+      "all": "Alla smaker är med: den här resan har lite av allt.",
+      "one": "{flavour}: {count, plural, =0 {inte med i resan än} one {# steg} other {# steg}}",
+      "new": "Ny smak: {flavour}",
+      "newHint": "{found} av {total} smaker i den här resan.",
+      "newAll": "Det var den sista: den här resan har alla smaker."
     }
   },
   "facilities": {
@@ -4367,5 +4727,36 @@
       "needAmount": "Skriv beloppet, till exempel 149,50.",
       "needWhat": "Skriv vad det gällde."
     }
+  },
+  "wishes": {
+    "title": "Önskekort",
+    "tagline": "Vad skulle du vilja göra på den här resan?",
+    "intro": "Ge ett hjärta till det du skulle tycka om. Alla ser hur många hjärtan ett kort har, aldrig vems de är.",
+    "yes": "Ja, gärna",
+    "no": "Inget för mig",
+    "undo": "Ångra",
+    "swipeHint": "Svep åt höger för ett hjärta, åt vänster för ”inte den här gången”.",
+    "progress": "Kort {n} av {total}",
+    "gaveHeart": "Ett hjärta till {name}",
+    "passed": "{name}: inte den här gången",
+    "done": "Tack för dina önskningar",
+    "doneBody": "{count, plural, =0 {Inga hjärtan den här gången. Det hjälper också.} one {Du gav # hjärta.} other {Du gav # hjärtan.}} Arrangörerna ser gruppens hjärtan när de planerar.",
+    "more": "{count, plural, one {# kort till} other {# kort till}}",
+    "allSeen": "Du har sett alla kort. Det kommer nya med årstiderna.",
+    "restart": "Se korten du valde bort en gång till",
+    "mine": "Dina hjärtan",
+    "mineHint": "Tryck på ett kort för att ta tillbaka hjärtat.",
+    "takeBack": "Ta tillbaka hjärtat: {name}",
+    "group": "Gruppens favoriter",
+    "groupHint": "{count, plural, one {Hjärtan från # deltagare} other {Hjärtan från # deltagare}}",
+    "groupEmpty": "Inga hjärtan än. Ditt kan bli det första.",
+    "inPlan": "Med i planen",
+    "closed": "Resan är slut, och det är önskningarna också. Det här tyckte gruppen mest om.",
+    "loadError": "Önskekorten kunde inte laddas.",
+    "saveError": "Hjärtat kunde inte sparas. Försök igen.",
+    "offerTitle": "Vad skulle du vilja göra?",
+    "offerBody": "Svep genom åtta kort. Det tar en minut och hjälper arrangörerna att planera.",
+    "offerPlay": "Se korten",
+    "offerLater": "Inte nu"
   }
 }

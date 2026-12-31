@@ -11,11 +11,12 @@ export {
   type BubbleTone,
 } from './kinds';
 
-import { useRef } from 'react';
+import { Suspense, useRef, type ComponentType } from 'react';
 import type { ModuleType } from '@trip-organizer/shared';
 import { moduleArtKind, type ArtKind } from './kinds';
-import { Gloss, GroundShadow, Linear, lv, Radial, useGradientIds } from './paint';
-import { Bird, MovingWater, SpeedLines, Steam, Wheel } from './parts';
+import { Eyes, Gloss, GroundShadow, Linear, Live, lv, Radial, useGradientIds } from './paint';
+import { Bird, MovingWater, SpeedLines, Steam, Twinkle, Wheel } from './parts';
+import { packedArt } from './packs';
 import { useOnScreen } from './useOnScreen';
 import { Coffee, Dinner, Grill } from './live/food';
 import { Aquarium, Concert, Ferris, Museum, Sauna, Spa, Zoo } from './live/experiences';
@@ -62,7 +63,9 @@ export function ModuleArt({
       data-art={art}
       data-live={live ? (onScreen ? 'on' : 'off') : undefined}
     >
-      <Component />
+      <Suspense fallback={null}>
+        <Component />
+      </Suspense>
     </svg>
   );
 }
@@ -1051,28 +1054,33 @@ function Folder() {
       </defs>
       <GroundShadow cy={100} rx={42} ry={6} />
       <path d="M16 34 Q16 28 22 28 H46 L54 36 H98 Q104 36 104 42 V90 H16Z" fill={url.back} />
-      <rect
-        x={28}
-        y={30}
-        width={56}
-        height={44}
-        rx={5}
-        fill={url.paper}
-        transform="rotate(-6 56 52)"
-      />
-      <rect x={36} y={34} width={52} height={42} rx={5} fill={url.paper} />
-      <path
-        d="M44 46 H78 M44 54 H72 M44 62 H76"
-        stroke="#B6C3D6"
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
+      <Live move="bob" d="3.6s" amp="-4px">
+        <rect
+          x={28}
+          y={30}
+          width={56}
+          height={44}
+          rx={5}
+          fill={url.paper}
+          transform="rotate(-6 56 52)"
+        />
+      </Live>
+      <Live move="hop" d="3.6s" amp="-9px">
+        <rect x={36} y={34} width={52} height={42} rx={5} fill={url.paper} />
+        <path
+          d="M44 46 H78 M44 54 H72 M44 62 H76"
+          stroke="#B6C3D6"
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </Live>
       <path
         d="M12 52 Q12 46 18 46 H102 Q108 46 107 52 L102 88 Q101 94 95 94 H25 Q19 94 18 88Z"
         fill={url.front}
       />
       <Gloss d="M18 50 H100 Q60 54 20 64Z" opacity={0.35} />
       <rect x={52} y={60} width={16} height={6} rx={3} fill="#FFFFFF" opacity={0.7} />
+      <Twinkle x={98} y={24} r={4.5} delay={-0.8} />
     </>
   );
 }
@@ -1114,11 +1122,37 @@ function People() {
       </defs>
       <GroundShadow cy={102} rx={44} ry={6} />
       <path d="M58 98 Q58 66 80 66 Q102 66 102 98Z" fill={url.a} />
-      <circle cx={80} cy={48} r={15} fill={url.skin} />
-      <path d="M65 44 Q66 30 80 30 Q95 30 95 44 Q88 37 80 38 Q71 38 65 44Z" fill="#5B3A2E" />
+      <Live move="nod" d="4.4s" amp="5deg" o="50% 100%" delay="-2.2s">
+        <circle cx={80} cy={48} r={15} fill={url.skin} />
+        <path d="M65 44 Q66 30 80 30 Q95 30 95 44 Q88 37 80 38 Q71 38 65 44Z" fill="#5B3A2E" />
+        <Eyes x={77} y={48} gap={10} r={1.9} />
+        <path
+          d="M73 54 q4 4 8 0"
+          stroke="#A8553A"
+          strokeWidth={2}
+          strokeLinecap="round"
+          fill="none"
+        />
+      </Live>
       <path d="M18 98 Q18 62 44 62 Q70 62 70 98Z" fill={url.b} />
-      <circle cx={44} cy={42} r={17} fill={url.skin} />
-      <path d="M27 40 Q28 22 44 22 Q61 22 61 40 Q50 30 38 34 Q31 36 27 40Z" fill="#2E2A4F" />
+      <Live move="nod" d="4.4s" amp="-5deg" o="50% 100%">
+        <circle cx={44} cy={42} r={17} fill={url.skin} />
+        <path d="M27 40 Q28 22 44 22 Q61 22 61 40 Q50 30 38 34 Q31 36 27 40Z" fill="#2E2A4F" />
+        <Eyes x={47} y={43} gap={12} r={2.1} />
+        <path
+          d="M42 50 q5 5 10 0"
+          stroke="#A8553A"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          fill="none"
+        />
+      </Live>
+      <Live move="rise" d="3.2s" amp="-12px">
+        <path
+          d="M63 24 C60 20 54 22 55.5 26.5 C56.5 29.5 63 33 63 33 C63 33 69.5 29.5 70.5 26.5 C72 22 66 20 63 24Z"
+          fill="#F0507F"
+        />
+      </Live>
       <Gloss d="M24 70 Q30 64 40 64 Q30 70 26 84Z" opacity={0.4} />
     </>
   );
@@ -1167,8 +1201,10 @@ function Calendar() {
       <GroundShadow cy={104} rx={40} />
       <rect x={20} y={24} width={80} height={76} rx={14} fill={url.page} />
       <path d="M20 38 Q20 24 34 24 H86 Q100 24 100 38 V46 H20Z" fill={url.band} />
-      <rect x={38} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
-      <rect x={75} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
+      <Live move="hop" d="4.2s" amp="-3px">
+        <rect x={38} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
+        <rect x={75} y={16} width={7} height={18} rx={3.5} fill={url.ring} />
+      </Live>
       {[0, 1, 2].map((row) =>
         [0, 1, 2, 3].map((col) =>
           row === 1 && col === 2 ? null : (
@@ -1184,15 +1220,20 @@ function Calendar() {
           ),
         ),
       )}
-      <circle cx={67} cy={72} r={11} fill={url.day} />
-      <path
-        d="M61.5 72 L65.5 76 L73 68.5"
-        stroke="#FFFFFF"
-        strokeWidth={3.2}
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Live move="ripple" d="2.8s" s={1.7}>
+        <circle cx={67} cy={72} r={11} fill="#FF9A30" opacity={0.3} />
+      </Live>
+      <Live move="pulse" d="2.8s" s={1.12}>
+        <circle cx={67} cy={72} r={11} fill={url.day} />
+        <path
+          d="M61.5 72 L65.5 76 L73 68.5"
+          stroke="#FFFFFF"
+          strokeWidth={3.2}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Live>
       <Gloss d="M24 40 Q24 28 36 28 H70 Q40 30 28 44Z" opacity={0.4} />
     </>
   );
@@ -1235,12 +1276,18 @@ function Chart() {
       <GroundShadow cy={104} rx={42} />
       <rect x={16} y={22} width={88} height={78} rx={16} fill={url.board} />
       <path d="M28 88 H92" stroke="#C9D3EA" strokeWidth={3} strokeLinecap="round" />
-      <rect x={32} y={60} width={14} height={26} rx={5} fill={url.a} />
-      <rect x={53} y={46} width={14} height={40} rx={5} fill={url.b} />
-      <rect x={74} y={34} width={14} height={52} rx={5} fill={url.c} />
-      <Gloss d="M34 62 Q34 60 38 60 H40 Q36 66 35 80Z" opacity={0.5} />
-      <Gloss d="M55 48 Q55 46 59 46 H61 Q57 54 56 72Z" opacity={0.5} />
-      <Gloss d="M76 36 Q76 34 80 34 H82 Q78 44 77 66Z" opacity={0.5} />
+      <Live move="flap" d="2.7s" s={0.8} o="50% 100%" delay="0s">
+        <rect x={32} y={60} width={14} height={26} rx={5} fill={url.a} />
+        <Gloss d="M34 62 Q34 60 38 60 H40 Q36 66 35 80Z" opacity={0.5} />
+      </Live>
+      <Live move="flap" d="2.7s" s={0.8} o="50% 100%" delay="-0.9s">
+        <rect x={53} y={46} width={14} height={40} rx={5} fill={url.b} />
+        <Gloss d="M55 48 Q55 46 59 46 H61 Q57 54 56 72Z" opacity={0.5} />
+      </Live>
+      <Live move="flap" d="2.7s" s={0.8} o="50% 100%" delay="-1.8s">
+        <rect x={74} y={34} width={14} height={52} rx={5} fill={url.c} />
+        <Gloss d="M76 36 Q76 34 80 34 H82 Q78 44 77 66Z" opacity={0.5} />
+      </Live>
       <Gloss d="M20 36 Q20 26 30 26 H64 Q36 28 24 42Z" opacity={0.45} />
     </>
   );
@@ -1291,12 +1338,20 @@ function Store() {
         <path key={i} d={`M${24 + i * 16} 24 h8 v22 h-8z`} fill="#FFFFFF" opacity={0.85} />
       ))}
       <path
+        className="la la-flap"
+        style={lv({ d: '2.6s', s: 0.6, o: '50% 0%' })}
         d="M16 46 Q24 54 32 46 Q40 54 48 46 Q56 54 64 46 Q72 54 80 46 Q88 54 96 46 Q100 50 104 46"
         fill={url.awning}
       />
       <rect x={30} y={60} width={28} height={22} rx={5} fill={url.glass} />
       <rect x={66} y={60} width={22} height={42} rx={5} fill={url.door} />
       <circle cx={82} cy={82} r={2} fill="#FFFFFF" />
+      <Live move="rock" d="3s" amp="8deg" o="50% 0%">
+        <path d="M77 62 L71 70 M77 62 L83 70" stroke="#FFFFFF" strokeWidth={1.4} />
+        <rect x={69} y={69} width={16} height={8} rx={2.5} fill="#FFF6E0" />
+        <path d="M72 73 H82" stroke="#F2742B" strokeWidth={2} strokeLinecap="round" />
+      </Live>
+      <Twinkle x={52} y={68} r={3.6} delay={-1} />
       <path d="M36 66 L44 66" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
       <Gloss d="M20 30 Q20 27 24 27 H60 Q36 30 22 40Z" opacity={0.35} />
     </>
@@ -1333,18 +1388,20 @@ function Gear() {
       </defs>
       <GroundShadow cy={106} rx={34} />
       <g transform="translate(60 58)">
-        {teeth.map((deg) => (
-          <rect
-            key={deg}
-            x={-9}
-            y={-44}
-            width={18}
-            height={20}
-            rx={5}
-            fill={url.cog}
-            transform={`rotate(${deg})`}
-          />
-        ))}
+        <Live move="spin" d="14s">
+          {teeth.map((deg) => (
+            <rect
+              key={deg}
+              x={-9}
+              y={-44}
+              width={18}
+              height={20}
+              rx={5}
+              fill={url.cog}
+              transform={`rotate(${deg})`}
+            />
+          ))}
+        </Live>
         <circle r={32} fill={url.cog} />
         <circle r={13} fill={url.hub} />
       </g>
@@ -1379,10 +1436,13 @@ function Cloche() {
         />
       </defs>
       <GroundShadow cy={100} rx={44} />
-      <circle cx={60} cy={30} r={6} fill={url.dome} />
-      <path d="M20 84 Q20 38 60 36 Q100 38 100 84Z" fill={url.dome} />
+      <Steam xs={[34, 60, 86]} y={88} height={16} />
+      <Live move="hop" d="3.4s" amp="-12px">
+        <circle cx={60} cy={30} r={6} fill={url.dome} />
+        <path d="M20 84 Q20 38 60 36 Q100 38 100 84Z" fill={url.dome} />
+        <Gloss d="M30 76 Q30 50 54 44 Q38 54 36 78Z" opacity={0.45} />
+      </Live>
       <rect x={12} y={84} width={96} height={9} rx={4.5} fill={url.plate} />
-      <Gloss d="M30 76 Q30 50 54 44 Q38 54 36 78Z" opacity={0.45} />
     </>
   );
 }
@@ -1404,15 +1464,20 @@ function Check() {
           ]}
         />
       </defs>
+      <Live move="ripple" d="3s" s={1.35}>
+        <circle cx={60} cy={60} r={42} fill="#34C48E" opacity={0.22} />
+      </Live>
       <circle cx={60} cy={60} r={42} fill={url.disc} />
-      <path
-        d="M41 61 L54 74 L80 47"
-        stroke="#FFFFFF"
-        strokeWidth={10}
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Live move="pulse" d="3s" s={1.12}>
+        <path
+          d="M41 61 L54 74 L80 47"
+          stroke="#FFFFFF"
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Live>
       <Gloss d="M30 48 Q36 26 60 22 Q40 32 34 56Z" opacity={0.4} />
     </>
   );
@@ -1461,11 +1526,19 @@ function Salad() {
         />
       </defs>
       <GroundShadow cy={102} rx={42} />
-      <path d="M26 56 Q34 30 50 40 Q56 26 70 34 Q86 28 92 52Z" fill={url.leafDark} />
-      <path d="M30 58 Q36 40 52 46 Q60 34 74 42 Q88 40 90 58Z" fill={url.leaf} />
-      <circle cx={46} cy={50} r={7} fill="#FF5A4E" />
-      <circle cx={44} cy={48} r={2} fill="#FFFFFF" opacity={0.6} />
-      <circle cx={74} cy={48} r={6} fill="#FF7A45" />
+      <Live move="rock" d="3.6s" amp="3deg" o="50% 100%">
+        <path d="M26 56 Q34 30 50 40 Q56 26 70 34 Q86 28 92 52Z" fill={url.leafDark} />
+      </Live>
+      <Live move="rock" d="3s" amp="-3deg" o="50% 100%">
+        <path d="M30 58 Q36 40 52 46 Q60 34 74 42 Q88 40 90 58Z" fill={url.leaf} />
+      </Live>
+      <Live move="flip" d="4.4s" amp="-26px">
+        <circle cx={46} cy={50} r={7} fill="#FF5A4E" />
+        <circle cx={44} cy={48} r={2} fill="#FFFFFF" opacity={0.6} />
+      </Live>
+      <Live move="flip" d="4.4s" amp="-18px" delay="-1.1s">
+        <circle cx={74} cy={48} r={6} fill="#FF7A45" />
+      </Live>
       <ellipse cx={61} cy={50} rx={7} ry={5} fill="#FFFFFF" />
       <ellipse cx={61} cy={50} rx={3.4} ry={2.6} fill="#FFC93C" />
       <path d="M18 56 H102 Q100 86 72 94 H48 Q20 86 18 56Z" fill={url.bowl} />
@@ -1526,8 +1599,11 @@ function Plate() {
         fill="none"
         strokeLinecap="round"
       />
-      <path d="M56 46 Q54 36 62 34 Q62 42 58 46Z" fill={url.herb} />
-      <path d="M60 45 Q66 36 72 40 Q66 44 61 46Z" fill={url.herb} />
+      <Steam xs={[42, 78]} y={44} />
+      <Live move="rock" d="2.8s" amp="7deg" o="30% 100%">
+        <path d="M56 46 Q54 36 62 34 Q62 42 58 46Z" fill={url.herb} />
+        <path d="M60 45 Q66 36 72 40 Q66 44 61 46Z" fill={url.herb} />
+      </Live>
       <circle cx={42} cy={74} r={4} fill="#FF6B5A" />
       <circle cx={80} cy={73} r={3.4} fill="#7CC768" />
       <Gloss d="M18 70 Q22 60 40 56 Q26 64 24 74Z" opacity={0.6} />
@@ -1587,20 +1663,26 @@ function Dessert() {
         fill="none"
         strokeLinecap="round"
       />
-      <circle cx={70} cy={34} r={7} fill={url.berry} />
-      <path
-        d="M70 27 Q72 21 77 21"
-        stroke="#3E9E46"
-        strokeWidth={2.4}
-        fill="none"
-        strokeLinecap="round"
-      />
+      <Live move="hop" d="2.8s" amp="-9px">
+        <circle cx={70} cy={34} r={7} fill={url.berry} />
+        <circle cx={67.6} cy={31.6} r={1.8} fill="#FFFFFF" opacity={0.75} />
+        <path
+          d="M70 27 Q72 21 77 21"
+          stroke="#3E9E46"
+          strokeWidth={2.4}
+          fill="none"
+          strokeLinecap="round"
+        />
+      </Live>
+      <Twinkle x={30} y={36} r={4.5} delay={-0.6} />
+      <Twinkle x={98} y={56} r={3.4} delay={-1.5} />
       <Gloss d="M36 56 Q36 52 40 52 L44 52 Q38 60 38 72Z" opacity={0.45} />
     </>
   );
 }
 
-const artComponents: Record<ArtKind, () => React.JSX.Element> = {
+const artComponents: Record<ArtKind, ComponentType> = {
+  ...packedArt,
   meal: Meal,
   bus: Bus,
   train: Train,

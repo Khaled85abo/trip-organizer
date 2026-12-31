@@ -79,6 +79,7 @@ export const LOCAL_PREFIXES = [
   'to_book:',
   'to_push',
   'to_nearby',
+  'to_wishes:',
 ] as const;
 
 export function forgetLocal(): void {

@@ -85,7 +85,8 @@ export type View =
   | 'trips'
   | 'venue'
   | 'venues'
-  | 'welcome';
+  | 'welcome'
+  | 'wishes';
 
 export interface LiveScreen {
   view: View;
@@ -845,6 +846,15 @@ const list = {
     open: [{ see: button('easyRead.whole') }],
     scroll: { to: button('easyRead.whole'), top: 'middle' },
     parts: { whole: button('easyRead.whole') },
+  },
+  'wish-cards': {
+    view: 'wishes',
+    for: 'member/free-time',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/wishes',
+    // He has given some hearts already, so the next hand is his to deal.
+    open: [{ tap: { css: '.idea-table button' } }, { see: text('wishes.intro') }],
   },
   soundtrack: {
     view: 'soundtrack',

@@ -25,7 +25,23 @@ export type SoundKind = (typeof soundKinds)[number];
 /** How loud each sound is, from 0 to 1; a kind that is missing is silent. */
 export type SoundMix = Partial<Record<SoundKind, number>>;
 
-const waterArt: readonly ArtKind[] = ['ferry', 'sailboat', 'kayak', 'beach', 'aquarium', 'sauna'];
+const waterArt: readonly ArtKind[] = [
+  'ferry',
+  'sailboat',
+  'kayak',
+  'beach',
+  'aquarium',
+  'sauna',
+  'cruise',
+  'lighthouse',
+  'penguin',
+  'raft',
+  'snorkel',
+  'sunset',
+  'surf',
+  'swimming',
+  'whale',
+];
 const natureArt: readonly ArtKind[] = [
   'hiking',
   'birdwatching',
@@ -36,6 +52,20 @@ const natureArt: readonly ArtKind[] = [
   'bike',
   'aurora',
   'cableCar',
+  'balloon',
+  'berries',
+  'farm',
+  'garden',
+  'hammock',
+  'horse',
+  'husky',
+  'moose',
+  'sled',
+  'sprout',
+  'telescope',
+  'tent',
+  'viewpoint',
+  'zipline',
 ];
 
 /** Where a step is, by the look the organizers gave it; a town when nothing says otherwise. */

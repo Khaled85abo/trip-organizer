@@ -128,7 +128,7 @@ export function PartnersManager({ tripId }: { tripId: string }) {
       {isPending ? <Skeleton className="h-40 rounded-card" /> : null}
       {partners && partners.length === 0 ? (
         <EmptyState
-          illustration={<ModuleArt kind="store" />}
+          illustration={<ModuleArt kind="store" live />}
           tone="sand"
           title={t('empty')}
           body={t('emptyBody')}
