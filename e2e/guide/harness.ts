@@ -1,5 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
@@ -156,6 +158,32 @@ export async function masterRows(
   }
 }
 
+const masterHeaders = {
+  'X-Parse-Application-Id': APP_ID,
+  'X-Parse-Master-Key': MASTER_KEY,
+  'Content-Type': 'application/json',
+};
+
+/** The trip's own rows that no persona may read. */
+export async function masterRead<T>(className: string, where: Record<string, unknown>) {
+  const query = encodeURIComponent(JSON.stringify(where));
+  const res = await fetch(`${PARSE}/classes/${className}?where=${query}`, {
+    headers: masterHeaders,
+  });
+  if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+  return ((await res.json()) as { results: T[] }).results;
+}
+
+/** Changes one of them, where a Cloud function would refuse the date. */
+export async function masterWrite(className: string, id: string, fields: Record<string, unknown>) {
+  const res = await fetch(`${PARSE}/classes/${className}/${id}`, {
+    method: 'PUT',
+    headers: masterHeaders,
+    body: JSON.stringify(fields),
+  });
+  if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+}
+
 export const pointer = (className: string, objectId: string) => ({
   __type: 'Pointer',
   className,
@@ -204,16 +232,75 @@ export async function setCover(email: string, tripId: string, on: boolean) {
     .extract({ left: 0, top: 120, width: 1290, height: 860 })
     .webp({ quality: 90 })
     .toBuffer();
+  const uploadId = await upload(email, tripId, 'cover', picture, 'image/webp');
+  return api(email, 'setTripCover', { tripId, uploadId, useAccent: false });
+}
+
+/** A file a persona sends, as the app does it. */
+async function upload(
+  email: string,
+  tripId: string,
+  purpose: 'cover' | 'document' | 'voice',
+  bytes: Buffer,
+  type: string,
+): Promise<string> {
   const form = new FormData();
-  form.append('file', new Blob([new Uint8Array(picture)], { type: 'image/webp' }), 'cover.webp');
-  const res = await fetch(`${new URL(PARSE).origin}/uploads?tripId=${tripId}&purpose=cover`, {
+  form.append('file', new Blob([new Uint8Array(bytes)], { type }), `file.${type.split('/')[1]}`);
+  const res = await fetch(`${new URL(PARSE).origin}/uploads?tripId=${tripId}&purpose=${purpose}`, {
     method: 'POST',
     headers: { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Session-Token': await sessionFor(email) },
     body: form,
   });
   const { uploadId, error } = (await res.json()) as { uploadId?: string; error?: string };
-  if (!uploadId) throw new Error(`cover: ${error ?? res.status}`);
-  return api(email, 'setTripCover', { tripId, uploadId, useAccent: false });
+  if (!uploadId) throw new Error(`${purpose}: ${error ?? res.status}`);
+  return uploadId;
+}
+
+/** A photo of a receipt from a shop that does not exist, lying on a table. */
+export async function uploadReceipt(
+  email: string,
+  tripId: string,
+  shop: string,
+  lines: readonly (readonly [string, string])[],
+  total: string,
+) {
+  const row = (y: number, [left, right]: readonly [string, string], more = '') =>
+    `<text x="70" y="${y}" ${more}>${left}</text><text x="530" y="${y}" text-anchor="end" ${more}>${right}</text>`;
+  const foot = 270 + lines.length * 52;
+  const paper = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200">
+    <defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b48c"/><stop offset="1" stop-color="#b98a5e"/></linearGradient></defs>
+    <rect width="900" height="1200" fill="url(#t)"/>
+    ${[170, 420, 660, 930].map((y) => `<path d="M0 ${y}H900" stroke="#a57748" stroke-opacity=".45" stroke-width="5"/>`).join('')}
+    <g transform="translate(60 ${600 - 0.65 * (foot + 210)}) scale(1.3) rotate(-4 300 ${(foot + 210) / 2})" font-family="Menlo, Courier New, monospace" font-size="29" fill="#33312e">
+      <rect x="12" y="16" width="600" height="${foot + 210}" fill="#000" fill-opacity=".16"/>
+      <rect width="600" height="${foot + 210}" fill="#fdfbf6"/>
+      <text x="300" y="96" font-size="42" font-weight="700" text-anchor="middle">${shop}</text>
+      <text x="300" y="146" font-size="25" text-anchor="middle">Stockholm</text>
+      <path d="M60 190H540" stroke="#33312e" stroke-dasharray="9 9" stroke-width="3"/>
+      ${lines.map((line, i) => row(250 + i * 52, line)).join('')}
+      <path d="M60 ${foot - 10}H540" stroke="#33312e" stroke-dasharray="9 9" stroke-width="3"/>
+      ${row(foot + 52, ['TOTAL SEK', total], 'font-size="38" font-weight="700"')}
+      <text x="300" y="${foot + 136}" font-size="25" text-anchor="middle">Tack!</text>
+    </g></svg>`;
+  const picture = await sharp(Buffer.from(paper)).webp({ quality: 88 }).toBuffer();
+  return upload(email, tripId, 'document', picture, 'image/webp');
+}
+
+/** Something that rises and falls like speech for a few seconds: nobody's voice. */
+export async function uploadVoice(email: string, tripId: string, seconds: number) {
+  const dir = mkdtempSync(join(tmpdir(), 'guide-voice-'));
+  try {
+    const file = join(dir, 'voice.m4a');
+    const speech =
+      '0.5*sin(2*PI*(150+25*sin(2*PI*0.7*t))*t)*pow(abs(sin(2*PI*1.9*t)),1.5)*(0.35+0.65*abs(sin(2*PI*0.23*t+0.6)))*gt(sin(2*PI*0.31*t+1)+0.85,0)';
+    execFileSync(process.env.FFMPEG_PATH ?? 'ffmpeg', [
+      ...['-v', 'error', '-f', 'lavfi', '-i', `aevalsrc='${speech}':d=${seconds}`],
+      ...['-c:a', 'aac', '-b:a', '48k', file],
+    ]);
+    return await upload(email, tripId, 'voice', readFileSync(file), 'audio/mp4');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 }
 
 type Device = keyof typeof liveSizes;

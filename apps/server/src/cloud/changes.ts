@@ -1,5 +1,6 @@
 import {
   pickText,
+  stepFacts,
   touchesNextHours,
   type Language,
   type TranslatableText,
@@ -59,6 +60,19 @@ export function snapshotOf(activity: ParseObject): Snapshot {
   );
 }
 
+/** The step as a question about a change reads it (docs/plans/close-at-hand.md, section 2). */
+export function factsOf(activity: ParseObject) {
+  return stepFacts({
+    type: activity.get('type') as string,
+    startAt: activity.get('startAt') as Date,
+    endAt: activity.get('endAt') as Date | undefined,
+    allDay: Boolean(activity.get('allDay')),
+    location: activity.get('location') as { name?: string } | undefined,
+    config: activity.get('config'),
+    status: activity.get('status') as string,
+  });
+}
+
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a instanceof Date ? a.toISOString() : a) ===
   JSON.stringify(b instanceof Date ? b.toISOString() : b);
@@ -90,6 +104,8 @@ export async function recordChange(
      * its RSVP with it); otherwise the step's audience now.
      */
     audience?: ParseObject[];
+    /** Those taking part are asked to confirm it: the news says so. */
+    confirm?: boolean;
   },
 ) {
   const { trip, kind, diff = {} } = input;
@@ -111,9 +127,12 @@ export async function recordChange(
   log.setACL(tripAcl(Parse, trip.id!));
   await log.save(null, master);
 
+  // A cancelled step that is on again is news like the cancellation was.
+  const backOn = kind === 'updated' && Array.isArray(diff.status);
   const important =
     kind === 'cancelled' ||
     kind === 'deleted' ||
+    backOn ||
     Object.keys(diff).some((f) => importantFields.has(f));
   if (!important) return;
 
@@ -123,9 +142,15 @@ export async function recordChange(
     (input.activity
       ? await stepAudience(Parse, trip, input.activity, 'notDeclined')
       : await travellingMembers(Parse, trip));
-  const users = members
-    .map((m) => m.get('user') as ParseUser | undefined)
-    .filter((u) => u && u.id !== input.actor?.id);
+  // On an opt-in step the undecided hear of the change too, but only those going confirm it.
+  const going =
+    input.confirm && input.activity
+      ? new Set((await stepAudience(Parse, trip, input.activity, 'attending')).map((m) => m.id))
+      : null;
+  const usersOf = (rows: ParseObject[]) =>
+    rows
+      .map((m) => m.get('user') as ParseUser | undefined)
+      .filter((u) => u && u.id !== input.actor?.id);
   const tripTitle = trip.get('title') as TranslatableText;
   const timeZone = trip.get('timeZone') as string;
   const cancelled = kind === 'cancelled' || kind === 'deleted';
@@ -141,30 +166,36 @@ export async function recordChange(
     .filter((s) => s.startAt && new Date(s.endAt ?? s.startAt).getTime() >= now.getTime())
     .map((s) => new Date(s.startAt!).getTime());
 
-  await notify(Parse, deps, {
-    users,
-    trip,
-    kind: cancelled ? 'activity_cancelled' : 'activity_changed',
-    urgent: touchesNextHours(spans, now),
-    soon: touchesNextHours(spans, now, 48),
-    ...(ahead.length ? { startsAt: new Date(Math.min(...ahead)) } : {}),
-    payload: {
-      activity: input.activityTitle,
-      trip: tripTitle,
-      tripId: trip.id,
-      ...(input.activity?.id && !cancelled ? { activityId: input.activity.id } : {}),
-      fields: Object.keys(diff).join(','),
-    },
-    email: {
-      kind: cancelled ? 'activityCancelled' : 'activityChanged',
-      path: `/trips/${trip.id}${input.activity?.id && !cancelled ? `?focus=${input.activity.id}` : ''}`,
-      params: (locale) => ({
-        trip: pickText(tripTitle, locale),
-        activity: pickText(input.activityTitle, locale),
-        changes: describeDiff(diff, locale, timeZone),
-      }),
-    },
-  });
+  const tell = (users: (ParseUser | undefined)[], confirm: boolean) =>
+    notify(Parse, deps, {
+      users,
+      trip,
+      kind: cancelled ? 'activity_cancelled' : 'activity_changed',
+      urgent: touchesNextHours(spans, now),
+      soon: touchesNextHours(spans, now, 48),
+      ...(ahead.length ? { startsAt: new Date(Math.min(...ahead)) } : {}),
+      payload: {
+        activity: input.activityTitle,
+        trip: tripTitle,
+        tripId: trip.id,
+        ...(input.activity?.id && !cancelled ? { activityId: input.activity.id } : {}),
+        fields: Object.keys(diff).join(','),
+        ...(confirm ? { confirm: 'yes' } : {}),
+      },
+      email: {
+        kind: cancelled ? 'activityCancelled' : 'activityChanged',
+        path: `/trips/${trip.id}${input.activity?.id && !cancelled ? `?focus=${input.activity.id}` : ''}`,
+        params: (locale) => ({
+          trip: pickText(tripTitle, locale),
+          activity: pickText(input.activityTitle, locale),
+          changes: describeDiff(diff, locale, timeZone),
+          confirm: confirm ? serverMessages[locale].changes.confirm : '',
+        }),
+      },
+    });
+  if (!going) return tell(usersOf(members), false);
+  await tell(usersOf(members.filter((m) => going.has(m.id))), true);
+  await tell(usersOf(members.filter((m) => !going.has(m.id))), false);
 }
 
 function serializeDiff(diff: Record<string, [unknown, unknown]>) {
@@ -183,6 +214,7 @@ function describeDiff(
 ): string {
   const parts: string[] = [];
   const l = serverMessages[locale].changes;
+  if (diff.status) parts.push(l.backOn);
   if (diff.startAt && diff.startAt[1] instanceof Date)
     parts.push(`${l.startAt} ${formatDateTime(diff.startAt[1], locale, timeZone)}`);
   if (diff.location) {

@@ -12,6 +12,7 @@ import {
   tripRoleName,
   type ChatTarget,
   type ChatThreadKind,
+  type StoredFile,
   type TranslatableText,
 } from '@trip-organizer/shared';
 import {
@@ -28,6 +29,7 @@ import {
   type TripAccess,
 } from '../context';
 import { forbidden, invalid, parseInput } from '../errors';
+import { claimUpload, deleteStoredFiles, registerFileClass, storedFilesOf } from '../files/files';
 import { notify } from '../notify';
 import type { CloudDeps, ParseSdk } from '../types';
 
@@ -43,6 +45,10 @@ import type { CloudDeps, ParseSdk } from '../types';
  * conversation turns to them or picks up after 15 quiet minutes, and by email
  * only after such a pause, so a live exchange sends no mail. Emails leave the
  * message itself out.
+ *
+ * A voice message (docs/plans/in-good-company.md, section 6) carries a
+ * recording, and what it says in words if its author adds them. The recording
+ * goes when the message is deleted or its author leaves the trip.
  */
 const PREVIEW_MAX = 140;
 /** How many times one message can be edited; every earlier version is kept. */
@@ -166,12 +172,15 @@ export async function refreshThreadSummary(Parse: ParseSdk, thread: ParseObject)
     .first(master);
   if (latest) {
     const text = latest.get('text') as string | undefined;
+    const voice = latest.get('voice') as StoredFile | undefined;
     thread.set('lastMessageAt', latest.createdAt);
     thread.set('lastMessage', {
       id: latest.id,
       authorId: (latest.get('authorMember') as ParseObject).id,
       at: latest.createdAt!.toISOString(),
-      ...(text ? { text: text.slice(0, PREVIEW_MAX) } : { deleted: true }),
+      ...(text ? { text: text.slice(0, PREVIEW_MAX) } : {}),
+      ...(voice ? { voice: voice.durationSec ?? 0 } : {}),
+      ...(text || voice ? {} : { deleted: true }),
     });
   } else {
     thread.unset('lastMessageAt');
@@ -266,14 +275,28 @@ async function notifyAfterSend(
  * (docs/plans/security-review.md, S7: removing a member deletes everything
  * that is theirs on the trip).
  */
-export async function purgeMemberChat(Parse: ParseSdk, trip: ParseObject, member: ParseObject) {
+export async function purgeMemberChat(
+  Parse: ParseSdk,
+  deps: CloudDeps,
+  trip: ParseObject,
+  member: ParseObject,
+) {
+  /** Deletes messages with the recordings of the voice messages among them. */
+  const destroy = async (messages: ParseObject[]) => {
+    if (!messages.length) return;
+    await deleteStoredFiles(
+      deps,
+      messages.flatMap((m) => storedFilesOf(m, 'voice')),
+    );
+    await Parse.Object.destroyAll(messages, master);
+  };
   const all = (query: InstanceType<ParseSdk['Query']>) => query.limit(10_000).find(master);
   const touched = new Map<string, ParseObject>();
 
   const line = await findThread(Parse, trip, chatThreadKey('organizers', member.id));
   if (line) {
     const inLine = await all(new Parse.Query('Message').equalTo('thread', line));
-    if (inLine.length) await Parse.Object.destroyAll(inLine, master);
+    await destroy(inLine);
     const reads = await all(new Parse.Query('ChatRead').equalTo('thread', line));
     if (reads.length) await Parse.Object.destroyAll(reads, master);
     await line.destroy(master);
@@ -289,7 +312,7 @@ export async function purgeMemberChat(Parse: ParseSdk, trip: ParseObject, member
     const thread = m.get('thread') as ParseObject | undefined;
     if (thread?.id) touched.set(thread.id, thread);
   }
-  if (written.length) await Parse.Object.destroyAll(written, master);
+  await destroy(written);
 
   for (const reaction of chatReactions) {
     const reacted = await all(
@@ -312,6 +335,8 @@ export async function purgeMemberChat(Parse: ParseSdk, trip: ParseObject, member
 }
 
 export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
+  registerFileClass('Message', 'voice');
+
   Parse.Cloud.define('sendChatMessage', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(sendChatMessageInputSchema, request.params);
@@ -345,13 +370,32 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
         throw invalid('replyToId: That message is not in this chat');
     }
 
+    let voice: StoredFile | undefined;
+    if (input.voiceId) {
+      try {
+        voice = await claimUpload(Parse, {
+          uploadId: input.voiceId,
+          user,
+          tripId: access.trip.id!,
+          purposes: ['voice'],
+          claimedBy: { className: 'Message' },
+        });
+      } catch (err) {
+        // A retry racing the first try, which has the recording already.
+        const raced = await sameClientId();
+        if (!raced) throw err;
+        return result(raced);
+      }
+    }
+
     const previous = thread.get('lastMessage') as { authorId: string; at: string } | undefined;
     const message = new Parse.Object('Message');
     message.set({
       trip: access.trip,
       thread,
       authorMember: access.member,
-      text: input.text,
+      ...(input.text ? { text: input.text } : {}),
+      ...(voice ? { voice } : {}),
       clientId: input.clientId,
       ...(replyTo ? { replyTo } : {}),
     });
@@ -359,6 +403,8 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
     try {
       await message.save(null, master);
     } catch (err) {
+      // Nothing will ever point at this recording.
+      await deleteStoredFiles(deps, [voice]);
       // The same message twice at once (a retry racing the first try): one is kept.
       if ((err as { code?: number }).code !== DUPLICATE_VALUE) throw err;
       const raced = await sameClientId();
@@ -370,7 +416,11 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
     return result(message);
   });
 
-  /** Its author edits a message; the replaced text stays visible as an earlier version. */
+  /**
+   * Its author edits a message; the replaced text stays visible as an earlier
+   * version. A voice message can be given its words later, or better ones;
+   * the recording itself stays as it was sent.
+   */
   Parse.Cloud.define('editChatMessage', async (request) => {
     const user = requireUser(Parse, request.user);
     const input = parseInput(editChatMessageInputSchema, request.params);
@@ -378,12 +428,14 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
     assertWritable(trip);
     if (!isAuthor(message, member)) throw forbidden('Only its author can edit a message.');
     if (message.get('deletedAt')) throw invalid('messageId: This message was deleted');
-    if (message.get('text') === input.text) return { edited: false };
+    const before = message.get('text') as string | undefined;
+    if (before === input.text) return { edited: false };
     const history = (message.get('history') as unknown[] | undefined) ?? [];
     if (history.length >= CHAT_EDITS_MAX) throw invalid('TOO_MANY_EDITS');
     // The version being replaced stays readable to everyone in the thread.
+    // The first words of a voice message replace nothing.
     const writtenAt = (message.get('editedAt') as Date | undefined) ?? message.createdAt!;
-    message.add('history', { text: message.get('text'), at: writtenAt.toISOString() });
+    if (before) message.add('history', { text: before, at: writtenAt.toISOString() });
     message.set('text', input.text);
     message.set('editedAt', new Date());
     await message.save(null, master);
@@ -394,8 +446,8 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
 
   /**
    * Deletes a message: its author may, and organizers may remove anyone's
-   * (logged). The message keeps its place, without text, earlier versions,
-   * reactions or pin.
+   * (logged). The message keeps its place, without text, recording, earlier
+   * versions, reactions or pin.
    * Still allowed on an archived trip: what someone wrote stays theirs.
    */
   Parse.Cloud.define('deleteChatMessage', async (request) => {
@@ -409,8 +461,10 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
     const own = isAuthor(message, member);
     if (!own && !isOrganizer) throw forbidden('Only its author or an organizer can delete it.');
     if (message.get('deletedAt')) return { deleted: true };
+    const recordings = storedFilesOf(message, 'voice');
     for (const field of [
       'text',
+      'voice',
       'history',
       'reactions',
       'pinned',
@@ -422,6 +476,7 @@ export function registerChat(Parse: ParseSdk, deps: CloudDeps) {
     message.set('deletedAt', new Date());
     if (!own) message.set('moderated', true);
     await message.save(null, master);
+    await deleteStoredFiles(deps, recordings);
     if (!own)
       await audit(Parse, {
         trip,

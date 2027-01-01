@@ -100,6 +100,23 @@ describe('uploads in flight', () => {
     expect((await t.upload(owner.session, tripId, 'photo')).status).toBe(201);
   });
 
+  it('takes only two when several arrive at the same moment', async () => {
+    const statuses: (number | undefined)[] = [];
+    const held = Array.from({ length: 6 }, () => hold('photo'));
+    for (const req of held) {
+      req.on('response', (res) => {
+        statuses.push(res.statusCode);
+        res.resume();
+      });
+    }
+    await sleep(500);
+    for (const req of held) req.destroy();
+    // The two that were taken are still waiting for the rest of their file.
+    expect(statuses).toEqual([429, 429, 429, 429]);
+    await sleep(300);
+    expect((await t.upload(owner.session, tripId, 'photo')).status).toBe(201);
+  });
+
   it.skipIf(!hasFfmpeg)('removes an abandoned video’s temporary files', async () => {
     const req = hold('video');
     await sleep(300);

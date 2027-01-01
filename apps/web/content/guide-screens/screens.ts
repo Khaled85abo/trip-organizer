@@ -46,6 +46,8 @@ export type Step =
 export type View =
   | 'activity'
   | 'allergy-card'
+  | 'at-home'
+  | 'book'
   | 'capsule'
   | 'chat'
   | 'chat-group'
@@ -54,6 +56,9 @@ export type View =
   | 'emergency'
   | 'facilities'
   | 'find'
+  | 'follow'
+  | 'footprint'
+  | 'good-to-know'
   | 'invite'
   | 'journey'
   | 'map'
@@ -69,13 +74,21 @@ export type View =
   | 'plan'
   | 'prayer'
   | 'profile'
+  | 'receipts'
+  | 'roll-call'
   | 'safety'
   | 'screens'
+  | 'see-as'
   | 'settings'
+  | 'soundtrack'
+  | 'tags'
   | 'today'
   | 'todo'
   | 'trips'
-  | 'welcome';
+  | 'venue'
+  | 'venues'
+  | 'welcome'
+  | 'wishes';
 
 export interface LiveScreen {
   view: View;
@@ -109,7 +122,8 @@ const PLANNING = '2027-05-03T10:00:00+02:00';
 const WEEK_BEFORE = '2027-06-03T10:00:00+02:00';
 const TRIP_MORNING = '2027-06-11T08:42:00+02:00';
 const LOST = '2027-06-11T16:10:00+02:00';
-const STORM = '2027-06-11T20:40:00+02:00';
+/** Before six: from then on My Trip also asks for the day's line, which a screen of the real clock cannot record. */
+const STORM = '2027-06-11T17:40:00+02:00';
 const DAY_TWO = '2027-06-12T13:30:00+02:00';
 const MONTHS_LATER = '2027-12-08T19:00:00+01:00';
 
@@ -270,6 +284,17 @@ const list = {
     at: '2027-06-05T10:00:00+02:00',
     path: '/trips/{trip}/todo',
     open: [{ tap: button('notifications.label') }, { see: text('notifications.markAllRead') }],
+  },
+
+  'change-confirm': {
+    view: 'activity',
+    for: 'member/todos',
+    as: 'ahmed',
+    at: '2027-06-10T19:00:00+02:00',
+    path: '/trips/{trip}/activity/{boatHome}',
+    open: [{ see: text('actions.change.was') }],
+    scroll: { to: text('actions.change.was'), top: 240 },
+    parts: { was: { css: 'main li s' }, now: { css: 'main li s ~ strong' } },
   },
 
   // ── The day itself ───────────────────────────────────────────────────────
@@ -699,6 +724,199 @@ const list = {
     at: '2027-06-11T21:30:00+02:00',
     path: '/trips/{trip}/capsule',
     open: [{ see: { field: 'capsule.to.me' } }],
+  },
+
+  // ── Well prepared (docs/plans/well-prepared.md) ───────────────────────────
+  'day-line': {
+    view: 'journey',
+    for: 'member/photos',
+    as: 'ahmed',
+    at: '2027-06-11T21:30:00+02:00',
+    path: '/trips/{trip}',
+    open: [{ see: text('book.questions.best') }],
+    scroll: { to: text('book.questions.best'), top: 'middle' },
+  },
+  // In a trip that is over: before its last evening the book is closed.
+  'trip-book': {
+    view: 'book',
+    for: 'member/photos',
+    as: 'ahmed',
+    at: MONTHS_LATER,
+    path: '/trips/{trip}/book',
+    open: [{ see: text(word('lineJetty')) }],
+    scroll: { to: text('book.questions.best'), top: 90 },
+  },
+  wifi: {
+    view: 'activity',
+    for: 'member/around',
+    as: 'ahmed',
+    at: '2027-06-12T09:20:00+02:00',
+    path: '/trips/{trip}/activity/{workshop}',
+    scroll: { to: { css: '#wifi' }, top: 200 },
+  },
+  'see-as': {
+    view: 'see-as',
+    for: 'organizer/readiness',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/see-as',
+    open: [
+      { tap: button('allergens.codes.peanuts') },
+      { tap: button('profile.accessibilityOptions.wheelchair') },
+    ],
+    scroll: { to: text('preview.member'), top: 60 },
+  },
+  'next-time': {
+    view: 'activity',
+    for: 'organizer/after',
+    as: 'sara',
+    device: 'desktop',
+    at: MONTHS_LATER,
+    path: '/trips/{trip}/activity/{dinner}',
+    open: [{ see: text(word('stepNote')) }],
+    scroll: { to: text('earlier.noteTitle'), top: 'middle' },
+  },
+  'good-to-know': {
+    view: 'good-to-know',
+    for: 'member/packing',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/good-to-know',
+    open: [{ see: text(word('goodNote')) }],
+  },
+  'roll-call': {
+    view: 'roll-call',
+    for: 'group-guide/group',
+    as: 'jonas',
+    at: '2027-06-11T08:52:00+02:00',
+    path: '/trips/{trip}/roll-call',
+    open: [{ see: text('rollCall.missing') }],
+  },
+  footprint: {
+    view: 'footprint',
+    for: 'organizer/progress',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/footprint',
+  },
+  tags: {
+    view: 'tags',
+    for: 'organizer/people',
+    as: 'sara',
+    device: 'desktop',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/tags',
+    scroll: { to: text('tags.print'), top: 110 },
+  },
+  venues: {
+    view: 'venues',
+    for: 'organizer/partners',
+    as: 'sara',
+    device: 'desktop',
+    at: PLANNING,
+    path: '/trips/{trip}/venues',
+    open: [{ see: text(word('venueLunch')) }],
+  },
+  'venue-request': {
+    view: 'venue',
+    for: 'partner/link',
+    at: PLANNING,
+    path: '/q/{venueLink}',
+  },
+
+  // ── In good company (docs/plans/in-good-company.md) ───────────────────────
+  talk: {
+    view: 'activity',
+    for: 'member/around',
+    as: 'ahmed',
+    at: '2027-06-11T12:40:00+02:00',
+    path: '/trips/{trip}/activity/{lunch}',
+    open: [{ see: text('talk.title') }],
+    scroll: { to: { css: '#talk' }, top: 180 },
+    parts: { another: button('talk.another') },
+  },
+  'easy-read': {
+    view: 'activity',
+    for: 'member/my-trip',
+    as: 'ahmed',
+    at: '2027-06-11T18:20:00+02:00',
+    path: '/trips/{trip}/activity/{dinner}',
+    // Chosen in Settings, like the simple view.
+    phone: { to_easy: '1' },
+    open: [{ see: button('easyRead.whole') }],
+    scroll: { to: button('easyRead.whole'), top: 'middle' },
+    parts: { whole: button('easyRead.whole') },
+  },
+  'wish-cards': {
+    view: 'wishes',
+    for: 'member/free-time',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/wishes',
+    // He has given some hearts already, so the next hand is his to deal.
+    open: [{ tap: { css: '.idea-table button' } }, { see: text('wishes.intro') }],
+  },
+  soundtrack: {
+    view: 'soundtrack',
+    for: 'member/free-time',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/soundtrack',
+    open: [{ see: text({ plain: 'Dancing Queen' }) }],
+  },
+  'chat-voice': {
+    view: 'chat-group',
+    for: 'member/chat',
+    as: 'ahmed',
+    at: '2027-06-11T08:35:00+02:00',
+    path: '/trips/{trip}/chat/group',
+    open: [{ see: text(word('voiceText')) }],
+    parts: { words: text(word('voiceText')), record: button('chat.voice.record') },
+  },
+  receipts: {
+    view: 'receipts',
+    for: 'member/around',
+    as: 'ahmed',
+    at: DAY_TWO,
+    path: '/trips/{trip}/receipts',
+    open: [{ see: text(word('receiptBuns')) }],
+  },
+  'receipts-organizer': {
+    view: 'receipts',
+    for: 'organizer/after',
+    as: 'sara',
+    device: 'desktop',
+    at: DAY_TWO,
+    path: '/trips/{trip}/receipts',
+    open: [{ see: text(word('receiptPetrol')) }],
+    scroll: { to: text('receipts.waiting'), top: 90 },
+  },
+
+  // ── People at home: Ahmed's parents ──────────────────────────────────────
+  'at-home': {
+    view: 'at-home',
+    for: 'member/at-home',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/at-home',
+    open: [{ see: button('atHome.send') }],
+    parts: { send: button('atHome.send'), see: text('atHome.see') },
+  },
+  'home-landed': {
+    view: 'journey',
+    for: 'member/at-home',
+    as: 'ahmed',
+    at: '2027-06-10T19:18:00+02:00',
+    path: '/trips/{trip}',
+    open: [{ see: button('atHome.do.landed') }],
+  },
+  follow: {
+    view: 'follow',
+    for: 'member/at-home',
+    at: '2027-06-10T19:35:00+02:00',
+    path: '/follow/{followLink}',
   },
 
   // ── The partner: Lena's kitchen ──────────────────────────────────────────

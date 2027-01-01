@@ -277,7 +277,23 @@
     "TOO_MANY_SCREENS": "Resan har så många skärmar den kan ha. Avsluta en först.",
     "SCREEN_CODE_INVALID": "Numret fungerar inte. Kontrollera de åtta siffrorna eller be arrangören om ett nytt.",
     "MOMENT_RUNNING": "Något visas redan på telefonerna, eller har precis slutat. Vänta några sekunder och försök igen.",
-    "CAPSULE_CLOSED": "Tidskapseln tar inte emot lappar nu, eller så går din inte längre att ändra."
+    "CAPSULE_CLOSED": "Tidskapseln tar inte emot lappar nu, eller så går din inte längre att ändra.",
+    "TOO_MANY_VENUE_REQUESTS": "Fem frågor är redan öppna. Avsluta eller avgör en först.",
+    "VENUE_REQUEST_CLOSED": "Frågan är avslutad.",
+    "ROLL_CALL_ENDED": "Den här räkningen är avslutad. Starta en ny.",
+    "TAG_PHONE_NEEDED": "Ange först vem man ska ringa när en bricka hittas.",
+    "PREVIEW": "Det här är bara en förhandsvisning: inget skickades.",
+    "SONG_THERE": "Den låten finns redan på listan. Ge den ett hjärta.",
+    "TOO_MANY_SONGS": "Fler låtar får inte plats. Ta bort en först.",
+    "RECEIPTS_OFF": "Arrangörerna har stängt av kvitton.",
+    "TOO_MANY_RECEIPTS": "Fler kvitton får inte plats. Fråga arrangörerna.",
+    "RECEIPT_DECIDED": "Någon har hunnit besluta om kvittot. Titta på det igen.",
+    "OWN_RECEIPT": "En annan arrangör beslutar om ditt eget kvitto.",
+    "AT_HOME_OFF": "De där hemma är avstängt för den här resan.",
+    "TOO_MANY_HOME_LINKS": "Du kan inte ha fler länkar. Ta bort en först.",
+    "TOO_MANY_JOURNEYS": "Du kan inte lägga till fler resor. Ta bort en först.",
+    "TOO_MANY_HOME_EMAILS": "Det går inte att lägga till fler mejladresser på den här sidan.",
+    "LEG_NOT_NOW": "Det går inte att säga om den här resan nu."
   },
   "tripNav": {
     "label": "Resa",
@@ -336,7 +352,9 @@
       "sits_out": "{scope, select, day {{name} står över resten av dagen, från {activity}.} back {{name} kommer ändå: {activity}.} other {{name} står över {activity}.}}",
       "mood_check": "{name} undrar hur du mår.",
       "wants_talk": "{name} vill gärna prata med en arrangör.",
-      "anniversary": "{notes, select, yes {För ett år sedan var du på {trip}. Tidskapseln är öppen.} other {För ett år sedan var du på {trip}. Ta en titt tillbaka.}}"
+      "anniversary": "{notes, select, yes {För ett år sedan var du på {trip}. Tidskapseln är öppen.} other {För ett år sedan var du på {trip}. Ta en titt tillbaka.}}",
+      "venue_answer": "{venue} har svarat: {what}.",
+      "receipt_decided": "{status, select, approved {Godkänt} paid {Återbetalt} other {Avslaget}}: {what}{more, plural, =0 {} one { och # till} other { och # till}}."
     },
     "markAllRead": "Markera alla som lästa",
     "titles": {
@@ -361,8 +379,12 @@
       "sits_out": "Står över",
       "mood_check": "Hur är läget?",
       "wants_talk": "Någon vill prata",
-      "anniversary": "För ett år sedan"
-    }
+      "anniversary": "För ett år sedan",
+      "venue_answer": "Ett ställe har svarat",
+      "receipt_decided": "Ditt kvitto"
+    },
+    "pleaseConfirm": "Bekräfta gärna att du har sett det.",
+    "previewEmpty": "Alla får sina egna nyheter här. Det här är en förhandsvisning, så det är tomt."
   },
   "wizard": {
     "title": "Planera en resa",
@@ -505,7 +527,9 @@
     "nameGame": "Namnleken",
     "nameGameHint": "På vem är vem: ett ansikte och fyra namn, för den som vill öva. Hur det går stannar i vars och ens telefon.",
     "ourMap": "Vår karta",
-    "ourMapHint": "Medlemmar kan lägga in platser de gillar på resans karta. Arrangörer kan ta bort vilken som helst."
+    "ourMapHint": "Medlemmar kan lägga in platser de gillar på resans karta. Arrangörer kan ta bort vilken som helst.",
+    "atHome": "De där hemma",
+    "atHomeHint": "Deltagarna kan låta familj och vänner följa när de reser och kommer fram. Inget annat av resan visas. Stäng av det för skolresor eller konfidentiella resor."
   },
   "modules": {
     "gathering": {
@@ -620,7 +644,8 @@
       "deadlineDate": "Svara senast (datum)",
       "deadlineTime": "Svara senast (tid)",
       "cancelled": "Inställd",
-      "cancelledHint": "Aktiviteten syns kvar som inställd, och deltagarna får veta det."
+      "cancelledHint": "Aktiviteten syns kvar som inställd, och deltagarna får veta det.",
+      "endsOn": "Slutar {date}"
     },
     "participation": {
       "everyone": "Alla",
@@ -632,7 +657,8 @@
       "title": "Ge aktiviteten en rubrik.",
       "start": "Välj ett datum och en starttid.",
       "end": "Den kan inte sluta innan den börjar.",
-      "deadline": "Svaren måste stänga innan aktiviteten börjar."
+      "deadline": "Svaren måste stänga innan aktiviteten börjar.",
+      "wifi": "Kontrollera wifi: nätverket har ett namn på högst 32 tecken, och ett lösenord på 8 till 63 tecken eller inget."
     },
     "hints": {
       "emptyMenu": "Menyn är tom",
@@ -669,7 +695,10 @@
         "ownNoteHint": "Vilket tåg, var man köper, vad man sparar som kvitto.",
         "default": "Om någon inte har valt",
         "defaultHint": "När valen stänger får de som inte har valt det här.",
-        "noDefault": "Inget: de blir utan val"
+        "noDefault": "Inget: de blir utan val",
+        "ownMode": "De flesta åker",
+        "ownModeHint": "För uppskattningen av resans utsläpp. Deltagarna ser bara ett litet löv vid det färdsätt som släpper ut minst.",
+        "ownModeNone": "Inte känt"
       }
     },
     "meal": {
@@ -849,6 +878,13 @@
       "hintsWaiting": "Något att kontrollera",
       "tripQuestions": "Frågor för resan",
       "nothing": "Inget planerades för den här resan."
+    },
+    "confirm": {
+      "title": "Deltagarna kommer att läsa",
+      "ask": "Be alla att bekräfta",
+      "hint": "Alla drar för att bekräfta, och du ser vilka som inte har gjort det.",
+      "suggested": "En bra idé här: det är mindre än två dagar kvar. Du ser vilka som inte har bekräftat.",
+      "again": "En tidigare ändring väntar fortfarande på svar, så alla tillfrågas igen."
     }
   },
   "invite": {
@@ -1137,7 +1173,21 @@
       "slot": "Boka en tid",
       "ack": "Jag har läst detta",
       "rsvp": "Följer du med på {activity}?",
-      "travel": "Hur reser du?"
+      "travel": "Hur reser du?",
+      "change": "Bekräfta ändringen"
+    },
+    "change": {
+      "seen": "Jag har sett ändringen",
+      "was": "Var:",
+      "now": "Nu:",
+      "time": "Tid",
+      "place": "Plats",
+      "from": "Upphämtning",
+      "to": "Avlämning",
+      "cancelled": "Det här är inställt.",
+      "backOn": "Det blir av igen.",
+      "moved": "Platsen på kartan har flyttats.",
+      "noPlace": "Ingen plats än"
     }
   },
   "meal": {
@@ -1250,7 +1300,9 @@
     "heroTitle": "Svar och behov",
     "heroTagline": "Vem som har svarat, vem som behöver en påminnelse och vad köket behöver veta.",
     "statsLabel": "I korthet",
-    "actionsHint": "Påminn dem som inte har svarat än med ett tryck."
+    "actionsHint": "Påminn dem som inte har svarat än med ett tryck.",
+    "confirmForHint": "Inte bekräftat än. Har du pratat med någon? Bekräfta åt dem:",
+    "confirmFor": "Bekräfta åt {name}"
   },
   "report": {
     "back": "Tillbaka till översikten",
@@ -1359,7 +1411,10 @@
     "heroTagline": "Restaurangen, chauffören och spat ser precis det de behöver.",
     "emptyBody": "Lägg till restaurangen eller bussbolaget och skicka dem en länk.",
     "moreFor": "Mer för {name}",
-    "linkMenu": "Mer för den här länken"
+    "linkMenu": "Mer för den här länken",
+    "askVenues": "Inte bestämt än? Fråga flera ställen",
+    "askVenuesHint": "En fråga, och priser och menyer sida vid sida.",
+    "seePage": "Se deras sida"
   },
   "partnerView": {
     "for": "För {partner}",
@@ -1440,7 +1495,9 @@
       "NETWORK": "Uppladdningen nådde inte servern. Kontrollera anslutningen och försök igen.",
       "GENERIC": "Uppladdningen misslyckades. Försök igen.",
       "TOO_LONG": "Videon är för lång. Korta den och försök igen.",
-      "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare."
+      "VIDEO_UNAVAILABLE": "Det går inte att lägga till videor just nu. Försök igen senare.",
+      "PREVIEW": "Det här är bara en förhandsvisning: inget skickades.",
+      "VOICE_UNAVAILABLE": "Röstmeddelanden kan inte skickas just nu. Skriv i stället, eller försök senare."
     },
     "preparing": "Förbereder…"
   },
@@ -1463,7 +1520,10 @@
     "converting": "Videon konverteras så att alla telefoner kan spela den. Under tiden spelas den här om webbläsaren klarar det.",
     "download": "Ladda ner",
     "downloadOriginal": "Ladda ner originalet ({size} MB)",
-    "downloadAll": "Ladda ner allt"
+    "downloadAll": "Ladda ner allt",
+    "heart": "{count, plural, =0 {Ge den ett hjärta} one {Hjärta, # hittills} other {Hjärta, # hittills}}",
+    "notInBook": "Håll utanför reseboken",
+    "backInBook": "Tillåt den i reseboken"
   },
   "documents": {
     "title": "Dokument",
@@ -1540,7 +1600,9 @@
       "favouriteSnack": "Favoritsnacks på resan",
       "hiddenTalent": "Dold talang",
       "dreamDestination": "Drömresmål"
-    }
+    },
+    "interests": "Jag gillar",
+    "interestsHint": "Högst {max, number}. Den som gillar samma sak ser att ni har det gemensamt."
   },
   "chat": {
     "title": "Chatt",
@@ -1647,7 +1709,34 @@
       "title": "Tidigare versioner",
       "version": "Skrivet {time}"
     },
-    "questionHint": "Alla på resan kommer att läsa det här. Ta bort allt som visar vem som frågade."
+    "questionHint": "Alla på resan kommer att läsa det här. Ta bort allt som visar vem som frågade.",
+    "voice": {
+      "record": "Spela in ett röstmeddelande",
+      "asking": "Tillåt mikrofonen för att börja.",
+      "recording": "Spelar in. Tryck på Stoppa när du är klar.",
+      "stop": "Stoppa inspelningen",
+      "left": "{count, plural, one {# sekund kvar} other {# sekunder kvar}}",
+      "discard": "Släng",
+      "send": "Skicka röstmeddelandet",
+      "wordsLabel": "Det du säger, i ord, för den som inte kan lyssna",
+      "wordsPlaceholder": "Några ord räcker",
+      "play": "Spela röstmeddelandet, {time}",
+      "pause": "Pausa",
+      "position": "Var i meddelandet",
+      "positionOf": "{at} av {time}",
+      "speed": "Hastighet: {speed}×",
+      "cannotPlay": "Det går inte att spela just nu. Försök igen.",
+      "line": "Röstmeddelande, {time}",
+      "addWords": "Lägg till det i ord",
+      "editingWords": "I ord, för den som inte kan lyssna",
+      "tooLong": "Ett röstmeddelande kan vara högst två minuter.",
+      "problems": {
+        "denied": "Appen får inte använda mikrofonen. Tillåt den för sidan i webbläsarens inställningar.",
+        "none": "Ingen mikrofon hittades.",
+        "short": "Det var för kort. Tryck på mikrofonen, prata och tryck på stopp.",
+        "failed": "Inspelningen fungerade inte. Försök igen."
+      }
+    }
   },
   "map": {
     "title": "Karta",
@@ -1987,7 +2076,8 @@
     "defaultBy": "Om du inte väljer senast {when} reser du med: {way}.",
     "defaultAnyway": "Om du inte väljer reser du med: {way}.",
     "confirm": "Bekräfta valet",
-    "saved": "Sparat"
+    "saved": "Sparat",
+    "lightest": "Släpper ut minst"
   },
   "tickets": {
     "title": "Biljetter",
@@ -2012,7 +2102,7 @@
     "subtitle": "Välj vad som händer {day}. Du kan ändra allt efteråt.",
     "subtitleNoDay": "Välj vad som händer härnäst. Du kan ändra allt efteråt.",
     "searchLabel": "Sök steg",
-    "searchPlaceholder": "Båt, taxi, picknick, golf…",
+    "searchPlaceholder": "Båt, pizza, valar, karaoke…",
     "clearSearch": "Rensa sökningen",
     "categoriesLabel": "Typer av steg",
     "all": "Alla",
@@ -2094,7 +2184,81 @@
       "chart": "Diagram",
       "people": "Grupp",
       "check": "Bock",
-      "care": "Hjärta"
+      "care": "Hjärta",
+      "metro": "Tunnelbanetåg",
+      "nightTrain": "Nattåg",
+      "cruise": "Kryssningsfartyg",
+      "campervan": "Husbil",
+      "scooter": "Elsparkcykel",
+      "signpost": "Vägvisare",
+      "suitcase": "Resväska",
+      "balloon": "Luftballong",
+      "pancakes": "Pannkakor",
+      "iceCream": "Glass",
+      "foodTruck": "Foodtruck",
+      "noodles": "Nudelskål",
+      "pizza": "Pizza",
+      "teapot": "Tekanna",
+      "lantern": "Lykta",
+      "crayfish": "Kräfta",
+      "berries": "Bärkorg",
+      "easel": "Staffli",
+      "festival": "Festivalscen",
+      "landmark": "Klocktorn",
+      "oldTown": "Gamla hus",
+      "lighthouse": "Fyr",
+      "sanctuary": "Glasmålning",
+      "ruins": "Antika kolonner",
+      "garden": "Växthus och blommor",
+      "planet": "Planet",
+      "telescope": "Teleskop",
+      "viewpoint": "Utsiktskikare",
+      "fireworks": "Fyrverkeri",
+      "key": "Lås och nyckel",
+      "chefHat": "Kockmössa",
+      "karaoke": "Karaokemikrofon",
+      "quiz": "Quizknapp",
+      "dice": "Tärningar",
+      "arcade": "Arkadspel",
+      "miniGolf": "Minigolfkvarn",
+      "goKart": "Gokart",
+      "waterSlide": "Vattenrutschbana",
+      "treasure": "Skattkista",
+      "magicHat": "Kanin i hatt",
+      "pottery": "Lerkruka",
+      "disco": "Discokula",
+      "climbing": "Klättrare",
+      "swimming": "Simmare",
+      "running": "Löparsko",
+      "trophy": "Pokal",
+      "skate": "Skridsko",
+      "sled": "Kälke",
+      "husky": "Husky",
+      "surf": "Surfare",
+      "snorkel": "Snorklare",
+      "raft": "Forsränningsbåt",
+      "horse": "Häst",
+      "zipline": "Zipline",
+      "archery": "Måltavla",
+      "racket": "Racketar",
+      "moose": "Älg",
+      "whale": "Val",
+      "tent": "Tält",
+      "sunset": "Solnedgång",
+      "farm": "Bondgård",
+      "sprout": "Liten planta",
+      "yoga": "Yogaställning",
+      "massage": "Massage",
+      "hammock": "Hängmatta",
+      "hotTub": "Badtunna",
+      "penguin": "Pingvin",
+      "puzzle": "Pusselbitar",
+      "badge": "Namnbricka",
+      "wave": "Vinkande hand",
+      "birthday": "Födelsedagstårta",
+      "gift": "Present",
+      "polaroids": "Polaroidbilder",
+      "iceCube": "Isbit"
     },
     "kinds": {
       "meetingPoint": {
@@ -2423,9 +2587,9 @@
         "keywords": "sjunga, sång, mikrofon, utekväll"
       },
       "quizNight": {
-        "name": "Quiz eller spelkväll",
+        "name": "Quizkväll",
         "description": "Lag, frågor och en vinnare.",
-        "keywords": "frågesport, tipspromenad, sällskapsspel, spel, tävling"
+        "keywords": "frågesport, pubquiz, tipspromenad, frågor, tävling"
       },
       "skiing": {
         "name": "Skidåkning",
@@ -2440,7 +2604,7 @@
       "golf": {
         "name": "Golf",
         "description": "En runda på banan, eller rangen; medlemmarna anmäler sig.",
-        "keywords": "golfbana, driving range, minigolf, puttning"
+        "keywords": "golfbana, driving range, puttning, starttid, golfrunda"
       },
       "fishing": {
         "name": "Fiske",
@@ -2455,7 +2619,7 @@
       "swimming": {
         "name": "Bad",
         "description": "En pool, en sjö eller havet.",
-        "keywords": "simma, bada, pool, sjö, badhus, äventyrsbad"
+        "keywords": "simma, bada, pool, simhall, badhus, sjö"
       },
       "teamGames": {
         "name": "Lagspel",
@@ -2511,7 +2675,293 @@
         "name": "Avslutning",
         "description": "Ett tack och hej innan alla åker hem.",
         "keywords": "hejdå, avslut, tack, avsked"
+      },
+      "roadTrip": {
+        "name": "Roadtrip",
+        "description": "En husbil, en spellista och stopp längs vägen.",
+        "keywords": "husbil, campingbuss, van, bilresa, bilsemester, köra"
+      },
+      "scooterRide": {
+        "name": "Elsparkcyklar",
+        "description": "Glid genom stan på elsparkcykel.",
+        "keywords": "elsparkcykel, elscooter, sparkcykel, scooter, hyra"
+      },
+      "restStop": {
+        "name": "Rast på vägen",
+        "description": "Sträck på benen, hitta toaletten, ta en kaffe.",
+        "keywords": "rastplats, paus, bensträckare, toalett, bensinmack, vägkrog"
+      },
+      "airportCheckIn": {
+        "name": "Incheckning på flygplatsen",
+        "description": "Väskorna in, passen fram, genom säkerhetskontrollen tillsammans.",
+        "keywords": "bagage, checka in, säkerhetskontroll, pass, terminal, gate, avgång, flyg"
+      },
+      "foodTour": {
+        "name": "Matvandring",
+        "description": "Smaka er genom stan, ett stopp i taget.",
+        "keywords": "gatumat, street food, provsmakning, lokal mat, nudlar, ramen, matrunda"
+      },
+      "pizzaNight": {
+        "name": "Pizzakväll",
+        "description": "Alla väljer sin favorit.",
+        "keywords": "pizza, pizzeria, hämtmat, pasta, enkel middag, italienskt"
+      },
+      "afternoonTea": {
+        "name": "Afternoon tea",
+        "description": "En kanna te, scones och små kakor.",
+        "keywords": "te, scones, kakor, tårta, tesalong, eftermiddagste"
+      },
+      "iftar": {
+        "name": "Iftar",
+        "description": "Bryt fastan tillsammans vid solnedgången.",
+        "keywords": "ramadan, fasta, fastebrytning, dadlar, suhoor, solnedgång"
+      },
+      "crayfishParty": {
+        "name": "Kräftskiva",
+        "description": "Pappershattar, visor och ett bord fullt av kräftor.",
+        "keywords": "kräftor, hummer, räkor, skaldjur, augusti, partyhattar"
+      },
+      "oldTown": {
+        "name": "Promenad i gamla stan",
+        "description": "Kullersten, sneda hus och tid att se sig om.",
+        "keywords": "gamla stan, kullersten, gränder, historisk stadskärna, stadspromenad, flanera"
+      },
+      "viewpoint": {
+        "name": "Utsiktsplats",
+        "description": "Ett stopp för utsikten, och för bilderna.",
+        "keywords": "utsikt, vy, panorama, fotostopp, utkikstorn, torn"
+      },
+      "lighthouse": {
+        "name": "Fyr",
+        "description": "Uppför spiraltrappan till lampan.",
+        "keywords": "fyrtorn, kust, hav, torn, klippor, hamn"
+      },
+      "placeOfWorship": {
+        "name": "Kyrka, moské eller tempel",
+        "description": "Ett stilla besök på en vacker plats.",
+        "keywords": "katedral, domkyrka, kyrka, moské, tempel, synagoga, kloster, kapell"
+      },
+      "ruins": {
+        "name": "Antika ruiner",
+        "description": "Kolonner, stenar och berättelser från förr.",
+        "keywords": "arkeologi, romersk, grekisk, tempel, historia, utgrävning, kulturarv, fornlämning"
+      },
+      "garden": {
+        "name": "Botanisk trädgård",
+        "description": "Blommor, växthus och skuggiga gångar.",
+        "keywords": "blommor, park, växthus, växter, rosor, rosengård"
+      },
+      "planetarium": {
+        "name": "Planetarium eller science center",
+        "description": "Planeter, experiment och stora ögon.",
+        "keywords": "rymden, planeter, vetenskap, stjärnor, experiment"
+      },
+      "fireworks": {
+        "name": "Fyrverkeri eller ljusshow",
+        "description": "Titta upp: himlen bjuder på föreställning.",
+        "keywords": "fyrverkerier, ljusshow, nyår, ljusfest, laser, raketer, himmel"
+      },
+      "waterPark": {
+        "name": "Äventyrsbad",
+        "description": "Rutschkanor, vågor och blött hår.",
+        "keywords": "vattenpark, vattenland, vattenrutschbana, rutschkana, pool, bad, vågbassäng"
+      },
+      "balloonRide": {
+        "name": "Ballongfärd",
+        "description": "Sväva över landskapet i soluppgången.",
+        "keywords": "luftballong, varmluftsballong, flygtur, soluppgång, himmel, korg"
+      },
+      "treasureHunt": {
+        "name": "Skattjakt",
+        "description": "Ledtrådar, kartor och ett pris i slutet.",
+        "keywords": "ledtrådar, karta, geocaching, stadsspel, gåtor, jakt, rebus"
+      },
+      "miniGolf": {
+        "name": "Minigolf",
+        "description": "Väderkvarnar, ramper och en riktig turputt.",
+        "keywords": "bangolf, äventyrsgolf, putta, mini golf"
+      },
+      "goKart": {
+        "name": "Gokart",
+        "description": "Hjälmarna på, motorerna i gång.",
+        "keywords": "karting, racing, lopp, bana, köra, bilar"
+      },
+      "arcade": {
+        "name": "Arkadhall eller VR",
+        "description": "Spakar, poängrekord och revanscher.",
+        "keywords": "tv-spel, arkadspel, dataspel, vr, virtual reality, gaming, flipper, spel"
+      },
+      "pottery": {
+        "name": "Keramik eller hantverk",
+        "description": "Händerna i leran; alla gör något att ta med hem.",
+        "keywords": "drejning, dreja, lera, hantverk, pyssel, måla, konstkurs, skapande"
+      },
+      "danceNight": {
+        "name": "Danskväll",
+        "description": "Dämpat ljus, hög musik, skor om du vill.",
+        "keywords": "disco, dansa, klubb, dj, salsa, folkdans, dansgolv"
+      },
+      "magicShow": {
+        "name": "Trolleri- eller humorshow",
+        "description": "En kanin, en hatt och många skratt.",
+        "keywords": "trollkarl, magi, magiker, humor, stand-up, komik, cirkus, illusion"
+      },
+      "boardGames": {
+        "name": "Spelkväll",
+        "description": "Tärningar, kort och vänskaplig rivalitet.",
+        "keywords": "brädspel, sällskapsspel, tärningar, kortspel, spelkafé, schack"
+      },
+      "rafting": {
+        "name": "Forsränning",
+        "description": "Forsande vatten, en båt, alla paddlar.",
+        "keywords": "rafting, fors, forspaddling, älv, flotte, canyoning"
+      },
+      "surfing": {
+        "name": "Surfing",
+        "description": "Fånga en våg, eller ramla i med ett skratt.",
+        "keywords": "surfa, vågor, bräda, vindsurfing, sup, paddleboard, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Snorkling eller dykning",
+        "description": "Hälsa på fiskarna där de bor.",
+        "keywords": "snorkla, dyka, dykning, rev, under vattnet, fridykning"
+      },
+      "iceSkating": {
+        "name": "Skridskoåkning",
+        "description": "Varv efter varv på isen, hand i hand.",
+        "keywords": "skridskor, isbana, is, åka skridskor, långfärdsskridskor, hockey"
+      },
+      "sledding": {
+        "name": "Pulkaåkning",
+        "description": "Nerför backen, upp igen, en gång till.",
+        "keywords": "pulka, kälke, snö, pulkabacke, spark, snowracer, tubing"
+      },
+      "dogSledding": {
+        "name": "Hundspann",
+        "description": "Huskyhundar, snö och en tyst skog.",
+        "keywords": "husky, huskyer, hundar, släde, hundsläde, snö, lappland"
+      },
+      "zipline": {
+        "name": "Zipline eller höghöjdsbana",
+        "description": "Spänn fast dig, håll i hårt och flyg.",
+        "keywords": "linbana, höghöjdspark, trädtoppar, äventyrspark, klätterpark"
+      },
+      "horseRiding": {
+        "name": "Ridtur",
+        "description": "En lugn tur till häst på landet.",
+        "keywords": "hästar, häst, rida, ridning, ponny, islandshästar, turridning, stall"
+      },
+      "archery": {
+        "name": "Bågskytte eller yxkastning",
+        "description": "Andas in, sikta, släpp.",
+        "keywords": "pilbåge, båge, pil, kasta yxa, måltavla, dart"
+      },
+      "racketSports": {
+        "name": "Padel eller tennis",
+        "description": "Dubbel, långa bollar och en revansch.",
+        "keywords": "padel, tennis, badminton, bordtennis, pingis, squash, racket"
+      },
+      "whaleWatching": {
+        "name": "Val- eller delfinsafari",
+        "description": "Ute till havs, med alla ögon på vattnet.",
+        "keywords": "valar, valsafari, valskådning, delfiner, båt, hav, sälar"
+      },
+      "farmVisit": {
+        "name": "Gårdsbesök",
+        "description": "Hälsa på djuren och smaka på det som växer där.",
+        "keywords": "bondgård, lantgård, djur, får, ost, landet, klappa djur"
+      },
+      "berryPicking": {
+        "name": "Bär- och svampplockning",
+        "description": "Ut i skogen med en korg.",
+        "keywords": "bär, svamp, plocka, blåbär, lingon, kantareller, skog"
+      },
+      "camping": {
+        "name": "Camping",
+        "description": "Ett tält, en himmel full av stjärnor och varm choklad.",
+        "keywords": "tält, tälta, campingplats, glamping, sovsäck, sova ute"
+      },
+      "sunset": {
+        "name": "Se solnedgången",
+        "description": "Hitta en fin plats och låt dagen ta slut i lugn och ro.",
+        "keywords": "solnedgång, kväll, kvällssol, soluppgång, utsikt"
+      },
+      "stargazing": {
+        "name": "Stjärnskådning",
+        "description": "Filtar, ett teleskop och Vintergatan.",
+        "keywords": "stjärnor, teleskop, astronomi, natthimmel, vintergatan, stjärnbilder"
+      },
+      "hotSprings": {
+        "name": "Varma källor eller badtunna",
+        "description": "Varmt vatten, kall luft, ingen brådska.",
+        "keywords": "badtunna, varm källa, termalbad, onsen, jacuzzi, bubbelpool, lagun"
+      },
+      "coldDip": {
+        "name": "Kallbad",
+        "description": "I, upp och stolt hela dagen.",
+        "keywords": "isbad, vinterbad, kallt vatten, dopp, isvak, vak"
+      },
+      "icebreaker": {
+        "name": "Isbrytare",
+        "description": "En snabb lek för att lära känna varandra.",
+        "keywords": "lära känna, presentation, uppvärmning, namnlek, lek, namn"
+      },
+      "photoChallenge": {
+        "name": "Fotoutmaning",
+        "description": "En lista med roliga saker att fotografera, i lag.",
+        "keywords": "fotojakt, bilder, kamera, lag, selfie, fototävling"
+      },
+      "volunteering": {
+        "name": "Hjälp till",
+        "description": "Plantera, städa eller hugg i, och lämna platsen finare.",
+        "keywords": "volontär, ideellt, strandstädning, plocka skräp, plantera, välgörenhet, hållbarhet, hjälpa"
+      },
+      "birthday": {
+        "name": "Födelsedagsöverraskning",
+        "description": "Tårta, ljus och en sång för någon särskild.",
+        "keywords": "födelsedag, fylla år, kalas, tårta, ljus, fira, jubileum"
+      },
+      "giftExchange": {
+        "name": "Presentbyte",
+        "description": "Små presenter, stora leenden.",
+        "keywords": "presenter, julklappar, secret santa, klappspel, paketlek, jul, byta"
+      },
+      "awards": {
+        "name": "Prisutdelning",
+        "description": "Roliga priser till alla: bästa snarkaren, snabbaste packaren…",
+        "keywords": "priser, pokaler, utmärkelser, medaljer, vinnare, sista kvällen"
       }
+    },
+    "lookAll": "Alla {count} bilder",
+    "lookFewer": "Färre bilder",
+    "hearts": "{count, plural, one {# hjärta från gruppen} other {# hjärtan från gruppen}}",
+    "wished": "Gruppen önskar sig",
+    "wishedHint": "Hjärtan från deltagarnas önskekort. Ingen ser vems de är.",
+    "wishAsk": "Inga önskningar än. Deltagarna hittar sina önskekort på Min resa tills resan börjar.",
+    "ideas": {
+      "title": "Låt tärningen ge idéer",
+      "hint": "Tre kort för den här dagen. Behåll dem du gillar och slå om resten.",
+      "roll": "Slå tärningen",
+      "again": "Slå igen",
+      "keep": "Behåll {name} på bordet",
+      "kept": "Behålls",
+      "dealt": "På bordet: {names}",
+      "reasons": {
+        "after": "Passar bra efter {step}",
+        "flavour": "Ny smak: {flavour}",
+        "season": "Rätt säsong",
+        "surprise": "En överraskning"
+      }
+    },
+    "flavours": {
+      "title": "Resans smaker",
+      "found": "{found} av {total}",
+      "hint": "Varje sorts steg ger en ny smak. En lugn resa är också en bra resa.",
+      "all": "Alla smaker är med: den här resan har lite av allt.",
+      "one": "{flavour}: {count, plural, =0 {inte med i resan än} one {# steg} other {# steg}}",
+      "new": "Ny smak: {flavour}",
+      "newHint": "{found} av {total} smaker i den här resan.",
+      "newAll": "Det var den sista: den här resan har alla smaker."
     }
   },
   "facilities": {
@@ -2736,7 +3186,7 @@
         "title": "Vem är vem på en resa",
         "organizer": "Arrangörer",
         "organizerBody": "Planerar resan, bjuder in, tar in partner och ser de behov deltagarna delar med dem.",
-        "guide": "Gruppledare",
+        "guide": "Gruppguider",
         "guideBody": "Är med som deltagare, och hjälper den som ber om det under resan.",
         "member": "Deltagare",
         "memberBody": "Följer planen, gör sina val och bestämmer vad de delar.",
@@ -3516,6 +3966,926 @@
       "body": "Lägg en lapp i resans tidskapsel. Ingen kan läsa den före {date}.",
       "write": "Skriv en lapp",
       "notNow": "Inte nu"
+    }
+  },
+  "footprint": {
+    "title": "Resans avtryck",
+    "tagline": "En uppskattning av utsläppen från resorna till och under vistelsen.",
+    "back": "Svar och behov",
+    "link": "Vad resorna släpper ut, sträcka för sträcka, med en fil till er rapport.",
+    "organizersOnly": "Bara arrangörer kan öppna den här sidan.",
+    "empty": "Inga transporter i planen än",
+    "emptyBody": "Lägg till en buss, ett tåg eller ett flyg med avgångs- och ankomstplats, så visas uppskattningen här.",
+    "tonnes": "{n} ton CO₂e",
+    "kilograms": "{n} kg CO₂e",
+    "distance": "{n} km",
+    "each": "Ungefär {amount} per person, för {people, plural, one {# resenär} other {# resenärer}}",
+    "save": "Spara som CSV",
+    "without": "{count, plural, one {# sträcka saknas i summan: lägg till platserna, eller ange vad de flesta åker med på egen hand.} other {# sträckor saknas i summan: lägg till platserna, eller ange vad de flesta åker med på egen hand.}}",
+    "people": "{count, plural, one {# person} other {# personer}}",
+    "cars": "{count, plural, one {# bil} other {# bilar}}",
+    "none": "Ingen uppskattning",
+    "undecided": "{count, plural, one {# person har inte valt än och räknas med det hen får då.} other {# personer har inte valt än och räknas med det de får då.}}",
+    "about": "En uppskattning, inte en mätning. En bil räknas med två personer om samåkningen inte säger annat, och för flyg ingår höghöjdseffekten.",
+    "source": "Faktorer: Storbritanniens regering, {year}",
+    "csv": {
+      "date": "Datum",
+      "leg": "Sträcka",
+      "from": "Från",
+      "to": "Till",
+      "km": "Kilometer",
+      "way": "Färdsätt",
+      "people": "Personer",
+      "kg": "kg CO₂e",
+      "total": "Summa"
+    }
+  },
+  "goodToKnow": {
+    "title": "Bra att veta",
+    "tagline": "{place}: pengar, seder och några ord",
+    "loadError": "Sidan kunde inte laddas",
+    "facts": "I korthet",
+    "currency": "Pengar",
+    "sockets": "Eluttag",
+    "socketTypes": "Typ {plugs} · {volts} V",
+    "traffic": "Trafik",
+    "left": "Vänstertrafik: titta åt höger först",
+    "right": "Högertrafik: titta åt vänster först",
+    "time": "Tid",
+    "sameTime": "Samma som på din telefon nu",
+    "ahead": "{hours, plural, one {# timme} other {# timmar}} före din telefon",
+    "behind": "{hours, plural, one {# timme} other {# timmar}} efter din telefon",
+    "water": "Kranvatten",
+    "waterFine": "Går bra att dricka",
+    "waterAsk": "Fråga på plats, eller drick vatten på flaska",
+    "emergency": "Nödnummer",
+    "eu112": "112 fungerar i hela EU",
+    "holidays": "Helgdagar",
+    "noHolidays": "Inga under resan",
+    "customs": "Så gör man här",
+    "customsHint": "Det vanliga; det skiljer sig mellan platser.",
+    "fromOrganizers": "Från arrangörerna",
+    "addNotes": "Lägg till egna råd",
+    "ownNotes": "Dina råd till alla",
+    "ownNotesHint": "Visas överst på sidan, som du skriver dem.",
+    "notes": {
+      "mostlyCard": "Kort går nästan överallt, och en del ställen tar inte kontanter.",
+      "cardAndCash": "Kort fungerar på de flesta ställen. Ha lite kontanter till marknader, småbutiker och taxi.",
+      "carryCash": "Ha kontanter med dig: många ställen tar inte kort, och uttagsautomater finns inte alltid i närheten.",
+      "foreignCards": "Utländska kort fungerar inte här. Ta med kontanter för hela vistelsen.",
+      "tipNone": "Dricks förväntas inte.",
+      "tipRound": "Dricksen är liten: avrunda notan uppåt, eller lägg till 5–10 % om du var nöjd.",
+      "tipTen": "Omkring 10 % är vanligt på restaurang, om servicen inte redan står på notan.",
+      "tipTwenty": "Dricks är en del av lönen: 18–20 % på restaurang, lite till taxi och hotellpersonal.",
+      "bargain": "På marknader kan man pruta. Var vänlig, och gå vidare om det är för dyrt.",
+      "ramadan": "Resan infaller under ramadan: många äter först efter solnedgången, restauranger kan ha stängt på dagen, och det är hänsynsfullt att inte äta eller dricka på gatan.",
+      "friday": "Fredag är bönedag. Butiker och sevärdheter kan stänga mitt på dagen.",
+      "sunday": "De flesta butiker har stängt på söndagar. Handla på lördagen.",
+      "lateDinner": "Middagen är sen: många kök öppnar 20.30 eller senare.",
+      "stateShops": "Vin och sprit säljs i statens egna butiker, som ofta har stängt på söndagar.",
+      "noAlcohol": "Alkohol är förbjudet eller svårt att hitta. Ta inte med dig någon.",
+      "mosque": "I moskéer: täck armar och ben, kvinnor även håret, och ta av skorna vid dörren. Under bönen väntar besökare utanför.",
+      "church": "I kyrkor: täckta axlar och knän, och låga röster.",
+      "shoesOff": "Man tar av sig skorna hemma hos folk.",
+      "rightHand": "Ät, ge och hälsa med höger hand.",
+      "askPhoto": "Fråga innan du fotograferar människor. Fotografera aldrig militär, polis, vägspärrar eller myndighetsbyggnader.",
+      "publicAccess": "Allemansrätten: alla får gå i naturen, även på privat mark. Håll avstånd till hus och åkrar, och lämna inga spår."
+    },
+    "money": {
+      "converter": "Vad blir det hemma?",
+      "own": "Dina pengar",
+      "rate": "Hur många {local} är 1 {home}?",
+      "rateHint": "Som du fick när du växlade. Sparas bara på den här telefonen.",
+      "amount": "Belopp i {currency}",
+      "swap": "Åt andra hållet",
+      "source": "Europeiska centralbankens kurs, {date}. Det du betalar kan skilja sig.",
+      "noRate": "Det finns ingen officiell kurs här. Skriv den du fick, så räknar vi med den."
+    },
+    "phrases": {
+      "title": "Några ord: {language}",
+      "hint": "Telefonen säger dem åt dig.",
+      "listen": "Lyssna: {phrase}",
+      "allergyCard": "En allergi kräver mer än en fras: visa ditt <link>allergikort</link>."
+    },
+    "checkEmergency": "Varje resa börjar med 112. Kontrollera vilket nummer som gäller där, och <link>ange det i resans inställningar</link>."
+  },
+  "venues": {
+    "title": "Fråga flera ställen",
+    "tagline": "En fråga, och svaren sida vid sida.",
+    "back": "Partner",
+    "ask": "Fråga ställen",
+    "empty": "Inget frågat ännu",
+    "emptyBody": "Skriv en gång vad ni behöver. Varje ställe får ett mejl med en egen sida, där det svarar utan konto.",
+    "organizersOnly": "Bara arrangörer kan fråga ställen",
+    "askTitle": "Vad söker ni?",
+    "askBody": "Det här är en fråga, inte en bokning. Inget betalas i appen.",
+    "sendTo": "{count, plural, one {Skicka till # ställe} other {Skicka till # ställen}}",
+    "sendToNone": "Skicka",
+    "sending": "Skickar…",
+    "step": "För vilket steg?",
+    "stepHint": "För en måltid läggs det valda ställets meny in i steget.",
+    "noStep": "Något annat",
+    "what": "Vad det gäller",
+    "whatHint": "Ställena ser det här i stället för resans namn.",
+    "date": "Datum",
+    "time": "Tid",
+    "past": "Den tiden har passerat",
+    "people": "Antal personer",
+    "budget": "Högst per person",
+    "currency": "Valuta",
+    "wishes": "Önskemål",
+    "wishesPlaceholder": "Ett bord ute, ingen musik, tårta till en födelsedag…",
+    "withNeeds": "Visa gruppens behov som antal",
+    "withNeedsHint": "Till exempel ”3 vegetarianer, 1 svår nötallergi”. Inga namn, och bara från dem som delar med partner.",
+    "yourPhone": "Din telefon",
+    "yourEmail": "Din e-post",
+    "toWhom": "Vilka frågar du?",
+    "venueN": "Ställe {n}",
+    "venueName": "Namn",
+    "venueEmail": "E-post",
+    "venueLanguage": "Språk",
+    "removeVenue": "Ta bort ställe {n}",
+    "addVenue": "Lägg till ett ställe",
+    "addBody": "De får samma fråga som de andra.",
+    "peopleCount": "{count, plural, one {# person} other {# personer}}",
+    "atMost": "högst {amount} per person",
+    "forStep": "För steget: {step}",
+    "decided": "Klart",
+    "over": "Avslutad",
+    "menuFor": "Mer för {title}",
+    "close": "Avsluta frågan",
+    "sendAgain": "Skicka mejlet igen",
+    "sentAgain": "Skickat igen till {name}. Länken i det tidigare mejlet fungerar inte längre.",
+    "newLink": "Kopiera en ny länk",
+    "toPartners": "Öppna partner",
+    "chosenNext": "Ring eller skriv för att bekräfta bokningen. Under partner kan du ge dem en länk med antal och behov, alltid aktuellt.",
+    "chooseTitle": "Välja {name}?",
+    "chooseBody": "Då avslutas frågan för alla.",
+    "closeTitle": "Avsluta frågan?",
+    "closeBody": "Ställena du frågade får ett kort tack och kan inte svara längre.",
+    "choose": "Välj det här",
+    "chooseEmail": "De får ett mejl om att ni gärna kommer. Du bekräftar bokningen med dem själv.",
+    "choosePartner": "De blir partner till resan.",
+    "chooseMenu": "Deras meny ersätter den i {step}. De vars rätt försvinner får välja igen.",
+    "chooseOthers": "De andra får veta att ni inte behöver svar längre, med ett tack.",
+    "linkTitle": "Ny länk till {name}",
+    "linkBody": "Kopiera den nu: den visas bara en gång. Den tidigare länken fungerar inte längre.",
+    "link": "Länk",
+    "can": "Kan ta emot er",
+    "cannot": "Kan inte den här gången",
+    "notSent": "Mejlet kunde inte skickas",
+    "opened": "Öppnad {date}, inget svar ännu",
+    "waiting": "Frågat, inte öppnat ännu",
+    "chosen": "Valt",
+    "each": "per person · {total} totalt",
+    "suits": "{count, plural, one {Menyn passar {n} av # med behov} other {Menyn passar {n} av # med behov}}",
+    "offerUntil": "Erbjudandet gäller till {date}",
+    "menu": "Menyn",
+    "contains": "Innehåller {list}"
+  },
+  "venueView": {
+    "unavailable": "Sidan är inte tillgänglig",
+    "hello": "Hej {venue}",
+    "asks": "{name} undrar om ni har plats för en grupp.",
+    "someone": "En arrangör",
+    "closed": "Frågan är avslutad. Tack för din tid; du behöver inte göra något.",
+    "chosen": "{name} har valt er och hör av sig för att bekräfta. Inget är bokat ännu.",
+    "request": "Förfrågan",
+    "when": "När",
+    "people": "Gäster",
+    "peopleCount": "{count, plural, one {# person} other {# personer}}",
+    "budget": "Budget",
+    "budgetEach": "Högst {amount} per person",
+    "wishes": "Önskemål",
+    "yourAnswer": "Ert svar",
+    "until": "Det går att ändra så länge frågan är öppen, som längst till {date}.",
+    "canYou": "Kan ni ta emot gruppen?",
+    "yes": "Ja, det går bra",
+    "no": "Tyvärr inte",
+    "price": "Pris per person",
+    "total": "{amount} för hela gruppen",
+    "priceHint": "Appen räknar ut summan.",
+    "badPrice": "Skriv ett belopp, till exempel 250",
+    "currency": "Valuta",
+    "offerUntil": "Erbjudandet gäller till",
+    "menu": "En meny",
+    "menuHint": "Om ni vill: med allergener, så att gruppen ser att alla kan äta.",
+    "addMenu": "Lägg till en meny",
+    "message": "Ett meddelande",
+    "sent": "Tack. Svaret har kommit fram.",
+    "sending": "Skickar…",
+    "send": "Skicka svaret",
+    "sendAgain": "Ändra svaret",
+    "noBooking": "Svaret är ett erbjudande, inte en bokning. Inget betalas här.",
+    "needs": "Behov i gruppen",
+    "noNeeds": "Inga behov har delats.",
+    "notShared": "{count, plural, one {# person har inte delat sina behov här. Fråga arrangören före serveringen.} other {# personer har inte delat sina behov här. Fråga arrangören före serveringen.}}",
+    "access": {
+      "wheelchair": "Använder rullstol",
+      "reducedMobility": "Går långsamt eller korta sträckor",
+      "hearing": "Hörselnedsättning",
+      "vision": "Synnedsättning",
+      "motionSickness": "Blir lätt åksjuk",
+      "restrooms": "Behöver en toalett nära",
+      "restBreaks": "Behöver sitta ner regelbundet",
+      "coldMedication": "Medicin som måste hållas kall",
+      "medicalDevice": "Medicinsk utrustning som behöver el"
+    }
+  },
+  "bookings": {
+    "title": "Importera bokningar",
+    "tagline": "Från mejl, kalenderfiler och pass i Wallet.",
+    "back": "Plan",
+    "organizersOnly": "Bara arrangörer kan importera bokningar.",
+    "archived": "Resan är arkiverad. Öppna den igen för att lägga till steg.",
+    "drop": "Släpp bokningsfiler här",
+    "pick": "Välj filer",
+    "reading": "Läser…",
+    "private": "Filerna läses i din webbläsare. Inget skickas eller sparas förrän du lägger till det.",
+    "nothing": "{name}: ingen bokning hittades. Alla avsändare skriver den inte så att appar kan läsa den.",
+    "unknownFile": "{name}: appen kan inte läsa den här sortens fil.",
+    "found": "{count, plural, one {# bokning hittad} other {# bokningar hittade}}",
+    "foundHint": "Titta igenom var och en innan du lägger till den.",
+    "showReferences": "Visa bokningsnummer för alla",
+    "referencesShown": "Tillsammans med ett namn räcker numret ofta för att ändra eller avboka.",
+    "referencesHidden": "De sparas bland dina dokument i stället, där bara du och de andra arrangörerna ser dem.",
+    "referenceLine": "Bokningsnummer: {reference}",
+    "phoneLine": "Telefon: {phone}",
+    "referenceTitle": "Bokning: {title}",
+    "referenceLost": "Steget är tillagt, men numret kunde inte sparas: {reference}",
+    "leaveOut": "Hoppa över {title}",
+    "added": "Tillagd",
+    "add": "Lägg till i planen",
+    "change": "Ändra",
+    "kindOf": "Vad {title} är",
+    "kinds": {
+      "flight": "Flyg",
+      "train": "Tåg",
+      "bus": "Buss",
+      "ferry": "Färja",
+      "car": "Hyrbil",
+      "taxi": "Taxi",
+      "checkIn": "Incheckning",
+      "checkOut": "Utcheckning",
+      "meal": "Måltid",
+      "event": "Evenemang",
+      "other": "Annat"
+    },
+    "titles": {
+      "flight": "Flyg till {to}",
+      "train": "Tåg till {to}",
+      "bus": "Buss till {to}",
+      "ferry": "Färja till {to}",
+      "car": "Hyrbil till {to}",
+      "taxi": "Taxi till {to}",
+      "checkIn": "Incheckning: {place}",
+      "checkOut": "Utcheckning: {place}"
+    },
+    "warnings": {
+      "cancelled": "Enligt filen är detta inställt.",
+      "twin": "Verkar redan finnas i planen: {title}",
+      "outside": "Utanför resans dagar.",
+      "noTime": "Filen anger ingen tid. Det här är den vanliga timmen.",
+      "noZone": "Filen anger ingen tidszon. Läst som resans egen tid."
+    },
+    "incomplete": "Något saknas. Öppna den med Ändra.",
+    "addAll": "Lägg till alla ({count})",
+    "toPlan": "Öppna planen",
+    "papers": "PDF-filer",
+    "papersHint": "Appen läser inte pdf-filer. Spara dem bland dina dokument, för dig och de andra arrangörerna.",
+    "keep": "Spara som dokument",
+    "kept": "Sparad",
+    "notKept": "Filen kunde inte sparas. Försök igen.",
+    "how": "Hur får jag en bokning som fil?",
+    "howTo": {
+      "gmail": "Gmail på dator: öppna mejlet, de tre prickarna, sedan ”Ladda ned meddelandet”.",
+      "apple": "Apple Mail på Mac: dra mejlet till skrivbordet.",
+      "outlook": "Outlook: spara mejlet som en fil som slutar på .eml. Appen kan inte läsa .msg.",
+      "pass": "Wallet: filen som slutar på .pkpass, bifogad i mejlet.",
+      "calendar": "Kalender: filen som slutar på .ics, från mejlet eller från ”Lägg till i kalendern” på bokningssidan."
+    }
+  },
+  "rollCall": {
+    "title": "Upprop",
+    "tagline": "Är alla här?",
+    "guidesOnly": "Bara arrangörer och gruppguider kan räkna gruppen.",
+    "archived": "Resan är arkiverad.",
+    "who": "Vilka ska vara här?",
+    "whoHint": "Den som står över ett steg räknas inte som saknad.",
+    "everyone": "Alla på resan",
+    "start": "Börja räkna",
+    "startedBy": "startat av {name} kl. {time}",
+    "count": "{here} av {all} är här",
+    "left": "{count, plural, =0 {Alla är här.} one {# person saknas} other {# personer saknas}}",
+    "allHere": "Alla är här.",
+    "waiting": "{count, plural, =0 {Ingen täckning. Fortsätt bara, det skickas senare.} one {# bock väntar på täckning.} other {# bockar väntar på täckning.}}",
+    "scan": "Skanna koder",
+    "end": "Avsluta räkningen",
+    "endAnyway": "{count, plural, one {Avsluta med # saknad} other {Avsluta med # saknade}}",
+    "missing": "Saknas",
+    "missingHint": "Tryck på namnet när du ser personen.",
+    "markHere": "{name} är här",
+    "call": "Hitta ett nummer i deltagarlistan",
+    "here": "Här ({count})",
+    "undo": "Ångra",
+    "undoFor": "{name} är inte här ändå",
+    "away": "Väntas inte",
+    "awayHint": "De står över steget eller har inte anmält sig. Tryck om de kom ändå.",
+    "past": "Tidigare räkningar",
+    "pastHint": "Den sista för varje dag. Deltagarna ser dem inte.",
+    "missingNames": "Saknades: {names}",
+    "aim": "Håll kameran mot en namnbricka eller ett armband.",
+    "unknownCode": "Den koden hör inte till resan.",
+    "picture": "Kamerans bild",
+    "cameraDenied": "Webbläsaren får inte använda kameran. Tillåt det i webbläsarens inställningar, eller bocka av för hand.",
+    "cameraNone": "Ingen kamera hittades. Bocka av namnen för hand."
+  },
+  "tags": {
+    "title": "Namnbrickor och taggar",
+    "tagline": "Att bära och för bagaget. Den som hittar en kan ringa dig.",
+    "organizersOnly": "Bara arrangörer kan skriva ut namnbrickor och taggar.",
+    "archived": "Resan är arkiverad: inga nya koder.",
+    "phone": "Vem man ringer när en hittas",
+    "phoneHint": "Den som skannar en kod ser bara numret: inget namn, ingen resa och ingen plats. Koderna fungerar till en vecka efter resan.",
+    "print": "Skriv ut",
+    "printHint": "Skriv ut igen när du vill: koderna är desamma.",
+    "what": "Vad som ska skrivas ut",
+    "kinds": {
+      "badge": "Namnbrickor",
+      "wristband": "Armband",
+      "luggage": "Bagagetaggar"
+    },
+    "one": {
+      "badge": "Namnbricka",
+      "wristband": "Armband",
+      "luggage": "Bagagetagg"
+    },
+    "about": {
+      "badge": "Med namnet i stora bokstäver. Gruppguider kan skanna den vid upprop.",
+      "wristband": "För barn och skolresor. Namnet står på änden som klipps av, så ingen kan läsa det på armen. Gruppguider kan skanna det vid upprop.",
+      "luggage": "Namnet står på remsan som klipps av: taggen på väskan säger inte vems den är."
+    },
+    "withTrip": "Skriv ut resans namn och dagar",
+    "withPhone": "Skriv ut telefonnumret också",
+    "withPhoneHint": "Hjälper när ingen kan skanna. Ändrar du numret senare står det gamla kvar på papperet.",
+    "who": "För {count} av {all}",
+    "all": "Välj alla",
+    "nobody": "Välj en och en",
+    "preview": "Så här ser det ut",
+    "printCount": "{count, plural, one {Skriv ut #} other {Skriv ut #}}",
+    "paper": "På A4 i 100 %. ”Spara som PDF” finns i samma fönster.",
+    "ifFound": "Hittad? Skanna eller ring",
+    "code": "Kod för {name}",
+    "inUse": "Är en borta?",
+    "inUseHint": "Är den borta för gott: avsluta koden och skriv ut en ny.",
+    "see": "Se vad koden visar: {kind}",
+    "lost": "Borta",
+    "lostFor": "Borta: {kind}",
+    "endTitle": "Avsluta koden?",
+    "endBody": "Den som hittar den gamla kan inte längre ringa dig via den. Nästa utskrift för {name} får en ny kod.",
+    "end": "Avsluta koden",
+    "whose": "Vems är den?"
+  },
+  "foundTag": {
+    "person": "Den här personen hör till en grupp",
+    "personHelp": "Ring gruppen och håll ihop tills någon kommer. Tack!",
+    "thing": "Det här tillhör någon som är på resa",
+    "thingHelp": "Ring, så ordnar de resten. Tack!",
+    "call": "Ring {phone}",
+    "private": "Sidan visar inget namn och ingen plats, och berättar inte för någon att du öppnat den.",
+    "ended": "Koden används inte längre",
+    "endedHelp": "Resan är slut eller så har koden ersatts. Behöver någon hjälp, fråga personal i närheten eller ring nödnumret.",
+    "noAnswer": "Sidan kunde inte laddas",
+    "noAnswerHelp": "Försök igen om en stund. Det kan stå ett telefonnummer bredvid koden."
+  },
+  "book": {
+    "title": "Reseboken",
+    "tagline": "Era dagar tillsammans, i bilder och egna ord.",
+    "questions": {
+      "best": "Vad var bästa stunden?",
+      "laugh": "Vad fick dig att skratta?",
+      "surprise": "Vad överraskade dig?",
+      "taste": "Vad smakade bäst?",
+      "thanks": "Vad är du tacksam för?"
+    },
+    "cardHint": "En rad till reseboken. Gruppen läser den från sista kvällen.",
+    "sign": "Skriv mitt förnamn under",
+    "signHint": "Utan det får ingen veta vem som skrev raden, inte ens arrangörerna.",
+    "notToday": "Inte i dag",
+    "takeBack": "Ta tillbaka",
+    "kept": "Den finns i reseboken. Du kan ändra den där.",
+    "queued": "Sparad i mobilen. Den skickas när det finns täckning.",
+    "open": "Öppna reseboken",
+    "opensAt": "Boken öppnas {date} kl. {time}.",
+    "opensHint": "Till dess ser bara du dina rader. Bilderna med flest hjärtan kommer med: ge dina på fotoväggen.",
+    "toPhotos": "Ge bilder hjärtan",
+    "yourLines": "Dina rader",
+    "yourLinesHint": "En per dag. Ändra dem tills resan arkiveras.",
+    "write": "Skriv en rad",
+    "change": "Ändra",
+    "leftOut": "Arrangörerna har tagit bort raden ur boken.",
+    "choose": "Välj innehåll",
+    "chosen": "Klart",
+    "printTitle": "På papper",
+    "printHint": "A4-sidor, gärna dubbelsidigt. ”Spara som PDF” finns i samma fönster.",
+    "print": "Skriv ut eller spara som PDF",
+    "drawing": "Ritar kartorna…",
+    "day": "Dag {n}",
+    "noPhotos": "Inga bilder från den här dagen.",
+    "photo": "En bild från resan",
+    "hearts": "{count, plural, one {# hjärta} other {# hjärtan}}",
+    "leaveOut": "Ta bort",
+    "leavePhoto": "Ta bort bilden ur boken",
+    "putBack": "Lägg tillbaka",
+    "notInBook": "Inte med i boken",
+    "notInBookHint": "En annan bild tar platsen.",
+    "someoneAsked": "Någon har bett om det. Den är inte med.",
+    "whole": "Hela vägen",
+    "wholeHint": "Alla steg på en karta. Siffrorna är dagarna. Den blir också en affisch.",
+    "mapOf": "Karta över dag {n}",
+    "with": "Med {names}",
+    "paperSize": "Pappersstorlek",
+    "printPoster": "Skriv ut affischen",
+    "noMap": "Kartan kunde inte ritas på den här enheten."
+  },
+  "preview": {
+    "title": "Se resan som…",
+    "tagline": "Titta på den som de andra kommer att göra, innan de gör det.",
+    "who": "Vem är du en stund?",
+    "member": "En deltagare",
+    "guide": "En gruppguide",
+    "needsHint": "Lägg till behov för att se hur menyer, varningar och platser ser ut med dem. De är ingen särskilds.",
+    "diet": "Kost",
+    "noAlcohol": "Ingen alkohol",
+    "allergens": "Allergier",
+    "severe": "Svår allergi",
+    "access": "Tillgänglighet och bekvämlighet",
+    "start": "Visa resan",
+    "safe": "Ingen märker något, och inget du trycker på skickas eller sparas. Du är fortfarande inloggad som dig själv, och det gäller bara den här fliken.",
+    "strip": {
+      "label": "Förhandsvisning",
+      "member": "Du ser resan som deltagare",
+      "guide": "Du ser resan som gruppguide",
+      "withNeeds": "med behov",
+      "nothingSent": "Inget skickas eller sparas.",
+      "refused": "Det skickades inte: det här är bara en förhandsvisning.",
+      "stop": "Avsluta"
+    },
+    "closed": {
+      "back": "Till Min resa",
+      "own": {
+        "title": "Den här skärmen är personlig",
+        "body": "En deltagare ser sina egna saker här. En förhandsvisning skulle bara visa dina, så den visar inget."
+      },
+      "organizers": {
+        "title": "Bara arrangörer har den här skärmen",
+        "body": "De andra ser den aldrig, inte ens en länk till den. Avsluta förhandsvisningen för att använda den."
+      },
+      "guides": {
+        "title": "Bara arrangörer och gruppguider har den här skärmen",
+        "body": "Se resan som gruppguide för att se den."
+      }
+    },
+    "partners": {
+      "title": "Partnernas sidor",
+      "hint": "Precis det varje länk visar. Att titta här räknas inte som ett besök.",
+      "none": "Ingen partner har en länk som fungerar just nu.",
+      "toPartners": "Till Partner",
+      "unnamed": "En partner",
+      "theirPage": "Det här är sidan som {partner} får, på ditt språk. Deras knappar är avstängda här."
+    },
+    "ownSettings": "Alla har också sina egna inställningar här: språk, utseende, aviseringar. Dina är tillbaka när du avslutar förhandsvisningen."
+  },
+  "wifi": {
+    "title": "Wifi",
+    "network": "Nätverk",
+    "password": "Lösenord",
+    "open": "Inget lösenord: nätverket är öppet.",
+    "copy": "Kopiera lösenordet",
+    "showCode": "Visa kod",
+    "print": "Skriv ut till dörren",
+    "scan": "Rikta mobilens kamera mot koden för att ansluta.",
+    "codeLabel": "Kod som ansluter till {name}",
+    "editor": {
+      "on": "Det finns wifi här",
+      "hint": "Gruppen ser det på steget, med en kod att skanna. Partner och skärmar gör det aldrig. Det raderas när resan arkiveras.",
+      "networkHint": "Precis som mobilen visar det.",
+      "passwordHint": "8 till 63 tecken. Lämna tomt om nätverket är öppet.",
+      "note": "Bra att veta",
+      "noteHint": "Till exempel: logga in med rumsnummer och efternamn."
+    }
+  },
+  "nearby": {
+    "title": "I närheten",
+    "hint": "Visas på kartan, bara på den här mobilen.",
+    "kinds": {
+      "toilet": "Toalett",
+      "water": "Dricksvatten",
+      "pharmacy": "Apotek",
+      "atm": "Bankomat"
+    },
+    "zoomIn": "Zooma in för att se dem",
+    "fromYou": "Från där du är",
+    "fromStep": "Från {step}",
+    "looking": "Letar på kartan…",
+    "none": "Hittades inte inom 15 minuters gång: {kinds}.",
+    "honest": "Från OpenStreetMap, som inte känner till alla platser. Den kan vara stängd, kosta pengar eller ha trappsteg.",
+    "directionsTo": "Vägbeskrivning: {place}",
+    "nearestToilet": "Närmaste toalett på kartan: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Från en tidigare resa",
+    "partnersHint": "Partner från resor du har ordnat tidigare. När du lägger till en följer kontaktuppgifterna med till den här resan.",
+    "times": "{count, plural, one {# resa} other {# resor}}",
+    "lastFor": "Senast: {title}, {date}",
+    "lastOn": "Senast: {date}",
+    "add": "Lägg till",
+    "addName": "Lägg till {name}",
+    "added": "{name} finns nu i den här resan. Skapa en länk när du vet vilka steg den gäller.",
+    "showAll": "Visa alla {count}",
+    "menuButton": "Börja från en tidigare meny",
+    "menuPick": "Använd menyn från {name}, {date}",
+    "menuTaken": "Det här är menyn från {name}, {date}. Stäm av den med restaurangen innan du sparar: rätter, allergener och priser kan ha ändrats.",
+    "noteAdd": "Skriv en anteckning till nästa gång",
+    "noteTitle": "Till nästa gång",
+    "noteWho": "Bara den här resans arrangörer ser den, även när de planerar ett steg här igen på en annan resa.",
+    "noteLabel": "Vad är bra att komma ihåg?",
+    "noteHint": "Om platsen, inte om personer.",
+    "notePlaceholder": "Boka tiden klockan 10, det blir trångt senare.",
+    "notesTitle": "Från förra gången här",
+    "noteChip": "Förra gången: {text}",
+    "thisTrip": "tidigare på den här resan"
+  },
+  "aurora": {
+    "good": "God chans till {pole, select, south {sydsken} other {norrsken}} i kväll",
+    "some": "Viss chans till {pole, select, south {sydsken} other {norrsken}} i kväll",
+    "open": "Himlen väntas vara tillräckligt klar.",
+    "but": {
+      "clouds": "Moln väntas: titta efter luckor",
+      "unknown": "Molnen är inte kända än",
+      "low": "Lågt över horisonten, åt {pole, select, south {söder} other {norr}}"
+    },
+    "tipsTitle": "Så ser du det",
+    "tips": {
+      "dark": "Gå bort från gatlyktorna och ge ögonen tio minuter i mörkret.",
+      "look": "Titta åt {pole, select, south {söder} other {norr}}, och rakt upp när det är starkt.",
+      "camera": "Mobilens nattläge visar mer än ögat: håll den stilla.",
+      "warm": "Klä dig varmare än du tror: du kommer att stå still."
+    },
+    "source": "Prognos från NOAA:s Space Weather Prediction Center (K-index {kp}), med molnen från appens väder. Ingen kan lova något.",
+    "hours": "{from} till {to}"
+  },
+  "talk": {
+    "title": "Något att prata om",
+    "another": "En till",
+    "choose": "Välj vad du gillar",
+    "card": "Gemensamt: {things}",
+    "both": "Du och {name} har det här gemensamt: {things}",
+    "alike": {
+      "dreamDestination": "Du och {name} har samma drömresmål: {answer}",
+      "hometown": "Du och {name} har samma hemstad: {answer}",
+      "favouriteSnack": "Du och {name} har samma favoritsnacks på resan: {answer}"
+    },
+    "ask": "Fråga {name} om det här: {about}",
+    "interests": {
+      "hiking": "Vandring",
+      "climbing": "Klättring",
+      "cycling": "Cykling",
+      "running": "Löpning",
+      "swimming": "Simning",
+      "skiing": "Skidåkning",
+      "football": "Fotboll",
+      "dancing": "Dans",
+      "yoga": "Yoga",
+      "sailing": "Segling",
+      "fishing": "Fiske",
+      "camping": "Camping",
+      "gardening": "Trädgård",
+      "pets": "Husdjur",
+      "birds": "Fågelskådning",
+      "photography": "Fotografering",
+      "drawing": "Teckna och måla",
+      "crafts": "Stickning och hantverk",
+      "building": "Bygga och laga",
+      "cooking": "Matlagning",
+      "baking": "Bakning",
+      "coffee": "Gott kaffe",
+      "reading": "Läsning",
+      "films": "Film och serier",
+      "playingMusic": "Spela musik",
+      "singing": "Sång",
+      "boardGames": "Brädspel",
+      "videoGames": "Datorspel",
+      "puzzles": "Pussel och frågesport",
+      "history": "Historia",
+      "museums": "Konst och museer",
+      "languages": "Språk",
+      "stars": "Stjärnor och rymden",
+      "technology": "Teknik"
+    }
+  },
+  "easyRead": {
+    "setting": "Lätt att läsa",
+    "settingHint": "Stegen i korta meningar, med mer luft. Bara på den här telefonen; ingen annan ser att det är på.",
+    "settingSimple": "På, eftersom den enkla vyn är på.",
+    "whole": "Visa hela texten",
+    "easier": "Lättare att läsa",
+    "read": "Läs upp",
+    "stop": "Sluta läsa",
+    "editor": {
+      "add": "Skriv en lättare version",
+      "label": "En lättare version",
+      "hint": "Det alla behöver veta, i korta meningar och vardagliga ord. För den som är trött, ny i språket eller har svårt att läsa.",
+      "fine": "Korta meningar och korta ord: lätt att läsa.",
+      "sentences": "Långa meningar. Försök att hålla dig under {max, number} ord:",
+      "sentence": "”{start}…”, {count, plural, one {# ord} other {# ord}}",
+      "words": "Långa ord:"
+    }
+  },
+  "soundtrack": {
+    "title": "Resans soundtrack",
+    "tagline": "Låtar för vägen, från er alla.",
+    "loadError": "Låtarna kunde inte laddas.",
+    "add": "Lägg till en låt",
+    "addTitle": "En låt till resan",
+    "addDo": "Lägg till",
+    "song": "Låt",
+    "artist": "Artist",
+    "why": "Varför just den",
+    "whyPlaceholder": "Vi sjöng den på färjan förra året",
+    "songs": "Era låtar",
+    "songsHint": "Högst {max, number} var. Ett hjärta säger ”jag med”, och de mest älskade står först.",
+    "empty": "Inga låtar än",
+    "emptyHint": "Vad ska spelas när ni är på väg?",
+    "heart": "Jag med: {title}, {count, plural, one {# hjärta} other {# hjärtan}}",
+    "remove": "Ta bort {title}",
+    "confirmRemove": "Ta bort ”{title}” från soundtracket?",
+    "playlist": "Delad spellista",
+    "playlistHint": "Öppnas där musiken finns, när du trycker.",
+    "openIn": "Öppna i {service}",
+    "addPlaylist": "Lägg till en delad spellista",
+    "editPlaylist": "Ändra spellistan",
+    "playlistBody": "Gör spellistan i din musiktjänst, låt andra lägga till där och klistra in länken här. Appen sparar bara länken.",
+    "link": "Länk",
+    "linkHint": "Lämna tomt för att ta bort spellistan.",
+    "known": "En spellista på {service}.",
+    "unknown": "Det här är inte en länk till en spellista som appen känner igen. Den tar länkar från {services}.",
+    "count": "{count, plural, one {# låt} other {# låtar}} från gruppen",
+    "rowEmpty": "Vad ska spelas på vägen?",
+    "all": "Alla låtar",
+    "scan": "Vår spellista på {service}. Rikta mobilkameran mot koden för att höra den igen."
+  },
+  "soundscape": {
+    "title": "Lyssna på platsen",
+    "play": "Spela",
+    "stop": "Stoppa",
+    "stopLong": "Stäng av ljudet av platsen",
+    "choice": "Hur det låter",
+    "places": {
+      "step": "Steget",
+      "water": "Vatten",
+      "nature": "Natur",
+      "town": "Stad"
+    },
+    "hint": "Skapas på din telefon, inget laddas ner. Det slutar när du lämnar Min resa.",
+    "kinds": {
+      "waves": "Vågor",
+      "gulls": "Måsar",
+      "leaves": "Löv",
+      "birds": "Fåglar",
+      "crickets": "Syrsor",
+      "town": "En stads sorl",
+      "rain": "Regn",
+      "thunder": "Åska",
+      "wind": "Vind",
+      "horn": "En mistlur långt borta"
+    }
+  },
+  "receipts": {
+    "title": "Kvitton",
+    "tagline": "Har du lagt ut för något som resan ska betala? Skicka kvittot här.",
+    "taglineOrganizer": "Vad medlemmar har lagt ut för resan, och vad ni betalar tillbaka.",
+    "add": "Lägg till ett kvitto",
+    "loadError": "Kvittona kunde inte hämtas. Försök igen.",
+    "offTitle": "Kvitton är avstängda",
+    "offMember": "Arrangörerna av den här resan betalar inte tillbaka kvitton i appen.",
+    "offOrganizer": "Slå på dem, så kan medlemmar skicka ett foto på det de lagt ut för resan. Du godkänner här och betalar tillbaka som du brukar.",
+    "offNow": "Kvitton är avstängda: inget nytt kan skickas.",
+    "turnOn": "Slå på kvitton",
+    "change": "Ändra",
+    "rules": {
+      "title": "Vad som betalas tillbaka",
+      "none": "Berätta det för medlemmarna här, innan de skickar något.",
+      "body": "Medlemmarna läser det här innan de skickar ett kvitto.",
+      "note": "Vad ni betalar tillbaka",
+      "notePlaceholder": "Måltider upp till 150 kr och bussbiljetter",
+      "currency": "Valuta ni räknar i",
+      "currencyHint": "Ett nytt kvitto börjar med den. Medlemmar kan välja en annan.",
+      "turnOff": "Stäng av kvitton"
+    },
+    "waiting": "Väntar på svar",
+    "toPay": "Att betala tillbaka",
+    "toPayHint": "Betala som du brukar och markera det sedan här.",
+    "paidBack": "Återbetalt",
+    "paidBackTo": "{name}: återbetalt",
+    "done": "Klart ({count})",
+    "yours": "Dina kvitton",
+    "emptyTitle": "Inga kvitton än",
+    "emptyMember": "Ett foto på kvittot och beloppet räcker.",
+    "emptyOrganizer": "När en medlem skickar ett syns det här.",
+    "status": {
+      "sent": "Skickat",
+      "approved": "Godkänt",
+      "declined": "Avslaget",
+      "paid": "Återbetalt"
+    },
+    "finance": "Till ekonomiavdelningen",
+    "financeHint": "Det som godkänts eller betalats tillbaka: en lista och bilderna med samma nummer.",
+    "financeDownload": "Ladda ner filen",
+    "kept": "Bara du och arrangörerna ser dina kvitton. De raderas 90 dagar efter att resan arkiverats.",
+    "keptOrganizer": "Ett kvitto ses av medlemmen och arrangörerna. Alla raderas med sina bilder 90 dagar efter att resan arkiverats: ladda ner filen till ekonomiavdelningen innan dess.",
+    "waitingCount": "{count, plural, one {# kvitto väntar på svar} other {# kvitton väntar på svar}}",
+    "number": "Nr {number}",
+    "approve": "Godkänn",
+    "decline": "Avslå",
+    "undo": "Ångra",
+    "reason": "Varför inte?",
+    "reasonHint": "{name} läser det här.",
+    "declinedBecause": "Betalas inte tillbaka:",
+    "ownWaits": "En annan arrangör beslutar om dina kvitton.",
+    "openPicture": "Öppna bilden",
+    "openPdf": "Öppna PDF-filen",
+    "takeBack": "Ta tillbaka",
+    "takeBackSure": "Ja, radera kvittot",
+    "form": {
+      "title": "Ett kvitto",
+      "editTitle": "Ändra kvittot",
+      "photo": "Foto eller PDF av kvittot",
+      "choosePhoto": "Ta eller välj",
+      "otherPhoto": "Välj en annan",
+      "amount": "Belopp",
+      "currency": "Valuta",
+      "what": "Vad gällde det?",
+      "whatPlaceholder": "Lunch i hamnen",
+      "day": "Dag på kvittot",
+      "note": "Något att tillägga",
+      "send": "Skicka",
+      "needPhoto": "Lägg till ett foto eller en PDF av kvittot.",
+      "needAmount": "Skriv beloppet, till exempel 149,50.",
+      "needWhat": "Skriv vad det gällde."
+    }
+  },
+  "wishes": {
+    "title": "Önskekort",
+    "tagline": "Vad skulle du vilja göra på den här resan?",
+    "intro": "Ge ett hjärta till det du skulle tycka om. Alla ser hur många hjärtan ett kort har, aldrig vems de är.",
+    "yes": "Ja, gärna",
+    "no": "Inget för mig",
+    "undo": "Ångra",
+    "swipeHint": "Svep åt höger för ett hjärta, åt vänster för ”inte den här gången”.",
+    "progress": "Kort {n} av {total}",
+    "gaveHeart": "Ett hjärta till {name}",
+    "passed": "{name}: inte den här gången",
+    "done": "Tack för dina önskningar",
+    "doneBody": "{count, plural, =0 {Inga hjärtan den här gången. Det hjälper också.} one {Du gav # hjärta.} other {Du gav # hjärtan.}} Arrangörerna ser gruppens hjärtan när de planerar.",
+    "more": "{count, plural, one {# kort till} other {# kort till}}",
+    "allSeen": "Du har sett alla kort. Det kommer nya med årstiderna.",
+    "restart": "Se korten du valde bort en gång till",
+    "mine": "Dina hjärtan",
+    "mineHint": "Tryck på ett kort för att ta tillbaka hjärtat.",
+    "takeBack": "Ta tillbaka hjärtat: {name}",
+    "group": "Gruppens favoriter",
+    "groupHint": "{count, plural, one {Hjärtan från # deltagare} other {Hjärtan från # deltagare}}",
+    "groupEmpty": "Inga hjärtan än. Ditt kan bli det första.",
+    "inPlan": "Med i planen",
+    "closed": "Resan är slut, och det är önskningarna också. Det här tyckte gruppen mest om.",
+    "loadError": "Önskekorten kunde inte laddas.",
+    "saveError": "Hjärtat kunde inte sparas. Försök igen.",
+    "offerTitle": "Vad skulle du vilja göra?",
+    "offerBody": "Svep genom åtta kort. Det tar en minut och hjälper arrangörerna att planera.",
+    "offerPlay": "Se korten",
+    "offerLater": "Inte nu"
+  },
+  "atHome": {
+    "title": "De där hemma",
+    "tagline": "Låt dem som väntar veta när du reser och när du har kommit fram.",
+    "what": "De ser ditt förnamn, dina resor och det du trycker på. Inget om måltider, hotell, aktiviteter eller de andra på resan, och inte var du är.",
+    "off": "Arrangörerna har stängt av det här för resan.",
+    "over": "Det här är slut, och länkarna fungerar inte längre.",
+    "loadError": "Det här kunde inte laddas.",
+    "who": "Vilka följer dig",
+    "noneBody": "Gör en länk till dina föräldrar, din partner eller en vän. De behöver inget konto, och ingen på resan ser det.",
+    "add": "Lägg till någon",
+    "edit": "Ändra",
+    "name": "Vem är den till?",
+    "nameHint": "Bara du ser det här namnet.",
+    "namePlaceholder": "Mamma och pappa",
+    "language": "Deras språk",
+    "make": "Skapa länken",
+    "send": "Skicka länken",
+    "copied": "Länken kopierad",
+    "shareTitle": "Följ när {name} reser",
+    "see": "Se det de ser",
+    "more": "Mer för {name}",
+    "renew": "Skapa en ny länk",
+    "renewConfirm": "Den gamla länken slutar fungera, och även mejlen som beställts där. Skapa en ny?",
+    "remove": "Ta bort",
+    "removeConfirm": "{name} kan inte längre följa dig, och länken slutar fungera. Ta bort?",
+    "lost": "Den här länken kan inte visas längre. Skapa en ny i menyn.",
+    "ends": "Länkarna fungerar till {date}. Sedan raderas allt på den här sidan.",
+    "journeys": "Dina resor",
+    "journeysHint": "De ser det som är påslaget.",
+    "noJourneys": "Inga resor än. De som finns i resans plan kommer hit av sig själva.",
+    "addJourney": "Lägg till en egen resa",
+    "addJourneyHint": "Till exempel ditt eget flyg till gruppen. Bara de där hemma ser det.",
+    "editJourney": "Ändra resan",
+    "inPlan": "I planen: {step}",
+    "noPlaces": "utan platser, eftersom en hållplats ofta är hotellet",
+    "blocked": {
+      "undecided": "Visas inte förrän du har valt hur du reser.",
+      "ownWay": "Visas inte: du reser på egen hand, och planen vet inte när. Lägg till den som en egen resa.",
+      "noTime": "Visas inte förrän den har en tid."
+    },
+    "ownBody": "Bara de där hemma ser det här, ingen på resan.",
+    "by": "Med",
+    "number": "Nummer",
+    "from": "Från",
+    "to": "Till",
+    "leaves": "Avgår",
+    "arrives": "Framme",
+    "date": "Datum",
+    "time": "Tid",
+    "zone": "Tidszon",
+    "zonesOpen": "Tiderna är i olika tidszoner",
+    "zonesHint": "Biljetter visar den lokala tiden på varje plats.",
+    "backwards": "Den kommer fram innan den avgår.",
+    "ask": {
+      "onboard": "Ombord?",
+      "landed": "Landat?",
+      "arrived": "Framme?"
+    },
+    "do": {
+      "onboard": "Jag är ombord",
+      "landed": "Jag har landat",
+      "arrived": "Jag är framme"
+    },
+    "tell": "Berätta för {names}.",
+    "tellAll": "Berätta för dem där hemma.",
+    "said": "Klart. Nu kan de se det.",
+    "noted": "Noterat",
+    "undo": "Ångra"
+  },
+  "follow": {
+    "title": "Så reser {name}",
+    "loading": "Ett ögonblick…",
+    "unreachable": "Ingen anslutning just nu. Sidan försöker igen av sig själv.",
+    "offline": "Ingen anslutning. Det här är från {time}.",
+    "goneTitle": "Den här sidan har avslutats",
+    "goneBody": "Resorna är över, eller så används länken inte längre.",
+    "nothing": "Inga resor än",
+    "nothingBody": "De visas här så snart de är planerade.",
+    "fliesSoon": "{name} flyger {when}",
+    "leavesSoon": "{name} åker {when}",
+    "onboard": "{name} är ombord",
+    "inAir": "Bör vara i luften",
+    "onWay": "Bör vara på väg",
+    "byPlan": "Det här är planen. {name} har inte sagt något än.",
+    "dueAir": "Bör ha landat",
+    "due": "Bör vara framme",
+    "dueBody": "Inget från {name} än. Telefoner är ofta avstängda en stund efter en resa.",
+    "landed": "{name} har landat",
+    "arrived": "{name} är framme",
+    "saidSo": "Det sa {name} klockan {time}.",
+    "next": "Nästa resa: {when}",
+    "noMore": "Inga fler resor planerade",
+    "late": "Ungefär {minutes} min sen",
+    "all": "Alla resor",
+    "times": "Tiderna är i din tidszon ({zone}).",
+    "what": "Du ser när {name} reser och inget annat. Ingen spåras: det är planen, och det {name} berättar.",
+    "language": "Språk",
+    "mailTitle": "Få ett mejl i stället för att titta",
+    "mailBody": "Vi skriver när en resa snart börjar, och när {name} säger att allt gick bra.",
+    "mailLabel": "Din mejladress",
+    "mailPrivacy": "Används bara till detta och raderas när resorna är över.",
+    "mailAsk": "Be om mejl",
+    "mailSent": "Titta i din inkorg och tacka ja där. Inget mejl? Då kanske du redan får dem.",
+    "mailQuestion": "Vill du ha mejl när {name} reser?",
+    "mailOn": "Du får mejl när {name} reser",
+    "mailYes": "Ja, skriv till mig",
+    "mailNo": "Nej tack",
+    "mailStop": "Sluta skicka mejl",
+    "mailYesDone": "Tack. Vi skriver innan {name} reser nästa gång.",
+    "mailNoDone": "Klart. Din adress är raderad.",
+    "phase": {
+      "planned": "Planerad",
+      "soon": "Snart",
+      "onboard": "Ombord",
+      "underway": "På väg enligt planen",
+      "due": "Väntar på besked",
+      "past": "Över",
+      "arrived": "Framme",
+      "landed": "Landat",
+      "cancelled": "Inställd"
     }
   }
 }

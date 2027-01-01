@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "وصلتك هذه الرسالة لأنك مشارك في رحلة على {product}.",
     "signInCode": {
       "subject": "{code} هو رمز الدخول إلى {product}",
       "heading": "رمز تسجيل الدخول",
@@ -31,13 +30,15 @@
       "subject": "{trip}: تغيّر موعد «{activity}»",
       "heading": "تغيّرت الخطة",
       "body": "تغيّر «{activity}»: {changes}.",
-      "button": "اطّلع على الجديد"
+      "button": "اطّلع على الجديد",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: أُلغي «{activity}»",
       "heading": "أُلغي",
       "body": "أُلغي «{activity}» في {trip}.",
-      "button": "افتح الرحلة"
+      "button": "افتح الرحلة",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: يُرجى الاختيار من جديد",
@@ -155,7 +156,68 @@
       "body": "قبل سنة عدت من {trip}. يمكن الآن، للمرة الأولى، قراءة ما كتبتموه في كبسولة الزمن.",
       "button": "افتح كبسولة الزمن",
       "note": "تصل هذه الرسالة مرة واحدة لكل رحلة. يمكنك إيقافها من الإشعارات في التطبيق: الذكريات."
-    }
+    },
+    "venueAsk": {
+      "subject": "{what}: هل لديكم مكان لنا؟",
+      "heading": "سؤال إلى {venue}",
+      "body": "يبحث {organizer} عن مكان: {what}، {date}، عدد الضيوف: {people}. افتح الصفحة لترى الرغبات وتردّ: هل يمكنكم ذلك، والسعر، وقائمة طعام إن أحببتم. لا حاجة إلى حساب.",
+      "button": "عرض الطلب والرد",
+      "note": "هذا سؤال وليس حجزًا. الرابط مخصّص لكم وحدكم ويبقى صالحًا حتى {expires}.",
+      "footer": "وصلتكم هذه الرسالة لأن {organizer} وجّه إليكم سؤالًا عبر {product}."
+    },
+    "venueChosen": {
+      "subject": "{what}: نودّ أن نأتي إليكم",
+      "heading": "خبر سارّ إلى {venue}",
+      "body": "اختاركم {organizer}: {what}، {date}، عدد الضيوف: {people}. سيتواصل معكم {organizer} للتأكيد. لا يُعدّ شيء محجوزًا حتى تتفقا.",
+      "footer": "وصلتكم هذه الرسالة لأن {organizer} وجّه إليكم سؤالًا عبر {product}."
+    },
+    "venueClosed": {
+      "subject": "{what}: أُغلق السؤال",
+      "heading": "شكرًا، {venue}",
+      "body": "لم يعد {organizer} يبحث عن مكان: {what}، {date}. لا يلزمكم فعل شيء. شكرًا على وقتكم.",
+      "footer": "وصلتكم هذه الرسالة لأن {organizer} وجّه إليكم سؤالًا عبر {product}."
+    },
+    "followAsk": {
+      "subject": "رسائل عن رحلات {name}؟",
+      "heading": "هل تريد رسائل بالبريد عن رحلات {name}؟",
+      "body": "طلب شخص ما، ربما أنت، رسالة قبل سفر {name} بقليل ورسالة عند الوصول. افتح الصفحة ووافق. إن لم تكن أنت فلا تفعل شيئًا، ولن نراسلك مرة أخرى.",
+      "button": "افتح الصفحة",
+      "footer": "وصلتك هذه الرسالة الوحيدة لأن عنوانك كُتب في صفحة عن رحلات {name} على {product}."
+    },
+    "followSoon": {
+      "subject": "رحلة {name} تبدأ قريبًا",
+      "heading": "رحلة {name} تبدأ قريبًا",
+      "body": "{journey}. الانطلاق: {start}.{arrival}",
+      "button": "تابع الرحلة",
+      "note": "هذه الأوقات حسب الخطة مع التأخيرات التي نعرفها. سنكتب لك مجددًا عند تأكيد وصول {name}.",
+      "footer": "لقد طلبت رسائل عن رحلات {name}.",
+      "stop": "أوقف هذه الرسائل"
+    },
+    "followChanged": {
+      "subject": "وقت جديد لرحلة {name}",
+      "heading": "وقت جديد لرحلة {name}",
+      "body": "{journey}. الانطلاق الآن: {start}.{arrival}",
+      "button": "تابع الرحلة",
+      "footer": "لقد طلبت رسائل عن رحلات {name}.",
+      "stop": "أوقف هذه الرسائل"
+    },
+    "followCancelled": {
+      "subject": "أُلغيت رحلة {name}",
+      "heading": "أُلغيت هذه الرحلة",
+      "body": "{journey}، {start}، لن تتم. سيظهر البديل في الصفحة عند تحديده.",
+      "button": "افتح الصفحة",
+      "footer": "لقد طلبت رسائل عن رحلات {name}.",
+      "stop": "أوقف هذه الرسائل"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. جاء التأكيد من {name}: {said}.",
+      "button": "افتح الصفحة",
+      "footer": "لقد طلبت رسائل عن رحلات {name}.",
+      "stop": "أوقف هذه الرسائل"
+    },
+    "footer": "وصلتك هذه الرسالة لأنك مشارك في رحلة على {product}."
   },
   "changes": {
     "startAt": "موعد جديد",
@@ -163,7 +225,9 @@
     "location": "مكان جديد",
     "title": "اسم جديد",
     "pickup": "مكان انطلاق جديد",
-    "dropoff": "مكان وصول جديد"
+    "dropoff": "مكان وصول جديد",
+    "confirm": "يرجى تأكيد اطلاعك على ذلك.",
+    "backOn": "عاد إلى الخطة"
   },
   "help": {
     "lost": "ضلّ الطريق",
@@ -211,7 +275,9 @@
       "sits_out": "غياب عن محطة",
       "mood_check": "كيف حالك؟",
       "wants_talk": "أحد الأعضاء يود التحدث",
-      "anniversary": "قبل سنة"
+      "anniversary": "قبل سنة",
+      "venue_answer": "وصل ردّ من أحد الأماكن",
+      "receipt_decided": "إيصالك"
     },
     "lines": {
       "invite_needs_approval": "يريد {name} الانضمام إلى {trip}. وافق أو ارفض.",
@@ -242,7 +308,9 @@
       "mood_check": "{name}: سؤال عن حالك اليوم.",
       "wants_talk": "{name}: رغبة في التحدث مع أحد المنظمين.",
       "anniversary": "قبل سنة كنت في {trip}. ألقِ نظرة على الذكريات.",
-      "anniversary_capsule": "قبل سنة كنت في {trip}. كبسولة الزمن مفتوحة الآن."
+      "anniversary_capsule": "قبل سنة كنت في {trip}. كبسولة الزمن مفتوحة الآن.",
+      "venue_answer": "ردّ {venue}: {what}.",
+      "receipt_decided": "هناك رد بشأن إيصالك: {what}."
     },
     "status": {
       "ready": "جاهز لكم",
@@ -254,6 +322,47 @@
     "away": {
       "title": "بينما كنت بعيدًا",
       "body": "تنتظرك تحت الجرس أخبار عن رحلتك."
+    }
+  },
+  "receipts": {
+    "file": "الإيصالات",
+    "columns": {
+      "number": "الرقم",
+      "member": "العضو",
+      "what": "لأجل ماذا",
+      "day": "اليوم",
+      "amount": "المبلغ",
+      "currency": "العملة",
+      "status": "الحالة",
+      "decidedBy": "قرّره",
+      "decidedOn": "تاريخ القرار",
+      "note": "ملاحظة",
+      "file": "الملف"
+    },
+    "status": {
+      "approved": "مقبول",
+      "paid": "مُسدَّد"
+    }
+  },
+  "follow": {
+    "arrival": " الوصول المتوقع: {time}.",
+    "landed": "هبطت طائرة {name}",
+    "arrived": "تم وصول {name}",
+    "modes": {
+      "bus": "حافلة",
+      "coach": "حافلة سياحية",
+      "train": "قطار",
+      "ferry": "عبّارة",
+      "boat": "قارب",
+      "flight": "طائرة",
+      "car": "سيارة",
+      "tram": "ترام",
+      "metro": "مترو",
+      "taxi": "سيارة أجرة",
+      "bike": "دراجة",
+      "walk": "سيرًا على الأقدام",
+      "cableCar": "تلفريك",
+      "other": "أخرى"
     }
   }
 }

@@ -19,7 +19,7 @@ Napauta <Ui k="nav.settings" />, niin pääset asiakirjoihin, kuviin, kuka on ku
 
 <Screen
   id="settings-sheet"
-  alt="Asetukset: ylhäällä Ahmed Haddadin profiilikortti ja sen alla Tämä matka, jossa on ruudut päiväohjelmalle, kuville ja videoille, asiakirjoille, kuka on kuka -sivulle, esteettömyydelle ja terveydelle, ryhmän kartalle, kysymyksille ja vastauksille, hätätilanteelle, allergiakortille ja lukitusnäytölle."
+  alt="Asetukset: ylhäällä Ahmed Haddadin profiilikortti ja sen alla Tämä matka, jossa on ruudut päiväohjelmalle, kuville ja videoille, matkakirjalle, asiakirjoille, kuka on kuka -sivulle, esteettömyydelle ja terveydelle, ryhmän kartalle ja hyvä tietää -sivulle."
 >
   <Spot at="profile">Matkaprofiilisi: ruokavalio, allergiat, esteettömyys, hätäyhteyshenkilö</Spot>
   <Spot at="trip">Kaikki muu tästä matkasta, jokaiselle asialle oma ruutu</Spot>
@@ -32,7 +32,48 @@ itsestäsi ja valitse, näkevätkö muut puhelinnumerosi ja sähköpostisi.
 
 Jos haluat harjoitella nimiä, pelaa siellä: <Ui k="nameGame.title" /> näyttää kasvot ja neljä nimeä. Kukaan muu ei näe, miten sujuu.
 
+## Löydä yhteisiä kiinnostuksia
+
+Napauta <Ui k="directory.editCard" /> kohdassa <Ui k="tripNav.directory" /> ja valitse kohdasta <Ui k="directory.interests" /> enintään kahdeksan asiaa. Muiden kortit näyttävät sitten, mitä yhteistä teillä on.
+
+Aterialla, matkalla tai vapaa-ajalla vaiheessa on myös <Ui k="talk.title" />: yksi rivi sinusta ja jostakusta, joka on paikalla.
+
+<Screen
+  id="talk"
+  alt="Lounas osallistujan puhelimessa: Jutun juurta, rivi siitä, mitä yhteistä Ahmedilla ja Maja Holmilla on, ja painike Toinen."
+>
+  <Spot at="another">Seuraava aihe</Spot>
+</Screen>
+
+Se tehdään korteista puhelimessasi. Kenellekään ei kerrota, mitä yhteistä sinulla on kenenkin kanssa.
+
 ## Pidä liput ja paperit yhdessä
 
 <Ui k="tripNav.documents" /> sisältää matkan liput, passit ja vakuutuspaperit. Lisää omasi tai avaa
 ne, jotka järjestäjät ovat lisänneet sinulle. Koodi näkyy QR-koodina, valmiina luettavaksi.
+
+## Saa takaisin, mitä maksoit matkan puolesta
+
+Maksoitko jotain, mikä kuuluu matkan maksettavaksi? Jos järjestäjät ovat ottaneet kuitit käyttöön, <Ui k="receipts.title" /> löytyy kohdasta <Ui k="nav.settings" />.
+
+1. Lue, mitä maksetaan takaisin, ja napauta <Ui k="receipts.add" />.
+2. Ota kuva kuitista, kirjoita summa ja mistä se oli, ja lähetä.
+3. Katso myöhemmin, missä mennään. Kello kertoo, kun järjestäjät ovat päättäneet.
+
+<Screen
+  id="receipts"
+  alt="Kuitit osallistujan puhelimessa: mitä maksetaan takaisin, sitten Pullat koko laivalle, 245 kruunua, lähetetty; Bussi lautalle, 86 kruunua, hyväksytty; ja Paristot tietovisaan, 59,90 kruunua, maksettu takaisin."
+/>
+
+Järjestäjät maksavat sinulle tavallisella tavallaan: sovellus ei siirrä rahaa. Vain sinä ja he näette kuittisi.
+
+## Yhdistä Wi-Fiin
+
+Jos vaiheen paikassa on Wi-Fi, avaa vaihe, niin näet verkon ja sen salasanan. Napauta <Ui k="wifi.copy" /> tai <Ui k="wifi.showCode" /> ja anna toisen puhelimen lukea koodi.
+
+<Screen
+  id="wifi"
+  alt="Työpaja osallistujan puhelimessa: Wi-Fi-kortti, jossa ovat verkko Fyrvaktaren, salasana sekä painikkeet sen kopioimiseen ja koodin näyttämiseen."
+/>
+
+Salasana säilyy puhelimessa ohjelman mukana, joten se on siellä jo ennen kuin sinulla on kenttää.

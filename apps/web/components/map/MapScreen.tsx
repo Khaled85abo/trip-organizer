@@ -17,16 +17,11 @@ import { useSearchParams } from 'next/navigation';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  curveBetween,
   distanceMeters,
   isGuideRole,
-  legModeFor,
   pickText,
-  transportConfigSchema,
   utcToZonedDate,
   type GeoPoint,
-  type LegMode,
-  type RoutedLeg,
 } from '@trip-organizer/shared';
 import { Bubble } from '@/components/art/Bubble';
 import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
@@ -43,88 +38,30 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
+import { chosenKinds, nearest, NEARBY_KEY, type NearbyPlace } from '@/lib/map/nearby';
+import { usePlaces } from '@/lib/map/useNearby';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
-import { KEPT_GC_TIME } from '@/lib/offline/keep';
-import { cloud } from '@/lib/parse/cloud';
 import { directionsUrl, isSharing, useHelpRequests, type HelpItem } from '@/lib/parse/help';
 import { isLive, useLocationShares } from '@/lib/parse/locationShares';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { useMapPins } from '@/lib/parse/sharedMoments';
-import { useTimeline, type TimelineActivity } from '@/lib/parse/timeline';
+import { useTimeline } from '@/lib/parse/timeline';
+import { useLocal, writeLocal } from '@/lib/storage/local';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, type Point } from '@/lib/trip/points';
 import { loadMap } from './loadMap';
+import { useMapSources } from './mapSources';
+import { NearbyButton, NearbyPin, NearbySheet, PlaceSheet } from './Nearby';
+import { geoOf, legsOf, linesOf, routesQuery } from './routes';
 import {
   TripMap,
+  type MapArea,
   type MapHalo,
   type MapLine,
   type MapMarker,
   type MapPadding,
   type MapView,
 } from './TripMap';
-
-/** Where an activity is on the map: its place, or for a transfer where it leaves from. */
-export function geoOf(activity: TimelineActivity): GeoPoint | null {
-  if (activity.location?.geo) return activity.location.geo;
-  if (activity.type === 'transport') {
-    const c = transportConfigSchema.safeParse(activity.config);
-    return c.success ? (c.data.from?.geo ?? c.data.to?.geo ?? null) : null;
-  }
-  return null;
-}
-
-/** A transfer's line, from where it leaves to where it arrives, when both are on the map. */
-export function transferOf(activity: TimelineActivity): GeoPoint[] | null {
-  if (activity.type !== 'transport') return null;
-  const c = transportConfigSchema.safeParse(activity.config);
-  const from = c.success ? (c.data.from?.geo ?? activity.location?.geo) : undefined;
-  const to = c.success ? c.data.to?.geo : undefined;
-  return from && to ? [from, to] : null;
-}
-
-interface Leg {
-  id: string;
-  from: GeoPoint;
-  to: GeoPoint;
-  by: LegMode;
-  kind: MapLine['kind'];
-}
-
-/**
- * The legs of a day, in order: from where one stop ends to where the next
- * begins on foot, and within a transfer from where it leaves to where it
- * arrives, by its mode.
- */
-export function legsOf(activities: TimelineActivity[]): Leg[] {
-  const legs: Leg[] = [];
-  let previous: { id: string; end: GeoPoint } | null = null;
-  for (const activity of activities) {
-    const at = geoOf(activity);
-    if (!at) continue;
-    const transfer = transferOf(activity);
-    const begin = transfer?.[0] ?? at;
-    if (previous)
-      legs.push({
-        id: `walk-${previous.id}-${activity.id}`,
-        from: previous.end,
-        to: begin,
-        by: 'walk',
-        kind: 'route',
-      });
-    if (transfer) {
-      const mode = transportConfigSchema.safeParse(activity.config);
-      legs.push({
-        id: `transfer-${activity.id}`,
-        from: transfer[0]!,
-        to: transfer[1]!,
-        by: mode.success ? legModeFor(mode.data.mode) : 'walk',
-        kind: 'transfer',
-      });
-    }
-    previous = { id: activity.id, end: transfer?.[1] ?? at };
-  }
-  return legs;
-}
 
 /** About how long a walk takes: 80 m a minute, plus a little for streets that do not go straight. */
 export function walk(from: GeoPoint, to: GeoPoint) {
@@ -134,6 +71,10 @@ export function walk(from: GeoPoint, to: GeoPoint) {
 
 /** Room the map keeps clear for the day tabs above and the stop cards below. */
 const PADDING: MapPadding = { top: 84, bottom: 300, left: 56, right: 64 };
+
+/** Further out than this, the places nearby would only be a crowd. */
+const NEARBY_ZOOM = 13;
+const MAX_NEARBY = 40;
 
 /**
  * The Map tab, after design/'s Map screen ("Pastel Stockholm Travel App
@@ -158,11 +99,21 @@ export function MapScreen({ tripId }: { tripId: string }) {
   const help = useHelpActions(tripId);
   const tl = useTranslations('location');
   const to = useTranslations('ourMap');
+  const tn = useTranslations('nearby');
   const { data: shares = [] } = useLocationShares(tripId);
   const myShare = useMyShare(tripId);
   // Our map: the places members put here for each other, small among the day's stops.
   const { data: pins = [] } = useMapPins(tripId);
   const [openPin, setOpenPin] = useState<string | null>(null);
+  // Toilets, water, pharmacies and cash machines, when chosen on this phone (lib/map/nearby.ts).
+  const hasStreets = Boolean(useMapSources().tiles);
+  const kept = useLocal(NEARBY_KEY);
+  const nearbyKinds = useMemo(() => (hasStreets ? chosenKinds(kept) : []), [hasStreets, kept]);
+  const [area, setArea] = useState<MapArea | null>(null);
+  const [nearbyOpen, setNearbyOpen] = useState(false);
+  const [openPlace, setOpenPlace] = useState<NearbyPlace | null>(null);
+  const close = Boolean(area && area.zoom >= NEARBY_ZOOM);
+  const { places } = usePlaces(nearbyKinds.length && close ? area : null);
   const audienceText = useAudienceText(tripId);
   const endShare = useEndShare(tripId);
   // The map's code loads beside the trip's data, not after it. TripMap says so if it fails.
@@ -351,6 +302,17 @@ export function MapScreen({ tripId }: { tripId: string }) {
       z: 5,
       node: <HeartPin label={p.text} onSelect={() => setOpenPin(p.id)} />,
     });
+  if (area && close) {
+    const middle = { lat: (area.north + area.south) / 2, lng: (area.east + area.west) / 2 };
+    const wanted = places.filter((p) => nearbyKinds.includes(p.kind));
+    for (const place of nearest(wanted, middle, 5000).slice(0, MAX_NEARBY))
+      markers.push({
+        id: `place:${place.id}`,
+        geo: place.geo,
+        z: 3,
+        node: <NearbyPin place={place} onSelect={() => setOpenPlace(place)} />,
+      });
+  }
   for (const r of people)
     markers.push({
       id: `person:${r.id}`,
@@ -371,35 +333,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
   // next, and each transfer by its own mode (the server follows streets,
   // roads and ferry lines; trains and flights are drawn as curves).
   const legs = useMemo(() => legsOf(located.map((p) => p.activity)), [located]);
-  const legKey = legs
-    .map(
-      (l) =>
-        `${l.by}:${l.from.lat.toFixed(5)},${l.from.lng.toFixed(5)}>${l.to.lat.toFixed(5)},${l.to.lng.toFixed(5)}`,
-    )
-    .join('|');
   const { sessionToken } = useParseSession();
-  const routed = useQuery({
-    queryKey: ['trip', tripId, 'routes', legKey],
-    enabled: legs.length > 0,
-    staleTime: Infinity,
-    // The route lines stay on the map offline (lib/offline/keep.ts).
-    gcTime: KEPT_GC_TIME,
-    retry: 1,
-    queryFn: () =>
-      cloud<{ legs: RoutedLeg[] }>(
-        'tripRoutes',
-        { tripId, legs: legs.map(({ from, to, by }) => ({ from, to, by })) },
-        sessionToken,
-      ),
-  });
-  const lines: MapLine[] = useMemo(() => {
+  const routed = useQuery(routesQuery(tripId, legs, sessionToken));
+  const lines: MapLine[] = useMemo(
     // Until the routes are in, draw nothing rather than ruler lines that then jump.
-    if (routed.isPending && legs.length) return [];
-    return legs.map((leg, i) => {
-      const points = routed.data?.legs[i]?.points ?? curveBetween(leg.from, leg.to);
-      return { id: leg.id, kind: leg.kind, points: points.map(([lng, lat]) => ({ lat, lng })) };
-    });
-  }, [legs, routed.data, routed.isPending]);
+    () => (routed.isPending && legs.length ? [] : linesOf(legs, routed.data?.legs)),
+    [legs, routed.data, routed.isPending],
+  );
   const halos: MapHalo[] = useMemo(
     () => [
       ...people
@@ -495,6 +435,14 @@ export function MapScreen({ tripId }: { tripId: string }) {
   };
   const sharingMine = mine.find((r) => isSharing(r, now));
   const shownPin = pins.find((p) => p.id === openPin);
+  const nearbyFrom = me
+    ? { geo: me.geo, text: tn('fromYou') }
+    : selectedPoint && selectedGeo
+      ? {
+          geo: selectedGeo,
+          text: tn('fromStep', { step: pickText(selectedPoint.activity.title, locale) }),
+        }
+      : null;
 
   return (
     <div className="-mb-36 flex flex-col">
@@ -507,6 +455,7 @@ export function MapScreen({ tripId }: { tripId: string }) {
           halos={halos}
           view={view}
           padding={PADDING}
+          onArea={setArea}
           className="size-full rounded-t-[2rem] shadow-raised sm:rounded-[2rem]"
         >
           {/* Top: the days, and the round buttons of the mock-up. */}
@@ -536,6 +485,13 @@ export function MapScreen({ tripId }: { tripId: string }) {
                     </button>
                   ))}
                 </div>
+              ) : null}
+              {hasStreets ? (
+                <NearbyButton
+                  chosen={nearbyKinds}
+                  tooFar={Boolean(area) && !close}
+                  onOpen={() => setNearbyOpen(true)}
+                />
               ) : null}
               {guide && openRequests.length ? (
                 <button
@@ -770,6 +726,23 @@ export function MapScreen({ tripId }: { tripId: string }) {
           ))}
         </ul>
       </Dialog>
+      <NearbySheet
+        open={nearbyOpen}
+        onOpenChange={setNearbyOpen}
+        chosen={nearbyKinds}
+        onChange={(kinds) => writeLocal(NEARBY_KEY, kinds.join(',') || null)}
+        from={nearbyFrom}
+        onShow={(place) => {
+          setNearbyOpen(false);
+          setPicked((p) => ({
+            ...p,
+            view: { key: `place:${place.id}:${++moves.current}`, center: place.geo, zoom: 16 },
+          }));
+        }}
+      />
+      {openPlace ? (
+        <PlaceSheet place={openPlace} from={nearbyFrom} onClose={() => setOpenPlace(null)} />
+      ) : null}
       {shownPin ? (
         <PinSheet timeline={timeline} pin={shownPin} onClose={() => setOpenPin(null)} />
       ) : null}

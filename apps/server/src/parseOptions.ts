@@ -213,6 +213,81 @@ function rateLimits() {
       300,
       'Too many requests. Try again in a minute.',
     ),
+    ...perFunction(
+      ['askVenues', 'addVenues', 'venueLink'],
+      10,
+      'Too many requests to venues. Try again in a minute.',
+      'user',
+    ),
+    // The venue's page, without an account.
+    ...perFunction(['venueView', 'answerVenue'], 60, 'Too many requests. Try again in a minute.'),
+    // The trip book: hearts are quick, lines are few.
+    ...perFunction(
+      ['heartPhoto', 'keepPhotoOut', 'leaveOutOfBook'],
+      120,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveDayLine', 'deleteDayLine'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The northern lights: one answer for everyone, asked a few times an evening.
+    ...perFunction(['auroraForecast'], 20, 'Too many requests. Try again in a minute.', 'user'),
+    // What earlier trips remember (docs/plans/close-at-hand.md, section 6).
+    ...perFunction(
+      ['partnersFromBefore', 'menusFromBefore', 'notesFromBefore', 'saveStepNote'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // The soundtrack: hearts are quick, songs are few.
+    ...perFunction(['heartSong'], 120, 'Too many requests. Try again in a minute.', 'user'),
+    // Wish cards: swiped quickly, eight at a time.
+    ...perFunction(
+      ['saveWish', 'tripWishes'],
+      120,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['addSong', 'removeSong', 'savePlaylist'],
+      20,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(
+      ['saveReceipt', 'deleteReceipt', 'decideReceipts', 'saveReceiptRules', 'receiptsFileLink'],
+      30,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    // People at home: the member's own page, and the one they open without an account.
+    ...perFunction(
+      [
+        'myHome',
+        'showHomeLeg',
+        'reportHomeLeg',
+        'saveHomeLink',
+        'renewHomeLink',
+        'deleteHomeLink',
+        'saveOwnJourney',
+        'deleteOwnJourney',
+      ],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['followView'], 120, 'Too many requests. Try again in a minute.'),
+    ...perFunction(
+      ['followEmail', 'followMail', 'setFollowMail'],
+      20,
+      'Too many requests. Try again in a minute.',
+    ),
+    // A found tag's page, without an account.
+    ...perFunction(['foundTag'], 60, 'Too many requests. Try again in a minute.'),
     // The recipient's page, without an account: per address, like partner pages.
     ...perFunction(['postcardByToken'], 120, 'Too many requests. Try again in a minute.'),
   ];

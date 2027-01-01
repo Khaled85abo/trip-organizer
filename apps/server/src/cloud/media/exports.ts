@@ -16,6 +16,6 @@ export function registerMediaExport(Parse: ParseSdk, deps: CloudDeps) {
     const user = requireUser(Parse, request.user);
     const { tripId } = parseInput(z.strictObject({ tripId: objectIdSchema }), request.params);
     await tripAccess(Parse, tripId, user);
-    return { path: exportPath(mediaSigningSecret(deps.config), tripId, user.id!) };
+    return { path: exportPath(mediaSigningSecret(deps.config), 'trip-media', tripId, user.id!) };
   });
 }

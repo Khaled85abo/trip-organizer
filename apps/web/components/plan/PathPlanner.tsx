@@ -7,6 +7,7 @@ import {
   Lightbulb,
   MapPin,
   MessageCircleQuestionMark,
+  NotebookPen,
   Pencil,
   Plus,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { calendarDays, facilityAt, pickText, utcToZonedDate } from '@trip-organi
 import { ModuleIcon } from '@/components/activity/ModuleIcon';
 import { Bubble } from '@/components/art/Bubble';
 import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
+import { Sparks } from '@/components/art/Sparks';
 import { membersNeeding } from '@/components/facilities/FacilitiesEditor';
 import {
   DayPager,
@@ -38,7 +40,10 @@ import { planDays, type PlanItem } from '@/lib/plan/days';
 import { buildPoints, type Point } from '@/lib/trip/points';
 import { ActivityActions } from './ActivityActions';
 import { ActivityEditor, draftFrom, newDraftFromKind, type Draft } from './ActivityEditor';
+import { useNoteFor } from '@/components/earlier/StepNotes';
+import { FlavourNews } from './FlavourBoard';
 import { hintsFor } from './hints';
+import { ImportLink } from './ImportLink';
 import { StepGallery } from './StepGallery';
 import { useStepTools } from './stepTools';
 
@@ -68,6 +73,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
   const tj = useTranslations('journey');
   const ts = useTranslations('steps');
   const tf = useTranslations('facilities');
+  const te = useTranslations('earlier');
   const locale = useLocale();
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -81,6 +87,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
   const archived = trip.status === 'archived';
   const { data: needsSummary } = useFacilityNeeds(trip.id, true);
   const needed = useMemo(() => membersNeeding(needsSummary?.needs), [needsSummary]);
+  const noteFor = useNoteFor(trip.id);
 
   const firstDay = utcToZonedDate(new Date(trip.startDate), tz);
   const lastDay = utcToZonedDate(new Date(trip.endDate), tz);
@@ -109,6 +116,13 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
   const pager = useRef<DayPagerHandle>(null);
   /** A step just saved: the path glides to it once the plan has reloaded. */
   const arriving = useRef<string | null>(null);
+  /** A step just added lands with a burst, once. */
+  const [landing, setLanding] = useState<string | null>(null);
+  useEffect(() => {
+    if (!landing) return;
+    const timer = setTimeout(() => setLanding(null), 4_000);
+    return () => clearTimeout(timer);
+  }, [landing]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: timelineKey(trip.id) });
   const showStep = async (activityId?: string) => {
@@ -189,6 +203,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
     const title = pickText(activity.title, locale);
     const cancelled = activity.status === 'cancelled';
     const hints = hintsFor(activity, trip);
+    const remembered = noteFor(activity);
     // Facilities members need that this step does not describe yet.
     const undescribed = cancelled
       ? []
@@ -221,9 +236,13 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           tone={activityTone(activity)}
           active={focused && !cancelled}
           muted={cancelled && !focused}
-          className="size-[5.75rem] sm:size-[6.5rem]"
+          className={cx(
+            'size-[5.75rem] sm:size-[6.5rem]',
+            landing === activity.id && focused && 'just-landed',
+          )}
         >
           <ModuleArt kind={activityArt(activity)} live={focused && !cancelled} />
+          {landing === activity.id && focused && !cancelled ? <Sparks /> : null}
         </Bubble>
       ),
       badge: cancelled ? (
@@ -256,6 +275,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           title={title}
           timeZone={tz}
           notes={[
+            ...(remembered ? [te('noteChip', { text: remembered.text })] : []),
             ...hints.map((h) => t(`hints.${h}`)),
             ...(undescribed.length
               ? [
@@ -269,7 +289,13 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
                 ]
               : []),
           ]}
-          facilitiesFirst={undescribed.length > 0 && !hints.length}
+          first={
+            remembered
+              ? 'remembered'
+              : undescribed.length > 0 && !hints.length
+                ? 'facilities'
+                : 'hint'
+          }
           onEdit={() => edit(point)}
           menu={
             archived ? null : (
@@ -293,6 +319,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           <MessageCircleQuestionMark aria-hidden className="size-4" />
           {t('path.tripQuestions')}
         </Button>
+        {archived ? null : <ImportLink tripId={trip.id} />}
       </div>
       {archived ? (
         <p className="glass rounded-card px-4 py-3 text-sm text-text">
@@ -319,15 +346,16 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           listLabel={t('path.label')}
         />
       ) : (
-        <EmptyState illustration={<ModuleArt kind="binoculars" />} title={t('path.nothing')} />
+        <EmptyState illustration={<ModuleArt kind="binoculars" live />} title={t('path.nothing')} />
       )}
 
       <StepGallery
         open={Boolean(picker)}
         onOpenChange={(open) => !open && setPicker(null)}
+        trip={trip}
+        day={picker?.date ?? null}
         dayLabel={pickerDay ? `${dayName(pickerDay)} · ${longDate(pickerDay.day)}` : null}
         activities={timeline.activities}
-        timeZone={tz}
         onPick={(kind) => {
           if (!picker) return;
           setEditing(newDraftFromKind(kind, picker.date, ts(`kinds.${kind.id as 'zoo'}.name`)));
@@ -355,7 +383,10 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
           timeZone={tz}
           organizerActions={timeline.actions}
           facilityNeeds={needsSummary?.needs}
-          onSaved={(id) => void showStep(id)}
+          onSaved={(id) => {
+            if (!editing.activityId) setLanding(id ?? null);
+            void showStep(id);
+          }}
         />
       ) : null}
 
@@ -376,6 +407,7 @@ function PathPlannerView({ timeline, switcher }: { timeline: Timeline; switcher:
         />
       </Dialog>
 
+      <FlavourNews activities={timeline.activities} />
       {deleteDialog}
     </div>
   );
@@ -418,17 +450,17 @@ function StepCard({
   title,
   timeZone,
   notes,
-  facilitiesFirst,
+  first,
   onEdit,
   menu,
 }: {
   point: Point;
   title: string;
   timeZone: string;
-  /** Gentle hints: what the step still misses. */
+  /** What was remembered about the place, then gentle hints: what the step still misses. */
   notes: string[];
-  /** The first note is about facilities (a different icon). */
-  facilitiesFirst: boolean;
+  /** What the first note is about: each has its icon. */
+  first: 'remembered' | 'facilities' | 'hint';
   onEdit: () => void;
   menu: ReactNode;
 }) {
@@ -488,7 +520,9 @@ function StepCard({
         ) : null}
         {note ? (
           <li className="flex items-center gap-2 font-semibold">
-            {facilitiesFirst ? (
+            {first === 'remembered' ? (
+              <NotebookPen aria-hidden className="size-4 shrink-0 text-primary" />
+            ) : first === 'facilities' ? (
               <HeartHandshake aria-hidden className="size-4 shrink-0 text-primary" />
             ) : (
               <Lightbulb aria-hidden className="size-4 shrink-0 text-warning" />

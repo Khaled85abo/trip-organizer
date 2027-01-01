@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import {
-  briefingConfigSchema,
   customConfigSchema,
   freeTimeConfigSchema,
   gatheringConfigSchema,
@@ -247,32 +246,18 @@ export function ModuleContent({ activity }: { activity: TimelineActivity }) {
   const td = useTranslations('difficulties');
   const locale = useLocale();
   switch (activity.type) {
-    case 'briefing': {
-      const c = briefingConfigSchema.safeParse(activity.config);
-      return c.success ? (
-        <p dir="auto" className="whitespace-pre-line leading-relaxed">
-          {pickText(c.data.body, locale)}
-        </p>
-      ) : null;
-    }
+    case 'briefing':
+      // Its text stands with the description (StepText).
+      return null;
     case 'custom': {
       const c = customConfigSchema.parse(activity.config);
-      return (
-        <div className="flex flex-col gap-3">
-          {c.body ? (
-            <p dir="auto" className="whitespace-pre-line leading-relaxed">
-              {pickText(c.body, locale)}
-            </p>
-          ) : null}
-          {c.checklist.length ? (
-            <ul className="list-inside list-disc">
-              {c.checklist.map((item, i) => (
-                <li key={i}>{pickText(item, locale)}</li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      );
+      return c.checklist.length ? (
+        <ul className="list-inside list-disc">
+          {c.checklist.map((item, i) => (
+            <li key={i}>{pickText(item, locale)}</li>
+          ))}
+        </ul>
+      ) : null;
     }
     case 'gathering': {
       const c = gatheringConfigSchema.parse(activity.config);

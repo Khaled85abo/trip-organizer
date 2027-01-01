@@ -37,7 +37,7 @@ export const MAX_VIDEO_SIDE = 8192;
  * Runs a tool, killed after `timeoutMs`: a crafted file must not hold a
  * worker and its temporary space forever (docs/plans/security-review.md, S8).
  */
-function run(
+export function run(
   command: string,
   args: string[],
   { capture = true, timeoutMs = MINUTE }: { capture?: boolean; timeoutMs?: number } = {},
@@ -102,7 +102,7 @@ export async function sniffContainer(path: string): Promise<VideoProbe['containe
 const DEMUXER: Record<VideoProbe['container'], string> = { mp4: 'mov', webm: 'matroska' };
 
 /** Input options: local files only, read as the container the bytes announce. */
-const inputOf = (container: VideoProbe['container'], path: string) => [
+export const inputOf = (container: VideoProbe['container'], path: string) => [
   '-protocol_whitelist',
   'file',
   '-f',

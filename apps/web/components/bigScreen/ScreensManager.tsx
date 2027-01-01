@@ -156,7 +156,7 @@ export function ScreensManager({ tripId }: { tripId: string }) {
         </ul>
       ) : (
         <EmptyState
-          illustration={<ModuleArt kind="cinema" />}
+          illustration={<ModuleArt kind="cinema" live />}
           title={t('empty')}
           body={t('emptyBody')}
         >

@@ -13,6 +13,7 @@ vi.mock('@/components/help/Help', () => ({
 }));
 vi.mock('./MoodCard', () => ({ MoodCard: () => null }));
 vi.mock('./MedicineCard', () => ({ MedicineCard: () => null }));
+vi.mock('@/components/atHome/HomeCard', () => ({ HomeCard: () => null }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <a href={href}>{children}</a>

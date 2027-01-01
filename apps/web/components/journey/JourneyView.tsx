@@ -20,10 +20,13 @@ import { cx } from '@/lib/cx';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { useMarkSeen, useTimeline, type Timeline } from '@/lib/parse/timeline';
 import { useSimpleView } from '@/lib/simple/useSimpleView';
+import { isTalkTime } from '@/lib/day/talk';
 import { focusAmong, useTripFocus } from '@/lib/trip/focus';
 import { buildPoints, initialFocus, tripLevelOpen, type Point } from '@/lib/trip/points';
 import { JourneyGlass, StepWeatherPill } from '@/components/weather/TripChrome';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
+import { HomeCard } from '@/components/atHome/HomeCard';
+import { DayLineCard } from '@/components/book/DayLineCard';
 import { DayCard } from '@/components/day/DayCard';
 import { AdventCalendar } from '@/components/quietHelpers/AdventCalendar';
 import { MedicineCard } from '@/components/quietHelpers/MedicineCard';
@@ -31,7 +34,9 @@ import { MoodCard } from '@/components/quietHelpers/MoodCard';
 import { SimpleView } from '@/components/quietHelpers/SimpleView';
 import { CapsuleCard } from '@/components/moments/CapsuleCard';
 import { PrayerCard } from '@/components/prayer/PrayerCard';
+import { TalkLine } from '@/components/talk/Talk';
 import { PushOffer } from '@/components/notifications/PushOffer';
+import { WishOffer } from '@/components/wishes/WishOffer';
 import { DayPager, type DayPagerHandle, type PathDay, type PointLook } from './DayPager';
 
 const IDLE_MS = 5_000;
@@ -47,7 +52,7 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
   if (!data.activities.length) {
     return (
       <EmptyState
-        illustration={<ModuleArt kind="binoculars" />}
+        illustration={<ModuleArt kind="binoculars" live />}
         title={t('emptyTitle')}
         body={data.me.isOrganizer ? t('emptyOrganizer') : t('emptyMember')}
       >
@@ -55,7 +60,9 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
           <Button asChild>
             <Link href={`/trips/${tripId}/plan`}>{t('startPlanning')}</Link>
           </Button>
-        ) : null}
+        ) : (
+          <WishOffer trip={data.trip} />
+        )}
       </EmptyState>
     );
   }
@@ -63,12 +70,13 @@ export function JourneyScreen({ tripId, focus }: { tripId: string; focus?: strin
     <>
       <div className="mb-3 flex flex-col gap-3 empty:hidden">
         <MedicineCard timeline={data} />
+        <HomeCard timeline={data} />
         <PrayerCard timeline={data} />
         <AdventCalendar timeline={data} />
         <DayCard timeline={data} />
         <MoodCard tripId={tripId} memberId={data.me.memberId} />
-        <CapsuleCard trip={data.trip} />
-        <PushOffer trip={data.trip} />
+        <DayLineCard trip={data.trip} otherwise={<CapsuleCard trip={data.trip} />} />
+        <PushOffer trip={data.trip} otherwise={<WishOffer trip={data.trip} />} />
       </div>
       <JourneyView timeline={data} requested={focus} />
     </>
@@ -515,6 +523,9 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
   const href = `/trips/${timeline.trip.id}/activity/${activity.id}`;
   const firstOpen = point.open[0];
   const title = pickText(activity.title, locale);
+  // Beside a question or a word about the step itself there is no room for small talk.
+  const now = useNow({ updateInterval: 60_000 });
+  const talk = !firstOpen && !activity.liveStatus && isTalkTime(point, now);
 
   return (
     <article className="card max-h-[12.5rem] overflow-hidden rounded-[1.5rem] bg-surface-raised/92 p-3.5 shadow-raised sm:max-h-[13.5rem] sm:p-4">
@@ -539,8 +550,14 @@ function FocusCard({ point, timeline }: { point: Point; timeline: Timeline }) {
       <div aria-hidden className="my-2.5 h-px bg-border" />
       <div className="flex flex-col gap-2.5">
         <LiveStatusChip status={activity.liveStatus} />
-        <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
-        {firstOpen && activity.status !== 'cancelled' ? (
+        {talk ? (
+          <TalkLine point={point} timeline={timeline}>
+            {(said) => <FactLines compact facts={facts} max={said ? 2 : 4} />}
+          </TalkLine>
+        ) : (
+          <FactLines compact facts={facts} max={firstOpen ? 2 : 4} />
+        )}
+        {firstOpen ? (
           <Button size="md" className="w-full" onClick={() => setSheetOpen(true)}>
             {actionTitle(firstOpen, activity)}
           </Button>

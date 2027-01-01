@@ -11,11 +11,12 @@ export const uploadPurposes = [
   'cover',
   'avatar',
   'chat',
+  'voice',
   'scene',
 ] as const;
 export type UploadPurpose = (typeof uploadPurposes)[number];
 
-export type UploadKind = 'image' | 'pdf' | 'video';
+export type UploadKind = 'image' | 'pdf' | 'video' | 'audio';
 
 export interface UploadRule {
   kinds: readonly UploadKind[];
@@ -80,6 +81,15 @@ export const uploadRules: Record<UploadPurpose, UploadRule> = {
     thumbSide: 480,
     organizersOnly: false,
   },
+  // Two minutes of speech (docs/plans/in-good-company.md, section 6), as the
+  // phone records it. The server measures it and writes it again as AAC.
+  voice: {
+    kinds: ['audio'],
+    maxBytes: 10 * MB,
+    maxSide: 0,
+    thumbSide: 0,
+    organizersOnly: false,
+  },
   // A painted weather scene of a city (docs/plans/weather-scenes.md#5-art):
   // tall, 1290 × 2796 for phones (wide 2880 × 1620 for desktop later), kept
   // at full size. Scene sets are shared between trips, so their files are
@@ -105,6 +115,9 @@ export const acceptedImageTypes = [
   'image/gif',
 ] as const;
 
+/** What browsers record speech as: MP4 (iPhone, newer Chrome) or WebM. */
+export const acceptedAudioTypes = ['audio/mp4', 'audio/webm'] as const;
+
 /** Video containers phones and cameras write: MP4 and QuickTime (iPhone), WebM (Android, browsers). */
 export const acceptedVideoTypes = [
   'video/mp4',
@@ -120,6 +133,7 @@ export function acceptAttribute(purpose: UploadPurpose): string {
     ...(rule.kinds.includes('image') ? acceptedImageTypes : []),
     ...(rule.kinds.includes('video') ? acceptedVideoTypes : []),
     ...(rule.kinds.includes('pdf') ? ['application/pdf'] : []),
+    ...(rule.kinds.includes('audio') ? acceptedAudioTypes : []),
   ].join(',');
 }
 
@@ -159,8 +173,10 @@ export interface StoredFile {
   sha256?: string;
   /** When the photo was taken or the video filmed, from the camera, before metadata was removed. */
   takenAt?: string;
-  /** Videos: length in seconds. */
+  /** Videos and voice messages: length in seconds. */
   durationSec?: number;
+  /** Voice messages: their shape, bars from 0 to 100 (`shapeOf`). */
+  peaks?: number[];
   /** Videos: a copy every browser plays (H.264), when the original is not one. */
   playKey?: string;
   /** Videos: the original must be converted before every browser can play it. */
@@ -189,6 +205,7 @@ export const uploadErrors = [
   'RATE_LIMITED',
   'FORBIDDEN',
   'VIDEO_UNAVAILABLE',
+  'VOICE_UNAVAILABLE',
 ] as const;
 export type UploadError = (typeof uploadErrors)[number];
 

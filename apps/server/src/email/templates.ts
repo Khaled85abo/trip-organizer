@@ -54,6 +54,8 @@ export interface EmailInput {
   params: Params;
   /** Show the PIN note (partner links). */
   withPin?: boolean;
+  /** Where the reader stops these emails, linked under them with the kind's `stop` text. */
+  stopLink?: string;
   /** A digest's items, listed under the body, each with its own link (D11). */
   items?: { text: string; detail?: string; link?: string }[];
 }
@@ -97,7 +99,7 @@ ${input.link ? `<a href="${escapeHtml(input.link)}" style="display:inline-block;
 ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${c['text-muted']}">${n}</p>`).join('\n')}
 </td></tr>
 </table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${c['text-muted']}">${escapeHtml(fill(s.footer ?? t.footer, params))}</p>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${c['text-muted']}">${escapeHtml(fill(s.footer ?? t.footer, params))}${input.stopLink ? ` <a href="${escapeHtml(input.stopLink)}" style="color:${c['text-muted']}">${esc('stop')}</a>` : ''}</p>
 </td></tr>
 </table>
 </body>
@@ -118,8 +120,9 @@ ${notes.map((n) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.5;col
       : []),
     ...(input.code ? ['', input.code] : []),
     ...(input.link ? ['', `${fill(s.button ?? '', params)}: ${input.link}`] : []),
-    ...(s.note ? ['', fill(s.note, params)] : []),
+    ...(s.note && fill(s.note, params) ? ['', fill(s.note, params)] : []),
     ...(input.withPin && s.pin ? ['', fill(s.pin, params)] : []),
+    ...(input.stopLink ? ['', `${fill(s.stop ?? '', params)}: ${input.stopLink}`] : []),
   ].join('\n');
 
   return { to: input.to, subject: fill(s.subject ?? '', params), html, text };

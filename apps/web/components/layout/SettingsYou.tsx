@@ -19,6 +19,7 @@ import { cloud, errorKey } from '@/lib/parse/cloud';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchMyProfile, useTimeline } from '@/lib/parse/timeline';
 import { usePushState } from '@/lib/pwa/usePush';
+import { useEasyRead } from '@/lib/easyRead/useEasyRead';
 import { useSimpleView } from '@/lib/simple/useSimpleView';
 import { useMyAccess } from '@/lib/parse/trips';
 import {
@@ -106,6 +107,21 @@ function SimpleSwitch() {
       onChange={setSimple}
       label={t('setting')}
       description={t('settingHint')}
+    />
+  );
+}
+
+/** Short sentences on this phone, told to nobody (docs/plans/in-good-company.md, section 3). */
+function EasySwitch() {
+  const t = useTranslations('easyRead');
+  const { on, bySimple, set } = useEasyRead();
+  return (
+    <Switch
+      checked={on}
+      disabled={bySimple}
+      onChange={set}
+      label={t('setting')}
+      description={bySimple ? t('settingSimple') : t('settingHint')}
     />
   );
 }
@@ -241,6 +257,7 @@ export function SettingsYou({
             <ModeControl />
             <MotionSwitch />
             <SimpleSwitch />
+            <EasySwitch />
             {showThemePreview ? <ThemePreviewControl previewTheme={previewTheme} /> : null}
           </div>
         </li>

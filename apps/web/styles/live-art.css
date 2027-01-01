@@ -78,6 +78,21 @@ svg[data-live='on'] .la-appear {
 svg[data-live='on'] .la-wave {
   animation: la-wave var(--d, 2.6s) ease-in-out var(--delay, 0s) infinite;
 }
+svg[data-live='on'] .la-flip {
+  animation: la-flip var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-dash {
+  animation: la-dash var(--d, 5s) cubic-bezier(0.45, 0, 0.4, 1) var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-glide {
+  animation: la-glide var(--d, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-nod {
+  animation: la-nod var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+svg[data-live='on'] .la-peek {
+  animation: la-peek var(--d, 4.4s) ease-in-out var(--delay, 0s) infinite;
+}
 
 /* Up and down: a floating boat, a breathing pin, a bouncing bus. */
 @keyframes la-bob {
@@ -276,6 +291,87 @@ svg[data-live='on'] .la-wave {
 @keyframes la-wave {
   50% {
     transform: skewY(var(--amp, -8deg)) scaleX(0.94);
+  }
+}
+
+/* Thrown up, turned over once and caught: a pancake, a die, a coin. */
+@keyframes la-flip {
+  0%,
+  45%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(0deg);
+  }
+  72% {
+    transform: translateY(var(--amp, -24px)) rotate(calc(var(--turn, 360deg) * 0.5));
+  }
+  94% {
+    transform: translateY(0) rotate(var(--turn, 360deg));
+  }
+}
+
+/* Off it goes, and in again from the other side; at rest most of the time. */
+@keyframes la-dash {
+  0%,
+  50%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(var(--x1, 60px), var(--y1, 0px));
+    opacity: 0;
+  }
+  71% {
+    transform: translate(var(--x0, -60px), var(--y0, 0px));
+    opacity: 0;
+  }
+  76% {
+    opacity: 1;
+  }
+}
+
+/* To one side, over to the other and back: a skater, a swimmer. Never out of sight. */
+@keyframes la-glide {
+  25% {
+    transform: translate(var(--x0, -10px), var(--y0, 0px));
+  }
+  75% {
+    transform: translate(var(--x1, 10px), var(--y1, 0px));
+  }
+}
+
+/* A head that nods twice, then waits. */
+@keyframes la-nod {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  12%,
+  36% {
+    transform: rotate(var(--amp, 6deg));
+  }
+  24% {
+    transform: rotate(calc(var(--amp, 6deg) * -0.4));
+  }
+}
+
+/* Down out of sight and up again: a rabbit in a hat. */
+@keyframes la-peek {
+  0%,
+  46%,
+  100% {
+    transform: translateY(0);
+  }
+  58%,
+  74% {
+    transform: translateY(var(--amp, 26px));
+  }
+  88% {
+    transform: translateY(-3px);
   }
 }
 

@@ -22,6 +22,9 @@ import { forbidden, invalid, parseInput } from '../errors';
 import { purgeMemberChat } from '../chat';
 import { deleteStoredFiles, storedFilesOf } from '../files/files';
 import { removeFromPod } from '../pods/pods';
+import { forgetInBook } from '../prepared/book';
+import { forgetInSoundtrack } from '../company/soundtrack';
+import { forgetInRollCalls } from '../prepared/rollCall';
 import type { CloudDeps, ParseSdk } from '../types';
 
 /**
@@ -59,6 +62,7 @@ const TRIP_CLASSES = [
   'StepSkip',
   'MoodAnswer',
   'MealKeep',
+  'Receipt',
 ] as const;
 
 const memberInput = z.strictObject({ tripId: objectIdSchema, memberId: objectIdSchema });
@@ -238,6 +242,31 @@ export async function purgeMember(
   // The places they put on the group's map (docs/plans/shared-moments.md, section 3).
   await destroy(await by('MapPin', 'tripMember'));
   await destroy(await by('MealKeep', 'tripMember'));
+  // Their badge, wristband and luggage tag stop working, and they leave the counts
+  // (docs/plans/well-prepared.md, section 6).
+  await destroy(await by('TripTag', 'tripMember'));
+  await forgetInRollCalls(Parse, trip, member.id!);
+  // Their lines in the trip book, their hearts and what they kept out of it.
+  await destroy(await by('DayLine', 'tripMember'));
+  await forgetInBook(Parse, trip, member.id!);
+  // Their songs, and their hearts for others' (docs/plans/in-good-company.md, section 4).
+  await forgetInSoundtrack(Parse, trip, member);
+  // Their hearts on the wish cards leave the counts (docs/plans/playful-planning.md, section 5).
+  await destroy(await by('Wish', 'tripMember'));
+  // The links they gave to people at home stop, with the addresses left there and
+  // the journeys they added (docs/plans/people-at-home.md, section 6).
+  for (const className of ['HomeLink', 'HomeEmail', 'HomeJourney'])
+    await destroy(await by(className, 'tripMember'));
+  // Their receipts, with the pictures; those they decided for others stay as they are.
+  const receipts = await by('Receipt', 'tripMember');
+  await deleteStoredFiles(
+    deps,
+    receipts.flatMap((row) => storedFilesOf(row, 'file')),
+  );
+  await destroy(receipts);
+  const decided = await by('Receipt', 'decidedBy');
+  for (const receipt of decided) receipt.unset('decidedBy');
+  if (decided.length) await Parse.Object.saveAll(decided, master);
   // What they put in the time capsule, sealed or not.
   await destroy(await by('CapsuleNote', 'tripMember'));
   const claimed = await by('PackingItem', 'claimedBy');
@@ -253,8 +282,8 @@ export async function purgeMember(
       );
   }
 
-  // Chat: what they wrote, their line to the organizers, their reactions.
-  await purgeMemberChat(Parse, trip, member);
+  // Chat: what they wrote or said, their line to the organizers, their reactions.
+  await purgeMemberChat(Parse, deps, trip, member);
 
   for (const other of await by('TripMember', 'buddy')) {
     other.unset('buddy');

@@ -277,7 +277,23 @@
     "TOO_MANY_SCREENS": "Diese Reise hat schon alle möglichen Bildschirme. Beende zuerst einen.",
     "SCREEN_CODE_INVALID": "Diese Nummer funktioniert nicht. Prüfe die acht Ziffern oder frag das Orgateam nach einer neuen.",
     "MOMENT_RUNNING": "Auf den Handys läuft schon etwas oder es ist gerade zu Ende. Warte ein paar Sekunden und versuch es noch einmal.",
-    "CAPSULE_CLOSED": "Die Zeitkapsel nimmt gerade keine Nachrichten an, oder deine lässt sich nicht mehr ändern."
+    "CAPSULE_CLOSED": "Die Zeitkapsel nimmt gerade keine Nachrichten an, oder deine lässt sich nicht mehr ändern.",
+    "TOO_MANY_VENUE_REQUESTS": "Fünf Anfragen sind schon offen. Beende oder entscheide zuerst eine.",
+    "VENUE_REQUEST_CLOSED": "Diese Anfrage ist beendet.",
+    "ROLL_CALL_ENDED": "Diese Zählung ist beendet. Starte eine neue.",
+    "TAG_PHONE_NEEDED": "Gib zuerst an, wen man anrufen soll, wenn ein Anhänger gefunden wird.",
+    "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet.",
+    "SONG_THERE": "Das Lied steht schon auf der Liste. Gib ihm ein Herz.",
+    "TOO_MANY_SONGS": "Mehr Lieder passen nicht. Entferne zuerst eines.",
+    "RECEIPTS_OFF": "Die Organisatoren haben Belege ausgeschaltet.",
+    "TOO_MANY_RECEIPTS": "Mehr Belege passen nicht. Frag die Organisatoren.",
+    "RECEIPT_DECIDED": "Über diesen Beleg wurde inzwischen entschieden. Sieh ihn dir noch einmal an.",
+    "OWN_RECEIPT": "Über deinen eigenen Beleg entscheidet jemand anders aus der Organisation.",
+    "AT_HOME_OFF": "Die zu Hause ist für diese Reise ausgeschaltet.",
+    "TOO_MANY_HOME_LINKS": "Mehr Links gehen nicht. Entferne zuerst einen.",
+    "TOO_MANY_JOURNEYS": "Mehr Fahrten gehen nicht. Entferne zuerst eine.",
+    "TOO_MANY_HOME_EMAILS": "Auf dieser Seite können keine weiteren E-Mail-Adressen hinzukommen.",
+    "LEG_NOT_NOW": "Das kann man über diese Fahrt gerade nicht sagen."
   },
   "tripNav": {
     "label": "Reise",
@@ -336,7 +352,9 @@
       "sits_out": "{scope, select, day {{name} setzt für den Rest des Tages aus, ab: {activity}.} back {{name} kommt doch mit: {activity}.} other {{name} setzt aus: {activity}.}}",
       "mood_check": "{name} fragt, wie es dir geht.",
       "wants_talk": "{name} möchte mit dem Orgateam reden.",
-      "anniversary": "{notes, select, yes {Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.} other {Vor einem Jahr warst du bei {trip}. Schau zurück.}}"
+      "anniversary": "{notes, select, yes {Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.} other {Vor einem Jahr warst du bei {trip}. Schau zurück.}}",
+      "venue_answer": "{venue} hat geantwortet: {what}.",
+      "receipt_decided": "{status, select, approved {Genehmigt} paid {Erstattet} other {Abgelehnt}}: {what}{more, plural, =0 {} one { und # weiterer} other { und # weitere}}."
     },
     "markAllRead": "Alle als gelesen markieren",
     "titles": {
@@ -361,8 +379,12 @@
       "sits_out": "Setzt aus",
       "mood_check": "Wie geht es dir?",
       "wants_talk": "Jemand möchte reden",
-      "anniversary": "Vor einem Jahr"
-    }
+      "anniversary": "Vor einem Jahr",
+      "venue_answer": "Ein Lokal hat geantwortet",
+      "receipt_decided": "Dein Beleg"
+    },
+    "pleaseConfirm": "Bitte bestätige, dass du es gesehen hast.",
+    "previewEmpty": "Hier bekommen alle ihre eigenen Neuigkeiten. Das ist eine Vorschau, deshalb bleibt es leer."
   },
   "wizard": {
     "title": "Reise planen",
@@ -505,7 +527,9 @@
     "nameGame": "Das Namensspiel",
     "nameGameHint": "Bei Wer ist wer: ein Gesicht und vier Namen, für alle, die üben möchten. Der Fortschritt bleibt auf dem eigenen Handy.",
     "ourMap": "Unsere Karte",
-    "ourMapHint": "Mitglieder können Orte, die ihnen gefallen, auf die Karte der Reise setzen. Das Orgateam kann jeden davon entfernen."
+    "ourMapHint": "Mitglieder können Orte, die ihnen gefallen, auf die Karte der Reise setzen. Das Orgateam kann jeden davon entfernen.",
+    "atHome": "Die zu Hause",
+    "atHomeHint": "Mitglieder können Familie und Freunden zeigen, wann sie unterwegs sind und ankommen. Sonst wird nichts von der Reise gezeigt. Für Schulfahrten oder vertrauliche Reisen ausschalten."
   },
   "modules": {
     "gathering": {
@@ -620,7 +644,8 @@
       "deadlineDate": "Antworten bis (Datum)",
       "deadlineTime": "Antworten bis (Uhrzeit)",
       "cancelled": "Abgesagt",
-      "cancelledHint": "Die Aktivität bleibt als abgesagt sichtbar, und Teilnehmende werden informiert."
+      "cancelledHint": "Die Aktivität bleibt als abgesagt sichtbar, und Teilnehmende werden informiert.",
+      "endsOn": "Endet am {date}"
     },
     "participation": {
       "everyone": "Alle",
@@ -632,7 +657,8 @@
       "title": "Gib der Aktivität einen Titel.",
       "start": "Wähle ein Datum und eine Startzeit.",
       "end": "Das Ende kann nicht vor dem Beginn liegen.",
-      "deadline": "Die Antworten müssen vor Beginn der Aktivität schließen."
+      "deadline": "Die Antworten müssen vor Beginn der Aktivität schließen.",
+      "wifi": "Prüfe das WLAN: Der Name hat höchstens 32 Zeichen, das Passwort 8 bis 63 Zeichen oder keins."
     },
     "hints": {
       "emptyMenu": "Das Menü ist leer",
@@ -669,7 +695,10 @@
         "ownNoteHint": "Welcher Zug, wo kaufen, was für die Abrechnung aufheben.",
         "default": "Wenn jemand nicht gewählt hat",
         "defaultHint": "Wenn die Auswahl endet, bekommen alle, die nicht gewählt haben, das hier.",
-        "noDefault": "Nichts: Sie bleiben ohne Auswahl"
+        "noDefault": "Nichts: Sie bleiben ohne Auswahl",
+        "ownMode": "Die meisten nehmen",
+        "ownModeHint": "Für die Schätzung, was die Reise ausstößt. Teilnehmende sehen nur ein kleines Blatt neben der Art, die am wenigsten ausstößt.",
+        "ownModeNone": "Nicht bekannt"
       }
     },
     "meal": {
@@ -849,6 +878,13 @@
       "hintsWaiting": "Etwas zu prüfen",
       "tripQuestions": "Fragen zur Reise",
       "nothing": "Für diese Reise war nichts geplant."
+    },
+    "confirm": {
+      "title": "Das lesen die Teilnehmenden",
+      "ask": "Alle um Bestätigung bitten",
+      "hint": "Alle schieben zum Bestätigen, und du siehst, wer es noch nicht getan hat.",
+      "suggested": "Hier eine gute Idee: Es sind weniger als zwei Tage. Du siehst, wer noch nicht bestätigt hat.",
+      "again": "Eine frühere Änderung wartet noch auf Antworten, deshalb werden alle noch einmal gefragt."
     }
   },
   "invite": {
@@ -1137,7 +1173,21 @@
       "slot": "Zeit buchen",
       "ack": "Ich habe das gelesen",
       "rsvp": "Bei {activity} dabei?",
-      "travel": "Wie reist du?"
+      "travel": "Wie reist du?",
+      "change": "Änderung bestätigen"
+    },
+    "change": {
+      "seen": "Ich habe die Änderung gesehen",
+      "was": "Vorher:",
+      "now": "Jetzt:",
+      "time": "Zeit",
+      "place": "Ort",
+      "from": "Abholort",
+      "to": "Ausstiegsort",
+      "cancelled": "Das ist abgesagt.",
+      "backOn": "Es findet wieder statt.",
+      "moved": "Der Ort auf der Karte hat sich geändert.",
+      "noPlace": "Noch kein Ort"
     }
   },
   "meal": {
@@ -1250,7 +1300,9 @@
     "heroTitle": "Antworten und Bedürfnisse",
     "heroTagline": "Wer geantwortet hat, wer eine Erinnerung braucht und was die Küche wissen sollte.",
     "statsLabel": "Auf einen Blick",
-    "actionsHint": "Erinnere alle, die noch nicht geantwortet haben, mit einem Tipp."
+    "actionsHint": "Erinnere alle, die noch nicht geantwortet haben, mit einem Tipp.",
+    "confirmForHint": "Noch nicht bestätigt. Hast du mit jemandem gesprochen? Bestätige für die Person:",
+    "confirmFor": "Für {name} bestätigen"
   },
   "report": {
     "back": "Zurück zur Übersicht",
@@ -1359,7 +1411,10 @@
     "heroTagline": "Das Restaurant, die Fahrerin und das Spa sehen genau, was sie brauchen.",
     "emptyBody": "Füge das Restaurant oder das Busunternehmen hinzu und schick ihnen dann einen Link.",
     "moreFor": "Mehr für {name}",
-    "linkMenu": "Mehr für diesen Link"
+    "linkMenu": "Mehr für diesen Link",
+    "askVenues": "Noch nicht entschieden? Frag mehrere Lokale",
+    "askVenuesHint": "Eine Frage, Preise und Menüs nebeneinander.",
+    "seePage": "Ihre Seite ansehen"
   },
   "partnerView": {
     "for": "Für {partner}",
@@ -1440,7 +1495,9 @@
       "NETWORK": "Der Upload hat den Server nicht erreicht. Prüfe deine Verbindung und versuche es noch einmal.",
       "GENERIC": "Der Upload ist fehlgeschlagen. Versuche es noch einmal.",
       "TOO_LONG": "Dieses Video ist zu lang für die Pinnwand. Kürze es und versuche es noch einmal.",
-      "VIDEO_UNAVAILABLE": "Videos können gerade nicht hinzugefügt werden. Versuche es später noch einmal."
+      "VIDEO_UNAVAILABLE": "Videos können gerade nicht hinzugefügt werden. Versuche es später noch einmal.",
+      "PREVIEW": "Das ist nur eine Vorschau: Es wurde nichts gesendet.",
+      "VOICE_UNAVAILABLE": "Sprachnachrichten lassen sich gerade nicht senden. Schreib sie, oder versuche es später."
     },
     "preparing": "Wird vorbereitet…"
   },
@@ -1463,7 +1520,10 @@
     "converting": "Dieses Video wird umgewandelt, damit jedes Handy es abspielen kann. Bis dahin läuft es hier, wenn dieser Browser es kann.",
     "download": "Herunterladen",
     "downloadOriginal": "Original herunterladen ({size} MB)",
-    "downloadAll": "Alle herunterladen"
+    "downloadAll": "Alle herunterladen",
+    "heart": "{count, plural, =0 {Herz geben} one {Herz, bisher #} other {Herz, bisher #}}",
+    "notInBook": "Nicht ins Reisebuch",
+    "backInBook": "Im Reisebuch erlauben"
   },
   "documents": {
     "title": "Dokumente",
@@ -1540,7 +1600,9 @@
       "favouriteSnack": "Lieblingssnack auf Reisen",
       "hiddenTalent": "Verstecktes Talent",
       "dreamDestination": "Traumziel"
-    }
+    },
+    "interests": "Ich mag",
+    "interestsHint": "Bis zu {max, number}. Wer dasselbe mag, sieht, dass ihr es gemeinsam habt."
   },
   "chat": {
     "title": "Chat",
@@ -1647,7 +1709,34 @@
       "title": "Frühere Versionen",
       "version": "Geschrieben {time}"
     },
-    "questionHint": "Alle auf der Reise lesen das. Nimm alles heraus, was zeigt, wer gefragt hat."
+    "questionHint": "Alle auf der Reise lesen das. Nimm alles heraus, was zeigt, wer gefragt hat.",
+    "voice": {
+      "record": "Sprachnachricht aufnehmen",
+      "asking": "Erlaube das Mikrofon, dann geht es los.",
+      "recording": "Aufnahme läuft. Drücke Stopp, wenn du fertig bist.",
+      "stop": "Aufnahme stoppen",
+      "left": "{count, plural, one {noch # Sekunde} other {noch # Sekunden}}",
+      "discard": "Verwerfen",
+      "send": "Sprachnachricht senden",
+      "wordsLabel": "In Worten, für alle, die nicht zuhören können",
+      "wordsPlaceholder": "Ein paar Worte genügen",
+      "play": "Sprachnachricht abspielen, {time}",
+      "pause": "Pause",
+      "position": "Stelle in der Nachricht",
+      "positionOf": "{at} von {time}",
+      "speed": "Tempo: {speed}×",
+      "cannotPlay": "Sie lässt sich gerade nicht abspielen. Versuche es noch einmal.",
+      "line": "Sprachnachricht, {time}",
+      "addWords": "In Worten ergänzen",
+      "editingWords": "In Worten, für alle, die nicht zuhören können",
+      "tooLong": "Eine Sprachnachricht darf höchstens zwei Minuten lang sein.",
+      "problems": {
+        "denied": "Die App darf das Mikrofon nicht benutzen. Erlaube es für diese Seite in den Browser-Einstellungen.",
+        "none": "Kein Mikrofon gefunden.",
+        "short": "Das war zu kurz. Tippe auf das Mikrofon, sprich und tippe auf Stopp.",
+        "failed": "Die Aufnahme hat nicht geklappt. Versuche es noch einmal."
+      }
+    }
   },
   "map": {
     "title": "Karte",
@@ -1987,7 +2076,8 @@
     "defaultBy": "Wenn du nicht bis {when} wählst, reist du so: {way}.",
     "defaultAnyway": "Wenn du nicht wählst, reist du so: {way}.",
     "confirm": "Auswahl bestätigen",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "lightest": "Stößt am wenigsten aus"
   },
   "tickets": {
     "title": "Tickets",
@@ -2012,7 +2102,7 @@
     "subtitle": "Wähle, was am {day} passiert. Du kannst danach alles ändern.",
     "subtitleNoDay": "Wähle, was als Nächstes passiert. Du kannst danach alles ändern.",
     "searchLabel": "Stationen suchen",
-    "searchPlaceholder": "Boot, Taxi, Picknick, Golf…",
+    "searchPlaceholder": "Boot, Pizza, Wale, Karaoke…",
     "clearSearch": "Suche löschen",
     "categoriesLabel": "Arten von Stationen",
     "all": "Alle",
@@ -2094,7 +2184,81 @@
       "chart": "Diagramm",
       "people": "Gruppe",
       "check": "Haken",
-      "care": "Herz"
+      "care": "Herz",
+      "metro": "U-Bahn",
+      "nightTrain": "Nachtzug",
+      "cruise": "Kreuzfahrtschiff",
+      "campervan": "Campingbus",
+      "scooter": "E-Scooter",
+      "signpost": "Wegweiser",
+      "suitcase": "Koffer",
+      "balloon": "Heißluftballon",
+      "pancakes": "Pfannkuchen",
+      "iceCream": "Eis",
+      "foodTruck": "Foodtruck",
+      "noodles": "Nudelschüssel",
+      "pizza": "Pizza",
+      "teapot": "Teekanne",
+      "lantern": "Laterne",
+      "crayfish": "Flusskrebs",
+      "berries": "Beerenkorb",
+      "easel": "Staffelei",
+      "festival": "Festivalbühne",
+      "landmark": "Uhrturm",
+      "oldTown": "Alte Häuser",
+      "lighthouse": "Leuchtturm",
+      "sanctuary": "Buntglasfenster",
+      "ruins": "Antike Säulen",
+      "garden": "Gewächshaus und Blumen",
+      "planet": "Planet",
+      "telescope": "Teleskop",
+      "viewpoint": "Aussichtsfernrohr",
+      "fireworks": "Feuerwerk",
+      "key": "Schloss und Schlüssel",
+      "chefHat": "Kochmütze",
+      "karaoke": "Karaoke-Mikrofon",
+      "quiz": "Quiz-Buzzer",
+      "dice": "Würfel",
+      "arcade": "Arcade-Automat",
+      "miniGolf": "Minigolf-Windmühle",
+      "goKart": "Gokart",
+      "waterSlide": "Wasserrutsche",
+      "treasure": "Schatztruhe",
+      "magicHat": "Kaninchen im Hut",
+      "pottery": "Tontopf",
+      "disco": "Discokugel",
+      "climbing": "Klettern",
+      "swimming": "Schwimmen",
+      "running": "Laufschuh",
+      "trophy": "Pokal",
+      "skate": "Schlittschuh",
+      "sled": "Schlitten",
+      "husky": "Husky",
+      "surf": "Surfen",
+      "snorkel": "Schnorcheln",
+      "raft": "Raftingboot",
+      "horse": "Pferd",
+      "zipline": "Zipline",
+      "archery": "Zielscheibe",
+      "racket": "Schläger",
+      "moose": "Elch",
+      "whale": "Wal",
+      "tent": "Zelt",
+      "sunset": "Sonnenuntergang",
+      "farm": "Bauernhof",
+      "sprout": "Junge Pflanze",
+      "yoga": "Yogahaltung",
+      "massage": "Massage",
+      "hammock": "Hängematte",
+      "hotTub": "Badezuber",
+      "penguin": "Pinguin",
+      "puzzle": "Puzzleteile",
+      "badge": "Namensschild",
+      "wave": "Winkende Hand",
+      "birthday": "Geburtstagstorte",
+      "gift": "Geschenk",
+      "polaroids": "Sofortbilder",
+      "iceCube": "Eiswürfel"
     },
     "kinds": {
       "meetingPoint": {
@@ -2423,9 +2587,9 @@
         "keywords": "singen, Lieder, Mikrofon, Abend"
       },
       "quizNight": {
-        "name": "Quiz- oder Spieleabend",
+        "name": "Quizabend",
         "description": "Teams, Fragen und ein Sieger.",
-        "keywords": "Quiz, Kneipenquiz, Brettspiele, Spiele, Wettbewerb"
+        "keywords": "Quiz, Kneipenquiz, Pubquiz, Trivia, Fragen, Ratespiel, Wettbewerb"
       },
       "skiing": {
         "name": "Skifahren",
@@ -2440,7 +2604,7 @@
       "golf": {
         "name": "Golf",
         "description": "Eine Runde auf dem Platz oder die Driving Range; Teilnehmende melden sich an.",
-        "keywords": "Golfplatz, Driving Range, Minigolf, Putten"
+        "keywords": "Golfplatz, Driving Range, Putten, Abschlagzeit"
       },
       "fishing": {
         "name": "Angeln",
@@ -2455,7 +2619,7 @@
       "swimming": {
         "name": "Schwimmen",
         "description": "Ein Pool, ein See oder das Meer.",
-        "keywords": "schwimmen, Pool, baden, See, Wasserpark"
+        "keywords": "schwimmen, Pool, baden, See, Schwimmbad, Hallenbad, Freibad"
       },
       "teamGames": {
         "name": "Teamspiele",
@@ -2511,7 +2675,293 @@
         "name": "Abschied",
         "description": "Ein Dankeschön und Tschüss, bevor alle nach Hause fahren.",
         "keywords": "Abschied, Abschluss, danke, Ausklang, Ende"
+      },
+      "roadTrip": {
+        "name": "Roadtrip",
+        "description": "Ein Campingbus, eine Playlist und Stopps unterwegs.",
+        "keywords": "Campingbus, Camper, Wohnmobil, Van, Autoreise, fahren, Straße"
+      },
+      "scooterRide": {
+        "name": "E-Scooter",
+        "description": "Mit E-Scootern durch die Stadt gleiten.",
+        "keywords": "Elektroroller, E-Roller, Tretroller, Scooter, Leihroller"
+      },
+      "restStop": {
+        "name": "Rast unterwegs",
+        "description": "Beine vertreten, Toilette suchen, Kaffee holen.",
+        "keywords": "Pause, Rastplatz, Raststätte, Toilette, WC, Tankstelle, Autobahn"
+      },
+      "airportCheckIn": {
+        "name": "Check-in am Flughafen",
+        "description": "Koffer aufgeben, Pässe raus, gemeinsam durch die Kontrolle.",
+        "keywords": "Gepäck, Gepäckaufgabe, Sicherheitskontrolle, Reisepass, Terminal, Abflug, einchecken"
+      },
+      "foodTour": {
+        "name": "Food-Tour",
+        "description": "Sich durch die Stadt probieren, Stopp für Stopp.",
+        "keywords": "Streetfood, Verkostung, probieren, lokale Küche, Nudeln, Ramen, kulinarischer Spaziergang"
+      },
+      "pizzaNight": {
+        "name": "Pizzaabend",
+        "description": "Alle suchen sich ihre Lieblingspizza aus.",
+        "keywords": "Pizza, Pizzeria, Lieferdienst, Pasta, einfaches Abendessen, italienisch"
+      },
+      "afternoonTea": {
+        "name": "Afternoon Tea",
+        "description": "Eine Kanne Tee, Scones und kleine Kuchen.",
+        "keywords": "Tee, Teatime, Teestunde, Scones, Kuchen, Teehaus"
+      },
+      "iftar": {
+        "name": "Iftar",
+        "description": "Bei Sonnenuntergang gemeinsam das Fasten brechen.",
+        "keywords": "Ramadan, Fastenbrechen, Fasten, Datteln, Suhoor, Sonnenuntergang"
+      },
+      "crayfishParty": {
+        "name": "Flusskrebsfest",
+        "description": "Papierhüte, Lieder und ein Tisch voller Flusskrebse.",
+        "keywords": "Kräftskiva, Krebsfest, Krebse, Hummer, Meeresfrüchte, August, Papierhüte"
+      },
+      "oldTown": {
+        "name": "Altstadtbummel",
+        "description": "Kopfsteinpflaster, schiefe Häuser und Zeit zum Schauen.",
+        "keywords": "Altstadt, historisches Zentrum, Gassen, Kopfsteinpflaster, Spaziergang, bummeln"
+      },
+      "viewpoint": {
+        "name": "Aussichtspunkt",
+        "description": "Ein Stopp für die Aussicht, und für die Fotos.",
+        "keywords": "Aussicht, Ausblick, Panorama, Fotostopp, Aussichtsturm, Turm"
+      },
+      "lighthouse": {
+        "name": "Leuchtturm",
+        "description": "Die Wendeltreppe hinauf bis zum Licht.",
+        "keywords": "Küste, Meer, Turm, Klippen, Hafen"
+      },
+      "placeOfWorship": {
+        "name": "Kirche, Moschee oder Tempel",
+        "description": "Ein stiller Besuch an einem schönen Ort.",
+        "keywords": "Dom, Kathedrale, Kirche, Moschee, Tempel, Synagoge, Kloster, Kapelle"
+      },
+      "ruins": {
+        "name": "Antike Ruinen",
+        "description": "Säulen, Steine und Geschichten aus alter Zeit.",
+        "keywords": "Archäologie, römisch, griechisch, Tempel, Geschichte, Ausgrabung, Kulturerbe"
+      },
+      "garden": {
+        "name": "Botanischer Garten",
+        "description": "Blumen, Gewächshäuser und schattige Wege.",
+        "keywords": "Blumen, Park, Gewächshaus, Pflanzen, Rosen, botanisch"
+      },
+      "planetarium": {
+        "name": "Planetarium oder Science Center",
+        "description": "Planeten, Experimente und große Augen.",
+        "keywords": "Weltraum, Weltall, Planeten, Wissenschaftsmuseum, Sterne, Experimente"
+      },
+      "fireworks": {
+        "name": "Feuerwerk oder Lichtshow",
+        "description": "Blick nach oben: Der Himmel gibt eine Vorstellung.",
+        "keywords": "Lichtshow, Silvester, Neujahr, Lichterfest, Laser, Himmel"
+      },
+      "waterPark": {
+        "name": "Wasserpark",
+        "description": "Rutschen, Wellen und nasse Haare.",
+        "keywords": "Wasserrutsche, Rutschen, Erlebnisbad, Spaßbad, Freizeitbad, Pool, Wellenbad"
+      },
+      "balloonRide": {
+        "name": "Ballonfahrt",
+        "description": "Bei Sonnenaufgang über die Landschaft schweben.",
+        "keywords": "Heißluftballon, Ballon, Flug, Sonnenaufgang, Himmel, Korb"
+      },
+      "treasureHunt": {
+        "name": "Schatzsuche",
+        "description": "Hinweise, Karten und ein Preis am Ende.",
+        "keywords": "Schnitzeljagd, Hinweise, Karte, Geocaching, Stadtspiel, Rätsel, Rallye"
+      },
+      "miniGolf": {
+        "name": "Minigolf",
+        "description": "Windmühlen, Rampen und ein Glückstreffer.",
+        "keywords": "Mini-Golf, Putten, Abenteuergolf, Adventure Golf, Schwarzlicht"
+      },
+      "goKart": {
+        "name": "Kartfahren",
+        "description": "Helme auf, Motoren an.",
+        "keywords": "Gokart, Karting, Rennen, Rennstrecke, Kartbahn, Autos"
+      },
+      "arcade": {
+        "name": "Arcade oder VR",
+        "description": "Joysticks, Highscores und Revanchen.",
+        "keywords": "Videospiele, VR, Virtual Reality, Gaming, zocken, Flipper, Spiele"
+      },
+      "pottery": {
+        "name": "Töpfern oder Basteln",
+        "description": "Hände in den Ton: Alle machen etwas zum Mitnehmen.",
+        "keywords": "Keramik, Ton, Handwerk, Kunstkurs, malen, Kunsthandwerk, kreativ"
+      },
+      "danceNight": {
+        "name": "Tanzabend",
+        "description": "Licht runter, Musik rauf, Schuhe nach Belieben.",
+        "keywords": "Disco, tanzen, Club, DJ, Salsa, Volkstanz"
+      },
+      "magicShow": {
+        "name": "Zauber- oder Comedyshow",
+        "description": "Ein Kaninchen, ein Hut und viel zu lachen.",
+        "keywords": "Zauberer, Magie, Comedy, Kabarett, Stand-up, Zirkus, Illusion, Zaubertricks"
+      },
+      "boardGames": {
+        "name": "Spieleabend",
+        "description": "Würfel, Karten und freundschaftliche Rivalität.",
+        "keywords": "Brettspiele, Gesellschaftsspiele, Spiele, Würfel, Kartenspiele, Spielecafé, Schach"
+      },
+      "rafting": {
+        "name": "Rafting",
+        "description": "Wildwasser, ein Boot, und alle paddeln.",
+        "keywords": "Wildwasser, Fluss, Stromschnellen, Schlauchboot, Floß, Canyoning"
+      },
+      "surfing": {
+        "name": "Surfen",
+        "description": "Eine Welle erwischen, oder lachend ins Wasser fallen.",
+        "keywords": "Wellen, Wellenreiten, Surfbrett, Windsurfen, SUP, Stand-up-Paddling, Bodyboard"
+      },
+      "snorkelling": {
+        "name": "Schnorcheln oder Tauchen",
+        "description": "Die Fische dort treffen, wo sie wohnen.",
+        "keywords": "Schnorchel, Gerätetauchen, Tauchgang, Riff, unter Wasser, Freitauchen"
+      },
+      "iceSkating": {
+        "name": "Schlittschuhlaufen",
+        "description": "Runde um Runde übers Eis, und alle halten sich aneinander fest.",
+        "keywords": "Eislaufen, Schlittschuhe, Eisbahn, Eishalle, Eis, Eishockey"
+      },
+      "sledding": {
+        "name": "Rodeln",
+        "description": "Den Hang runter, wieder rauf, noch einmal.",
+        "keywords": "Schlitten, Schlittenfahren, Schnee, Rodelbahn, Bob, Tubing"
+      },
+      "dogSledding": {
+        "name": "Hundeschlittenfahrt",
+        "description": "Huskys, Schnee und ein stiller Wald.",
+        "keywords": "Husky, Huskys, Huskytour, Hunde, Schlitten, Mushing, Schnee, Lappland"
+      },
+      "zipline": {
+        "name": "Zipline oder Kletterwald",
+        "description": "Einhaken, festhalten und fliegen.",
+        "keywords": "Seilrutsche, Hochseilgarten, Baumwipfel, Abenteuerpark, Kletterpark"
+      },
+      "horseRiding": {
+        "name": "Reiten",
+        "description": "Ein ruhiger Ausritt durch die Landschaft.",
+        "keywords": "Pferde, Ausritt, Pony, Reitausflug, Islandpferde, Stall, Reiterhof"
+      },
+      "archery": {
+        "name": "Bogenschießen oder Axtwerfen",
+        "description": "Einatmen, zielen, loslassen.",
+        "keywords": "Pfeil und Bogen, Bogen, Pfeil, Axt, Zielscheibe, Darts"
+      },
+      "racketSports": {
+        "name": "Padel oder Tennis",
+        "description": "Doppel, lange Ballwechsel und eine Revanche.",
+        "keywords": "Padel, Tennis, Badminton, Federball, Tischtennis, Pingpong, Squash, Schläger"
+      },
+      "whaleWatching": {
+        "name": "Wale oder Delfine beobachten",
+        "description": "Draußen auf See, alle Augen auf dem Wasser.",
+        "keywords": "Walbeobachtung, Whale Watching, Walsafari, Wale, Delfine, Boot, Meer, Robben"
+      },
+      "farmVisit": {
+        "name": "Bauernhofbesuch",
+        "description": "Die Tiere kennenlernen und probieren, was dort wächst.",
+        "keywords": "Bauernhof, Hof, Tiere, Schafe, Käse, Land, Streichelzoo"
+      },
+      "berryPicking": {
+        "name": "Beeren und Pilze sammeln",
+        "description": "Mit dem Korb in den Wald.",
+        "keywords": "Beeren, Pilze, sammeln, Blaubeeren, Heidelbeeren, Pfifferlinge, Wald"
+      },
+      "camping": {
+        "name": "Camping",
+        "description": "Ein Zelt, ein Himmel voller Sterne und heißer Kakao.",
+        "keywords": "Zelt, zelten, Campingplatz, Glamping, Schlafsack, draußen schlafen"
+      },
+      "sunset": {
+        "name": "Sonnenuntergang schauen",
+        "description": "Einen schönen Platz finden und den Tag langsam ausklingen lassen.",
+        "keywords": "Sonnenuntergang, Abend, Abendsonne, Sonnenaufgang, goldene Stunde, Aussicht"
+      },
+      "stargazing": {
+        "name": "Sterne beobachten",
+        "description": "Decken, ein Teleskop und die Milchstraße.",
+        "keywords": "Sterne, Sternegucken, Teleskop, Astronomie, Nachthimmel, Milchstraße, Sternbilder, Sternwarte"
+      },
+      "hotSprings": {
+        "name": "Heiße Quellen oder Badezuber",
+        "description": "Warmes Wasser, kalte Luft, keine Eile.",
+        "keywords": "Whirlpool, Hot Tub, Thermalbad, Therme, Onsen, Jacuzzi, Badefass, Lagune"
+      },
+      "coldDip": {
+        "name": "Kaltes Bad",
+        "description": "Rein, raus und den ganzen Tag stolz darauf.",
+        "keywords": "Eisbaden, Winterschwimmen, kaltes Wasser, Eisbad, Eisloch, Abkühlung"
+      },
+      "icebreaker": {
+        "name": "Kennenlernspiel",
+        "description": "Ein kurzes Spiel, um einander kennenzulernen.",
+        "keywords": "Eisbrecher, kennenlernen, Vorstellungsrunde, Aufwärmen, Namen, Spiel, Icebreaker"
+      },
+      "photoChallenge": {
+        "name": "Foto-Challenge",
+        "description": "Eine Liste lustiger Motive zum Fotografieren, in Teams.",
+        "keywords": "Fotorallye, Fotojagd, Bilder, Kamera, Teams, Selfie, Fotospiel"
+      },
+      "volunteering": {
+        "name": "Mit anpacken",
+        "description": "Pflanzen, aufräumen oder aushelfen, und den Ort schöner hinterlassen.",
+        "keywords": "Ehrenamt, freiwillig, Müll sammeln, Strandreinigung, pflanzen, gemeinnützig, Nachhaltigkeit, helfen"
+      },
+      "birthday": {
+        "name": "Geburtstagsüberraschung",
+        "description": "Torte, Kerzen und ein Lied für einen besonderen Menschen.",
+        "keywords": "Geburtstag, Torte, Kuchen, Kerzen, feiern, Jubiläum, Jahrestag"
+      },
+      "giftExchange": {
+        "name": "Geschenketausch",
+        "description": "Kleine Geschenke, große Freude.",
+        "keywords": "Wichteln, Geschenke, Secret Santa, Schrottwichteln, Weihnachten, tauschen"
+      },
+      "awards": {
+        "name": "Preisverleihung",
+        "description": "Lustige Preise für alle: lautestes Schnarchen, schnellstes Packen…",
+        "keywords": "Preise, Pokale, Auszeichnungen, Awards, Medaillen, Siegerehrung, Abschlussabend"
       }
+    },
+    "lookAll": "Alle {count} Bilder",
+    "lookFewer": "Weniger Bilder",
+    "hearts": "{count, plural, one {# Herz aus der Gruppe} other {# Herzen aus der Gruppe}}",
+    "wished": "Die Gruppe wünscht sich",
+    "wishedHint": "Herzen von den Wunschkarten der Teilnehmenden. Niemand sieht, von wem sie sind.",
+    "wishAsk": "Noch keine Wünsche. Teilnehmende finden ihre Wunschkarten auf Meine Reise, bis die Reise beginnt.",
+    "ideas": {
+      "title": "Ideen würfeln",
+      "hint": "Drei Karten für diesen Tag. Behalte, was dir gefällt, und würfle den Rest neu.",
+      "roll": "Würfeln",
+      "again": "Noch einmal würfeln",
+      "keep": "Auf dem Tisch behalten: {name}",
+      "kept": "Bleibt liegen",
+      "dealt": "Auf dem Tisch: {names}",
+      "reasons": {
+        "after": "Passt gut nach „{step}“",
+        "flavour": "Neue Zutat: {flavour}",
+        "season": "Passt zur Jahreszeit",
+        "surprise": "Eine Überraschung"
+      }
+    },
+    "flavours": {
+      "title": "Die Zutaten der Reise",
+      "found": "{found} von {total}",
+      "hint": "Jede Art von Station bringt eine Zutat mit. Auch eine ruhige Reise ist eine gute Reise.",
+      "all": "Alle Zutaten sind drin: Diese Reise hat von allem etwas.",
+      "one": "{flavour}: {count, plural, =0 {noch nicht in der Reise} one {# Station} other {# Stationen}}",
+      "new": "Neue Zutat: {flavour}",
+      "newHint": "{found} von {total} Zutaten in dieser Reise.",
+      "newAll": "Das war die letzte: Diese Reise hat alle Zutaten."
     }
   },
   "facilities": {
@@ -3516,6 +3966,926 @@
       "body": "Leg eine Nachricht in die Zeitkapsel der Reise. Niemand kann sie vor dem {date} lesen.",
       "write": "Nachricht schreiben",
       "notNow": "Nicht jetzt"
+    }
+  },
+  "footprint": {
+    "title": "Der Fußabdruck der Reise",
+    "tagline": "Eine Schätzung, was An- und Weiterreisen ausstoßen.",
+    "back": "Antworten und Bedürfnisse",
+    "link": "Was die Fahrten ausstoßen, Strecke für Strecke, mit einer Datei für deinen Bericht.",
+    "organizersOnly": "Nur das Orgateam kann diese Seite öffnen.",
+    "empty": "Noch keine Fahrten im Plan",
+    "emptyBody": "Füge einen Bus, einen Zug oder einen Flug mit Abfahrts- und Ankunftsort hinzu, dann steht die Schätzung hier.",
+    "tonnes": "{n} t CO₂e",
+    "kilograms": "{n} kg CO₂e",
+    "distance": "{n} km",
+    "each": "Etwa {amount} pro Person, bei {people, plural, one {# Mitreisenden} other {# Mitreisenden}}",
+    "save": "Als CSV speichern",
+    "without": "{count, plural, one {# Strecke fehlt in der Summe: Ergänze ihre Orte oder gib an, womit die meisten auf eigene Faust fahren.} other {# Strecken fehlen in der Summe: Ergänze ihre Orte oder gib an, womit die meisten auf eigene Faust fahren.}}",
+    "people": "{count, plural, one {# Person} other {# Personen}}",
+    "cars": "{count, plural, one {# Auto} other {# Autos}}",
+    "none": "Keine Schätzung",
+    "undecided": "{count, plural, one {# Person hat noch nicht gewählt und zählt mit dem, was sie dann bekommt.} other {# Personen haben noch nicht gewählt und zählen mit dem, was sie dann bekommen.}}",
+    "about": "Eine Schätzung, keine Messung. Ein Auto zählt mit zwei Personen, wenn die Mitfahrten nichts anderes sagen, und Flüge enthalten die Wirkung in großer Höhe.",
+    "source": "Faktoren: britische Regierung, {year}",
+    "csv": {
+      "date": "Datum",
+      "leg": "Strecke",
+      "from": "Von",
+      "to": "Nach",
+      "km": "Kilometer",
+      "way": "Art",
+      "people": "Personen",
+      "kg": "kg CO₂e",
+      "total": "Summe"
+    }
+  },
+  "goodToKnow": {
+    "title": "Gut zu wissen",
+    "tagline": "{place}: Geld, Bräuche und ein paar Wörter",
+    "loadError": "Die Seite konnte nicht geladen werden",
+    "facts": "Auf einen Blick",
+    "currency": "Geld",
+    "sockets": "Steckdosen",
+    "socketTypes": "Typ {plugs} · {volts} V",
+    "traffic": "Verkehr",
+    "left": "Links: schau zuerst nach rechts",
+    "right": "Rechts: schau zuerst nach links",
+    "time": "Uhrzeit",
+    "sameTime": "Wie jetzt auf deinem Handy",
+    "ahead": "{hours, plural, one {# Stunde} other {# Stunden}} vor deinem Handy",
+    "behind": "{hours, plural, one {# Stunde} other {# Stunden}} hinter deinem Handy",
+    "water": "Leitungswasser",
+    "waterFine": "Kannst du trinken",
+    "waterAsk": "Frag vor Ort oder trink Wasser aus der Flasche",
+    "emergency": "Notruf",
+    "eu112": "112 gilt in der ganzen EU",
+    "holidays": "Feiertage",
+    "noHolidays": "Keine während der Reise",
+    "customs": "Was hier üblich ist",
+    "customsHint": "Das Übliche; von Ort zu Ort verschieden.",
+    "fromOrganizers": "Vom Orgateam",
+    "addNotes": "Eigene Hinweise hinzufügen",
+    "ownNotes": "Deine Hinweise für alle",
+    "ownNotesHint": "Stehen ganz oben auf dieser Seite, so wie du sie schreibst.",
+    "notes": {
+      "mostlyCard": "Karten gehen fast überall, und manche Orte nehmen kein Bargeld.",
+      "cardAndCash": "Karten gehen an den meisten Orten. Hab etwas Bargeld für Märkte, kleine Läden und Taxis dabei.",
+      "carryCash": "Nimm Bargeld mit: Viele Orte nehmen keine Karten, und Automaten sind nicht immer in der Nähe.",
+      "foreignCards": "Karten aus dem Ausland funktionieren hier nicht. Bring genug Bargeld für den ganzen Aufenthalt mit.",
+      "tipNone": "Trinkgeld wird nicht erwartet.",
+      "tipRound": "Trinkgeld ist klein: runde auf oder gib 5–10 % dazu, wenn du zufrieden warst.",
+      "tipTen": "Im Restaurant sind etwa 10 % üblich, wenn der Service nicht schon auf der Rechnung steht.",
+      "tipTwenty": "Trinkgeld gehört zum Lohn: 18–20 % im Restaurant, etwas für Taxi und Hotel.",
+      "bargain": "Auf Märkten kann man handeln. Bleib freundlich, und geh weiter, wenn es zu viel ist.",
+      "ramadan": "Die Reise fällt in den Ramadan: Viele essen erst nach Sonnenuntergang, Restaurants können tagsüber geschlossen sein, und es ist rücksichtsvoll, auf der Straße nicht zu essen oder zu trinken.",
+      "friday": "Freitag ist der Tag des Gebets. Läden und Sehenswürdigkeiten können mittags schließen.",
+      "sunday": "Die meisten Läden haben sonntags zu. Kauf am Samstag, was du brauchst.",
+      "lateDinner": "Abends isst man spät: Viele Küchen öffnen um 20:30 Uhr oder später.",
+      "stateShops": "Wein und Spirituosen gibt es in staatlichen Läden, die sonntags oft geschlossen sind.",
+      "noAlcohol": "Alkohol ist verboten oder schwer zu finden. Bring keinen mit.",
+      "mosque": "In Moscheen: Arme und Beine bedecken, Frauen auch das Haar, und die Schuhe an der Tür ausziehen. Während des Gebets warten Gäste draußen.",
+      "church": "In Kirchen: Schultern und Knie bedeckt, und leise sprechen.",
+      "shoesOff": "In Wohnungen zieht man die Schuhe aus.",
+      "rightHand": "Iss, gib und grüße mit der rechten Hand.",
+      "askPhoto": "Frag, bevor du Menschen fotografierst. Fotografiere nie Militär, Polizei, Kontrollpunkte oder Behörden.",
+      "publicAccess": "Alle dürfen in der Natur wandern, auch auf privatem Land. Halte Abstand zu Häusern und Feldern, und hinterlasse keine Spuren."
+    },
+    "money": {
+      "converter": "Was ist das in deinem Geld?",
+      "own": "Dein Geld",
+      "rate": "Wie viele {local} sind 1 {home}?",
+      "rateHint": "So, wie du ihn beim Wechseln bekommen hast. Bleibt nur auf diesem Handy.",
+      "amount": "Betrag in {currency}",
+      "swap": "Andersherum",
+      "source": "Kurs der Europäischen Zentralbank, {date}. Was du zahlst, kann abweichen.",
+      "noRate": "Hier gibt es keinen offiziellen Kurs. Trag deinen ein, dann wird damit gerechnet."
+    },
+    "phrases": {
+      "title": "Ein paar Wörter: {language}",
+      "hint": "Dein Handy spricht sie für dich.",
+      "listen": "Anhören: {phrase}",
+      "allergyCard": "Bei einer Allergie reicht kein Satz: Zeig deine <link>Allergiekarte</link>."
+    },
+    "checkEmergency": "Jede Reise beginnt mit 112. Prüfe, welche Nummer dort gilt, und <link>trag sie in den Reiseeinstellungen ein</link>."
+  },
+  "venues": {
+    "title": "Mehrere Lokale fragen",
+    "tagline": "Eine Frage, und die Antworten nebeneinander.",
+    "back": "Partner",
+    "ask": "Lokale fragen",
+    "empty": "Noch nichts gefragt",
+    "emptyBody": "Schreib einmal, was ihr braucht. Jedes Lokal bekommt eine E-Mail mit einer eigenen Seite und antwortet dort ohne Konto.",
+    "organizersOnly": "Nur das Orgateam kann Lokale fragen",
+    "askTitle": "Was sucht ihr?",
+    "askBody": "Das ist eine Frage, keine Buchung. In der App wird nichts bezahlt.",
+    "sendTo": "{count, plural, one {An # Lokal senden} other {An # Lokale senden}}",
+    "sendToNone": "Senden",
+    "sending": "Wird gesendet…",
+    "step": "Für welchen Programmpunkt?",
+    "stepHint": "Bei einer Mahlzeit kommt das Menü des gewählten Lokals in den Programmpunkt.",
+    "noStep": "Etwas anderes",
+    "what": "Worum es geht",
+    "whatHint": "Die Lokale sehen das statt des Namens eurer Reise.",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "past": "Dieser Zeitpunkt ist vorbei",
+    "people": "Wie viele Personen",
+    "budget": "Höchstens pro Person",
+    "currency": "Währung",
+    "wishes": "Wünsche",
+    "wishesPlaceholder": "Ein Tisch draußen, keine Musik, ein Geburtstagskuchen…",
+    "withNeeds": "Bedürfnisse der Gruppe als Zahlen zeigen",
+    "withNeedsHint": "Etwa „3 vegetarisch, 1 schwere Nussallergie“. Keine Namen, und nur von Mitgliedern, die mit Partnern teilen.",
+    "yourPhone": "Deine Telefonnummer",
+    "yourEmail": "Deine E-Mail",
+    "toWhom": "Wen fragst du?",
+    "venueN": "Lokal {n}",
+    "venueName": "Name",
+    "venueEmail": "E-Mail",
+    "venueLanguage": "Sprache",
+    "removeVenue": "Lokal {n} entfernen",
+    "addVenue": "Lokal hinzufügen",
+    "addBody": "Sie bekommen dieselbe Frage wie die anderen.",
+    "peopleCount": "{count, plural, one {# Person} other {# Personen}}",
+    "atMost": "höchstens {amount} pro Person",
+    "forStep": "Für den Programmpunkt: {step}",
+    "decided": "Entschieden",
+    "over": "Erledigt",
+    "menuFor": "Mehr zu {title}",
+    "close": "Anfrage beenden",
+    "sendAgain": "E-Mail erneut senden",
+    "sentAgain": "Erneut an {name} gesendet. Der Link in der früheren E-Mail gilt nicht mehr.",
+    "newLink": "Neuen Link kopieren",
+    "toPartners": "Partner öffnen",
+    "chosenNext": "Ruf an oder schreib, um die Buchung zu bestätigen. Unter Partner kannst du ihnen einen Link mit Zahlen und Bedürfnissen geben, immer aktuell.",
+    "chooseTitle": "{name} wählen?",
+    "chooseBody": "Damit ist die Anfrage für alle beendet.",
+    "closeTitle": "Anfrage beenden?",
+    "closeBody": "Die gefragten Lokale bekommen ein kurzes Dankeschön und können nicht mehr antworten.",
+    "choose": "Dieses wählen",
+    "chooseEmail": "Sie bekommen eine E-Mail, dass ihr gern kommt. Die Buchung bestätigst du selbst mit ihnen.",
+    "choosePartner": "Sie werden Partner der Reise.",
+    "chooseMenu": "Ihr Menü ersetzt das von {step}. Wessen Gericht wegfällt, wählt noch einmal.",
+    "chooseOthers": "Die anderen erfahren mit einem Dankeschön, dass ihr keine Antwort mehr braucht.",
+    "linkTitle": "Neuer Link für {name}",
+    "linkBody": "Kopiere ihn jetzt: Er wird nur einmal gezeigt. Der frühere Link gilt nicht mehr.",
+    "link": "Link",
+    "can": "Hat Platz für euch",
+    "cannot": "Diesmal leider nicht",
+    "notSent": "Die E-Mail konnte nicht gesendet werden",
+    "opened": "Am {date} geöffnet, noch keine Antwort",
+    "waiting": "Gefragt, noch nicht geöffnet",
+    "chosen": "Gewählt",
+    "each": "pro Person · {total} insgesamt",
+    "suits": "{count, plural, one {Das Menü passt für {n} von # mit Bedürfnissen} other {Das Menü passt für {n} von # mit Bedürfnissen}}",
+    "offerUntil": "Das Angebot gilt bis {date}",
+    "menu": "Das Menü",
+    "contains": "Enthält {list}"
+  },
+  "venueView": {
+    "unavailable": "Diese Seite ist nicht verfügbar",
+    "hello": "Guten Tag, {venue}",
+    "asks": "{name} fragt, ob Sie Platz für eine Gruppe haben.",
+    "someone": "Jemand aus einem Orgateam",
+    "closed": "Diese Anfrage ist erledigt. Vielen Dank für Ihre Zeit; Sie müssen nichts tun.",
+    "chosen": "{name} hat Sie ausgewählt und meldet sich zur Bestätigung. Noch ist nichts gebucht.",
+    "request": "Die Anfrage",
+    "when": "Wann",
+    "people": "Gäste",
+    "peopleCount": "{count, plural, one {# Person} other {# Personen}}",
+    "budget": "Budget",
+    "budgetEach": "Höchstens {amount} pro Person",
+    "wishes": "Wünsche",
+    "yourAnswer": "Ihre Antwort",
+    "until": "Sie können sie ändern, solange die Anfrage offen ist, längstens bis {date}.",
+    "canYou": "Können Sie die Gruppe aufnehmen?",
+    "yes": "Ja, das geht",
+    "no": "Leider nicht",
+    "price": "Preis pro Person",
+    "total": "{amount} für die ganze Gruppe",
+    "priceHint": "Die App rechnet die Summe aus.",
+    "badPrice": "Schreiben Sie einen Betrag, zum Beispiel 250",
+    "currency": "Währung",
+    "offerUntil": "Das Angebot gilt bis",
+    "menu": "Ein Menü",
+    "menuHint": "Wenn Sie mögen: mit Allergenen, damit die Gruppe sieht, dass alle essen können.",
+    "addMenu": "Menü hinzufügen",
+    "message": "Eine Nachricht",
+    "sent": "Vielen Dank. Ihre Antwort ist angekommen.",
+    "sending": "Wird gesendet…",
+    "send": "Antwort senden",
+    "sendAgain": "Antwort ändern",
+    "noBooking": "Eine Antwort ist ein Angebot, keine Buchung. Hier wird nichts bezahlt.",
+    "needs": "Bedürfnisse in der Gruppe",
+    "noNeeds": "Es wurden keine Bedürfnisse geteilt.",
+    "notShared": "{count, plural, one {# Person hat hier keine Bedürfnisse geteilt. Fragen Sie vor dem Servieren beim Orgateam nach.} other {# Personen haben hier keine Bedürfnisse geteilt. Fragen Sie vor dem Servieren beim Orgateam nach.}}",
+    "access": {
+      "wheelchair": "Nutzt einen Rollstuhl",
+      "reducedMobility": "Geht langsam oder nicht weit",
+      "hearing": "Hörbeeinträchtigung",
+      "vision": "Sehbeeinträchtigung",
+      "motionSickness": "Wird leicht reisekrank",
+      "restrooms": "Braucht eine Toilette in der Nähe",
+      "restBreaks": "Muss sich regelmäßig hinsetzen",
+      "coldMedication": "Medikament, das gekühlt werden muss",
+      "medicalDevice": "Medizinisches Gerät, das Strom braucht"
+    }
+  },
+  "bookings": {
+    "title": "Buchungen importieren",
+    "tagline": "Aus E-Mails, Kalenderdateien und Wallet-Karten.",
+    "back": "Plan",
+    "organizersOnly": "Nur das Orgateam kann Buchungen importieren.",
+    "archived": "Diese Reise ist archiviert. Öffne sie wieder, um Programmpunkte hinzuzufügen.",
+    "drop": "Buchungsdateien hier ablegen",
+    "pick": "Dateien auswählen",
+    "reading": "Wird gelesen…",
+    "private": "Die Dateien werden in deinem Browser gelesen. Nichts wird gesendet oder gespeichert, bevor du es hinzufügst.",
+    "nothing": "{name}: keine Buchung gefunden. Nicht jeder Absender schreibt sie so, dass Apps sie lesen können.",
+    "unknownFile": "{name}: Diese Art von Datei kann die App nicht lesen.",
+    "found": "{count, plural, one {# Buchung gefunden} other {# Buchungen gefunden}}",
+    "foundHint": "Sieh dir jede an, bevor du sie hinzufügst.",
+    "showReferences": "Buchungsnummern allen zeigen",
+    "referencesShown": "Zusammen mit einem Namen reicht die Nummer oft, um eine Buchung zu ändern oder zu stornieren.",
+    "referencesHidden": "Sie kommen stattdessen zu deinen Dokumenten, die nur du und das Orgateam sehen.",
+    "referenceLine": "Buchungsnummer: {reference}",
+    "phoneLine": "Telefon: {phone}",
+    "referenceTitle": "Buchung: {title}",
+    "referenceLost": "Der Programmpunkt ist hinzugefügt, aber die Nummer ließ sich nicht speichern: {reference}",
+    "leaveOut": "{title} weglassen",
+    "added": "Hinzugefügt",
+    "add": "Zum Plan hinzufügen",
+    "change": "Ändern",
+    "kindOf": "Was {title} ist",
+    "kinds": {
+      "flight": "Flug",
+      "train": "Zug",
+      "bus": "Bus",
+      "ferry": "Fähre",
+      "car": "Mietwagen",
+      "taxi": "Taxi",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "meal": "Essen",
+      "event": "Veranstaltung",
+      "other": "Anderes"
+    },
+    "titles": {
+      "flight": "Flug nach {to}",
+      "train": "Zug nach {to}",
+      "bus": "Bus nach {to}",
+      "ferry": "Fähre nach {to}",
+      "car": "Mietwagen nach {to}",
+      "taxi": "Taxi nach {to}",
+      "checkIn": "Check-in: {place}",
+      "checkOut": "Check-out: {place}"
+    },
+    "warnings": {
+      "cancelled": "Laut Datei ist das abgesagt.",
+      "twin": "Steht anscheinend schon im Plan: {title}",
+      "outside": "Außerhalb der Reisetage.",
+      "noTime": "Die Datei nennt keine Uhrzeit. Das ist die übliche.",
+      "noZone": "Die Datei nennt keine Zeitzone. Gelesen als Ortszeit der Reise."
+    },
+    "incomplete": "Etwas fehlt. Öffne sie mit „Ändern“.",
+    "addAll": "Alle hinzufügen ({count})",
+    "toPlan": "Plan öffnen",
+    "papers": "PDF-Dateien",
+    "papersHint": "Die App liest keine PDFs. Bewahre sie bei deinen Dokumenten auf, für dich und das Orgateam.",
+    "keep": "Als Dokument behalten",
+    "kept": "Behalten",
+    "notKept": "Die Datei ließ sich nicht speichern. Versuch es noch einmal.",
+    "how": "Wie bekomme ich eine Buchung als Datei?",
+    "howTo": {
+      "gmail": "Gmail am Computer: E-Mail öffnen, die drei Punkte, dann „Nachricht herunterladen“.",
+      "apple": "Apple Mail am Mac: die E-Mail auf den Schreibtisch ziehen.",
+      "outlook": "Outlook: die E-Mail als Datei mit der Endung .eml speichern. Dateien mit .msg kann die App nicht lesen.",
+      "pass": "Wallet: die Datei mit der Endung .pkpass im Anhang der E-Mail.",
+      "calendar": "Kalender: die Datei mit der Endung .ics, aus der E-Mail oder über „Zum Kalender hinzufügen“ auf der Buchungsseite."
+    }
+  },
+  "rollCall": {
+    "title": "Anwesenheit",
+    "tagline": "Sind alle da?",
+    "guidesOnly": "Nur Orgateam und Gruppenleitungen können zählen.",
+    "archived": "Diese Reise ist archiviert.",
+    "who": "Wer sollte da sein?",
+    "whoHint": "Wer einen Programmpunkt auslässt, gilt nicht als fehlend.",
+    "everyone": "Alle auf der Reise",
+    "start": "Zählen beginnen",
+    "startedBy": "begonnen von {name} um {time}",
+    "count": "{here} von {all} da",
+    "left": "{count, plural, =0 {Alle sind da.} one {# Person fehlt} other {# Personen fehlen}}",
+    "allHere": "Alle sind da.",
+    "waiting": "{count, plural, =0 {Kein Netz. Mach ruhig weiter, es wird später gesendet.} one {# Häkchen wartet auf Netz.} other {# Häkchen warten auf Netz.}}",
+    "scan": "Codes scannen",
+    "end": "Zählung beenden",
+    "endAnyway": "{count, plural, one {Beenden, # fehlt} other {Beenden, # fehlen}}",
+    "missing": "Es fehlen",
+    "missingHint": "Tippe auf den Namen, wenn du die Person siehst.",
+    "markHere": "{name} ist da",
+    "call": "Nummer in der Teilnehmerliste suchen",
+    "here": "Da ({count})",
+    "undo": "Rückgängig",
+    "undoFor": "{name} ist doch nicht da",
+    "away": "Nicht erwartet",
+    "awayHint": "Sie lassen den Programmpunkt aus oder haben sich nicht angemeldet. Tippe, wenn sie doch da sind.",
+    "past": "Frühere Zählungen",
+    "pastHint": "Die letzte jedes Tages. Mitglieder sehen sie nicht.",
+    "missingNames": "Es fehlten: {names}",
+    "aim": "Halte die Kamera auf ein Namensschild oder Armband.",
+    "unknownCode": "Dieser Code gehört nicht zu dieser Reise.",
+    "picture": "Bild der Kamera",
+    "cameraDenied": "Der Browser darf die Kamera nicht nutzen. Erlaube es in seinen Einstellungen oder hake die Namen von Hand ab.",
+    "cameraNone": "Keine Kamera gefunden. Hake die Namen von Hand ab."
+  },
+  "tags": {
+    "title": "Namensschilder und Anhänger",
+    "tagline": "Zum Tragen und fürs Gepäck. Wer eins findet, kann dich anrufen.",
+    "organizersOnly": "Nur das Orgateam kann Namensschilder und Anhänger drucken.",
+    "archived": "Diese Reise ist archiviert: keine neuen Codes.",
+    "phone": "Wen man anruft, wenn eins gefunden wird",
+    "phoneHint": "Wer einen Code scannt, sieht nur diese Nummer: keinen Namen, keine Reise, keinen Ort. Die Codes gelten bis eine Woche nach der Reise.",
+    "print": "Drucken",
+    "printHint": "Druck sie erneut, wann du willst: Die Codes bleiben gleich.",
+    "what": "Was gedruckt wird",
+    "kinds": {
+      "badge": "Namensschilder",
+      "wristband": "Armbänder",
+      "luggage": "Gepäckanhänger"
+    },
+    "one": {
+      "badge": "Namensschild",
+      "wristband": "Armband",
+      "luggage": "Gepäckanhänger"
+    },
+    "about": {
+      "badge": "Mit dem Namen in großer Schrift. Gruppenleitungen können es bei der Anwesenheit scannen.",
+      "wristband": "Für Kinder und Klassenfahrten. Der Name steht auf dem Ende, das du abschneidest, am Handgelenk liest ihn niemand. Gruppenleitungen können es bei der Anwesenheit scannen.",
+      "luggage": "Der Name steht auf dem Streifen, den du abschneidest: Der Anhänger verrät nicht, wem das Gepäck gehört."
+    },
+    "withTrip": "Name und Tage der Reise drucken",
+    "withPhone": "Auch die Telefonnummer drucken",
+    "withPhoneHint": "Hilft, wenn niemand scannen kann. Änderst du die Nummer später, bleibt auf dem Papier die alte.",
+    "who": "Für {count} von {all}",
+    "all": "Alle auswählen",
+    "nobody": "Einzeln auswählen",
+    "preview": "So sieht es aus",
+    "printCount": "{count, plural, one {# drucken} other {# drucken}}",
+    "paper": "Auf A4 bei 100 %. „Als PDF speichern“ findest du im selben Fenster.",
+    "ifFound": "Gefunden? Bitte scannen oder anrufen",
+    "code": "Code für {name}",
+    "inUse": "Ist eins verloren?",
+    "inUseHint": "Ist es endgültig weg, beende den Code und druck ein neues.",
+    "see": "Ansehen, was der Code zeigt: {kind}",
+    "lost": "Verloren",
+    "lostFor": "Verloren: {kind}",
+    "endTitle": "Diesen Code beenden?",
+    "endBody": "Wer das alte findet, kann dich darüber nicht mehr anrufen. Der nächste Druck für {name} bekommt einen neuen Code.",
+    "end": "Code beenden",
+    "whose": "Wem gehört es?"
+  },
+  "foundTag": {
+    "person": "Diese Person gehört zu einer Gruppe",
+    "personHelp": "Bitte rufen Sie die Gruppe an und bleiben Sie zusammen, bis jemand kommt. Danke!",
+    "thing": "Das gehört jemandem auf einer Reise",
+    "thingHelp": "Bitte rufen Sie an, dann wird es abgeholt. Danke!",
+    "call": "{phone} anrufen",
+    "private": "Diese Seite zeigt keinen Namen und keinen Ort und teilt niemandem mit, dass Sie sie geöffnet haben.",
+    "ended": "Dieser Code wird nicht mehr verwendet",
+    "endedHelp": "Die Reise ist vorbei oder ein neuer Code hat ihn ersetzt. Braucht jemand Hilfe, fragen Sie Personal in der Nähe oder rufen Sie den Notruf an.",
+    "noAnswer": "Die Seite konnte nicht geladen werden",
+    "noAnswerHelp": "Versuchen Sie es gleich noch einmal. Vielleicht steht neben dem Code eine Telefonnummer."
+  },
+  "book": {
+    "title": "Reisebuch",
+    "tagline": "Eure gemeinsamen Tage, in Fotos und eigenen Worten.",
+    "questions": {
+      "best": "Was war der schönste Moment?",
+      "laugh": "Worüber hast du gelacht?",
+      "surprise": "Was hat dich überrascht?",
+      "taste": "Was hat am besten geschmeckt?",
+      "thanks": "Wofür bist du dankbar?"
+    },
+    "cardHint": "Eine Zeile fürs Reisebuch. Die Gruppe liest sie ab dem letzten Abend.",
+    "sign": "Meinen Vornamen darunter setzen",
+    "signHint": "Ohne ihn erfährt niemand, wer die Zeile geschrieben hat, auch das Orgateam nicht.",
+    "notToday": "Heute nicht",
+    "takeBack": "Zurücknehmen",
+    "kept": "Sie steht im Reisebuch. Dort kannst du sie noch ändern.",
+    "queued": "Auf diesem Handy gespeichert. Sie wird gesendet, sobald es Netz gibt.",
+    "open": "Reisebuch öffnen",
+    "opensAt": "Das Buch öffnet sich am {date} um {time}.",
+    "opensHint": "Bis dahin siehst nur du deine Zeilen. Die Fotos mit den meisten Herzen kommen hinein: Vergib deine an der Fotowand.",
+    "toPhotos": "Fotos Herzen geben",
+    "yourLines": "Deine Zeilen",
+    "yourLinesHint": "Eine pro Tag. Du kannst sie ändern, bis die Reise archiviert ist.",
+    "write": "Zeile schreiben",
+    "change": "Ändern",
+    "leftOut": "Das Orgateam hat diese Zeile aus dem Buch gelassen.",
+    "choose": "Inhalt auswählen",
+    "chosen": "Fertig",
+    "printTitle": "Auf Papier",
+    "printHint": "A4-Seiten, am besten beidseitig. „Als PDF speichern“ findest du im selben Fenster.",
+    "print": "Drucken oder als PDF speichern",
+    "drawing": "Die Karten werden gezeichnet…",
+    "day": "Tag {n}",
+    "noPhotos": "Keine Fotos von diesem Tag.",
+    "photo": "Ein Foto von der Reise",
+    "hearts": "{count, plural, one {# Herz} other {# Herzen}}",
+    "leaveOut": "Weglassen",
+    "leavePhoto": "Dieses Foto aus dem Buch lassen",
+    "putBack": "Wieder aufnehmen",
+    "notInBook": "Nicht im Buch",
+    "notInBookHint": "Ein anderes Foto rückt nach.",
+    "someoneAsked": "Jemand hat darum gebeten. Es bleibt draußen.",
+    "whole": "Der ganze Weg",
+    "wholeHint": "Alle Programmpunkte auf einer Karte. Die Zahlen sind die Tage. Daraus wird auch ein Poster.",
+    "mapOf": "Karte von Tag {n}",
+    "with": "Mit {names}",
+    "paperSize": "Papiergröße",
+    "printPoster": "Poster drucken",
+    "noMap": "Die Karte konnte auf diesem Gerät nicht gezeichnet werden."
+  },
+  "preview": {
+    "title": "Die Reise sehen als …",
+    "tagline": "Schau sie dir an, wie die anderen sie sehen werden, noch vor ihnen.",
+    "who": "Wer bist du für einen Moment?",
+    "member": "Mitreisende",
+    "guide": "Gruppenleitung",
+    "needsHint": "Füge Bedürfnisse hinzu und sieh, wie Menüs, Warnungen und Orte damit aussehen. Sie gehören niemand Bestimmtem.",
+    "diet": "Ernährung",
+    "noAlcohol": "Kein Alkohol",
+    "allergens": "Allergien",
+    "severe": "Schwere Allergie",
+    "access": "Zugang und Komfort",
+    "start": "Reise zeigen",
+    "safe": "Niemand merkt es, und nichts, was du antippst, wird gesendet oder gespeichert. Du bleibst als du selbst angemeldet, und es gilt nur in diesem Tab.",
+    "strip": {
+      "label": "Vorschau",
+      "member": "Du siehst die Reise wie Mitreisende",
+      "guide": "Du siehst die Reise wie eine Gruppenleitung",
+      "withNeeds": "mit Bedürfnissen",
+      "nothingSent": "Nichts wird gesendet oder gespeichert.",
+      "refused": "Das wurde nicht gesendet: Es ist nur eine Vorschau.",
+      "stop": "Beenden"
+    },
+    "closed": {
+      "back": "Zu Meine Reise",
+      "own": {
+        "title": "Dieser Bildschirm gehört jeder Person selbst",
+        "body": "Mitreisende sehen hier ihre eigenen Sachen. Eine Vorschau würde nur deine zeigen, deshalb zeigt sie nichts."
+      },
+      "organizers": {
+        "title": "Nur das Orgateam hat diesen Bildschirm",
+        "body": "Die anderen sehen ihn nie, nicht einmal einen Link dorthin. Beende die Vorschau, um ihn zu benutzen."
+      },
+      "guides": {
+        "title": "Nur Orgateam und Gruppenleitungen haben diesen Bildschirm",
+        "body": "Sieh dir die Reise als Gruppenleitung an, dann siehst du ihn."
+      }
+    },
+    "partners": {
+      "title": "Die Seiten der Partner",
+      "hint": "Genau das, was jeder Link zeigt. Hier zu schauen zählt nicht als Besuch.",
+      "none": "Kein Partner hat gerade einen gültigen Link.",
+      "toPartners": "Zu Partner",
+      "unnamed": "Ein Partner",
+      "theirPage": "Das ist die Seite, die {partner} bekommt, in deiner Sprache. Die Knöpfe sind hier ausgeschaltet."
+    },
+    "ownSettings": "Hier haben alle auch ihre eigenen Einstellungen: Sprache, Aussehen, Mitteilungen. Deine sind wieder da, wenn du die Vorschau beendest."
+  },
+  "wifi": {
+    "title": "WLAN",
+    "network": "Netzwerk",
+    "password": "Passwort",
+    "open": "Kein Passwort: Das Netzwerk ist offen.",
+    "copy": "Passwort kopieren",
+    "showCode": "Code zeigen",
+    "print": "Für die Tür drucken",
+    "scan": "Richte die Handykamera auf den Code, um dich zu verbinden.",
+    "codeLabel": "Code zum Verbinden mit {name}",
+    "editor": {
+      "on": "Hier gibt es WLAN",
+      "hint": "Die Gruppe sieht es beim Programmpunkt, mit einem Code zum Scannen. Partner und Bildschirme nie. Es wird gelöscht, wenn die Reise archiviert wird.",
+      "networkHint": "Genau so, wie Handys es anzeigen.",
+      "passwordHint": "8 bis 63 Zeichen. Leer lassen, wenn das Netzwerk offen ist.",
+      "note": "Gut zu wissen",
+      "noteHint": "Zum Beispiel: mit Zimmernummer und Nachname anmelden."
+    }
+  },
+  "nearby": {
+    "title": "In der Nähe",
+    "hint": "Wird auf der Karte gezeigt, nur auf diesem Handy.",
+    "kinds": {
+      "toilet": "Toilette",
+      "water": "Trinkwasser",
+      "pharmacy": "Apotheke",
+      "atm": "Geldautomat"
+    },
+    "zoomIn": "Hineinzoomen, um sie zu sehen",
+    "fromYou": "Von deinem Standort",
+    "fromStep": "Von {step}",
+    "looking": "Suche auf der Karte …",
+    "none": "Nicht gefunden innerhalb von 15 Minuten zu Fuß: {kinds}.",
+    "honest": "Aus OpenStreetMap, das nicht jeden Ort kennt. Er kann geschlossen sein, Geld kosten oder Stufen haben.",
+    "directionsTo": "Route: {place}",
+    "nearestToilet": "Nächste Toilette auf der Karte: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Von einer früheren Reise",
+    "partnersHint": "Partner von Reisen, die du früher organisiert hast. Fügst du einen hinzu, werden seine Kontaktdaten in diese Reise kopiert.",
+    "times": "{count, plural, one {# Reise} other {# Reisen}}",
+    "lastFor": "Zuletzt: {title}, {date}",
+    "lastOn": "Zuletzt: {date}",
+    "add": "Hinzufügen",
+    "addName": "{name} hinzufügen",
+    "added": "{name} ist jetzt in dieser Reise. Erstelle einen Link, sobald du weißt, für welche Programmpunkte.",
+    "showAll": "Alle {count} anzeigen",
+    "menuButton": "Mit einem früheren Menü beginnen",
+    "menuPick": "Menü von {name}, {date}, verwenden",
+    "menuTaken": "Das ist das Menü von {name}, {date}. Kläre es vor dem Speichern mit dem Restaurant: Gerichte, Allergene und Preise können sich geändert haben.",
+    "noteAdd": "Notiz für das nächste Mal schreiben",
+    "noteTitle": "Für das nächste Mal",
+    "noteWho": "Nur die Organisatoren dieser Reise sehen sie, auch wenn sie hier auf einer anderen Reise wieder einen Programmpunkt planen.",
+    "noteLabel": "Was man sich merken sollte",
+    "noteHint": "Über den Ort, nicht über Menschen.",
+    "notePlaceholder": "Den Termin um 10 Uhr buchen, später wird es voll.",
+    "notesTitle": "Vom letzten Mal hier",
+    "noteChip": "Letztes Mal: {text}",
+    "thisTrip": "früher auf dieser Reise"
+  },
+  "aurora": {
+    "good": "Gute Chancen auf {pole, select, south {Südlichter} other {Nordlichter}} heute Nacht",
+    "some": "Kleine Chance auf {pole, select, south {Südlichter} other {Nordlichter}} heute Nacht",
+    "open": "Der Himmel soll klar genug sein.",
+    "but": {
+      "clouds": "Wolken erwartet: Achte auf Lücken",
+      "unknown": "Die Bewölkung ist noch nicht bekannt",
+      "low": "Tief über dem Horizont, im {pole, select, south {Süden} other {Norden}}"
+    },
+    "tipsTitle": "So siehst du sie",
+    "tips": {
+      "dark": "Geh weg von Straßenlaternen und gib deinen Augen zehn Minuten im Dunkeln.",
+      "look": "Schau nach {pole, select, south {Süden} other {Norden}}, und senkrecht nach oben, wenn sie stark sind.",
+      "camera": "Der Nachtmodus des Handys zeigt mehr als das Auge: Halte es ruhig.",
+      "warm": "Zieh dich wärmer an, als du denkst: Du wirst still stehen."
+    },
+    "source": "Vorhersage des Space Weather Prediction Center der NOAA (K-Index {kp}), mit den Wolken aus dem Wetter der App. Versprechen kann sie niemand.",
+    "hours": "{from} bis {to}"
+  },
+  "talk": {
+    "title": "Etwas zum Reden",
+    "another": "Noch eins",
+    "choose": "Auswählen, was du magst",
+    "card": "Gemeinsam: {things}",
+    "both": "Das haben du und {name} gemeinsam: {things}",
+    "alike": {
+      "dreamDestination": "Du und {name} habt dasselbe Traumziel: {answer}",
+      "hometown": "Du und {name} kommt aus demselben Ort: {answer}",
+      "favouriteSnack": "Du und {name} habt denselben liebsten Reisesnack: {answer}"
+    },
+    "ask": "Frag {name} danach: {about}",
+    "interests": {
+      "hiking": "Wandern",
+      "climbing": "Klettern",
+      "cycling": "Radfahren",
+      "running": "Laufen",
+      "swimming": "Schwimmen",
+      "skiing": "Skifahren",
+      "football": "Fußball",
+      "dancing": "Tanzen",
+      "yoga": "Yoga",
+      "sailing": "Segeln",
+      "fishing": "Angeln",
+      "camping": "Camping",
+      "gardening": "Gärtnern",
+      "pets": "Haustiere",
+      "birds": "Vögel beobachten",
+      "photography": "Fotografieren",
+      "drawing": "Zeichnen und Malen",
+      "crafts": "Stricken und Handarbeit",
+      "building": "Bauen und Reparieren",
+      "cooking": "Kochen",
+      "baking": "Backen",
+      "coffee": "Guter Kaffee",
+      "reading": "Lesen",
+      "films": "Filme und Serien",
+      "playingMusic": "Musizieren",
+      "singing": "Singen",
+      "boardGames": "Brettspiele",
+      "videoGames": "Videospiele",
+      "puzzles": "Rätsel und Quiz",
+      "history": "Geschichte",
+      "museums": "Kunst und Museen",
+      "languages": "Sprachen",
+      "stars": "Sterne und Weltraum",
+      "technology": "Technik"
+    }
+  },
+  "easyRead": {
+    "setting": "Leicht zu lesen",
+    "settingHint": "Programmpunkte in kurzen Sätzen, mit mehr Luft. Nur auf diesem Handy; niemand sonst sieht, dass es an ist.",
+    "settingSimple": "An, weil die einfache Ansicht an ist.",
+    "whole": "Ganzen Text zeigen",
+    "easier": "Leichter zu lesen",
+    "read": "Vorlesen",
+    "stop": "Vorlesen beenden",
+    "editor": {
+      "add": "Leichtere Fassung schreiben",
+      "label": "Eine leichtere Fassung",
+      "hint": "Was alle wissen müssen, in kurzen Sätzen und einfachen Wörtern. Für alle, die müde sind, die Sprache erst lernen oder schwer lesen.",
+      "fine": "Kurze Sätze und kurze Wörter: leicht zu lesen.",
+      "sentences": "Lange Sätze. Versuch, unter {max, number} Wörtern zu bleiben:",
+      "sentence": "„{start}…“, {count, plural, one {# Wort} other {# Wörter}}",
+      "words": "Lange Wörter:"
+    }
+  },
+  "soundtrack": {
+    "title": "Der Soundtrack der Reise",
+    "tagline": "Lieder für unterwegs, von euch allen.",
+    "loadError": "Die Lieder konnten nicht geladen werden.",
+    "add": "Lied hinzufügen",
+    "addTitle": "Ein Lied für die Reise",
+    "addDo": "Hinzufügen",
+    "song": "Lied",
+    "artist": "Interpret",
+    "why": "Warum gerade dieses",
+    "whyPlaceholder": "Das haben wir letztes Jahr auf der Fähre gesungen",
+    "songs": "Eure Lieder",
+    "songsHint": "Bis zu {max, number} pro Person. Ein Herz sagt „ich auch“, und die beliebtesten stehen oben.",
+    "empty": "Noch keine Lieder",
+    "emptyHint": "Was soll unterwegs laufen?",
+    "heart": "Ich auch: {title}, {count, plural, one {# Herz} other {# Herzen}}",
+    "remove": "{title} entfernen",
+    "confirmRemove": "„{title}“ aus dem Soundtrack entfernen?",
+    "playlist": "Geteilte Playlist",
+    "playlistHint": "Öffnet sich beim Musikdienst, wenn du darauf tippst.",
+    "openIn": "In {service} öffnen",
+    "addPlaylist": "Geteilte Playlist hinzufügen",
+    "editPlaylist": "Playlist ändern",
+    "playlistBody": "Erstell die Playlist in deinem Musikdienst, lass andere dort etwas hinzufügen und füg den Link hier ein. Die App speichert nur den Link.",
+    "link": "Link",
+    "linkHint": "Leer lassen, um die Playlist zu entfernen.",
+    "known": "Eine Playlist bei {service}.",
+    "unknown": "Das ist kein Link zu einer Playlist, den die App kennt. Möglich sind Links von {services}.",
+    "count": "{count, plural, one {# Lied} other {# Lieder}} aus der Gruppe",
+    "rowEmpty": "Was läuft unterwegs?",
+    "all": "Alle Lieder",
+    "scan": "Unsere Playlist bei {service}. Richte die Handykamera auf den Code, um sie wieder zu hören."
+  },
+  "soundscape": {
+    "title": "Dem Ort zuhören",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "stopLong": "Geräusche des Ortes ausschalten",
+    "choice": "Wie es klingt",
+    "places": {
+      "step": "Hier",
+      "water": "Wasser",
+      "nature": "Natur",
+      "town": "Stadt"
+    },
+    "hint": "Entsteht auf deinem Handy, nichts wird heruntergeladen. Es endet, wenn du „Meine Reise“ verlässt.",
+    "kinds": {
+      "waves": "Wellen",
+      "gulls": "Möwen",
+      "leaves": "Blätter",
+      "birds": "Vögel",
+      "crickets": "Grillen",
+      "town": "Stadtgemurmel",
+      "rain": "Regen",
+      "thunder": "Donner",
+      "wind": "Wind",
+      "horn": "Ein Nebelhorn in der Ferne"
+    }
+  },
+  "receipts": {
+    "title": "Belege",
+    "tagline": "Hast du etwas ausgelegt, das die Reise zahlen soll? Schick den Beleg hier.",
+    "taglineOrganizer": "Was Teilnehmende für die Reise ausgelegt haben und was ihr erstattet.",
+    "add": "Beleg hinzufügen",
+    "loadError": "Die Belege konnten nicht geladen werden. Versuche es noch einmal.",
+    "offTitle": "Belege sind ausgeschaltet",
+    "offMember": "Die Organisatoren dieser Reise erstatten keine Belege über die App.",
+    "offOrganizer": "Schalte sie ein, dann können Teilnehmende ein Foto von dem schicken, was sie für die Reise ausgelegt haben. Du genehmigst hier und erstattest es wie gewohnt.",
+    "offNow": "Belege sind ausgeschaltet: Es kann nichts Neues geschickt werden.",
+    "turnOn": "Belege einschalten",
+    "change": "Ändern",
+    "rules": {
+      "title": "Was erstattet wird",
+      "none": "Sag es den Teilnehmenden hier, bevor sie etwas schicken.",
+      "body": "Das lesen Teilnehmende, bevor sie einen Beleg schicken.",
+      "note": "Was ihr erstattet",
+      "notePlaceholder": "Mahlzeiten bis 150 kr und Busfahrkarten",
+      "currency": "Eure Währung",
+      "currencyHint": "Ein neuer Beleg beginnt damit. Teilnehmende können eine andere wählen.",
+      "turnOff": "Belege ausschalten"
+    },
+    "waiting": "Warten auf eine Antwort",
+    "toPay": "Zu erstatten",
+    "toPayHint": "Erstatte es wie gewohnt und hake es dann hier ab.",
+    "paidBack": "Erstattet",
+    "paidBackTo": "{name}: erstattet",
+    "done": "Erledigt ({count})",
+    "yours": "Deine Belege",
+    "emptyTitle": "Noch keine Belege",
+    "emptyMember": "Ein Foto des Belegs und der Betrag genügen.",
+    "emptyOrganizer": "Wenn jemand einen schickt, erscheint er hier.",
+    "status": {
+      "sent": "Gesendet",
+      "approved": "Genehmigt",
+      "declined": "Abgelehnt",
+      "paid": "Erstattet"
+    },
+    "finance": "Für die Buchhaltung",
+    "financeHint": "Was genehmigt oder erstattet wurde: eine Liste und die Bilder mit denselben Nummern.",
+    "financeDownload": "Datei herunterladen",
+    "kept": "Nur du und die Organisatoren sehen deine Belege. Sie werden 90 Tage nach dem Archivieren der Reise gelöscht.",
+    "keptOrganizer": "Einen Beleg sehen nur die Person, die ihn geschickt hat, und die Organisatoren. Alle werden mit ihren Bildern 90 Tage nach dem Archivieren der Reise gelöscht: Lade die Datei für die Buchhaltung vorher herunter.",
+    "waitingCount": "{count, plural, one {# Beleg wartet auf eine Antwort} other {# Belege warten auf eine Antwort}}",
+    "number": "Nr. {number}",
+    "approve": "Genehmigen",
+    "decline": "Ablehnen",
+    "undo": "Rückgängig",
+    "reason": "Warum nicht?",
+    "reasonHint": "{name} liest das.",
+    "declinedBecause": "Wird nicht erstattet:",
+    "ownWaits": "Über deine Belege entscheidet jemand anders aus der Organisation.",
+    "openPicture": "Bild öffnen",
+    "openPdf": "PDF öffnen",
+    "takeBack": "Zurückziehen",
+    "takeBackSure": "Ja, Beleg löschen",
+    "form": {
+      "title": "Ein Beleg",
+      "editTitle": "Beleg ändern",
+      "photo": "Foto oder PDF des Belegs",
+      "choosePhoto": "Aufnehmen oder wählen",
+      "otherPhoto": "Ein anderes",
+      "amount": "Betrag",
+      "currency": "Währung",
+      "what": "Wofür war es?",
+      "whatPlaceholder": "Mittagessen am Hafen",
+      "day": "Tag auf dem Beleg",
+      "note": "Noch etwas dazu",
+      "send": "Senden",
+      "needPhoto": "Füge ein Foto oder ein PDF des Belegs hinzu.",
+      "needAmount": "Gib den Betrag ein, zum Beispiel 149,50.",
+      "needWhat": "Schreib, wofür es war."
+    }
+  },
+  "wishes": {
+    "title": "Wunschkarten",
+    "tagline": "Was würdest du auf dieser Reise gern machen?",
+    "intro": "Gib allem ein Herz, was dir Freude machen würde. Alle sehen, wie viele Herzen eine Karte hat, aber nie, von wem sie sind.",
+    "yes": "Das wäre schön",
+    "no": "Nichts für mich",
+    "undo": "Rückgängig",
+    "swipeHint": "Wische nach rechts für ein Herz, nach links für „diesmal nicht“.",
+    "progress": "Karte {n} von {total}",
+    "gaveHeart": "Ein Herz für „{name}“",
+    "passed": "{name}: diesmal nicht",
+    "done": "Danke für deine Wünsche",
+    "doneBody": "{count, plural, =0 {Diesmal keine Herzen. Auch das hilft.} one {Du hast # Herz vergeben.} other {Du hast # Herzen vergeben.}} Die Organisatoren sehen die Herzen der Gruppe beim Planen.",
+    "more": "{count, plural, one {Noch # Karte} other {Noch # Karten}}",
+    "allSeen": "Du hast alle Karten gesehen. Neue kommen mit den Jahreszeiten.",
+    "restart": "Übersprungene Karten noch einmal ansehen",
+    "mine": "Deine Herzen",
+    "mineHint": "Tippe auf eine Karte, um das Herz zurückzunehmen.",
+    "takeBack": "Herz zurücknehmen: {name}",
+    "group": "Die Favoriten der Gruppe",
+    "groupHint": "{count, plural, one {Herzen von # Person} other {Herzen von # Personen}}",
+    "groupEmpty": "Noch keine Herzen. Deins könnte das erste sein.",
+    "inPlan": "Im Plan",
+    "closed": "Die Reise ist vorbei, und das Wünschen auch. Das mochte die Gruppe am liebsten.",
+    "loadError": "Die Wunschkarten konnten nicht geladen werden.",
+    "saveError": "Das Herz konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "offerTitle": "Was würdest du gern machen?",
+    "offerBody": "Wisch dich durch acht Karten. Das dauert eine Minute und hilft den Organisatoren beim Planen.",
+    "offerPlay": "Karten ansehen",
+    "offerLater": "Nicht jetzt"
+  },
+  "atHome": {
+    "title": "Die zu Hause",
+    "tagline": "Sag denen, die warten, wann du unterwegs bist und wann du angekommen bist.",
+    "what": "Sie sehen deinen Vornamen, deine Fahrten und Flüge und was du antippst. Nichts über Essen, Hotels, Aktivitäten oder die anderen auf der Reise, und nicht, wo du bist.",
+    "off": "Die Organisatoren haben das für diese Reise ausgeschaltet.",
+    "over": "Das ist vorbei, und die Links funktionieren nicht mehr.",
+    "loadError": "Das konnte nicht geladen werden.",
+    "who": "Wer dir folgt",
+    "noneBody": "Erstelle einen Link für deine Eltern, für Partner oder Freunde. Sie brauchen kein Konto, und niemand auf der Reise sieht es.",
+    "add": "Jemanden hinzufügen",
+    "edit": "Ändern",
+    "name": "Für wen ist er?",
+    "nameHint": "Nur du siehst diesen Namen.",
+    "namePlaceholder": "Mama und Papa",
+    "language": "Ihre Sprache",
+    "make": "Link erstellen",
+    "send": "Link senden",
+    "copied": "Link kopiert",
+    "shareTitle": "Fahrten und Flüge von {name}",
+    "see": "Ansehen, was sie sehen",
+    "more": "Mehr zu {name}",
+    "renew": "Neuen Link erstellen",
+    "renewConfirm": "Der alte Link funktioniert dann nicht mehr, und auch die dort bestellten E-Mails enden. Neuen Link erstellen?",
+    "remove": "Entfernen",
+    "removeConfirm": "{name} kann dir dann nicht mehr folgen, und der Link funktioniert nicht mehr. Entfernen?",
+    "lost": "Dieser Link kann nicht mehr angezeigt werden. Erstelle im Menü einen neuen.",
+    "ends": "Die Links funktionieren bis {date}. Danach wird alles auf dieser Seite gelöscht.",
+    "journeys": "Deine Fahrten und Flüge",
+    "journeysHint": "Sie sehen, was eingeschaltet ist.",
+    "noJourneys": "Noch nichts da. Was im Plan der Reise steht, erscheint hier von selbst.",
+    "addJourney": "Eigene Fahrt hinzufügen",
+    "addJourneyHint": "Zum Beispiel deinen eigenen Flug zur Gruppe. Nur die zu Hause sehen ihn.",
+    "editJourney": "Fahrt ändern",
+    "inPlan": "Im Plan: {step}",
+    "noPlaces": "ohne Orte, denn ein Halt ist oft das Hotel",
+    "blocked": {
+      "undecided": "Wird erst gezeigt, wenn du gewählt hast, wie du fährst.",
+      "ownWay": "Wird nicht gezeigt: Du reist auf eigene Faust, und der Plan kennt die Zeiten nicht. Füge sie als eigene Fahrt hinzu.",
+      "noTime": "Wird erst gezeigt, wenn eine Zeit feststeht."
+    },
+    "ownBody": "Das sehen nur die zu Hause, niemand auf der Reise.",
+    "by": "Mit",
+    "number": "Nummer",
+    "from": "Von",
+    "to": "Nach",
+    "leaves": "Abfahrt",
+    "arrives": "Ankunft",
+    "date": "Datum",
+    "time": "Zeit",
+    "zone": "Zeitzone",
+    "zonesOpen": "Die Zeiten sind in verschiedenen Zeitzonen",
+    "zonesHint": "Auf Tickets steht an jedem Ende die Ortszeit.",
+    "backwards": "Die Ankunft liegt vor der Abfahrt.",
+    "ask": {
+      "onboard": "An Bord?",
+      "landed": "Gelandet?",
+      "arrived": "Angekommen?"
+    },
+    "do": {
+      "onboard": "Ich bin an Bord",
+      "landed": "Ich bin gelandet",
+      "arrived": "Ich bin angekommen"
+    },
+    "tell": "Sag Bescheid: {names}.",
+    "tellAll": "Sag denen zu Hause Bescheid.",
+    "said": "Erledigt. Sie können es sehen.",
+    "noted": "Notiert",
+    "undo": "Rückgängig"
+  },
+  "follow": {
+    "title": "Fahrten und Flüge von {name}",
+    "loading": "Einen Moment…",
+    "unreachable": "Gerade keine Verbindung. Diese Seite versucht es von selbst wieder.",
+    "offline": "Keine Verbindung. Stand: {time}.",
+    "goneTitle": "Diese Seite ist beendet",
+    "goneBody": "Die Fahrten sind vorbei, oder der Link wird nicht mehr benutzt.",
+    "nothing": "Noch keine Fahrten",
+    "nothingBody": "Sie erscheinen hier, sobald sie geplant sind.",
+    "fliesSoon": "{name} fliegt {when}",
+    "leavesSoon": "{name} fährt {when} los",
+    "onboard": "{name} ist an Bord",
+    "inAir": "Müsste in der Luft sein",
+    "onWay": "Müsste unterwegs sein",
+    "byPlan": "Das ist der Plan. {name} hat noch nichts gesagt.",
+    "dueAir": "Müsste gelandet sein",
+    "due": "Müsste angekommen sein",
+    "dueBody": "Noch nichts von {name}. Nach einer Fahrt sind Telefone oft eine Weile aus.",
+    "landed": "{name} ist gelandet",
+    "arrived": "{name} ist angekommen",
+    "saidSo": "Das hat {name} um {time} gemeldet.",
+    "next": "Nächste Fahrt: {when}",
+    "noMore": "Keine weiteren Fahrten geplant",
+    "late": "Etwa {minutes} min später",
+    "all": "Alle Fahrten und Flüge",
+    "times": "Die Zeiten gelten in deiner Zeitzone ({zone}).",
+    "what": "Du siehst die Fahrten und Flüge von {name} und sonst nichts. Niemand wird geortet: Es ist der Plan und was {name} meldet.",
+    "language": "Sprache",
+    "mailTitle": "Lieber eine E-Mail bekommen",
+    "mailBody": "Wir schreiben, wenn eine Fahrt bald beginnt und wenn {name} die Ankunft meldet.",
+    "mailLabel": "Deine E-Mail-Adresse",
+    "mailPrivacy": "Nur dafür genutzt und gelöscht, wenn die Fahrten vorbei sind.",
+    "mailAsk": "E-Mails anfordern",
+    "mailSent": "Schau in dein Postfach und sag dort Ja. Keine E-Mail? Vielleicht bekommst du sie schon.",
+    "mailQuestion": "Möchtest du E-Mails, wenn {name} unterwegs ist?",
+    "mailOn": "Du bekommst E-Mails, wenn {name} unterwegs ist",
+    "mailYes": "Ja, schreibt mir",
+    "mailNo": "Nein, danke",
+    "mailStop": "E-Mails beenden",
+    "mailYesDone": "Danke. Wir schreiben vor der nächsten Fahrt von {name}.",
+    "mailNoDone": "Erledigt. Deine Adresse ist gelöscht.",
+    "phase": {
+      "planned": "Geplant",
+      "soon": "Bald",
+      "onboard": "An Bord",
+      "underway": "Laut Plan unterwegs",
+      "due": "Noch keine Nachricht",
+      "past": "Vorbei",
+      "arrived": "Angekommen",
+      "landed": "Gelandet",
+      "cancelled": "Fällt aus"
     }
   }
 }

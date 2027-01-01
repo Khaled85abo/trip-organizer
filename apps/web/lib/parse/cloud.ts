@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { isBusinessError } from '@trip-organizer/shared';
+import { PreviewOnly, refuseInPreview } from '@/lib/preview/preview';
 import { isConnectionError } from '@/lib/pwa/connection';
 import { loadParse } from './client';
 import { useParseSession } from './ParseSessionProvider';
@@ -15,6 +16,16 @@ export async function cloud<T>(
   params: Record<string, unknown>,
   sessionToken?: string,
 ): Promise<T> {
+  refuseInPreview(name);
+  return callServer<T>(name, params, sessionToken);
+}
+
+/** For what was asked for outside a preview and goes out during one: the outbox's waiting writes. */
+export async function callServer<T>(
+  name: string,
+  params: Record<string, unknown>,
+  sessionToken?: string,
+): Promise<T> {
   const Parse = await loadParse();
   return (await Parse.Cloud.run(name, params, sessionToken ? { sessionToken } : {})) as T;
 }
@@ -24,6 +35,7 @@ export async function cloud<T>(
  * (`errors.DEADLINE_PASSED`), the session ending, or a generic failure.
  */
 export function errorKey(error: unknown): string {
+  if (error instanceof PreviewOnly) return 'errors.PREVIEW';
   const { code, message } = (error ?? {}) as { code?: number; message?: string };
   if (code === 142 && isBusinessError(message)) return `errors.${message}`;
   if (code === 209) return 'errors.SESSION_EXPIRED';

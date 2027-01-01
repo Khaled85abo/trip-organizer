@@ -277,7 +277,23 @@
     "TOO_MANY_SCREENS": "Bu gezide olabilecek en çok ekran var. Önce birini sonlandırın.",
     "SCREEN_CODE_INVALID": "Bu numara çalışmıyor. Sekiz rakamı kontrol edin veya organizatörden yenisini isteyin.",
     "MOMENT_RUNNING": "Telefonlarda zaten bir şey var ya da az önce bitti. Birkaç saniye bekleyip yeniden deneyin.",
-    "CAPSULE_CLOSED": "Zaman kapsülü şu anda not almıyor ya da notunuz artık değiştirilemiyor."
+    "CAPSULE_CLOSED": "Zaman kapsülü şu anda not almıyor ya da notunuz artık değiştirilemiyor.",
+    "TOO_MANY_VENUE_REQUESTS": "Beş soru zaten açık. Önce birini kapatın ya da karara bağlayın.",
+    "VENUE_REQUEST_CLOSED": "Bu soru kapandı.",
+    "ROLL_CALL_ENDED": "Bu sayım bitti. Yenisini başlatın.",
+    "TAG_PHONE_NEEDED": "Önce bir etiket bulunduğunda kimin aranacağını belirtin.",
+    "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi.",
+    "SONG_THERE": "Bu şarkı zaten listede. Ona bir kalp verin.",
+    "TOO_MANY_SONGS": "Daha fazla şarkıya yer yok. Önce birini kaldırın.",
+    "RECEIPTS_OFF": "Organizatörler fişleri kapattı.",
+    "TOO_MANY_RECEIPTS": "Daha fazla fiş sığmıyor. Organizatörlere sorun.",
+    "RECEIPT_DECIDED": "Bu arada bu fiş için karar verildi. Yeniden bakın.",
+    "OWN_RECEIPT": "Kendi fişinize başka bir organizatör karar verir.",
+    "AT_HOME_OFF": "Evdekiler sayfası bu gezide kapalı.",
+    "TOO_MANY_HOME_LINKS": "Daha fazla bağlantınız olamaz. Önce birini kaldırın.",
+    "TOO_MANY_JOURNEYS": "Daha fazla yolculuk ekleyemezsiniz. Önce birini kaldırın.",
+    "TOO_MANY_HOME_EMAILS": "Bu sayfaya başka e-posta eklenemez.",
+    "LEG_NOT_NOW": "Bu yolculuk için şu anda bu bildirilemez."
   },
   "tripNav": {
     "label": "Gezi",
@@ -336,7 +352,9 @@
       "sits_out": "{scope, select, day {{name} günün kalanına katılmıyor. İlk etkinlik: {activity}.} back {{name} yine de geliyor: {activity}.} other {{name} katılmıyor: {activity}.}}",
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
       "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
-      "anniversary": "{notes, select, yes {Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.} other {Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.}}"
+      "anniversary": "{notes, select, yes {Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.} other {Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.}}",
+      "venue_answer": "{venue} yanıt verdi: {what}.",
+      "receipt_decided": "{status, select, approved {Onaylandı} paid {Geri ödendi} other {Reddedildi}}: {what}{more, plural, =0 {} one { ve # tane daha} other { ve # tane daha}}."
     },
     "markAllRead": "Tümünü okundu say",
     "titles": {
@@ -361,8 +379,12 @@
       "sits_out": "Katılmıyor",
       "mood_check": "Nasılsınız?",
       "wants_talk": "Biri konuşmak istiyor",
-      "anniversary": "Bir yıl önce"
-    }
+      "anniversary": "Bir yıl önce",
+      "venue_answer": "Bir mekân yanıt verdi",
+      "receipt_decided": "Fişiniz"
+    },
+    "pleaseConfirm": "Lütfen gördüğünüzü onaylayın.",
+    "previewEmpty": "Herkes burada kendi haberlerini alır. Bu bir önizleme olduğu için boş kalır."
   },
   "wizard": {
     "title": "Gezi planla",
@@ -505,7 +527,9 @@
     "nameGame": "İsim oyunu",
     "nameGameHint": "Kim kimdir sayfasında: alıştırma yapmak isteyenler için bir yüz ve dört isim. Herkesin ilerlemesi kendi telefonunda kalır.",
     "ourMap": "Haritamız",
-    "ourMapHint": "Üyeler beğendikleri yerleri gezinin haritasına koyabilir. Organizatörler istediklerini kaldırabilir."
+    "ourMapHint": "Üyeler beğendikleri yerleri gezinin haritasına koyabilir. Organizatörler istediklerini kaldırabilir.",
+    "atHome": "Evdekiler",
+    "atHomeHint": "Üyeler ne zaman yolda olduklarını ve vardıklarını ailelerine ve arkadaşlarına gösterebilir. Geziden başka hiçbir şey gösterilmez. Okul gezileri veya gizli geziler için kapatın."
   },
   "modules": {
     "gathering": {
@@ -620,7 +644,8 @@
       "deadlineDate": "Son yanıt (tarih)",
       "deadlineTime": "Son yanıt (saat)",
       "cancelled": "İptal edildi",
-      "cancelledHint": "Etkinlik iptal edilmiş olarak görünür kalır ve katılımcılara haber verilir."
+      "cancelledHint": "Etkinlik iptal edilmiş olarak görünür kalır ve katılımcılara haber verilir.",
+      "endsOn": "Bitiş: {date}"
     },
     "participation": {
       "everyone": "Herkes",
@@ -632,7 +657,8 @@
       "title": "Etkinliğe bir başlık verin.",
       "start": "Bir tarih ve başlangıç saati seçin.",
       "end": "Bitiş, başlangıçtan önce olamaz.",
-      "deadline": "Yanıtlar etkinlik başlamadan kapanmalı."
+      "deadline": "Yanıtlar etkinlik başlamadan kapanmalı.",
+      "wifi": "Wi-Fi’yi kontrol edin: ağ adı en fazla 32 karakter, şifre 8–63 karakter ya da hiç olmaz."
     },
     "hints": {
       "emptyMenu": "Menü boş",
@@ -669,7 +695,10 @@
         "ownNoteHint": "Hangi trene binilecek, nereden alınacak, fiş için ne saklanacak.",
         "default": "Biri seçim yapmadıysa",
         "defaultHint": "Seçimler kapandığında seçim yapmamış katılımcılar bunu alır.",
-        "noDefault": "Hiçbiri: seçimsiz kalırlar"
+        "noDefault": "Hiçbiri: seçimsiz kalırlar",
+        "ownMode": "Çoğu şununla gider",
+        "ownModeHint": "Gezinin salım tahmini için. Katılımcılar yalnızca en az salım yapan seçeneğin yanında küçük bir yaprak görür.",
+        "ownModeNone": "Bilinmiyor"
       }
     },
     "meal": {
@@ -849,6 +878,13 @@
       "hintsWaiting": "Kontrol edilecek bir şey var",
       "tripQuestions": "Gezi soruları",
       "nothing": "Bu gezi için bir şey planlanmadı."
+    },
+    "confirm": {
+      "title": "Katılımcılar bunu okuyacak",
+      "ask": "Herkesten onay isteyin",
+      "hint": "Herkes kaydırarak onaylar, siz de kimin onaylamadığını görürsünüz.",
+      "suggested": "Burada iyi bir fikir: iki günden az kaldı. Kimin onaylamadığını görürsünüz.",
+      "again": "Önceki bir değişiklik hâlâ onay bekliyor, bu yüzden herkese yeniden soruluyor."
     }
   },
   "invite": {
@@ -1137,7 +1173,21 @@
       "slot": "Saat ayırtın",
       "ack": "Bunu okudum",
       "rsvp": "Katılıyor musunuz: {activity}?",
-      "travel": "Nasıl gideceksiniz?"
+      "travel": "Nasıl gideceksiniz?",
+      "change": "Değişikliği onaylayın"
+    },
+    "change": {
+      "seen": "Değişikliği gördüm",
+      "was": "Önce:",
+      "now": "Şimdi:",
+      "time": "Saat",
+      "place": "Yer",
+      "from": "Alış noktası",
+      "to": "Bırakış noktası",
+      "cancelled": "Bu iptal edildi.",
+      "backOn": "Yeniden yapılacak.",
+      "moved": "Haritadaki yer değişti.",
+      "noPlace": "Henüz yer yok"
     }
   },
   "meal": {
@@ -1250,7 +1300,9 @@
     "heroTitle": "Yanıtlar ve ihtiyaçlar",
     "heroTagline": "Kim yanıtladı, kime hatırlatma gerekiyor ve mutfağın neyi bilmesi gerekiyor.",
     "statsLabel": "Bir bakışta",
-    "actionsHint": "Henüz yanıtlamayanlara tek dokunuşla hatırlatın."
+    "actionsHint": "Henüz yanıtlamayanlara tek dokunuşla hatırlatın.",
+    "confirmForHint": "Henüz onaylamayanlar. Biriyle konuştunuz mu? Onun yerine onaylayın:",
+    "confirmFor": "{name} adına onayla"
   },
   "report": {
     "back": "Genel bakışa dön",
@@ -1359,7 +1411,10 @@
     "heroTagline": "Restoran, şoför ve spa tam olarak ihtiyaç duyduklarını görür.",
     "emptyBody": "Restoranı veya otobüs firmasını ekleyin, sonra onlara bir bağlantı gönderin.",
     "moreFor": "Daha fazlası: {name}",
-    "linkMenu": "Bu bağlantı için daha fazlası"
+    "linkMenu": "Bu bağlantı için daha fazlası",
+    "askVenues": "Henüz karar vermediniz mi? Birkaç mekâna sorun",
+    "askVenuesHint": "Tek soru, fiyatlar ve menüler yan yana.",
+    "seePage": "Sayfalarını gör"
   },
   "partnerView": {
     "for": "Kime: {partner}",
@@ -1440,7 +1495,9 @@
       "NETWORK": "Yükleme sunucuya ulaşmadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "GENERIC": "Yükleme başarısız oldu. Tekrar deneyin.",
       "TOO_LONG": "Bu video pano için çok uzun. Kısaltıp tekrar deneyin.",
-      "VIDEO_UNAVAILABLE": "Şu anda video eklenemiyor. Daha sonra tekrar deneyin."
+      "VIDEO_UNAVAILABLE": "Şu anda video eklenemiyor. Daha sonra tekrar deneyin.",
+      "PREVIEW": "Bu yalnızca bir önizleme: hiçbir şey gönderilmedi.",
+      "VOICE_UNAVAILABLE": "Şu anda sesli mesaj gönderilemiyor. Yazın ya da daha sonra deneyin."
     },
     "preparing": "Hazırlanıyor…"
   },
@@ -1463,7 +1520,10 @@
     "converting": "Bu video her telefonda oynatılabilsin diye dönüştürülüyor. Bu arada, tarayıcı destekliyorsa burada oynatılır.",
     "download": "İndir",
     "downloadOriginal": "Orijinali indir ({size} MB)",
-    "downloadAll": "Tümünü indir"
+    "downloadAll": "Tümünü indir",
+    "heart": "{count, plural, =0 {Kalp ver} one {Kalp, şimdilik #} other {Kalp, şimdilik #}}",
+    "notInBook": "Gezi kitabına girmesin",
+    "backInBook": "Gezi kitabına girebilsin"
   },
   "documents": {
     "title": "Belgeler",
@@ -1540,7 +1600,9 @@
       "favouriteSnack": "En sevdiğim yol atıştırmalığı",
       "hiddenTalent": "Gizli yetenek",
       "dreamDestination": "Hayalimdeki yer"
-    }
+    },
+    "interests": "Sevdiklerim",
+    "interestsHint": "En fazla {max, number}. Aynı şeyi seven kişi bunun ortak noktanız olduğunu görür."
   },
   "chat": {
     "title": "Sohbet",
@@ -1647,7 +1709,34 @@
       "title": "Önceki sürümler",
       "version": "Yazıldı: {time}"
     },
-    "questionHint": "Bunu gezideki herkes okuyacak. Kimin sorduğunu gösteren her şeyi çıkarın."
+    "questionHint": "Bunu gezideki herkes okuyacak. Kimin sorduğunu gösteren her şeyi çıkarın.",
+    "voice": {
+      "record": "Sesli mesaj kaydet",
+      "asking": "Başlamak için mikrofona izin verin.",
+      "recording": "Kaydediliyor. Bitince Durdur’a basın.",
+      "stop": "Kaydı durdur",
+      "left": "{count, plural, one {# saniye kaldı} other {# saniye kaldı}}",
+      "discard": "Kaydı sil",
+      "send": "Sesli mesajı gönder",
+      "wordsLabel": "Söylediğiniz, yazıyla: dinleyemeyenler için",
+      "wordsPlaceholder": "Birkaç kelime yeter",
+      "play": "Sesli mesajı çal, {time}",
+      "pause": "Duraklat",
+      "position": "Mesajdaki konum",
+      "positionOf": "{at} / {time}",
+      "speed": "Hız: {speed}×",
+      "cannotPlay": "Şu anda çalınamıyor. Tekrar deneyin.",
+      "line": "Sesli mesaj, {time}",
+      "addWords": "Yazıyla ekle",
+      "editingWords": "Yazıyla, dinleyemeyenler için",
+      "tooLong": "Sesli mesaj en fazla iki dakika olabilir.",
+      "problems": {
+        "denied": "Uygulamanın mikrofon izni yok. Tarayıcı ayarlarından bu sayfaya izin verin.",
+        "none": "Mikrofon bulunamadı.",
+        "short": "Çok kısa oldu. Mikrofona dokunun, konuşun, sonra durdurun.",
+        "failed": "Kayıt olmadı. Tekrar deneyin."
+      }
+    }
   },
   "map": {
     "title": "Harita",
@@ -1987,7 +2076,8 @@
     "defaultBy": "{when} tarihine kadar seçmezseniz şöyle gideceksiniz: {way}.",
     "defaultAnyway": "Seçmezseniz şöyle gideceksiniz: {way}.",
     "confirm": "Seçimi onayla",
-    "saved": "Kaydedildi"
+    "saved": "Kaydedildi",
+    "lightest": "En az salım"
   },
   "tickets": {
     "title": "Biletler",
@@ -2012,7 +2102,7 @@
     "subtitle": "Bu günde neler olacağını seçin: {day}. Her şeyi sonra değiştirebilirsiniz.",
     "subtitleNoDay": "Sırada ne olacağını seçin. Her şeyi sonra değiştirebilirsiniz.",
     "searchLabel": "Durak ara",
-    "searchPlaceholder": "Tekne, taksi, piknik, golf…",
+    "searchPlaceholder": "Tekne, pizza, balina, karaoke…",
     "clearSearch": "Aramayı temizle",
     "categoriesLabel": "Durak türleri",
     "all": "Tümü",
@@ -2094,7 +2184,81 @@
       "chart": "Grafik",
       "people": "Grup",
       "check": "Onay işareti",
-      "care": "Kalp"
+      "care": "Kalp",
+      "metro": "Metro treni",
+      "nightTrain": "Gece treni",
+      "cruise": "Yolcu gemisi",
+      "campervan": "Karavan",
+      "scooter": "Elektrikli scooter",
+      "signpost": "Yön tabelası",
+      "suitcase": "Bavul",
+      "balloon": "Sıcak hava balonu",
+      "pancakes": "Pankek",
+      "iceCream": "Dondurma",
+      "foodTruck": "Yemek kamyonu",
+      "noodles": "Noodle kâsesi",
+      "pizza": "Pizza",
+      "teapot": "Demlik",
+      "lantern": "Fener",
+      "crayfish": "Kerevit",
+      "berries": "Orman meyvesi sepeti",
+      "easel": "Şövale",
+      "festival": "Festival sahnesi",
+      "landmark": "Saat kulesi",
+      "oldTown": "Eski evler",
+      "lighthouse": "Deniz feneri",
+      "sanctuary": "Vitray",
+      "ruins": "Antik sütunlar",
+      "garden": "Sera ve çiçekler",
+      "planet": "Gezegen",
+      "telescope": "Teleskop",
+      "viewpoint": "Seyir dürbünü",
+      "fireworks": "Havai fişek",
+      "key": "Kilit ve anahtar",
+      "chefHat": "Şef şapkası",
+      "karaoke": "Karaoke mikrofonu",
+      "quiz": "Yarışma butonu",
+      "dice": "Zarlar",
+      "arcade": "Atari makinesi",
+      "miniGolf": "Mini golf değirmeni",
+      "goKart": "Go-kart",
+      "waterSlide": "Su kaydırağı",
+      "treasure": "Hazine sandığı",
+      "magicHat": "Şapkadan çıkan tavşan",
+      "pottery": "Toprak çömlek",
+      "disco": "Disko topu",
+      "climbing": "Tırmanışçı",
+      "swimming": "Yüzücü",
+      "running": "Koşu ayakkabısı",
+      "trophy": "Kupa",
+      "skate": "Buz pateni",
+      "sled": "Kızak",
+      "husky": "Husky",
+      "surf": "Sörfçü",
+      "snorkel": "Şnorkelli yüzücü",
+      "raft": "Rafting botu",
+      "horse": "At",
+      "zipline": "Zipline",
+      "archery": "Okçuluk hedefi",
+      "racket": "Raketler",
+      "moose": "Geyik",
+      "whale": "Balina",
+      "tent": "Çadır",
+      "sunset": "Gün batımı",
+      "farm": "Çiftlik",
+      "sprout": "Fidan",
+      "yoga": "Yoga duruşu",
+      "massage": "Masaj",
+      "hammock": "Hamak",
+      "hotTub": "Jakuzi",
+      "penguin": "Penguen",
+      "puzzle": "Yapboz parçaları",
+      "badge": "Yaka kartı",
+      "wave": "El sallama",
+      "birthday": "Doğum günü pastası",
+      "gift": "Hediye",
+      "polaroids": "Şipşak fotoğraflar",
+      "iceCube": "Buz küpü"
     },
     "kinds": {
       "meetingPoint": {
@@ -2423,9 +2587,9 @@
         "keywords": "şarkı söylemek, şarkılar, mikrofon, gece eğlencesi"
       },
       "quizNight": {
-        "name": "Bilgi yarışması veya oyun gecesi",
+        "name": "Bilgi yarışması gecesi",
         "description": "Takımlar, sorular ve bir kazanan.",
-        "keywords": "bilgi yarışması, pub quiz, kutu oyunları, oyunlar, yarışma"
+        "keywords": "bilgi yarışması, quiz, pub quiz, sorular, yarışma"
       },
       "skiing": {
         "name": "Kayak",
@@ -2440,7 +2604,7 @@
       "golf": {
         "name": "Golf",
         "description": "Sahada bir tur ya da driving range; katılımcılar kaydolur.",
-        "keywords": "golf sahası, driving range, mini golf, putting"
+        "keywords": "golf sahası, driving range, putting, başlama saati"
       },
       "fishing": {
         "name": "Balık tutma",
@@ -2455,7 +2619,7 @@
       "swimming": {
         "name": "Yüzme",
         "description": "Bir havuz, bir göl ya da deniz.",
-        "keywords": "yüzmek, havuz, göl, su parkı"
+        "keywords": "yüzmek, havuz, yüzme havuzu, suya girmek, göl"
       },
       "teamGames": {
         "name": "Takım oyunları",
@@ -2511,7 +2675,293 @@
         "name": "Veda",
         "description": "Herkes evine dönmeden önce bir teşekkür ve hoşça kal.",
         "keywords": "veda, kapanış, teşekkür, kapanış konuşması, son"
+      },
+      "roadTrip": {
+        "name": "Araba yolculuğu",
+        "description": "Bir karavan, bir çalma listesi ve yol üstü molalar.",
+        "keywords": "karavan, kamper, minibüs, motokaravan, sürmek, yol, road trip"
+      },
+      "scooterRide": {
+        "name": "Elektrikli scooter",
+        "description": "Elektrikli scooterlarla şehirde süzülün.",
+        "keywords": "scooter, e-scooter, skuter, kiralık scooter"
+      },
+      "restStop": {
+        "name": "Mola",
+        "description": "Bacaklarınızı açın, tuvalete uğrayın, bir kahve alın.",
+        "keywords": "mola yeri, tuvalet, benzinlik, dinlenme tesisi, ara, ihtiyaç molası"
+      },
+      "airportCheckIn": {
+        "name": "Havalimanında check-in",
+        "description": "Bavullar teslim, pasaportlar elde, güvenlikten hep birlikte.",
+        "keywords": "bagaj, bavul, bagaj teslimi, güvenlik, pasaport, terminal, kalkış, uçuş"
+      },
+      "foodTour": {
+        "name": "Lezzet turu",
+        "description": "Şehri lokma lokma keşfedin.",
+        "keywords": "sokak lezzetleri, sokak yemeği, tadım, yöresel yemek, noodle, ramen, gurme tur"
+      },
+      "pizzaNight": {
+        "name": "Pizza gecesi",
+        "description": "Herkes sevdiğini seçer.",
+        "keywords": "pizza, paket servis, makarna, kolay akşam yemeği, italyan"
+      },
+      "afternoonTea": {
+        "name": "Beş çayı",
+        "description": "Bir demlik çay, scone ve minik kekler.",
+        "keywords": "çay, scone, kek, kurabiye, çay saati, çay evi"
+      },
+      "iftar": {
+        "name": "İftar",
+        "description": "Gün batımında orucunuzu birlikte açın.",
+        "keywords": "ramazan, oruç, hurma, sahur, iftar sofrası, ezan"
+      },
+      "crayfishParty": {
+        "name": "Kerevit partisi",
+        "description": "Kâğıt şapkalar, şarkılar ve kerevit dolu bir masa.",
+        "keywords": "kräftskiva, kerevit, istakoz, deniz ürünleri, ağustos, kâğıt şapka"
+      },
+      "oldTown": {
+        "name": "Eski şehirde gezinti",
+        "description": "Taş döşeli sokaklar, eğri büğrü evler ve etrafa bakacak zaman.",
+        "keywords": "eski şehir, arnavut kaldırımı, tarihi merkez, ara sokaklar, gezinti, yürüyüş"
+      },
+      "viewpoint": {
+        "name": "Manzara noktası",
+        "description": "Manzara için bir mola, bir de fotoğraflar için.",
+        "keywords": "seyir terası, manzara, panorama, fotoğraf molası, seyir tepesi, kule"
+      },
+      "lighthouse": {
+        "name": "Deniz feneri",
+        "description": "Döner merdivenlerden ta fenerin ışığına.",
+        "keywords": "kıyı, sahil, deniz, kule, kayalıklar, liman, fener"
+      },
+      "placeOfWorship": {
+        "name": "Kilise, cami veya tapınak",
+        "description": "Güzel bir mekâna sakin bir ziyaret.",
+        "keywords": "katedral, kilise, cami, mescit, tapınak, sinagog, havra, manastır, şapel"
+      },
+      "ruins": {
+        "name": "Antik kalıntılar",
+        "description": "Sütunlar, taşlar ve çok eski zamanlardan hikâyeler.",
+        "keywords": "arkeoloji, roma, yunan, antik kent, ören yeri, harabe, tapınak, tarih, kazı, miras"
+      },
+      "garden": {
+        "name": "Botanik bahçesi",
+        "description": "Çiçekler, seralar ve gölgeli yollar.",
+        "keywords": "çiçek, park, sera, bitkiler, gül, botanik"
+      },
+      "planetarium": {
+        "name": "Planetaryum veya bilim merkezi",
+        "description": "Gezegenler, deneyler ve faltaşı gibi açılan gözler.",
+        "keywords": "uzay, gezegenler, bilim müzesi, yıldızlar, deney"
+      },
+      "fireworks": {
+        "name": "Havai fişek veya ışık gösterisi",
+        "description": "Başınızı kaldırın: gökyüzünde gösteri var.",
+        "keywords": "ışık gösterisi, yılbaşı, ışıklandırma, lazer, gökyüzü"
+      },
+      "waterPark": {
+        "name": "Su parkı",
+        "description": "Kaydıraklar, dalgalar ve ıslak saçlar.",
+        "keywords": "aquapark, su kaydırağı, kaydırak, havuz, dalga havuzu"
+      },
+      "balloonRide": {
+        "name": "Sıcak hava balonu",
+        "description": "Gün doğarken kırların üzerinde süzülün.",
+        "keywords": "balon, balon turu, uçuş, gün doğumu, gökyüzü, sepet"
+      },
+      "treasureHunt": {
+        "name": "Hazine avı",
+        "description": "İpuçları, haritalar ve sonunda bir ödül.",
+        "keywords": "ipucu, harita, geocaching, şehir oyunu, bilmece, define"
+      },
+      "miniGolf": {
+        "name": "Mini golf",
+        "description": "Yel değirmenleri, rampalar ve şanslı bir vuruş.",
+        "keywords": "minigolf, golf, putting, macera golfü"
+      },
+      "goKart": {
+        "name": "Go-kart",
+        "description": "Kasklar takıldı, motorlar hazır.",
+        "keywords": "karting, gokart, yarış, pist, araba"
+      },
+      "arcade": {
+        "name": "Oyun salonu veya VR",
+        "description": "Joystickler, rekorlar ve rövanşlar.",
+        "keywords": "atari, video oyunu, vr, sanal gerçeklik, playstation, tilt, langırt, oyun"
+      },
+      "pottery": {
+        "name": "Seramik veya el işi",
+        "description": "Eller çamurda; herkes eve götüreceği bir şey yapar.",
+        "keywords": "çömlek, kil, el sanatları, sanat atölyesi, boyama, resim, hobi, yaratıcı"
+      },
+      "danceNight": {
+        "name": "Dans gecesi",
+        "description": "Işıklar loş, müzik yüksek, ayakkabı şart değil.",
+        "keywords": "disko, dans, kulüp, dj, salsa, halay, halk oyunları"
+      },
+      "magicShow": {
+        "name": "Sihirbazlık veya komedi gösterisi",
+        "description": "Bir tavşan, bir şapka ve bol kahkaha.",
+        "keywords": "sihirbaz, komedi, stand-up, sirk, illüzyon, sihir"
+      },
+      "boardGames": {
+        "name": "Kutu oyunu gecesi",
+        "description": "Zarlar, kartlar ve tatlı bir rekabet.",
+        "keywords": "kutu oyunları, zar, kart, iskambil, okey, tavla, satranç, oyun gecesi, oyun kafe"
+      },
+      "rafting": {
+        "name": "Rafting",
+        "description": "Köpüren sular, tek bir bot, herkes kürek başına.",
+        "keywords": "nehir, akarsu, bot, kürek, kanyon"
+      },
+      "surfing": {
+        "name": "Sörf",
+        "description": "Bir dalga yakalayın ya da gülerek suya düşün.",
+        "keywords": "dalga, sörf tahtası, rüzgâr sörfü, windsurf, SUP, bodyboard"
+      },
+      "snorkelling": {
+        "name": "Şnorkel veya dalış",
+        "description": "Balıkları evlerinde ziyaret edin.",
+        "keywords": "şnorkelle yüzme, tüplü dalış, scuba, resif, mercan, su altı, serbest dalış"
+      },
+      "iceSkating": {
+        "name": "Buz pateni",
+        "description": "Pistte tur üstüne tur, birbirinize tutunarak.",
+        "keywords": "paten, buz pisti, buz, kaymak, hokey"
+      },
+      "sledding": {
+        "name": "Kızak",
+        "description": "Tepeden aşağı, yine yukarı, bir kez daha.",
+        "keywords": "kızak kayma, kar, kar eğlencesi, tubing, tepe"
+      },
+      "dogSledding": {
+        "name": "Köpekli kızak",
+        "description": "Husky köpekleri, kar ve sessiz bir orman.",
+        "keywords": "husky, haski, köpek, kızak, kar, laponya"
+      },
+      "zipline": {
+        "name": "Zipline veya ağaç parkuru",
+        "description": "Kemeri takın, sıkı tutunun ve uçun.",
+        "keywords": "zip line, halat parkuru, ip parkuru, ağaç tepesi, macera parkı, tırmanma parkı"
+      },
+      "horseRiding": {
+        "name": "At binme",
+        "description": "Kırlarda sakin bir at gezintisi.",
+        "keywords": "at, binicilik, atlı gezinti, midilli, izlanda atı, ahır, at çiftliği"
+      },
+      "archery": {
+        "name": "Okçuluk veya balta atma",
+        "description": "Nefes alın, nişan alın, bırakın.",
+        "keywords": "ok, yay, balta, hedef, dart"
+      },
+      "racketSports": {
+        "name": "Padel veya tenis",
+        "description": "Çiftler maçı, uzun ralliler ve bir rövanş.",
+        "keywords": "padel, tenis, badminton, masa tenisi, ping pong, pinpon, squash, raket"
+      },
+      "whaleWatching": {
+        "name": "Balina veya yunus gözlemi",
+        "description": "Açık denizde, bütün gözler suda.",
+        "keywords": "balina, yunus, tekne, deniz, fok, okyanus"
+      },
+      "farmVisit": {
+        "name": "Çiftlik ziyareti",
+        "description": "Hayvanlarla tanışın, orada yetişenlerin tadına bakın.",
+        "keywords": "çiftlik, hayvanlar, koyun, peynir, köy, kırsal"
+      },
+      "berryPicking": {
+        "name": "Orman meyvesi ve mantar toplama",
+        "description": "Elde sepet, doğru ormana.",
+        "keywords": "böğürtlen, yaban mersini, ahududu, mantar, meyve toplama, orman"
+      },
+      "camping": {
+        "name": "Kamp",
+        "description": "Bir çadır, yıldız dolu bir gökyüzü ve sıcak kakao.",
+        "keywords": "çadır, kamp alanı, glamping, uyku tulumu, doğada gece"
+      },
+      "sunset": {
+        "name": "Gün batımını izleme",
+        "description": "Güzel bir yer bulun, gün yavaş yavaş bitsin.",
+        "keywords": "gün batımı, akşam, gün doğumu, altın saat, manzara"
+      },
+      "stargazing": {
+        "name": "Yıldız gözlemi",
+        "description": "Battaniyeler, bir teleskop ve Samanyolu.",
+        "keywords": "yıldızlar, teleskop, astronomi, gece gökyüzü, samanyolu, takımyıldız"
+      },
+      "hotSprings": {
+        "name": "Kaplıca veya jakuzi",
+        "description": "Sıcak su, soğuk hava, hiç acele yok.",
+        "keywords": "kaplıca, jakuzi, termal, ılıca, onsen, sıcak su kaynağı"
+      },
+      "coldDip": {
+        "name": "Soğuk suya dalış",
+        "description": "Girin, çıkın, bütün gün gururunu yaşayın.",
+        "keywords": "buz banyosu, kışın yüzme, soğuk su, buz gibi, buzda yüzme"
+      },
+      "icebreaker": {
+        "name": "Tanışma oyunu",
+        "description": "Birbirinizi tanımak için kısa bir oyun.",
+        "keywords": "tanışma, kaynaşma, buz kırıcı, ısınma, isimler, oyun"
+      },
+      "photoChallenge": {
+        "name": "Fotoğraf avı",
+        "description": "Takımlar için bir liste: fotoğrafı çekilecek komik şeyler.",
+        "keywords": "fotoğraf, kamera, takım, selfie, özçekim, fotoğraf oyunu"
+      },
+      "volunteering": {
+        "name": "Gönüllü çalışma",
+        "description": "Fidan dikin, temizlik yapın, el verin; orası sizden sonra daha güzel olsun.",
+        "keywords": "gönüllülük, sahil temizliği, fidan dikme, hayır işi, sürdürülebilirlik, yardım"
+      },
+      "birthday": {
+        "name": "Doğum günü sürprizi",
+        "description": "Özel biri için pasta, mumlar ve bir şarkı.",
+        "keywords": "doğum günü, pasta, mum, kutlama, yıl dönümü"
+      },
+      "giftExchange": {
+        "name": "Hediyeleşme",
+        "description": "Küçük hediyeler, kocaman gülümsemeler.",
+        "keywords": "hediye, hediye çekilişi, yılbaşı çekilişi, gizli noel baba, yılbaşı"
+      },
+      "awards": {
+        "name": "Gezi ödülleri",
+        "description": "Herkese komik ödüller: en iyi horlayan, en hızlı bavul toplayan…",
+        "keywords": "ödül, kupa, ödül töreni, madalya, kazanan, kapanış gecesi"
       }
+    },
+    "lookAll": "Tüm görseller ({count})",
+    "lookFewer": "Daha az görsel",
+    "hearts": "{count, plural, one {Gruptan # kalp} other {Gruptan # kalp}}",
+    "wished": "Grubun dilekleri",
+    "wishedHint": "Katılımcıların dilek kartlarından gelen kalpler. Kimin verdiğini kimse görmez.",
+    "wishAsk": "Henüz dilek yok. Katılımcılar, gezi başlayana kadar dilek kartlarını “Gezim” sekmesinde bulur.",
+    "ideas": {
+      "title": "Fikir zarı",
+      "hint": "Bu gün için üç kart. Beğendiklerinizi tutun, kalanlar için yeniden zar atın.",
+      "roll": "Zar at",
+      "again": "Yeniden at",
+      "keep": "Masada kalsın: {name}",
+      "kept": "Kalıyor",
+      "dealt": "Masada: {names}",
+      "reasons": {
+        "after": "Bunun ardından iyi gider: {step}",
+        "flavour": "Yeni tat: {flavour}",
+        "season": "Tam mevsimi",
+        "surprise": "Sürpriz"
+      }
+    },
+    "flavours": {
+      "title": "Gezinin tatları",
+      "found": "{found} / {total}",
+      "hint": "Her durak türü geziye bir tat katar. Sakin bir gezi de güzel bir gezidir.",
+      "all": "Bütün tatlar tamam: bu gezide her şeyden biraz var.",
+      "one": "{flavour}: {count, plural, =0 {henüz gezide yok} one {# durak} other {# durak}}",
+      "new": "Yeni tat: {flavour}",
+      "newHint": "Bu gezideki tatlar: {found} / {total}.",
+      "newAll": "Bu sonuncusuydu: artık bu gezide her tat var."
     }
   },
   "facilities": {
@@ -3516,6 +3966,926 @@
       "body": "Gezinin zaman kapsülüne bir not bırakın. {date} tarihinden önce kimse okuyamaz.",
       "write": "Not yaz",
       "notNow": "Şimdi değil"
+    }
+  },
+  "footprint": {
+    "title": "Gezinin ayak izi",
+    "tagline": "Gidiş geliş ve ara yolculukların saldığı gazların tahmini.",
+    "back": "Yanıtlar ve ihtiyaçlar",
+    "link": "Yolculukların saldığı gazlar, bölüm bölüm, raporunuz için bir dosyayla.",
+    "organizersOnly": "Bu sayfayı yalnızca organizatörler açabilir.",
+    "empty": "Planda henüz ulaşım yok",
+    "emptyBody": "Kalkış ve varış yeriyle bir otobüs, tren ya da uçuş ekleyin; tahmini burada görünür.",
+    "tonnes": "{n} t CO₂e",
+    "kilograms": "{n} kg CO₂e",
+    "distance": "{n} km",
+    "each": "Kişi başı yaklaşık {amount}, {people, plural, one {# yolcu} other {# yolcu}} için",
+    "save": "CSV olarak kaydet",
+    "without": "{count, plural, one {Toplamda # yolculuk eksik: yerlerini ekleyin ya da kendi gidenlerin çoğunun neyle gittiğini belirtin.} other {Toplamda # yolculuk eksik: yerlerini ekleyin ya da kendi gidenlerin çoğunun neyle gittiğini belirtin.}}",
+    "people": "{count, plural, one {# kişi} other {# kişi}}",
+    "cars": "{count, plural, one {# araba} other {# araba}}",
+    "none": "Tahmin yok",
+    "undecided": "{count, plural, one {# kişi henüz seçmedi, varsayılan seçenekle sayıldı.} other {# kişi henüz seçmedi, varsayılan seçenekle sayıldı.}}",
+    "about": "Bu bir tahmindir, ölçüm değil. Ortak yolculuklar başka bir şey söylemedikçe bir araba iki kişiyle sayılır; uçuşlara yüksekte uçmanın etkisi dahildir.",
+    "source": "Katsayılar: Birleşik Krallık hükûmeti, {year}",
+    "csv": {
+      "date": "Tarih",
+      "leg": "Yolculuk",
+      "from": "Nereden",
+      "to": "Nereye",
+      "km": "Kilometre",
+      "way": "Ulaşım şekli",
+      "people": "Kişi",
+      "kg": "kg CO₂e",
+      "total": "Toplam"
+    }
+  },
+  "goodToKnow": {
+    "title": "Bilmekte fayda var",
+    "tagline": "{place}: para, âdetler ve birkaç kelime",
+    "loadError": "Bu sayfa yüklenemedi",
+    "facts": "Bir bakışta",
+    "currency": "Para birimi",
+    "sockets": "Prizler",
+    "socketTypes": "{plugs} tipi · {volts} V",
+    "traffic": "Trafik",
+    "left": "Soldan: önce sağa bakın",
+    "right": "Sağdan: önce sola bakın",
+    "time": "Saat",
+    "sameTime": "Telefonunuzdaki saatle aynı",
+    "ahead": "Telefonunuzdan {hours, plural, one {# saat} other {# saat}} ileri",
+    "behind": "Telefonunuzdan {hours, plural, one {# saat} other {# saat}} geri",
+    "water": "Musluk suyu",
+    "waterFine": "İçilebilir",
+    "waterAsk": "Oradakilere sorun ya da şişe suyu için",
+    "emergency": "Acil numarası",
+    "eu112": "112 AB’nin her yerinde çalışır",
+    "holidays": "Resmî tatiller",
+    "noHolidays": "Gezi sırasında yok",
+    "customs": "Buranın âdetleri",
+    "customsHint": "Genelde böyledir; yerden yere değişir.",
+    "fromOrganizers": "Düzenleyenlerden",
+    "addNotes": "Kendi notlarınızı ekleyin",
+    "ownNotes": "Herkes için notlarınız",
+    "ownNotesHint": "Bu sayfanın başında, yazdığınız gibi görünür.",
+    "notes": {
+      "mostlyCard": "Kart neredeyse her yerde geçer; bazı yerler nakit almaz.",
+      "cardAndCash": "Kart çoğu yerde geçer. Pazar, küçük dükkân ve taksi için biraz nakit bulundurun.",
+      "carryCash": "Yanınızda nakit bulundurun: birçok yer kart almaz, bankamatik de her zaman yakında olmaz.",
+      "foreignCards": "Yurt dışından kartlar burada çalışmaz. Tüm kalış için yeterli nakit getirin.",
+      "tipNone": "Bahşiş beklenmez.",
+      "tipRound": "Bahşiş azdır: hesabı yukarı yuvarlayın ya da memnun kaldıysanız % 5–10 ekleyin.",
+      "tipTen": "Restoranda % 10 kadar olağandır; servis hesaba eklenmişse gerekmez.",
+      "tipTwenty": "Bahşiş maaşın parçasıdır: restoranda % 18–20, taksi ve otel çalışanlarına biraz.",
+      "bargain": "Pazarlarda pazarlık yapılabilir. Güler yüzlü olun, pahalıysa yolunuza devam edin.",
+      "ramadan": "Gezi ramazana denk geliyor: birçok kişi ancak gün batımından sonra yer, restoranlar gündüz kapalı olabilir; sokakta yiyip içmemek nazik olur.",
+      "friday": "Cuma namaz günüdür. Dükkânlar ve gezilecek yerler öğle saatlerinde kapanabilir.",
+      "sunday": "Dükkânların çoğu pazar günü kapalıdır. İhtiyacınızı cumartesi alın.",
+      "lateDinner": "Akşam yemeği geç yenir: birçok mutfak 20.30’da ya da daha geç açılır.",
+      "stateShops": "Şarap ve sert içkiler devletin kendi dükkânlarında satılır; bunlar pazarları çoğunlukla kapalıdır.",
+      "noAlcohol": "Alkol yasaktır ya da zor bulunur. Yanınızda getirmeyin.",
+      "mosque": "Camilerde kollarınızı ve bacaklarınızı, kadınlar saçlarını da örter; ayakkabılar kapıda çıkarılır. Namaz sırasında ziyaretçiler dışarıda bekler.",
+      "church": "Kiliselerde: omuzlar ve dizler kapalı olsun, alçak sesle konuşun.",
+      "shoesOff": "Evlerde ayakkabılar çıkarılır.",
+      "rightHand": "Sağ elinizle yiyin, verin ve selamlaşın.",
+      "askPhoto": "İnsanları çekmeden önce izin isteyin. Askerleri, polisi, kontrol noktalarını ve resmî binaları asla çekmeyin.",
+      "publicAccess": "Herkes doğada yürüyebilir, özel arazide de. Evlerden ve tarlalardan uzak durun, iz bırakmayın."
+    },
+    "money": {
+      "converter": "Kendi paranızla ne kadar?",
+      "own": "Para biriminiz",
+      "rate": "1 {home} kaç {local} eder?",
+      "rateHint": "Para bozdururken aldığınız kur. Yalnızca bu telefonda kalır.",
+      "amount": "Tutar: {currency}",
+      "swap": "Tersine çevir",
+      "source": "Avrupa Merkez Bankası kuru, {date}. Ödediğiniz tutar farklı olabilir.",
+      "noRate": "Burada resmî kur yok. Aldığınız kuru yazın, hesap onunla yapılır."
+    },
+    "phrases": {
+      "title": "Birkaç kelime: {language}",
+      "hint": "Telefonunuz sizin için söyler.",
+      "listen": "Dinle: {phrase}",
+      "allergyCard": "Alerji için bir cümle yetmez: <link>alerji kartınızı</link> gösterin."
+    },
+    "checkEmergency": "Her gezi 112 ile başlar. Orada hangi numaranın geçerli olduğunu öğrenin ve <link>gezi ayarlarına yazın</link>."
+  },
+  "venues": {
+    "title": "Birkaç mekâna sorun",
+    "tagline": "Tek soru, yanıtlar yan yana.",
+    "back": "İş ortakları",
+    "ask": "Mekânlara sor",
+    "empty": "Henüz soru yok",
+    "emptyBody": "Neye ihtiyacınız olduğunu bir kez yazın. Her mekân, kendi sayfasının bulunduğu bir e-posta alır ve hesap açmadan yanıtlar.",
+    "organizersOnly": "Mekânlara yalnızca düzenleyenler sorabilir",
+    "askTitle": "Ne arıyorsunuz?",
+    "askBody": "Bu bir sorudur, rezervasyon değildir. Uygulamada ödeme yapılmaz.",
+    "sendTo": "{count, plural, one {# mekâna gönder} other {# mekâna gönder}}",
+    "sendToNone": "Gönder",
+    "sending": "Gönderiliyor…",
+    "step": "Hangi adım için?",
+    "stepHint": "Yemek için, seçilen mekânın menüsü adıma eklenir.",
+    "noStep": "Başka bir şey",
+    "what": "Konu",
+    "whatHint": "Mekânlar gezinizin adı yerine bunu görür.",
+    "date": "Tarih",
+    "time": "Saat",
+    "past": "Bu zaman geçti",
+    "people": "Kaç kişi",
+    "budget": "Kişi başı en çok",
+    "currency": "Para birimi",
+    "wishes": "İstekler",
+    "wishesPlaceholder": "Dışarıda bir masa, müziksiz, doğum günü pastası…",
+    "withNeeds": "Grubun ihtiyaçlarını sayı olarak göster",
+    "withNeedsHint": "Örneğin “3 vejetaryen, 1 ağır kuruyemiş alerjisi”. İsim yok; yalnızca iş ortaklarıyla paylaşan üyelerden.",
+    "yourPhone": "Telefonunuz",
+    "yourEmail": "E-postanız",
+    "toWhom": "Kime soruyorsunuz?",
+    "venueN": "Mekân {n}",
+    "venueName": "Ad",
+    "venueEmail": "E-posta",
+    "venueLanguage": "Dil",
+    "removeVenue": "{n}. mekânı kaldır",
+    "addVenue": "Mekân ekle",
+    "addBody": "Diğerleriyle aynı soruyu alırlar.",
+    "peopleCount": "{count, plural, one {# kişi} other {# kişi}}",
+    "atMost": "kişi başı en çok {amount}",
+    "forStep": "Adım: {step}",
+    "decided": "Karar verildi",
+    "over": "Kapandı",
+    "menuFor": "{title} için diğer",
+    "close": "Soruyu kapat",
+    "sendAgain": "E-postayı yeniden gönder",
+    "sentAgain": "{name} için yeniden gönderildi. Önceki e-postadaki bağlantı artık çalışmaz.",
+    "newLink": "Yeni bağlantı kopyala",
+    "toPartners": "İş ortaklarını aç",
+    "chosenNext": "Rezervasyonu onaylamak için arayın ya da yazın. İş ortakları bölümünden onlara her zaman güncel sayı ve ihtiyaçları gösteren bir bağlantı verebilirsiniz.",
+    "chooseTitle": "{name} seçilsin mi?",
+    "chooseBody": "Bu, soruyu herkes için kapatır.",
+    "closeTitle": "Soru kapatılsın mı?",
+    "closeBody": "Sorduğunuz mekânlara kısa bir teşekkür gider ve artık yanıt veremezler.",
+    "choose": "Bunu seç",
+    "chooseEmail": "Gelmek istediğinizi bildiren bir e-posta alırlar. Rezervasyonu siz onaylarsınız.",
+    "choosePartner": "Gezinin iş ortağı olurlar.",
+    "chooseMenu": "Menüleri şu adımdakinin yerini alır: {step}. Yemeği kalkan üyeler yeniden seçer.",
+    "chooseOthers": "Diğerlerine teşekkürle birlikte artık yanıt gerekmediği bildirilir.",
+    "linkTitle": "{name} için yeni bağlantı",
+    "linkBody": "Şimdi kopyalayın: yalnızca bir kez gösterilir. Önceki bağlantı artık çalışmaz.",
+    "link": "Bağlantı",
+    "can": "Sizi ağırlayabilir",
+    "cannot": "Bu kez olmuyor",
+    "notSent": "E-posta gönderilemedi",
+    "opened": "{date} tarihinde açıldı, yanıt yok",
+    "waiting": "Soruldu, henüz açılmadı",
+    "chosen": "Seçildi",
+    "each": "kişi başı · toplam {total}",
+    "suits": "{count, plural, one {Menü, ihtiyacı olan # kişiden {n} kişiye uygun} other {Menü, ihtiyacı olan # kişiden {n} kişiye uygun}}",
+    "offerUntil": "Teklif {date} tarihine kadar geçerli",
+    "menu": "Menü",
+    "contains": "İçerir: {list}"
+  },
+  "venueView": {
+    "unavailable": "Bu sayfa kullanılamıyor",
+    "hello": "Merhaba {venue}",
+    "asks": "{name}, bir grup için yeriniz olup olmadığını soruyor.",
+    "someone": "Bir düzenleyen",
+    "closed": "Bu soru kapandı. Zaman ayırdığınız için teşekkürler; bir şey yapmanız gerekmez.",
+    "chosen": "{name} sizi seçti ve onay için iletişime geçecek. Henüz hiçbir şey ayrılmadı.",
+    "request": "Talep",
+    "when": "Ne zaman",
+    "people": "Kişi sayısı",
+    "peopleCount": "{count, plural, one {# kişi} other {# kişi}}",
+    "budget": "Bütçe",
+    "budgetEach": "Kişi başı en çok {amount}",
+    "wishes": "İstekler",
+    "yourAnswer": "Yanıtınız",
+    "until": "Soru açık olduğu sürece değiştirebilirsiniz; en geç {date}.",
+    "canYou": "Grubu ağırlayabilir misiniz?",
+    "yes": "Evet, olur",
+    "no": "Maalesef olmuyor",
+    "price": "Kişi başı fiyat",
+    "total": "Tüm grup için {amount}",
+    "priceHint": "Toplamı uygulama hesaplar.",
+    "badPrice": "Bir tutar yazın, örneğin 250",
+    "currency": "Para birimi",
+    "offerUntil": "Teklifin son günü",
+    "menu": "Menü",
+    "menuHint": "İsterseniz: alerjenleriyle, böylece grup herkesin yiyebildiğini görür.",
+    "addMenu": "Menü ekle",
+    "message": "Mesaj",
+    "sent": "Teşekkürler. Yanıtınız ulaştı.",
+    "sending": "Gönderiliyor…",
+    "send": "Yanıtı gönder",
+    "sendAgain": "Yanıtı değiştir",
+    "noBooking": "Yanıt bir tekliftir, rezervasyon değildir. Burada ödeme yapılmaz.",
+    "needs": "Gruptaki ihtiyaçlar",
+    "noNeeds": "Paylaşılan bir ihtiyaç yok.",
+    "notShared": "{count, plural, one {# kişi ihtiyacını burada paylaşmadı. Servisten önce düzenleyene sorun.} other {# kişi ihtiyacını burada paylaşmadı. Servisten önce düzenleyene sorun.}}",
+    "access": {
+      "wheelchair": "Tekerlekli sandalye kullanıyor",
+      "reducedMobility": "Yavaş veya kısa mesafe yürüyor",
+      "hearing": "İşitme engeli",
+      "vision": "Görme engeli",
+      "motionSickness": "Araç tutuyor",
+      "restrooms": "Yakında tuvalete ihtiyacı var",
+      "restBreaks": "Düzenli olarak oturması gerekiyor",
+      "coldMedication": "Soğukta tutulması gereken ilaç",
+      "medicalDevice": "Elektrik gerektiren tıbbi cihaz"
+    }
+  },
+  "bookings": {
+    "title": "Rezervasyonları içe aktar",
+    "tagline": "E-postalardan, takvim dosyalarından ve Wallet kartlarından.",
+    "back": "Plan",
+    "organizersOnly": "Rezervasyonları yalnızca organizatörler içe aktarabilir.",
+    "archived": "Bu gezi arşivlendi. Adım eklemek için yeniden açın.",
+    "drop": "Rezervasyon dosyalarını buraya bırakın",
+    "pick": "Dosya seç",
+    "reading": "Okunuyor…",
+    "private": "Dosyalar tarayıcınızda okunur. Siz eklemeden hiçbir şey gönderilmez veya kaydedilmez.",
+    "nothing": "{name}: rezervasyon bulunamadı. Her gönderen bunu uygulamaların okuyabileceği şekilde yazmaz.",
+    "unknownFile": "{name}: uygulama bu tür dosyaları okuyamıyor.",
+    "found": "{count, plural, one {# rezervasyon bulundu} other {# rezervasyon bulundu}}",
+    "foundHint": "Eklemeden önce her birine göz atın.",
+    "showReferences": "Rezervasyon numaralarını herkese göster",
+    "referencesShown": "Bir isimle birlikte numara, rezervasyonu değiştirmeye veya iptal etmeye çoğu zaman yeter.",
+    "referencesHidden": "Bunun yerine belgelerinizde saklanır; yalnızca siz ve diğer organizatörler görür.",
+    "referenceLine": "Rezervasyon no: {reference}",
+    "phoneLine": "Telefon: {phone}",
+    "referenceTitle": "Rezervasyon: {title}",
+    "referenceLost": "Adım eklendi, ancak numarası kaydedilemedi: {reference}",
+    "leaveOut": "{title} öğesini çıkar",
+    "added": "Eklendi",
+    "add": "Plana ekle",
+    "change": "Değiştir",
+    "kindOf": "{title} nedir",
+    "kinds": {
+      "flight": "Uçuş",
+      "train": "Tren",
+      "bus": "Otobüs",
+      "ferry": "Feribot",
+      "car": "Kiralık araç",
+      "taxi": "Taksi",
+      "checkIn": "Otele giriş",
+      "checkOut": "Otelden çıkış",
+      "meal": "Yemek",
+      "event": "Etkinlik",
+      "other": "Diğer"
+    },
+    "titles": {
+      "flight": "Uçuş: {to}",
+      "train": "Tren: {to}",
+      "bus": "Otobüs: {to}",
+      "ferry": "Feribot: {to}",
+      "car": "Kiralık araç: {to}",
+      "taxi": "Taksi: {to}",
+      "checkIn": "Giriş: {place}",
+      "checkOut": "Çıkış: {place}"
+    },
+    "warnings": {
+      "cancelled": "Dosyaya göre bu iptal edilmiş.",
+      "twin": "Planda zaten var gibi görünüyor: {title}",
+      "outside": "Gezi günlerinin dışında.",
+      "noTime": "Dosyada saat yok. Bu, alışılmış saattir.",
+      "noZone": "Dosyada saat dilimi yok. Gezinin kendi saati olarak okundu."
+    },
+    "incomplete": "Bir şey eksik. Değiştir ile açın.",
+    "addAll": "Tümünü ekle ({count})",
+    "toPlan": "Planı aç",
+    "papers": "PDF dosyaları",
+    "papersHint": "Uygulama PDF okumaz. Onları belgelerinizde saklayın; siz ve diğer organizatörler görür.",
+    "keep": "Belge olarak sakla",
+    "kept": "Saklandı",
+    "notKept": "Dosya kaydedilemedi. Tekrar deneyin.",
+    "how": "Rezervasyonu dosya olarak nasıl alırım?",
+    "howTo": {
+      "gmail": "Bilgisayarda Gmail: e-postayı açın, üç nokta, ardından “İletiyi indir”.",
+      "apple": "Mac’te Apple Mail: e-postayı masaüstüne sürükleyin.",
+      "outlook": "Outlook: e-postayı .eml uzantılı dosya olarak kaydedin. Uygulama .msg okuyamaz.",
+      "pass": "Wallet: e-postaya eklenmiş, .pkpass uzantılı dosya.",
+      "calendar": "Takvim: e-postadaki veya rezervasyon sayfasındaki “Takvime ekle” ile gelen, .ics uzantılı dosya."
+    }
+  },
+  "rollCall": {
+    "title": "Yoklama",
+    "tagline": "Herkes burada mı?",
+    "guidesOnly": "Grubu yalnızca organizatörler ve grup rehberleri sayabilir.",
+    "archived": "Bu gezi arşivlendi.",
+    "who": "Kimler burada olmalı?",
+    "whoHint": "Bir adıma katılmayanlar eksik sayılmaz.",
+    "everyone": "Gezideki herkes",
+    "start": "Saymaya başla",
+    "startedBy": "başlatan: {name}, {time}",
+    "count": "{here}/{all} burada",
+    "left": "{count, plural, =0 {Herkes burada.} one {# kişi eksik} other {# kişi eksik}}",
+    "allHere": "Herkes burada.",
+    "waiting": "{count, plural, =0 {Çekmiyor. Devam edin, sonra gönderilir.} one {# işaret bağlantı bekliyor.} other {# işaret bağlantı bekliyor.}}",
+    "scan": "Kodları tara",
+    "end": "Sayımı bitir",
+    "endAnyway": "{count, plural, one {# eksikle bitir} other {# eksikle bitir}}",
+    "missing": "Eksik olanlar",
+    "missingHint": "Kişiyi gördüğünüzde adına dokunun.",
+    "markHere": "{name} burada",
+    "call": "Katılımcı listesinde numara bul",
+    "here": "Burada ({count})",
+    "undo": "Geri al",
+    "undoFor": "{name} aslında burada değil",
+    "away": "Beklenmeyenler",
+    "awayHint": "Bu adıma katılmıyorlar ya da kaydolmadılar. Yine de geldilerse dokunun.",
+    "past": "Önceki sayımlar",
+    "pastHint": "Her günün sonuncusu. Üyeler bunları görmez.",
+    "missingNames": "Eksik: {names}",
+    "aim": "Kamerayı bir yaka kartına veya bilekliğe tutun.",
+    "unknownCode": "Bu kod bu geziye ait değil.",
+    "picture": "Kamera görüntüsü",
+    "cameraDenied": "Tarayıcının kamera izni yok. Ayarlarından izin verin ya da adları elle işaretleyin.",
+    "cameraNone": "Kamera bulunamadı. Adları elle işaretleyin."
+  },
+  "tags": {
+    "title": "Yaka kartları ve etiketler",
+    "tagline": "Takmak ve bagaj için. Bulan kişi sizi arayabilir.",
+    "organizersOnly": "Yaka kartı ve etiketleri yalnızca organizatörler yazdırabilir.",
+    "archived": "Bu gezi arşivlendi: yeni kod yok.",
+    "phone": "Bulunduğunda kim aransın",
+    "phoneHint": "Kodu tarayan yalnızca bu numarayı görür: ad, gezi ya da yer yok. Kodlar geziden bir hafta sonrasına kadar çalışır.",
+    "print": "Yazdır",
+    "printHint": "İstediğiniz zaman yeniden yazdırın: kodlar aynı kalır.",
+    "what": "Ne yazdırılsın",
+    "kinds": {
+      "badge": "Yaka kartları",
+      "wristband": "Bileklikler",
+      "luggage": "Bagaj etiketleri"
+    },
+    "one": {
+      "badge": "Yaka kartı",
+      "wristband": "Bileklik",
+      "luggage": "Bagaj etiketi"
+    },
+    "about": {
+      "badge": "Ad büyük harflerle yazılır. Grup rehberleri yoklamada tarayabilir.",
+      "wristband": "Çocuklar ve okul gezileri için. Ad kesilen uçta yazar, bilekte kimse okuyamaz. Grup rehberleri yoklamada tarayabilir.",
+      "luggage": "Ad kesilen şeritte yazar: çantadaki etiket sahibini belli etmez."
+    },
+    "withTrip": "Gezinin adını ve günlerini yazdır",
+    "withPhone": "Telefon numarasını da yazdır",
+    "withPhoneHint": "Kimse tarayamadığında işe yarar. Numarayı sonra değiştirirseniz kâğıttaki aynı kalır.",
+    "who": "{all} kişiden {count} kişi için",
+    "all": "Herkesi seç",
+    "nobody": "Tek tek seç",
+    "preview": "Böyle görünür",
+    "printCount": "{count, plural, one {# adet yazdır} other {# adet yazdır}}",
+    "paper": "A4’e, %100 ölçekle. “PDF olarak kaydet” aynı penceredendir.",
+    "ifFound": "Bulursanız tarayın veya arayın",
+    "code": "{name} için kod",
+    "inUse": "Biri mi kayboldu?",
+    "inUseHint": "Tamamen kaybolduysa kodunu sonlandırın ve yenisini yazdırın.",
+    "see": "Kodun ne gösterdiğine bakın: {kind}",
+    "lost": "Kayıp",
+    "lostFor": "Kayıp: {kind}",
+    "endTitle": "Bu kod sonlandırılsın mı?",
+    "endBody": "Eskisini bulan artık sizi onunla arayamaz. {name} için sonraki baskı yeni kod alır.",
+    "end": "Kodu sonlandır",
+    "whose": "Kimin?"
+  },
+  "foundTag": {
+    "person": "Bu kişi bir grupla birlikte",
+    "personHelp": "Lütfen grubu arayın ve biri gelene kadar birlikte kalın. Teşekkürler!",
+    "thing": "Bu, gezide olan birine ait",
+    "thingHelp": "Lütfen arayın, geri almayı ayarlarlar. Teşekkürler!",
+    "call": "Ara: {phone}",
+    "private": "Bu sayfa ad veya yer göstermez ve açtığınızı kimseye bildirmez.",
+    "ended": "Bu kod artık kullanılmıyor",
+    "endedHelp": "Gezi bitti ya da yerine yeni bir kod geçti. Yardıma ihtiyacı olan varsa yakındaki görevlilere sorun veya acil numarayı arayın.",
+    "noAnswer": "Sayfa yüklenemedi",
+    "noAnswerHelp": "Birazdan yeniden deneyin. Kodun yanında telefon numarası yazıyor olabilir."
+  },
+  "book": {
+    "title": "Gezi kitabı",
+    "tagline": "Birlikte geçen günleriniz, fotoğraflarla ve kendi sözlerinizle.",
+    "questions": {
+      "best": "En güzel an hangisiydi?",
+      "laugh": "Sizi ne güldürdü?",
+      "surprise": "Sizi ne şaşırttı?",
+      "taste": "En lezzetli şey neydi?",
+      "thanks": "Neye minnettarsınız?"
+    },
+    "cardHint": "Gezi kitabı için bir satır. Grup son akşamdan itibaren okur.",
+    "sign": "Altına adımı yaz",
+    "signHint": "Yoksa satırı kimin yazdığını kimse öğrenmez, organizatörler bile.",
+    "notToday": "Bugün değil",
+    "takeBack": "Geri al",
+    "kept": "Gezi kitabına eklendi. Orada hâlâ değiştirebilirsiniz.",
+    "queued": "Bu telefonda saklandı. Bağlantı olunca gönderilir.",
+    "open": "Gezi kitabını aç",
+    "opensAt": "Kitap {date}, saat {time} açılıyor.",
+    "opensHint": "O zamana kadar satırlarınızı yalnızca siz görürsünüz. En çok kalp alan fotoğraflar kitaba girer: kalplerinizi fotoğraf duvarında verin.",
+    "toPhotos": "Fotoğraflara kalp ver",
+    "yourLines": "Satırlarınız",
+    "yourLinesHint": "Günde bir tane. Gezi arşivlenene kadar değiştirebilirsiniz.",
+    "write": "Bir satır yaz",
+    "change": "Değiştir",
+    "leftOut": "Organizatörler bu satırı kitaba almadı.",
+    "choose": "İçeriği seç",
+    "chosen": "Tamam",
+    "printTitle": "Kâğıtta",
+    "printHint": "A4 sayfalar, tercihen çift taraflı. “PDF olarak kaydet” aynı pencerededir.",
+    "print": "Yazdır veya PDF olarak kaydet",
+    "drawing": "Haritalar çiziliyor…",
+    "day": "{n}. gün",
+    "noPhotos": "Bu günden fotoğraf yok.",
+    "photo": "Geziden bir fotoğraf",
+    "hearts": "{count, plural, one {# kalp} other {# kalp}}",
+    "leaveOut": "Çıkar",
+    "leavePhoto": "Bu fotoğrafı kitaptan çıkar",
+    "putBack": "Geri koy",
+    "notInBook": "Kitapta yok",
+    "notInBookHint": "Yerini başka bir fotoğraf alır.",
+    "someoneAsked": "Biri bunu istedi. Kitaba girmez.",
+    "whole": "Tüm yol",
+    "wholeHint": "Tüm adımlar tek haritada. Sayılar günlerdir. Poster de olur.",
+    "mapOf": "{n}. günün haritası",
+    "with": "Katılanlar: {names}",
+    "paperSize": "Kâğıt boyutu",
+    "printPoster": "Posteri yazdır",
+    "noMap": "Harita bu cihazda çizilemedi."
+  },
+  "preview": {
+    "title": "Geziyi başkası gibi gör…",
+    "tagline": "Ona diğerlerinin göreceği gibi, onlardan önce bakın.",
+    "who": "Bir anlığına kimsiniz?",
+    "member": "Bir katılımcı",
+    "guide": "Bir grup rehberi",
+    "needsHint": "Menülerin, uyarıların ve yerlerin nasıl göründüğünü görmek için ihtiyaç ekleyin. Bunlar belirli birine ait değildir.",
+    "diet": "Beslenme",
+    "noAlcohol": "Alkolsüz",
+    "allergens": "Alerjiler",
+    "severe": "Ağır alerji",
+    "access": "Erişim ve konfor",
+    "start": "Geziyi göster",
+    "safe": "Kimse fark etmez, dokunduğunuz hiçbir şey gönderilmez veya kaydedilmez. Kendi hesabınızla kalırsınız ve bu yalnızca bu sekmede geçerlidir.",
+    "strip": {
+      "label": "Önizleme",
+      "member": "Geziyi katılımcı olarak görüyorsunuz",
+      "guide": "Geziyi grup rehberi olarak görüyorsunuz",
+      "withNeeds": "ihtiyaçlarla",
+      "nothingSent": "Hiçbir şey gönderilmez veya kaydedilmez.",
+      "refused": "Bu gönderilmedi: yalnızca bir önizleme.",
+      "stop": "Bitir"
+    },
+    "closed": {
+      "back": "Gezim’e dön",
+      "own": {
+        "title": "Bu ekran kişiye özeldir",
+        "body": "Katılımcı burada kendi bilgilerini görür. Önizleme yalnızca sizinkileri gösterirdi, bu yüzden hiçbir şey göstermez."
+      },
+      "organizers": {
+        "title": "Bu ekran yalnızca organizatörlerde var",
+        "body": "Diğerleri onu hiç görmez, bağlantısını bile. Kullanmak için önizlemeyi bitirin."
+      },
+      "guides": {
+        "title": "Bu ekran yalnızca organizatörlerde ve grup rehberlerinde var",
+        "body": "Görmek için geziye grup rehberi olarak bakın."
+      }
+    },
+    "partners": {
+      "title": "İş ortaklarının sayfaları",
+      "hint": "Her bağlantının tam olarak gösterdiği şey. Buradan bakmak ziyaret sayılmaz.",
+      "none": "Şu anda hiçbir iş ortağının çalışan bağlantısı yok.",
+      "toPartners": "İş ortaklarına git",
+      "unnamed": "Bir iş ortağı",
+      "theirPage": "Bu, {partner} için açılan sayfadır, sizin dilinizde. Düğmeleri burada kapalıdır."
+    },
+    "ownSettings": "Herkesin burada kendi ayarları da vardır: dil, görünüm, bildirimler. Önizlemeyi bitirince sizinkiler geri gelir."
+  },
+  "wifi": {
+    "title": "Wi-Fi",
+    "network": "Ağ",
+    "password": "Şifre",
+    "open": "Şifre yok: ağ herkese açık.",
+    "copy": "Şifreyi kopyala",
+    "showCode": "Kodu göster",
+    "print": "Kapı için yazdır",
+    "scan": "Bağlanmak için telefonun kamerasını koda tutun.",
+    "codeLabel": "{name} ağına bağlanma kodu",
+    "editor": {
+      "on": "Burada Wi-Fi var",
+      "hint": "Grup bunu adımda, taranacak bir kodla görür. İş ortakları ve ekranlar asla görmez. Gezi arşivlenince silinir.",
+      "networkHint": "Telefonlarda göründüğü gibi.",
+      "passwordHint": "8–63 karakter. Ağ açıksa boş bırakın.",
+      "note": "Bilmekte fayda var",
+      "noteHint": "Örneğin: oda numarası ve soyadıyla giriş yapın."
+    }
+  },
+  "nearby": {
+    "title": "Yakında",
+    "hint": "Haritada gösterilir, yalnızca bu telefonda.",
+    "kinds": {
+      "toilet": "Tuvalet",
+      "water": "İçme suyu",
+      "pharmacy": "Eczane",
+      "atm": "Bankamatik"
+    },
+    "zoomIn": "Görmek için yakınlaştırın",
+    "fromYou": "Bulunduğunuz yerden",
+    "fromStep": "{step} konumundan",
+    "looking": "Haritada aranıyor…",
+    "none": "15 dakikalık yürüme mesafesinde bulunamadı: {kinds}.",
+    "honest": "OpenStreetMap’ten alınır; her yeri bilmez. Kapalı, ücretli veya basamaklı olabilir.",
+    "directionsTo": "Yol tarifi: {place}",
+    "nearestToilet": "Haritadaki en yakın tuvalet: {distance}"
+  },
+  "earlier": {
+    "partnersTitle": "Önceki bir geziden",
+    "partnersHint": "Daha önce düzenlediğiniz gezilerin iş ortakları. Eklediğinizde iletişim bilgileri bu geziye kopyalanır.",
+    "times": "{count, plural, one {# gezi} other {# gezi}}",
+    "lastFor": "Son olarak: {title}, {date}",
+    "lastOn": "Son olarak: {date}",
+    "add": "Ekle",
+    "addName": "{name} ekle",
+    "added": "{name} artık bu gezide. Hangi adımlar için olduğunu bildiğinizde bir bağlantı oluşturun.",
+    "showAll": "Tümünü göster ({count})",
+    "menuButton": "Önceki bir menüden başlayın",
+    "menuPick": "{name} menüsünü kullanın, {date}",
+    "menuTaken": "Bu, {name} menüsü ({date}). Kaydetmeden önce restoranla kontrol edin: yemekler, alerjenler ve fiyatlar değişmiş olabilir.",
+    "noteAdd": "Bir dahaki sefere not yazın",
+    "noteTitle": "Bir dahaki sefere",
+    "noteWho": "Yalnızca bu gezinin organizatörleri görür; başka bir gezide burada yeniden bir adım planladıklarında da.",
+    "noteLabel": "Hatırlanması gerekenler",
+    "noteHint": "Yer hakkında, kişiler hakkında değil.",
+    "notePlaceholder": "Saat 10 için yer ayırtın; sonra kalabalık oluyor.",
+    "notesTitle": "Buradaki son seferden",
+    "noteChip": "Geçen sefer: {text}",
+    "thisTrip": "bu gezide daha önce"
+  },
+  "aurora": {
+    "good": "Bu gece {pole, select, south {güney} other {kuzey}} ışıklarını görme ihtimali yüksek",
+    "some": "Bu gece {pole, select, south {güney} other {kuzey}} ışıklarını görme ihtimali var, ama düşük",
+    "open": "Gökyüzünün yeterince açık olması bekleniyor.",
+    "but": {
+      "clouds": "Bulut bekleniyor: aralıklarına bakın",
+      "unknown": "Bulut durumu henüz bilinmiyor",
+      "low": "Ufka yakın, {pole, select, south {güney} other {kuzey}} yönünde"
+    },
+    "tipsTitle": "Nasıl görülür",
+    "tips": {
+      "dark": "Sokak lambalarından uzaklaşın ve gözlerinize karanlıkta on dakika verin.",
+      "look": "{pole, select, south {Güney} other {Kuzey}} yönüne, güçlü olduklarında ise tam yukarıya bakın.",
+      "camera": "Telefonun gece modu gözden fazlasını gösterir: sabit tutun.",
+      "warm": "Sandığınızdan daha kalın giyinin: hareketsiz bekleyeceksiniz."
+    },
+    "source": "Tahmin: NOAA Uzay Hava Tahmin Merkezi (K indeksi {kp}); bulutlar uygulamanın hava durumundan. Kimse söz veremez.",
+    "hours": "{from} – {to}"
+  },
+  "talk": {
+    "title": "Konuşacak bir konu",
+    "another": "Başka bir tane",
+    "choose": "Sevdiklerinizi seçin",
+    "card": "Ortak: {things}",
+    "both": "{name} ile ortak noktanız: {things}",
+    "alike": {
+      "dreamDestination": "{name} ile hayalinizdeki yer aynı: {answer}",
+      "hometown": "{name} ile aynı memlekettensiniz: {answer}",
+      "favouriteSnack": "{name} ile en sevdiğiniz yol atıştırmalığı aynı: {answer}"
+    },
+    "ask": "{name} ile şunu konuşun: {about}",
+    "interests": {
+      "hiking": "Doğa yürüyüşü",
+      "climbing": "Tırmanış",
+      "cycling": "Bisiklet",
+      "running": "Koşu",
+      "swimming": "Yüzme",
+      "skiing": "Kayak",
+      "football": "Futbol",
+      "dancing": "Dans",
+      "yoga": "Yoga",
+      "sailing": "Yelken",
+      "fishing": "Balık tutma",
+      "camping": "Kamp",
+      "gardening": "Bahçecilik",
+      "pets": "Evcil hayvanlar",
+      "birds": "Kuş gözlemi",
+      "photography": "Fotoğrafçılık",
+      "drawing": "Çizim ve resim",
+      "crafts": "Örgü ve el işleri",
+      "building": "Yapım ve onarım",
+      "cooking": "Yemek yapma",
+      "baking": "Hamur işi",
+      "coffee": "İyi kahve",
+      "reading": "Okuma",
+      "films": "Film ve dizi",
+      "playingMusic": "Müzik aleti çalma",
+      "singing": "Şarkı söyleme",
+      "boardGames": "Kutu oyunları",
+      "videoGames": "Video oyunları",
+      "puzzles": "Bulmaca ve bilgi yarışması",
+      "history": "Tarih",
+      "museums": "Sanat ve müzeler",
+      "languages": "Diller",
+      "stars": "Yıldızlar ve uzay",
+      "technology": "Teknoloji"
+    }
+  },
+  "easyRead": {
+    "setting": "Kolay okunur",
+    "settingHint": "Adımlar kısa cümlelerle ve daha ferah. Yalnızca bu telefonda; açık olduğunu başka kimse görmez.",
+    "settingSimple": "Basit görünüm açık olduğu için açık.",
+    "whole": "Metnin tamamını göster",
+    "easier": "Daha kolay okunur",
+    "read": "Bana oku",
+    "stop": "Okumayı durdur",
+    "editor": {
+      "add": "Daha kolay bir sürüm yaz",
+      "label": "Daha kolay bir sürüm",
+      "hint": "Herkesin bilmesi gerekenler, kısa cümleler ve gündelik sözcüklerle. Yorgun olanlar, dili yeni öğrenenler ya da okumakta zorlananlar için.",
+      "fine": "Kısa cümleler ve kısa sözcükler: okuması kolay.",
+      "sentences": "Uzun cümleler. {max, number} sözcüğün altında kalmaya çalışın:",
+      "sentence": "“{start}…”, {count, plural, one {# sözcük} other {# sözcük}}",
+      "words": "Uzun sözcükler:"
+    }
+  },
+  "soundtrack": {
+    "title": "Gezinin müzikleri",
+    "tagline": "Yol için şarkılar, hepinizden.",
+    "loadError": "Şarkılar yüklenemedi.",
+    "add": "Şarkı ekle",
+    "addTitle": "Gezi için bir şarkı",
+    "addDo": "Ekle",
+    "song": "Şarkı",
+    "artist": "Sanatçı",
+    "why": "Neden bu",
+    "whyPlaceholder": "Geçen yıl feribotta söylemiştik",
+    "songs": "Şarkılarınız",
+    "songsHint": "Kişi başı en fazla {max, number}. Kalp “ben de” demektir; en sevilenler en üstte durur.",
+    "empty": "Henüz şarkı yok",
+    "emptyHint": "Yoldayken ne çalsın?",
+    "heart": "Ben de: {title}, {count, plural, one {# kalp} other {# kalp}}",
+    "remove": "{title} şarkısını kaldır",
+    "confirmRemove": "“{title}” gezinin müziklerinden kaldırılsın mı?",
+    "playlist": "Ortak çalma listesi",
+    "playlistHint": "Dokunduğunuzda müzik servisinde açılır.",
+    "openIn": "{service} ile aç",
+    "addPlaylist": "Ortak çalma listesi ekle",
+    "editPlaylist": "Çalma listesini değiştir",
+    "playlistBody": "Çalma listesini müzik servisinizde oluşturun, başkalarının oraya eklemesine izin verin ve bağlantısını buraya yapıştırın. Uygulama yalnızca bağlantıyı saklar.",
+    "link": "Bağlantı",
+    "linkHint": "Listeyi kaldırmak için boş bırakın.",
+    "known": "{service} üzerinde bir çalma listesi.",
+    "unknown": "Bu, uygulamanın tanıdığı bir çalma listesi bağlantısı değil. Kabul edilen servisler: {services}.",
+    "count": "Gruptan {count, plural, one {# şarkı} other {# şarkı}}",
+    "rowEmpty": "Yolda ne çalsın?",
+    "all": "Tüm şarkılar",
+    "scan": "{service} üzerindeki çalma listemiz. Yeniden dinlemek için telefonun kamerasını koda tutun."
+  },
+  "soundscape": {
+    "title": "Mekânı dinle",
+    "play": "Çal",
+    "stop": "Durdur",
+    "stopLong": "Mekânın sesini durdur",
+    "choice": "Nasıl duyulsun",
+    "places": {
+      "step": "Bu adım",
+      "water": "Su",
+      "nature": "Doğa",
+      "town": "Şehir"
+    },
+    "hint": "Telefonunuzda oluşturulur, hiçbir şey indirilmez. Gezim ekranından çıkınca durur.",
+    "kinds": {
+      "waves": "Dalgalar",
+      "gulls": "Martılar",
+      "leaves": "Yapraklar",
+      "birds": "Kuşlar",
+      "crickets": "Cırcır böcekleri",
+      "town": "Şehir uğultusu",
+      "rain": "Yağmur",
+      "thunder": "Gök gürültüsü",
+      "wind": "Rüzgâr",
+      "horn": "Uzakta bir sis düdüğü"
+    }
+  },
+  "receipts": {
+    "title": "Fişler",
+    "tagline": "Gezinin ödemesi gereken bir şeyi siz mi ödediniz? Fişini buradan gönderin.",
+    "taglineOrganizer": "Üyelerin gezi için ödedikleri ve sizin geri ödedikleriniz.",
+    "add": "Fiş ekle",
+    "loadError": "Fişler yüklenemedi. Tekrar deneyin.",
+    "offTitle": "Fişler kapalı",
+    "offMember": "Bu gezinin organizatörleri fişleri uygulama üzerinden geri ödemiyor.",
+    "offOrganizer": "Açın; üyeler gezi için ödediklerinin fotoğrafını göndersin. Siz burada onaylar, her zamanki yolla geri ödersiniz.",
+    "offNow": "Fişler kapalı: yenisi gönderilemez.",
+    "turnOn": "Fişleri aç",
+    "change": "Değiştir",
+    "rules": {
+      "title": "Neler geri ödenir",
+      "none": "Üyeler bir şey göndermeden önce burada söyleyin.",
+      "body": "Üyeler fiş göndermeden önce bunu okur.",
+      "note": "Neleri geri ödersiniz",
+      "notePlaceholder": "150 kr’a kadar yemekler ve otobüs biletleri",
+      "currency": "Hesabınızın para birimi",
+      "currencyHint": "Yeni fiş bununla başlar. Üyeler başkasını seçebilir.",
+      "turnOff": "Fişleri kapat"
+    },
+    "waiting": "Yanıt bekleyenler",
+    "toPay": "Geri ödenecekler",
+    "toPayHint": "Her zamanki gibi ödeyin, sonra burada işaretleyin.",
+    "paidBack": "Geri ödendi",
+    "paidBackTo": "{name}: geri ödendi",
+    "done": "Tamamlananlar ({count})",
+    "yours": "Fişleriniz",
+    "emptyTitle": "Henüz fiş yok",
+    "emptyMember": "Fişin fotoğrafı ve tutarı yeter.",
+    "emptyOrganizer": "Bir üye gönderince burada görünür.",
+    "status": {
+      "sent": "Gönderildi",
+      "approved": "Onaylandı",
+      "declined": "Reddedildi",
+      "paid": "Geri ödendi"
+    },
+    "finance": "Muhasebe için",
+    "financeHint": "Onaylanan ya da geri ödenenler: bir liste ve aynı numaralı resimler.",
+    "financeDownload": "Dosyayı indir",
+    "kept": "Fişlerinizi yalnızca siz ve organizatörler görür. Gezi arşivlendikten 90 gün sonra silinirler.",
+    "keptOrganizer": "Bir fişi yalnızca sahibi ve organizatörler görür. Hepsi, resimleriyle birlikte, gezi arşivlendikten 90 gün sonra silinir: muhasebe dosyasını ondan önce indirin.",
+    "waitingCount": "{count, plural, one {# fiş yanıt bekliyor} other {# fiş yanıt bekliyor}}",
+    "number": "No. {number}",
+    "approve": "Onayla",
+    "decline": "Reddet",
+    "undo": "Geri al",
+    "reason": "Neden olmasın?",
+    "reasonHint": "{name} bunu okuyacak.",
+    "declinedBecause": "Geri ödenmiyor:",
+    "ownWaits": "Fişlerinize başka bir organizatör karar verir.",
+    "openPicture": "Resmi aç",
+    "openPdf": "PDF’yi aç",
+    "takeBack": "Geri çek",
+    "takeBackSure": "Evet, fişi sil",
+    "form": {
+      "title": "Fiş",
+      "editTitle": "Fişi değiştir",
+      "photo": "Fişin fotoğrafı ya da PDF’si",
+      "choosePhoto": "Çek ya da seç",
+      "otherPhoto": "Başkasını seç",
+      "amount": "Tutar",
+      "currency": "Para birimi",
+      "what": "Ne içindi?",
+      "whatPlaceholder": "Limanda öğle yemeği",
+      "day": "Fişteki gün",
+      "note": "Eklemek istedikleriniz",
+      "send": "Gönder",
+      "needPhoto": "Fişin fotoğrafını ya da PDF’sini ekleyin.",
+      "needAmount": "Tutarı yazın, örneğin 149,50.",
+      "needWhat": "Ne için olduğunu yazın."
+    }
+  },
+  "wishes": {
+    "title": "Dilek kartları",
+    "tagline": "Bu gezide en çok ne yapmak istersiniz?",
+    "intro": "Hoşunuza gidecek şeylere kalp verin. Herkes bir kartta kaç kalp olduğunu görür, kimin verdiğini asla görmez.",
+    "yes": "Çok isterim",
+    "no": "Bana göre değil",
+    "undo": "Geri al",
+    "swipeHint": "Kalp vermek için sağa, bu sefer değilse sola kaydırın.",
+    "progress": "Kart {n} / {total}",
+    "gaveHeart": "Kalp verildi: {name}",
+    "passed": "{name}: bu sefer değil",
+    "done": "Dilekleriniz için teşekkürler",
+    "doneBody": "{count, plural, =0 {Bu sefer kalp yok. Bunu bilmek de işe yarar.} one {# kalp verdiniz.} other {# kalp verdiniz.}} Organizatörler plan yaparken grubun kalplerini görür.",
+    "more": "{count, plural, one {# kart daha} other {# kart daha}}",
+    "allSeen": "Bütün kartları gördünüz. Yenileri mevsimlerle birlikte gelir.",
+    "restart": "Geçtiğiniz kartlara yeniden bakın",
+    "mine": "Kalpleriniz",
+    "mineHint": "Kalbi geri almak için birine dokunun.",
+    "takeBack": "Kalbi geri al: {name}",
+    "group": "Grubun favorileri",
+    "groupHint": "{count, plural, one {# katılımcıdan kalpler} other {# katılımcıdan kalpler}}",
+    "groupEmpty": "Henüz kalp yok. İlki sizinki olabilir.",
+    "inPlan": "Planda",
+    "closed": "Gezi bitti, dilekler de. İşte grubun sevdikleri.",
+    "loadError": "Dilek kartları yüklenemedi.",
+    "saveError": "Kalp kaydedilemedi. Yeniden deneyin.",
+    "offerTitle": "En çok ne yapmak istersiniz?",
+    "offerBody": "Sekiz kartı sağa ya da sola kaydırın. Bir dakika sürer, organizatörlerin planlamasına yardımcı olur.",
+    "offerPlay": "Kartları gör",
+    "offerLater": "Şimdi değil"
+  },
+  "atHome": {
+    "title": "Evdekiler",
+    "tagline": "Bekleyenler ne zaman yolda olduğunuzu ve ne zaman vardığınızı bilsin.",
+    "what": "Adınızı, yolculuklarınızı ve bildirdiklerinizi görürler. Yemekler, oteller, etkinlikler, gezideki diğer kişiler ve nerede olduğunuz görünmez.",
+    "off": "Organizatörler bunu bu gezi için kapattı.",
+    "over": "Bu sona erdi; bağlantılar artık çalışmıyor.",
+    "loadError": "Bu yüklenemedi.",
+    "who": "Sizi kimler izliyor",
+    "noneBody": "Anne babanız, eşiniz ya da bir arkadaşınız için bağlantı oluşturun. Hesap gerekmez ve gezideki kimse bunu görmez.",
+    "add": "Birini ekle",
+    "edit": "Değiştir",
+    "name": "Kimin için?",
+    "nameHint": "Bu adı yalnızca siz görürsünüz.",
+    "namePlaceholder": "Annem ve babam",
+    "language": "Onların dili",
+    "make": "Bağlantıyı oluştur",
+    "send": "Bağlantıyı gönder",
+    "copied": "Bağlantı kopyalandı",
+    "shareTitle": "Yolculuklar: {name}",
+    "see": "Onların gördüğünü gör",
+    "more": "Diğer seçenekler: {name}",
+    "renew": "Yeni bağlantı oluştur",
+    "renewConfirm": "Eski bağlantı ve orada istenen e-postalar durur. Yeni bağlantı oluşturulsun mu?",
+    "remove": "Kaldır",
+    "removeConfirm": "{name} artık sizi izleyemez ve bağlantı çalışmaz. Kaldırılsın mı?",
+    "lost": "Bu bağlantı artık gösterilemiyor. Menüden yeni bir tane oluşturun.",
+    "ends": "Bağlantıların son günü: {date}. Sonra bu sayfadaki her şey silinir.",
+    "journeys": "Yolculuklarınız",
+    "journeysHint": "Açık olanları görürler.",
+    "noJourneys": "Henüz yolculuk yok. Gezi planındakiler burada kendiliğinden görünür.",
+    "addJourney": "Kendi yolculuğunuzu ekleyin",
+    "addJourneyHint": "Örneğin gruba katılmak için kendi uçuşunuz. Yalnızca evdekiler görür.",
+    "editJourney": "Yolculuğu değiştir",
+    "inPlan": "Planda: {step}",
+    "noPlaces": "yer adı olmadan, çünkü durak çoğu zaman oteldir",
+    "blocked": {
+      "undecided": "Nasıl yolculuk edeceğinizi seçene kadar gösterilmez.",
+      "ownWay": "Gösterilmiyor: kendi başınıza gidiyorsunuz ve plan saatini bilmiyor. Kendi yolculuğunuz olarak ekleyin.",
+      "noTime": "Saati belli olana kadar gösterilmez."
+    },
+    "ownBody": "Bunu yalnızca evdekiler görür, gezideki kimse görmez.",
+    "by": "Araç",
+    "number": "Numara",
+    "from": "Nereden",
+    "to": "Nereye",
+    "leaves": "Kalkış",
+    "arrives": "Varış",
+    "date": "Tarih",
+    "time": "Saat",
+    "zone": "Saat dilimi",
+    "zonesOpen": "Saatler farklı saat dilimlerinde",
+    "zonesHint": "Biletlerde her yerin yerel saati yazar.",
+    "backwards": "Varış kalkıştan önce.",
+    "ask": {
+      "onboard": "Bindiniz mi?",
+      "landed": "İndiniz mi?",
+      "arrived": "Vardınız mı?"
+    },
+    "do": {
+      "onboard": "Bindim",
+      "landed": "Uçağım indi",
+      "arrived": "Vardım"
+    },
+    "tell": "Haber verin: {names}.",
+    "tellAll": "Evdekilere haber verin.",
+    "said": "Tamam. Artık görebilirler.",
+    "noted": "Not edildi",
+    "undo": "Geri al"
+  },
+  "follow": {
+    "title": "Yolculuklar: {name}",
+    "loading": "Bir saniye…",
+    "unreachable": "Şu anda bağlantı yok. Sayfa kendiliğinden yeniden dener.",
+    "offline": "Bağlantı yok. Bilgilerin saati: {time}.",
+    "goneTitle": "Bu sayfa sona erdi",
+    "goneBody": "Yolculuklar bitti ya da bağlantı artık kullanılmıyor.",
+    "nothing": "Henüz yolculuk yok",
+    "nothingBody": "Planlanınca burada görünürler.",
+    "fliesSoon": "{name} {when} uçuyor",
+    "leavesSoon": "{name} {when} yola çıkıyor",
+    "onboard": "{name} araçta",
+    "inAir": "Şu an havada olmalı",
+    "onWay": "Şu an yolda olmalı",
+    "byPlan": "Bu, plandır. {name} henüz bir şey bildirmedi.",
+    "dueAir": "İnmiş olmalı",
+    "due": "Varmış olmalı",
+    "dueBody": "{name} henüz haber vermedi. Yolculuktan sonra telefonlar çoğu zaman bir süre kapalı kalır.",
+    "landed": "{name} indi",
+    "arrived": "{name} vardı",
+    "saidSo": "{name} bildirdi, saat {time}.",
+    "next": "Sonraki yolculuk: {when}",
+    "noMore": "Başka yolculuk planlanmadı",
+    "late": "Yaklaşık {minutes} dk gecikme",
+    "all": "Tüm yolculuklar",
+    "times": "Saatler sizin saat diliminizde ({zone}).",
+    "what": "Yalnızca yolculukları görürsünüz, başka hiçbir şeyi değil. Kimse takip edilmez: bu, plan ve {name} tarafından bildirilenlerdir.",
+    "language": "Dil",
+    "mailTitle": "Bakmak yerine e-posta alın",
+    "mailBody": "Yolculuk başlamak üzereyken ve {name} vardığını bildirince yazarız.",
+    "mailLabel": "E-postanız",
+    "mailPrivacy": "Yalnızca bunun için kullanılır ve yolculuklar bitince silinir.",
+    "mailAsk": "E-posta iste",
+    "mailSent": "Gelen kutunuza bakın ve orada evet deyin. E-posta gelmedi mi? Belki zaten alıyorsunuzdur.",
+    "mailQuestion": "Yolculuklar için e-posta ister misiniz? Yolcu: {name}",
+    "mailOn": "Yolculuklar için e-posta alıyorsunuz. Yolcu: {name}",
+    "mailYes": "Evet, bana yazın",
+    "mailNo": "Hayır, teşekkürler",
+    "mailStop": "E-postaları durdur",
+    "mailYesDone": "Teşekkürler. Sonraki yolculuktan önce yazarız. Yolcu: {name}",
+    "mailNoDone": "Tamam. Adresiniz silindi.",
+    "phase": {
+      "planned": "Planlandı",
+      "soon": "Yakında",
+      "onboard": "Araçta",
+      "underway": "Plana göre yolda",
+      "due": "Haber bekleniyor",
+      "past": "Bitti",
+      "arrived": "Vardı",
+      "landed": "İndi",
+      "cancelled": "İptal"
     }
   }
 }

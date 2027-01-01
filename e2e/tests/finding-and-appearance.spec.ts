@@ -118,7 +118,8 @@ test('My Trip: the day tabs sit above the tab bar, and a day stays bright in dar
 
   const days = page.getByRole('navigation', { name: 'Days of the trip' });
   const tabBar = page.getByRole('navigation', { name: 'Main' });
-  await expect(days).toBeVisible();
+  // The server may not know a trip just made for five seconds; the app asks again until it does.
+  await expect(days).toBeVisible({ timeout: 15_000 });
   const viewport = page.viewportSize()!;
   const daysBox = (await days.boundingBox())!;
   const barBox = (await tabBar.locator('ul').boundingBox())!;

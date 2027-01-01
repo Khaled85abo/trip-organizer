@@ -10,6 +10,7 @@ const file = { url: '/__kept-file/Document/d1/full/0', contentType: 'image/webp'
 vi.mock('@/lib/files/urls', () => ({
   useFileUrls: (_c: string, id: string | null) => ({ data: id ? [file] : undefined }),
 }));
+vi.mock('@/i18n/navigation', () => ({ Link: () => null }));
 vi.mock('@/lib/pwa/connection', () => ({ useConnection: () => ({ online }) }));
 vi.mock('@/lib/parse/ParseSessionProvider', () => ({
   useParseSession: () => ({ sessionToken: 'r:token', userId: 'u1' }),

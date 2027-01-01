@@ -102,6 +102,81 @@ The user asked to continue with the next planned extra features. Six more ideas 
 | 5 · Phones in sync (I25) | ✅ | `/trips/{id}/phones`: an organizer starts *Light up*, *Wave*, *Countdown* or *A toast*, and every phone with the trip open does it at the same moment by the server’s clock. Slow light, never a flash; no notification. |
 | 6 · The time capsule (I30) | ✅ | `/trips/{id}/capsule`: a note to oneself and one to the group, sealed until a year after the last day; then a line in the bell, one email that can be turned off, and *One year ago* on Old trips. |
 
+### The fourth set of ideas: well prepared, well kept (from 2026-12-29)
+
+The user asked to continue with the next planned extra features. Six more ideas (I11, I3, I12, I9, I22, I29), chosen by the same rules ([plan](docs/plans/well-prepared.md); its decisions D1–D12 are built as recommended and confirmed by the user). The guide has them too, with eight live screens of its own.
+
+| Step | Status | What exists |
+|---|---|---|
+| 1 · The trip's footprint (I11) | ✅ | Each leg's CO₂e by the ways members chose, with the UK government's factors for 2026, the total, per person, and a CSV; from the answers page, for organizers. Members see a leaf on the lowest way, when the ways differ by a fifth or more. |
+| 2 · Good to know (I3) | ✅ | `/trips/{id}/good-to-know`: money and a converter (European Central Bank rates, or the rate one was given), sockets, traffic side, time, tap water, 112, holidays, customs, and words the phone says; the organizers' own notes first. Kept offline. |
+| 3 · Ask several venues (I12) | ✅ | One question to several places, each with a page of its own (`/q/…`, no account): price, menu with allergens, message. Side by side for the organizers, with how many of those with needs the menu suits; the chosen one becomes a partner and its menu the step's. |
+| 4 · Import bookings (I9) | ✅ | Emails (`.eml`), calendar files and wallet passes are read in the browser and become steps to look over; references only go to everyone when the organizer says so; PDFs are kept as documents, not read. |
+| 5 · Badges, wristbands, tags and roll call (I22) | ✅ | Printed from the browser; a found code shows a number to call and nothing else. A roll call for organizers and group guides, by name or by scanning, several at once and without signal. |
+| 6 · The trip book (I29) | ✅ | A line each evening on My Trip, hearts on photos, and from the last evening a book with a part for each day, maps and a poster, on the screen and on paper. Anyone can keep a photo out of it. |
+
+### The fifth set of ideas: close at hand (from 2026-12-29)
+
+The user asked to continue with the next planned extra features. Six more ideas (I44, I43, I36, I19, I10, I40), chosen by the same rules ([plan](docs/plans/close-at-hand.md); its decisions D1–D12 are built as recommended and confirmed by the user). The guide has them too, with four live screens of its own.
+
+| Step | Status | What exists |
+|---|---|---|
+| 1 · Changes that need a confirm (I44) | ✅ | An organizer can ask everyone to confirm a change; the app suggests it within two days of the step. Members see *Was* and *Now* and slide; the dashboard says who has not, and confirms for them. A second change asks again. |
+| 2 · See the trip as… (I43) | ✅ | `/trips/{id}/see-as`: an organizer looks at the trip as a member or a group guide with needs from a list, nobody's in particular. In that tab only, writing nothing, with a strip that ends it. Also the page each partner's link shows, not counted as a visit. |
+| 3 · Wi-Fi (I36) | ✅ | A step's network and password, on the phone before there is a signal, with a code to scan and a page to print for the door. Never for partners or screens; deleted when the trip is archived. |
+| 4 · Nearby (I19) | ✅ | Toilets, drinking water, pharmacies and cash machines on the map, read from the map's own tiles on the phone, so nobody learns who looks for what; the nearest toilet on a step for a member who needs one. Step-free routes are left for later. |
+| 5 · Organizer memory (I10) | ✅ | Partners and menus of the trips one organized before, and notes for next time that come back when a step is planned at the same place. No member's data crosses trips. |
+| 6 · Northern lights (I40) | ✅ | Tonight's chance and its hours on My Trip and in the evening card, from NOAA's forecast, the darkness and the clouds, worked out on the phone. No notification. |
+
+### The sixth set of ideas: in good company (from 2026-12-29)
+
+The user asked to continue with the next planned extra features. The last six ideas that needed nothing else first (I41, I46, I39, I45, I38, I42; [plan](docs/plans/in-good-company.md); its decisions D1–D12 are built as recommended and confirmed by the user). The guide has them too, with six live screens of its own.
+
+| Step | Status | What exists |
+|---|---|---|
+| 1 · Common ground (I41) | ✅ | Up to eight interests on one's card, what two have in common on the other's, and *Something to talk about* around meals, journeys and one's pod. Always about the reader, worked out on the phone, told to nobody. |
+| 2 · Easy read (I46) | ✅ | Organizers write an easier version of a step's text, with hints about long sentences and words; members turn on *Easy to read* on their phone, or open it on one step, and can have it read aloud. |
+| 3 · The trip's soundtrack (I39) | ✅ | `/trips/{id}/soundtrack`: songs with a line and hearts, and a link to a shared playlist at a known music service. In the trip book too, with a code. Nothing is loaded from the service. Kept offline. |
+| 4 · Soundscapes (I45) | ✅ | *Listen to the place* in the weather's sheet: waves, gulls, birds, rain, wind, a town, made by the phone from the step's place and weather. Off until it is tapped. **Nobody has listened to it yet**, only measured that it does not clip. |
+| 5 · Voice messages (I38) | ✅ | Up to two minutes, listened to before they are sent, with what they say in words; one format every phone plays, made on the server. `/media` now answers range requests, which Safari needs for sound and film. |
+| 6 · Receipts (I42) | ✅ | `/trips/{id}/receipts`, off until the organizers turn it on: a photo, an amount and what it was for; approved, declined with a reason, or paid back; a file for finance. Deleted 90 days after the trip is archived. No money moves. |
+
+No idea on the list is free any more: each one left waits for a decision, an account, a spike or a bigger feature ([11](docs/11-feature-ideas.md)). I5, a surprise for someone, is planned ([plan](docs/plans/surprise-for-someone.md)) and its decisions are confirmed; it is not built yet.
+
+### Planning as a game, and more activities (2026-12-31)
+
+The user asked for more activities and better ones, live illustrations everywhere, and planning that feels like a game for organizers and is fun for the group, with a look at what similar apps do ([plan](docs/plans/playful-planning.md); its decisions D1–D7 are built as recommended and confirmed by the user).
+
+| Part | Status | What exists |
+|---|---|---|
+| More kinds, more looks | ✅ | 134 kinds of step (were 83) and 132 looks (were 58), so that nearly every kind has a drawing of its own. The packing list and the soundscapes know the new ones. |
+| Every illustration moves | ✅ | The eleven drawings that stood still move, older ones were drawn again, and the large one on a page does a trick when it is tapped. A test draws all of them. |
+| Roll for ideas | ✅ | At the top of the step gallery a die deals three ideas for the day, each with its reason (`packages/shared/src/modules/ideas.ts`); pin, roll again, tap to add. |
+| The trip's flavours | ✅ | Seven groups that come alive as the plan fills; a small line when a new one joins; a burst of stars when a step lands. No score. |
+| Wish cards | ✅ | `/trips/{id}/wishes`: eight cards to swipe before the trip. Organizers see the hearts as counts in the gallery, never whose they are (class `Wish`, closed to every client). One invitation on My Trip, no notification. |
+
+Fixed on the way: the editor calls a new step by its own name (*New: Stargazing*, not *New: Custom*); the guide's recording was taken again (79 screens, one new).
+
+**Checks (only what changed; the full suites were not run):** whole lint, format, i18n and guide checks; types in all three packages; unit and server tests for what changed (507); browser: the guide (10) and the golden path; screens looked at on a phone and a desktop, in Arabic, German, dark and without motion.
+
+**Open:** real phones, a native reader for the new words.
+
+### People at home (2027-01-01)
+
+The user asked to let parents, a partner or friends follow a member's journey, without anything else of the trip ([plan](docs/plans/people-at-home.md); its decisions D1–D12 are built as recommended and confirmed by the user).
+
+| Part | Status | What exists |
+|---|---|---|
+| The member's page | ✅ | `/trips/{id}/at-home`: a link per person in their language, a switch for each journey, and journeys of their own that are not in the plan. |
+| *I've landed* | ✅ | A card on My Trip, only for somebody who is followed, from two hours before a journey. One tap, with *Undo*; waits in the outbox without signal. No notification. |
+| What they see | ✅ | `/follow/{link}`, no account: one calm sentence and the journeys, in the reader's language and time zone. *Landed* is only ever the member's own word; the plan says *should have*. |
+| Emails | ✅ | Asked for on that page, confirmed by a button, sent by the worker: before a journey, at a new time, and on arrival. |
+| The trip's switch | ✅ | *People at home* in the trip's settings, on from the start. Everything is deleted three days after the trip or the last journey. |
+
+**Checks (only what changed; the full suites were not run):** whole lint, format, i18n and guide checks; types in all three packages; unit and component tests for what changed (469 web and shared), server tests for it and its neighbours (163); browser: the guide (10), and its recording taken again (82 screens, three new); screens looked at on a phone and a desktop, in six languages, mirrored and dark; the emails read in the development mailbox; *I've landed* tapped without a connection and sent afterwards, with the time of the tap.
+
+**Open:** real phones, a native reader for the new words.
+
 ### Path planner and more steps (2026-12-16)
 
 Two requests from the trip admin, built in the main session (no agents).
@@ -789,3 +864,9 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-29 | The map's cards follow the step in focus; the guide's first screens come sooner on a slow phone (screens take turns, each brings only its own words, smaller streets); the offline test's one-off stall found and fixed (a trip just made can be missing for five seconds: the app now asks once more); the one-off rendering error not found. Checks: only what changed, see above; the full suites were not run. |
 | 2026-12-29 | The second set of ideas built ([plan](docs/plans/quiet-helpers.md)), after the user asked to continue with the planned extra features: Not today with *How are you holding up?*, Answer once, the name game, medication reminders, the simple view and the trip's advent calendar; in ten languages, with new sections in seven of the guide's topics, two new live screens and the whole recording taken again (service worker v14). D1–D9 confirmed by the user. Checks: shared 191; server `quietHelpers.*` and the areas they touch (264 in 17 files, doors 4); web units of what changed; whole lint, format, i18n and guide checks; browser: guide, map, golden path, finding and appearance; foundations but for five tests that need an account without trips, which the local test trips (`seed:trips`) have given one. The full suites and real phones were not run. |
 | 2026-12-29 | The third set of ideas built ([plan](docs/plans/shared-moments.md)), after the user asked to continue with the next planned extra features: place stories, *Our map*, prayer times and fasting, big-screen links, phones in sync, and the time capsule with *One year ago*; in ten languages, with new sections in nine of the guide’s topics, four new live screens and the whole recording taken again (service worker v15). Found and fixed on the way: *Are you safe?* could not be tapped while a sheet was open; the Map tab opened over 100 live subscriptions, so some got no updates; the secret scan in CI took chat message ids in the guide’s recording for keys. D1–D10 confirmed by the user. Checks: only what changed; the full suites were not run. Not tried: a real TV’s browser, real phones on real networks. |
+| 2026-12-29 | The fourth set of ideas built ([plan](docs/plans/well-prepared.md)), after the user asked to continue with the next planned extra features: the trip's footprint, *Good to know*, *Ask several venues*, importing bookings, badges and tags with a roll call, and the trip book; in ten languages, with new sections in thirteen of the guide's topics, eight new live screens and the whole recording taken again (service worker v16). Found and fixed on the way: a member who tapped two pods at the same moment could leave a place counted in one of them (S41, older than this set); a page opened with the phone's older list of trips told the service worker to let everything go, so the first look at a new trip's map was not always kept (now the server is asked first). D1–D12 confirmed by the user. Checks: only what changed (636 web and shared, 115 server), whole lint, format, i18n and guide checks; browser: offline, guide, map, golden path, finding and appearance; foundations but for the five tests that need an account without trips. The full suites were not run. Not tried: real phones (the camera in a roll call), a real printer. |
+| 2026-12-29 | The fifth set of ideas built ([plan](docs/plans/close-at-hand.md)), after the user asked to continue with the next planned extra features: changes that need a confirm, *See the trip as…*, Wi-Fi at a step, toilets and water nearby, what organizers remember from earlier trips, and the northern lights; in ten languages, with new sections in nine of the guide's topics, four new live screens and the whole recording taken again. Found and fixed on the way: a cancelled step that is on again was news to nobody; a cancelled step still counted in To do. The guide's kept streets now hold the places the app looks for, without a city's shops. D1–D12 confirmed by the user. Checks: only what changed (615 web and shared, 197 server), whole lint, format, i18n and guide checks; browser: guide, offline, map, golden path, live, finding and appearance, foundations (with a fresh account). The full suites were not run. Not tried: real phones, a real network from the printed code, a real night with northern lights. |
+| 2026-12-29 | The sixth set of ideas built ([plan](docs/plans/in-good-company.md)), after the user asked to continue with the next planned extra features: common ground, easy read, the trip's soundtrack, soundscapes, voice messages and receipts; in ten languages, with new sections in eight of the guide's topics, six new live screens and the whole recording taken again (service worker v17). Found and fixed on the way: `/media` did not answer range requests, which Safari asks for before it plays a film or a sound from the development store. D1–D12 confirmed by the user. Checks: only what changed (481 web and shared, 157 server), whole lint, format, i18n and guide checks; browser: guide, map, golden path, live, media, finding and appearance, foundations (with a fresh account), and offline on the production build. The full suites were not run. Not tried: real phones, and nobody has listened to the soundscapes. |
+| 2026-12-29 | Planned a surprise for someone, I5 ([plan](docs/plans/surprise-for-someone.md)), at the user's request: a step hidden from one person or a few, with a cover in its place, a secret chat, a collection for a gift, and the reveal. With a security review: a throwaway test hid a step by its access list alone; queries, counts and live updates kept quiet, but the bell, the dashboard, the report and its CSV, partner links, roll call and the big screen gave it away. The rule that follows: a circle of its own roles, one door to the steps, and a test that searches every answer for leaks. Seven steps; D1–D12 confirmed by the user. Docs only; nothing built. |
+| 2026-12-31 | Planning as a game, and more activities ([plan](docs/plans/playful-planning.md)), at the user's request: 134 kinds of step (were 83) with 132 looks (were 58), all of them moving; a die that deals ideas for a day with a reason for each; the trip's flavours; and wish cards that members swipe before the trip, of which organizers see counts and never names. In ten languages, with the guide. D1–D7 confirmed by the user. Found by CI after the push, and older than this change: whoever signed out within a moment of opening *Your trips* landed on *Your session has expired* instead of the start page; fixed in `TripList.tsx`. |
+| 2027-01-01 | People at home ([plan](docs/plans/people-at-home.md)), at the user's request: a member lets family or friends follow their journeys and nothing else of the trip, by a link without an account, with *I've landed* as one tap and emails for those who ask for them. In ten languages, with a guide topic of its own. D1–D12 confirmed by the user. |

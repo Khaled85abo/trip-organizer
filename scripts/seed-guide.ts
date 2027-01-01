@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zonedDateTimeToUtc } from '@trip-organizer/shared';
 import { seedScenes } from './seed-scenes';
-import { translatable, words } from '../apps/web/content/guide/words';
+import { demoWifi, translatable, words } from '../apps/web/content/guide/words';
 import { assertLocalServer } from './local-only';
 
 const PARSE = process.env.PARSE_SERVER_URL ?? 'http://localhost:1337/parse';
@@ -337,8 +337,8 @@ async function main() {
     config: {
       mode: 'ferry',
       operator: 'Kick-off charter',
-      from: { name: 'Strömkajen' },
-      to: { name: 'Sandhamn' },
+      from: { name: 'Strömkajen', geo: places.stromkajen.geo },
+      to: { name: 'Sandhamn', geo: places.harbour.geo },
       travel: {
         group: true,
         rideshare: true,
@@ -346,6 +346,7 @@ async function main() {
         defaultWay: 'group',
         rideshareNote: t(words.rideshareNote),
         ownNote: t(words.ownNote),
+        ownMode: 'ferry',
       },
     },
   });
@@ -493,6 +494,8 @@ async function main() {
   ids.dinner = await save({
     type: 'meal',
     title: t(words.dinner),
+    description: t(words.dinnerText),
+    easyText: t(words.dinnerEasy),
     facilities: { items: offers(['stepFree', 'toilet', 'seating', 'shelter']), terrain: 'flat' },
     startAt: at(DAY1, '19:00'),
     location: places.restaurant,
@@ -521,6 +524,7 @@ async function main() {
     endAt: at(DAY2, '12:00'),
     location: { ...places.hotel, name: 'Hotell Fyrvaktaren, room Kobben' },
     art: 'workshop',
+    wifi: demoWifi,
     config: {
       body: t(words.workshopBody),
       checklist: [t(words.laptop), t(words.charger)],
@@ -535,8 +539,8 @@ async function main() {
     config: {
       mode: 'ferry',
       operator: 'Kick-off charter',
-      from: { name: 'Sandhamn' },
-      to: { name: 'Strömkajen' },
+      from: { name: 'Sandhamn', geo: places.harbour.geo },
+      to: { name: 'Strömkajen', geo: places.stromkajen.geo },
     },
   });
   const { actionId: shirtId } = await call<{ actionId: string }>(
@@ -724,15 +728,53 @@ async function main() {
       tripId,
       about: 'Engineer on the payments team. Happiest on the water.',
       funFacts: { hometown: 'Uppsala', askMeAbout: 'Kayaking in the archipelago' },
+      interests: ['sailing', 'coffee', 'boardGames', 'hiking'],
       shareContact: false,
     },
     s.ahmed,
   );
   await call(
     'saveMyCard',
-    { tripId, about: 'Your group guide for the weekend. Ask me anything.', shareContact: true },
+    {
+      tripId,
+      about: 'Your group guide for the weekend. Ask me anything.',
+      // Nothing in common with Ahmed, so that the talk card always begins with Maja.
+      funFacts: { askMeAbout: 'The stars over the archipelago' },
+      interests: ['running', 'stars'],
+      shareContact: true,
+    },
     s.jonas,
   );
+  await call(
+    'saveMyCard',
+    { tripId, interests: ['baking', 'singing', 'sailing', 'boardGames'] },
+    s.maja,
+  );
+  // Wish cards: what the group would love to do, and one of them in the plan (the kayaks).
+  const wishes: [CastKey, string[]][] = [
+    ['ahmed', ['campfire', 'kayaking']],
+    ['maja', ['kayaking', 'balloonRide', 'pizzaNight']],
+    ['lina', ['kayaking', 'campfire', 'treasureHunt']],
+    ['omar', ['pizzaNight', 'campfire']],
+    ['erik', ['kayaking', 'sauna', 'stargazing']],
+  ];
+  for (const [key, kinds] of wishes)
+    for (const kind of kinds) await call('saveWish', { tripId, kind, on: true }, s[key]);
+  // The soundtrack: a playlist, songs, and hearts for each other's.
+  await call('savePlaylist', { tripId, url: 'https://open.spotify.com/playlist/sandhamn' }, s.sara);
+  const songs: [CastKey, string, string, CastKey[], string?][] = [
+    ['maja', 'Dancing Queen', 'ABBA', ['lina', 'erik', 'omar', 'jonas'], words.songNote.en],
+    ['erik', 'Here Comes the Sun', 'The Beatles', ['maja', 'jonas']],
+    ['lina', 'Sailing', 'Rod Stewart', ['omar']],
+  ];
+  for (const [key, title, artist, lovers, note] of songs) {
+    const { songId } = await call(
+      'addSong',
+      { tripId, title, artist, ...(note ? { note } : {}) },
+      s[key],
+    );
+    for (const lover of lovers) await call('heartSong', { songId, on: true }, s[lover]);
+  }
   const photos: [CastKey, string, string, string?][] = [
     ['maja', 'clear-day-summer', 'Leaving Strömkajen', ids.boat],
     ['erik', 'bright-day-spring', 'Almost there', ids.boat],

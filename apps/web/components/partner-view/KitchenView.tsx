@@ -35,7 +35,15 @@ const REFRESH_MS = 60_000;
  * a purpose-built view of what the link's scopes allow, refreshed every minute
  * and on focus, with a banner for changes since the partner last looked.
  */
-export function KitchenView({ token, initial }: { token: string; initial: PartnerView }) {
+export function KitchenView(
+  props: { initial: PartnerView } & (
+    | { token: string; preview?: false }
+    /** An organizer looks at it (components/preview/PartnerPreview): it stands still and sends nothing. */
+    | { preview: true }
+  ),
+) {
+  const { initial } = props;
+  const token = props.preview ? null : props.token;
   const t = useTranslations('partnerView');
   const locale = useLocale();
   const format = useFormatter();
@@ -47,6 +55,7 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
   const refresh = useCallback(
     () =>
       startTransition(async () => {
+        if (!token) return;
         const res = await loadPartnerView(token, true);
         if (res.ok) {
           setView(res.view);
@@ -57,6 +66,7 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
   );
 
   useEffect(() => {
+    if (!token) return;
     const timer = setInterval(refresh, REFRESH_MS);
     const onFocus = () => refresh();
     window.addEventListener('focus', onFocus);
@@ -64,7 +74,7 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
       clearInterval(timer);
       window.removeEventListener('focus', onFocus);
     };
-  }, [refresh]);
+  }, [refresh, token]);
 
   const has = (scope: string) => view.scopes.includes(scope);
   const titleOf = new Map(view.activities.map((a) => [a.id, pickText(a.title, locale)]));
@@ -89,10 +99,12 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
           </Link>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={refresh} disabled={pending}>
-            <RefreshCw aria-hidden className={cx('size-4', pending && 'animate-spin')} />
-            {t('updated', { when: format.relativeTime(new Date(view.generatedAt), now) })}
-          </Button>
+          {token ? (
+            <Button variant="ghost" onClick={refresh} disabled={pending}>
+              <RefreshCw aria-hidden className={cx('size-4', pending && 'animate-spin')} />
+              {t('updated', { when: format.relativeTime(new Date(view.generatedAt), now) })}
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer aria-hidden className="size-4" />
             {t('print')}
@@ -113,10 +125,14 @@ export function KitchenView({ token, initial }: { token: string; initial: Partne
           changes={view.changes}
           titleOf={titleOf}
           view={view}
-          onSeen={async () => {
-            const res = await markSeen(token);
-            if (res.ok) setView((v) => ({ ...v, changes: [] }));
-          }}
+          onSeen={
+            token
+              ? async () => {
+                  const res = await markSeen(token);
+                  if (res.ok) setView((v) => ({ ...v, changes: [] }));
+                }
+              : null
+          }
         />
       ) : null}
 
@@ -174,7 +190,8 @@ function ChangeBanner({
   changes: ChangeItem[];
   titleOf: Map<string, string>;
   view: PartnerView;
-  onSeen: () => Promise<void>;
+  /** Null in a preview: only the partner says they have seen it. */
+  onSeen: (() => Promise<void>) | null;
 }) {
   const t = useTranslations('partnerView');
   const locale = useLocale();
@@ -222,7 +239,12 @@ function ChangeBanner({
           <li key={i}>{line(c)}</li>
         ))}
       </ul>
-      <Button variant="secondary" className="w-fit" onClick={() => void onSeen()}>
+      <Button
+        variant="secondary"
+        className="w-fit"
+        disabled={!onSeen}
+        onClick={() => void onSeen?.()}
+      >
         <Check aria-hidden className="size-4" />
         {t('seen')}
       </Button>
@@ -238,7 +260,7 @@ function ActivitySheet({
   canStatus,
   onChanged,
 }: {
-  token: string;
+  token: string | null;
   activity: PartnerActivity;
   timeZone: string;
   canMenu: boolean;
@@ -269,6 +291,7 @@ function ActivitySheet({
   );
 
   const send = async (kind: 'ready' | 'on_time' | 'delayed' | 'arrived' | 'info') => {
+    if (!token) return;
     const res = await postStatus(
       token,
       activity.id,
@@ -471,7 +494,10 @@ function ActivitySheet({
       ) : null}
 
       {canMenu || canStatus ? (
-        <section className="no-print flex flex-col gap-3 border-t border-border pt-4">
+        <fieldset
+          disabled={!token}
+          className="no-print flex min-w-0 flex-col gap-3 border-t border-border pt-4 disabled:opacity-70"
+        >
           {canMenu ? (
             <Button variant="secondary" className="w-fit" onClick={() => setMenuOpen(true)}>
               <UtensilsCrossed aria-hidden className="size-4" />
@@ -530,10 +556,10 @@ function ActivitySheet({
             </div>
           ) : null}
           {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
-        </section>
+        </fieldset>
       ) : null}
 
-      {canMenu ? (
+      {canMenu && token ? (
         <Dialog
           open={menuOpen}
           onOpenChange={setMenuOpen}

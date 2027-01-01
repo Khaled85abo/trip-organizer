@@ -34,14 +34,17 @@ The reference is the mock-ups in [`design/`](../design/): a member's trip as a p
 
 ### Live art
 
-Built 2026-12-05. The illustrations are **live**: the sailboat rocks on drifting waves and its sail fills, the ferry puffs smoke while a gull passes, the bus's wheels turn, the giraffe nods and blinks while the elephant flaps its ear and a bird hops on its back, robins bob on a birch twig while gulls cross the sky, fish swim through the aquarium, the Ferris wheel turns with its cabins upright, flames flicker, steam rises from coffee, snow falls by the sauna. 35 looks for steps, in `apps/web/components/art/` (`ModuleArt.tsx` and `live/`).
+Built 2026-12-05. The illustrations are **live**: the sailboat rocks on drifting waves and its sail fills, the ferry puffs smoke while a gull passes, the bus's wheels turn, the giraffe nods and blinks while the elephant flaps its ear and a bird hops on its back, robins bob on a birch twig while gulls cross the sky, fish swim through the aquarium, the Ferris wheel turns with its cabins upright, flames flicker, steam rises from coffee, snow falls by the sauna. 132 looks for steps since 2026-12-31 (35 at first), in `apps/web/components/art/` (`ModuleArt.tsx` and `live/`), and none of them stands still.
 
 Rules:
 - **Still is complete.** Every motion starts and ends at the drawn pose, so a still illustration is the full picture. Reduced motion (the device or the in-app choice) shows exactly that pose.
 - **Live only where it helps.** The step gallery, the plan's rows and the editor's chosen look move; on the Journey only the point in focus moves, and on the map only the selected stop. Everything else rests.
-- **Only on screen.** Live art animates only while it is on screen (one shared `IntersectionObserver`); a gallery of 36 kinds animates the dozen in view.
+- **Only on screen.** Live art animates only while it is on screen (one shared `IntersectionObserver`); a gallery of 134 kinds animates the dozen in view.
 - **Cheap motion.** CSS keyframes on transforms and opacity only (`styles/live-art.css`): parts opt in with a class (`la la-bob`, `la la-spin`, …) and tune duration, amplitude and origin with custom properties. No JavaScript per frame, no filters, no layout.
 - Computed coordinates are rounded (`polar()`), so server and browser render the same markup.
+- **A moving part never carries a `transform` of its own.** `.la` sets the transform's origin and box, so a `transform` attribute on the same element lands somewhere else: put it on a `<g>` around the part.
+- **Tricks** (`PlayBubble.tsx`, [plan](plans/playful-planning.md#4-every-illustration-moves)): the large illustration on a step's page and in a page's heading jumps, twirls or wobbles when tapped, with a burst of stars. Decoration only; nothing depends on it.
+- `art.test.tsx` draws every look and fails when one is missing, does not move or renders with errors.
 
 
 ## Foundations

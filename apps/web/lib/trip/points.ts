@@ -39,6 +39,13 @@ export interface Point {
   badge: PointBadge;
 }
 
+/** A change to confirm comes first, then the module's own questions, then the organizers'. */
+const order: Record<TimelineAction['source'], number> = { change: 0, module: 1, organizer: 2 };
+
+/** A cancelled step asks nothing more, but that it is cancelled can be confirmed. */
+const stillAsks = (activity: TimelineActivity, action: TimelineAction) =>
+  activity.status !== 'cancelled' || action.moduleKey === 'change';
+
 const DEFAULT_LENGTH_MS = 60 * 60_000;
 
 export function endOf(activity: TimelineActivity): number {
@@ -59,8 +66,14 @@ export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[]
   return sorted.map((activity) => {
     const skipped = skips.has(activity.id);
     const actions = timeline.actions
-      .filter((a) => !skipped && a.activityId === activity.id && appliesTo(a, joined))
-      .sort((a, b) => Number(b.source === 'module') - Number(a.source === 'module'));
+      .filter(
+        (a) =>
+          !skipped &&
+          a.activityId === activity.id &&
+          stillAsks(activity, a) &&
+          appliesTo(a, joined),
+      )
+      .sort((a, b) => order[a.source] - order[b.source]);
     const open = actions.filter((a) => a.required && !a.closedAt && !responses.has(a.id));
     const start = Date.parse(activity.startAt);
     let phase: Phase;
@@ -88,7 +101,7 @@ export function buildPoints(timeline: Timeline, now: Date = new Date()): Point[]
       day: utcToZonedDate(new Date(activity.startAt), timeline.trip.timeZone),
       phase,
       actions,
-      open: cancelled ? [] : open,
+      open,
       responses,
       choice: timeline.choices.find((c) => c.activityId === activity.id) ?? null,
       pod:
@@ -125,6 +138,16 @@ export function initialFocus(points: Point[], today?: string): number {
   }
   if (next) return indexOf(next);
   return Math.max(points.length - 1, 0);
+}
+
+/** The actions that count towards *To do*: none of a step sat out, nor of a cancelled one. */
+export function countedActions(timeline: Timeline): TimelineAction[] {
+  const steps = new Map(timeline.activities.map((a) => [a.id, a]));
+  return timeline.actions.filter((action) => {
+    if (!action.activityId) return true;
+    const step = steps.get(action.activityId);
+    return !timeline.skips?.includes(action.activityId) && (!step || stillAsks(step, action));
+  });
 }
 
 /** Open required actions that are not tied to an activity, such as trip-wide questions. */

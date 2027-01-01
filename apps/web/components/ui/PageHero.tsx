@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Bubble } from '@/components/art/Bubble';
-import { artTone, ModuleArt, type ArtKind, type BubbleTone } from '@/components/art/ModuleArt';
+import type { ArtKind, BubbleTone } from '@/components/art/ModuleArt';
+import { PlayBubble } from '@/components/art/PlayBubble';
 import { cx } from '@/lib/cx';
 
 /**
  * The top of a screen, after design/ ("Choose your lunch · A delicious meal
  * awaits!"): an illustration in a glossy bubble, a big title and a warm line
- * under it. Every screen of the app opens this way, the organizer's tools
+ * under it. The illustration is alive, and does a trick when tapped. Every screen of the app opens this way, the organizer's tools
  * included, so planning feels like the same place the members enjoy.
  */
 export function PageHero({
@@ -31,9 +31,7 @@ export function PageHero({
   return (
     <header className={cx('flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6', className)}>
       <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-        <Bubble tone={tone ?? artTone(art)} className="size-24 shrink-0 sm:size-32">
-          <ModuleArt kind={art} />
-        </Bubble>
+        <PlayBubble kind={art} tone={tone} className="size-24 sm:size-32" />
         <div className="flex min-w-0 flex-col gap-1">
           {eyebrow ? (
             <p className="text-xs font-bold uppercase tracking-wider text-text-muted">{eyebrow}</p>

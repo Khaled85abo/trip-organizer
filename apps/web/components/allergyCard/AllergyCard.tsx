@@ -67,7 +67,7 @@ export function AllergyCardView({
   if (!card) {
     return (
       <EmptyState
-        illustration={<ModuleArt kind="salad" />}
+        illustration={<ModuleArt kind="salad" live />}
         tone="mint"
         title={t('emptyTitle')}
         body={t('emptyBody')}

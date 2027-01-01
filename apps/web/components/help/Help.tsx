@@ -333,8 +333,8 @@ export function SharingKeeper({ tripId }: { tripId: string }) {
   const t = useTranslations('help');
   const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
-  const { data: timeline } = useTimeline(tripId);
-  const { data: requests = [] } = useHelpRequests(tripId);
+  const { data: timeline } = useTimeline(tripId, { asMyself: true });
+  const { data: requests = [] } = useHelpRequests(tripId, { asMyself: true });
   const { sessionToken } = useParseSession();
   const queryClient = useQueryClient();
   const stored = useSharingHere(tripId);

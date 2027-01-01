@@ -2,6 +2,7 @@
 
 import { uploadRules, type StoredFile, type UploadPurpose } from '@trip-organizer/shared';
 import { publicEnv } from '@/lib/env';
+import { refuseInPreview } from '@/lib/preview/preview';
 
 /**
  * Sends a file to the server's upload endpoint (docs/06-architecture.md#files).
@@ -14,9 +15,12 @@ export type UploadFailureReason =
   | 'TOO_LARGE'
   | 'TOO_LONG'
   | 'VIDEO_UNAVAILABLE'
+  | 'VOICE_UNAVAILABLE'
   | 'RATE_LIMITED'
   | 'FORBIDDEN'
   | 'NETWORK'
+  /** Nothing is sent from a preview (lib/preview). */
+  | 'PREVIEW'
   | 'GENERIC';
 
 export class UploadFailure extends Error {
@@ -47,12 +51,14 @@ export function precheck(file: Blob, purpose: UploadPurpose): UploadFailure | nu
   const type = file.type;
   const image = type.startsWith('image/');
   const video = type.startsWith('video/');
+  const audio = type.startsWith('audio/');
   const pdf = type === 'application/pdf';
   if (
     type &&
     !(
       (image && rule.kinds.includes('image')) ||
       (video && rule.kinds.includes('video')) ||
+      (audio && rule.kinds.includes('audio')) ||
       (pdf && rule.kinds.includes('pdf'))
     )
   ) {
@@ -73,6 +79,11 @@ export function uploadFile(
 ): Promise<UploadResult> {
   const early = precheck(file, options.purpose);
   if (early) return Promise.reject(early);
+  try {
+    refuseInPreview();
+  } catch {
+    return Promise.reject(new UploadFailure('PREVIEW'));
+  }
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -98,9 +109,14 @@ export function uploadFile(
       if (reason === 'TOO_LARGE') reject(new UploadFailure('TOO_LARGE', limitMb(options.purpose)));
       else if (
         reason &&
-        ['UNSUPPORTED_TYPE', 'TOO_LONG', 'VIDEO_UNAVAILABLE', 'RATE_LIMITED', 'FORBIDDEN'].includes(
-          reason,
-        )
+        [
+          'UNSUPPORTED_TYPE',
+          'TOO_LONG',
+          'VIDEO_UNAVAILABLE',
+          'VOICE_UNAVAILABLE',
+          'RATE_LIMITED',
+          'FORBIDDEN',
+        ].includes(reason)
       )
         reject(new UploadFailure(reason));
       else reject(new UploadFailure('GENERIC'));

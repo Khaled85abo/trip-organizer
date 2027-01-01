@@ -76,6 +76,14 @@ const coreDefinitions: ClassDefinition[] = [
       sceneSet: pointer('SceneSet'),
       /** Plan checker findings an organizer marked "That's fine" (`dismissPlanCheck`). */
       planChecksDismissed: { type: 'Array' },
+      /** The organizers' own words on *Good to know* (`saveGoodToKnow`). */
+      goodToKnow: { type: 'String' },
+      /** The link to the trip's shared playlist, on a known music service (`savePlaylist`). */
+      playlist: { type: 'String' },
+      /** Receipts are paid back, and how: `ReceiptRules` (`saveReceiptRules`). Unset: they are off. */
+      receipts: { type: 'Object' },
+      /** Who to call when a badge, a wristband or a luggage tag is found (`saveTagPhone`). */
+      tagPhone: { type: 'String' },
     },
     indexes: {
       owner_1: { _p_owner: 1 },
@@ -89,7 +97,7 @@ const coreDefinitions: ClassDefinition[] = [
       count: authenticated,
       get: authenticated,
       update: authenticated,
-      protectedFields: { '*': ['coverImage'] },
+      protectedFields: { '*': ['coverImage', 'tagPhone'] },
     }),
   },
   {
@@ -109,6 +117,8 @@ const coreDefinitions: ClassDefinition[] = [
       contact: { type: 'Object' },
       rsvp: { type: 'String', defaultValue: 'pending' },
       funFacts: { type: 'Object' },
+      /** What the member likes, picked from a list on their card (docs/plans/in-good-company.md). */
+      interests: { type: 'Array' },
       buddy: pointer('TripMember'),
       badges: { type: 'Array' },
       lastSeenAt: { type: 'Date' },
@@ -166,6 +176,8 @@ const coreDefinitions: ClassDefinition[] = [
       moduleVersion: { type: 'Number', required: true },
       title: { type: 'Object', required: true },
       description: { type: 'Object' },
+      /** The same in short sentences, for whoever reads with difficulty or in a new language. */
+      easyText: { type: 'Object' },
       startAt: { type: 'Date', required: true },
       endAt: { type: 'Date' },
       allDay: { type: 'Boolean', defaultValue: false },
@@ -179,6 +191,8 @@ const coreDefinitions: ClassDefinition[] = [
       art: { type: 'String' },
       /** Access and health facilities at this step (`activityFacilitiesSchema`). */
       facilities: { type: 'Object' },
+      /** The network there (`wifiSchema`): the group's alone, and gone when the trip is archived. */
+      wifi: { type: 'Object' },
       status: { type: 'String', defaultValue: 'planned' },
       order: { type: 'Number', defaultValue: 0 },
       /** The latest partner or organizer status ("Table ready", "Bus 10 min late"). */
@@ -205,7 +219,7 @@ const coreDefinitions: ClassDefinition[] = [
       completableBy: { type: 'Array' },
       fallback: { type: 'Object' },
       source: { type: 'String', required: true },
-      /** For module actions: which one (`menu`, `slot`, `ack`, `rsvp`). */
+      /** For module actions: which one (`menu`, `slot`, `ack`, `rsvp`); `change`: a change to confirm. */
       moduleKey: { type: 'String' },
       /** Set when the deadline passed and the fallback was applied. */
       closedAt: { type: 'Date' },

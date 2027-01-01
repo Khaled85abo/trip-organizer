@@ -1,11 +1,14 @@
 import { registerActions } from './actions/actions';
 import { registerOrganizers } from './admin/organizers';
 import { registerActivities } from './activities/activities';
+import { registerAtHome } from './atHome';
 import { registerChat } from './chat';
 import { registerCompanions } from './companions';
 import { registerDashboard } from './dashboard/dashboard';
 import { registerDayOf } from './dayOf';
 import { registerDirectory } from './directory';
+import { registerCompany } from './company';
+import { registerEarlier } from './earlier';
 import { registerFacilities } from './facilities';
 import { registerFeedback } from './feedback';
 import { registerFiles } from './files/files';
@@ -14,11 +17,13 @@ import { registerLiveQueryGuards } from './liveQuery';
 import { registerMedia } from './media';
 import { registerNotifications } from './notify';
 import { registerPartners } from './partners/partners';
+import { registerPlayful } from './playful';
 import { registerPods } from './pods/pods';
 import { registerPolls } from './polls';
 import { registerProfile } from './profile/profile';
 import { registerPush } from './push';
 import { registerSharedMoments } from './moments';
+import { registerPrepared } from './prepared';
 import { registerQuietHelpers } from './quietHelpers';
 import { registerScenes } from './scenes';
 import { registerArchive } from './trips/archive';
@@ -115,4 +120,9 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerCompanions(Parse, deps);
   registerQuietHelpers(Parse, deps);
   registerSharedMoments(Parse, deps);
+  registerPrepared(Parse, deps);
+  registerEarlier(Parse);
+  registerCompany(Parse, deps);
+  registerPlayful(Parse);
+  registerAtHome(Parse, deps);
 }

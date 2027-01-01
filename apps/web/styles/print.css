@@ -1,0 +1,67 @@
+/*
+ * Things made for paper (docs/plans/well-prepared.md): badges and tags, the
+ * trip book. A sheet sits beside the app on <body> (components/ui/PrintSheet.tsx);
+ * on paper it is all there is, with its colours.
+ */
+.print-sheet {
+  display: none;
+}
+
+@page sheet {
+  margin: 10mm;
+}
+
+/* Pages with their own margins and pictures to the edge; no room for the browser's own header. */
+@page book {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page poster-a4 {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page poster-a3 {
+  size: A3 portrait;
+  margin: 0;
+}
+
+/* One page of the book. A hair lower than the paper, so that rounding never starts another. */
+.book-page {
+  position: relative;
+  width: 210mm;
+  height: 296.8mm;
+  overflow: hidden;
+  break-after: page;
+  break-inside: avoid;
+}
+
+.book-page:last-child {
+  break-after: auto;
+}
+
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    page: sheet;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet[data-paper='book'] {
+    page: book;
+  }
+
+  .print-sheet[data-paper='poster-a4'] {
+    page: poster-a4;
+  }
+
+  .print-sheet[data-paper='poster-a3'] {
+    page: poster-a3;
+  }
+}

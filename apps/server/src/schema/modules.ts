@@ -1,11 +1,16 @@
 import { adminSchema } from './admin';
+import { atHomeSchema } from './atHome';
 import type { Clp } from './clp';
 import { communicationSchema } from './communication';
 import { companionsSchema } from './companions';
+import { companySchema } from './company';
 import { dayOfSchema } from './dayOf';
 import { deliverySchema } from './delivery';
+import { earlierSchema } from './earlier';
 import { filesSchema } from './files';
 import { mediaSchema } from './media';
+import { playfulSchema } from './playful';
+import { preparedSchema } from './prepared';
 import { pushSchema } from './push';
 import { quietHelpersSchema } from './quietHelpers';
 import { scenesSchema } from './scenes';
@@ -67,5 +72,10 @@ export const schemaModules: SchemaModule[] = [
   companionsSchema,
   quietHelpersSchema,
   sharedMomentsSchema,
+  preparedSchema,
+  earlierSchema,
+  companySchema,
+  playfulSchema,
+  atHomeSchema,
   deliverySchema,
 ];

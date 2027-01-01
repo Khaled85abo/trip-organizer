@@ -34,6 +34,14 @@ export function route(places: (string | undefined)[], locale: string): string {
     .join(arrow);
 }
 
+/**
+ * Words after each other with the language's own comma. `Intl.ListFormat` has
+ * no such list: its units go without a comma in Russian, and the rest say "and".
+ */
+export function commaList(items: readonly string[], locale: string): string {
+  return items.join(localeDirection(locale) === 'rtl' ? '، ' : ', ');
+}
+
 /** The same text for a voice: without the marks, and with a pause where the arrow stands. */
 export function spokenText(text: string): string {
   return text.replace(/[\u2066-\u2069]/g, '').replace(/ [←→] /g, ', ');

@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Saat tämän, koska olet mukana matkalla palvelussa {product}.",
     "signInCode": {
       "subject": "{code} on koodisi palveluun {product}",
       "heading": "Kirjautumiskoodisi",
@@ -31,13 +30,15 @@
       "subject": "{trip}: {activity} on muuttunut",
       "heading": "Suunnitelma muuttui",
       "body": "{activity} on muuttunut: {changes}.",
-      "button": "Katso, mikä on uutta"
+      "button": "Katso, mikä on uutta",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} on peruttu",
       "heading": "Peruttu",
       "body": "{activity} ({trip}) on peruttu.",
-      "button": "Avaa matka"
+      "button": "Avaa matka",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: valitse uudelleen",
@@ -155,7 +156,68 @@
       "body": "Vuosi sitten palasit kotiin matkalta {trip}. Aikakapseliin jättämänne viestit voi nyt lukea ensimmäistä kertaa.",
       "button": "Avaa aikakapseli",
       "note": "Tämä tulee kerran matkaa kohden. Voit poistaa sen käytöstä sovelluksen ilmoituksista: Muistot."
-    }
+    },
+    "venueAsk": {
+      "subject": "{what}: olisiko teillä tilaa meille?",
+      "heading": "Kysymys: {venue}",
+      "body": "{organizer} etsii paikkaa: {what}, {date}, vieraita: {people}. Avaa sivu nähdäksesi toiveet ja vastataksesi: onnistuuko se, mikä on hinta ja halutessasi ruokalista. Tiliä ei tarvita.",
+      "button": "Katso pyyntö ja vastaa",
+      "note": "Tämä on kysymys, ei varaus. Linkki on tarkoitettu vain sinulle ja toimii {expires} asti.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
+    },
+    "venueChosen": {
+      "subject": "{what}: tulisimme mielellämme teille",
+      "heading": "Hyviä uutisia: {venue}",
+      "body": "{organizer} valitsi teidät: {what}, {date}, vieraita: {people}. {organizer} ottaa yhteyttä vahvistaakseen. Mitään ei ole varattu, ennen kuin olette sopineet asiasta.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
+    },
+    "venueClosed": {
+      "subject": "{what}: kysymys on suljettu",
+      "heading": "Kiitos, {venue}",
+      "body": "{organizer} ei enää etsi paikkaa: {what}, {date}. Sinun ei tarvitse tehdä mitään. Kiitos ajastasi.",
+      "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
+    },
+    "followAsk": {
+      "subject": "Sähköpostia matkoista: {name}?",
+      "heading": "Haluatko sähköpostia matkoista, jotka {name} tekee?",
+      "body": "Joku, luultavasti sinä, pyysi sähköpostin, kun {name} on lähdössä matkaan, ja toisen, kun {name} on perillä. Avaa sivu ja vastaa kyllä. Jos se et ollut sinä, älä tee mitään, niin et kuule meistä enää.",
+      "button": "Avaa sivu",
+      "footer": "Saat tämän yhden viestin, koska osoitteesi kirjoitettiin palvelun {product} sivulle, joka kertoo matkoista: {name}."
+    },
+    "followSoon": {
+      "subject": "{name} lähtee pian matkaan",
+      "heading": "{name} lähtee pian matkaan",
+      "body": "{journey}. Lähtö: {start}.{arrival}",
+      "button": "Seuraa matkaa",
+      "note": "Nämä ovat suunnitellut ajat ja tiedossamme olevat myöhästymiset. Kirjoitamme taas, kun {name} ilmoittaa olevansa perillä.",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followChanged": {
+      "subject": "Uusi aika matkalle: {name}",
+      "heading": "Matkalla on uusi aika: {name}",
+      "body": "{journey}. Uusi lähtö: {start}.{arrival}",
+      "button": "Seuraa matkaa",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followCancelled": {
+      "subject": "Matka on peruttu: {name}",
+      "heading": "Tämä matka on peruttu",
+      "body": "{journey}, {start}, ei toteudu. Uusi suunnitelma näkyy sivulla, kun se on valmis.",
+      "button": "Avaa sivu",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} ilmoitti: {said}.",
+      "button": "Avaa sivu",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "footer": "Saat tämän, koska olet mukana matkalla palvelussa {product}."
   },
   "changes": {
     "startAt": "uusi aika",
@@ -163,7 +225,9 @@
     "location": "uusi paikka",
     "title": "uusi nimi",
     "pickup": "uusi noutopaikka",
-    "dropoff": "uusi jättöpaikka"
+    "dropoff": "uusi jättöpaikka",
+    "confirm": "Vahvista, että olet nähnyt tämän.",
+    "backOn": "se järjestetään taas"
   },
   "help": {
     "lost": "on eksynyt",
@@ -211,7 +275,9 @@
       "sits_out": "Jää väliin",
       "mood_check": "Miten jaksat?",
       "wants_talk": "Joku haluaa jutella",
-      "anniversary": "Vuosi sitten"
+      "anniversary": "Vuosi sitten",
+      "venue_answer": "Paikka vastasi",
+      "receipt_decided": "Kuittisi"
     },
     "lines": {
       "invite_needs_approval": "{name} haluaa liittyä matkalle {trip}. Hyväksy tai hylkää.",
@@ -242,7 +308,9 @@
       "mood_check": "{name} kysyy, miten jaksat.",
       "wants_talk": "{name} haluaisi jutella järjestäjän kanssa.",
       "anniversary": "Vuosi sitten olit matkalla {trip}. Katso taaksepäin.",
-      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki."
+      "anniversary_capsule": "Vuosi sitten olit matkalla {trip}. Aikakapseli on auki.",
+      "venue_answer": "{venue} vastasi: {what}.",
+      "receipt_decided": "Kuittiisi on vastaus: {what}."
     },
     "status": {
       "ready": "Valmiina sinulle",
@@ -254,6 +322,47 @@
     "away": {
       "title": "Sillä aikaa kun olit poissa",
       "body": "Matkasi uutiset odottavat kellon alla."
+    }
+  },
+  "receipts": {
+    "file": "Kuitit",
+    "columns": {
+      "number": "Numero",
+      "member": "Jäsen",
+      "what": "Mistä",
+      "day": "Päivä",
+      "amount": "Summa",
+      "currency": "Valuutta",
+      "status": "Tila",
+      "decidedBy": "Päättäjä",
+      "decidedOn": "Päätöspäivä",
+      "note": "Huomautus",
+      "file": "Tiedosto"
+    },
+    "status": {
+      "approved": "Hyväksytty",
+      "paid": "Maksettu takaisin"
+    }
+  },
+  "follow": {
+    "arrival": " Perillä suunnitelman mukaan: {time}.",
+    "landed": "{name} on laskeutunut",
+    "arrived": "{name} on perillä",
+    "modes": {
+      "bus": "Bussi",
+      "coach": "Turistibussi",
+      "train": "Juna",
+      "ferry": "Lautta",
+      "boat": "Vene",
+      "flight": "Lento",
+      "car": "Auto",
+      "tram": "Raitiovaunu",
+      "metro": "Metro",
+      "taxi": "Taksi",
+      "bike": "Pyörä",
+      "walk": "Kävellen",
+      "cableCar": "Köysirata",
+      "other": "Muu"
     }
   }
 }

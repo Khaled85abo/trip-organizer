@@ -1,6 +1,6 @@
 export const meta = {
   title: 'Grubu bir arada tutma',
-  summary: 'Çevresinde toplanılacak bir işaret, konumunuz ve güvenlik kontrolü.',
+  summary: 'Çevresinde toplanılacak bir işaret, konumunuz, yoklama ve güvenlik kontrolü.',
 };
 
 ## Telefonunuzu işarete dönüştürün
@@ -19,6 +19,20 @@ export const meta = {
 <Ui k="nav.settings" /> sekmesini, sonra <Ui k="nav.shareLocation" /> seçeneğini açıp
 <Ui k="location.everyone" /> seçeneğini seçin. Katılımcılar sizi haritada görür ve pusulaları sizi
 gösterebilir.
+
+## Grubu sayın
+
+1. <Ui k="nav.settings" />, ardından <Ui k="rollCall.title" /> bölümünü açın.
+2. Durağı seçin, örneğin tekneyi. O durağa katılmayanlar eksik sayılmaz.
+3. <Ui k="rollCall.start" /> düğmesine, sonra gördüğünüz her kişinin adına dokunun. Yaka kartı ya da
+   bileklik takıyorlarsa bunun yerine <Ui k="rollCall.scan" /> düğmesine dokunabilirsiniz.
+
+<Screen
+  id="roll-call"
+  alt="Sandhamn teknesi için yoklama: 6/9 burada, Sayımı bitir ve eksik üç kişi: Ahmed Haddad, Omar Saleh ve Johan Lund."
+/>
+
+Birkaç kişi aynı anda, aynı listede sayabilir. Çekim yokken de işaretlemeyi sürdürün: çekim gelir gelmez gönderilir. Katılımcılar listeyi görmez.
 
 ## Güvenlik kontrolü yapın
 

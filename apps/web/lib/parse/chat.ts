@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { ChatReaction, ChatThreadKind } from '@trip-organizer/shared';
+import type { ChatReaction, ChatThreadKind, FileInfo } from '@trip-organizer/shared';
 import { cloud } from './cloud';
 import { loadParse, type Parse } from './client';
 import { useLiveInvalidation } from './liveQuery';
@@ -21,6 +21,8 @@ export interface ChatLastMessage {
   authorId: string;
   at: string;
   text?: string;
+  /** A voice message's length in seconds. */
+  voice?: number;
   deleted?: boolean;
 }
 
@@ -50,14 +52,24 @@ export interface ChatReply {
   /** Null when the message it answered is gone. */
   authorId: string | null;
   text: string | null;
+  /** The length in seconds of a voice message. */
+  voice: number | null;
   deleted: boolean;
+}
+
+/** What the app knows of a voice message; its sound is loaded when it is played. */
+export interface ChatVoice {
+  seconds: number;
+  peaks: number[];
 }
 
 export interface ChatMessage {
   id: string;
   clientId: string;
   authorId: string;
+  /** With a voice message, what it says, if its author wrote it. */
   text: string | null;
+  voice: ChatVoice | null;
   createdAt: string;
   editedAt: string | null;
   /** Earlier versions of an edited message, oldest first; `at` is when each was written. */
@@ -108,6 +120,11 @@ export function chatUnreadTotal(inbox: ChatInbox | undefined): number {
   return inbox.group.unread + inbox.lines.reduce((n, l) => n + l.unread, 0);
 }
 
+function voiceOf(m: PObject): ChatVoice | null {
+  const info = m.get('voiceInfo') as FileInfo | undefined;
+  return info ? { seconds: info.durationSec ?? 0, peaks: info.peaks ?? [] } : null;
+}
+
 function mapMessage(m: PObject): ChatMessage {
   const reply = m.get('replyTo') as PObject | undefined;
   const replyAuthor = reply?.get('authorMember') as PObject | undefined;
@@ -117,6 +134,7 @@ function mapMessage(m: PObject): ChatMessage {
     clientId: m.get('clientId') ?? '',
     authorId: (m.get('authorMember') as PObject).id!,
     text: m.get('text') ?? null,
+    voice: voiceOf(m),
     createdAt: m.createdAt!.toISOString(),
     editedAt: iso(m.get('editedAt')),
     history: (m.get('history') as { text: string; at: string }[] | undefined) ?? [],
@@ -130,6 +148,7 @@ function mapMessage(m: PObject): ChatMessage {
           id: reply.id!,
           authorId: replyAuthor?.id ?? null,
           text: (reply.get('text') as string | undefined) ?? null,
+          voice: voiceOf(reply)?.seconds ?? null,
           // Deleted, or gone with a removed member (the pointer then carries no data).
           deleted: Boolean(reply.get('deletedAt')) || !replyAuthor,
         }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { RecordedAnswer, RecordedScreen, Recording } from '../../apps/web/lib/guide/recording';
 import { guideId } from '../../apps/web/lib/guide/recording';
 import { screens, type LiveScreenId } from '../../apps/web/content/guide-screens/screens';
-import { sameEverywhere, words } from '../../apps/web/content/guide/words';
+import { demoToken, demoWifi, sameEverywhere, words } from '../../apps/web/content/guide/words';
 
 /**
  * Makes what the server answered fit to commit (docs/plans/guide-live-screens.md,
@@ -61,7 +61,9 @@ function findSecrets(value: unknown, at: string, problems: string[]) {
   if (Array.isArray(value)) value.forEach((v, i) => findSecrets(v, `${at}[${i}]`, problems));
   else if (isObject(value))
     for (const [k, v] of Object.entries(value)) {
-      if (SECRET_KEY.test(k) && v) problems.push(`${at}.${k}: looks like a secret`);
+      // The demo trip's invented Wi-Fi, which the guide shows on purpose; only that very word.
+      if (SECRET_KEY.test(k) && v && v !== demoWifi.password && v !== demoToken)
+        problems.push(`${at}.${k}: looks like a secret`);
       findSecrets(v, `${at}.${k}`, problems);
     }
   else if (typeof value === 'string' && SECRET_VALUE.test(value))

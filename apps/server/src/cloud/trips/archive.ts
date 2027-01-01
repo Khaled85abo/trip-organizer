@@ -1,5 +1,5 @@
 import { setTripArchivedInputSchema, type TripStatus } from '@trip-organizer/shared';
-import { audit, master, organizerAccess, requireUser, type ParseObject } from '../context';
+import { audit, findAll, master, organizerAccess, requireUser, type ParseObject } from '../context';
 import { parseInput } from '../errors';
 import type { ParseSdk } from '../types';
 
@@ -8,7 +8,7 @@ import type { ParseSdk } from '../types';
  * days after its last day (the worker), or now by an organizer. Archived is a
  * keepsake: members read everything and can still add photos and videos; plans,
  * answers, invitations, partner links, help and shared locations are closed.
- * Nothing is deleted. Reopening puts it back by its dates, for 14 more days.
+ * Nothing is deleted but the passwords of the steps' networks. Reopening puts it back by its dates, for 14 more days.
  */
 const DAY = 24 * 3600_000;
 
@@ -17,6 +17,16 @@ export function statusByDates(trip: ParseObject, now: Date): TripStatus {
   if ((trip.get('startDate') as Date).getTime() > now.getTime()) return 'planning';
   if ((trip.get('endDate') as Date).getTime() + DAY > now.getTime()) return 'live';
   return 'wrapped';
+}
+
+/** A trip that is over needs nobody's Wi-Fi password any more (docs/plans/close-at-hand.md, section 4). */
+export async function forgetWifi(Parse: ParseSdk, trips: ParseObject[]) {
+  if (!trips.length) return;
+  const steps = await findAll(
+    new Parse.Query('Activity').containedIn('trip', trips).exists('wifi'),
+  );
+  for (const step of steps) step.unset('wifi');
+  await Parse.Object.saveAll(steps, master);
 }
 
 export function registerArchive(Parse: ParseSdk) {
@@ -33,6 +43,7 @@ export function registerArchive(Parse: ParseSdk) {
       trip.unset('archivedAt');
     }
     await trip.save(null, master);
+    if (input.archived) await forgetWifi(Parse, [trip]);
     await audit(Parse, {
       trip,
       actorType: 'user',

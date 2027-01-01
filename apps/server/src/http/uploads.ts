@@ -11,6 +11,8 @@ import {
   objectIdSchema,
   uploadPurposes,
   uploadRules,
+  VOICE_MAX_SECONDS,
+  VOICE_SLACK_SECONDS,
   type StoredFile,
   type UploadError,
   type UploadPurpose,
@@ -35,7 +37,9 @@ import {
   videoToolsAvailable,
   type VideoTools,
 } from '../files/video';
+import { encodeVoice, probeVoice } from '../files/voice';
 import {
+  byteRange,
   contentDisposition,
   mediaSigningSecret,
   verifyMediaUrl,
@@ -242,6 +246,8 @@ export async function removeStaleUploads(root: string | undefined, olderThanMs =
 
 /** One video is checked and rewritten at a time per server: ffmpeg is heavy on CPU and disk. */
 const videoGate = createGate({ maxJobs: 1, capacity: 1 });
+/** Voice messages are short: two at a time are measured and written again. */
+const voiceGate = createGate({ maxJobs: 2, capacity: 2 });
 /** Uploads one person may have in flight at once. The app sends them one by one. */
 const MAX_UPLOADS_IN_FLIGHT = 2;
 
@@ -306,6 +312,37 @@ async function processVideo(options: {
     ...(name ? { name } : {}),
     ...(probe.takenAt ? { takenAt: probe.takenAt } : {}),
     ...(playsEverywhere(probe) ? {} : { needsTranscode: true }),
+  };
+}
+
+/** A voice message: measured, and written again as the one format every phone plays. */
+async function processVoice(options: {
+  tools: VideoTools;
+  dir: string;
+  input: string;
+  base: string;
+  files: FileStore;
+}): Promise<StoredFile> {
+  const { tools, dir, input, base, files } = options;
+  const probe = await probeVoice(tools, input);
+  if (!probe) throw new UploadRefused('UNSUPPORTED_TYPE', 415);
+  if (probe.durationSec > VOICE_MAX_SECONDS + VOICE_SLACK_SECONDS) {
+    throw new UploadRefused('TOO_LONG', 413);
+  }
+  const written = join(dir, 'voice.m4a');
+  await encodeVoice(tools, input, written, probe.container).catch(() => {
+    throw new UploadRefused('UNSUPPORTED_TYPE', 415);
+  });
+  const key = `${base}.m4a`;
+  await files.putFile(key, written, 'audio/mp4');
+  const { size } = await stat(written);
+  // Its name on the phone says nothing worth keeping.
+  return {
+    key,
+    contentType: 'audio/mp4',
+    size,
+    durationSec: probe.durationSec,
+    peaks: probe.peaks,
   };
 }
 
@@ -384,6 +421,21 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
       return result === undefined ? 'BUSY' : result;
     }
 
+    if (purpose === 'voice') {
+      const tools = { ffmpeg: config.FFMPEG_PATH, ffprobe: config.FFPROBE_PATH };
+      if (!(await videoToolsAvailable(tools))) throw new UploadRefused('VOICE_UNAVAILABLE', 503);
+      const result = await diskGate.tryRun(2 * rule.maxBytes, () =>
+        withTempDir(config.UPLOAD_TMP_DIR, async (dir) => {
+          const input = join(dir, 'in');
+          const spooled = await spoolFile(req, rule.maxBytes, input);
+          if (spooled === 'TOO_LARGE') return 'TOO_LARGE' as const;
+          if (!spooled) return null;
+          return voiceGate.run(1, () => processVoice({ tools, dir, input, base, files }));
+        }),
+      );
+      return result === undefined ? 'BUSY' : result;
+    }
+
     const file = await readFile(req, rule.maxBytes);
     if (file === 'TOO_LARGE') return 'TOO_LARGE';
     if (!file?.bytes.length) return null;
@@ -429,6 +481,10 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
         return refuse(res, 429, 'RATE_LIMITED');
       }
       if (!allow(user.id!)) return refuse(res, 429, 'RATE_LIMITED');
+      // Counted before anything is awaited: uploads arriving together would all
+      // find the place free.
+      counted = user.id!;
+      inFlight.set(counted, (inFlight.get(counted) ?? 0) + 1);
 
       const access = await tripAccess(Parse, tripId.data, user).catch(() => null);
       if (!access) return refuse(res, 403, 'FORBIDDEN');
@@ -442,8 +498,6 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
         return refuse(res, 429, 'RATE_LIMITED');
       }
 
-      counted = user.id!;
-      inFlight.set(counted, (inFlight.get(counted) ?? 0) + 1);
       // Scene sets are shared between trips, so their plates are stored outside any one trip.
       const random = randomBytes(16).toString('base64url');
       const base =
@@ -487,12 +541,25 @@ export function fileRoutes({ Parse: getParse, config, logger, files }: FileRoute
       const key = segments.join('/');
       const problem = verifyMediaUrl(secret, key, req.query);
       if (problem) return res.status(403).json({ error: problem });
-      const stored = await files.get(key).catch(() => null);
+      const info = await files.stat(key).catch(() => null);
+      if (!info) return res.status(404).json({ error: 'NOT_FOUND' });
+      // An iPhone plays sound and video only from a server that answers parts of a file.
+      const range = byteRange(req.headers.range, info.size);
+      if (range === 'NONE') {
+        res.setHeader('Content-Range', `bytes */${info.size}`);
+        return res.status(416).end();
+      }
+      const stored = await files.get(key, range ?? undefined).catch(() => null);
       if (!stored) return res.status(404).json({ error: 'NOT_FOUND' });
       const exp = Number(req.query.exp);
       const download = typeof req.query.dl === 'string' ? req.query.dl : undefined;
       res.setHeader('Content-Type', stored.contentType);
-      res.setHeader('Content-Length', String(stored.size));
+      res.setHeader('Accept-Ranges', 'bytes');
+      if (range) {
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${info.size}`);
+      }
+      res.setHeader('Content-Length', String(range ? range.end - range.start + 1 : stored.size));
       res.setHeader(
         'Cache-Control',
         `private, max-age=${Math.max(0, exp - Math.floor(Date.now() / 1000))}, immutable`,

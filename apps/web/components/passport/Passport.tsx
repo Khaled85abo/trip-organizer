@@ -28,7 +28,11 @@ export function PassportScreen({ tripId }: { tripId: string }) {
   if (!data) return <EmptyState title={t('loadError')} />;
   if (!data.trip.settings.passport)
     return (
-      <EmptyState illustration={<ModuleArt kind="camera" />} title={t('off')} body={t('offBody')} />
+      <EmptyState
+        illustration={<ModuleArt kind="camera" live />}
+        title={t('off')}
+        body={t('offBody')}
+      />
     );
   return <Passport timeline={data} />;
 }

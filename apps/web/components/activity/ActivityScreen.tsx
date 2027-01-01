@@ -6,22 +6,28 @@ import { useMemo } from 'react';
 import { pickText } from '@trip-organizer/shared';
 import { ActionPanel } from '@/components/actions/ActionPanel';
 import { OwnTicketInfo } from '@/components/actions/TravelPicker';
+import { NextTimeCard } from '@/components/earlier/StepNotes';
 import { FacilitiesSection } from '@/components/facilities/FacilitiesSection';
-import { Bubble } from '@/components/art/Bubble';
-import { activityArt, activityTone, ModuleArt } from '@/components/art/ModuleArt';
+import { PlayBubble } from '@/components/art/PlayBubble';
+import { activityArt, activityTone } from '@/components/art/ModuleArt';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { geoOf } from '@/components/map/routes';
+import { WifiCard } from '@/components/wifi/WifiCard';
 import { Link } from '@/i18n/navigation';
 import { useTimeline } from '@/lib/parse/timeline';
 import { buildPoints } from '@/lib/trip/points';
+import { StepText } from '@/components/easyRead/StepText';
 import { EventTickets } from '@/components/documents/EventTickets';
 import { KeepMeal } from '@/components/moments/KeepMeal';
 import { PlaceStory } from '@/components/moments/PlaceStory';
 import { StepQuestions } from '@/components/quietHelpers/StepQuestions';
 import { SitOut } from '@/components/quietHelpers/SitOut';
 import { MealCheck } from '@/components/companions/MealCheck';
+import { SoundtrackRow } from '@/components/soundtrack/Soundtrack';
 import { StampButton } from '@/components/passport/StampButton';
+import { TalkCard } from '@/components/talk/Talk';
 import { SendPostcard } from '@/components/postcards/PostcardComposer';
 import { FactTable, useActivityFacts } from './ActivityFacts';
 import { Countdown, Directions, LiveStatusChip, ModuleContent, YourPart } from './ActivityParts';
@@ -65,11 +71,15 @@ function ActivityView({
   const t = useTranslations('journey');
   const tm = useTranslations('modules');
   const locale = useLocale();
-  const facts = useActivityFacts(point, timeline);
+  // The network has its own card below, with the password.
+  const facts = useActivityFacts(point, timeline).filter((f) => f.key !== 'wifi');
   const { activity } = point;
   const muted = point.phase === 'past' || activity.status === 'cancelled' || point.skipped;
   const showDetails = Boolean(
-    activity.description || activity.location || !['gathering', 'meal'].includes(activity.type),
+    activity.description ||
+    activity.easyText ||
+    activity.location ||
+    !['gathering', 'meal'].includes(activity.type),
   );
 
   return (
@@ -102,14 +112,14 @@ function ActivityView({
       </div>
 
       <header className="flex items-center gap-4 sm:gap-6">
-        <Bubble
+        <PlayBubble
+          kind={activityArt(activity)}
           tone={activityTone(activity)}
           active={!muted}
           muted={muted}
+          live={!muted}
           className="size-32 sm:size-44"
-        >
-          <ModuleArt kind={activityArt(activity)} />
-        </Bubble>
+        />
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
             {tm(`${activity.type}.name`)}
@@ -138,8 +148,10 @@ function ActivityView({
         </div>
       ) : null}
       <FactTable facts={facts} />
+      <WifiCard timeline={timeline} activity={activity} />
+      <TalkCard point={point} timeline={timeline} />
 
-      {point.actions.length && activity.status !== 'cancelled' ? (
+      {point.actions.length ? (
         <section aria-labelledby="your-choices" className="flex flex-col gap-3">
           <div className="px-1">
             <h3 id="your-choices" className="text-2xl font-extrabold text-text">
@@ -170,11 +182,7 @@ function ActivityView({
             {t('details')}
           </h3>
           <div className="card flex flex-col gap-4 p-4 sm:p-5">
-            {activity.description ? (
-              <p dir="auto" className="leading-relaxed">
-                {pickText(activity.description, locale)}
-              </p>
-            ) : null}
+            <StepText activity={activity} />
             <ModuleContent activity={activity} />
             <Directions location={activity.location} />
             {activity.location?.geo && activity.status !== 'cancelled' && point.phase !== 'past' ? (
@@ -189,10 +197,15 @@ function ActivityView({
         </section>
       ) : null}
 
+      {activity.type === 'transport' && activity.status !== 'cancelled' ? (
+        <SoundtrackRow timeline={timeline} />
+      ) : null}
+
       <PlaceStory timeline={timeline} activity={activity} />
 
       <FacilitiesSection
         tripId={tripId}
+        geo={activity.status === 'cancelled' ? null : geoOf(activity)}
         facilities={activity.facilities}
         profile={timeline.profile}
       />
@@ -207,6 +220,8 @@ function ActivityView({
           <PodBoard activity={activity} timeline={timeline} />
         </section>
       ) : null}
+
+      <NextTimeCard timeline={timeline} activity={activity} />
     </article>
   );
 }

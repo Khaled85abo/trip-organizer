@@ -15,7 +15,7 @@ import type { SchemaModule } from './modules';
  * messages of exactly the threads they belong to, through queries and
  * LiveQuery. Written only by Cloud functions. An edited message keeps its
  * earlier versions for everyone to see; a deleted one keeps its place
- * without its text or history.
+ * without its text, voice or history.
  *
  * `ChatRead` (master only): how far each member has read each thread.
  */
@@ -31,7 +31,7 @@ export const communicationSchema: SchemaModule = {
         /** For an `organizers` line: the member it belongs to. */
         member: pointer('TripMember'),
         lastMessageAt: { type: 'Date' },
-        /** `{ id, authorId, text (shortened), at }` of the newest message, for the inbox. */
+        /** `{ id, authorId, text (shortened), voice (seconds), at }` of the newest message, for the inbox. */
         lastMessage: { type: 'Object' },
       },
       indexes: { member_1: { _p_member: 1 } },
@@ -43,8 +43,11 @@ export const communicationSchema: SchemaModule = {
         trip: pointer('Trip', true),
         thread: pointer('Thread', true),
         authorMember: pointer('TripMember', true),
-        /** Unset once the message is deleted. */
+        /** Unset once the message is deleted. With a voice message, what it says, if its author wrote it. */
         text: { type: 'String' },
+        /** A voice message (docs/plans/in-good-company.md, section 6); its sound and shape. */
+        voice: { type: 'Object' },
+        voiceInfo: { type: 'Object' },
         replyTo: pointer('Message'),
         /** `{ like: [TripMember ids], love: […], … }` (chatReactions). */
         reactions: { type: 'Object' },
@@ -65,7 +68,8 @@ export const communicationSchema: SchemaModule = {
         clientId: { type: 'String', required: true },
       },
       indexes: { trip_1: { _p_trip: 1 }, author_1: { _p_authorMember: 1 } },
-      classLevelPermissions: readOnly,
+      // Where the sound is stored stays on the server; members read `voiceInfo`.
+      classLevelPermissions: { ...readOnly, protectedFields: { '*': ['voice'] } },
     },
     {
       className: 'ChatRead',

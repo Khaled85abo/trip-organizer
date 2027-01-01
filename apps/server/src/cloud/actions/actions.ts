@@ -293,7 +293,9 @@ export function registerActions(Parse: ParseSdk, deps: CloudDeps) {
 
     const activityRef = action.get('activity') as ParseObject | undefined;
     const activity = activityRef ? await activityRef.fetch(master) : undefined;
-    if (activity?.get('status') === 'cancelled') throw refuse('CANCELLED');
+    // That it is cancelled is itself something to confirm (docs/plans/close-at-hand.md, section 2).
+    if (activity?.get('status') === 'cancelled' && action.get('moduleKey') !== 'change')
+      throw refuse('CANCELLED');
     const audience = (action.get('audience') as { type?: string } | undefined)?.type;
     if (audience === 'participants' && activity && !(await isParticipant(Parse, activity, subject)))
       throw refuse('NOT_PARTICIPANT');

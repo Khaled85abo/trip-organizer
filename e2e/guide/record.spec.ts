@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import type { HomeView } from '@trip-organizer/shared';
 import { liveScreenPath } from '../../apps/web/lib/guide/live';
 import { installDevice } from '../../apps/web/lib/guide/device';
 import {
@@ -13,9 +14,10 @@ import {
 import type { ReplayLog } from '../../apps/web/lib/guide/replay';
 import { find, openScene, sceneIn, scrollScene } from '../../apps/web/lib/guide/scene';
 import { screens, type LiveScreenId } from '../../apps/web/content/guide-screens/screens';
-import { words } from '../../apps/web/content/guide/words';
+import { demoToken, words } from '../../apps/web/content/guide/words';
 import { compose, prune, writeOut, type RawScreen } from './compose';
 import {
+  api,
   message,
   newContext,
   PARSE,
@@ -28,7 +30,7 @@ import {
   WEB,
   type GuideState,
 } from './harness';
-import { acts, type Act } from './story';
+import { acts, venueToken, type Act } from './story';
 import { MAP, trimStreets } from './streets';
 
 /**
@@ -139,6 +141,19 @@ async function keepPictures(answers: RecordedAnswer[]) {
   }
 }
 
+/** The link Ahmed's parents have, where he has given them one. */
+async function followToken({ cast, tripId }: GuideState) {
+  const home = await api<HomeView>(cast.ahmed!.email, 'myHome', { tripId });
+  return home.links[0]?.token ?? '';
+}
+
+/** The link's secret stays here: the guide's screen only needs to have one. */
+function hideFollowLinks(answers: RecordedAnswer[]) {
+  for (const { request, body } of answers)
+    if (request.includes('/functions/myHome'))
+      for (const link of (body as { result: HomeView }).result.links) link.token = demoToken;
+}
+
 /** What the page itself reads on the server: the invitation, the partner's view. */
 async function propsOf(id: LiveScreenId, state: GuideState): Promise<unknown> {
   const ask = async (fn: string, params: unknown) => {
@@ -154,6 +169,12 @@ async function propsOf(id: LiveScreenId, state: GuideState): Promise<unknown> {
     return ask('getInvitationPreview', { token: state.invitation.token });
   if (screens[id].view === 'partner')
     return ask('partnerView', { token: state.partnerUrl.split('/').pop(), refresh: true });
+  if (screens[id].view === 'follow') {
+    const view = (await ask('followView', { token: await followToken(state) })) as object;
+    // When it was asked, which only a page without a connection tells.
+    return { ...view, now: new Date(screens[id].at).toISOString() };
+  }
+  if (screens[id].view === 'venue') return ask('venueView', { token: venueToken });
 }
 
 async function tripFor(state: GuideState, email: string, userId: string) {
@@ -216,14 +237,16 @@ async function record(browser: Browser, id: LiveScreenId, act: Act, since: strin
   });
   await page.clock.setFixedTime(new Date(now?.at ?? screen.at));
 
-  const { trip, invitation, partnerLink } = {
+  const { trip, invitation, partnerLink, venueLink, followLink } = {
     trip: state.tripId,
+    followLink: screen.view === 'follow' ? await followToken(state) : '',
     invitation: state.invitation.token,
     partnerLink: state.partnerUrl.split('/').pop()!,
+    venueLink: venueToken,
   };
   const path = fillPath(
     screen.path,
-    (name) => ({ trip, invitation, partnerLink, ...state.ids })[name]!,
+    (name) => ({ trip, invitation, partnerLink, venueLink, followLink, ...state.ids })[name]!,
   );
   await page.goto(`${WEB}/en${path}`);
   await settle(page, 200);
@@ -247,6 +270,7 @@ async function record(browser: Browser, id: LiveScreenId, act: Act, since: strin
 
   const list = [...answers].map(([request, body]) => ({ request, body }));
   await keepPictures(list);
+  hideFollowLinks(list);
   const userId = person ? await userIdOf(person.email) : null;
   const raw: RawScreen & { seededAt: string } = {
     id,

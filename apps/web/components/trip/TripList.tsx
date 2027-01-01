@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Link, useRouter } from '@/i18n/navigation';
+import { keepingAllowed } from '@/lib/offline/store';
 import { isSessionExpired } from '@/lib/parse/client';
 import { useMyTrips, type TripSummary } from '@/lib/parse/trips';
 import type { TripView } from '@/lib/trip/findTrips';
@@ -17,15 +18,20 @@ export function TripList({ view, initialQuery }: { view: TripView; initialQuery?
   const { data, error, isPending, refetch } = useMyTrips();
   const router = useRouter();
 
+  const expired = isSessionExpired(error);
+  // Signed out here, a moment ago: the session is gone on purpose, and the start
+  // page is on its way. A list that loads again meanwhile must not say "expired".
+  const leaving = expired && !keepingAllowed();
+
   useEffect(() => {
-    if (isSessionExpired(error)) router.replace('/sign-in?expired=1');
-  }, [error, router]);
+    if (expired && !leaving) router.replace('/sign-in?expired=1');
+  }, [expired, leaving, router]);
 
   return (
     <TripListView
       trips={data}
-      loading={isPending}
-      failed={Boolean(error)}
+      loading={isPending || leaving}
+      failed={Boolean(error) && !leaving}
       onRetry={() => void refetch()}
       view={view}
       initialQuery={initialQuery}

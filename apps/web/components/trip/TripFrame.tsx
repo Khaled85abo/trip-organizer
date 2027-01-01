@@ -10,6 +10,7 @@ import {
 import { SharingKeeper } from '@/components/help/Help';
 import { AppShell } from '@/components/layout/AppShell';
 import { LocationShareKeeper } from '@/components/location/LocationSharing';
+import { PreviewGate } from '@/components/preview/PreviewGate';
 import { SafetyPrompt } from '@/components/safety/SafetyPrompt';
 import { TripBackdropSwitch, TripHeaderSwitch } from '@/components/weather/TripChrome';
 import { WeatherSceneProvider } from '@/components/weather/WeatherSceneProvider';
@@ -80,7 +81,7 @@ export async function TripFrame({
         ) : undefined
       }
     >
-      {children}
+      {trip ? <PreviewGate tripId={tripId}>{children}</PreviewGate> : children}
       {trip ? <SharingKeeper tripId={tripId} /> : null}
       {trip ? <LocationShareKeeper tripId={tripId} /> : null}
       {trip ? <SafetyPrompt tripId={tripId} /> : null}

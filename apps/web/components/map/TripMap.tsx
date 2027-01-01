@@ -8,6 +8,7 @@ import type { GeoPoint } from '@trip-organizer/shared';
 import type * as MapLibre from 'maplibre-gl';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { cx } from '@/lib/cx';
+import type { Bounds } from '@/lib/map/nearby';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import { loadMap } from './loadMap';
 import { useMapSources } from './mapSources';
@@ -49,6 +50,11 @@ export interface MapView {
   zoom?: number;
   /** Fit these instead of centring on one point. */
   fit?: GeoPoint[];
+}
+
+/** The part of the world in view, once the map has come to rest. */
+export interface MapArea extends Bounds {
+  zoom: number;
 }
 
 export interface MapPadding {
@@ -115,6 +121,7 @@ export function TripMap({
   view,
   padding,
   onPick,
+  onArea,
   label,
   className,
   children,
@@ -127,6 +134,8 @@ export function TripMap({
   padding?: MapPadding;
   /** Picker mode: a tap on the map chooses a point. */
   onPick?: (geo: GeoPoint) => void;
+  /** Told what is in view, at first and after every move. */
+  onArea?: (area: MapArea) => void;
   label: string;
   className?: string;
   /** Floating controls and cards, laid over the map. */
@@ -137,11 +146,13 @@ export function TripMap({
   const [failed, setFailed] = useState(false);
   const reduced = useReducedMotionPreference();
   const onPickRef = useRef(onPick);
+  const onAreaRef = useRef(onArea);
   const firstView = useRef(view);
   const firstPadding = useRef(padding);
   const firstSources = useRef(useMapSources());
   useEffect(() => {
     onPickRef.current = onPick;
+    onAreaRef.current = onArea;
   });
 
   // Create the map once.
@@ -176,7 +187,20 @@ export function TripMap({
           // The credits stay one tap away (the ⓘ) instead of covering a phone's map.
           el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
           setApi({ map: instance, ml });
+          tellArea();
         });
+        const tellArea = () => {
+          const box = instance?.getBounds();
+          if (!box || !instance) return;
+          onAreaRef.current?.({
+            north: box.getNorth(),
+            south: box.getSouth(),
+            east: box.getEast(),
+            west: box.getWest(),
+            zoom: instance.getZoom(),
+          });
+        };
+        instance.on('moveend', tellArea);
         instance.on('error', (e) => {
           // A missing tile is not a broken map; a style that never loads is.
           if (!instance?.isStyleLoaded() && (e.error as { status?: number } | undefined)?.status)

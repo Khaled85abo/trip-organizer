@@ -305,7 +305,7 @@ export function Theatre() {
           ]}
         />
       </defs>
-      <GroundShadow cy={102} rx={38} ry={5} />
+      <GroundShadow cy={94} rx={36} ry={5} />
       <g className="la la-rock" style={lv({ d: '3.4s', amp: '5deg', o: '50% 0%', delay: '-1.7s' })}>
         <g transform="translate(76 54) rotate(14)">{mask(url.violet, false)}</g>
       </g>

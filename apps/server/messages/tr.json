@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Bu e-postayı {product} üzerindeki bir geziye katıldığınız için alıyorsunuz.",
     "signInCode": {
       "subject": "{product} kodunuz: {code}",
       "heading": "Giriş kodunuz",
@@ -31,13 +30,15 @@
       "subject": "{trip}: değişiklik var: {activity}",
       "heading": "Plan değişti",
       "body": "Değişen: {activity}: {changes}.",
-      "button": "Yenilikleri gör"
+      "button": "Yenilikleri gör",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: iptal edildi: {activity}",
       "heading": "İptal edildi",
       "body": "İptal edildi: {activity} ({trip}).",
-      "button": "Geziyi aç"
+      "button": "Geziyi aç",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: lütfen yeniden seçin",
@@ -155,7 +156,68 @@
       "body": "Bir yıl önce {trip} gezisinden döndünüz. Zaman kapsülüne bıraktığınız notlar artık ilk kez okunabilir.",
       "button": "Zaman kapsülünü aç",
       "note": "Bu ileti her gezi için bir kez gelir. Uygulamadaki Bildirimler bölümünden kapatabilirsiniz: Anılar."
-    }
+    },
+    "venueAsk": {
+      "subject": "{what}: bizim için yeriniz var mı?",
+      "heading": "{venue} için bir soru",
+      "body": "{organizer} bir yer arıyor: {what}, {date}, kişi sayısı: {people}. İstekleri görmek ve yanıtlamak için sayfayı açın: mümkün mü, fiyatı ne ve isterseniz bir menü. Hesap gerekmez.",
+      "button": "Talebi gör ve yanıtla",
+      "note": "Bu bir sorudur, rezervasyon değildir. Bağlantı yalnızca size özeldir ve şu tarihe kadar geçerlidir: {expires}.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
+    },
+    "venueChosen": {
+      "subject": "{what}: size gelmek istiyoruz",
+      "heading": "{venue} için iyi haber",
+      "body": "{organizer} sizi seçti: {what}, {date}, kişi sayısı: {people}. {organizer} onay için sizinle iletişime geçecek. İkiniz de anlaşana kadar hiçbir şey ayrılmış sayılmaz.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
+    },
+    "venueClosed": {
+      "subject": "{what}: soru kapandı",
+      "heading": "Teşekkürler, {venue}",
+      "body": "{organizer} artık yer aramıyor: {what}, {date}. Bir şey yapmanız gerekmez. Zaman ayırdığınız için teşekkürler.",
+      "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
+    },
+    "followAsk": {
+      "subject": "{name} adlı kişinin yolculukları için e-posta ister misiniz?",
+      "heading": "{name} adlı kişinin yolculukları için e-posta ister misiniz?",
+      "body": "Biri, büyük olasılıkla siz, {name} yola çıkmak üzereyken bir, vardığında bir e-posta istedi. Sayfayı açıp evet deyin. Siz değilseniz hiçbir şey yapmayın; sizi bir daha rahatsız etmeyiz.",
+      "button": "Sayfayı aç",
+      "footer": "Bu tek e-postayı, adresiniz {product} üzerinde {name} adlı kişinin yolculuklarıyla ilgili bir sayfaya yazıldığı için aldınız."
+    },
+    "followSoon": {
+      "subject": "{name} yola çıkmak üzere",
+      "heading": "{name} yola çıkmak üzere",
+      "body": "{journey}. Kalkış: {start}.{arrival}",
+      "button": "Yolculuğu izle",
+      "note": "Bunlar planlanan saatlerdir; bildiğimiz gecikmeler dahildir. {name} vardığını bildirince yeniden yazarız.",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followChanged": {
+      "subject": "{name}: yolculuğun yeni saati",
+      "heading": "{name}: yolculuğun yeni saati",
+      "body": "{journey}. Yeni kalkış: {start}.{arrival}",
+      "button": "Yolculuğu izle",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followCancelled": {
+      "subject": "{name}: yolculuk iptal edildi",
+      "heading": "Bu yolculuk iptal edildi",
+      "body": "{journey}, {start}, yapılmıyor. Yerine ne geleceği planlanınca sayfada görünür.",
+      "button": "Sayfayı aç",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} bildirdi: {said}.",
+      "button": "Sayfayı aç",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "footer": "Bu e-postayı {product} üzerindeki bir geziye katıldığınız için alıyorsunuz."
   },
   "changes": {
     "startAt": "yeni saat",
@@ -163,7 +225,9 @@
     "location": "yeni yer",
     "title": "yeni ad",
     "pickup": "yeni alış noktası",
-    "dropoff": "yeni bırakış noktası"
+    "dropoff": "yeni bırakış noktası",
+    "confirm": "Lütfen gördüğünüzü onaylayın.",
+    "backOn": "yeniden yapılacak"
   },
   "help": {
     "lost": "kayboldu",
@@ -211,7 +275,9 @@
       "sits_out": "Katılmıyor",
       "mood_check": "Nasılsınız?",
       "wants_talk": "Biri konuşmak istiyor",
-      "anniversary": "Bir yıl önce"
+      "anniversary": "Bir yıl önce",
+      "venue_answer": "Bir mekân yanıt verdi",
+      "receipt_decided": "Fişiniz"
     },
     "lines": {
       "invite_needs_approval": "{name} katılmak istiyor: {trip}. Onaylayın veya reddedin.",
@@ -242,7 +308,9 @@
       "mood_check": "{name} nasıl olduğunuzu soruyor.",
       "wants_talk": "{name} bir organizatörle konuşmak istiyor.",
       "anniversary": "Bir yıl önce {trip} gezisindeydiniz. Geriye bir bakın.",
-      "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı."
+      "anniversary_capsule": "Bir yıl önce {trip} gezisindeydiniz. Zaman kapsülü açıldı.",
+      "venue_answer": "{venue} yanıt verdi: {what}.",
+      "receipt_decided": "Fişinizle ilgili bir yanıt var: {what}."
     },
     "status": {
       "ready": "Sizin için hazır",
@@ -254,6 +322,47 @@
     "away": {
       "title": "Siz yokken",
       "body": "Gezinizle ilgili haberler zil simgesinin altında bekliyor."
+    }
+  },
+  "receipts": {
+    "file": "Fişler",
+    "columns": {
+      "number": "Numara",
+      "member": "Üye",
+      "what": "Ne için",
+      "day": "Gün",
+      "amount": "Tutar",
+      "currency": "Para birimi",
+      "status": "Durum",
+      "decidedBy": "Karar veren",
+      "decidedOn": "Karar tarihi",
+      "note": "Not",
+      "file": "Dosya"
+    },
+    "status": {
+      "approved": "Onaylandı",
+      "paid": "Geri ödendi"
+    }
+  },
+  "follow": {
+    "arrival": " Planlanan varış: {time}.",
+    "landed": "{name} indi",
+    "arrived": "{name} vardı",
+    "modes": {
+      "bus": "Otobüs",
+      "coach": "Şehirlerarası otobüs",
+      "train": "Tren",
+      "ferry": "Feribot",
+      "boat": "Tekne",
+      "flight": "Uçak",
+      "car": "Araba",
+      "tram": "Tramvay",
+      "metro": "Metro",
+      "taxi": "Taksi",
+      "bike": "Bisiklet",
+      "walk": "Yürüyerek",
+      "cableCar": "Teleferik",
+      "other": "Diğer"
     }
   }
 }

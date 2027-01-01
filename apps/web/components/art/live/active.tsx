@@ -1,6 +1,6 @@
 'use client';
 
-import { Gloss, GroundShadow, Linear, lv, polar, Radial, useGradientIds } from '../paint';
+import { Gloss, GroundShadow, Linear, Live, lv, polar, Radial, useGradientIds } from '../paint';
 import { MovingWater, Twinkle } from '../parts';
 
 /**
@@ -129,18 +129,22 @@ export function Ski() {
           fill="#FFFFFF"
         />
       ))}
-      <g transform="rotate(-14 52 66)">
-        <rect x={47} y={18} width={9} height={74} rx={4.5} fill={url.skiA} />
-        <path d="M47 24 Q51.5 12 56 24Z" fill={url.skiA} />
-        <rect x={46} y={58} width={11} height={7} rx={2} fill="#1F2937" />
-        <Gloss d="M49 26 H51 V86 H49Z" opacity={0.5} />
-      </g>
-      <g transform="rotate(14 68 66)">
-        <rect x={64} y={18} width={9} height={74} rx={4.5} fill={url.skiB} />
-        <path d="M64 24 Q68.5 12 73 24Z" fill={url.skiB} />
-        <rect x={63} y={58} width={11} height={7} rx={2} fill="#1F2937" />
-        <Gloss d="M66 26 H68 V86 H66Z" opacity={0.5} />
-      </g>
+      <Live move="rock" d="3.4s" amp="2deg" o="50% 100%">
+        <g transform="rotate(-14 52 66)">
+          <rect x={47} y={18} width={9} height={74} rx={4.5} fill={url.skiA} />
+          <path d="M47 24 Q51.5 12 56 24Z" fill={url.skiA} />
+          <rect x={46} y={58} width={11} height={7} rx={2} fill="#1F2937" />
+          <Gloss d="M49 26 H51 V86 H49Z" opacity={0.5} />
+        </g>
+      </Live>
+      <Live move="rock" d="3.4s" amp="-2deg" o="50% 100%">
+        <g transform="rotate(14 68 66)">
+          <rect x={64} y={18} width={9} height={74} rx={4.5} fill={url.skiB} />
+          <path d="M64 24 Q68.5 12 73 24Z" fill={url.skiB} />
+          <rect x={63} y={58} width={11} height={7} rx={2} fill="#1F2937" />
+          <Gloss d="M66 26 H68 V86 H66Z" opacity={0.5} />
+        </g>
+      </Live>
       <path
         d="M30 32 L36 92 M90 32 L84 92"
         stroke="#64748B"
@@ -151,9 +155,9 @@ export function Ski() {
       <circle cx={90} cy={32} r={3} fill="#334155" />
       <ellipse cx={35} cy={84} rx={5} ry={1.6} fill="#94A3B8" />
       <ellipse cx={85} cy={84} rx={5} ry={1.6} fill="#94A3B8" />
-      <path d="M-4 112 Q20 82 60 84 Q100 86 124 104 V124 H-4Z" fill={url.snow} />
+      <path d="M10 98 Q22 80 60 82 Q98 84 110 98 Q104 112 60 112 Q16 112 10 98Z" fill={url.snow} />
       <path
-        d="M18 92 Q40 84 60 86"
+        d="M24 92 Q40 86 58 87 M70 104 Q86 104 96 99"
         stroke="#FFFFFF"
         strokeWidth={2.4}
         strokeLinecap="round"
@@ -201,8 +205,11 @@ export function Golf() {
       <g className="la la-wave" style={lv({ d: '1.6s', o: '0% 50%' })}>
         <path d="M75 24 L100 31 L75 39Z" fill={url.flag} />
       </g>
-      <path d="M40 98 L42 88 H46 L48 98Z" fill="#FFFFFF" opacity={0.9} />
-      <g className="la la-bob" style={lv({ d: '2.6s', amp: '-1.5px' })}>
+      <g
+        className="la la-dash"
+        style={lv({ d: '5s', x1: '30px', y1: '9px', x0: '-20px', y0: '0px' })}
+      >
+        <ellipse cx={45} cy={90} rx={8} ry={2.4} fill="#1F5A2E" opacity={0.35} />
         <circle cx={44} cy={81} r={8} fill={url.ball} />
         {[
           [41, 78],
@@ -292,7 +299,7 @@ export function Fishing() {
 }
 
 export function Sports() {
-  const { ids, url } = useGradientIds(['ball'] as const);
+  const { ids, url } = useGradientIds(['ball', 'grass'] as const);
   const patch = (cx: number, cy: number, r: number) => {
     const points = [0, 1, 2, 3, 4].map((i) =>
       polar(cx, cy, r, (i * 2 * Math.PI) / 5 - Math.PI / 2),
@@ -313,19 +320,30 @@ export function Sports() {
             [1, '#C5CFDD'],
           ]}
         />
+        <Linear
+          id={ids.grass}
+          stops={[
+            [0, '#8BE08A'],
+            [1, '#3FA65A'],
+          ]}
+        />
       </defs>
+      <ellipse cx={60} cy={96} rx={54} ry={14} fill={url.grass} />
+      <path d="M18 94 V36 H102 V94 L92 84 V46 H28 V84Z" fill="#3A5BA8" opacity={0.16} />
       <path
-        d="M14 92 V40 H106 V92"
+        d="M18 94 V36 H102 V94"
         stroke="#FFFFFF"
-        strokeWidth={4}
+        strokeWidth={5}
         strokeLinejoin="round"
         fill="none"
       />
       <path
-        d="M20 44 V90 M32 44 V90 M44 44 V90 M56 44 V90 M68 44 V90 M80 44 V90 M92 44 V90 M18 52 H102 M18 64 H102 M18 76 H102"
+        className="la la-billow"
+        style={lv({ d: '1.8s', s: 0.985 })}
+        d="M28 39 V88 M38 39 V88 M49 39 V88 M60 39 V88 M71 39 V88 M82 39 V88 M92 39 V88 M21 48 H99 M21 59 H99 M21 70 H99 M21 81 H99"
         stroke="#FFFFFF"
-        strokeWidth={1}
-        opacity={0.55}
+        strokeWidth={1.4}
+        opacity={0.85}
       />
       <ellipse cx={60} cy={100} rx={22} ry={4.5} fill="#1A2350" opacity={0.14} />
       <g className="la la-hop" style={lv({ d: '1.8s', amp: '-14px' })}>
@@ -339,7 +357,7 @@ export function Sports() {
         <Gloss d="M47 68 Q52 60 62 59 Q54 63 50 71Z" opacity={0.75} />
       </g>
       <Twinkle x={100} y={26} r={4.5} delay={-0.7} />
-      <Twinkle x={22} y={24} r={3.5} delay={-1.5} />
+      <Twinkle x={24} y={22} r={3.5} delay={-1.5} />
     </>
   );
 }

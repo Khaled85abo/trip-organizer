@@ -34,12 +34,35 @@ export interface FileStore {
   putFile(key: string, path: string, contentType: string): Promise<void>;
   /** The stored size of a file, or null when it is missing (the worker's integrity check). */
   stat(key: string): Promise<{ size: number } | null>;
-  get(key: string): Promise<{ body: Readable; contentType: string; size: number } | null>;
+  /** A file, or only the part `range` names (both ends included). `size` is the whole file's. */
+  get(
+    key: string,
+    range?: ByteRange,
+  ): Promise<{ body: Readable; contentType: string; size: number } | null>;
   /** Deletes files; answers the keys that could not be deleted (none when all went). */
   delete(keys: string[]): Promise<string[]>;
   /** A URL a browser can GET until `expiresAt`. `download` names the file and asks to save it. */
   signedUrl(key: string, options: SignedUrlOptions): Promise<string>;
   close(): Promise<void>;
+}
+
+export interface ByteRange {
+  start: number;
+  end: number;
+}
+
+/**
+ * The part of a file a `Range` header asks for: null for all of it (no header,
+ * or one we need not follow, such as several parts), `NONE` when the file has
+ * no such part.
+ */
+export function byteRange(header: string | undefined, size: number): ByteRange | null | 'NONE' {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? '');
+  if (!match || (!match[1] && !match[2])) return null;
+  // `-500` asks for the last 500 bytes.
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  return start < size && start <= end ? { start, end } : 'NONE';
 }
 
 export interface SignedUrlOptions {
@@ -149,12 +172,16 @@ export function gridFsStore(options: {
       const file = await b.find({ filename: key }).sort({ uploadDate: -1 }).limit(1).next();
       return file ? { size: file.length } : null;
     },
-    async get(key) {
+    async get(key, range) {
       const b = await open();
       const file = await b.find({ filename: key }).sort({ uploadDate: -1 }).limit(1).next();
       if (!file) return null;
       return {
-        body: b.openDownloadStream(file._id),
+        // GridFS counts to the byte after the last one.
+        body: b.openDownloadStream(
+          file._id,
+          range ? { start: range.start, end: range.end + 1 } : undefined,
+        ),
         contentType:
           (file.metadata?.contentType as string | undefined) ?? 'application/octet-stream',
         size: file.length,
@@ -258,14 +285,20 @@ export function s3Store(
         throw err;
       }
     },
-    async get(key) {
+    async get(key, range) {
       try {
-        const res = await s3.send(new GetObjectCommand({ Bucket, Key: key }));
+        const res = await s3.send(
+          new GetObjectCommand({
+            Bucket,
+            Key: key,
+            ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}),
+          }),
+        );
         if (!res.Body) return null;
         return {
           body: res.Body as Readable,
           contentType: res.ContentType ?? 'application/octet-stream',
-          size: res.ContentLength ?? 0,
+          size: Number(res.ContentRange?.split('/')[1]) || (res.ContentLength ?? 0),
         };
       } catch (err) {
         if ((err as { name?: string }).name === 'NoSuchKey') return null;

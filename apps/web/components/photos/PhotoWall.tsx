@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, EyeOff, ImagePlus, Play, Trash2 } from 'lucide-react';
+import { BookImage, BookX, Download, Eye, EyeOff, ImagePlus, Play, Trash2 } from 'lucide-react';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { pickText, toLanguage } from '@trip-organizer/shared';
@@ -16,11 +16,13 @@ import { SecureImage } from '@/components/ui/SecureImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cx } from '@/lib/cx';
 import { useFileUrls } from '@/lib/files/urls';
-import { cloud, errorKey } from '@/lib/parse/cloud';
+import { cloud, errorKey, useCloud } from '@/lib/parse/cloud';
 import { publicEnv } from '@/lib/env';
 import { photosKey, usePhotos, type PhotoItem } from '@/lib/parse/media';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
+import { bookKey, useTripBook } from '@/lib/parse/prepared';
 import { useTimeline } from '@/lib/parse/timeline';
+import { HeartButton } from './HeartButton';
 
 /**
  * The trip's photos and videos (docs/04-features.md#photos-and-videos):
@@ -124,7 +126,7 @@ export function PhotoWall({ tripId }: { tripId: string }) {
 
       {!all.length ? (
         <EmptyState
-          illustration={<ModuleArt kind="camera" />}
+          illustration={<ModuleArt kind="camera" live />}
           tone="rose"
           title={t('emptyTitle')}
           body={t('emptyBody')}
@@ -136,7 +138,7 @@ export function PhotoWall({ tripId }: { tripId: string }) {
           {shown.map((photo) => {
             const name = (photo.uploaderId && nameOf.get(photo.uploaderId)) || '';
             return (
-              <li key={photo.id} className="mb-3 break-inside-avoid">
+              <li key={photo.id} className="relative mb-3 break-inside-avoid">
                 <button
                   type="button"
                   onClick={() => setOpenId(photo.id)}
@@ -192,12 +194,20 @@ export function PhotoWall({ tripId }: { tripId: string }) {
                   {photo.caption ? (
                     <span
                       dir="auto"
-                      className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#000000a6] to-transparent px-3 pb-2 pt-6 text-start text-sm font-semibold text-[#FFFFFF]"
+                      className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#000000a6] to-transparent pb-2.5 pe-14 ps-3 pt-6 text-start text-sm font-semibold text-[#FFFFFF]"
                     >
                       {photo.caption}
                     </span>
                   ) : null}
                 </button>
+                {photo.mediaType === 'photo' ? (
+                  <HeartButton
+                    photo={photo}
+                    tripId={tripId}
+                    memberId={timeline.me.memberId}
+                    className="absolute bottom-0.5 end-1"
+                  />
+                ) : null}
               </li>
             );
           })}
@@ -211,7 +221,7 @@ export function PhotoWall({ tripId }: { tripId: string }) {
           tripId={tripId}
           uploader={(open.uploaderId && nameOf.get(open.uploaderId)) || ''}
           activity={open.activityId ? (titleOf.get(open.activityId) ?? null) : null}
-          mine={open.uploaderId === timeline.me.memberId}
+          memberId={timeline.me.memberId}
           organizer={timeline.me.isOrganizer}
           onClose={() => setOpenId(null)}
         />
@@ -225,7 +235,7 @@ function Lightbox({
   tripId,
   uploader,
   activity,
-  mine,
+  memberId,
   organizer,
   onClose,
 }: {
@@ -233,10 +243,11 @@ function Lightbox({
   tripId: string;
   uploader: string;
   activity: string | null;
-  mine: boolean;
+  memberId: string;
   organizer: boolean;
   onClose: () => void;
 }) {
+  const mine = photo.uploaderId === memberId;
   const t = useTranslations('photos');
   const tc = useTranslations('common');
   const tr = useTranslations();
@@ -322,8 +333,14 @@ function Lightbox({
           </form>
         ) : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {photo.mediaType === 'photo' ? (
+            <HeartButton photo={photo} tripId={tripId} memberId={memberId} />
+          ) : null}
           <DownloadOriginal photo={photo} />
+          {photo.mediaType === 'photo' && !photo.hidden ? (
+            <KeepOutOfBook photoId={photo.id} tripId={tripId} />
+          ) : null}
           {organizer ? (
             <Button
               variant="secondary"
@@ -363,6 +380,30 @@ function Lightbox({
         ) : null}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * Whoever is in a photo and would rather not be printed keeps it out of the
+ * trip book, without saying why; organizers cannot put it back
+ * (docs/plans/well-prepared.md, section 7).
+ */
+function KeepOutOfBook({ photoId, tripId }: { photoId: string; tripId: string }) {
+  const t = useTranslations('photos');
+  const { data: book } = useTripBook(tripId);
+  const keep = useCloud<{ photoId: string; out: boolean }>('keepPhotoOut', [bookKey(tripId)]);
+  if (!book) return null;
+  const out = book.photosOut.some((p) => p.photoId === photoId && p.by === 'me');
+  const Icon = out ? BookImage : BookX;
+  return (
+    <Button
+      variant="secondary"
+      disabled={keep.isPending}
+      onClick={() => keep.mutate({ photoId, out: !out })}
+    >
+      <Icon aria-hidden className="size-4" />
+      {t(out ? 'backInBook' : 'notInBook')}
+    </Button>
   );
 }
 

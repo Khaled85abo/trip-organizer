@@ -13,11 +13,13 @@ import { Link } from '@/i18n/navigation';
 import { buildBrief, stepsOfDay } from '@/lib/day/brief';
 import { lockShotKey, planSignature } from '@/lib/day/lockScreen';
 import { useDayData } from '@/lib/day/useDayData';
+import { useTonightSky } from '@/lib/day/useTonightSky';
 import { useReducedMotionPreference } from '@/lib/motion/useReducedMotionPreference';
 import type { Timeline } from '@/lib/parse/timeline';
 import { usePackingTicks } from '@/lib/packing/ticks';
 import { useLocal, writeLocal } from '@/lib/storage/local';
 import { PackingItemLabel } from './PackingItemLabel';
+import { TonightSky } from './TonightSky';
 
 const dismissedKey = (tripId: string, kind: string, day: string) =>
   `to_daycard:${tripId}:${kind}:${day}`;
@@ -76,8 +78,11 @@ export function DayCard({ timeline }: { timeline: Timeline }) {
   };
 
   const show = Boolean(brief && !hidden);
+  const sky = useTonightSky(timeline, points);
+  const skyInCard = show && brief?.kind === 'evening';
   return (
     <>
+      {sky && !skyInCard ? <TonightSky sky={sky} timeZone={tz} /> : null}
       {changed && !show ? (
         <div className="glass flex items-center gap-3 rounded-pill py-1.5 ps-4 pe-1.5 text-sm shadow-card">
           <span className="flex-1 font-semibold text-text">{t('changed')}</span>
@@ -148,6 +153,8 @@ export function DayCard({ timeline }: { timeline: Timeline }) {
                 ) : null}
               </ul>
             ) : null}
+
+            {sky && skyInCard ? <TonightSky sky={sky} timeZone={tz} inCard /> : null}
 
             {brief.alarm ? (
               <p className="flex items-center gap-2 text-text">

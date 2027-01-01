@@ -19,6 +19,9 @@ import {
 /** The worker's cache of kept screens: the same name in public/sw.js (`SCREENS`). */
 export const SCREENS_CACHE = 'kept-screens';
 
+/** What an organizer or a group guide needs on the way as well. */
+export const GUIDE_SCREENS = ['/roll-call'] as const;
+
 /** A trip's screens the member uses on the way (after `/{locale}/trips/{id}`). Organizer tools never. */
 export const TRIP_SCREENS = [
   '',
@@ -37,6 +40,8 @@ export const TRIP_SCREENS = [
   '/our-map',
   '/medicine',
   '/prayer',
+  '/good-to-know',
+  '/soundtrack',
 ] as const;
 
 export interface KeptTripScreens {
@@ -82,6 +87,8 @@ export function screensToKeep(
   trips: ScreensTrip[],
   activities: Map<string, ScreensActivity[]>,
   now: Date = new Date(),
+  /** The trips this member guides or organizes. */
+  guides: ReadonlySet<string> = new Set(),
 ): KeepScreensMessage {
   const t = now.getTime();
   const kept = trips
@@ -99,7 +106,11 @@ export function screensToKeep(
         start: midnight(first, trip.timeZone),
         end: midnight(addDays(last, 1), trip.timeZone),
         until: midnight(addDays(last, DAYS_AFTER + 1), trip.timeZone),
-        screens: [...TRIP_SCREENS, ...near.map((a) => `/activity/${a.id}`)],
+        screens: [
+          ...TRIP_SCREENS,
+          ...(guides.has(trip.id) ? GUIDE_SCREENS : []),
+          ...near.map((a) => `/activity/${a.id}`),
+        ],
       };
     });
   return { type: 'keep-screens', locale, trips: kept };

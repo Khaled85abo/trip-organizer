@@ -41,6 +41,13 @@ export const businessErrors = [
   'PASSPORT_OFF',
   'POSTCARDS_OFF',
   'TOO_MANY_POSTCARDS',
+  // People at home: off for this trip; as many links or journeys as one may have; a tap that
+  // comes before the journey or long after it.
+  'AT_HOME_OFF',
+  'TOO_MANY_HOME_LINKS',
+  'TOO_MANY_JOURNEYS',
+  'TOO_MANY_HOME_EMAILS',
+  'LEG_NOT_NOW',
   // Sitting out: only a step that is not over; one *How are you holding up?* a day, answered while open.
   'STEP_OVER',
   'MOOD_ASKED',
@@ -50,6 +57,15 @@ export const businessErrors = [
   // The group's map: off for this trip, or full (for the member or the trip).
   'OUR_MAP_OFF',
   'TOO_MANY_PINS',
+  // The soundtrack: the song is on it already, or it is full (for the member or the trip).
+  'SONG_THERE',
+  'TOO_MANY_SONGS',
+  // Receipts: off for this trip; the member has sent as many as they may; decided in the
+  // meantime; an organizer's own, which another organizer decides.
+  'RECEIPTS_OFF',
+  'TOO_MANY_RECEIPTS',
+  'RECEIPT_DECIDED',
+  'OWN_RECEIPT',
   // Keeping a meal for later: only where the organizers offer it, and before it starts.
   'KEEP_NOT_OFFERED',
   // Screens: as many as a trip may have; a number that is wrong, used or too old.
@@ -59,6 +75,12 @@ export const businessErrors = [
   'SCREEN_CODE_INVALID',
   // The story of a place: Wikipedia did not answer, or has no article in any of our languages.
   'STORY_UNAVAILABLE',
+  // Asking venues: five questions open at once at most; one that is decided or over takes no answer.
+  'TOO_MANY_VENUE_REQUESTS',
+  'VENUE_REQUEST_CLOSED',
+  // A roll call that has ended takes no more ticks; tags need somebody to call.
+  'ROLL_CALL_ENDED',
+  'TAG_PHONE_NEEDED',
   // Phone notifications: the server has no push key; a push service the server does not call.
   'PUSH_OFF',
   'PUSH_SERVICE',

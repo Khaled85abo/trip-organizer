@@ -1,10 +1,17 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { DocumentKind, FunFactPrompt, FileInfo, TripMemberRole } from '@trip-organizer/shared';
+import type {
+  DocumentKind,
+  FileInfo,
+  FunFactPrompt,
+  Interest,
+  TripMemberRole,
+} from '@trip-organizer/shared';
 import { loadParse, type Parse } from './client';
 import { KEPT_GC_TIME } from '@/lib/offline/keep';
 import { useLiveInvalidation } from './liveQuery';
+import { usePreview } from '@/lib/preview/preview';
 import { useParseSession } from './ParseSessionProvider';
 
 /**
@@ -15,6 +22,10 @@ import { useParseSession } from './ParseSessionProvider';
  */
 type PObject = InstanceType<Parse['Object']>;
 const id = (p: unknown) => (p as PObject | undefined)?.id ?? null;
+/** What an organizer sees beyond the group, left out of a preview (lib/preview). */
+const seenByAll = (items: PhotoItem[]) => items.filter((p) => !p.hidden);
+const forTheGroup = (items: DocumentItem[]) => items.filter((d) => !d.memberId);
+
 const tripPointer = (Parse: Parse, tripId: string) =>
   Parse.Object.extend('Trip').createWithoutData(tripId);
 
@@ -49,6 +60,8 @@ export interface PhotoItem {
   /** A video waiting for (or failing) its playable copy. */
   processing: 'transcode' | 'failed' | null;
   file: FileMeta | null;
+  /** The members (`TripMember`) who gave it a heart: the trip book shows the most loved ones. */
+  hearts: string[];
 }
 
 export interface DocumentItem {
@@ -71,6 +84,8 @@ export interface MemberCard {
   role: TripMemberRole;
   about: string | null;
   funFacts: Partial<Record<FunFactPrompt, string>>;
+  /** What they like. Missing in a copy the phone kept from before it existed. */
+  interests?: Interest[];
   contact: { email?: string; phone?: string } | null;
   hasPhoto: boolean;
 }
@@ -80,6 +95,7 @@ export const documentsKey = (tripId: string) => ['trip', tripId, 'documents'] as
 export const directoryKey = (tripId: string) => ['trip', tripId, 'directory'] as const;
 
 export function usePhotos(tripId: string) {
+  const preview = usePreview(tripId);
   const { sessionToken } = useParseSession();
   const key = photosKey(tripId);
   useLiveInvalidation(
@@ -112,15 +128,18 @@ export function usePhotos(tripId: string) {
           mediaType: p.get('mediaType') === 'video' ? ('video' as const) : ('photo' as const),
           processing: processing === 'transcode' || processing === 'failed' ? processing : null,
           file: fileMeta(p.get('fileInfo')),
+          hearts: (p.get('hearts') as string[] | undefined) ?? [],
         };
       });
       // The newest moments first, by when they happened.
       return items.sort((a, b) => b.takenAt.localeCompare(a.takenAt));
     },
+    ...(preview ? { select: seenByAll } : {}),
   });
 }
 
 export function useDocuments(tripId: string) {
+  const preview = usePreview(tripId);
   const { sessionToken } = useParseSession();
   const key = documentsKey(tripId);
   useLiveInvalidation(
@@ -133,6 +152,7 @@ export function useDocuments(tripId: string) {
     queryKey: key,
     queryFn: () => fetchDocuments(tripId, sessionToken),
     gcTime: KEPT_GC_TIME,
+    ...(preview ? { select: forTheGroup } : {}),
   });
 }
 
@@ -186,6 +206,7 @@ export function useDirectory(tripId: string) {
         role: m.get('role'),
         about: m.get('about') ?? null,
         funFacts: m.get('funFacts') ?? {},
+        interests: m.get('interests') ?? [],
         contact: m.get('contact') ?? null,
         hasPhoto: Boolean(m.get('avatarInfo')),
       }));

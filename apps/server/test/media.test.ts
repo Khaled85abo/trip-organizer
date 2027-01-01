@@ -279,6 +279,21 @@ describe("who's who", () => {
     expect(row.funFacts).toEqual({ hometown: 'Umeå' });
     expect(row.contact).toBeUndefined();
 
+    // What one likes comes from the list, once each; an empty list takes it off the card.
+    await t.ok(
+      'saveMyCard',
+      { tripId, interests: ['climbing', 'coffee', 'climbing'] },
+      anna.session,
+    );
+    row = (await card(ben, annaRow)).body;
+    expect(row.interests).toEqual(['climbing', 'coffee']);
+    expect(row.about).toBe('Kayaks, coffee');
+    expect((await t.call('saveMyCard', { tripId, interests: ['gossip'] }, anna.session)).code).toBe(
+      142,
+    );
+    await t.ok('saveMyCard', { tripId, interests: [] }, anna.session);
+    expect((await card(ben, annaRow)).body.interests).toBeUndefined();
+
     await t.ok('saveMyCard', { tripId, shareContact: true }, anna.session);
     row = (await card(ben, annaRow)).body;
     expect(row.contact).toEqual({ email: 'anna@example.test', phone: '+46 70 123 45 67' });

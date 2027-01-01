@@ -11,7 +11,7 @@ export const guideRoles = ['member', 'organizer', 'group-guide', 'partner'] as c
 export type GuideRole = (typeof guideRoles)[number];
 
 /** When the guide's words and screens were last gone through against the app. */
-export const guideUpdated = '2026-12-29';
+export const guideUpdated = '2027-01-01';
 
 export interface GuideScene {
   weather: WeatherCondition;
@@ -98,7 +98,13 @@ const guide: Record<GuideRole, readonly GuideSection[]> = {
           art: 'ferry',
           scene: { ...spring, weather: 'windy' },
           where: ['nav.myTrip'],
-          related: ['member/map', 'member/my-trip'],
+          related: ['member/map', 'member/at-home'],
+        },
+        'at-home': {
+          art: 'plane',
+          scene: springSun,
+          where: ['nav.settings', 'atHome.title'],
+          related: ['member/travel', 'member/passport'],
         },
         packing: {
           art: 'folder',

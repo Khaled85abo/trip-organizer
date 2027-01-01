@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultTripSettings } from '@trip-organizer/shared';
 import type { Timeline, TimelineAction, TimelineActivity } from '@/lib/parse/timeline';
-import { buildPoints, initialFocus, tripLevelOpen } from './points';
+import { buildPoints, countedActions, initialFocus, tripLevelOpen } from './points';
 
 const activity = (
   id: string,
@@ -273,5 +273,33 @@ describe('a step sat out (docs/plans/quiet-helpers.md, section 2)', () => {
       expect(lunch!.open.map((a) => a.id)).toEqual(['menu']);
       expect(boat!.joined).toBe(true);
     }
+  });
+});
+
+describe('a change to confirm (docs/plans/close-at-hand.md, section 2)', () => {
+  const now = new Date('2027-06-18T06:00:00.000Z');
+  const ask = { source: 'change', moduleKey: 'change' } as const;
+  const data = timeline({
+    activities: [
+      activity('lunch', '2027-06-18T10:30:00.000Z', { type: 'meal' }),
+      activity('boat', '2027-06-18T14:00:00.000Z', { status: 'cancelled' }),
+    ],
+    actions: [
+      action('menu', { activityId: 'lunch', kind: 'choose', moduleKey: 'menu' }),
+      action('moved', { activityId: 'lunch', ...ask }),
+      action('boatMenu', { activityId: 'boat', kind: 'choose', moduleKey: 'menu' }),
+      action('off', { activityId: 'boat', ...ask }),
+    ],
+  });
+  const [lunch, boat] = buildPoints(data, now);
+
+  it('comes before what the step asks', () => {
+    expect(lunch!.open.map((a) => a.id)).toEqual(['moved', 'menu']);
+  });
+
+  it('is all a cancelled step still asks, in To do as well', () => {
+    expect(boat!.badge).toBe('cancelled');
+    expect(boat!.open.map((a) => a.id)).toEqual(['off']);
+    expect(countedActions(data).map((a) => a.id)).toEqual(['menu', 'moved', 'off']);
   });
 });

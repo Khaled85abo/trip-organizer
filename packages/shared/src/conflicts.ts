@@ -80,6 +80,19 @@ export function conflictRank(conflicts: readonly Conflict[]): number {
   return conflicts.reduce((max, c) => Math.max(max, conflictWeight(c)), 0);
 }
 
+/**
+ * Whether someone finds a dish in every course that has any (I12). Null when
+ * the menu names no dish: then nobody can tell.
+ */
+export function menuSuits(
+  courses: readonly { dishes: readonly DishTags[] }[],
+  profile: Partial<ProfileSnapshot>,
+): boolean | null {
+  const served = courses.filter((c) => c.dishes.length > 0);
+  if (!served.length) return null;
+  return served.every((c) => c.dishes.some((d) => dishConflicts(d, profile).length === 0));
+}
+
 /** Dishes in menu order, with conflicting ones moved last (worst last). Stable. */
 export function sortBySafety<T extends DishTags>(
   dishes: readonly T[],

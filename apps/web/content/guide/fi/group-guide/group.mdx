@@ -1,6 +1,6 @@
 export const meta = {
   title: 'Pidä ryhmä koossa',
-  summary: 'Majakka kokoontumiseen, sijaintisi ja turvatarkistus.',
+  summary: 'Majakka kokoontumiseen, sijaintisi, nimenhuuto ja turvatarkistus.',
 };
 
 ## Tee puhelimesta majakka
@@ -17,6 +17,19 @@ export const meta = {
 ## Anna osallistujien löytää sinut
 
 Avaa <Ui k="nav.settings" />, sitten <Ui k="nav.shareLocation" />, ja valitse <Ui k="location.everyone" />. Osallistujat näkevät sinut kartalla, ja heidän kompassinsa voi osoittaa sinuun.
+
+## Laske ryhmä
+
+1. Avaa <Ui k="nav.settings" /> ja sitten <Ui k="rollCall.title" />.
+2. Valitse vaihe, esimerkiksi laiva. Ne, jotka jättävät sen väliin, eivät näy puuttuvina.
+3. Napauta <Ui k="rollCall.start" /> ja sitten jokaisen näkemäsi ihmisen nimeä. Jos heillä on nimilappu tai ranneke, voit sen sijaan napauttaa <Ui k="rollCall.scan" />.
+
+<Screen
+  id="roll-call"
+  alt="Nimenhuuto laivalle Sandhamniin: 6/9 paikalla, Lopeta laskenta ja kolme puuttuvaa: Ahmed Haddad, Omar Saleh ja Johan Lund."
+/>
+
+Useampi voi laskea yhtä aikaa samaa luetteloa. Jatka merkitsemistä myös ilman verkkoa: merkinnät lähtevät, kun yhteys palaa. Osallistujat eivät näe luetteloa.
 
 ## Tee turvatarkistus
 

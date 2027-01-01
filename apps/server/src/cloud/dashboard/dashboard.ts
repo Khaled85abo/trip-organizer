@@ -1,11 +1,13 @@
 import {
   appliesTo,
+  fileNameOf,
   hasNeeds,
   joinedOptInActivities,
   mealConfigSchema,
   objectIdSchema,
   pickText,
   ticketedConfigSchema,
+  toCsv,
   languageSchema,
   type ActionState,
   type ProfileSnapshot,
@@ -37,8 +39,6 @@ import type { CloudDeps, ParseSdk } from '../types';
  * per-activity exports. Organizer-only; every read of health data is logged.
  */
 const NUDGE_COOLDOWN_MS = 60 * 60_000;
-/** A byte-order mark, so spreadsheet apps read the CSV as UTF-8 (å, ä, ö). */
-const BOM = String.fromCharCode(0xfeff);
 
 function actionState(action: ParseObject): ActionState {
   return {
@@ -392,17 +392,7 @@ export function registerDashboard(Parse: ParseSdk, deps: CloudDeps) {
         .map(([k]) => k)
         .join('; '),
     ]);
-    const csv = [header, ...lines].map((row) => row.map(csvCell).join(',')).join('\r\n');
-    const name = pickText(report.activity.title, locale)
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .slice(0, 40);
-    return { filename: `${name || 'activity'}.csv`, csv: `${BOM}${csv}` };
+    const name = fileNameOf(pickText(report.activity.title, locale), 'activity');
+    return { filename: `${name}.csv`, csv: toCsv([header, ...lines]) };
   });
-}
-
-/** Quotes a CSV cell and defuses spreadsheet formulas (CSV injection). */
-export function csvCell(value: unknown): string {
-  let text = String(value ?? '');
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\r\n;]/.test(text) || text !== text.trim() ? `"${text.replaceAll('"', '""')}"` : text;
 }

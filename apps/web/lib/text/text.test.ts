@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isolate, ltr, route, spokenText } from './bidi';
+import { commaList, isolate, ltr, route, spokenText } from './bidi';
 import { fold } from './fold';
+
+describe('commaList', () => {
+  it('uses the language’s own comma, and always one', () => {
+    expect(commaList(['Волны', 'Чайки'], 'ru')).toBe('Волны, Чайки');
+    expect(commaList(['أمواج', 'نوارس'], 'ar')).toBe('أمواج، نوارس');
+    expect(commaList([], 'en')).toBe('');
+  });
+});
 
 describe('fold', () => {
   it('ignores case, accents and Nordic letters', () => {

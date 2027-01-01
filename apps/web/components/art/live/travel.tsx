@@ -1,7 +1,7 @@
 'use client';
 
 import { Gloss, GroundShadow, Linear, lv, useGradientIds } from '../paint';
-import { SpeedLines, Twinkle, Wheel } from '../parts';
+import { RoundFade, SpeedLines, Twinkle, Wheel } from '../parts';
 
 /**
  * Live ways to get around town: a tram under its wire (a spark where they
@@ -277,9 +277,12 @@ export function CableCar() {
           ]}
         />
       </defs>
-      <path d="M-4 112 L30 70 L50 88 L76 58 L124 112Z" fill={url.peak} />
-      <path d="M30 70 L38 80 L33 78 L27 83 L23 79Z" fill="#FFFFFF" />
-      <path d="M76 58 L88 72 L82 70 L76 76 L70 71 L66 70Z" fill="#FFFFFF" />
+      <RoundFade>
+        <path d="M-4 124 V106 L30 66 L50 86 L78 54 L124 104 V124Z" fill={url.peak} />
+        <path d="M30 66 L39 75 L34 74 L28 79 L22 75.5Z" fill="#FFFFFF" />
+        <path d="M78 54 L91 68 L85 67 L78 73 L72 68 L66 68Z" fill="#FFFFFF" />
+        <path d="M-4 124 V108 Q30 92 60 100 T124 98 V124Z" fill="#FFFFFF" />
+      </RoundFade>
       <path d="M-2 34 L122 16" stroke="#334155" strokeWidth={1.8} strokeLinecap="round" />
       <g className="la la-rock" style={lv({ d: '3.2s', amp: '5deg', o: '50% 0%' })}>
         <rect x={53} y={22} width={14} height={5} rx={2.5} fill="#334155" />

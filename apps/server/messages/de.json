@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Du bekommst diese E-Mail, weil du an einer Reise auf {product} teilnimmst.",
     "signInCode": {
       "subject": "{code} ist dein Code für {product}",
       "heading": "Dein Anmeldecode",
@@ -31,13 +30,15 @@
       "subject": "{trip}: {activity} hat sich geändert",
       "heading": "Der Plan hat sich geändert",
       "body": "{activity} hat sich geändert: {changes}.",
-      "button": "Neuigkeiten ansehen"
+      "button": "Neuigkeiten ansehen",
+      "note": "{confirm}"
     },
     "activityCancelled": {
       "subject": "{trip}: {activity} ist abgesagt",
       "heading": "Abgesagt",
       "body": "{activity} auf der Reise {trip} ist abgesagt.",
-      "button": "Reise öffnen"
+      "button": "Reise öffnen",
+      "note": "{confirm}"
     },
     "chooseAgain": {
       "subject": "{trip}: Bitte wähle neu",
@@ -155,7 +156,68 @@
       "body": "Vor einem Jahr bist du von {trip} nach Hause gekommen. Was ihr in die Zeitkapsel gelegt habt, könnt ihr jetzt zum ersten Mal lesen.",
       "button": "Zeitkapsel öffnen",
       "note": "Das kommt einmal pro Reise. Du kannst es in der App unter Benachrichtigungen ausschalten: Rückblicke."
-    }
+    },
+    "venueAsk": {
+      "subject": "{what}: Haben Sie Platz für uns?",
+      "heading": "Eine Frage an {venue}",
+      "body": "{organizer} sucht einen Ort: {what}, {date}, Gäste: {people}. Öffnen Sie die Seite, um die Wünsche zu sehen und zu antworten: ob es geht, einen Preis und, wenn Sie mögen, ein Menü. Sie brauchen kein Konto.",
+      "button": "Anfrage ansehen und antworten",
+      "note": "Das ist eine Frage, keine Buchung. Der Link ist nur für Sie bestimmt und gilt bis {expires}.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
+    },
+    "venueChosen": {
+      "subject": "{what}: Wir möchten gern zu Ihnen kommen",
+      "heading": "Gute Nachricht für {venue}",
+      "body": "{organizer} hat Sie ausgewählt: {what}, {date}, Gäste: {people}. {organizer} meldet sich zur Bestätigung. Gebucht ist erst, wenn Sie sich einig sind.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
+    },
+    "venueClosed": {
+      "subject": "{what}: Die Anfrage ist erledigt",
+      "heading": "Vielen Dank, {venue}",
+      "body": "{organizer} sucht keinen Ort mehr: {what}, {date}. Sie müssen nichts tun. Vielen Dank für Ihre Zeit.",
+      "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
+    },
+    "followAsk": {
+      "subject": "E-Mails, wenn {name} unterwegs ist?",
+      "heading": "Möchtest du E-Mails, wenn {name} unterwegs ist?",
+      "body": "Jemand, wahrscheinlich du, hat um eine E-Mail gebeten, wenn {name} bald aufbricht, und um eine, wenn {name} angekommen ist. Öffne die Seite und sag Ja. Warst du es nicht, tu einfach nichts, und du hörst nicht wieder von uns.",
+      "button": "Seite öffnen",
+      "footer": "Du bekommst diese eine E-Mail, weil deine Adresse auf einer Seite von {product} eingegeben wurde, die zeigt, wann {name} unterwegs ist."
+    },
+    "followSoon": {
+      "subject": "{name} bricht bald auf",
+      "heading": "{name} bricht bald auf",
+      "body": "{journey}. Abfahrt: {start}.{arrival}",
+      "button": "Fahrt verfolgen",
+      "note": "Das sind die geplanten Zeiten mit den Verspätungen, die wir kennen. Wir schreiben wieder, wenn {name} die Ankunft meldet.",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followChanged": {
+      "subject": "Neue Zeit: {name} ist unterwegs",
+      "heading": "Eine neue Zeit für die Fahrt von {name}",
+      "body": "{journey}. Abfahrt jetzt: {start}.{arrival}",
+      "button": "Fahrt verfolgen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followCancelled": {
+      "subject": "Die Fahrt von {name} fällt aus",
+      "heading": "Diese Fahrt fällt aus",
+      "body": "{journey}, {start}, findet nicht statt. Was stattdessen kommt, steht auf der Seite, sobald es geplant ist.",
+      "button": "Seite öffnen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. Gemeldet von {name}: {said}.",
+      "button": "Seite öffnen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "footer": "Du bekommst diese E-Mail, weil du an einer Reise auf {product} teilnimmst."
   },
   "changes": {
     "startAt": "neue Zeit",
@@ -163,7 +225,9 @@
     "location": "neuer Ort",
     "title": "neuer Name",
     "pickup": "neuer Abholort",
-    "dropoff": "neuer Ausstiegsort"
+    "dropoff": "neuer Ausstiegsort",
+    "confirm": "Bitte bestätige, dass du es gesehen hast.",
+    "backOn": "findet wieder statt"
   },
   "help": {
     "lost": "hat sich verlaufen",
@@ -211,7 +275,9 @@
       "sits_out": "Setzt aus",
       "mood_check": "Wie geht es dir?",
       "wants_talk": "Jemand möchte reden",
-      "anniversary": "Vor einem Jahr"
+      "anniversary": "Vor einem Jahr",
+      "venue_answer": "Ein Lokal hat geantwortet",
+      "receipt_decided": "Dein Beleg"
     },
     "lines": {
       "invite_needs_approval": "{name} möchte bei {trip} mitmachen. Annehmen oder ablehnen.",
@@ -242,7 +308,9 @@
       "mood_check": "{name} fragt, wie es dir geht.",
       "wants_talk": "{name} möchte mit dem Orgateam reden.",
       "anniversary": "Vor einem Jahr warst du bei {trip}. Schau zurück.",
-      "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen."
+      "anniversary_capsule": "Vor einem Jahr warst du bei {trip}. Die Zeitkapsel ist offen.",
+      "venue_answer": "{venue} hat geantwortet: {what}.",
+      "receipt_decided": "Zu deinem Beleg gibt es eine Antwort: {what}."
     },
     "status": {
       "ready": "Bereit für dich",
@@ -254,6 +322,47 @@
     "away": {
       "title": "Während du weg warst",
       "body": "Neuigkeiten zu deiner Reise warten unter der Glocke."
+    }
+  },
+  "receipts": {
+    "file": "Belege",
+    "columns": {
+      "number": "Nummer",
+      "member": "Person",
+      "what": "Wofür",
+      "day": "Tag",
+      "amount": "Betrag",
+      "currency": "Währung",
+      "status": "Status",
+      "decidedBy": "Entschieden von",
+      "decidedOn": "Entschieden am",
+      "note": "Notiz",
+      "file": "Datei"
+    },
+    "status": {
+      "approved": "Genehmigt",
+      "paid": "Erstattet"
+    }
+  },
+  "follow": {
+    "arrival": " Geplante Ankunft: {time}.",
+    "landed": "{name} ist gelandet",
+    "arrived": "{name} ist angekommen",
+    "modes": {
+      "bus": "Bus",
+      "coach": "Reisebus",
+      "train": "Zug",
+      "ferry": "Fähre",
+      "boat": "Boot",
+      "flight": "Flug",
+      "car": "Auto",
+      "tram": "Straßenbahn",
+      "metro": "U-Bahn",
+      "taxi": "Taxi",
+      "bike": "Fahrrad",
+      "walk": "Zu Fuß",
+      "cableCar": "Seilbahn",
+      "other": "Sonstiges"
     }
   }
 }

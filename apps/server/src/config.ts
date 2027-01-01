@@ -187,6 +187,20 @@ const envSchema = z.object({
    */
   HOLIDAYS_URL: z.url().optional(),
   /**
+   * Exchange rates for *Good to know* (docs/plans/well-prepared.md, section 3):
+   * the European Central Bank's daily XML, or a copy in the same form. Unset:
+   * members type a rate themselves, except in development, which uses the
+   * public one. Nothing is sent.
+   */
+  RATES_URL: z.url().optional(),
+  /**
+   * Northern lights tonight (docs/plans/close-at-hand.md, section 7): the
+   * forecast of the planetary K index by NOAA's Space Weather Prediction
+   * Center, or a copy in the same form. Unset: nothing is said about them,
+   * except in development, which uses the public one. Nothing is sent.
+   */
+  AURORA_URL: z.url().optional(),
+  /**
    * Stories of places (docs/plans/shared-moments.md, section 2): the server
    * asks Wikipedia, Wikidata and Wikimedia Commons when an organizer picks
    * one. Only a step's position and an article's name are sent. Unset: on in
@@ -339,6 +353,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     config.WEATHER_URL ??= 'https://api.open-meteo.com/v1/forecast';
     config.WEATHER_ARCHIVE_URL ??= 'https://archive-api.open-meteo.com/v1/archive';
     config.HOLIDAYS_URL ??= 'https://date.nager.at/api/v3';
+    config.RATES_URL ??= 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
+    config.AURORA_URL ??=
+      'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json';
     config.PLACE_STORIES ??= 'on';
   }
   return config;

@@ -39,7 +39,7 @@ export function MyPostcardsScreen({ tripId }: { tripId: string }) {
       {error ? <Notice tone="danger">{tr(errorKey(error) as 'errors.GENERIC')}</Notice> : null}
       {!data?.length ? (
         <EmptyState
-          illustration={<ModuleArt kind="camera" />}
+          illustration={<ModuleArt kind="camera" live />}
           title={t('none')}
           body={t('noneBody')}
         />

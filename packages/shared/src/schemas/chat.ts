@@ -72,14 +72,22 @@ export const chatTargetSchema = z.discriminatedUnion('kind', [
 ]);
 export type ChatTarget = z.infer<typeof chatTargetSchema>;
 
-export const sendChatMessageInputSchema = z.strictObject({
-  tripId: objectIdSchema,
-  to: chatTargetSchema,
-  text: chatTextSchema,
-  replyToId: objectIdSchema.optional(),
-  /** Made by the app per message, so a retry on a poor connection never posts twice. */
-  clientId: localIdSchema,
-});
+export const sendChatMessageInputSchema = z
+  .strictObject({
+    tripId: objectIdSchema,
+    to: chatTargetSchema,
+    /** With a voice message, what it says in words, for those who cannot listen. */
+    text: chatTextSchema.optional(),
+    /** The upload (`purpose: voice`) of a voice message. */
+    voiceId: objectIdSchema.optional(),
+    replyToId: objectIdSchema.optional(),
+    /** Made by the app per message, so a retry on a poor connection never posts twice. */
+    clientId: localIdSchema,
+  })
+  .refine((input) => input.text || input.voiceId, {
+    path: ['text'],
+    message: 'Write a message',
+  });
 export type SendChatMessageInput = z.input<typeof sendChatMessageInputSchema>;
 
 export const editChatMessageInputSchema = z.strictObject({

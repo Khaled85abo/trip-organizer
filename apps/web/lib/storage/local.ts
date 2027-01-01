@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { forgetPreview, isPreviewing } from '@/lib/preview/preview';
 
 /**
  * Small values kept on this phone only (a folded card, a saved picture's
@@ -11,7 +12,14 @@ import { useSyncExternalStore } from 'react';
  */
 const EVENT = 'to-local-storage';
 
+/**
+ * In a preview (lib/preview) the phone remembers nothing of the organizer's
+ * own and keeps nothing: a packing tick or a folded card lasts for the page.
+ */
+const forPreview = new Map<string, string>();
+
 export function readLocal(key: string): string | null {
+  if (isPreviewing()) return forPreview.get(key) ?? null;
   try {
     return localStorage.getItem(key);
   } catch {
@@ -21,7 +29,10 @@ export function readLocal(key: string): string | null {
 
 export function writeLocal(key: string, value: string | null) {
   try {
-    if (value === null) localStorage.removeItem(key);
+    if (isPreviewing()) {
+      if (value === null) forPreview.delete(key);
+      else forPreview.set(key, value);
+    } else if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
   } catch {
     // Full or unavailable: nothing to keep.
@@ -63,10 +74,16 @@ export const LOCAL_PREFIXES = [
   'to_prayer:',
   'to_doors:',
   'to_capsule:',
+  'to_money:',
+  'to_line:',
+  'to_book:',
   'to_push',
+  'to_nearby',
+  'to_wishes:',
 ] as const;
 
 export function forgetLocal(): void {
+  forgetPreview();
   try {
     for (const key of Object.keys(localStorage))
       if (LOCAL_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key);

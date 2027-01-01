@@ -7,12 +7,14 @@ import type { ThemeId } from '@trip-organizer/shared';
 import { AppIcon } from '@/components/icons/AppIcon';
 import type { AppIconName } from '@/components/icons/catalog';
 import { Dialog } from '@/components/ui/Dialog';
+import { Notice } from '@/components/ui/Notice';
 import { useWeatherScene } from '@/components/weather/WeatherSceneProvider';
 import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 import { useAppPathname } from '@/lib/navigation/place';
 import { useTimeline } from '@/lib/parse/timeline';
 import { useCanStartTrips } from '@/lib/parse/trips';
+import { usePreview } from '@/lib/preview/preview';
 import { buildPoints, tripLevelOpen } from '@/lib/trip/points';
 import { ProfileCard, SettingsYou } from './SettingsYou';
 
@@ -43,7 +45,7 @@ export type NavContext =
  * the To-dos icon's badge, and that icon is live while any are open.
  */
 export function BottomNav({
-  nav,
+  nav: ownNav,
   user,
   signOut,
   previewTheme,
@@ -61,6 +63,12 @@ export function BottomNav({
   const [open, setOpen] = useState(false);
   const scene = useWeatherScene();
   const weather = scene?.active ? scene.state : null;
+  // In a preview (lib/preview) the tabs and tools are those the others have.
+  const persona = usePreview(ownNav.kind === 'trip' ? ownNav.tripId : null);
+  const nav: NavContext =
+    persona && ownNav.kind === 'trip'
+      ? { ...ownNav, organizer: false, guide: persona.kind === 'guide' }
+      : ownNav;
   const base = nav.kind === 'trip' ? `/trips/${nav.tripId}` : null;
   // Only organizers (and new accounts) start trips: members never see the tab.
   const canStartTrips = useCanStartTrips(!base);
@@ -70,6 +78,7 @@ export function BottomNav({
         'people',
         'dashboard',
         'partners',
+        'venues',
         'settings',
         'emergency',
         'report',
@@ -85,13 +94,22 @@ export function BottomNav({
         'safety',
         'passport',
         'postcards',
+        'at-home',
         'questions',
         'medicine',
         'our-map',
         'prayer',
+        'good-to-know',
+        'soundtrack',
+        'wishes',
+        'receipts',
         'screens',
         'phones',
         'capsule',
+        'book',
+        'roll-call',
+        'tags',
+        'see-as',
       ].map((p) => `${base}/${p}`)
     : ['/profile'];
   const inSheet = sheetPaths.some((p) => pathname.startsWith(p));
@@ -228,7 +246,8 @@ export function BottomNav({
         closeLabel={t('nav.close')}
       >
         <div className="flex flex-col gap-6">
-          <ProfileCard user={user} onNavigate={() => setOpen(false)} />
+          {/* A preview shows what the others have, and their settings are their own. */}
+          {persona ? null : <ProfileCard user={user} onNavigate={() => setOpen(false)} />}
           {nav.kind === 'trip' && nav.organizer ? (
             <SheetSection title={t('nav.organize')}>
               <SheetLink href={`${base}/people`} icon="profile" onNavigate={() => setOpen(false)}>
@@ -258,12 +277,32 @@ export function BottomNav({
               >
                 {t('inSync.title')}
               </SheetLink>
+              <SheetLink href={`${base}/see-as`} icon="my-trip" onNavigate={() => setOpen(false)}>
+                {t('preview.title')}
+              </SheetLink>
               <SheetLink
                 href={`${base}/settings`}
                 icon="settings"
                 onNavigate={() => setOpen(false)}
               >
                 {t('nav.tripSettings')}
+              </SheetLink>
+              <SheetLink
+                href={`${base}/roll-call`}
+                icon="confirmed"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('rollCall.title')}
+              </SheetLink>
+              <SheetLink
+                href={`${base}/tags`}
+                icon="boarding-pass"
+                onNavigate={() => setOpen(false)}
+              >
+                {t('tags.title')}
+              </SheetLink>
+              <SheetLink href={`${base}/receipts`} icon="payment" onNavigate={() => setOpen(false)}>
+                {t('receipts.title')}
               </SheetLink>
               <SheetLink href={`${base}/safety`} icon="safety" onNavigate={() => setOpen(false)}>
                 {t('safety.title')}
@@ -277,10 +316,14 @@ export function BottomNav({
                   [
                     ['list', 'schedule', t('tripNav.list')],
                     ['photos', 'photos', t('tripNav.photos')],
+                    ['book', 'old-trips', t('book.title')],
                     ['documents', 'boarding-pass', t('tripNav.documents')],
                     ['directory', 'profile', t('tripNav.directory')],
                     ['facilities', 'help', t('tripNav.facilities')],
                     ['our-map', 'favorites', t('ourMap.title')],
+                    ['good-to-know', 'explore', t('goodToKnow.title')],
+                    ['wishes', 'activities', t('wishes.title')],
+                    ['soundtrack', 'rewards', t('soundtrack.title')],
                     ['questions', 'travel-info', t('questions.title')],
                     ['emergency', 'safety', t('trip.emergency')],
                     ['allergy-card', 'allergies', t('allergyCard.title')],
@@ -291,34 +334,45 @@ export function BottomNav({
                     ['prayer', 'schedule', t('prayer.title')],
                     ['passport', 'achievements', t('passport.title')],
                     ['postcards', 'photos', t('postcards.mine')],
+                    ['at-home', 'travel-info', t('atHome.title')],
                     ['capsule', 'old-trips', t('capsule.title')],
-                    // Group guides who are not organizers reach the safety check here.
+                    // Group guides who are not organizers reach their tools here.
                     ...(nav.guide && !nav.organizer
-                      ? ([['safety', 'safety', t('safety.title')]] as const)
+                      ? ([
+                          ['roll-call', 'confirmed', t('rollCall.title')],
+                          ['safety', 'safety', t('safety.title')],
+                        ] as const)
                       : []),
                   ] as const
                 ).map(([path, icon, label]) => (
-                  <Link
+                  <SheetTile
                     key={path}
                     href={`${base}/${path}`}
-                    onClick={() => setOpen(false)}
-                    className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
+                    icon={icon}
+                    onNavigate={() => setOpen(false)}
                   >
-                    <AppIcon name={icon} size="lg" />
                     {label}
-                  </Link>
+                  </SheetTile>
                 ))}
+                {/* Organizers have it among their tools. */}
+                {nav.organizer ? null : (
+                  <ReceiptsTile tripId={nav.tripId} onNavigate={() => setOpen(false)} />
+                )}
               </div>
             </SheetSection>
           ) : null}
-          <SettingsYou
-            tripId={nav.kind === 'trip' ? nav.tripId : null}
-            tripBase={base}
-            previewTheme={previewTheme}
-            showThemePreview={showThemePreview}
-            signOut={signOut}
-            onNavigate={() => setOpen(false)}
-          />
+          {persona ? (
+            <Notice>{t('preview.ownSettings')}</Notice>
+          ) : (
+            <SettingsYou
+              tripId={nav.kind === 'trip' ? nav.tripId : null}
+              tripBase={base}
+              previewTheme={previewTheme}
+              showThemePreview={showThemePreview}
+              signOut={signOut}
+              onNavigate={() => setOpen(false)}
+            />
+          )}
         </div>
       </Dialog>
     </>
@@ -356,6 +410,41 @@ function SheetSection({ title, children }: { title: string; children: ReactNode 
       <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-text-muted">{title}</h3>
       {children}
     </section>
+  );
+}
+
+function SheetTile({
+  href,
+  icon,
+  onNavigate,
+  children,
+}: {
+  href: string;
+  icon: AppIconName;
+  onNavigate: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className="card flex min-h-28 flex-col items-start justify-between gap-2 p-3 font-bold transition-transform active:scale-[0.98]"
+    >
+      <AppIcon name={icon} size="lg" />
+      {children}
+    </Link>
+  );
+}
+
+/** *Receipts*, only where the organizers pay them back (docs/plans/in-good-company.md, section 7). */
+function ReceiptsTile({ tripId, onNavigate }: { tripId: string; onNavigate: () => void }) {
+  const t = useTranslations('receipts');
+  const { data } = useTimeline(tripId);
+  if (!data?.trip.receipts) return null;
+  return (
+    <SheetTile href={`/trips/${tripId}/receipts`} icon="payment" onNavigate={onNavigate}>
+      {t('title')}
+    </SheetTile>
   );
 }
 

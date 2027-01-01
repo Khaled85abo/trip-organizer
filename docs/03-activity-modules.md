@@ -22,7 +22,7 @@ A trip's timeline is built from **activities**. Each activity has a **module typ
 | **Surprise mode** | Members see only a teaser ("Something special at 15:00 🎁") until a reveal time or a manual reveal. The reveal is a scratch-off or card-flip animation. Partners still see full details. |
 | **Status** | `planned` → `upcoming` → `now` → `done`, or `cancelled`. Drives the Journey view (which point is in focus) and animations. |
 | **Feedback** | Optional emoji rating plus comment after the activity ends. |
-| **Visibility to followers** | Whether the activity appears in the read-only follower timeline. |
+| **People at home** | Only transport steps are ever told to them, and each member decides for their own journeys ([plan](plans/people-at-home.md)). Nothing to set on the step. |
 
 ---
 
@@ -57,22 +57,26 @@ Completing an action plays a short confirmation (stamp, check, or the theme's mi
 
 ## Step gallery
 
-Built 2026-12-05, grown 2026-12-16. When an organizer adds a step (from the plus at the end of a day on the path planner, from the list planner, or straight after creating a trip, when the gallery opens on the first day), they pick from a **gallery of step kinds**, not from the seven modules. A step kind is a module with a head start and its own live illustration: a *boat trip* is a transport leg by boat, a *zoo visit* a ticketed activity, *fika* a set meal at 15:00, *kayaking* an opt-in activity. The 84 kinds are grouped (Getting there, Food & drink, Sights & culture, Experiences, Sport & active, Outdoors, Wellbeing, Together & info) and searchable in the member's language, accents ignored: every word of the search must match the kind's name, description, group, module or its **keywords** (other words people use, never shown: "subway" and "tube" find the metro, "kubb" finds team games). While searching, each group's chip shows how many of its kinds match. The trip's own steps come first ("Already in this trip"), so a lunch or a ferry is one tap from being repeated on another day; each kind shows how many times the trip already uses its look.
+Built 2026-12-05, grown 2026-12-16 and 2026-12-31. When an organizer adds a step (from the plus at the end of a day on the path planner, from the list planner, or straight after creating a trip, when the gallery opens on the first day), they pick from a **gallery of step kinds**, not from the seven modules. A step kind is a module with a head start and its own live illustration: a *boat trip* is a transport leg by boat, a *zoo visit* a ticketed activity, *fika* a set meal at 15:00, *kayaking* an opt-in activity. The 134 kinds are grouped (Getting there, Food & drink, Sights & culture, Experiences, Sport & active, Outdoors, Wellbeing, Together & info) and searchable in the member's language, accents ignored: every word of the search must match the kind's name, description, group, module or its **keywords** (other words people use, never shown: "subway" and "tube" find the metro, "kubb" finds team games). While searching, each group's chip shows how many of its kinds match. The trip's own steps come first ("Already in this trip"), so a lunch or a ferry is one tap from being repeated on another day; each kind shows how many times the trip already uses its look.
 
 | Group | Kinds (module) |
 |---|---|
-| Getting there | Meeting point (gathering); bus, airport transfer, train, night train, tram, metro, ferry, cruise, boat trip, flight, carpool, rental car, taxi, by bike, on foot, cable car (transport) |
-| Food & drink | Breakfast, brunch, lunch, packed lunch, picnic, fika, something sweet, dinner, gala dinner, barbecue (meal); food market (free time); wine tasting (ticketed, opt-in); drinks (custom, opt-in) |
-| Sights & culture | Museum, art gallery, castle or palace, theatre or opera, concert or show, festival (ticketed); sightseeing (custom) |
-| Experiences | Zoo visit, aquarium, amusement park, cinema, bowling, escape room, cooking class, watch a game, ticketed activity (ticketed); karaoke (custom, opt-in), quiz or game night (custom) |
-| Sport & active | Kayaking, golf, fishing, climbing (ticketed, opt-in); skiing, cycling tour (ticketed); swimming (free time); team games (custom); morning run (custom, opt-in) |
-| Outdoors | Bird watching, hike, beach, walking tour, free time (free time); wildlife safari (ticketed); campfire, northern lights (custom, the second opt-in) |
-| Wellbeing | Spa (ticketed), massage (ticketed, opt-in), sauna and yoga (custom, opt-in), rest (free time) |
-| Together & info | Welcome, safety briefing, farewell (briefing); registration (gathering); meeting, workshop, team building, party, hotel check-in, hotel check-out, group photo, custom step (custom); shopping (free time) |
+| Getting there | Meeting point, rest stop, airport check-in (gathering); bus, airport transfer, train, night train, tram, metro, ferry, cruise, boat trip, flight, carpool, rental car, taxi, by bike, on foot, cable car, road trip, electric scooters (transport) |
+| Food & drink | Breakfast, brunch, lunch, packed lunch, picnic, fika, something sweet, dinner, gala dinner, barbecue, pizza night, afternoon tea, iftar, crayfish party (meal); food market (free time); food tour, wine tasting (ticketed); drinks (custom) |
+| Sights & culture | Museum, art gallery, castle or palace, lighthouse, ancient ruins, botanical garden, planetarium or science centre, theatre or opera, concert or show, festival (ticketed); old town stroll (free time); sightseeing, viewpoint, place of worship, fireworks or light show (custom) |
+| Experiences | Zoo visit, aquarium, amusement park, water park, hot-air balloon, cinema, bowling, mini golf, go-karting, arcade or VR, escape room, cooking class, pottery or crafts, watch a game, magic or comedy show, ticketed activity (ticketed); treasure hunt, karaoke, dance night, quiz night, board game night (custom) |
+| Sport & active | Kayaking, rafting, surfing, snorkelling or diving, skiing, ice skating, dog sledding, cycling tour, golf, fishing, climbing, zipline or treetop course, horse riding, archery or axe throwing, padel or tennis (ticketed); swimming (free time); sledding, team games, morning run (custom) |
+| Outdoors | Bird watching, hike, beach, walking tour, berry and mushroom picking, free time (free time); wildlife safari, whale or dolphin watching, farm visit (ticketed); campfire, camping, watch the sunset, stargazing, northern lights (custom) |
+| Wellbeing | Spa, hot springs or hot tub, massage (ticketed); sauna, cold dip, yoga (custom); rest (free time) |
+| Together & info | Welcome, safety briefing, farewell (briefing); registration (gathering); meeting, workshop, team building, icebreaker, photo challenge, lend a hand, party, birthday surprise, gift exchange, trip awards, hotel check-in, hotel check-out, group photo, custom step (custom); shopping (free time) |
+
+What not everybody can or wants to do (climbing, rafting, a cold dip, wine tasting) starts as opt-in; the organizer can change it.
+
+**The gallery is also a game** (2026-12-31, [plan](plans/playful-planning.md)): a die deals three ideas for the day, each with its reason, the trip collects flavours, and the members' hearts from their wish cards stand on the tiles. The same kinds, and nothing is added by itself.
 
 Transport modes grew with the kinds: tram, metro, taxi, bike, on foot and cable car join bus, coach, train, ferry, boat, flight and car. The trip map draws a tram or metro leg as rail, a taxi along roads, a bike or a walk along paths, and a cable car as a curve.
 
-The kind decides how the step looks and starts; the module decides what members do. An activity stores its **look** (`art`, one of `stepArts` in `packages/shared/src/modules/steps.ts`); the editor shows every look in a row and the chosen one comes alive. Without a stored look, the module's own art is used (a meal's art follows its kind: coffee for breakfast and fika, candles for dinner). See [05 · Design system](05-design-system.md#live-art) for the illustrations.
+The kind decides how the step looks and starts; the module decides what members do. An activity stores its **look** (`art`, one of `stepArts` in `packages/shared/src/modules/steps.ts`); the editor shows the looks of the same family first and all 132 by group behind a button, and the chosen one comes alive. Without a stored look, the module's own art is used (a meal's art follows its kind: coffee for breakfast and fika, candles for dinner). See [05 · Design system](05-design-system.md#live-art) for the illustrations.
 
 ## Core modules (from the original brief)
 

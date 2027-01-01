@@ -10,10 +10,24 @@ import {
   type ActivityFacilities,
   type FacilityEntry,
   type FacilityKind,
+  type GeoPoint,
   type TravelProfile,
 } from '@trip-organizer/shared';
+import { NearestToilet } from '@/components/map/Nearby';
 import { Link } from '@/i18n/navigation';
 import { FacilityIcon, StatusPill, type ShownStatus } from './meta';
+
+/** Whether this member needs a toilet close by and no organizer has said where one is. */
+export function needsToilet(
+  facilities: ActivityFacilities | null,
+  profile: TravelProfile | null,
+): boolean {
+  return (
+    profile?.accessibility.restrooms === true &&
+    !facilityAt(facilities, 'toilet') &&
+    !facilityAt(facilities, 'accessibleToilet')
+  );
+}
 
 /**
  * A step's facilities for the member looking at it
@@ -23,10 +37,13 @@ import { FacilityIcon, StatusPill, type ShownStatus } from './meta';
  */
 export function FacilitiesSection({
   tripId,
+  geo = null,
   facilities,
   profile,
 }: {
   tripId: string;
+  /** Where the step is, to find a toilet nearby when none is described. */
+  geo?: GeoPoint | null;
   facilities: ActivityFacilities | null;
   profile: TravelProfile | null;
 }) {
@@ -77,6 +94,7 @@ export function FacilitiesSection({
                 <FacilityRow key={kind} kind={kind} entry={facilityAt(facilities, kind)} />
               ))}
             </ul>
+            {needsToilet(facilities, profile) ? <NearestToilet geo={geo} /> : null}
           </div>
         ) : null}
 

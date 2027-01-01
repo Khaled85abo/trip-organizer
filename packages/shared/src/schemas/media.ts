@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { interests, MAX_INTERESTS } from '../commonGround';
 import { objectIdSchema } from './ids';
 
 /**
@@ -73,6 +74,12 @@ export const saveMyCardInputSchema = z.strictObject({
   tripId: objectIdSchema,
   about: z.string().trim().max(280).optional(),
   funFacts: z.partialRecord(z.enum(funFactPrompts), z.string().trim().max(140)).optional(),
+  /** What I like (docs/plans/in-good-company.md, section 2): from the list, so that two languages meet. */
+  interests: z
+    .array(z.enum(interests))
+    .max(MAX_INTERESTS)
+    .transform((list) => [...new Set(list)])
+    .optional(),
   /** Show my phone and email to the other members of this trip. */
   shareContact: z.boolean().optional(),
   /** A new photo, or `null` to remove it. */

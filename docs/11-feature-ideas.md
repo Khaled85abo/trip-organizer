@@ -2,9 +2,9 @@
 
 [← Index](README.md)
 
-Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md). The rest is not decided. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
+Status: **ideas** (2026-12-25). The recommended first eight (I2, I6, I14, I15, I16, I17, I21, I24, I28) were chosen and built the same day: [plan](plans/day-companions.md). Six more (I1, I4, I8, I20, I23, I31) were built on 2026-12-29: [plan](plans/quiet-helpers.md); and then a third six (I13, I25, I26, I27, I30, I32): [plan](plans/shared-moments.md); and a fourth six (I3, I9, I11, I12, I22, I29): [plan](plans/well-prepared.md); and a fifth six (I10, I19 without its step-free routes, I36, I40, I43, I44): [plan](plans/close-at-hand.md); and a sixth six (I38, I39, I41, I42, I45, I46): [plan](plans/in-good-company.md). The rest is not decided, and each idea in it waits for something: I5 is [planned](plans/surprise-for-someone.md), with a security review of its own and its decisions confirmed, and waits to be built, I7 for accounts with outside services, I18 for a spike on real phones, the step-free routes of I19 for a router of our own, I33–I35 for Q12, I37 for rooming, I47 for guardians and photo consent. Each idea has an ID (I1, I2, …) so it can be picked, changed or dropped by its number. A chosen idea gets a plan in [`plans/`](plans/) like the others, and its row here then points to that plan.
 
-**Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the 84 step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
+**Where the ideas come from.** Each one starts from a real moment in the [vision](01-vision.md): Ahmed at a bus stop with 2 % battery, Lena in her kitchen, Maria counting heads at the museum exit, Yusuf waiting at home. Each also tries to reuse what the app already has: the step illustrations, the painted weather scenes, the EU-14 allergens in ten languages, the facilities for access and health, the copy kept on the phone, the pastel map and the partner links. Ideas already in the docs are not repeated here: Trip Wrapped, polls, expenses, seat maps, rooming, templates, the quiz, the scavenger hunt, followers, Wallet passes, and the AI assistant's first four uses. Where an idea grows one of them, it says so.
 
 Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** large.
 
@@ -15,17 +15,17 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | **Before the trip** | | | |
 | [I1](#i1--the-trips-advent-calendar) | The trip's advent calendar · **built** ([plan](plans/quiet-helpers.md)) | Members | S–M |
 | [I2](#i2--a-packing-list-that-knows-the-trip) | A packing list that knows the trip · **built** ([plan](plans/day-companions.md)) | Members, organizers | M |
-| [I3](#i3--know-before-you-go) | Know before you go | Members | M |
+| [I3](#i3--know-before-you-go) | Know before you go · **built** ([plan](plans/well-prepared.md)) | Members | M |
 | [I4](#i4--the-name-game) | The name game · **built** ([plan](plans/quiet-helpers.md)) | Members | S |
-| [I5](#i5--a-surprise-for-someone) | A surprise for someone | Organizers, members | M |
+| [I5](#i5--a-surprise-for-someone) | A surprise for someone · **planned** ([plan](plans/surprise-for-someone.md)) | Organizers, members | L |
 | **For organizers** | | | |
 | [I6](#i6--the-plan-checker) | The plan checker and a readiness meter · **built** ([plan](plans/day-companions.md)) | Organizers | M |
 | [I7](#i7--live-transit-and-flight-watch) | Live transit and flight watch | Organizers, members | M–L |
 | [I8](#i8--answer-once) | Answer once · **built** ([plan](plans/quiet-helpers.md)) | Organizers | S–M |
-| [I9](#i9--import-bookings) | Import bookings | Organizers | M |
-| [I10](#i10--organizer-memory) | Organizer memory | Organizers | M |
-| [I11](#i11--the-trips-footprint) | The trip's footprint | Organizers | S–M |
-| [I12](#i12--ask-several-venues) | Ask several venues | Organizers, partners | M |
+| [I9](#i9--import-bookings) | Import bookings · **built** ([plan](plans/well-prepared.md)) | Organizers | M |
+| [I10](#i10--organizer-memory) | Organizer memory · **built** ([plan](plans/close-at-hand.md)) | Organizers | M |
+| [I11](#i11--the-trips-footprint) | The trip's footprint · **built** ([plan](plans/well-prepared.md)) | Organizers | S–M |
+| [I12](#i12--ask-several-venues) | Ask several venues · **built** ([plan](plans/well-prepared.md)) | Organizers, partners | M |
 | [I13](#i13--big-screen-links) | Big-screen links · **built** ([plan](plans/shared-moments.md)) | Organizers, venues | S–M |
 | **On the day** | | | |
 | [I14](#i14--good-morning-and-tonight-for-tomorrow) | Good morning, and tonight for tomorrow · **built** ([plan](plans/day-companions.md)) | Members | S |
@@ -33,10 +33,10 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | [I16](#i16--find-the-group) | Find the group: compass and beacon · **built** ([plan](plans/day-companions.md)) | Members, group guides | S–M |
 | [I17](#i17--allergy-card-in-the-local-language) | Allergy card in the local language · **built** ([plan](plans/day-companions.md)) | Members | S–M |
 | [I18](#i18--tour-radio) | Tour radio | Members, guides | L |
-| [I19](#i19--nearby-essentials-and-step-free-routes) | Nearby essentials and step-free routes | Members | M |
+| [I19](#i19--nearby-essentials-and-step-free-routes) | Nearby essentials · **built** ([plan](plans/close-at-hand.md)); step-free routes | Members | M |
 | [I20](#i20--not-today) | Not today · **built** ([plan](plans/quiet-helpers.md)) | Members, organizers, partners | S–M |
 | [I21](#i21--safety-check) | Safety check · **built** ([plan](plans/day-companions.md)) | Organizers, members, guardians | M |
-| [I22](#i22--badges-wristbands-and-tags) | Badges, wristbands and tags | Organizers, helpers | M |
+| [I22](#i22--badges-wristbands-and-tags) | Badges, wristbands and tags · **built** ([plan](plans/well-prepared.md)) | Organizers, helpers | M |
 | [I23](#i23--simple-view) | Simple view · **built** ([plan](plans/quiet-helpers.md)) | Members | M |
 | **Delight and togetherness** | | | |
 | [I24](#i24--trip-passport) | Trip passport · **built** ([plan](plans/day-companions.md)) | Members | M |
@@ -45,13 +45,15 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | [I27](#i27--place-stories) | Place stories · **built** ([plan](plans/shared-moments.md)) | Members | S–M |
 | [I28](#i28--painted-postcards) | Painted postcards · **built** ([plan](plans/day-companions.md)) | Members, people at home | M |
 | **After the trip** | | | |
-| [I29](#i29--the-trip-book) | The trip book | Members, organizers | M–L |
+| [I29](#i29--the-trip-book) | The trip book · **built** ([plan](plans/well-prepared.md)) | Members, organizers | M–L |
 | [I30](#i30--anniversaries-and-a-time-capsule) | Anniversaries and a time capsule · **built** ([plan](plans/shared-moments.md)) | Members | S |
 | **Personal companions, on the phone only** | | | |
 | [I31](#i31--medication-that-follows-the-clock) | Medication that follows the clock · **built** ([plan](plans/quiet-helpers.md)) | Members | S |
 | [I32](#i32--prayer-times-and-fasting) | Prayer times and fasting · **built** ([plan](plans/shared-moments.md)) | Members | S–M |
 | **With AI, if Q12 says yes** | | | |
 | [I33–I35](#with-ai-if-q12-says-yes) | Ask the trip · Chat in my language · Scene studio | Members, organizers | M each |
+| **Smaller ideas** | | | |
+| [I36–I48](#smaller-ideas) | Wi-Fi code · Sky alerts · See the trip as… · Changes that need a confirm: **built** ([plan](plans/close-at-hand.md)) · Voice messages · Soundtrack · Common ground · Receipts · Soundscapes · Easy-read texts: **built** ([plan](plans/in-good-company.md)) · People at home: **built** ([plan](plans/people-at-home.md)) · two more | Everyone | S each |
 
 ## Recommended first
 
@@ -65,7 +67,7 @@ These give the most for the least. Each is small or medium, rests on parts that 
 | 4 | [I2](#i2--a-packing-list-that-knows-the-trip) Packing list | It brings members back in the weeks before departure for a useful reason. Every input exists: step kinds, weather, facilities, needs. |
 | 5 | [I21](#i21--safety-check) Safety check | Employers and schools have a duty of care. Today, an organizer whose trip is near an emergency has no fast way to know that everyone is safe. |
 | 6 | [I6](#i6--the-plan-checker) Plan checker | It catches the mistakes that ruin a day: a closed museum, a holiday, an impossible transfer. These go beyond the missing deadlines the validation hints already catch. |
-| 7 | [I24](#i24--trip-passport) Trip passport | It is delight that costs little, because the art exists: 84 live step illustrations become stamps. |
+| 7 | [I24](#i24--trip-passport) Trip passport | It is delight that costs little, because the art exists: the live step illustrations (132 since 2026-12-31) become stamps. |
 | 8 | [I28](#i28--painted-postcards) Painted postcards | The painted weather plates are the app's signature. A postcard carries them to the people at home years before followers are built. |
 
 **Bigger bets** that deserve a plan of their own: [I18](#i18--tour-radio) Tour radio, [I7](#i7--live-transit-and-flight-watch) Live transit watch, [I29](#i29--the-trip-book) The trip book, [I9](#i9--import-bookings) Import bookings, and [I35](#with-ai-if-q12-says-yes) Scene studio (weather scenes for any city).
@@ -122,7 +124,7 @@ A 60-second flash-card game. A who's-who photo appears with four names, and the 
 Only members who put a photo on their card appear in the game, and an organizer can turn it off for the trip.
 
 ### I5 · A surprise for someone
-**For** organizers, members · **Size** M · **Builds on** surprise mode, chat, Swish links
+**For** organizers, members · **Size** L (M before the [plan](plans/surprise-for-someone.md)) · **Builds on** surprise mode, chat, Swish links
 
 Surprise mode hides a step from all members. Birthdays, farewells, proposals and weddings need the opposite: hiding something from **one person, or a few**.
 
@@ -332,7 +334,7 @@ When something happens near the group (a storm, a fire at the hotel, an earthqua
 ## Delight and togetherness
 
 ### I24 · Trip passport
-**For** members · **Size** M · **Builds on** the 84 step illustrations, check-ins, live icons
+**For** members · **Size** M · **Builds on** the step illustrations, check-ins, live icons
 
 - Every trip gives each member a passport: a page with one stamp space for each step.
 - A check-in, a completed action, or a tap of "I was here" during the step stamps it. The step's own illustration is pressed like an ink stamp, slightly crooked, with the date and the place, and lands with a soft thump.
@@ -462,20 +464,21 @@ Several ideas get better with these, though none needs them to start.
 
 ## Smaller ideas
 
-| Idea | In a line |
-|---|---|
-| Wi-Fi as a QR code | The accommodation step shows the Wi-Fi as a code the phone joins without typing. |
-| Room ready | The hotel partner marks rooms ready one by one, and their members hear at once. |
-| Voice messages in chat | For people who would rather speak than type, with captions later. |
-| The trip's soundtrack | A shared playlist link on My Trip, for the bus and for the book. |
-| Sky alerts | On northern-lights trips, the aurora forecast (NOAA's Kp index) says "Good chance tonight, 22–01". |
-| Common ground | The table card says "You and Lukas both love climbing", from fun facts both chose to share. |
-| Receipts the company covers | A photo, an amount, approval by the organizer, and a CSV for finance. |
-| See the trip as… | The organizer previews the trip as a member with a nut allergy, as a group guide, or as the restaurant. |
-| Important changes need a confirm | "The bus now leaves at 07:00" asks for slide-to-confirm, and the organizer sees who hasn't. |
-| Soundscapes | Optional sound of the place under the weather scene: seagulls, the souq. |
-| Easy-read texts | A plainer version of the trip's key texts, for members who need it. |
-| Today at camp | A daily photo digest for guardians on school trips, with only students who have photo consent. |
+| ID | Idea | In a line |
+|---|---|---|
+| I36 | Wi-Fi as a QR code · **built** ([plan](plans/close-at-hand.md)) | The accommodation step shows the Wi-Fi as a code the phone joins without typing. |
+| I37 | Room ready | The hotel partner marks rooms ready one by one, and their members hear at once. |
+| I38 | Voice messages in chat · **built** ([plan](plans/in-good-company.md)) | For people who would rather speak than type, with captions later. |
+| I39 | The trip's soundtrack · **built** ([plan](plans/in-good-company.md)) | A shared playlist link on My Trip, for the bus and for the book. |
+| I40 | Sky alerts · **built** ([plan](plans/close-at-hand.md)) | On northern-lights trips, the aurora forecast (NOAA's Kp index) says "Good chance tonight, 22–01". |
+| I41 | Common ground · **built** ([plan](plans/in-good-company.md)) | The table card says "You and Lukas both love climbing", from fun facts both chose to share. |
+| I42 | Receipts the company covers · **built** ([plan](plans/in-good-company.md)) | A photo, an amount, approval by the organizer, and a CSV for finance. |
+| I43 | See the trip as… · **built** ([plan](plans/close-at-hand.md)) | The organizer previews the trip as a member with a nut allergy, as a group guide, or as the restaurant. |
+| I44 | Important changes need a confirm · **built** ([plan](plans/close-at-hand.md)) | "The bus now leaves at 07:00" asks for slide-to-confirm, and the organizer sees who hasn't. |
+| I45 | Soundscapes · **built** ([plan](plans/in-good-company.md)) | Optional sound of the place under the weather scene: seagulls, the souq. |
+| I46 | Easy-read texts · **built** ([plan](plans/in-good-company.md)) | A plainer version of the trip's key texts, for members who need it. |
+| I47 | Today at camp | A daily photo digest for guardians on school trips, with only students who have photo consent. |
+| I48 | People at home · **built** ([plan](plans/people-at-home.md)) | Family and friends see when a member travels and has arrived, and nothing else of the trip. Asked for by the user. |
 
 ---
 

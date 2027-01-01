@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Anna kotiväen seurata matkaasi',
+  summary: 'Perheesi näkee, milloin olet matkalla ja milloin perillä.',
+};
+
+Vanhempasi, kumppanisi tai ystäväsi näkevät, milloin lähdet ja milloin olet perillä. He eivät tarvitse tiliä. He eivät näe matkasta mitään muuta: ei aterioita, hotelleja, aktiviteetteja tai muita osallistujia, eikä sitä, missä olet.
+
+<Screen
+  id="at-home"
+  alt="Kotiväki: linkki äidille ja isälle sekä painikkeet Lähetä linkki ja Katso, mitä he näkevät, ja Ahmedin matkat, joilla kullakin on kytkin: oma lento ja kaksi laivaa."
+>
+  <Spot at="send">Lähettää linkin valitsemallasi tavalla</Spot>
+  <Spot at="see">Avaa sivun sellaisena kuin he näkevät sen</Spot>
+</Screen>
+
+## Anna linkki
+
+1. Avaa <Ui k="nav.settings" /> ja sitten <Ui k="atHome.title" />.
+2. Napauta <Ui k="atHome.add" />, kirjoita, kenelle linkki on, ja valitse heidän kielensä.
+3. Napauta <Ui k="atHome.send" />.
+
+Kukaan matkalla ei saa tietää, että joku seuraa sinua, eivät edes järjestäjät.
+
+## Valitse, mitä he näkevät
+
+Matkan ohjelmassa olevat lennot, junat, laivat ja bussit ovat mukana alusta asti. Kytke pois se, mitä et halua näyttää. Jos lento on vain sinun, napauta <Ui k="atHome.addJourney" />.
+
+## Kerro, että olet perillä
+
+Kun on aika, <Ui k="nav.myTrip" /> kysyy, oletko kyydissä ja oletko laskeutunut. Yksi napautus kertoo sen heille. Ilman yhteyttä tieto lähtee heti, kun yhteys palaa.
+
+<Screen id="home-landed" alt="Matkani, kortti ”Laskeuduitko?” ja painike Olen laskeutunut." />
+
+## Mitä he näkevät
+
+Kunnes napautat, sivu kertoo vain sen, mitä suunnitelmassa on: <Ui k="follow.dueAir" />. Jos joku ei halua katsoa sivua, hän voi pyytää sähköposteja sivun alareunassa.
+
+<Screen
+  id="follow"
+  alt="Sivu kotona: ”Ahmed on laskeutunut”, milloin hän ilmoitti sen, lento Malmöstä Arlandaan ja tulevat laivamatkat."
+/>
+
+<GoodToKnow>
+
+Linkit lakkaavat toimimasta kolme päivää viimeisen kulkemasi matkan tai koko matkan viimeisen päivän jälkeen sen mukaan, kumpi on myöhemmin. Silloin kaikki sivulla poistetaan. Järjestäjät voivat ottaa tämän pois käytöstä, esimerkiksi luokkaretkellä.
+
+</GoodToKnow>

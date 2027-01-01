@@ -360,28 +360,11 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
     return { scopes, projections };
   }
 
-  Parse.Cloud.define('partnerView', async (request) => {
-    const input = parseInput(viewInput, request.params);
-    const { link, trip, partner } = await openLink(input, request.ip);
-    const { scopes, projections } = await buildView(link, trip);
-    const digest = digestOf(projections);
-    const lastDigest = link.get('lastViewedDigest') as Digest | undefined;
-
-    link.set('lastViewedAt', new Date());
-    if (!input.refresh) link.increment('viewCount');
-    if (!lastDigest) link.set('lastViewedDigest', digest);
-    await link.save(null, master);
-    if (!input.refresh) {
-      await audit(Parse, {
-        trip,
-        actorType: 'partner',
-        actor: link.id,
-        action: 'partner.view',
-        ipHash: hashIp(request.ip, salt),
-      });
-    }
-
-    const contact = (link.get('organizerContact') ?? {}) as Record<string, string>;
+  /** The partner's page, with what is new to them since the digest they last confirmed. */
+  function pageOf(
+    { link, trip, partner }: { link: ParseObject; trip: ParseObject; partner: ParseObject },
+    { scopes, projections }: Awaited<ReturnType<typeof buildView>>,
+  ) {
     const settings = (trip.get('settings') ?? {}) as { contacts?: unknown[] };
     return {
       trip: {
@@ -393,14 +376,67 @@ export function registerPartners(Parse: ParseSdk, deps: CloudDeps) {
         endDate: (trip.get('endDate') as Date).toISOString(),
       },
       partner: { name: partner.get('name') as string, type: partner.get('type') as string },
-      organizerContact: contact,
+      organizerContact: (link.get('organizerContact') ?? {}) as Record<string, string>,
       tripContacts: settings.contacts ?? [],
       scopes,
       expiresAt: (link.get('expiresAt') as Date).toISOString(),
       activities: projections,
-      changes: diffDigests(lastDigest, digest),
+      changes: diffDigests(
+        link.get('lastViewedDigest') as Digest | undefined,
+        digestOf(projections),
+      ),
       generatedAt: new Date().toISOString(),
     };
+  }
+
+  /**
+   * *See their page* (docs/plans/close-at-hand.md, section 3): what a link shows, for the
+   * organizers who made it. It needs neither the token, which nobody keeps, nor the PIN, and
+   * leaves no trace the partner or the link's own count would show.
+   */
+  Parse.Cloud.define('partnerPreview', async (request) => {
+    const user = requireUser(Parse, request.user);
+    const { linkId } = parseInput(z.object({ linkId: objectIdSchema }), request.params);
+    const { link, trip } = await organizerLink(user, linkId);
+    // Exactly as closed as it is to the partner.
+    if (
+      link.get('revokedAt') ||
+      (link.get('expiresAt') as Date) < new Date() ||
+      trip.get('status') === 'archived'
+    )
+      throw invalid('LINK_INVALID');
+    const partner = await (link.get('partner') as ParseObject).fetch(master);
+    const page = pageOf({ link, trip, partner }, await buildView(link, trip));
+    await audit(Parse, {
+      trip,
+      actorType: 'user',
+      actor: user.id,
+      action: 'partner.link_previewed',
+      target: link.id,
+    });
+    return page;
+  });
+
+  Parse.Cloud.define('partnerView', async (request) => {
+    const input = parseInput(viewInput, request.params);
+    const { link, trip, partner } = await openLink(input, request.ip);
+    const view = await buildView(link, trip);
+    const page = pageOf({ link, trip, partner }, view);
+
+    link.set('lastViewedAt', new Date());
+    if (!input.refresh) link.increment('viewCount');
+    if (!link.get('lastViewedDigest')) link.set('lastViewedDigest', digestOf(view.projections));
+    await link.save(null, master);
+    if (!input.refresh) {
+      await audit(Parse, {
+        trip,
+        actorType: 'partner',
+        actor: link.id,
+        action: 'partner.view',
+        ipHash: hashIp(request.ip, salt),
+      });
+    }
+    return page;
   });
 
   const actionInput = z.discriminatedUnion('action', [

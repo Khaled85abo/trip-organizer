@@ -43,16 +43,23 @@ export function ChipToggles<T extends string>({
   value,
   onChange,
   render,
+  hint,
+  max = Infinity,
 }: {
   label: string;
   options: readonly T[];
   value: readonly T[];
   onChange: (value: T[]) => void;
   render: (option: T) => ReactNode;
+  hint?: string;
+  /** How many can be chosen; the rest wait until one is taken back. */
+  max?: number;
 }) {
+  const full = value.length >= max;
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">{label}</legend>
+      {hint ? <p className="-mt-1 text-sm text-text-muted">{hint}</p> : null}
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const on = value.includes(option);
@@ -61,9 +68,10 @@ export function ChipToggles<T extends string>({
               key={option}
               type="button"
               aria-pressed={on}
+              disabled={full && !on}
               onClick={() => onChange(on ? value.filter((v) => v !== option) : [...value, option])}
               className={cx(
-                'min-h-9 rounded-pill border px-3 text-sm',
+                'min-h-9 rounded-pill border px-3 text-sm disabled:opacity-50',
                 on
                   ? 'border-primary bg-primary text-on-primary'
                   : 'border-border-strong bg-surface text-text hover:bg-text/8',

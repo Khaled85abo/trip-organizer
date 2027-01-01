@@ -571,13 +571,13 @@ export function Aurora() {
 export function Walk() {
   const { ids, url } = useGradientIds(['trail', 'pin', 'tree'] as const);
   const steps = [
-    [26, 96, -20],
-    [34, 90, -20],
+    [25, 98, -30],
+    [34, 92, -30],
     [40, 80, -35],
     [50, 76, -35],
-    [58, 66, -10],
-    [66, 62, -10],
-    [72, 52, 10],
+    [58, 68, -40],
+    [66, 63, -40],
+    [75, 57, -20],
   ] as const;
   return (
     <>
@@ -610,24 +610,25 @@ export function Walk() {
       </defs>
       <GroundShadow cy={106} rx={48} ry={6} />
       <path
-        d="M14 108 Q34 96 40 82 Q46 68 62 62 Q78 56 82 40"
+        d="M22 102 Q36 94 42 82 Q48 70 62 65 Q76 59 80 50"
         stroke={url.trail}
-        strokeWidth={16}
+        strokeWidth={15}
         strokeLinecap="round"
         fill="none"
       />
       {steps.map(([x, y, angle], i) => (
-        <ellipse
-          key={i}
-          className="la la-appear"
-          style={lv({ d: '2.8s', delay: `${-2.8 + i * 0.3}s` })}
-          cx={x}
-          cy={y}
-          rx={2.4}
-          ry={3.8}
-          fill="#B9864A"
-          transform={`rotate(${angle} ${x} ${y})`}
-        />
+        // The turn sits on its own group: a live part's transform origin is its own box.
+        <g key={i} transform={`rotate(${angle} ${x} ${y})`}>
+          <ellipse
+            className="la la-appear"
+            style={lv({ d: '2.8s', delay: `${-2.8 + i * 0.3}s` })}
+            cx={x}
+            cy={y}
+            rx={2.4}
+            ry={3.8}
+            fill="#B9864A"
+          />
+        </g>
       ))}
       {(
         [
@@ -646,9 +647,9 @@ export function Walk() {
         </g>
       ))}
       <g className="la la-hop" style={lv({ d: '2.4s', amp: '-6px' })}>
-        <path d="M84 42 C84 42 70 28 70 18 A14 14 0 1 1 98 18 C98 28 84 42 84 42Z" fill={url.pin} />
-        <circle cx={84} cy={18} r={6} fill="#FFFFFF" />
-        <Gloss d="M74 14 Q78 6 86 5 Q78 9 76 18Z" opacity={0.45} />
+        <path d="M81 50 C81 50 67 36 67 26 A14 14 0 1 1 95 26 C95 36 81 50 81 50Z" fill={url.pin} />
+        <circle cx={81} cy={26} r={6} fill="#FFFFFF" />
+        <Gloss d="M71 22 Q75 14 83 13 Q75 17 73 26Z" opacity={0.45} />
       </g>
     </>
   );

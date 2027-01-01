@@ -32,9 +32,12 @@ import {
   type ParseUser,
 } from '../cloud/context';
 import { purgeAbandonedUploads, retryFileDeletions } from '../cloud/files/files';
+import { purgeReceipts } from '../cloud/company/receipts';
 import { expireOldSessions } from '../cloud/users/sessions';
 import { rememberTrips } from '../cloud/moments/capsule';
+import { forgetWifi } from '../cloud/trips/archive';
 import { notify } from '../cloud/notify';
+import { purgeHome, sendHomeMail } from './homeMail';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
 
@@ -360,6 +363,7 @@ export async function advanceTripStatuses({ Parse }: JobContext, now = new Date(
   });
   for (const trip of due) trip.set({ status: 'archived', archivedAt: now });
   await Parse.Object.saveAll(due, master);
+  await forgetWifi(Parse, due);
   changes.archived = due.length;
   return changes;
 }
@@ -398,8 +402,17 @@ export async function purgeHealthData({ Parse }: JobContext, now = new Date()) {
     // Meal checks' lines are health data too (docs/plans/day-companions.md, section 2).
     // and so may be why someone sat a step out (docs/plans/quiet-helpers.md, section 2).
     // Whose meal was kept may say what they believe (docs/plans/shared-moments.md, section 4);
-    // the trip's big screens went dark long ago.
-    for (const className of ['MealCheck', 'StepSkip', 'MealKeep', 'BigScreen']) {
+    // the trip's big screens went dark long ago, and venues' answers have done their work.
+    for (const className of [
+      'MealCheck',
+      'StepSkip',
+      'MealKeep',
+      'BigScreen',
+      'VenueAsk',
+      'VenueRequest',
+      'TripTag',
+      'RollCall',
+    ]) {
       const rows = await findAll(new Parse.Query(className).equalTo('trip', trip));
       if (rows.length) await Parse.Object.destroyAll(rows, master);
     }
@@ -430,6 +443,8 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           fallbacks: await applyDeadlineFallbacks(ctx, now),
           statuses: await advanceTripStatuses(ctx, now),
           purge: await purgeHealthData(ctx, now),
+          // Ninety days after a trip is archived (docs/plans/in-good-company.md, D12).
+          receipts: await purgeReceipts(ctx.Parse, ctx.deps, now),
           // The first anniversary, and the time capsule that opens on it.
           anniversaries: await rememberTrips(ctx, now),
           uploads: await purgeAbandonedUploads(ctx.Parse, ctx.deps, now),
@@ -438,6 +453,9 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           // Emails that waited (D11) and the morning push after quiet hours (D12).
           digests: await sendDueDigests(ctx, now),
           away: await sendAwayPushes(ctx, now),
+          // People at home: a journey about to begin, and an arrival (docs/plans/people-at-home.md).
+          atHome: await sendHomeMail(ctx, now),
+          atHomeOver: await purgeHome(ctx, now),
         }
       : {}),
     ...(which !== 'core'
