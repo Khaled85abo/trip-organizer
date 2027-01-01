@@ -98,7 +98,7 @@ The architecture names **MinIO** for files. In 2025 MinIO stopped publishing com
 ### Smaller questions to confirm
 - Should members see each other's dietary needs (for example to share dishes)? **Proposal: no**, only organizers and partners.
 - Which two themes come first in Phase 1? **Proposal:** Archipelago (light-first) + Winter Aurora (dark-first), to exercise both ends of the token system.
-- Should followers (family at home) be in scope at all? **Proposal:** yes, but only in Phase 5.
+- Should followers (family at home) be in scope at all? **Yes**, asked for by the user on 2027-01-01 and built as [people at home](plans/people-at-home.md).
 
 ---
 

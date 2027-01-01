@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Saat tämän, koska olet mukana matkalla palvelussa {product}.",
     "signInCode": {
       "subject": "{code} on koodisi palveluun {product}",
       "heading": "Kirjautumiskoodisi",
@@ -177,7 +176,48 @@
       "heading": "Kiitos, {venue}",
       "body": "{organizer} ei enää etsi paikkaa: {what}, {date}. Sinun ei tarvitse tehdä mitään. Kiitos ajastasi.",
       "footer": "Saat tämän, koska {organizer} kysyi teiltä jotain palvelussa {product}."
-    }
+    },
+    "followAsk": {
+      "subject": "Sähköpostia matkoista: {name}?",
+      "heading": "Haluatko sähköpostia matkoista, jotka {name} tekee?",
+      "body": "Joku, luultavasti sinä, pyysi sähköpostin, kun {name} on lähdössä matkaan, ja toisen, kun {name} on perillä. Avaa sivu ja vastaa kyllä. Jos se et ollut sinä, älä tee mitään, niin et kuule meistä enää.",
+      "button": "Avaa sivu",
+      "footer": "Saat tämän yhden viestin, koska osoitteesi kirjoitettiin palvelun {product} sivulle, joka kertoo matkoista: {name}."
+    },
+    "followSoon": {
+      "subject": "{name} lähtee pian matkaan",
+      "heading": "{name} lähtee pian matkaan",
+      "body": "{journey}. Lähtö: {start}.{arrival}",
+      "button": "Seuraa matkaa",
+      "note": "Nämä ovat suunnitellut ajat ja tiedossamme olevat myöhästymiset. Kirjoitamme taas, kun {name} ilmoittaa olevansa perillä.",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followChanged": {
+      "subject": "Uusi aika matkalle: {name}",
+      "heading": "Matkalla on uusi aika: {name}",
+      "body": "{journey}. Uusi lähtö: {start}.{arrival}",
+      "button": "Seuraa matkaa",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followCancelled": {
+      "subject": "Matka on peruttu: {name}",
+      "heading": "Tämä matka on peruttu",
+      "body": "{journey}, {start}, ei toteudu. Uusi suunnitelma näkyy sivulla, kun se on valmis.",
+      "button": "Avaa sivu",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} ilmoitti: {said}.",
+      "button": "Avaa sivu",
+      "footer": "Pyysit sähköpostia matkoista: {name}.",
+      "stop": "Lopeta nämä viestit"
+    },
+    "footer": "Saat tämän, koska olet mukana matkalla palvelussa {product}."
   },
   "changes": {
     "startAt": "uusi aika",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Hyväksytty",
       "paid": "Maksettu takaisin"
+    }
+  },
+  "follow": {
+    "arrival": " Perillä suunnitelman mukaan: {time}.",
+    "landed": "{name} on laskeutunut",
+    "arrived": "{name} on perillä",
+    "modes": {
+      "bus": "Bussi",
+      "coach": "Turistibussi",
+      "train": "Juna",
+      "ferry": "Lautta",
+      "boat": "Vene",
+      "flight": "Lento",
+      "car": "Auto",
+      "tram": "Raitiovaunu",
+      "metro": "Metro",
+      "taxi": "Taksi",
+      "bike": "Pyörä",
+      "walk": "Kävellen",
+      "cableCar": "Köysirata",
+      "other": "Muu"
     }
   }
 }

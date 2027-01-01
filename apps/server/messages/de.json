@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Du bekommst diese E-Mail, weil du an einer Reise auf {product} teilnimmst.",
     "signInCode": {
       "subject": "{code} ist dein Code für {product}",
       "heading": "Dein Anmeldecode",
@@ -177,7 +176,48 @@
       "heading": "Vielen Dank, {venue}",
       "body": "{organizer} sucht keinen Ort mehr: {what}, {date}. Sie müssen nichts tun. Vielen Dank für Ihre Zeit.",
       "footer": "Sie erhalten diese E-Mail, weil {organizer} Ihnen über {product} eine Frage gestellt hat."
-    }
+    },
+    "followAsk": {
+      "subject": "E-Mails, wenn {name} unterwegs ist?",
+      "heading": "Möchtest du E-Mails, wenn {name} unterwegs ist?",
+      "body": "Jemand, wahrscheinlich du, hat um eine E-Mail gebeten, wenn {name} bald aufbricht, und um eine, wenn {name} angekommen ist. Öffne die Seite und sag Ja. Warst du es nicht, tu einfach nichts, und du hörst nicht wieder von uns.",
+      "button": "Seite öffnen",
+      "footer": "Du bekommst diese eine E-Mail, weil deine Adresse auf einer Seite von {product} eingegeben wurde, die zeigt, wann {name} unterwegs ist."
+    },
+    "followSoon": {
+      "subject": "{name} bricht bald auf",
+      "heading": "{name} bricht bald auf",
+      "body": "{journey}. Abfahrt: {start}.{arrival}",
+      "button": "Fahrt verfolgen",
+      "note": "Das sind die geplanten Zeiten mit den Verspätungen, die wir kennen. Wir schreiben wieder, wenn {name} die Ankunft meldet.",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followChanged": {
+      "subject": "Neue Zeit: {name} ist unterwegs",
+      "heading": "Eine neue Zeit für die Fahrt von {name}",
+      "body": "{journey}. Abfahrt jetzt: {start}.{arrival}",
+      "button": "Fahrt verfolgen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followCancelled": {
+      "subject": "Die Fahrt von {name} fällt aus",
+      "heading": "Diese Fahrt fällt aus",
+      "body": "{journey}, {start}, findet nicht statt. Was stattdessen kommt, steht auf der Seite, sobald es geplant ist.",
+      "button": "Seite öffnen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. Gemeldet von {name}: {said}.",
+      "button": "Seite öffnen",
+      "footer": "Du hast um E-Mails gebeten, wenn {name} unterwegs ist.",
+      "stop": "Diese E-Mails beenden"
+    },
+    "footer": "Du bekommst diese E-Mail, weil du an einer Reise auf {product} teilnimmst."
   },
   "changes": {
     "startAt": "neue Zeit",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Genehmigt",
       "paid": "Erstattet"
+    }
+  },
+  "follow": {
+    "arrival": " Geplante Ankunft: {time}.",
+    "landed": "{name} ist gelandet",
+    "arrived": "{name} ist angekommen",
+    "modes": {
+      "bus": "Bus",
+      "coach": "Reisebus",
+      "train": "Zug",
+      "ferry": "Fähre",
+      "boat": "Boot",
+      "flight": "Flug",
+      "car": "Auto",
+      "tram": "Straßenbahn",
+      "metro": "U-Bahn",
+      "taxi": "Taxi",
+      "bike": "Fahrrad",
+      "walk": "Zu Fuß",
+      "cableCar": "Seilbahn",
+      "other": "Sonstiges"
     }
   }
 }

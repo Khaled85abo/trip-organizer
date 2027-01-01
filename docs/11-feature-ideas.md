@@ -53,7 +53,7 @@ Sizes follow the [roadmap](09-roadmap.md): **S** small, **M** medium, **L** larg
 | **With AI, if Q12 says yes** | | | |
 | [I33–I35](#with-ai-if-q12-says-yes) | Ask the trip · Chat in my language · Scene studio | Members, organizers | M each |
 | **Smaller ideas** | | | |
-| [I36–I47](#smaller-ideas) | Wi-Fi code · Sky alerts · See the trip as… · Changes that need a confirm: **built** ([plan](plans/close-at-hand.md)) · Voice messages · Soundtrack · Common ground · Receipts · Soundscapes · Easy-read texts: **built** ([plan](plans/in-good-company.md)) · two more | Everyone | S each |
+| [I36–I48](#smaller-ideas) | Wi-Fi code · Sky alerts · See the trip as… · Changes that need a confirm: **built** ([plan](plans/close-at-hand.md)) · Voice messages · Soundtrack · Common ground · Receipts · Soundscapes · Easy-read texts: **built** ([plan](plans/in-good-company.md)) · People at home: **built** ([plan](plans/people-at-home.md)) · two more | Everyone | S each |
 
 ## Recommended first
 
@@ -478,6 +478,7 @@ Several ideas get better with these, though none needs them to start.
 | I45 | Soundscapes · **built** ([plan](plans/in-good-company.md)) | Optional sound of the place under the weather scene: seagulls, the souq. |
 | I46 | Easy-read texts · **built** ([plan](plans/in-good-company.md)) | A plainer version of the trip's key texts, for members who need it. |
 | I47 | Today at camp | A daily photo digest for guardians on school trips, with only students who have photo consent. |
+| I48 | People at home · **built** ([plan](plans/people-at-home.md)) | Family and friends see when a member travels and has arrived, and nothing else of the trip. Asked for by the user. |
 
 ---
 

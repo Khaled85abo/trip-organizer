@@ -20,6 +20,7 @@ import { usePins } from '@/lib/offline/pins';
 import { keepingAllowed } from '@/lib/offline/store';
 import { screensToKeep, tellWorker, type ScreensActivity } from '@/lib/offline/screens';
 import { documentsKey, fetchDocuments } from '@/lib/parse/media';
+import { fetchHome, homeKey } from '@/lib/parse/atHome';
 import { useParseSession } from '@/lib/parse/ParseSessionProvider';
 import { fetchPlaceStories, storiesKey } from '@/lib/parse/sharedMoments';
 import { isGuideRole } from '@trip-organizer/shared';
@@ -96,6 +97,12 @@ export function KeepAhead() {
         queryFn: () => fetchGoodToKnow(trip.id, sessionToken),
         ...ahead,
       });
+      if (timeline.trip.settings.atHome)
+        void queryClient.prefetchQuery({
+          queryKey: homeKey(trip.id),
+          queryFn: () => fetchHome(trip.id, sessionToken),
+          ...ahead,
+        });
       // The drawings of its steps, those that load when first shown.
       warmArt(timeline.activities.map(activityArt));
       const guide = isGuideRole(timeline.me.role);

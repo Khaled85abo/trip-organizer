@@ -16,6 +16,9 @@ export type Words = Record<Language, string>;
 /** The workshop room's Wi-Fi, invented like everything here. It is no secret: the guide shows it. */
 export const demoWifi = { name: 'Fyrvaktaren', password: 'havsbris' };
 
+/** Stands in for a link's secret where a screen must have one (e2e/guide/record.spec.ts). It opens nothing. */
+export const demoToken = 'guide';
+
 export const words = {
   tripTitle: {
     en: 'Kick-off on Sandhamn',
@@ -28,6 +31,19 @@ export const words = {
     tr: 'Sandhamn’da ekip buluşması',
     es: 'Kick-off en Sandhamn',
     ru: 'Стартовая встреча на Сандхамне',
+  },
+  /** Who follows Ahmed’s journeys from home. */
+  homeParents: {
+    en: 'Mum and Dad',
+    sv: 'Mamma och pappa',
+    ar: 'أمي وأبي',
+    fi: 'Äiti ja isä',
+    fa: 'مامان و بابا',
+    fr: 'Papa et maman',
+    de: 'Mama und Papa',
+    tr: 'Annem ve babam',
+    es: 'Mamá y papá',
+    ru: 'Мама и папа',
   },
   gathering: {
     en: 'We meet at Strömkajen',

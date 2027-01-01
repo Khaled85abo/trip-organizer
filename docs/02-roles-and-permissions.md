@@ -62,8 +62,8 @@ A restaurant, bus company, spa, hotel, guide, or activity provider. **No account
 
 By default partners see **no names**. Guests appear as a table or seat reference plus their needs ("Table 3 · Guest 12 · Nut allergy, SEVERE, carries adrenaline pen"). The organizer can switch the link to show first names.
 
-### Follower (later phase)
-Read-only "follow along" link for people at home (family, a manager). Sees the public timeline and photos the organizer marks as shareable. Never sees personal data.
+### Follower: people at home (built 2027-01-01)
+Somebody a **member** lets follow their own journeys ([plan](plans/people-at-home.md)): parents, a partner, a friend. No account; a link of their own, which ends by itself three days after the trip. Sees the member's first name, when they travel and by what, delays, and that they have said *on board* or *landed*. Sees nothing else of the trip: no steps, hotels, photos or other people, and never where the member is. Organizers can turn it off for a trip, and do not see who uses it.
 
 ### Platform admin
 Operates the installation (Keycloak realm, Parse Dashboard). Not part of trip data access in normal operation. Any access to trip data is logged.
@@ -93,9 +93,10 @@ The *Dependent / guardian* column shows what a guardian can do **for their own c
 
 | Resource / action | Owner | Co-org | Helper | Member | Dependent / guardian | Partner | Follower |
 |---|---|---|---|---|---|---|---|
-| Trip details (name, dates, theme) | ✅ | ✅ | 👁 | 👁 | 👁 | ⚙️ partial | 👁 |
+| Trip details (name, dates, theme) | ✅ | ✅ | 👁 | 👁 | 👁 | ⚙️ partial | — (colours only) |
 | Change theme / cover | ✅ | ✅ | — | — | — | — | — |
-| Timeline, non-surprise activities | ✅ | ✅ | 👁 | 👁 | 👁 | ⚙️ linked only | 👁 |
+| Timeline, non-surprise activities | ✅ | ✅ | 👁 | 👁 | 👁 | ⚙️ linked only | — |
+| People at home: one's own links, journeys, *I've landed* | 🔒 own | 🔒 own | 🔒 own | 🔒 own | — | — | 👁 that member's journeys |
 | Surprise activities before reveal | ✅ | ✅ | — (teaser only) | — (teaser only) | — | ⚙️ linked only | — |
 | Create / edit / delete activities | ✅ | ✅ | — | — | — | — | — |
 | Member list (names, photos) | ✅ | ✅ | 👁 | 👁 | 👁 | ⚙️ `names:read` | — |
@@ -116,7 +117,7 @@ The *Dependent / guardian* column shows what a guardian can do **for their own c
 | Chat: private line to the organizers | ✅ every line | ✅ every line | 🔒 own | 🔒 own | — | — | — |
 | Chat: edit / delete a message | 🔒 own (+ remove any) | 🔒 own (+ remove any) | 🔒 own | 🔒 own | — | — | — |
 | Organizer ↔ partner chat | ✅ | ✅ | — | — | — | ⚙️ `chat` | — |
-| Photos | ✅ moderate | ✅ moderate | ✅ add / delete own | ✅ add / delete own | 👁 if photo consent | — | 👁 shared only |
+| Photos | ✅ moderate | ✅ moderate | ✅ add / delete own | ✅ add / delete own | 👁 if photo consent | — | — |
 | Expenses (cost, paid status) | ✅ | ✅ | 🔒 own | 🔒 own | 🔒 for child | — | — |
 | Completion dashboard | ✅ | ✅ | 👥 | — | — | — | — |
 | Audit log | ✅ | 👁 | — | — | — | — | — |

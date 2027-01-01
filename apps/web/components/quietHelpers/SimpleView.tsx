@@ -25,6 +25,7 @@ import { useSimpleView } from '@/lib/simple/useSimpleView';
 import { useReadAloud } from '@/lib/speech/readAloud';
 import { isolate, ltr, route, spokenText } from '@/lib/text/bidi';
 import { buildPoints } from '@/lib/trip/points';
+import { HomeCard } from '@/components/atHome/HomeCard';
 import { MedicineCard } from './MedicineCard';
 import { MoodCard } from './MoodCard';
 
@@ -109,6 +110,7 @@ export function SimpleView({ timeline, requested }: { timeline: Timeline; reques
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 text-lg">
       <MedicineCard timeline={timeline} />
+      <HomeCard timeline={timeline} />
       <MoodCard tripId={trip.id} memberId={me.memberId} />
       {available ? (
         <button

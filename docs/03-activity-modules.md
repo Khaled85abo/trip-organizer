@@ -22,7 +22,7 @@ A trip's timeline is built from **activities**. Each activity has a **module typ
 | **Surprise mode** | Members see only a teaser ("Something special at 15:00 🎁") until a reveal time or a manual reveal. The reveal is a scratch-off or card-flip animation. Partners still see full details. |
 | **Status** | `planned` → `upcoming` → `now` → `done`, or `cancelled`. Drives the Journey view (which point is in focus) and animations. |
 | **Feedback** | Optional emoji rating plus comment after the activity ends. |
-| **Visibility to followers** | Whether the activity appears in the read-only follower timeline. |
+| **People at home** | Only transport steps are ever told to them, and each member decides for their own journeys ([plan](plans/people-at-home.md)). Nothing to set on the step. |
 
 ---
 

@@ -52,6 +52,9 @@ export function setOutboxDefaults(client: QueryClient) {
     gcTime: DAY,
     onSuccess: (_data, write: OutboxWrite) => {
       void client.invalidateQueries({ queryKey: timelineKey(write.tripId) });
+      // The member's journeys for the people at home (lib/parse/atHome.ts).
+      if (write.fn === 'reportHomeLeg')
+        void client.invalidateQueries({ queryKey: ['trip', write.tripId, 'home'] });
     },
   });
 }

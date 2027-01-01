@@ -364,6 +364,12 @@ function TripSettingsForm({ trip }: { trip: TripInfo }) {
           onChange={(postcards) => setSettings((s) => ({ ...s, postcards }))}
         />
         <Switch
+          label={t('atHome')}
+          description={t('atHomeHint')}
+          checked={settings.atHome}
+          onChange={(atHome) => setSettings((s) => ({ ...s, atHome }))}
+        />
+        <Switch
           label={t('ourMap')}
           description={t('ourMapHint')}
           checked={settings.ourMap}

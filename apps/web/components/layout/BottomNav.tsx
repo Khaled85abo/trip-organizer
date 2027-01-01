@@ -94,6 +94,7 @@ export function BottomNav({
         'safety',
         'passport',
         'postcards',
+        'at-home',
         'questions',
         'medicine',
         'our-map',
@@ -333,6 +334,7 @@ export function BottomNav({
                     ['prayer', 'schedule', t('prayer.title')],
                     ['passport', 'achievements', t('passport.title')],
                     ['postcards', 'photos', t('postcards.mine')],
+                    ['at-home', 'travel-info', t('atHome.title')],
                     ['capsule', 'old-trips', t('capsule.title')],
                     // Group guides who are not organizers reach their tools here.
                     ...(nav.guide && !nav.organizer

@@ -37,6 +37,7 @@ import { expireOldSessions } from '../cloud/users/sessions';
 import { rememberTrips } from '../cloud/moments/capsule';
 import { forgetWifi } from '../cloud/trips/archive';
 import { notify } from '../cloud/notify';
+import { purgeHome, sendHomeMail } from './homeMail';
 import { transcodeVideos, verifyMedia } from './mediaJobs';
 import type { CloudDeps, ParseSdk } from '../cloud/types';
 
@@ -452,6 +453,9 @@ export async function runAllJobs(ctx: JobContext, now = new Date()) {
           // Emails that waited (D11) and the morning push after quiet hours (D12).
           digests: await sendDueDigests(ctx, now),
           away: await sendAwayPushes(ctx, now),
+          // People at home: a journey about to begin, and an arrival (docs/plans/people-at-home.md).
+          atHome: await sendHomeMail(ctx, now),
+          atHomeOver: await purgeHome(ctx, now),
         }
       : {}),
     ...(which !== 'core'

@@ -161,6 +161,22 @@ Fixed on the way: the editor calls a new step by its own name (*New: Stargazing*
 
 **Open:** real phones, a native reader for the new words.
 
+### People at home (2027-01-01)
+
+The user asked to let parents, a partner or friends follow a member's journey, without anything else of the trip ([plan](docs/plans/people-at-home.md); its decisions D1–D12 are built as recommended and confirmed by the user).
+
+| Part | Status | What exists |
+|---|---|---|
+| The member's page | ✅ | `/trips/{id}/at-home`: a link per person in their language, a switch for each journey, and journeys of their own that are not in the plan. |
+| *I've landed* | ✅ | A card on My Trip, only for somebody who is followed, from two hours before a journey. One tap, with *Undo*; waits in the outbox without signal. No notification. |
+| What they see | ✅ | `/follow/{link}`, no account: one calm sentence and the journeys, in the reader's language and time zone. *Landed* is only ever the member's own word; the plan says *should have*. |
+| Emails | ✅ | Asked for on that page, confirmed by a button, sent by the worker: before a journey, at a new time, and on arrival. |
+| The trip's switch | ✅ | *People at home* in the trip's settings, on from the start. Everything is deleted three days after the trip or the last journey. |
+
+**Checks (only what changed; the full suites were not run):** whole lint, format, i18n and guide checks; types in all three packages; unit and component tests for what changed (469 web and shared), server tests for it and its neighbours (163); browser: the guide (10), and its recording taken again (82 screens, three new); screens looked at on a phone and a desktop, in six languages, mirrored and dark; the emails read in the development mailbox; *I've landed* tapped without a connection and sent afterwards, with the time of the tap.
+
+**Open:** real phones, a native reader for the new words.
+
 ### Path planner and more steps (2026-12-16)
 
 Two requests from the trip admin, built in the main session (no agents).
@@ -853,3 +869,4 @@ The first of the "support functions" the trip admin asked for: a chat where grou
 | 2026-12-29 | The sixth set of ideas built ([plan](docs/plans/in-good-company.md)), after the user asked to continue with the next planned extra features: common ground, easy read, the trip's soundtrack, soundscapes, voice messages and receipts; in ten languages, with new sections in eight of the guide's topics, six new live screens and the whole recording taken again (service worker v17). Found and fixed on the way: `/media` did not answer range requests, which Safari asks for before it plays a film or a sound from the development store. D1–D12 confirmed by the user. Checks: only what changed (481 web and shared, 157 server), whole lint, format, i18n and guide checks; browser: guide, map, golden path, live, media, finding and appearance, foundations (with a fresh account), and offline on the production build. The full suites were not run. Not tried: real phones, and nobody has listened to the soundscapes. |
 | 2026-12-29 | Planned a surprise for someone, I5 ([plan](docs/plans/surprise-for-someone.md)), at the user's request: a step hidden from one person or a few, with a cover in its place, a secret chat, a collection for a gift, and the reveal. With a security review: a throwaway test hid a step by its access list alone; queries, counts and live updates kept quiet, but the bell, the dashboard, the report and its CSV, partner links, roll call and the big screen gave it away. The rule that follows: a circle of its own roles, one door to the steps, and a test that searches every answer for leaks. Seven steps; D1–D12 confirmed by the user. Docs only; nothing built. |
 | 2026-12-31 | Planning as a game, and more activities ([plan](docs/plans/playful-planning.md)), at the user's request: 134 kinds of step (were 83) with 132 looks (were 58), all of them moving; a die that deals ideas for a day with a reason for each; the trip's flavours; and wish cards that members swipe before the trip, of which organizers see counts and never names. In ten languages, with the guide. D1–D7 confirmed by the user. |
+| 2027-01-01 | People at home ([plan](docs/plans/people-at-home.md)), at the user's request: a member lets family or friends follow their journeys and nothing else of the trip, by a link without an account, with *I've landed* as one tap and emails for those who ask for them. In ten languages, with a guide topic of its own. D1–D12 confirmed by the user. |

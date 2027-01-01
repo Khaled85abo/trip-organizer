@@ -11,7 +11,7 @@ export const OUTBOX_KEY = ['outbox'] as const;
 /**
  * The writes that wait: answering a to-do, a meal, travel or slot choice, the
  * passport's *I was here*, the meal check, sitting a step out, keeping a meal for later, a guide's
- * ticks in a roll call and a line for the trip book. Check-in and *running late* join when those features exist; everything else needs a connection, as before.
+ * ticks in a roll call, a line for the trip book and *I've landed* for the people at home. Check-in and *running late* join when those features exist; everything else needs a connection, as before.
  */
 export const outboxFunctions = [
   'completeAction',
@@ -22,6 +22,7 @@ export const outboxFunctions = [
   'keepMeal',
   'rollCallTick',
   'saveDayLine',
+  'reportHomeLeg',
 ] as const;
 export type OutboxFunction = (typeof outboxFunctions)[number];
 
@@ -29,7 +30,7 @@ export interface OutboxWrite {
   fn: OutboxFunction;
   params: Record<string, unknown>;
   tripId: string;
-  /** The row it concerns: the to-do (action), the step (activity), the member (roll call) or the day (a line). */
+  /** The row it concerns: the to-do (action), the step (activity), the member (roll call), the day (a line) or the journey. */
   target: string;
   /** When the member made it, on their phone. */
   at: string;
@@ -50,7 +51,9 @@ export function outboxTarget(fn: OutboxFunction, params: Record<string, unknown>
         ? params.memberId
         : fn === 'saveDayLine'
           ? params.day
-          : params.activityId;
+          : fn === 'reportHomeLeg'
+            ? params.legId
+            : params.activityId;
   return typeof id === 'string' ? id : '';
 }
 

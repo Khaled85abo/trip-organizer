@@ -1,6 +1,7 @@
 import { registerActions } from './actions/actions';
 import { registerOrganizers } from './admin/organizers';
 import { registerActivities } from './activities/activities';
+import { registerAtHome } from './atHome';
 import { registerChat } from './chat';
 import { registerCompanions } from './companions';
 import { registerDashboard } from './dashboard/dashboard';
@@ -123,4 +124,5 @@ export function registerCloud(Parse: ParseSdk, deps: CloudDeps) {
   registerEarlier(Parse);
   registerCompany(Parse, deps);
   registerPlayful(Parse);
+  registerAtHome(Parse, deps);
 }

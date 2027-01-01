@@ -175,7 +175,7 @@ Larger than the idea's **M**: together an **L**, because of steps 1 and 2. Each 
 
 | Step | What | Size |
 |---|---|---|
-| 1 The one door | `cloud/steps.ts`; the 27 queries, the 11 functions that look up a step by id, and `notify` move to it; the test that reads the source. No visible change | M |
+| 1 The one door | `cloud/steps.ts`; the 27 queries (and, since 2027-01-01, the one in `cloud/atHome/legs.ts`, which tells a member's journeys to their people at home), the 11 functions that look up a step by id, and `notify` move to it; the test that reads the source. No visible change | M |
 | 2 Circle and cover | `Surprise`, `StepCover`, the two roles, `aclFor`, joining, leaving and role changes, hiding and its traces; the search for leaks ([section 11](#11-tests)), first red, then green | M–L |
 | 3 The plan | *Hide from…* in the editor with *What Sara sees*; the cover on My Trip, list, map, today and simple view; the lock; big screens; *Choose for Sara*; the partner page's line; emails and pushes without title | M |
 | 4 The reveal | By time, by hand and at the latest; the card that turns; archive | S–M |

@@ -57,6 +57,9 @@ const TRIP_KINDS = new Set([
   'goodToKnow',
   // The soundtrack, for the bus without a signal (docs/plans/in-good-company.md, section 4).
   'songs',
+  // The member's journeys for the people at home: *I've landed* is tapped before there is a
+  // signal (docs/plans/people-at-home.md, section 7).
+  'home',
   // For organizers and guides: the roll call, to tick the group off without signal (section 6).
   'rollCall',
 ]);

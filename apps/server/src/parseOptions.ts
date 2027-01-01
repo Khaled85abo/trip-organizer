@@ -264,6 +264,28 @@ function rateLimits() {
       'Too many requests. Try again in a minute.',
       'user',
     ),
+    // People at home: the member's own page, and the one they open without an account.
+    ...perFunction(
+      [
+        'myHome',
+        'showHomeLeg',
+        'reportHomeLeg',
+        'saveHomeLink',
+        'renewHomeLink',
+        'deleteHomeLink',
+        'saveOwnJourney',
+        'deleteOwnJourney',
+      ],
+      60,
+      'Too many requests. Try again in a minute.',
+      'user',
+    ),
+    ...perFunction(['followView'], 120, 'Too many requests. Try again in a minute.'),
+    ...perFunction(
+      ['followEmail', 'followMail', 'setFollowMail'],
+      20,
+      'Too many requests. Try again in a minute.',
+    ),
     // A found tag's page, without an account.
     ...perFunction(['foundTag'], 60, 'Too many requests. Try again in a minute.'),
     // The recipient's page, without an account: per address, like partner pages.

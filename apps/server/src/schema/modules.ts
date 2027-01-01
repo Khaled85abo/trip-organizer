@@ -1,4 +1,5 @@
 import { adminSchema } from './admin';
+import { atHomeSchema } from './atHome';
 import type { Clp } from './clp';
 import { communicationSchema } from './communication';
 import { companionsSchema } from './companions';
@@ -75,5 +76,6 @@ export const schemaModules: SchemaModule[] = [
   earlierSchema,
   companySchema,
   playfulSchema,
+  atHomeSchema,
   deliverySchema,
 ];

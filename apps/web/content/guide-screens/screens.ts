@@ -46,6 +46,7 @@ export type Step =
 export type View =
   | 'activity'
   | 'allergy-card'
+  | 'at-home'
   | 'book'
   | 'capsule'
   | 'chat'
@@ -55,6 +56,7 @@ export type View =
   | 'emergency'
   | 'facilities'
   | 'find'
+  | 'follow'
   | 'footprint'
   | 'good-to-know'
   | 'invite'
@@ -890,6 +892,31 @@ const list = {
     path: '/trips/{trip}/receipts',
     open: [{ see: text(word('receiptPetrol')) }],
     scroll: { to: text('receipts.waiting'), top: 90 },
+  },
+
+  // ── People at home: Ahmed's parents ──────────────────────────────────────
+  'at-home': {
+    view: 'at-home',
+    for: 'member/at-home',
+    as: 'ahmed',
+    at: WEEK_BEFORE,
+    path: '/trips/{trip}/at-home',
+    open: [{ see: button('atHome.send') }],
+    parts: { send: button('atHome.send'), see: text('atHome.see') },
+  },
+  'home-landed': {
+    view: 'journey',
+    for: 'member/at-home',
+    as: 'ahmed',
+    at: '2027-06-10T19:18:00+02:00',
+    path: '/trips/{trip}',
+    open: [{ see: button('atHome.do.landed') }],
+  },
+  follow: {
+    view: 'follow',
+    for: 'member/at-home',
+    at: '2027-06-10T19:35:00+02:00',
+    path: '/follow/{followLink}',
   },
 
   // ── The partner: Lena's kitchen ──────────────────────────────────────────

@@ -4,7 +4,9 @@ import { translatable, words, type Words } from '../../apps/web/content/guide/wo
 import {
   api,
   clearNotifications,
+  masterRead,
   masterRows,
+  masterWrite,
   parseAs,
   pointer,
   setCover,
@@ -129,6 +131,42 @@ async function chat(state: GuideState) {
       on: true,
     });
   await send('johan', words.chatPrivate, 'organizers');
+}
+
+/** Ahmed's parents follow him: a link, and his own flight up the evening before. */
+async function homeLink(state: GuideState) {
+  await noHomeLink(state);
+  const ahmed = as(state, 'ahmed');
+  const { tripId } = state;
+  await ahmed('saveHomeLink', { tripId, name: words.homeParents.en, locale: 'en' });
+  await ahmed('saveOwnJourney', {
+    tripId,
+    mode: 'flight',
+    number: 'SK 120',
+    from: 'Malmö',
+    to: 'Stockholm Arlanda',
+    startAt: '2027-06-10T18:05:00+02:00',
+    endAt: '2027-06-10T19:15:00+02:00',
+  });
+}
+
+/** Ahmed has landed. Nobody can say so before June 2027, so it is written directly. */
+async function homeLanded(state: GuideState) {
+  const trip = { trip: pointer('Trip', state.tripId) };
+  const [row] = await masterRead<{ objectId: string; own: { id: string }[] }>('HomeJourney', trip);
+  await masterWrite('HomeJourney', row!.objectId, {
+    said: {
+      [`own:${row!.own[0]!.id}`]: {
+        onboardAt: '2027-06-10T15:52:00.000Z',
+        arrivedAt: '2027-06-10T17:21:00.000Z',
+      },
+    },
+  });
+}
+
+async function noHomeLink({ tripId }: GuideState) {
+  for (const className of ['HomeEmail', 'HomeLink', 'HomeJourney'])
+    await masterRows(className, { trip: pointer('Trip', tripId) }, []);
 }
 
 /** What members paid for the trip, and what Sara has said to it so far. */
@@ -400,6 +438,17 @@ export const acts: Act[] = [
       'easy-read',
       'soundtrack',
     ],
+  },
+  {
+    name: 'Ahmed’s parents follow him',
+    begin: homeLink,
+    screens: ['at-home', 'home-landed'],
+  },
+  {
+    name: 'Ahmed has landed',
+    begin: homeLanded,
+    screens: ['follow'],
+    end: noHomeLink,
   },
   {
     name: 'a TV in the lobby',

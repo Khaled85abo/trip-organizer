@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Du får detta eftersom du är med på en resa i {product}.",
     "signInCode": {
       "subject": "{code} är din kod till {product}",
       "heading": "Din inloggningskod",
@@ -177,7 +176,48 @@
       "heading": "Tack, {venue}",
       "body": "{organizer} söker inte längre något ställe: {what}, {date}. Du behöver inte göra något. Tack för din tid.",
       "footer": "Du får detta eftersom {organizer} ställde en fråga till er via {product}."
-    }
+    },
+    "followAsk": {
+      "subject": "Mejl när {name} reser?",
+      "heading": "Vill du ha mejl när {name} reser?",
+      "body": "Någon, troligen du, bad om ett mejl när {name} snart ska resa, och ett när {name} har kommit fram. Öppna sidan och tacka ja. Var det inte du behöver du inte göra något, och du hör inte av oss igen.",
+      "button": "Öppna sidan",
+      "footer": "Du får det här enda mejlet för att din adress skrevs in på en sida i {product} som visar när {name} reser."
+    },
+    "followSoon": {
+      "subject": "{name} ska snart resa",
+      "heading": "{name} ska snart resa",
+      "body": "{journey}. Avgår {start}.{arrival}",
+      "button": "Följ resan",
+      "note": "Det här är de planerade tiderna, med de förseningar vi känner till. Vi skriver igen när {name} berättar att resan gick bra.",
+      "footer": "Du har bett om mejl när {name} reser.",
+      "stop": "Sluta skicka de här mejlen"
+    },
+    "followChanged": {
+      "subject": "Ny tid: {name} reser",
+      "heading": "Ny tid: {name} reser",
+      "body": "{journey}. Avgår nu {start}.{arrival}",
+      "button": "Följ resan",
+      "footer": "Du har bett om mejl när {name} reser.",
+      "stop": "Sluta skicka de här mejlen"
+    },
+    "followCancelled": {
+      "subject": "Inställt: {name} skulle resa",
+      "heading": "Den här resan är inställd",
+      "body": "{journey}, {start}, går inte. Vad som kommer i stället står på sidan när det är planerat.",
+      "button": "Öppna sidan",
+      "footer": "Du har bett om mejl när {name} reser.",
+      "stop": "Sluta skicka de här mejlen"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. Det sa {name} {said}.",
+      "button": "Öppna sidan",
+      "footer": "Du har bett om mejl när {name} reser.",
+      "stop": "Sluta skicka de här mejlen"
+    },
+    "footer": "Du får detta eftersom du är med på en resa i {product}."
   },
   "changes": {
     "startAt": "ny tid",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Godkänt",
       "paid": "Återbetalt"
+    }
+  },
+  "follow": {
+    "arrival": " Ska vara framme {time}.",
+    "landed": "{name} har landat",
+    "arrived": "{name} har kommit fram",
+    "modes": {
+      "bus": "Buss",
+      "coach": "Turistbuss",
+      "train": "Tåg",
+      "ferry": "Färja",
+      "boat": "Båt",
+      "flight": "Flyg",
+      "car": "Bil",
+      "tram": "Spårvagn",
+      "metro": "Tunnelbana",
+      "taxi": "Taxi",
+      "bike": "Cykel",
+      "walk": "Till fots",
+      "cableCar": "Linbana",
+      "other": "Annat"
     }
   }
 }

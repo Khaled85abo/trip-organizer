@@ -18,12 +18,16 @@ const trips = [
 
 const fetchMyTrips = vi.fn(async () => trips);
 const fetchTimeline = vi.fn(async (tripId: string) => ({
-  trip: { destinationGeo: tripId === 'soon' ? { lat: 59.3, lng: 18.1 } : null },
+  trip: {
+    destinationGeo: tripId === 'soon' ? { lat: 59.3, lng: 18.1 } : null,
+    settings: { atHome: tripId === 'soon' },
+  },
   me: { role: 'member' },
   activities: [{ location: null }],
 }));
 const fetchDocuments = vi.fn<(tripId: string, token: string) => Promise<never[]>>(async () => []);
 const fetchTripWeather = vi.fn(async () => ({}));
+const fetchHome = vi.fn<(tripId: string, token: string) => Promise<object>>(async () => ({}));
 
 const tellWorker = vi.fn<(message: unknown) => Promise<undefined>>(async () => undefined);
 const keepFiles = vi.fn(async () => ({ files: 0, bytes: 0 }));
@@ -53,6 +57,10 @@ vi.mock('@/lib/parse/media', () => ({
   documentsKey: (id: string) => ['trip', id, 'documents'],
   fetchDocuments,
 }));
+vi.mock('@/lib/parse/atHome', () => ({
+  homeKey: (id: string) => ['trip', id, 'home'],
+  fetchHome,
+}));
 vi.mock('@/components/weather/WeatherSceneProvider', () => ({
   tripWeatherKey: (id: string) => ['trip', id, 'weather'],
   fetchTripWeather,
@@ -80,6 +88,7 @@ describe('KeepAhead', () => {
       fetchTimeline,
       fetchDocuments,
       fetchTripWeather,
+      fetchHome,
       tellWorker,
       keepFiles,
     ]) {
@@ -95,6 +104,8 @@ describe('KeepAhead', () => {
     expect(fetchDocuments.mock.calls.map(([id]) => id).sort()).toEqual(['placeless', 'soon']);
     await waitFor(() => expect(fetchTripWeather).toHaveBeenCalledOnce());
     expect(fetchTripWeather).toHaveBeenCalledWith('soon', 'r:token');
+    // *I've landed* is tapped without signal; not where the organizers turned it off.
+    expect(fetchHome.mock.calls).toEqual([['soon', 'r:token']]);
     // Kept in memory for as long as the app runs, so the kept copy keeps them.
     expect(client.getQueryCache().find({ queryKey: ['trip', 'soon', 'timeline'] })?.gcTime).toBe(
       Infinity,

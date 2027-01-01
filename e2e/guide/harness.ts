@@ -158,6 +158,32 @@ export async function masterRows(
   }
 }
 
+const masterHeaders = {
+  'X-Parse-Application-Id': APP_ID,
+  'X-Parse-Master-Key': MASTER_KEY,
+  'Content-Type': 'application/json',
+};
+
+/** The trip's own rows that no persona may read. */
+export async function masterRead<T>(className: string, where: Record<string, unknown>) {
+  const query = encodeURIComponent(JSON.stringify(where));
+  const res = await fetch(`${PARSE}/classes/${className}?where=${query}`, {
+    headers: masterHeaders,
+  });
+  if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+  return ((await res.json()) as { results: T[] }).results;
+}
+
+/** Changes one of them, where a Cloud function would refuse the date. */
+export async function masterWrite(className: string, id: string, fields: Record<string, unknown>) {
+  const res = await fetch(`${PARSE}/classes/${className}/${id}`, {
+    method: 'PUT',
+    headers: masterHeaders,
+    body: JSON.stringify(fields),
+  });
+  if (!res.ok) throw new Error(`${className}: ${await res.text()}`);
+}
+
 export const pointer = (className: string, objectId: string) => ({
   __type: 'Pointer',
   className,

@@ -119,7 +119,7 @@ A member's reusable profile across trips. **Organizers never read it directly.**
 | `status` | string | `draft`, `planning`, `live`, `wrapped`, `archived` |
 | `owner` | Pointer `_User` | |
 | `organizersRole`, `membersRole` | Pointer `_Role` | |
-| `settings` | object | `{ gamification, memberPods, followerLink, retentionDays (default 30), currency }` |
+| `settings` | object | `{ gamification, memberPods, postcards, atHome (on unless turned off, [plan](plans/people-at-home.md)), retentionDays (default 30), currency, … }` |
 | `fromTemplate` | Pointer `Template` | |
 | `goodToKnow` | object | What the organizers changed or added on *Good to know*, over the facts for the country. Written only by `saveGoodToKnow`. |
 | `tagPhone` | string | Whom to call when a tag is found. **Protected field**. |
@@ -204,7 +204,7 @@ Helper groups (school classes split into small groups, or teams on large events)
 | `surprise` | object | `{ enabled, revealAt?, revealed }` |
 | `status` | string | `planned`, `cancelled` (`upcoming`, `now`, and `done` are derived from time) |
 | `order` | number | Ordering within a day when times are equal |
-| `visibleToFollowers` | boolean | |
+| `visibleToFollowers` | boolean | Not used: people at home see a member's journeys, never steps ([plan](plans/people-at-home.md)) |
 **Indexes:** `(trip, startAt)`. **ACL:** read for members, write for organizers.
 
 ### `ActivitySecret`
@@ -320,10 +320,13 @@ What the organizers want to remember about a step the next time ([plan](plans/cl
 ## Content, money & memories
 
 - `Document`: `trip`, `activity?`, `tripMember?` (empty means a group document), `kind` (`ticket`, `menu`, `voucher`, `insurance`, `other`), `title`, `file`, `fileInfo`, `qrPayload`, `offline` (boolean).
-- `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers`, `hidden`, `hearts` `[tripMemberId]` (one each; set by `heartPhoto`), and for the [trip book](plans/well-prepared.md#7-the-trip-book-i29) `outOfBook` (the organizers' choice) and `outOfBookFor` `[tripMemberId]` (members who asked for it). The last two are protected fields.
+- `Photo`: `trip`, `activity?`, `uploader`, `file`, `fileInfo`, `caption`, `shareWithFollowers` (not used), `hidden`, `hearts` `[tripMemberId]` (one each; set by `heartPhoto`), and for the [trip book](plans/well-prepared.md#7-the-trip-book-i29) `outOfBook` (the organizers' choice) and `outOfBookFor` `[tripMemberId]` (members who asked for it). The last two are protected fields.
 - `DayLine` (master only, 2026-12-29): a member's line about one day, for the trip book: `trip`, `tripMember`, `day` (the trip's own date; one a day, unique), `question` (`best`, `laugh`, `surprise`, `taste`, `thanks`), `text` (≤ 160 characters), `named`, `out`. Members read their own through `myDayLines` and everyone's through `tripBook` from the last evening on; an unsigned one never says whose it is, to organizers neither.
 - `Song` (2026-12-29, [plan](plans/in-good-company.md)): a song somebody wants on the trip's soundtrack: `trip`, `tripMember`, `title`, `artist?`, `note?`, `hearts` `[tripMemberId]`. Read by the group; written only through `addSong`, `heartSong` and `removeSong`.
 - `Wish` (2026-12-31, [plan](plans/playful-planning.md#5-wish-cards)): the activities a member put a heart on: `trip`, `tripMember` (one row each, unique), `kinds` (ids of step kinds). **Nobody can read a row,** organizers included: no class permission and an empty ACL. Written through `saveWish`; `tripWishes` answers with counts by kind, one's own hearts and how many members gave any.
+- `HomeJourney` (master only; 2027-01-01, [plan](plans/people-at-home.md)): one row a member with what the people at home see: `trip`, `tripMember` (unique), `shown` (`{ [leg]: boolean }`, only where the member said otherwise), `own` (their journeys that are not in the plan: `[{ id, mode, from, to, number?, startAt, endAt? }]`), `said` (`{ [leg]: { onboardAt?, arrivedAt? } }`, the time of the tap). Written through `showHomeLeg`, `saveOwnJourney` and `reportHomeLeg`; read by the member through `myHome`, and field by field by `followView`.
+- `HomeLink` (master only): a link for somebody at home: `trip`, `tripMember`, `name` (only the member sees it), `locale`, `seed`, `tokenHash` (unique). The token is worked out from the seed and the server's secret, so the row alone opens nothing. At most ten a member.
+- `HomeEmail` (master only): an address that asked for emails on such a page: `trip`, `tripMember`, `link`, `email`, `locale`, `timeZone`, `seed`, `tokenHash`, `status` (`asked`, `on`), `confirmedAt`, `told` (what was sent about each journey, claimed before it is sent). An address that never says yes is deleted after two days. All three go with the member, and three days after the trip.
 - `Receipt` (2026-12-29, [plan](plans/in-good-company.md)): something a member paid for the trip: `trip`, `tripMember`, `number` (unique per trip, the same in the file for finance), `file`, `fileInfo`, `amount`, `currency`, `what`, `day`, `note?`, `status` (`sent`, `approved`, `declined`, `paid`), `reason?`, `decidedBy?`, `decidedAt?`. **ACL:** its member and the organizers, read only; written through `saveReceipt`, `deleteReceipt` and `decideReceipts`. `receiptsFileLink` signs the file for finance (`GET /exports/receipts/<trip>`, a ZIP). Deleted with their pictures 90 days after the trip is archived.
 - **Stored files** (`Photo.file`, `Document.file`, `Trip.coverImage`, `TripMember.avatarImage`, `Message.voice`, `Receipt.file`) are `StoredFile`s with the storage keys. They are **protected fields**: REST, includes and LiveQuery leave them out, and clients read the key-free copy beside each (`fileInfo`, `coverInfo`, `avatarInfo`), which a `beforeSave` keeps in step. The bytes come only through `fileUrls`' short-lived signed URLs; Parse's own file route is closed ([security review](plans/security-review.md) S1).
 - `Expense`: `trip`, `activity?`, `title`, `amountPerPerson` or `total`, `currency`, `payTo` `{ swishNumber?, bankDetails? }`, `dueAt`.

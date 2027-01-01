@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "You receive this because you take part in a trip on {product}.",
     "signInCode": {
       "subject": "{code} is your {product} code",
       "heading": "Your sign-in code",
@@ -177,7 +176,48 @@
       "heading": "Thank you, {venue}",
       "body": "{organizer} is no longer looking for a place: {what}, {date}. You need not do anything. Thank you for your time.",
       "footer": "You receive this because {organizer} asked you a question through {product}."
-    }
+    },
+    "followAsk": {
+      "subject": "Emails about {name}’s journeys?",
+      "heading": "Do you want emails about {name}’s journeys?",
+      "body": "Somebody, probably you, asked for an email when {name} is about to travel, and one when {name} has arrived. Open the page and say yes. If it was not you, do nothing, and you will not hear from us again.",
+      "button": "Open the page",
+      "footer": "You receive this one email because your address was typed on a page about {name}’s journeys on {product}."
+    },
+    "followSoon": {
+      "subject": "{name} is about to travel",
+      "heading": "{name} is about to travel",
+      "body": "{journey}. Leaves {start}.{arrival}",
+      "button": "Follow the journey",
+      "note": "These are the planned times, with the delays we know of. We write again when {name} says: arrived.",
+      "footer": "You asked for emails about {name}’s journeys.",
+      "stop": "Stop these emails"
+    },
+    "followChanged": {
+      "subject": "New time for {name}’s journey",
+      "heading": "A new time for {name}’s journey",
+      "body": "{journey}. Now leaves {start}.{arrival}",
+      "button": "Follow the journey",
+      "footer": "You asked for emails about {name}’s journeys.",
+      "stop": "Stop these emails"
+    },
+    "followCancelled": {
+      "subject": "{name}’s journey is cancelled",
+      "heading": "This journey is cancelled",
+      "body": "{journey}, {start}, does not run. What comes instead is on the page once it is planned.",
+      "button": "Open the page",
+      "footer": "You asked for emails about {name}’s journeys.",
+      "stop": "Stop these emails"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} said so {said}.",
+      "button": "Open the page",
+      "footer": "You asked for emails about {name}’s journeys.",
+      "stop": "Stop these emails"
+    },
+    "footer": "You receive this because you take part in a trip on {product}."
   },
   "changes": {
     "startAt": "new time",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Approved",
       "paid": "Paid back"
+    }
+  },
+  "follow": {
+    "arrival": " Should arrive {time}.",
+    "landed": "{name} has landed",
+    "arrived": "{name} has arrived",
+    "modes": {
+      "bus": "Bus",
+      "coach": "Coach",
+      "train": "Train",
+      "ferry": "Ferry",
+      "boat": "Boat",
+      "flight": "Flight",
+      "car": "Car",
+      "tram": "Tram",
+      "metro": "Metro",
+      "taxi": "Taxi",
+      "bike": "Bike",
+      "walk": "On foot",
+      "cableCar": "Cable car",
+      "other": "Other"
     }
   }
 }

@@ -253,6 +253,10 @@ export async function purgeMember(
   await forgetInSoundtrack(Parse, trip, member);
   // Their hearts on the wish cards leave the counts (docs/plans/playful-planning.md, section 5).
   await destroy(await by('Wish', 'tripMember'));
+  // The links they gave to people at home stop, with the addresses left there and
+  // the journeys they added (docs/plans/people-at-home.md, section 6).
+  for (const className of ['HomeLink', 'HomeEmail', 'HomeJourney'])
+    await destroy(await by(className, 'tripMember'));
   // Their receipts, with the pictures; those they decided for others stay as they are.
   const receipts = await by('Receipt', 'tripMember');
   await deleteStoredFiles(

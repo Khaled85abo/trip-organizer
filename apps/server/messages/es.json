@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Recibes este correo porque participas en un viaje en {product}.",
     "signInCode": {
       "subject": "{code} es tu código de {product}",
       "heading": "Tu código de inicio de sesión",
@@ -177,7 +176,48 @@
       "heading": "Gracias, {venue}",
       "body": "{organizer} ya no busca un sitio: {what}, {date}. No tiene que hacer nada. Gracias por su tiempo.",
       "footer": "Recibe este correo porque {organizer} le ha hecho una pregunta a través de {product}."
-    }
+    },
+    "followAsk": {
+      "subject": "¿Correos sobre los viajes de {name}?",
+      "heading": "¿Quieres recibir correos sobre los viajes de {name}?",
+      "body": "Alguien, probablemente tú, pidió un correo cuando {name} esté a punto de viajar y otro cuando haya llegado. Abre la página y di que sí. Si no fuiste tú, no hagas nada y no volverás a saber de nosotros.",
+      "button": "Abrir la página",
+      "footer": "Recibes este único correo porque tu dirección se escribió en una página sobre los viajes de {name} en {product}."
+    },
+    "followSoon": {
+      "subject": "{name} está a punto de viajar",
+      "heading": "{name} está a punto de viajar",
+      "body": "{journey}. Salida: {start}.{arrival}",
+      "button": "Seguir el viaje",
+      "note": "Son los horarios previstos, con los retrasos que conocemos. Volveremos a escribir cuando {name} avise de su llegada.",
+      "footer": "Pediste correos sobre los viajes de {name}.",
+      "stop": "Dejar de recibir estos correos"
+    },
+    "followChanged": {
+      "subject": "Nuevo horario para el viaje de {name}",
+      "heading": "Un nuevo horario para el viaje de {name}",
+      "body": "{journey}. Nueva salida: {start}.{arrival}",
+      "button": "Seguir el viaje",
+      "footer": "Pediste correos sobre los viajes de {name}.",
+      "stop": "Dejar de recibir estos correos"
+    },
+    "followCancelled": {
+      "subject": "El viaje de {name} se ha cancelado",
+      "heading": "Este viaje se ha cancelado",
+      "body": "{journey}, {start}, no sale. Lo que venga en su lugar estará en la página cuando esté previsto.",
+      "button": "Abrir la página",
+      "footer": "Pediste correos sobre los viajes de {name}.",
+      "stop": "Dejar de recibir estos correos"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} lo confirmó: {said}.",
+      "button": "Abrir la página",
+      "footer": "Pediste correos sobre los viajes de {name}.",
+      "stop": "Dejar de recibir estos correos"
+    },
+    "footer": "Recibes este correo porque participas en un viaje en {product}."
   },
   "changes": {
     "startAt": "nueva hora",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Aprobado",
       "paid": "Reembolsado"
+    }
+  },
+  "follow": {
+    "arrival": " Llegada prevista: {time}.",
+    "landed": "{name} ha aterrizado",
+    "arrived": "{name} ha llegado",
+    "modes": {
+      "bus": "Autobús",
+      "coach": "Autocar",
+      "train": "Tren",
+      "ferry": "Ferri",
+      "boat": "Barco",
+      "flight": "Vuelo",
+      "car": "Coche",
+      "tram": "Tranvía",
+      "metro": "Metro",
+      "taxi": "Taxi",
+      "bike": "Bicicleta",
+      "walk": "A pie",
+      "cableCar": "Teleférico",
+      "other": "Otro"
     }
   }
 }

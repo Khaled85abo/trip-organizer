@@ -1,6 +1,5 @@
 {
   "email": {
-    "footer": "Bu e-postayı {product} üzerindeki bir geziye katıldığınız için alıyorsunuz.",
     "signInCode": {
       "subject": "{product} kodunuz: {code}",
       "heading": "Giriş kodunuz",
@@ -177,7 +176,48 @@
       "heading": "Teşekkürler, {venue}",
       "body": "{organizer} artık yer aramıyor: {what}, {date}. Bir şey yapmanız gerekmez. Zaman ayırdığınız için teşekkürler.",
       "footer": "Bu e-postayı, {organizer} size {product} üzerinden bir soru sorduğu için alıyorsunuz."
-    }
+    },
+    "followAsk": {
+      "subject": "{name} adlı kişinin yolculukları için e-posta ister misiniz?",
+      "heading": "{name} adlı kişinin yolculukları için e-posta ister misiniz?",
+      "body": "Biri, büyük olasılıkla siz, {name} yola çıkmak üzereyken bir, vardığında bir e-posta istedi. Sayfayı açıp evet deyin. Siz değilseniz hiçbir şey yapmayın; sizi bir daha rahatsız etmeyiz.",
+      "button": "Sayfayı aç",
+      "footer": "Bu tek e-postayı, adresiniz {product} üzerinde {name} adlı kişinin yolculuklarıyla ilgili bir sayfaya yazıldığı için aldınız."
+    },
+    "followSoon": {
+      "subject": "{name} yola çıkmak üzere",
+      "heading": "{name} yola çıkmak üzere",
+      "body": "{journey}. Kalkış: {start}.{arrival}",
+      "button": "Yolculuğu izle",
+      "note": "Bunlar planlanan saatlerdir; bildiğimiz gecikmeler dahildir. {name} vardığını bildirince yeniden yazarız.",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followChanged": {
+      "subject": "{name}: yolculuğun yeni saati",
+      "heading": "{name}: yolculuğun yeni saati",
+      "body": "{journey}. Yeni kalkış: {start}.{arrival}",
+      "button": "Yolculuğu izle",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followCancelled": {
+      "subject": "{name}: yolculuk iptal edildi",
+      "heading": "Bu yolculuk iptal edildi",
+      "body": "{journey}, {start}, yapılmıyor. Yerine ne geleceği planlanınca sayfada görünür.",
+      "button": "Sayfayı aç",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "followArrived": {
+      "subject": "{news}",
+      "heading": "{news}",
+      "body": "{journey}. {name} bildirdi: {said}.",
+      "button": "Sayfayı aç",
+      "footer": "{name} adlı kişinin yolculukları için e-posta istediniz.",
+      "stop": "Bu e-postaları durdur"
+    },
+    "footer": "Bu e-postayı {product} üzerindeki bir geziye katıldığınız için alıyorsunuz."
   },
   "changes": {
     "startAt": "yeni saat",
@@ -302,6 +342,27 @@
     "status": {
       "approved": "Onaylandı",
       "paid": "Geri ödendi"
+    }
+  },
+  "follow": {
+    "arrival": " Planlanan varış: {time}.",
+    "landed": "{name} indi",
+    "arrived": "{name} vardı",
+    "modes": {
+      "bus": "Otobüs",
+      "coach": "Şehirlerarası otobüs",
+      "train": "Tren",
+      "ferry": "Feribot",
+      "boat": "Tekne",
+      "flight": "Uçak",
+      "car": "Araba",
+      "tram": "Tramvay",
+      "metro": "Metro",
+      "taxi": "Taksi",
+      "bike": "Bisiklet",
+      "walk": "Yürüyerek",
+      "cableCar": "Teleferik",
+      "other": "Diğer"
     }
   }
 }

@@ -103,7 +103,7 @@ The loop that solves the original three problems.
 - More themes (Spring Bloom, City Nights, Travel Journal, Corporate with a logo).
 - Apple and Google Wallet passes for tickets. Optional SMS for critical messages.
 - AI assistant features, if approved (see [10 · Open questions](10-open-questions.md)).
-- Follower links.
+- Follower links. *Built 2027-01-01 as [people at home](plans/people-at-home.md): each member's own journeys, not the trip.*
 - Production deployment on Kubernetes, backups and restore drills, monitoring and alerting.
 - **Security review / penetration test** and a DPO review of [08 · Privacy & security](08-privacy-and-security.md).
 

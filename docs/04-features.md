@@ -118,6 +118,14 @@ Quick polls by organizers, and optionally by members: date options, activity vot
 ### Wish cards (built 2026-12-31)
 - Before the trip each member swipes through eight activity cards: a heart for what they would enjoy, a cross for what is not for them. The group and the organizers see how many hearts an activity has, never whose. See the [plan](plans/playful-planning.md#5-wish-cards).
 
+### People at home (built 2027-01-01)
+A member lets their parents, partner or a friend follow their journeys, and nothing else of the trip ([plan](plans/people-at-home.md)).
+- **A link per person,** in their language, without an account: *Ahmed flies in 2 hours*, *Should be in the air*, *Ahmed has landed*. The plan only ever says *should have*; *landed* is the member's own tap.
+- **The member decides** which journeys are shown, and adds those that are not in the plan, such as their own flight to the group.
+- **A card on My Trip** asks *On board?* and *Landed?* when it is time. One tap, also without signal; no notification reminds of it.
+- **Emails for those who ask for them** on the page: before a journey, when its time changes, and on arrival.
+- Organizers can turn it off for a trip. Everything is deleted three days after the trip or the last journey.
+
 ### Who's who (P3)
 A member directory with photo, name, a short "about me", and fun-fact answers (used by icebreakers and the quiz). Contact details are shown only if the member opts in. It helps people put names to faces before they arrive.
 

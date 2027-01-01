@@ -41,6 +41,13 @@ export const businessErrors = [
   'PASSPORT_OFF',
   'POSTCARDS_OFF',
   'TOO_MANY_POSTCARDS',
+  // People at home: off for this trip; as many links or journeys as one may have; a tap that
+  // comes before the journey or long after it.
+  'AT_HOME_OFF',
+  'TOO_MANY_HOME_LINKS',
+  'TOO_MANY_JOURNEYS',
+  'TOO_MANY_HOME_EMAILS',
+  'LEG_NOT_NOW',
   // Sitting out: only a step that is not over; one *How are you holding up?* a day, answered while open.
   'STEP_OVER',
   'MOOD_ASKED',

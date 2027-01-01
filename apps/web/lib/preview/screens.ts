@@ -7,6 +7,7 @@ const OWN = new Set([
   'medicine',
   'passport',
   'postcards',
+  'at-home',
   'capsule',
   'receipts',
 ]);

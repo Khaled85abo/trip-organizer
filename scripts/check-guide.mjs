@@ -22,7 +22,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { screens } from '../apps/web/content/guide-screens/screens.ts';
-import { demoWifi, sameEverywhere, words } from '../apps/web/content/guide/words.ts';
+import { demoToken, demoWifi, sameEverywhere, words } from '../apps/web/content/guide/words.ts';
 import { keptLayers, layersOf, MAP } from '../e2e/guide/streets.ts';
 import { EMAIL_FILE, emailFile } from './guide-email.ts';
 import { MESSAGES_FILE, messagesFile, VIEWS } from './guide-messages.ts';
@@ -107,8 +107,8 @@ function recordingProblems(value, at, found = []) {
     if (typeof value.default === 'string' && !sameEverywhere.includes(value.default))
       found.push(`${at}: "${value.default}" would stay in English in every language`);
     for (const [k, v] of Object.entries(value)) {
-      // But for the demo trip's invented Wi-Fi, which the guide shows on purpose.
-      if (SECRET_KEY.test(k) && v && v !== demoWifi.password)
+      // But for the demo trip's invented Wi-Fi, which the guide shows on purpose, and a link's stand-in.
+      if (SECRET_KEY.test(k) && v && v !== demoWifi.password && v !== demoToken)
         found.push(`${at}.${k} looks like a secret`);
       recordingProblems(v, `${at}.${k}`, found);
     }

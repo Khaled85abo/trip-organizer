@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Evdekiler yolculuğunuzu izlesin',
+  summary: 'Aileniz ne zaman yolda olduğunuzu ve ne zaman vardığınızı görür.',
+};
+
+Anne babanız, eşiniz ya da bir arkadaşınız ne zaman yola çıktığınızı ve ne zaman vardığınızı görebilir. Hesap gerekmez. Geziden başka hiçbir şey görmezler: yemekler, oteller, etkinlikler, diğer katılımcılar ve nerede olduğunuz görünmez.
+
+<Screen
+  id="at-home"
+  alt="Evdekiler: anne ve baba için bir bağlantı, Bağlantıyı gönder ve Onların gördüğünü gör düğmeleri, ve Ahmed’in yolculukları; her birinin bir anahtarı var: kendi uçuşu ve iki tekne."
+>
+  <Spot at="send">Bağlantıyı seçtiğiniz yolla gönderir</Spot>
+  <Spot at="see">Sayfayı onların gördüğü gibi açar</Spot>
+</Screen>
+
+## Birine bağlantı verin
+
+1. <Ui k="nav.settings" /> bölümünü, ardından <Ui k="atHome.title" /> sayfasını açın.
+2. <Ui k="atHome.add" /> düğmesine dokunun, kimin için olduğunu yazın ve dillerini seçin.
+3. <Ui k="atHome.send" /> düğmesine dokunun.
+
+Birinin sizi izlediği gezide kimseye bildirilmez, organizatörlere bile.
+
+## Ne göreceklerini seçin
+
+Gezi planındaki uçaklar, trenler, tekneler ve otobüsler baştan oradadır. Göstermek istemediklerinizi kapatın. Yalnızca size ait bir uçuş için <Ui k="atHome.addJourney" /> düğmesine dokunun.
+
+## Vardığınızı bildirin
+
+Zamanı gelince <Ui k="nav.myTrip" /> ekranı bindiniz mi, indiniz mi diye sorar. Bir dokunuş yeter. Bağlantı yoksa, yeniden çevrimiçi olduğunuzda gönderilir.
+
+<Screen id="home-landed" alt="Gezim ekranında “İndiniz mi?” kartı ve Uçağım indi düğmesi." />
+
+## Ne görürler?
+
+Siz dokunana kadar sayfa yalnızca planı söyler: <Ui k="follow.dueAir" />. Sayfaya bakmak istemeyenler sayfanın altından e-posta isteyebilir.
+
+<Screen
+  id="follow"
+  alt="Evdeki sayfa: “Ahmed indi”, bunu ne zaman bildirdiği, Malmö – Stockholm Arlanda uçuşu ve sıradaki tekneler."
+/>
+
+<GoodToKnow>
+
+Bağlantılar son yolculuğunuzdan ya da gezinin son gününden (hangisi daha geçse) üç gün sonra çalışmaz olur. Ardından sayfadaki her şey silinir. Organizatörler bunu kapatabilir, örneğin okul gezisinde.
+
+</GoodToKnow>
